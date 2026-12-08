@@ -6,11 +6,9 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { loadBacklog, readStoryState } from "./backlog.ts";
 import { logStamp } from "./run-queue-args.ts";
+import { lockDrift } from "./node-modules-sync.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
-import { launchRefusal, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
-
-/** Set in the environment of the runner's child; a launch from the UI is a fresh launcher, so it is not passed on. */
-const QUEUE_CHILD_ENV = "RUN_QUEUE_CHILD";
+import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
 /** Whether an open story (status not `done`) has a stop on record, which `--resume` clears. */
 function hasStoppedStory(root: string): boolean {
@@ -23,9 +21,11 @@ function hasStoppedStory(root: string): boolean {
  * `skipRetro`, which a launch without `--resume` would otherwise clear. A refusal returns the runner's message and
  * starts nothing; so does a Resume when no open story has a stop. `o.spawn` stands in for `node:child_process`'s in tests.
  * A spawn that throws, or returns no pid, is a failure. Its `error` event, which comes after `spawn` returns, is
- * written to the runner log, so a failed spawn never crashes the runner UI.
+ * written to the runner log, so a failed spawn never crashes the runner UI. After a spawn that succeeds, `o.lockDrift`
+ * (`lockDrift` when not given) checks the checkout's node_modules: when it is out of step, the message says the launch
+ * runs npm ci first and stops if that fails, so a refusal there is looked for in the runner log.
  */
-export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn }): { ok: boolean; message: string; pid?: number } {
+export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
   if (refusal !== null) return { ok: false, message: refusal };
   if (o.resume && !hasStoppedStory(root)) return { ok: false, message: "no story has a stop to resume" };
@@ -48,7 +48,11 @@ export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof 
   child.unref();
   if (child.pid === undefined) return { ok: false, message: `the runner did not start; its log is ${logRel}` };
   const verb = o.resume ? "resumed" : "started";
-  return { ok: true, message: `${verb} the runner, pid ${child.pid}; its log is ${logRel}`, pid: child.pid };
+  const drift = (o.lockDrift ?? lockDrift)(root);
+  const note = drift.stale
+    ? `; the main checkout's node_modules is out of step with package-lock.json, so the launch runs npm ci first and stops if it fails: see ${logRel}`
+    : "";
+  return { ok: true, message: `${verb} the runner, pid ${child.pid}; its log is ${logRel}${note}`, pid: child.pid };
 }
 
 /** Appends a failed launch from the runner UI to the runner log; a log that cannot be written is passed over. */

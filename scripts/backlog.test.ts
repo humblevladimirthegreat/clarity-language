@@ -171,7 +171,7 @@ describe("backlog: next, ready, show", () => {
     ]);
   });
 
-  it("passes over a story under way in the cloud in --slots and --count, as plain next does", () => {
+  it("bug O: passes over a story under way in the cloud in --slots and --count, as plain next does", () => {
     checkout([story("a"), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
     writeCloudRecord(root, "a", { session: "s", url: null, fired: "2026-12-07T00:00:00Z", watcher: null });
     assert.deepEqual(cli("next").lines, ["g (f.md, p1)"]);
@@ -179,14 +179,14 @@ describe("backlog: next, ready, show", () => {
     assert.deepEqual(cli("next", "--count", "3").lines, ["1. g (f.md, p1)", "2. c (lone, p5)", "then no story is ready"]);
   });
 
-  it("puts a story held at todo off its slot, as the runner does, and counts it for the slot checks", () => {
+  it("bug P: puts a story held at todo off its slot, as the runner does, and counts it for the slot checks", () => {
     checkout([lone("x", { status: "running" }), story("b"), story("h"), lone("c", { priority: 5 })]);
     writeStoryState(root, "h", { held: { by: "x", paths: ["src/a.ts"], why: "footprint", at: "2026-12-07" } });
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: x (lone, p1) under way", "slot 2: c (lone, p5) next", "off slot: h (e.md, p1) held for x"]);
     assert.deepEqual(cli("next", "--count", "1").lines, ["under way: x (lone, p1)", "under way: h (e.md, p1), held off a slot for x", "1. b (e.md, p1)"]);
   });
 
-  it("counts a story in the cloud for the slot checks, but not a held one against the story it waits for", () => {
+  it("bug P: counts a story in the cloud for the slot checks, but not a held one against the story it waits for", () => {
     checkout([story("a"), story("b"), lone("c", { priority: 5 })]);
     writeCloudRecord(root, "a", { session: "s", url: null, fired: "2026-12-07T00:00:00Z", watcher: null });
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: c (lone, p5) next", "slot 2: free: no story passes the slot checks"]);

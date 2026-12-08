@@ -63,6 +63,8 @@ function fakes(o: { ahead?: number; pushFails?: boolean; fire?: (payload: string
   const deps: LaunchDeps = {
     fire,
     git,
+    // A clean story file, read apart from `git` so the launch's call lists hold only the push's.
+    status: () => ({ ok: true, out: "" }),
     spawn: fakeSpawn as unknown as typeof spawn,
     now: () => new Date("2026-12-07T10:00:00Z"),
     log: (line) => void lines.push(line),
@@ -420,6 +422,11 @@ function watchFakes(o: {
   };
   const deps: WatchDeps = {
     git,
+    // Untrimmed: the fake's answers, each with the newline git ends its output with, in the same call list.
+    gitRaw: (cwd, ...args) => {
+      const r = git(cwd, ...args);
+      return r.ok && r.out !== "" && !r.out.endsWith("\n") ? { ok: true, out: `${r.out}\n` } : r;
+    },
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
       return { ok: true, out: "" };
@@ -552,7 +559,7 @@ describe("run-story watcher", () => {
     assert.equal(w.merged.length, 0);
   });
 
-  it("reads the tip from ls-remote's stdout only: an SSH warning on stderr with no branch is no tip", async () => {
+  it("bug O: reads the tip from ls-remote's stdout only: an SSH warning on stderr with no branch is no tip", async () => {
     const origin = join(root, "origin.git");
     const clone = join(root, "clone");
     assert.ok(realGit(root, "init", "-q", "--bare", origin).ok);
@@ -568,7 +575,7 @@ describe("run-story watcher", () => {
     assert.equal(w.lines.filter((l) => /no run\/w on origin yet; waiting/.test(l)).length, 1);
   });
 
-  it("records a stop and exits 3 when the branch is still not pushed 30 minutes after the fire", async () => {
+  it("bug J: records a stop and exits 3 when the branch is still not pushed 30 minutes after the fire", async () => {
     let minutes = 0;
     const fired = Date.parse("2026-12-07T10:00:00.000Z");
     const w = watchFakes({ tips: [null], branches: {}, ends: 10, onPause: () => void (minutes += 10), now: () => new Date(fired + minutes * 60_000) });
@@ -644,13 +651,43 @@ describe("run-story watcher", () => {
     assert.equal(w.merged.length, 0);
   });
 
-  it("passes over a stop older than the session, the lost session's, and waits, showing no stop in seen", async () => {
+  it("bug M: passes over a stop older than the session, the lost session's, and waits, showing no stop in seen", async () => {
     const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.stop, undefined);
     assert.deepEqual(record.seen, { tip: "aaa", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-07T12:00:00.000Z" });
+  });
+
+  it("logs no stop in the seen line for a stop older than the session", async () => {
+    const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z", parked: true };
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 2 });
+    await assert.rejects(watchStory(root, "w", w.deps), /end/);
+    const seen = w.lines.filter((l) => /run\/w at aaa: status running, phase P1/.test(l));
+    assert.deepEqual(seen, ["watch: w run/w at aaa: status running, phase P1"]);
+    assert.ok(!w.lines.some((l) => /the session ended/.test(l)), w.lines.join("\n"));
+  });
+
+  it("logs the branch's cloudLog lines before the landing's merge, and none when main holds the merge already", async () => {
+    const cloudLog = ["10:01 phase P1 started", "10:40 phase P2 done"];
+    const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: { ...RETRO, cloudLog } } };
+    const cloud = (lines: string[]) => lines.filter((l) => /^watch: w cloud: /.test(l));
+    let atMerge: string[] = [];
+    const w = watchFakes({ tips: ["aaa"], branches, ends: 5, mergeFn: async () => void (atMerge = cloud(w.lines)) });
+    assert.equal(await watchStory(root, "w", w.deps), 0);
+    const want = ["watch: w cloud: 10:01 phase P1 started", "watch: w cloud: 10:40 phase P2 done"];
+    assert.deepEqual(atMerge, want, "logged before the merge");
+    assert.deepEqual(cloud(w.lines), want, "logged once");
+    const hand = watchFakes({ tips: ["aaa"], branches });
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
+    assert.equal(await landStory(root, "w", hand.deps), 0);
+    assert.deepEqual(cloud(hand.lines), want, "a landing by hand reads the branch and logs them too");
+    writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null, landing: "merged" });
+    const done = watchFakes({ tips: ["aaa"], branches });
+    assert.equal(await landStory(root, "w", done.deps), 0);
+    assert.equal(done.merged.length, 0);
+    assert.deepEqual(cloud(done.lines), [], "the merge is done: no cloud lines");
   });
 
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the record", async () => {
@@ -695,7 +732,7 @@ describe("run-story watcher", () => {
     assert.equal(readCloudRecord(root, "w"), null);
   });
 
-  it("lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
+  it("bug H: lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
     const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const stops = async () => "the rebase onto main needs the user";
     const watcher = watchFakes({ tips: ["aaa"], branches, mergeFn: stops, ends: 5, pid: 2 ** 22 + 3 });
@@ -709,7 +746,7 @@ describe("run-story watcher", () => {
     assert.equal(landingLive(root, "w"), false, "the lock is released");
   });
 
-  it("takes over a landing lock whose pid is dead, and releases the lock after a failed landing", async () => {
+  it("bug H: takes over a landing lock whose pid is dead, and releases the lock after a failed landing", async () => {
     const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     mkdirSync(join(landingLockPath(root, "w"), ".."), { recursive: true });
     writeFileSync(landingLockPath(root, "w"), `${2 ** 22 + 1}\nsince 2026-12-07T08:00:00.000Z\n`);
@@ -720,7 +757,7 @@ describe("run-story watcher", () => {
     assert.equal(existsSync(landingLockPath(root, "w")), false);
   });
 
-  it("goes on after the merge when a landing's push of main was refused or main already holds the merge", async () => {
+  it("bug I: goes on after the merge when a landing's push of main was refused or main already holds the merge", async () => {
     const branches = { aaa: { tip: "aaa", status: "finishing" as const, state: RETRO } };
     const first = watchFakes({ tips: ["aaa"], branches, pushFails: true });
     assert.equal(await landStory(root, "w", first.deps), 3);
@@ -747,7 +784,7 @@ describe("run-story watcher", () => {
     assert.equal(readCloudRecord(root, "w"), null);
   });
 
-  it("gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
+  it("bug O: gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
     const parsed = parseSettings(LANDING_SETTINGS);
     assert.notEqual(typeof parsed, "string", String(parsed));
     assert.equal(typeof parsed === "string" ? null : parsed.stories, 1);

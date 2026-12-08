@@ -10,13 +10,13 @@
 // stopped: it replaces the record's session and starts a watcher only when none is alive. The cancel removes a record
 // that never fired and ends its watcher's process group.
 import { spawn } from "node:child_process";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync } from "node:fs";
+import { appendFileSync, closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
 import { allUnderWay, underWayNow } from "./backlog-queue.ts";
 import { storyFile } from "./plan-paths.ts";
-import { type GitResult, type GitRun, git as realGit } from "./run-queue-procs.ts";
+import type { GitResult, GitRun } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { type CloudRecord, cloudHeldBy, cloudLogPath, cloudRecords, isHeld, landingLive, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
@@ -165,10 +165,10 @@ export type LaunchDeps = {
   /** The routine's id and token, or a message naming the missing key. */
   routine(): Routine | string;
   /**
-   * Git for the launch's one read, `git status` of the story file (`uncommittedStory`), apart from `git`, the push's.
-   * When absent, the real git in a root with a `.git`, and no read in a root without one, which has no commits.
+   * Git for the launch's one read, `git status` of the story file (`uncommittedStory`), apart from `git`, the push's;
+   * its output trimmed (`git`).
    */
-  status?(cwd: string, ...args: string[]): GitResult;
+  status(cwd: string, ...args: string[]): GitResult;
 };
 
 /**
@@ -235,8 +235,7 @@ export async function launch(root: string, args: Extract<StoryArgs, { mode: "lau
     deps.log(`run-story: ${id} not launched: ${block.refuse}`);
     return 2;
   }
-  const status = deps.status ?? (existsSync(join(root, ".git")) ? realGit : null);
-  const uncommitted = status === null ? null : uncommittedStory(root, id, status);
+  const uncommitted = uncommittedStory(root, id, deps.status);
   if (uncommitted !== null) {
     deps.log(`run-story: ${id} not launched: ${uncommitted}`);
     return 2;

@@ -85,14 +85,17 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
 
 // ---- The backlog ----
 
-/** A story under way's stage, from what the runner's status (or its branch, in the cloud) says of it. */
+/**
+ * A story under way's stage, from what the runner's status (or its branch, in the cloud) says of it: a slot story's
+ * stop and hold read as on its card (`slotStage`).
+ */
 export function liveStage(live: LiveStory): Stage {
-  return storyStage({ status: live.status, step: live.step, phase: live.phase, rest: live.rest, stop: null, held: null, idle: false, running: true, cloud: live.cloud });
+  return storyStage({ status: live.status, step: live.step, phase: live.phase, rest: live.rest, stop: live.stop, held: live.held, idle: false, running: true, cloud: live.cloud });
 }
 
 /**
  * A backlog status cell: the stage word (with its tone and title) of a story under way, the file's status of any
- * other; then where it is, `in cloud` or `in cloud, held`, when that applies.
+ * other; then where it is, `in cloud`, `in cloud, held` or `cloud record unusable`, when that applies.
  */
 export type StatusCell = { word: string; tone: Stage["tone"]; title: string | null; where: string | null };
 

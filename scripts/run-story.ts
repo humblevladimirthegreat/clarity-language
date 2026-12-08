@@ -45,7 +45,7 @@ import { logStamp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
-import { git, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
+import { git, gitRaw, makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settings.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
@@ -72,6 +72,7 @@ function watchDeps(root: MainCheckout): WatchDeps {
   const base = queueDeps(root, { merged: () => {}, stories: () => {}, step: () => {}, staleCode: () => {}, stopAfter: () => {}, stopRequested: () => false, unitCap: unitCap() });
   return {
     git,
+    gitRaw,
     makeWorktree: (id, start) => makeWorktree(id, root, `run/${id}`, start),
     worktree: (id) => runCheckout(worktreePath(id, root)),
     merge: async (run) => {
@@ -164,6 +165,7 @@ async function main(): Promise<number> {
       return launch(REPO_ROOT, args, {
         fire: (payload, routine) => fireRoutine(payload, routine),
         git,
+        status: git,
         spawn,
         now: () => new Date(),
         log: (line) => console.log(line),

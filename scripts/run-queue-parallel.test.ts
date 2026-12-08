@@ -245,6 +245,18 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.merges, ["one", "two"]);
   });
 
+  it("never logs the story under way in a busy slot as passed over", async () => {
+    const w = parallelWorld(["one"]);
+    writeStory(w.root, storyOf("two", { epic: null, priority: 2, after: ["one"], body: "Do two.\n\n**Design authority:** `docs/meta/two.md`\n" }));
+    const release = w.gate("one", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.lines.some((l) => l.includes("after path to one")));
+    assert.ok(w.lines.some((l) => /story two \(p2\): passed over/.test(l)), w.lines.join("\n"));
+    assert.ok(!w.lines.some((l) => /story one \(p1\): passed over|^run-queue: {2}one +under way/.test(l)), w.lines.join("\n"));
+    release();
+    assert.equal(await run, 0);
+  });
+
   it("passes over a due refill while a story is under way", async () => {
     const w = parallelWorld(["one"]);
     mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
@@ -778,7 +790,7 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
-  it("counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
+  it("bug P: counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
     // `alpha` stopped at todo, `beta` beside it in its epic; `gamma` held at todo for `x`, `delta` beside it in its epic.
     const w = world(["alpha", "gamma"], { settings: { parallel: 3 } });
     writeStory(w.root, storyOf("x", { epic: null, priority: 3, status: "running" }));

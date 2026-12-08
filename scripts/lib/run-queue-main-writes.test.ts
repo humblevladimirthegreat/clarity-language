@@ -73,7 +73,7 @@ function refillWorld(): { w: World; id: string } {
 }
 
 describe("run-queue writes on main", () => {
-  it("a refused commit of the epic's move to refining/ stops with git's message and leaves main as it was", async () => {
+  it("bug D: a refused commit of the epic's move to refining/ stops with git's message and leaves main as it was", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const from = `${EPICS_READY_DIR}/alpha-epic.md`;
@@ -93,7 +93,7 @@ describe("run-queue writes on main", () => {
     assert.ok(w.mainGit.some((a) => a.join(" ") === `reset -q -- ${from} ${to}`), "the two paths are unstaged");
   });
 
-  it("a refused undo of the planner's epic edit in the run worktree stops with git's message", async () => {
+  it("bug D: a refused undo of the planner's epic edit in the run worktree stops with git's message", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const from = `${EPICS_READY_DIR}/alpha-epic.md`;
@@ -107,7 +107,7 @@ describe("run-queue writes on main", () => {
     assert.equal(existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")), true, "the move on main landed");
   });
 
-  it("a refused commit of a lone story's decision stops with git's message and leaves the story file on main as it was", async () => {
+  it("bug D: a refused commit of a lone story's decision stops with git's message and leaves the story file on main as it was", async () => {
     const w = world([]);
     addLone(w, "solo", 1);
     w.usage = [10];
@@ -124,7 +124,7 @@ describe("run-queue writes on main", () => {
     assert.ok(w.mainGit.some((a) => a.join(" ") === `reset -q -- ${STORIES_DIR}/solo.md`), "the story file is unstaged");
   });
 
-  it("a refused commit of a refill story on main, or of its plan in the run worktree, stops with git's message", async () => {
+  it("bug D: a refused commit of a refill story on main, or of its plan in the run worktree, stops with git's message", async () => {
     const main = refillWorld();
     refusing(main.w, (cwd, args) => cwd === main.w.root && args[0] === "commit" && args[2] === `refill ${main.id}: written for opt.md`);
     assert.equal(await new QueueRun(main.w.deps, { resume: false }).run(), 3);

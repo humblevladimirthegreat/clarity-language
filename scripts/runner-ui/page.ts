@@ -59,6 +59,8 @@ type RunnerStatus = {
   idle: RunnerSlot[];
   settings: Record<string, unknown> | null;
   settingsError: string | null;
+  /** Why the runner lock is not usable, or null when it is or there is none. */
+  lockError: string | null;
   merged: string[];
   parallel: number;
   stops: ({ id: string } & Stop)[];
@@ -90,8 +92,10 @@ type BacklogStoryView = {
   skipRetro: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
   cloudReady: boolean;
-  /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
+  /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, a record that is not usable, or none. */
   cloud: CloudState;
+  /** Why its cloud record is not usable when `cloud` is `unusable`; else null. */
+  cloudError: string | null;
   /** The slot check's reason a cloud launch would hold on now, or null when it would fire at once. */
   cloudBlock: string | null;
 };
@@ -316,6 +320,7 @@ function renderStatus(status: RunnerStatus): void {
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
   for (const note of statusStopNotes(status)) rows.push(["stop", el("span", "warn", note)]);
   if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
+  if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
@@ -419,10 +424,10 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   return card;
 }
 
-/** What the backlog shows of the stories under way: their ids, statuses and phases, or null when none is. */
+/** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */
 function runningKey(status: RunnerStatus | null): string | null {
   const live = liveStories(status);
-  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.step, s.phase, s.rest, s.cloud])) : null;
+  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.step, s.phase, s.rest, s.stop, s.held, s.cloud])) : null;
 }
 
 async function pollStatus(): Promise<void> {
@@ -691,7 +696,10 @@ function renderBacklog(view: BacklogView): void {
       const cell = statusCell(story, live, story.cloud);
       const word = el("span", cell.tone === "ok" ? "running" : cell.tone === "warn" ? "warn" : undefined, cell.word);
       if (cell.title !== null) word.title = cell.title;
-      const status = el("td", undefined, word, cell.where !== null && el("span", "muted", ` (${cell.where})`));
+      // A cloud record that is not usable shows as an error, titled with why.
+      const where = cell.where !== null && el("span", story.cloud === "unusable" ? "error" : "muted", ` (${cell.where})`);
+      if (where && story.cloudError !== null) where.title = story.cloudError;
+      const status = el("td", undefined, word, where);
       for (const mark of storyMarks(story)) status.append(" ", mark);
       const row = el(
         "tr",

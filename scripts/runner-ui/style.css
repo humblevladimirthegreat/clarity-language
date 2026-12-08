@@ -363,10 +363,6 @@ input.priority::placeholder {
   white-space: nowrap;
 }
 
-.group-label {
-  color: var(--muted);
-}
-
 .buttons.tight {
   margin: 0;
   gap: 0.3rem;

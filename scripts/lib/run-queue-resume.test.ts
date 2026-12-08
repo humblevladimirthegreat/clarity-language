@@ -20,7 +20,7 @@ function dirtyAfter(w: World, id: string, after: number): void {
 }
 
 describe("resume: a stop after a phase's DONE report", () => {
-  it("does not rerun a DONE phase the conductor folded into a Done bullet of the same name, after a dirty worktree stopped the run", async () => {
+  it("bug A: does not rerun a DONE phase the conductor folded into a Done bullet of the same name, after a dirty worktree stopped the run", async () => {
     const w = world(["alpha"], { planPhases: 3 });
     w.usage = [10];
     dirtyAfter(w, "alpha", 1);
@@ -38,7 +38,7 @@ describe("resume: a stop after a phase's DONE report", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
-  it("does not rerun a DONE phase the plan still lists with its units, after a dirty worktree stopped the run", async () => {
+  it("bug A: does not rerun a DONE phase the plan still lists with its units, after a dirty worktree stopped the run", async () => {
     const w = world(["alpha"], { planPhases: 3 });
     w.usage = [10];
     dirtyAfter(w, "alpha", 1);
@@ -55,7 +55,7 @@ describe("resume: a stop after a phase's DONE report", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
-  it("does not rerun a phase whose report had no Outcome once the conductor folded it into a Done bullet of the same name", async () => {
+  it("bug A: does not rerun a phase whose report had no Outcome once the conductor folded it into a Done bullet of the same name", async () => {
     const w = world(["alpha"], { planPhases: 3 });
     w.usage = [10];
     w.outcomes = ["none"];

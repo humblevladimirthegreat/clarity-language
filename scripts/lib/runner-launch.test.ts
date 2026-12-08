@@ -89,6 +89,29 @@ describe("launchRunner", () => {
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--skip-retro"]);
   });
 
+  it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    const stub = stubSpawn();
+    const drifts: string[] = [];
+    const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"] });
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
+    assert.deepEqual(out, {
+      ok: true,
+      message:
+        "started the runner, pid 4242; its log is tmp/logs/queue/runner.log; the main checkout's node_modules is out of step with package-lock.json, so the launch runs npm ci first and stops if it fails: see tmp/logs/queue/runner.log",
+      pid: 4242,
+    });
+    assert.deepEqual(drifts, [root]);
+  });
+
+  it("adds no npm ci note when node_modules is in step with the lockfile", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    const stub = stubSpawn();
+    const lockDrift = () => ({ stale: false, changed: [] });
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
+    assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
+  });
+
   it("resumes with --resume when an open story has a stop", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
     addStory(root, "stopped-one", "running");
@@ -112,7 +135,7 @@ describe("launchRunner", () => {
     assert.equal(stub.calls.length, 0);
   });
 
-  it("survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
+  it("bug O: survives a failed spawn: returns the failure and logs the error event to the runner log", async () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
     // No node_modules/.bin/tsx under the temp root, so the real spawn fails with ENOENT after it returns.
     const out = launchRunner(root, { resume: false });
@@ -122,7 +145,7 @@ describe("launchRunner", () => {
     assert.match(readFileSync(log, "utf8"), /run-queue: the launch from the runner UI failed: .*ENOENT/);
   });
 
-  it("returns a spawn that throws as a failure", () => {
+  it("bug O: returns a spawn that throws as a failure", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
     const throwing = (() => {
       throw new Error("spawn EACCES");

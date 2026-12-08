@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -159,7 +159,7 @@ describe("run-story-record", () => {
     const seen = { tip: "abc", status: "running", phase: "2", stop: null, at: "2026-12-07T11:00:00Z" };
     assert.deepEqual(cloudLines([base, { ...base, id: "b", watching: false, seen, stop: "rebase stopped" }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen",
-      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at 2, stop: rebase stopped",
+      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at P2, stop: rebase stopped",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", stop: "park", step: "retro" }, stop: "parked on run/a: park" }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch parked at retro, stop: parked on run/a: park",
@@ -170,23 +170,23 @@ describe("run-story-record", () => {
     ]);
   });
 
-  it("shows no stop for a record fired again after a stop whose branch still carries the old one", () => {
+  it("bug M: shows no stop for a record fired again after a stop whose branch still carries the old one", () => {
     // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the
     // last session recorded, from before this `fired`.
     const again: CloudView = { ...record(42), fired: "2026-12-07T12:00:00Z", id: "a", watching: true };
     const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudLines([{ ...again, seen }]), ["cloud: a https://example.test/s1, fired 2026-12-07T12:00:00Z, watcher 42, branch 2"]);
+    assert.deepEqual(cloudLines([{ ...again, seen }]), ["cloud: a https://example.test/s1, fired 2026-12-07T12:00:00Z, watcher 42, branch P2"]);
     assert.equal(effectiveStop({ ...again, seen, stop: "stopped on run/a: verify failed" }), "stopped on run/a: verify failed");
   });
 
-  it("reads a record's landing step, and skips one whose step is unknown", () => {
+  it("bug I: reads a record's landing step, and skips one whose step is unknown", () => {
     writeCloudRecord(root, "a", { ...record(), landing: "pushed" });
     assert.equal(readCloudRecord(root, "a")?.landing, "pushed");
     writeRaw("odd", { ...record(), landing: "landed" });
     assert.equal(readCloudRecord(root, "odd"), null);
   });
 
-  it("takes a landing lock once, holds it while its pid lives, takes over a dead one and releases its own", () => {
+  it("bug H: takes a landing lock once, holds it while its pid lives, takes over a dead one and releases its own", () => {
     assert.equal(landingLive(root, "a"), false);
     const first = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
     assert.deepEqual(first.ok && first.tookOver, null);
@@ -207,11 +207,23 @@ describe("run-story-record", () => {
     assert.equal(existsSync(landingLockPath(root, "a")), true, "a lock no longer its own is left alone");
   });
 
-  it("counts a landing lock that names no pid yet as held while it is being written", () => {
+  it("bug H: counts a landing lock that names no pid yet as held while it is being written", () => {
     mkdirSync(dirname(landingLockPath(root, "a")), { recursive: true });
     writeFileSync(landingLockPath(root, "a"), "");
     assert.equal(landingLive(root, "a"), true);
     assert.equal(takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z").ok, false);
+  });
+
+  it("takes over a landing lock whose pid was reused since the lock's last write", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+    const file = landingLockPath(root, "a");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${process.pid}\nsince 2026-12-07T08:00:00Z\n`);
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    utimesSync(file, hourAgo, hourAgo);
+    assert.equal(landingLive(root, "a"), false, "this process started after the lock's last write");
+    const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
+    assert.ok(taken.ok);
+    assert.equal(taken.tookOver, process.pid);
   });
 
   it("reads a landing lock whose first line is no pid as naming none", () => {

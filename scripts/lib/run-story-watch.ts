@@ -34,6 +34,8 @@ const FIRST_PUSH_MS = 30 * 60 * 1000;
 export type WatchDeps = {
   /** One git command in `cwd`. */
   git(cwd: string, ...args: string[]): GitResult;
+  /** One git command in `cwd`, its stdout untrimmed (`gitRaw`): what the readers of git output parse. */
+  gitRaw(cwd: string, ...args: string[]): GitResult;
   /** Adds and seeds the run worktree of story `id` with branch `run/<id>` from `start` (`makeWorktree`). */
   makeWorktree(id: string, start: string): GitResult;
   /** The run worktree's path of story `id`. */
@@ -74,10 +76,10 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
   const ref = `origin/run/${id}`;
   const fetched = deps.git(root, "fetch", "origin", `run/${id}`);
   if (!fetched.ok) return `git fetch origin run/${id} failed: ${fetched.out}`;
-  const tip = deps.git(root, "rev-parse", ref);
+  const tip = deps.gitRaw(root, "rev-parse", ref);
   if (!tip.ok) return `${ref} unread: ${tip.out}`;
   const [storyPath, statePath] = storyPaths(id);
-  const story = deps.git(root, "show", `${ref}:${storyPath}`);
+  const story = deps.gitRaw(root, "show", `${ref}:${storyPath}`);
   if (!story.ok) return `${ref} has no ${storyPath}: ${story.out}`;
   let spec: Story;
   let state: StoryState = {};
@@ -87,7 +89,7 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
   } catch (e) {
     return `${ref}:${storyPath} does not parse: ${(e as Error).message}`;
   }
-  const stateText = deps.git(root, "show", `${ref}:${statePath}`);
+  const stateText = deps.gitRaw(root, "show", `${ref}:${statePath}`);
   if (stateText.ok) {
     let data: unknown;
     try {
@@ -195,7 +197,7 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
 /** Whether `main`'s copy of story `id`'s file says `done`: a landing merged it before. */
 function mainSaysDone(root: string, id: string, deps: WatchDeps): boolean {
   const [storyPath] = storyPaths(id);
-  const text = deps.git(root, "show", `main:${storyPath}`);
+  const text = deps.gitRaw(root, "show", `main:${storyPath}`);
   if (!text.ok) return false;
   try {
     return storyFront(parseStoryText(text.out.endsWith("\n") ? text.out : `${text.out}\n`).front).status === "done";
@@ -231,7 +233,8 @@ function finishLanding(root: string, id: string, deps: WatchDeps, done: LandingS
 }
 
 /**
- * The landing's merge: refuses (exit 2) unless the branch says `finishing` with no stop; else the run worktree from the
+ * The landing's merge: logs the branch's `cloudLog` lines once it has read the branch, as `watch: <id> cloud: <line>`;
+ * refuses (exit 2) unless the branch says `finishing` with no stop; else the run worktree from the
  * branch, the rewrite and the runner's `merge`, a stop of which is written into the record (exit 3). Null once merged.
  */
 async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number | null> {
@@ -241,6 +244,8 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
     return 2;
   }
   if ("stop" in branch) return failed(root, id, deps, branch.stop);
+  // The session's own runner log lines, which the state file carries back from the cloud.
+  for (const line of branch.state.cloudLog ?? []) deps.log(`watch: ${id} cloud: ${line}`);
   if (branch.spec.status !== "finishing") {
     deps.log(`watch: ${id} not landed: run/${id} says ${branch.spec.status}, not finishing`);
     return 2;
@@ -252,7 +257,7 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
   deps.log(`watch: ${id} landing run/${id} at ${branch.tip.slice(0, 12)}`);
   const made = deps.makeWorktree(id, `origin/run/${id}`);
   if (!made.ok) return failed(root, id, deps, `the run worktree from origin/run/${id} was not added: ${made.out}`);
-  const rewrite = rewriteStoryFiles(deps.worktree(id), id, deps.git);
+  const rewrite = rewriteStoryFiles(deps.worktree(id), id, deps.gitRaw);
   if (!rewrite.ok) return failed(root, id, deps, rewrite.out);
   deps.log(`watch: ${id} ${rewrite.out}`);
   const { status, ...spec } = branch.spec;
@@ -286,9 +291,9 @@ export async function landByHand(root: string, id: string, deps: WatchDeps): Pro
   return landStory(root, id, deps);
 }
 
-/** The branch's status, phase and stop, for the log and the record's `seen`. */
-function seenLine(id: string, b: Branch): string {
-  const stop = b.state.stop ? `, ${b.state.stop.parked ? "parked" : "stop"}: ${b.state.stop.reason}` : "";
+/** The branch's status, phase and counted stop (null for none, or one older than the fire), for the log. */
+function seenLine(id: string, b: Branch, counted: StoryState["stop"] | null): string {
+  const stop = counted ? `, ${counted.parked ? "parked" : "stop"}: ${counted.reason}` : "";
   return `watch: ${id} run/${id} at ${b.tip.slice(0, 12)}: status ${b.spec.status}, phase ${b.state.phase ?? "-"}${stop}`;
 }
 
@@ -379,7 +384,7 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     }
     let tip: string | null;
     try {
-      tip = remoteTip(root, `refs/heads/run/${id}`, deps.git);
+      tip = remoteTip(root, `refs/heads/run/${id}`, deps.gitRaw);
     } catch (e) {
       deps.log(`watch: ${id} ${(e as Error).message}`);
       continue;
@@ -416,7 +421,7 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
     const step = status === "finishing" ? nextEndStep(branch.spec.kind === REFILL_KIND, branch.state.spent ?? [], false) : null;
     const seen = { tip: branch.tip, status, step, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() };
     writeCloudRecord(root, id, { ...record, seen });
-    deps.log(seenLine(id, branch));
+    deps.log(seenLine(id, branch, stop));
     if (stop) {
       const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;
       recordStop(root, id, reason);

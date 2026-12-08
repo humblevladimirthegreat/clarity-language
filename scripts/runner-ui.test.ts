@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR, storyStateFile } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
 import {
   backlogWhere,
@@ -224,7 +224,7 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(bad.text), { ok: false, message: "skipRetro must be true or false" });
   });
 
-  it("writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
+  it("bug K: writes only the key a body gives, keeping the others, and clears a key sent as null", async () => {
     const file = '{"ceiling": 80, "stories": 1, "parallel": 2, "skipRetro": true}';
     writeSettings(root, parseSettings(file) as RunnerSettings);
     const read = () => {
@@ -519,6 +519,18 @@ describe("runner-ui server", () => {
     assert.equal(await storyCloud(), "stopped");
   });
 
+  it("shows a story whose cloud record does not parse as unusable in the backlog, with why", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText(lone));
+    const file = cloudRecordPath(root, "lone");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "{");
+    const view = JSON.parse((await send("GET", "/api/backlog")).text).items[0].stories[0];
+    assert.equal(view.cloud, "unusable");
+    assert.match(view.cloudError, /lone\.json is not usable: /);
+  });
+
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
@@ -543,7 +555,7 @@ describe("runner-ui server", () => {
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
 
-  it("starts no watcher on a status poll for a record whose landing is under way", async () => {
+  it("bug H: starts no watcher on a status poll for a record whose landing is under way", async () => {
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     writeCloudRecord(root, "a", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead });
     const lock = landingLockPath(root, "a");
@@ -580,8 +592,8 @@ describe("runner-ui page", () => {
     // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the last
     // session recorded, from before this `fired`.
     const again: CloudView = { ...fired, fired: "2026-12-07T12:00:00Z" };
-    const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudStep({ ...again, seen }), { word: "2", tone: "ok", title: "status: running" });
+    const seen = { tip: "abc", status: "running", phase: "P2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
+    assert.deepEqual(cloudStep({ ...again, seen }), { word: "P2", tone: "ok", title: "status: running" });
   });
 
   it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
@@ -633,8 +645,17 @@ describe("runner-ui page", () => {
     assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
     assert.equal(backlogWhere(null, "held"), "in cloud, held");
     assert.equal(backlogWhere(null, null), null);
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: true }, "running"), "in cloud");
-    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, cloud: false }, null), null);
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: true }, "running"), "in cloud");
+    assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: false }, null), null);
+  });
+
+  it("reads a backlog row whose cloud record is not usable as cloud record unusable, and offers it what no record gets", () => {
+    assert.equal(backlogWhere(null, "unusable"), "cloud record unusable");
+    assert.equal(statusCellText(statusCell({ status: "todo" }, null, "unusable")), "todo (cloud record unusable)");
+    const lone: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: "unusable", cloudBlock: null };
+    assert.deepEqual(cloudAction(lone), cloudAction({ ...lone, cloud: null }));
+    assert.equal(cloudAction({ ...lone, cloudReady: false }), null);
+    assert.equal(cloudAction({ ...lone, cloudSafe: false }), null);
   });
 
   it("shows a finishing story in its retro as retro, on its card, its backlog cell and its epic's summary, never as finishing", () => {
@@ -670,6 +691,34 @@ describe("runner-ui page", () => {
     assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 retro, 2 todo · 2 phases (2 unsized) · spend 3");
   });
 
+  it("shows a stopped or held slot story in its backlog cell as its card does, not by its phase alone", () => {
+    const slot: CardSlot & { id: string } = {
+      id: "s",
+      epic: "e",
+      status: "running",
+      step: null,
+      phase: "P2",
+      phases: ["P1", "P2"],
+      rest: false,
+      stop: null,
+      held: null,
+    };
+    const backlog = { status: "running" };
+    const stopped = { ...slot, stop: { reason: "verify failed", parked: false } };
+    const held = { ...slot, held: { by: "sib", paths: ["src/a.ts"] } };
+    for (const [one, word] of [
+      [stopped, "stopped at P2"],
+      [held, "held"],
+    ] as const) {
+      const card = storyCardView(one, false, true).stage;
+      assert.equal(card.word, word);
+      const [live] = liveStories({ running: true, stories: [one], cloud: [] });
+      assert.ok(live);
+      assert.deepEqual([live.stop, live.held], [one.stop, one.held]);
+      assert.deepEqual(statusCell(backlog, live, null), { word: card.word, tone: card.tone, title: card.title, where: null });
+    }
+  });
+
   it("offers Cancel for a held story and confirms a launch the slot checks would hold", () => {
     assert.equal(cloudAction({ ...story, cloud: "held" })?.path, "cancel");
     assert.equal(cloudAction({ ...story, cloud: "held" })?.confirm, "Cancel lone's held cloud run?");
@@ -691,7 +740,7 @@ describe("runner-ui page", () => {
   /** An input holding `value`, checked or not. */
   const typed = (value: string, checked = false): InputState => ({ value, checked });
 
-  it("sends only the settings field that changed", () => {
+  it("bug K: sends only the settings field that changed", () => {
     assert.deepEqual(settingsBody("ceiling", typed(" 80 ")), { ceiling: 80 });
     assert.deepEqual(settingsBody("stories", typed("")), { stories: null }, "an emptied stories clears it");
     assert.deepEqual(settingsBody("parallel", typed("3")), { parallel: 3 });
@@ -704,7 +753,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("stopAt", typed(""), now), { stopAt: null }, "a cleared picker clears stopAt");
   });
 
-  it("a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
+  it("bug K: a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
     const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, fableOverride: true };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);

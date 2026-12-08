@@ -146,10 +146,14 @@ function landingHolder(file: string): z.infer<typeof landingLockSchema> | null {
   return parsed.success ? parsed.data : { pid: 0, since };
 }
 
-/** Whether `holder` of the lock `file` is live: its pid alive, or a file naming none yet that is still being written. */
+/**
+ * Whether `holder` of the lock `file` is live: its pid alive and not reused since the file's last write (`alive`'s
+ * `since`), or a file naming none yet that is still being written.
+ */
 function holderLive(file: string, holder: { pid: number }): boolean {
-  if (holder.pid > 0) return alive(holder.pid);
-  return Date.now() - (statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0) < LANDING_LOCK_WRITING_MS;
+  const mtime = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+  if (holder.pid > 0) return alive(holder.pid, mtime);
+  return Date.now() - (mtime ?? 0) < LANDING_LOCK_WRITING_MS;
 }
 
 /** Whether story `id` has a landing under way: its landing lock names a live pid. */

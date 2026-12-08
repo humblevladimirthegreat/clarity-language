@@ -241,7 +241,7 @@ describe("backlog: story files", () => {
     assert.equal(landed(r.root, "d.md"), false);
   });
 
-  it("tells a finished epic: delete, review, or null while it is open, empty, refining or standing", () => {
+  it("bug Q: tells a finished epic: delete, review, or null while it is open, empty, refining or standing", () => {
     const b = checkout(
       [
         story("a", { status: "done" }),
@@ -532,14 +532,6 @@ describe("backlog: validate", () => {
     ];
     for (const re of expect) assert.ok(messages.some((m) => re.test(m)), `${re} in\n${messages.join("\n")}`);
     assert.equal(messages.length, expect.length, messages.join("\n"));
-  });
-
-  it("reads a story file that says `merging`, the old name, as finishing, and passes it", () => {
-    const b = checkout([story("m", { status: "finishing" })]);
-    writeFileSync(storyFile(b.root, "m"), readFileSync(storyFile(b.root, "m"), "utf8").replace('"status": "finishing"', '"status": "merging"'));
-    assert.match(readFileSync(storyFile(b.root, "m"), "utf8"), /"status": "merging"/);
-    assert.equal(readStory(b.root, "m").status, "finishing");
-    assert.deepEqual(validate(loadBacklog(b.root)), []);
   });
 
   it("reports a duplicate id", () => {

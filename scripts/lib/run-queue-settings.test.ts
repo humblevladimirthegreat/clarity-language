@@ -205,7 +205,7 @@ describe("run-queue settings file", () => {
     assert.match(USAGE, /--stop \[now\|after-story \[<id>\]\|clear\]/);
   });
 
-  it("setRunKeys keeps an absent key, so a merge's count survives a ceiling change; null clears", () => {
+  it("bug K: setRunKeys keeps an absent key, so a merge's count survives a ceiling change; null clears", () => {
     checkout();
     writeSettings(root, countedMerge(settingsOf({ ceiling: 90, stories: 4 })));
     const kept = settingsOf({ ceiling: 80, stories: 3 });

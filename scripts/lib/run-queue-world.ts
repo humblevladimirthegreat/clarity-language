@@ -214,7 +214,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
-    planCheck: () => ({ issues: [], notes: [], ...w.checkHook?.(w.checks++) }),
+    planCheck: () => {
+      const count = w.checks++;
+      return { issues: [], notes: [], ...w.checkHook?.(count) };
+    },
     subagents: (): SubagentSpan[] => [],
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: (line) => w.lines.push(line),

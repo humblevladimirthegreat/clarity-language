@@ -98,7 +98,7 @@ describe("run-queue-state", () => {
     assert.equal(stepCost(new Map(), new Map()), 0);
   });
 
-  it("keeps going past a done story's own state file, which sits beside its story file in done/", () => {
+  it("bug G: keeps going past a done story's own state file, which sits beside its story file in done/", () => {
     const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
     mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
     writeFileSync(join(root, DONE_STORIES_DIR, "p.md"), "---\nstatus: done\n---\n");

@@ -116,6 +116,40 @@ describe("run-queue: a plan its last phase left in the tree", () => {
     assert.notEqual(planFile(lone.deps.worktree("alpha"), "alpha"), null);
     assert.ok(!lone.commits.includes(REMOVED));
   });
+
+  it("adds the landed clause to its epic's Status line when the plan holds no Decided by agent entries", async () => {
+    const cwd = w.deps.worktree("alpha");
+    const epic = join(cwd, EPICS_READY_DIR, "alpha-epic.md");
+    let paths: string[] = [];
+    w.gitHook = (at, args) => {
+      if (at === cwd && args[0] === "commit" && args[2] === REMOVED) paths = args.slice(args.indexOf("--") + 1);
+      return null;
+    };
+    leaveBehind(w, 2);
+    const write = w.afterPhase!;
+    w.afterPhase = (count) => {
+      write(count);
+      mkdirSync(join(cwd, EPICS_READY_DIR), { recursive: true });
+      writeFileSync(epic, "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n");
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(readFileSync(epic, "utf8"), "# Epic\n\n**Status:** READY, 2026-12-01. Plan `alpha.md` landed 2026-12-05.\n**Priority:** 1\n\n## Problem\n");
+    assert.ok(paths.includes(`${EPICS_READY_DIR}/alpha-epic.md`), paths.join(" "));
+    assert.ok(!w.lines.some((l) => l.includes("no landed clause")));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("removes a lone story's plan with no Decided by agent entries with no stop, and logs that no clause was written", async () => {
+    const lone = make(true);
+    leaveBehind(lone, 2);
+    assert.equal(await new QueueRun(lone.deps, { resume: false }).run(), 0);
+    assert.equal(lone.story("alpha").stop, undefined);
+    assert.equal(planFile(lone.deps.worktree("alpha"), "alpha"), null);
+    assert.ok(lone.commits.includes(REMOVED));
+    assert.ok(lone.lines.includes("run-queue: alpha no landed clause was written for the plan `alpha.md` (alpha is a lone story)"), lone.lines.join("\n"));
+    assert.equal(lone.story("alpha").status, "done");
+  });
+
   it("lands a plan with no phase left on the resume after the user's decision, and merges", async () => {
     const one = world(["alpha"], { planPhases: 1 });
     worlds.push(one);

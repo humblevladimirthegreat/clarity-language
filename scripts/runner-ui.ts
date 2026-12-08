@@ -5,11 +5,17 @@
 // (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
-// `/api/story?id=ID` (a story's path, frontmatter and Markdown body);
+// `/api/story?id=ID` (a story's path, frontmatter and Markdown body); `/api/log?name=NAME&from=BYTE` answers
+// `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
+// that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,cloud,cancel}`, each answering
-// `{ ok, message }` (200, or 409 for a refusal); `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
-// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority` sets a story's or
-// an epic's priority in its file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
+// `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
+// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel` and `fableOverride`, where an
+// absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
+// standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
+// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority`
+// (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that file's priority, a missing or `null` one clearing it,
+// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
 // file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
