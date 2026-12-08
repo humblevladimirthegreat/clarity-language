@@ -165,6 +165,18 @@ describe("run-queue settings file", () => {
     assert.deepEqual(setRunKeys(root, { ceiling: 80, plans: 2 }), settingsOf({ ceiling: 80, plans: 2 }));
   });
 
+  it("setRunKeys keeps an absent key, so a merge's count and an asked stop survive a ceiling change; null clears", () => {
+    checkout();
+    const counted = countedMerge(stopLimits(settingsOf({ ceiling: 90, plans: 4 }), "after-plan", 2));
+    writeSettings(root, counted);
+    const kept = settingsOf({ ceiling: 80, plans: 1, stopAfter: { when: "plan", plans: 3 } });
+    assert.deepEqual(setRunKeys(root, { ceiling: 80 }), kept, "the counted plans and the stop stay");
+    assert.deepEqual(readSettings(settingsPath(root)), kept);
+    assert.deepEqual(setRunKeys(root, { skipRetro: true }), { ...kept, skipRetro: true }, "no run key given keeps both");
+    assert.deepEqual(setRunKeys(root, { ceiling: null }), { ...kept, ceiling: null, skipRetro: true }, "null clears the ceiling");
+    assert.deepEqual(setRunKeys(root, { plans: 5 }), settingsOf({ plans: 5, skipRetro: true }), "a plans the user changed still drops the stop");
+  });
+
   it("a launch writes its settings, and --status and --stop read and write them in place", () => {
     checkout();
     writeSettings(root, settingsOf({ phasePrice: 2, ceiling: 75 }));

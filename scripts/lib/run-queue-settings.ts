@@ -251,18 +251,22 @@ export function writeSettings(root: string, settings: RunnerSettings): void {
 }
 
 /**
- * Sets the run keys `ceiling` and `plans`, and `skipRetro` when `keys` gives it, in the settings file, making the file
- * (all defaults) when there is none. A `plans` set to a new value drops a `stopAfter`, whose `plans` it replaces. The
- * settings the file then holds, or the message naming why they are refused (nothing is written then).
+ * Sets the run keys `ceiling`, `plans` and `skipRetro` that `keys` gives in the settings file, making the file (all
+ * defaults) when there is none. An absent (or `undefined`) key keeps the file's value, and `null` clears it: the UI
+ * sends only the key the user changed, so a `plans` a merge counted down is never written back. A `plans` set to a new
+ * value drops a `stopAfter`, whose `plans` it replaces. The settings the file then holds, or the message naming why
+ * they are refused (nothing is written then).
  */
-export function setRunKeys(root: string, keys: { ceiling: number | null; plans: number | null; skipRetro?: boolean }): RunnerSettings | string {
+export function setRunKeys(root: string, keys: { ceiling?: number | null; plans?: number | null; skipRetro?: boolean }): RunnerSettings | string {
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;
   const base: RunnerSettings = existing ?? { ...NO_STANDING, ...NO_RUN_KEYS };
   const skipRetro = keys.skipRetro ?? base.skipRetro;
-  const stopAfter = keys.plans === base.plans ? base.stopAfter : null;
-  const checked = parseSettings(formatSettings({ ...base, ceiling: keys.ceiling, plans: keys.plans, stopAfter, skipRetro }));
+  const ceiling = keys.ceiling === undefined ? base.ceiling : keys.ceiling;
+  const plans = keys.plans === undefined ? base.plans : keys.plans;
+  const stopAfter = plans === base.plans ? base.stopAfter : null;
+  const checked = parseSettings(formatSettings({ ...base, ceiling, plans, stopAfter, skipRetro }));
   if (typeof checked === "string") return checked;
   writeAtomic(file, formatSettings(checked));
   return checked;

@@ -25,6 +25,7 @@ import {
   liveStories,
   when,
 } from "./cloud-view.ts";
+import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField } from "./settings-form.ts";
 import { reloadMark, type StoryMark } from "./story-marks.ts";
 
 // ---- The API's shapes ----
@@ -879,12 +880,16 @@ const startButton = byId<HTMLButtonElement>("start");
 const resumeButton = byId<HTMLButtonElement>("resume");
 const reloadButton = byId<HTMLButtonElement>("reload");
 const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
-// An edit not yet written, or refused: the poll leaves the inputs as the user left them.
-let formDirty = false;
-
-function runKey(value: unknown): string {
-  return typeof value === "number" ? String(value) : "";
-}
+const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelectElement> = {
+  ceiling: ceilingInput,
+  plans: plansInput,
+  parallel: parallelSelect,
+  skipRetro: skipRetroInput,
+};
+// The fields typed into and not yet applied (until the input is left), and the fields applied with no answer yet: the
+// poll leaves both as the user left them, and refreshes every other input.
+const typing = new Set<SettingsField>();
+const pending = new Set<SettingsField>();
 
 /** The stop the settings file asks of a running runner, as its button's `data-stop`; null for none. */
 function stopSet(status: RunnerStatus): string | null {
@@ -904,11 +909,10 @@ function renderControls(status: RunnerStatus): void {
   const stop = stopSet(status);
   for (const button of stopButtons) press(button, button.dataset.stop === stop);
   press(reloadButton, status.running && status.settings?.reload === true);
-  if (!formDirty) {
-    ceilingInput.value = runKey(status.settings?.ceiling);
-    plansInput.value = runKey(status.settings?.plans);
-    parallelSelect.value = String(status.settings?.parallel ?? 1);
-    skipRetroInput.checked = status.settings?.skipRetro === true;
+  for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
+    const input = settingsInputs[field];
+    if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = state.checked;
+    else input.value = state.value;
   }
 }
 
@@ -917,18 +921,26 @@ function numberOrNull(input: HTMLInputElement): number | null {
   return text === "" ? null : Number(text);
 }
 
-/** Writes the settings as the inputs hold them, at once: a refusal keeps the inputs as they are, beside its message. */
-function applySettings(): void {
-  const body = { ceiling: numberOrNull(ceilingInput), plans: numberOrNull(plansInput), skipRetro: skipRetroInput.checked, parallel: Number(parallelSelect.value) };
-  void post("settings", body).then((answer) => {
-    if (answer.ok) formDirty = false;
-  });
+/**
+ * Writes the one field the user changed, as its input holds it, at once; the server keeps every other key. Once the
+ * answer comes back the field is no longer being edited: the next poll shows the server's value, which after a
+ * refusal puts the input back, while the refusal's message stays shown.
+ */
+function applySettings(field: SettingsField): void {
+  const input = settingsInputs[field];
+  const checked = input instanceof HTMLInputElement && input.checked;
+  typing.delete(field);
+  pending.add(field);
+  void post("settings", settingsBody(field, { value: input.value, checked })).finally(() => pending.delete(field));
 }
 
-for (const input of [ceilingInput, plansInput, parallelSelect, skipRetroInput]) {
-  input.addEventListener("input", () => (formDirty = true));
-  // A number applies on Enter or on leaving its input; the select and the checkbox as soon as they change.
-  input.addEventListener("change", applySettings);
+for (const field of SETTINGS_FIELDS) {
+  const input = settingsInputs[field];
+  input.addEventListener("input", () => typing.add(field));
+  // A number applies on Enter or on leaving its input; the select and the checkbox as soon as they change. Leaving an
+  // input typed back to its value (no change) ends the edit too, so the poll refreshes it again.
+  input.addEventListener("change", () => applySettings(field));
+  input.addEventListener("blur", () => typing.delete(field));
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());

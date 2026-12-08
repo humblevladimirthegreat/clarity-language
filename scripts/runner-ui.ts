@@ -93,9 +93,12 @@ function refused(status: number, message: string): Answer {
   return { status, body: { ok: false, message } };
 }
 
-/** A body key read as a run key: absent is null; any other value goes to the settings parser, which names a bad one. */
-function runKey(body: Record<string, unknown>, key: string): number | null {
-  return (body[key] ?? null) as number | null;
+/**
+ * A body key read as a run key: absent is `undefined`, which keeps the file's value; `null` clears it; any other value
+ * goes to the settings parser, which names a bad one.
+ */
+function runKey(body: Record<string, unknown>, key: string): number | null | undefined {
+  return key in body ? (body[key] as number | null) : undefined;
 }
 
 /** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
@@ -130,9 +133,9 @@ function control(root: string, action: string, body: Record<string, unknown>, la
 }
 
 /**
- * Writes the keys the body gives through the settings parser: the run keys (`ceiling`, `plans`, absent as null, and
- * `skipRetro` when the body has it), and the standing key `parallel` when the body has it. A body with only `parallel`
- * leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
+ * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `plans` and `skipRetro`, and
+ * the standing key `parallel`. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * the one field the user changed. A body with only `parallel` leaves the run keys as they are. The run keys go first, since the parser refuses a new file with no limit; a refused
  * `parallel` leaves the file as they left it.
  */
 function settings(root: string, body: Record<string, unknown>): Answer {
