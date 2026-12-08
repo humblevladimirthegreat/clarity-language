@@ -29,20 +29,3 @@ One cause passed the bar, on tokens only. No time cause reached 5 minutes of the
    - (c) Merge its items, as this planner did.
 
    **Recommendation:** (a), with **low** confidence. It costs no planner calls and keeps the warning honest, and B1 finished in one worker. The rule in `planning.md` is the user's, so the choice is theirs.
-
-## Ledger watch
-
-- OPT-003: not exercised, no `probe` warning on the planner's or conductors' brief lines; the rows units F1, F2 and F3 took 7 to 9 calls and 45k to 57k each
-- OPT-011: not exercised, no conductor Bash call ran to its timeout, and all three conductor processes exited within 1 s of their report
-- OPT-016: not exercised, no unit needed a continuation
-- OPT-017: not exercised, no unit corrected a move target or an anchor; B1 checked its three anchors in 1 call
-- OPT-018: not exercised, the planner applied nothing in the worktree, and no count from a trial was wrong
-- OPT-020: no effect, the style tail S1 (a `style-editor`, told to run no verify) reworded a badge label to *takes no part* and ran no `grammar-rows --prose`; phase 3's full verify failed on it (76 s, then 3 conductor calls and 33k to find the line); B1, the one worker on judged pages, ran `--prose` after its scoped verify with 0 no verdict
-- OPT-023: not exercised, the planner's 6 `brief --phase` runs and the conductors' runs each printed brief lines, never *no units to brief*
-- OPT-024: not exercised, no worker edited a file under `data/`
-- OPT-025: not exercised, no worker met a `no verdict` line; the phase 3 conductor spent 3 calls (46 to 48) finding one under 129 `(judged)` lines of a full verify, which the entry's `--changed` change does not cover
-- OPT-026: not exercised, a queue run has no runner session
-- OPT-027: not exercised, the planner and the three conductors exited 0
-- OPT-029: not exercised, the planner's first brief lines had `[split]` on T1 and B1, `[realize]` on F1 and no `[large]`; no unit needed a continuation
-- OPT-030: not exercised, no worker read a code file of over 1,000 lines whole; B1 read `render.ts` and `scripts/grammar-rows.ts` in ranges of about 1k tokens
-- OPT-031: helped, 3 of 3 conductors ran the start save after the baseline ended, with `git status --short` first; phase 1 restored `src/generated/word-parser.js` (1 call), phase 2's save reused its record, no unit ran the engines, and no launch waited (phase 1's workers started 58 s in)
