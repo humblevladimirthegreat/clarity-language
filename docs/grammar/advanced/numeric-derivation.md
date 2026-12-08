@@ -11,7 +11,7 @@ Sections named by data:
 - #quasi-the-shape-of-a-kind: 2 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
-- #scalar-digit-morphs-n-n: 2 grammar row cites (src/grammar/)
+- #scalar-digit-morphs-n-n: 1 grammar row cite (src/grammar/)
 - #null-anti-null-by-pos-0-0: 4 grammar row cites (src/grammar/)
 - #a-kind-wiped-out-or-left-as-a-residue: 3 grammar row cites (src/grammar/)
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
