@@ -1,7 +1,7 @@
 // Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -282,5 +282,50 @@ describe("token-report --gaps and Flags", () => {
 
   it("flags no heavy run outside a worker, and says none when nothing is flagged", () => {
     assert.match(run("--session", "gggg"), /## Flags: kind, transcript, calls, weighted tokens, what \(0 candidates\)\n {2}none/);
+  });
+});
+
+describe("token-report --story and --retro", () => {
+  let root = "";
+  let projects = "";
+  before(() => {
+    root = realpathSync(mkdtempSync(join(tmpdir(), "story-cli-root-")));
+    projects = mkdtempSync(join(tmpdir(), "story-cli-projects-"));
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    const done = join(root, "docs", "backlog", "done");
+    mkdirSync(done, { recursive: true });
+    writeFileSync(join(done, "demo.md"), `---\n${JSON.stringify({ status: "done", epic: null })}\n---\n\nBody.\n`);
+    writeFileSync(join(done, "demo.state.json"), JSON.stringify({ phases: ["1"], spent: [{ step: "phase 1", points: 2 }], sessions: ["c1000000-1", "gone0000-1"] }));
+    mkdirSync(join(root, "tmp", "state"), { recursive: true });
+    const line = { proposal: "demo.md", phase: "1", session: "c1000000-1", start: "2026-01-01T10:00:00.000Z", end: "2026-01-01T10:09:00.000Z", exit: 0, cost_usd: 1 };
+    writeFileSync(join(root, "tmp", "state", "full-runs.jsonl"), JSON.stringify(line) + "\n");
+    const folder = join(projects, `${root.replace(/[^A-Za-z0-9]/g, "-")}--claude-worktrees-demo`);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "c1000000-1.jsonl"), transcript([bash("ls docs"), bash("ls src")]));
+  });
+  after(() => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(projects, { recursive: true, force: true });
+  });
+  const story = (...args: string[]) =>
+    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+
+  it("refuses --retro without --story", () => {
+    assert.throws(() => execFileSync("node", ["scripts/token-report.mjs", "--retro"], { cwd: REPO_ROOT, encoding: "utf8", stdio: "pipe" }), /--retro needs --story/);
+  });
+
+  it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", () => {
+    const out = story("--story", "demo");
+    assert.match(out, /^Token report for story demo\n1 sessions, 0 subagents/);
+    assert.match(out, /## Steps\n\nphase 1: 2 pts\n {2}c1000000 conductor 1: \$\S+ \(recorded \$1\.00\)/);
+    assert.match(out, /No transcript: gone0000-1/);
+    assert.ok(out.indexOf("## Steps") < out.indexOf("## Phases") && out.indexOf("## Phases") < out.indexOf("## Spend by component"));
+  });
+
+  it("--story --retro prints the compact view in its order", () => {
+    const out = story("--story", "demo", "--retro");
+    const order = ["## Steps", "## Phases", "## Gaps over 2 min", "## The 1 costliest transcripts", "## Flags", "## Recurring shapes", "## Hook fires", "## Phase reports"].map((h) => out.indexOf(h));
+    assert.ok(order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1]!)), String(order));
+    assert.doesNotMatch(out, /## Spend by component|## Skipped since/);
   });
 });

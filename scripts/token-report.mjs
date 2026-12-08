@@ -3,6 +3,7 @@
 // subagents/), so a change to agent rules can be checked against earlier numbers.
 //
 // Run: npm run token-report -- [--since 2026-11-04] [--until 2026-11-07] [--skip <session id>] [--dir <path>]
+//      npm run token-report -- --story <id> [--retro]
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
 //   --skip             leave out a session (for example the one running the report)
 //   --dir              transcript folder (default ~/.claude/projects/<slug of this repo's path>)
@@ -34,13 +35,39 @@
 //   --show <t>:<from>-<to>  only this section: tool calls <from> to <to> of transcript <t> (a subagent id
 //                      prefix, or main for the session given by --session), each with its number, cost,
 //                      the assistant text before it and its tool input (each trimmed to about 300
-//                      characters), and its result's size; never the result's body
-//   --agent / --session without --since search all dates. The Recurring shapes section counts, over every
-//   subagent in the window, the scratch scripts written or run and the greps repeated in 3 or more of them
-//   (under --agent / --session only the shapes the selected transcripts used).
-//   With --session, the Hook fires section follows it: from tmp/state/hook-fires.jsonl (one line per hook
-//   deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted per
-//   hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
+//                      characters), and its result's size; never the result's body. With --story, which
+//                      has several sessions, main:<session id prefix>:<from>-<to> names one of them
+//   --story <id>       one story's run, in place of --dir and --session: the sessions its state file
+//                      (docs/backlog/stories/ or done/) names and every session of its lines in the main
+//                      checkout's tmp/state/full-runs.jsonl (and docs/plans/run-state/<id>/full-runs.jsonl),
+//                      each found in whichever folder of this repo under ~/.claude/projects holds it (the
+//                      main checkout's, and any run or unit worktree's; TOKEN_REPORT_PROJECTS names another
+//                      projects folder), with their subagents, of any date. Run it from any checkout of the
+//                      repo. --agent, --calls, --top and --show narrow it as they narrow a folder. The
+//                      report gains, after its header:
+//                        Steps   each step of the state's spent and each session in it: dollars (beside the
+//                                cost_usd full-runs.jsonl recorded), weighted tokens, minutes, exit, model,
+//                                a planner's tag (revise, trim), and the step's share of the usage window
+//                                where tmp/state/rate-limits.jsonl brackets it; then the sessions whose
+//                                transcript was found nowhere
+//                        Phases  each phase's minutes, its critical path (the conductor's own minutes plus
+//                                its slowest unit's) and its minutes waiting on the heavy-build lock
+//                                (tmp/state/heavy-runs.jsonl)
+//                      and the Hook fires section over its sessions, from the main checkout's log
+//   --retro            with --story only: the compact view the retro reads, of the whole story (it ignores
+//                      --agent, --calls, --gaps and --show), each capped section keeping its costliest rows
+//                      and ending "… N more left out": Steps; Phases; gaps over 2 minutes (the 30 longest);
+//                      the 5 costliest transcripts, each with its 10 costliest calls in --calls row format;
+//                      Flags (the 40 costliest); Recurring shapes (15); Hook fires (20 hook and kind rows);
+//                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
+//                      epic's done stories that skipped their retro since its last recorded one, each with
+//                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
+//   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
+//   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
+//   more of them (under --agent / --session only the shapes the selected transcripts used).
+//   With --session or --story, the Hook fires section follows it: from tmp/state/hook-fires.jsonl (one line
+//   per hook deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted
+//   per hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
 //   when the file is missing or no line matches.
 //   The Flags section lists each waste candidate of the selected transcripts with its transcript, tool
 //   call numbers and the weighted tokens (cost plus carry) of its costly call, named by one word:
@@ -78,9 +105,12 @@ import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
+import { mainCheckoutRoot, phaseLines, readHeavyRuns, resolveStory, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const USAGE =
+  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO]";
 
 function parseArgs(argv) {
   const day = (d) => d.toISOString().slice(0, 10);
@@ -94,24 +124,36 @@ function parseArgs(argv) {
     top: undefined,
     show: undefined,
     gaps: undefined,
+    story: undefined,
+    retro: false,
     dir: path.join(os.homedir(), ".claude", "projects", root.replace(/[^A-Za-z0-9]/g, "-")),
   };
   let explicitSince = false;
+  let explicitDir = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === "--calls") {
-      opts.calls = true;
+    if (flag === "--calls" || flag === "--retro") {
+      opts[flag.slice(2)] = true;
       continue;
     }
-    const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps" }[flag];
+    const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps", "--story": "story" }[flag];
     if (!key || argv[i + 1] === undefined) {
-      console.error(`Unknown or incomplete argument: ${flag}\nUsage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH] [--agent ID_OR_TEXT|main] [--session ID[,ID…]] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main:FROM-TO]`);
+      console.error(`Unknown or incomplete argument: ${flag}\n${USAGE}`);
       process.exit(2);
     }
     opts[key] = argv[++i];
     if (key === "since") explicitSince = true;
+    if (key === "dir") explicitDir = true;
   }
-  if ((opts.agent || opts.session || opts.show) && !explicitSince) opts.since = "";
+  if (opts.retro && !opts.story) {
+    console.error(`--retro needs --story <id>\n${USAGE}`);
+    process.exit(2);
+  }
+  if (opts.story && (explicitDir || opts.session)) {
+    console.error("--story finds its own transcripts: give it without --dir and --session");
+    process.exit(2);
+  }
+  if ((opts.agent || opts.session || opts.show || opts.story) && !explicitSince) opts.since = "";
   if (opts.top !== undefined) {
     opts.top = Number(opts.top);
     if (!Number.isInteger(opts.top) || opts.top < 1) {
@@ -127,16 +169,16 @@ function parseArgs(argv) {
     }
   }
   if (opts.show !== undefined) {
-    const m = /^([^:]+):(\d+)-(\d+)$/.exec(opts.show);
-    if (!m) {
-      console.error("--show takes <agent id prefix | main>:<from>-<to>, such as --show a1b2c3:12-18");
+    const m = /^([^:]+)(?::([^:]+))?:(\d+)-(\d+)$/.exec(opts.show);
+    if (!m || (m[2] !== undefined && m[1] !== "main")) {
+      console.error("--show takes <agent id prefix | main[:<session id prefix>]>:<from>-<to>, such as --show a1b2c3:12-18");
       process.exit(2);
     }
-    if (m[1] === "main" && !opts.session) {
-      console.error("--show main:… needs --session <id>");
+    if (m[1] === "main" && !opts.session && !opts.story) {
+      console.error("--show main:… needs --session <id> or --story <id>");
       process.exit(2);
     }
-    opts.show = { who: m[1], from: Number(m[2]), to: Number(m[3]) };
+    opts.show = { who: m[1], session: m[2], from: Number(m[3]), to: Number(m[4]) };
   }
   return opts;
 }
@@ -145,14 +187,23 @@ const opts = parseArgs(process.argv.slice(2));
 
 // ---------- report ----------
 
-let listed;
+// --story reads its run from the main checkout of the checkout it is run in, and its transcripts from every folder of the repo.
+let mainRoot, run, inWindow;
 try {
-  listed = listTranscripts(opts.dir, { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] });
+  if (opts.story) {
+    mainRoot = mainCheckoutRoot();
+    run = resolveStory(mainRoot, opts.story);
+    inWindow = storyAnalyses(run).filter((x) => x.n > 0);
+  } else {
+    const listed = listTranscripts(opts.dir, { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] });
+    inWindow = listed.map(analyse).filter((x) => x.n > 0);
+  }
 } catch (e) {
   console.error(e.message);
   process.exit(1);
 }
-const inWindow = listed.map(analyse).filter((x) => x.n > 0);
+// A story's hook fires are the main checkout's log.
+const hookFireLog = process.env.HOOK_FIRE_LOG || (mainRoot ? path.join(mainRoot, "tmp", "state", "hook-fires.jsonl") : tmpPath("state", "hook-fires.jsonl"));
 // --agent main picks the main transcripts, and no subagent.
 const mainOnly = opts.agent?.toLowerCase() === "main";
 const selected = (x) => {
@@ -172,31 +223,64 @@ const withDescendants = (picked) => {
   return inWindow.filter((x) => picked.includes(x) || (x.sub && ids.has(x.id)));
 };
 // --session alone keeps the session and its subagents; --agent keeps only subagents, --agent main only mains.
-const all = opts.agent || opts.session ? withDescendants(inWindow.filter(selected)) : inWindow;
+// --retro reports the whole story.
+const all = (opts.agent || opts.session) && !opts.retro ? withDescendants(inWindow.filter(selected)) : inWindow;
 const total = totalCost(all);
-if (!total) {
-  console.log(opts.agent || opts.session ? `No transcript in ${opts.dir} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${opts.dir} between ${opts.since} and ${opts.until}.`);
-  process.exit(0);
-}
 const print = (lines) => {
   for (const line of lines) console.log(line);
 };
+if (!total) {
+  if (opts.story) {
+    console.log(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
+    if (run.missing.length) console.log(`No transcript: ${run.missing.join(", ")}`);
+  } else {
+    console.log(opts.agent || opts.session ? `No transcript in ${opts.dir} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${opts.dir} between ${opts.since} and ${opts.until}.`);
+  }
+  process.exit(0);
+}
 
-// --show prints only its own section.
-if (opts.show) {
-  const { lines, found } = showLines(all, opts.show);
+// --show prints only its own section; main:<session>: picks one session's main transcript.
+if (opts.show && !opts.retro) {
+  const from = opts.show.session ? all.filter((x) => x.sub || x.session.startsWith(opts.show.session)) : all;
+  const { lines, found } = showLines(from, opts.show);
   print(lines);
   process.exit(found ? 0 : 1);
 }
 
 const mains = all.filter((x) => !x.sub);
 const subs = all.filter((x) => x.sub);
+const storySessions = run ? run.sessions.map((s) => s.id) : [];
 
-console.log(`Token report ${opts.since || "the start"} → ${opts.until === "9999" ? "now" : opts.until}${opts.session ? `, session ${opts.session}` : ""}${opts.agent ? `, agent ${opts.agent}` : ""}`);
+console.log(
+  opts.story
+    ? `Token report for story ${opts.story}${run.epic ? ` (epic ${run.epic})` : ""}${opts.retro ? ", retro view" : ""}${opts.agent && !opts.retro ? `, agent ${opts.agent}` : ""}`
+    : `Token report ${opts.since || "the start"} → ${opts.until === "9999" ? "now" : opts.until}${opts.session ? `, session ${opts.session}` : ""}${opts.agent ? `, agent ${opts.agent}` : ""}`,
+);
 console.log(
   `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
 );
 
+if (opts.retro) {
+  // token-report-retro.ts reads the phase reports with run-queue-state.ts, which plain node cannot load: tsx loads it.
+  const { tsImport } = await import("tsx/esm/api");
+  const { retroLines, skippedStories } = await tsImport("./lib/token-report-retro.ts", import.meta.url);
+  print(
+    retroLines({
+      run,
+      analyses: inWindow,
+      readings: storyReadings(mainRoot),
+      heavyRuns: readHeavyRuns(mainRoot),
+      fires: hookFires(hookFireLog, storySessions),
+      skipped: skippedStories(mainRoot, run),
+      root,
+    }),
+  );
+  process.exit(0);
+}
+
+if (opts.story) {
+  print(["", ...stepLines(run, inWindow, storyReadings(mainRoot)), "", ...phaseLines(run, inWindow, readHeavyRuns(mainRoot))]);
+}
 print(spendLines(all));
 print(carryLines(all));
 print(largestLines(all));
@@ -204,7 +288,9 @@ print(flagLines(all));
 print(subagentLines(all, { mainOnly }));
 print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
 if (opts.session) {
-  print(hookLines(hookFires(process.env.HOOK_FIRE_LOG || tmpPath("state", "hook-fires.jsonl"), opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
+  print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));
+} else if (opts.story) {
+  print(hookLines(hookFires(hookFireLog, storySessions), inWindow));
 }
 print(skillLines(all));
 if (opts.calls) print(callLines(all, { top: opts.top, root }));

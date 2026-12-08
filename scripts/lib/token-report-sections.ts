@@ -180,7 +180,7 @@ function shapesOf(name: string, input: ToolInput): { shape: string; sample: stri
 
 type ShapeCount = { agents: Set<string>; calls: number; sample: string };
 
-/** Shapes found in at least `min` distinct subagents, most first. `only` limits them to shapes those transcripts used. */
+/** Shapes found in at least `min` distinct subagents, most first, all of them. `only` limits them to shapes those transcripts used. */
 function recurringShapes(subs: Analysis[], only: Analysis[] | undefined, min = 3): [string, ShapeCount][] {
   const byShape = new Map<string, ShapeCount>();
   for (const x of subs) {
@@ -197,19 +197,21 @@ function recurringShapes(subs: Analysis[], only: Analysis[] | undefined, min = 3
   if (only) for (const x of only) for (const call of x.toolCalls) for (const { shape } of shapesOf(call.name, call.input)) mine.add(shape);
   return [...byShape.entries()]
     .filter(([shape, e]) => e.agents.size >= min && (!only || mine.has(shape)))
-    .sort((a, b) => b[1].agents.size - a[1].agents.size || b[1].calls - a[1].calls)
-    .slice(0, 15);
+    .sort((a, b) => b[1].agents.size - a[1].agents.size || b[1].calls - a[1].calls);
 }
 
 /**
  * The *Recurring shapes* section: scratch scripts and greps in 3 or more of the window's subagents; when
- * `narrowed` (an `--agent` or `--session` selection), only the shapes the selected subagents in `all` used.
+ * `narrowed` (an `--agent` or `--session` selection), only the shapes the selected subagents in `all` used. It keeps
+ * the 15 most common; given a `cap`, it keeps that many and ends with how many it left out.
  */
-export function shapeLines(inWindow: Analysis[], all: Analysis[], opts: { narrowed: boolean }): string[] {
+export function shapeLines(inWindow: Analysis[], all: Analysis[], opts: { narrowed: boolean; cap?: number }): string[] {
   const windowSubs = inWindow.filter((x) => x.sub);
-  const recurring = recurringShapes(windowSubs, opts.narrowed ? all.filter((x) => x.sub) : undefined);
+  const every = recurringShapes(windowSubs, opts.narrowed ? all.filter((x) => x.sub) : undefined);
+  const recurring = every.slice(0, opts.cap ?? 15);
   const out = [`\n## Recurring shapes (in 3 or more of the window's ${windowSubs.length} subagents${opts.narrowed ? ", used by the selected ones" : ""}): subagents, calls, shape, sample`];
   for (const [shape, e] of recurring) out.push(`  ${String(e.agents.size).padStart(4)} ${String(e.calls).padStart(5)}  ${shape.padEnd(34)} ${e.sample.slice(0, 50)}`);
+  if (opts.cap !== undefined && every.length > recurring.length) out.push(`  … ${every.length - recurring.length} more left out`);
   if (!recurring.length) out.push("  none");
   return out;
 }
