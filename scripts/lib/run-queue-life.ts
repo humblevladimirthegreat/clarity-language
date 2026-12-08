@@ -11,12 +11,38 @@ import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { z } from "zod";
 
+import { assertNever } from "./assert-never.ts";
 import { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, readStory, refillSchema, stateFileSchema, stepCostSchema, stopSchema, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import { nextPhase } from "./run-queue-state.ts";
 
 // ---------------------------------------------------------------------------
 // The lifecycle
+
+export { MERGE_STEPS };
+/** A step of a merge, as a `merging` run's `merge` records the last one that ended, in `MERGE_STEPS`' order. */
+export type MergeStep = (typeof MERGE_STEPS)[number];
+
+/**
+ * How far a merge has come: 0 before its first step ended, else one more than the place in `MERGE_STEPS` of `step`,
+ * the last that ended, so a resumed merge goes on from the step after it.
+ */
+export function mergeProgress(step: MergeStep | undefined): number {
+  switch (step) {
+    case undefined:
+      return 0;
+    case "rebased":
+      return 1;
+    case "merged":
+      return 2;
+    case "folded":
+      return 3;
+    case "cleaned":
+      return 4;
+    default:
+      return assertNever(step, "merge step");
+  }
+}
 
 /** What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, a cloud run's log. */
 const history = {

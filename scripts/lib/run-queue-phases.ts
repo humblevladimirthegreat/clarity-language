@@ -13,6 +13,7 @@ import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } f
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
+import { mergeProgress, type MergeStep } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
@@ -179,8 +180,19 @@ function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
  * last phase's consolidation deletes it). Such a story only merges, so the drift check never holds it.
  */
 function phasesDone(tr: QueueRun, s: StoryRun): boolean {
-  if (s.spec.status === "merging") return true;
-  return s.spec.status === "running" && planText(tr.deps.worktree(s.id), s.id) === null;
+  const status = s.spec.status;
+  switch (status) {
+    case "todo":
+    case "planned":
+      return false;
+    case "running":
+      return planText(tr.deps.worktree(s.id), s.id) === null;
+    case "merging":
+    case "done":
+      return true;
+    default:
+      return assertNever(status, "story status");
+  }
 }
 
 /**
@@ -350,13 +362,9 @@ function closeEpic(root: string, story: Story): { files: string[]; line: string 
   }
 }
 
-/** The steps of a merge, in their order, as `StoryState.merge` records the last one that ended. */
-const MERGE_STEPS = ["rebased", "merged", "folded", "cleaned"] as const;
-type MergeStep = (typeof MERGE_STEPS)[number];
-
 /** Whether `story`'s merge has ended `step` (in this pass or an earlier, stopped one). */
 function mergeReached(story: StoryRun, step: MergeStep): boolean {
-  return story.merge !== undefined && MERGE_STEPS.indexOf(story.merge) >= MERGE_STEPS.indexOf(step);
+  return mergeProgress(story.merge) >= mergeProgress(step);
 }
 
 /** Records that `story`'s merge has ended `step`, in its state file. */

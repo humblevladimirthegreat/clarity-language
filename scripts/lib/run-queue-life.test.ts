@@ -15,6 +15,8 @@ import {
   liftHold,
   type Life,
   loadRun,
+  MERGE_STEPS,
+  mergeProgress,
   type Merging,
   nextPhaseOf,
   parseRun,
@@ -144,5 +146,9 @@ describe("loadRun", () => {
     assert.deepEqual(good.run.life, { status: "planned", phases: ["1"], phase: "1" });
     assert.equal(good.run.spec.epic, null);
     assert.equal(runSchema.safeParse(good.run).success, true);
+  });
+
+  it("mergeProgress: a merge's steps in MERGE_STEPS' order, after none", () => {
+    assert.deepEqual([undefined, ...MERGE_STEPS].map(mergeProgress), [0, 1, 2, 3, 4]);
   });
 });

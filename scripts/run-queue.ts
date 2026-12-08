@@ -75,7 +75,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
-import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type Story, type StoryStatus } from "./lib/backlog.ts";
+import { explainNext, loadBacklog, next, readiness, readStoryState, setStoryStatus, storyDecisionSettled, writeStoryState, type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
@@ -226,6 +226,26 @@ function passedOverLines(result: NextResult): string[] {
   if (!result.passedOver.length) return [];
   // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
   return explainNext({ story: null, refill: null, item: null, passedOver: result.passedOver, noPriority: [] }).split("\n").slice(0, -1);
+}
+
+/**
+ * Whether `pick` carries on a story not in a slot before any new one: one under way (past `todo`, or stopped), and not
+ * parked, so a stop or a reload goes on where it was. A done story is never carried.
+ */
+function carried(status: StoryStatus, stop: StoryState["stop"]): boolean {
+  if (stop?.parked) return false;
+  switch (status) {
+    case "todo":
+      return stop !== undefined;
+    case "planned":
+    case "running":
+    case "merging":
+      return true;
+    case "done":
+      return false;
+    default:
+      return assertNever(status, "story status");
+  }
 }
 
 // ── The loop ──
@@ -665,7 +685,7 @@ export class QueueRun {
     const cloudIds = new Set(cloudRecords(this.deps.root).map((c) => c.id));
     const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, cloudIds)).filter((s) => !inSlot.has(s.id));
     const underWay = [...busy, ...others];
-    const carry = runs.filter((r) => (r.spec.status !== "todo" || r.stop) && !r.stop?.parked && cloud(r.spec) === null && !waiting.has(r.id));
+    const carry = runs.filter((r) => carried(r.spec.status, r.stop) && cloud(r.spec) === null && !waiting.has(r.id));
     const under = carry.find((r) => !r.held) ?? carry[0];
     if (under) return under;
     const parallel = this.settings.parallel;
@@ -1075,11 +1095,32 @@ export class QueueRun {
     return null;
   }
 
+  /**
+   * Carries `story` on from its status, a step per status, each moving it on to the next, until it is `done` or a step
+   * leaves its status as it was (a cloud run's `merging`, which the landing merges).
+   */
   async advance(story: StoryRun, resumed: boolean): Promise<void> {
-    if (story.spec.status === "todo") await plan(this, story);
-    if (story.spec.status === "planned") await checkPlanBudget(this, story, resumed);
-    if (story.spec.status === "running") await runPhases(this, story);
-    if (story.spec.status === "merging") await (this.single !== null ? cloudFinish(this, story) : merge(this, story));
+    for (let before: StoryStatus | null = null; story.spec.status !== before; ) {
+      const status = (before = story.spec.status);
+      switch (status) {
+        case "todo":
+          await plan(this, story);
+          break;
+        case "planned":
+          await checkPlanBudget(this, story, resumed);
+          break;
+        case "running":
+          await runPhases(this, story);
+          break;
+        case "merging":
+          await (this.single !== null ? cloudFinish(this, story) : merge(this, story));
+          break;
+        case "done":
+          return;
+        default:
+          assertNever(status, "story status");
+      }
+    }
   }
 
   /** The story run before this one: the last this process ran, else the story a carryover came from. */
