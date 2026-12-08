@@ -171,3 +171,4 @@ Messages start `retro-pack T1:` and so on (`retro-pack phase 1:` for a consolida
    - The story wants a probe on every open entry; a watch about something no transcript, hook or report shows would get a probe that matches every run or none.
    - **Recommendation:** B1 leaves such an entry with no probe and names it: it then always goes to the retro, which the story allows, and `--check` still passes.
    - Class: review later.
+   - **Decided by agent** (medium), 2026-12-08: as recommended; B1 left OPT-026 (runner transcripts: whole procedure-page reads) with no probe, since a story's sessions never include the runner session, so a `runner:` clause cannot match. It always goes to the retro.
