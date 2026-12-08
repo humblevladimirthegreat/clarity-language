@@ -846,12 +846,12 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 z-Azozon | d-grain-x-gold | v-hammer
 :::
 
-**2.** *Ahelan sees a primary factory.*
+**2.** *Ahelan sees a twelve-part factory.*
 
 ::: details Show answer
-`zahelan drabaxuvahal vayebel.`
+`zahelan drabadoxuvahal vayebel.`
 
-z-Ahelan | d-one-x-factory | v-see
+z-Ahelan | d-twelve-x-factory | v-see
 :::
 
 **3.** *Azozon pours a quasi-gold.*
@@ -870,22 +870,32 @@ z-Azozon | d-quasi-x-gold | v-pour
 z-Alazun | v-total-null-x-gold
 :::
 
-#### Ageben → English {#advanced-ageben-to-english}
-
-**1.** `zahelan drawaxugulol vayebel.`
+**5.** *Azozon pours a half-gold.*
 
 ::: details Show answer
-z-Ahelan | d-infinity-x-gold | v-see
+`zazozon drazamoyoxugulol vobuvul.`
 
-*Ahelan sees the essence of gold.*
+z-Azozon | d-50-percent-x-gold | v-pour
 :::
 
-**2.** `zazozon drowuxavulul vayebel.`
+#### Ageben → English {#advanced-ageben-to-english}
+
+**1.** `zalazun drawageyagexuvahal vayebel.`
 
 ::: details Show answer
-z-Azozon | d-origin-x-fire | v-see
+z-Alazun | d-three-e-three-x-factory | v-see
 
-*Azozon sees fire in its beginning form.*
+*Alazun sees a 3,000-part factory.*
+
+The body `+3e3` names the kind that `dragethemomomoxuvahal` (`+3,000`) names.
+:::
+
+**2.** `zazozon drawagexavulul vayebel.`
+
+::: details Show answer
+z-Azozon | d-magnitude-three-x-fire | v-see
+
+*Azozon sees a fire of thousands.*
 :::
 
 **3.** `zalazun dragexuvahal vayebel.`
@@ -904,6 +914,14 @@ z-Alazun | v-minus-zero-x-fire
 *Alazun refuses to let the fire go to zero.*
 :::
 
+**5.** `zazozon druebaxuvahal vayebel.`
+
+::: details Show answer
+z-Azozon | d-negative-label-1-x-factory | v-see
+
+*Azozon sees factory −1.*
+:::
+
 #### Pick one {#advanced-pick-one}
 
 **1.** *Alazun pours a first-class gold.* `zalazun drobaxugulol vobuvul.` or `zalazun drabaxugulol vobuvul.`
@@ -918,14 +936,14 @@ First-class is a rank, marker **`ro`**; **`ra`** with one is the primary kind.
 
 #### What changes {#advanced-what-changes}
 
-**1.** `zahelan drowuxavulul vayebel.` / `zahelan drowaxavulul vayebel.`
+**1.** `zahelan drowaxavulul vayebel.` / `zahelan druobaxavulul vayebel.`
 
 ::: details Show answer
-z-Ahelan | d-origin-x-fire | v-see
-
 z-Ahelan | d-telos-x-fire | v-see
 
-**`wu`** gives fire in its beginning form; **`wa`** gives fire in its final form.
+z-Ahelan | d-1st-from-end-x-fire | v-see
+
+Digitless **`rowa`** gives fire in its final form, what it is when it is finished; **`ruo`** with one gives a last fire, a place in a run counted from the end.
 :::
 
 ## See also
