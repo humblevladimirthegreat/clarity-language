@@ -56,6 +56,41 @@ describe("runner lock", () => {
     assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stale/m);
   });
 
+  it("holds the fired mark as a stop-after line that reads back, and reads a lock without it as null", () => {
+    const root = tempRoot();
+    const lock: RunnerLock = { pid: 42, started: "2026-01-01T00:00:00.000Z", merged: [], stories: ["s2"], stopAfter: "s2" };
+    assert.match(lockText(lock), /^stop-after s2$/m);
+    writeLock(root, lock);
+    assert.deepEqual(readLock(root), lock);
+    writeLock(root, { pid: 42, started: null, merged: [], stories: [] });
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stop-after/m);
+    assert.equal(readLock(root)?.stopAfter ?? null, null);
+  });
+
+  it("writes and clears the fired mark through the held lock", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stopAfter("s1");
+    assert.equal(readLock(root)?.stopAfter, "s1");
+    held.stopAfter(null);
+    assert.equal(readLock(root)?.stopAfter ?? null, null);
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^stop-after/m);
+  });
+
+  it("keeps the fired mark for a reload's child, and drops it for a fresh launch", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stopAfter("s1");
+    held.handOver(41);
+    assert.equal(readLock(root)?.stopAfter, "s1");
+    const next = takeLock(root, true, 43);
+    assert.equal(next.lock.stopAfter, "s1");
+    assert.equal(readLock(root)?.stopAfter, "s1");
+    const fresh = takeLock(root, false, 44);
+    assert.equal(fresh.lock.stopAfter ?? null, null);
+    assert.equal(readLock(root)?.stopAfter ?? null, null);
+  });
+
   it("says why a runner lock whose first line is no pid is not usable, and reads it as no lock", () => {
     const root = tempRoot();
     for (const pid of ["-5", "12abc", "1.5"]) {

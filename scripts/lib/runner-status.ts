@@ -61,7 +61,9 @@ export type RunnerSlot = {
  * when a runner takes it up again, and its stage says where (`goes on at retro`, or its phase); it is listed whether or
  * not the runner runs. `staleCode` is the lock's stale-code
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
- * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock.
+ * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock. `stopAfterFired` is
+ * the lock's fired mark while the runner runs (the `stopAfter` story it has seen under way), null otherwise; a reload
+ * keeps it.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -80,6 +82,7 @@ export type RunnerStatus = {
   cloud: CloudView[];
   load: RunnerLoad | null;
   staleCode: StaleCode | null;
+  stopAfterFired: string | null;
 };
 
 /** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
@@ -158,6 +161,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     cloud,
     load: loadOf(root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
+    stopAfterFired: lock?.stopAfter ?? null,
   };
 }
 

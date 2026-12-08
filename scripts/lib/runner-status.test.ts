@@ -8,7 +8,7 @@ import { mainCheckout } from "./checkouts.ts";
 import { STORY_STATUSES, writeStory, writeStoryState, type Story } from "./backlog.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
-import { formatSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
+import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
 import { optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
 import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
@@ -16,7 +16,7 @@ import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts"
 
 let root = mainCheckout("");
 
-const SETTINGS: RunnerSettings = { planner: null, checker: null, phasePrice: null, parallel: null, ceiling: 40, stories: 2, reload: false, skipRetro: false };
+const SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2 };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
   return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };
@@ -217,6 +217,14 @@ describe("runnerStatus", () => {
     const s = runnerStatus(root, {}, 0);
     assert.equal(s.staleCode, null);
     assert.doesNotMatch(runnerLine(s), /runner code changed/);
+  });
+
+  it("carries the lock's fired mark while the runner runs, and null for a lock without one or no runner", () => {
+    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
+    writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], stopAfter: "s-run" });
+    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, "s-run");
+    writeLock(root, { pid: 0, started: null, merged: [], stories: [], stopAfter: "s-run" });
+    assert.equal(runnerStatus(root, {}, 0).stopAfterFired, null);
   });
 
   it("marks a slot whose story sets reload in its front matter", () => {
