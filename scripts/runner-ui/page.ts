@@ -214,7 +214,7 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The status panel: the runner's own rows, the cards (local slots, then each story in the cloud), then what this run
- * merged and stopped. The settings show in the controls, not here; only a settings file the parser refuses shows.
+ * merged. Each stop shows on its story's card. The settings show in the controls, not here; only a settings file the parser refuses shows.
  */
 function renderStatus(status: RunnerStatus): void {
   const rows: [string, Child | Child[]][] = [
@@ -227,12 +227,8 @@ function renderStatus(status: RunnerStatus): void {
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
-  const after: [string, Child | Child[]][] = [];
-  after.push(["merged", status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ")]);
-  const stops = el("ul");
-  for (const stop of status.stops) stops.append(el("li", undefined, `${stop.id}: `, el("span", "warn", stopText(stop))));
-  after.push(["stops", status.stops.length === 0 ? el("span", "muted", "none") : stops]);
-  statusBox.replaceChildren(head, cards, fields(after));
+  const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
+  statusBox.replaceChildren(head, cards, fields([["merged", merged]]));
 }
 
 /** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
