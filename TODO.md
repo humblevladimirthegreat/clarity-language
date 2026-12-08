@@ -24,6 +24,7 @@ npm run runner-ui
 -goal-oriented epic
 -reconsider changing -m from unstated 
 -look into grammar exceptions
+-migrate to effect v4
 
 epic order (used later by):
 0. shared-interpretation

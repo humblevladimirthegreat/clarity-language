@@ -19,6 +19,15 @@
       "step": "phase P1",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 1,
+      "shared": true
+    },
+    {
+      "step": "optimize",
+      "points": 0
     }
   ],
   "phases": [

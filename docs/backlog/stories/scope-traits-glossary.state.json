@@ -82,9 +82,5 @@
     "1",
     "2",
     "3"
-  ],
-  "stop": {
-    "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree",
-    "at": "2026-12-08T01:02:38.851Z"
-  }
+  ]
 }

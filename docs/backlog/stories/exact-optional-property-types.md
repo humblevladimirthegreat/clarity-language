@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": null,
-  "priority": 99,
+  "priority": 5,
   "after": [],
   "related": [],
   "size": 2,

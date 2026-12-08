@@ -24,6 +24,11 @@
       "step": "phase 1",
       "points": 1,
       "shared": true
+    },
+    {
+      "step": "retro",
+      "points": 1,
+      "shared": true
     }
   ],
   "takenUp": "2026-12-07T21:50:18.016Z",
