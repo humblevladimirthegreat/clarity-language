@@ -88,6 +88,9 @@ function makeFixture(): string {
   git(dir, "config", "user.name", "test");
   git(dir, "config", "user.email", "test@example.com");
   git(dir, "config", "commit.gpgsign", "false");
+  // No `git maintenance run --auto` after a commit or merge: its lock file in `.git/objects` can outlive the
+  // command, so a copy (makeRepo) or a removal (dropRepo) that runs at once fails with ENOENT. Copies keep the setting.
+  git(dir, "config", "maintenance.auto", "false");
   commit(dir, ".gitignore", "node_modules\n.venv\ntmp/\n");
   commit(dir, "a.txt", "one\n");
   mkdirSync(join(dir, "node_modules", "pkg"), { recursive: true });
