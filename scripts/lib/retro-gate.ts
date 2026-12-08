@@ -10,7 +10,7 @@ export type GateReport = { phase: string; outcome: string | null; incidents: str
  * run (`stops`, 0 when none), whether the planner handed back a carryover, and the phase reports found.
  */
 export type GateInput = {
-  spent: readonly { step: string; usd?: number }[];
+  spent: readonly { step: string; usd?: number | undefined }[];
   stops: number;
   carryover: boolean;
   reports: readonly GateReport[];
