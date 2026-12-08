@@ -57,19 +57,21 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type ConductArgs = { name: string; phase: string; rest: boolean; model: string; effort: string };
+export type ConductArgs = { name: string; phase: string; rest: boolean; model: string; effort: string; fableOverride: boolean };
 
-const USAGE = "Usage: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL]";
+const USAGE = "Usage: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL] [--fable-override]";
 
 /** Parses the launcher's arguments; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): ConductArgs {
   const positional: string[] = [];
   let rest = false;
+  let fableOverride = false;
   let model = "opus";
   let effort = "high";
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--rest") rest = true;
+    else if (arg === "--fable-override") fableOverride = true;
     else if (arg === "--model" || arg === "--effort") {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new Error(`${arg} needs a value\n${USAGE}`);
@@ -84,7 +86,7 @@ export function parseArgs(argv: string[]): ConductArgs {
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
   const name = basename(plan).replace(/\.md$/, "");
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a plan file name: ${plan}`);
-  return { name, phase: phaseText, rest, model, effort };
+  return { name, phase: phaseText, rest, model, effort, fableOverride };
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -143,9 +145,10 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
 /**
  * The conductor process's environment: this one's, with AGENTS.md and CLAUDE.md files turned off, and no ceiling
  * on how long `claude -p` waits for background tasks (by default it terminates after 600s, killing a running worker).
+ * With `fableOverride` on it sets `FABLE_OVERRIDE=1`, which the Agent-tool hook reads to turn unit models `opus` into `fable`.
  */
-export function claudeEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  return { ...env, CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0" };
+export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false): NodeJS.ProcessEnv {
+  return { ...env, CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
 }
 
 /** Appends the start line of a run to the JSONL file. */
@@ -325,7 +328,7 @@ async function main(): Promise<void> {
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
   recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString(), head_start: headStart });
-  const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(), stdio: ["ignore", jsonFd, logFd] });
+  const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {

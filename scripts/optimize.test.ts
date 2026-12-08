@@ -157,6 +157,14 @@ describe("optimize", () => {
     assert.equal(existsSync(lock), false);
   });
 
+  it("launches the applier on the model the deps give", async () => {
+    tips("tips-from_alpha.md", "tips-from_alpha-2.md");
+    const fake = new Fake(root);
+    fake.rules = [(cwd, args) => (["merge-base main HEAD", "rev-parse main"].includes(args.join(" ")) ? { ok: true, out: "aaa" } : undefined)];
+    assert.equal(await optimize("alpha", { ...fake.deps(), model: "fable" }), 0);
+    assert.equal(fake.launches[0]!.model, "fable");
+  });
+
   it("applies in place: no lock, worktree, landing or cleanup, only the applier on the checkout's own branch", async () => {
     tips("tips-from_alpha.md");
     const fake = new Fake(root);

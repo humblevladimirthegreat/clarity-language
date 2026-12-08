@@ -401,6 +401,14 @@ export function setSpentExit<L extends Life>(run: StoryRun<L>, step: string, exi
   return withLife(run, { ...run.life, spent: [...spent.slice(0, -1), { ...last, exit }] });
 }
 
+/** The conductor's resolved model recorded on `run`'s last usage entry; `run` as it is when it has none. */
+export function setSpentModel<L extends Life>(run: StoryRun<L>, model: string): StoryRun<L> {
+  const spent = run.life.spent ?? [];
+  const last = spent[spent.length - 1];
+  if (!last) return run;
+  return withLife(run, { ...run.life, spent: [...spent.slice(0, -1), { ...last, model }] });
+}
+
 /** A claude session `run` started, once. */
 export function addSession<L extends Life>(run: StoryRun<L>, session: string): StoryRun<L> {
   if (run.life.sessions?.includes(session)) return run;

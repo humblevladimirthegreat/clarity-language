@@ -112,9 +112,9 @@ function refillWorld(): { w: World; refill: string } {
     writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
-  w.deps.phase = async (cwd, id, name, rest) => {
+  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
     writeStory(cwd, added);
-    return phase(cwd, id, name, rest);
+    return phase(cwd, id, name, rest, model, fableOverride);
   };
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
@@ -142,8 +142,8 @@ function mainMoves(w: World, id: string, phases = 2): { rebases: () => number; m
   const wt = w.deps.worktree(id);
   let based = true;
   const { phase } = w.deps;
-  w.deps.phase = async (cwd, story, name, rest) => {
-    const run = await phase(cwd, story, name, rest);
+  w.deps.phase = async (cwd, story, name, rest, model, fableOverride) => {
+    const run = await phase(cwd, story, name, rest, model, fableOverride);
     if (w.phases.length === phases) based = false;
     return run;
   };

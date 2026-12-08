@@ -49,7 +49,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     makeWorktree: (id) => makeWorktree(id, root),
     agent: runAgent,
     subagents: subagentSpans,
-    phase: (cwd, id, phase, rest) => runPhase(cwd, id, phase, rest),
+    phase: (cwd, id, phase, rest, model, fableOverride) => runPhase(cwd, id, phase, rest, model, fableOverride),
     git,
     gitRaw,
     npm: npmRun,

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, reportIncidents, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, nextPhase, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -113,6 +113,22 @@ describe("run-queue-state", () => {
     assert.equal(reportIncidents("**Outcome:** DONE\n**Incidents:** none\n"), "none");
     assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
     assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
+  });
+
+  it("forecasts a phase from the costs recorded on the same conductor model, else the fallback", () => {
+    const opus = { phase: "P1", units: 2, delta: 8, model: "opus" };
+    const old = { phase: "P2", units: 1, delta: 2 };
+    const fable = { phase: "P3", units: 1, delta: 2, model: "fable" };
+    // fable: the opus entry and the one with no model are left out; 2 per unit, times 2 units, plus a quarter
+    assert.equal(phaseForecast(2, [opus, old, fable], [], "fable", 9), 5);
+    assert.equal(phaseForecast(2, [], [opus, old, fable], "fable", 9), 5);
+    // opus: the entry with no model counts; (8 + 2) / 3 per unit
+    assert.equal(phaseForecast(3, [opus, old, fable], [], "opus", 9), 12.5);
+    // the defaults keep the old behavior: opus, and 1 with no history
+    assert.equal(phaseForecast(3, [old], []), 2 * 3 * 1.25);
+    assert.equal(phaseForecast(3, [], []), 1);
+    // no entry on the model: the fallback
+    assert.equal(phaseForecast(2, [opus, old], [opus], "fable", 9), 9);
   });
 });
 

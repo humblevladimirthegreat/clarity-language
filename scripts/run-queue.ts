@@ -1,7 +1,8 @@
 // Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N]
-//        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--stop-at HH:MM]   run the backlog's ready stories, the one
+//        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]
+//        [--stop-at HH:MM]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
 //        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
@@ -21,13 +22,15 @@
 //   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
 //              keep and a launch without `--resume` clears unless the flag is passed again.
 //   --phase-price, --parallel, --planner, --checker  set the standing key of that name, which carries over to later launches.
+//   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
+//              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
 //   --parallel N  how many stories may be under way at once, 1 (the default) to 4: another starts in its own slot when
 //              `next` finds one that shares no epic and no `after` path with any story under way, and no refill runs
 //              beside another story. Each slot gets the whole unit cap; the slots' writes in the main checkout and their
 //              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`planner`, `checker`, `phasePrice`, `parallel`; null or missing is the default) and the run keys.
+// the standing keys (`planner`, `checker`, `phasePrice`, `parallel`, `fableOverride`; null or missing is the default) and the run keys.
 // `--ceiling` and `--stories` only write the run keys (replacing them all; with neither, the file's limits stand), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
@@ -165,7 +168,8 @@ export type Deps = {
   worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
-  phase(cwd: string, id: string, phase: string, rest: boolean): Promise<PhaseRun>;
+  /** Runs phase `phase`'s conductor on `model`, with `--fable-override` when `fableOverride` is on. */
+  phase(cwd: string, id: string, phase: string, rest: boolean, model: string, fableOverride: boolean): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
@@ -585,9 +589,9 @@ export class QueueRun {
         log(`run-queue: ${what} ${ok ? "PASS" : "FAIL"}, ${elapsed(since)}`);
         return ok;
       },
-      phase: async (cwd, id, phase, rest) => {
+      phase: async (cwd, id, phase, rest, model, fableOverride) => {
         const since = base.now();
-        const run = await base.phase(cwd, id, phase, rest);
+        const run = await base.phase(cwd, id, phase, rest, model, fableOverride);
         log(`run-queue: ${id} phase ${phase} conductor ${run.ok ? "finished" : "FAILED"}, ${elapsed(since)}`);
         return run;
       },
@@ -1365,7 +1369,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, phasePrice: args.phasePrice, parallel: args.parallel, planner: args.planner, checker: args.checker };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, phasePrice: args.phasePrice, parallel: args.parallel, planner: args.planner, checker: args.checker, fableOverride: args.fableOverride };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);

@@ -55,15 +55,23 @@ describe("retroPrompt", () => {
   const spent = "alpha cost $3.10: planning $1.50, phase P1 $1.60";
 
   it("names the retro pack in place of the session list", () => {
-    const prompt = retroPrompt("alpha", sessions, inefficient, spent, "tmp/state/full-runs/alpha-retro-pack.md");
+    const prompt = retroPrompt("alpha", sessions, inefficient, spent, "tmp/state/full-runs/alpha-retro-pack.md", false);
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
     assert.ok(!prompt.includes("Session ids"), prompt);
     assert.ok(prompt.includes(`Each step's cost: ${spent}`) && prompt.includes("1. alpha-phase-P1.md: none"), prompt);
   });
 
   it("lists the sessions when there is no pack", () => {
-    const prompt = retroPrompt("alpha", sessions, inefficient, spent, null);
+    const prompt = retroPrompt("alpha", sessions, inefficient, spent, null, false);
     assert.ok(prompt.includes("Session ids (planners, conductors, merger): s-1, p-1"), prompt);
     assert.ok(!prompt.includes("Measurement and ledger triage"), prompt);
+  });
+
+  it("names the fable override, on or off for the run", () => {
+    const on = retroPrompt("alpha", sessions, inefficient, spent, null, true);
+    assert.ok(on.includes("The runner's `fableOverride` setting was on: the conductors, their `opus` units and the checker defaults ran on `fable`, so read their spend at Fable prices."), on);
+    const off = retroPrompt("alpha", sessions, inefficient, spent, null, false);
+    assert.ok(off.includes("The runner's `fableOverride` setting was off."), off);
+    assert.ok(!off.includes("Fable prices"), off);
   });
 });

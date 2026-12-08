@@ -1,5 +1,5 @@
 // The runner's settings file (docs/meta/procedures/queues.md#the-settings-file): the standing settings (planner,
-// checker, phase price, parallel, the retro's minimum cost), which carry over from one launch to the next, and the
+// checker, phase price, parallel, the Fable override), which carry over from one launch to the next, and the
 // run's limits (the ceiling, the stories left, a reload, skipRetro, and the stops at a time and after a story). The running runner reads it again at each point that checks one, so the user
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -66,14 +66,16 @@ export type RunLimits = { ceiling: number | null; stories: number | null; reload
 
 /** The runner's standing settings, defaults filled in. The ceiling is the run's, never here. */
 export type QueueSettings = {
-  /** The planner's model and effort; `DEFAULT_PLANNER` when the file leaves it out. */
+  /** The planner's model and effort; `DEFAULT_PLANNER` through `resolveAgent` when the file leaves it out. */
   planner: AgentSetting;
-  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` when the file leaves it out. */
+  /** The model and effort of the run merger, the auditor and the retro, the agents that go over a run's work; `DEFAULT_CHECKER` through `resolveAgent` when the file leaves it out. */
   checker: AgentSetting;
   /** The 7-day window points one phase is forecast to cost; `DEFAULT_PHASE_PRICE` when the file leaves it out. */
   phasePrice: number;
   /** How many stories may be under way at once, 1 to 5; `DEFAULT_PARALLEL` when the file leaves it out. */
   parallel: Parallel;
+  /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the file leaves it out. */
+  fableOverride: boolean;
 };
 
 /** The standing keys as the file holds them: null uses the default. */
@@ -84,11 +86,31 @@ export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PHASE_PRICE = 1;
 export const DEFAULT_PARALLEL = 1;
-export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null, parallel: null };
+export const NO_STANDING: StandingKeys = { planner: null, checker: null, phasePrice: null, parallel: null, fableOverride: null };
 
-/** The standing settings `keys` set, each left-out one its default. */
+/** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
+export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
+  return settings.fableOverride && model === "opus" ? "fable" : model;
+}
+
+/** `agent` with its model through `resolveModel`, its effort kept. */
+export function resolveAgent(agent: AgentSetting, settings: { fableOverride: boolean }): AgentSetting {
+  return { model: resolveModel(agent.model, settings), effort: agent.effort };
+}
+
+/**
+ * The standing settings `keys` set, each left-out one its default. A left-out planner or checker is its default through
+ * `resolveAgent`; one the file sets, `opus` included, stays as set.
+ */
 export function standingOf(keys: StandingKeys): QueueSettings {
-  return { planner: keys.planner ?? { ...DEFAULT_PLANNER }, checker: keys.checker ?? { ...DEFAULT_CHECKER }, phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE, parallel: keys.parallel ?? DEFAULT_PARALLEL };
+  const fableOverride = keys.fableOverride ?? false;
+  return {
+    planner: keys.planner ?? resolveAgent(DEFAULT_PLANNER, { fableOverride }),
+    checker: keys.checker ?? resolveAgent(DEFAULT_CHECKER, { fableOverride }),
+    phasePrice: keys.phasePrice ?? DEFAULT_PHASE_PRICE,
+    parallel: keys.parallel ?? DEFAULT_PARALLEL,
+    fableOverride,
+  };
 }
 
 /** The run keys of `settings` alone. */
@@ -110,8 +132,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { planner, checker, phasePrice, parallel } = settings;
-  return { planner, checker, phasePrice, parallel };
+  const { planner, checker, phasePrice, parallel, fableOverride } = settings;
+  return { planner, checker, phasePrice, parallel, fableOverride };
 }
 
 /**
@@ -187,6 +209,8 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (phasePrice !== null && !(typeof phasePrice === "number" && Number.isFinite(phasePrice) && phasePrice > 0)) return "phasePrice must be null or a positive number";
   const parallel = o.parallel ?? null;
   if (parallel !== null && !isParallel(parallel)) return parallelRefusal(parallel);
+  const fableOverride = o.fableOverride ?? null;
+  if (fableOverride !== null && typeof fableOverride !== "boolean") return "fableOverride must be null, true or false";
   const ceiling = o.ceiling ?? null;
   if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
   const stories = o.stories ?? null;
@@ -199,7 +223,7 @@ export function parseSettings(text: string): RunnerSettings | string {
   if (stopAt !== null && !(typeof stopAt === "string" && isIsoTimestamp(stopAt))) return "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z";
   const stopAfter = o.stopAfter ?? null;
   if (stopAfter !== null && !(typeof stopAfter === "string" && STORY_ID.test(stopAfter))) return "stopAfter must be null or a story id";
-  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, ceiling, stories, reload, skipRetro, stopAt, stopAfter };
+  return { planner: planner as AgentSetting | null, checker: checker as AgentSetting | null, phasePrice: phasePrice as number | null, parallel, fableOverride, ceiling, stories, reload, skipRetro, stopAt, stopAfter };
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */
@@ -207,8 +231,20 @@ export function formatSettings(settings: RunnerSettings): string {
   return `${JSON.stringify({ ...standingKeys(settings), ...runKeys(settings) }, null, 2)}\n`;
 }
 
-/** What a launch's flags set: the run keys' `--ceiling`, `--stories` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
-export type LaunchFlags = { ceiling?: number | undefined; stories?: number | undefined; skipRetro?: boolean | undefined; phasePrice?: number | undefined; parallel?: Parallel | undefined; planner?: AgentSetting | undefined; checker?: AgentSetting | undefined };
+/**
+ * What a launch's flags set: the run keys' `--ceiling`, `--stories` and `--skip-retro`, and the standing keys'
+ * `--phase-price`, `--parallel`, `--planner`, `--checker` and `--fable-override` / `--no-fable-override`.
+ */
+export type LaunchFlags = {
+  ceiling?: number | undefined;
+  stories?: number | undefined;
+  skipRetro?: boolean | undefined;
+  phasePrice?: number | undefined;
+  parallel?: Parallel | undefined;
+  planner?: AgentSetting | undefined;
+  checker?: AgentSetting | undefined;
+  fableOverride?: boolean | undefined;
+};
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--stories`
@@ -224,6 +260,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     checker: flags.checker ?? existing?.checker ?? null,
     phasePrice: flags.phasePrice ?? existing?.phasePrice ?? null,
     parallel: flags.parallel ?? existing?.parallel ?? null,
+    fableOverride: flags.fableOverride ?? existing?.fableOverride ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   const stops = { stopAt: existing?.stopAt ?? null, stopAfter: existing?.stopAfter ?? null };
@@ -368,9 +405,15 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
   return `${ceiling}, stories ${limits.stories === null ? "no cap" : `${limits.stories} left`}${limits.skipRetro ? ", retro skipped" : ""}${limits.reload ? ", reload asked" : ""}${limits.stopAt !== null ? `, stop at ${logStamp(new Date(limits.stopAt))}` : ""}${limits.stopAfter !== null ? `, stop after ${limits.stopAfter}` : ""}`;
 }
 
-/** One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)`. */
+/**
+ * One line for the log and `--status`: `planner opus/high (default), checker opus/high (default), phase price 2, parallel 1 (default)`.
+ * The planner and checker show resolved, each followed by ` (fableOverride)` when the override changed its model (before any ` (default)`), and
+ * `, fableOverride on` ends the line when the key is set.
+ */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
-  return `planner ${s.planner.model}/${s.planner.effort}${dflt("planner")}, checker ${s.checker.model}/${s.checker.effort}${dflt("checker")}, phase price ${s.phasePrice}${dflt("phasePrice")}, parallel ${s.parallel}${dflt("parallel")}`;
+  const swapped = (key: "planner" | "checker", base: AgentSetting) => (s[key].model !== base.model ? " (fableOverride)" : "");
+  const agent = (key: "planner" | "checker", base: AgentSetting) => `${key} ${s[key].model}/${s[key].effort}${swapped(key, keys[key] ?? base)}${dflt(key)}`;
+  return `${agent("planner", DEFAULT_PLANNER)}, ${agent("checker", DEFAULT_CHECKER)}, phase price ${s.phasePrice}${dflt("phasePrice")}, parallel ${s.parallel}${dflt("parallel")}${s.fableOverride ? ", fableOverride on" : ""}`;
 }

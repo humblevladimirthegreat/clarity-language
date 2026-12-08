@@ -20,6 +20,8 @@ export type QueueArgs = {
   parallel?: Parallel;
   planner?: { model: string; effort: string };
   checker?: { model: string; effort: string };
+  /** `--fable-override` (true) or `--no-fable-override` (false), the later one winning; absent keeps the file's. */
+  fableOverride?: boolean;
   when?: StopWhen;
   /** `--stop after-story <id>`: the story to stop after. */
   stopAfter?: string;
@@ -34,6 +36,8 @@ export function parseArgs(argv: string[]): QueueArgs {
     const arg = argv[i]!;
     if (arg === "--resume") out.resume = true;
     else if (arg === "--skip-retro") out.skipRetro = true;
+    else if (arg === "--fable-override") out.fableOverride = true;
+    else if (arg === "--no-fable-override") out.fableOverride = false;
     else if (arg === "--stop") {
       out.mode = "stop";
       const word = argv[i + 1];

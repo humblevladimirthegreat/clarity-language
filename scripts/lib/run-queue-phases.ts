@@ -15,10 +15,10 @@ import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } f
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { addCost, addFinished, addSpent, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { addCost, addFinished, addSpent, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, setSpentModel, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, countedMerge, parseSettings, formatSettings } from "./run-queue-settings.ts";
+import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { retroGate } from "./retro-gate.ts";
@@ -60,7 +60,10 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase.name}`);
     if (!before) return tr.stop(id, `the usage reading failed before phase ${phase.name}`);
     const story = running();
-    const forecast = phaseForecast(phaseUnits(phase), story.life.costs ?? [], earlierCosts(tr, id));
+    // Resolved once, so the forecast, the launch and the phase's records agree on the conductor's model.
+    const { fableOverride } = tr.settings;
+    const model = resolveModel("opus", { fableOverride });
+    const forecast = phaseForecast(phaseUnits(phase), story.life.costs ?? [], earlierCosts(tr, id), model, tr.limits.phasePrice);
     // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
     const { ceiling } = tr.limits;
     // A phase running in any other slot spends from the same window.
@@ -71,16 +74,17 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (over) await tr.stop(id, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.life.phases.length, phases.length);
-    tr.deps.log(`run-queue: ${id} phase ${phase.name} of ${total}${story.life.rest ? " (rest)" : ""} starts: ${phaseUnits(phase)} unit(s), forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
+    tr.deps.log(`run-queue: ${id} phase ${phase.name} of ${total}${story.life.rest ? " (rest)" : ""} starts: ${phaseUnits(phase)} unit(s), conductor ${model}, forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
     tr.begin(id, cwd, `phase ${phase.name}`, before);
     tr.running.set(id, forecast);
-    const run = await tr.deps.phase(cwd, id, phase.name, story.life.rest).finally(() => tr.running.delete(id));
+    const run = await tr.deps.phase(cwd, id, phase.name, story.life.rest, model, fableOverride).finally(() => tr.running.delete(id));
     queueRunSession(tr, id, run.session);
     tr.update(id, (r) => markStarted(narrow(r, "running")));
     const { after } = tr.spend(id);
+    tr.update(id, (r) => setSpentModel(r, model));
     if (!run.ok || run.report === null) return tr.stop(id, `phase ${phase.name} failed: ${run.line}`);
     if (after && after.resetsAt === before.resetsAt) {
-      const cost = { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used };
+      const cost = { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, model };
       tr.update(id, (r) => addCost(narrow(r, "running"), cost));
     }
     const outcome = reportOutcome(run.report);
@@ -678,7 +682,8 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd);
-  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack) });
+  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
+  const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   tr.spend(id);
   // `spend` wrote the retro's entry last; its exit tells a later pass (a resume, the landing) whether to optimize.
@@ -759,7 +764,8 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   tr.deps.step(id, "optimize");
   tr.begin(id, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
-  const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--in-place", id]);
+  const model = resolveModel("opus", tr.settings);
+  const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, "--in-place", id]);
   tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
   tr.spend(id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);

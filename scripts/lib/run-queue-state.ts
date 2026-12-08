@@ -15,8 +15,11 @@ import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
-/** One finished phase's cost, for the per-phase forecast. */
-export type PhaseCost = { phase: string; units: number; delta: number };
+/**
+ * One finished phase's cost, for the per-phase forecast. `model` is the conductor's resolved model for the phase;
+ * missing on a phase recorded before the runner kept it, which counts as `opus`.
+ */
+export type PhaseCost = { phase: string; units: number; delta: number; model?: string | undefined };
 
 /**
  * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): of the 7-day
@@ -37,6 +40,8 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
+  /** The conductor's resolved model for a phase step (`setSpentModel`); missing on other steps and older entries. */
+  model?: string | undefined;
 };
 
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
@@ -110,12 +115,20 @@ function pooledUnitCost(costs: PhaseCost[]): number {
 /**
  * The phase budget check's forecast for the next phase: its unit count times the pooled cost of a unit, plus a
  * quarter. The 7-day window reads in whole points, so one phase's delta is often 0; pooling evens that out as phases
- * add up. The cost of a unit is this run's, else earlier stories' when this run's is still 0; 1 point
- * when both are 0, as with no history.
+ * add up. Only phases recorded on the conductor model `model` count (a phase with no model counts as `opus`), since
+ * other models cost differently. The cost of a unit is this run's, else earlier stories' when this run's is still 0;
+ * `fallback` when both are 0, as with no history on that model.
  */
-export function phaseForecast(units: number, runCosts: PhaseCost[], earlierCosts: PhaseCost[]): number {
-  const perUnit = pooledUnitCost(runCosts) || pooledUnitCost(earlierCosts);
-  if (perUnit <= 0) return 1;
+export function phaseForecast(
+  units: number,
+  runCosts: PhaseCost[],
+  earlierCosts: PhaseCost[],
+  model = "opus",
+  fallback = 1,
+): number {
+  const same = (costs: PhaseCost[]) => costs.filter((c) => (c.model ?? "opus") === model);
+  const perUnit = pooledUnitCost(same(runCosts)) || pooledUnitCost(same(earlierCosts));
+  if (perUnit <= 0) return fallback;
   return Math.max(units, 1) * perUnit * 1.25;
 }
 

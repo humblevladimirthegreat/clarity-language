@@ -50,6 +50,8 @@ export type Deps = {
    * own merge lands the commits afterwards (the run queue's, before its rebase onto main).
    */
   inPlace?: boolean;
+  /** The model the applier launches on; `opus` when absent. */
+  model?: string;
   /** This process's pid, written to the lock. */
   pid: number;
   log(line: string): void;
@@ -202,7 +204,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   };
   if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
 
-  const launch = { role: "optimization-applier", id, model: "opus", effort: "high", cwd } as const;
+  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "high", cwd } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   if (!isResult(run.result)) return fail(`the applier wrote no result (exit ${run.exit}, session ${run.session}); see ${run.log}`);
   const result = run.result;
@@ -264,7 +266,7 @@ export async function optimize(arg: string, deps: Deps): Promise<number> {
   }
 }
 
-const USAGE = "Usage: npm run optimize -- [--in-place] <name | tips path>";
+const USAGE = "Usage: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>";
 
 /** The main checkout, from any checkout of the repository. */
 function mainCheckout(): string {
@@ -283,8 +285,21 @@ function alive(pid: number): boolean {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const inPlace = args[0] === "--in-place";
-  if (inPlace) args.shift();
+  // `--in-place` and `--model MODEL` come before the positional, in either order.
+  let inPlace = false;
+  let model = "opus";
+  while (args[0] === "--in-place" || args[0] === "--model") {
+    if (args.shift() === "--in-place") {
+      inPlace = true;
+      continue;
+    }
+    const value = args.shift();
+    if (!value || value.startsWith("-")) {
+      console.error(`optimize: --model needs a value\n${USAGE}`);
+      process.exit(2);
+    }
+    model = value;
+  }
   if (args.length !== 1 || args[0]!.startsWith("-")) {
     console.error(`optimize: expected one retro name or tips path\n${USAGE}`);
     process.exit(2);
@@ -300,6 +315,7 @@ async function main(): Promise<void> {
   const deps: Deps = {
     root,
     inPlace,
+    model,
     pid: process.pid,
     log: (line) => console.log(line),
     git,

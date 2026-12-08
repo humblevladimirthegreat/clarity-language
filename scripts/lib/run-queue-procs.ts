@@ -198,9 +198,13 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
 
-/** Runs `conduct` in the run worktree and waits for it; `report` is the report's text when it was written. */
-export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", effort = "high"): Promise<PhaseRun> {
-  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", model, "--effort", effort, ...(rest ? ["--rest"] : [])];
+/**
+ * Runs `conduct` in the run worktree and waits for it; `report` is the report's text when it was written. With
+ * `fableOverride` on, `conduct` gets `--fable-override`, which turns its units' `opus` into `fable`.
+ */
+export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", fableOverride = false, effort = "high"): Promise<PhaseRun> {
+  const flags = [...(rest ? ["--rest"] : []), ...(fableOverride ? ["--fable-override"] : [])];
+  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", model, "--effort", effort, ...flags];
   const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));

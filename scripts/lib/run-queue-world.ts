@@ -26,6 +26,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     checker: { model: "opus", effort: "high" },
     phasePrice: 1,
     parallel: 1,
+    fableOverride: false,
     ...extra,
   };
 }
@@ -57,6 +58,8 @@ export type World = {
   phases: string[];
   /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
   started: string[];
+  /** Each phase call's conductor arguments as it begins: `id:phase`, the model, and the fable override. */
+  conductors: { phase: string; model: string; fableOverride: boolean }[];
   agents: AgentLaunch[];
   commits: string[];
   /** Every git call in the main checkout, as its arguments. */
@@ -148,6 +151,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     costs: new Map(),
     phases: [],
     started: [],
+    conductors: [],
     agents: [],
     commits: [],
     mainGit: [],
@@ -236,8 +240,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
-    phase: async (cwd, id, phase, rest): Promise<PhaseRun> => {
+    phase: async (cwd, id, phase, rest, model, fableOverride): Promise<PhaseRun> => {
       w.started.push(`${id}:${phase}`);
+      w.conductors.push({ phase: `${id}:${phase}`, model, fableOverride });
       await gates.get(`${id}:${phase}`);
       w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
       const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? "DONE";
@@ -310,8 +315,8 @@ export function smallRun(w: World): void {
     if (launch.role === "planner") record(launch.id, `planner ${run.session}`, 1.5);
     return run;
   };
-  w.deps.phase = async (cwd, id, name, rest) => {
-    const run = await phase(cwd, id, name, rest);
+  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
+    const run = await phase(cwd, id, name, rest, model, fableOverride);
     record(id, `phase ${name}${rest ? " rest" : ""} ${run.session ?? ""}`, 0.8);
     return run;
   };

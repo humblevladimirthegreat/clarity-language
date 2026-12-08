@@ -31,6 +31,7 @@ import {
   saveParts,
   setRefill,
   setSpentExit,
+  setSpentModel,
   type StoryRun,
   takeUp,
   toDone,
@@ -173,6 +174,20 @@ describe("the transitions", () => {
       cloudLog: ["two", "three"],
     });
     assert.deepEqual(issues(r), []);
+  });
+
+  it("record the conductor model on the last usage entry and on a phase's cost, each a value the schema takes", () => {
+    let r: StoryRun = run<Todo>("s", { status: "todo" });
+    assert.equal(setSpentModel(r, "fable"), r);
+    r = setSpentModel(addSpent(addSpent(r, { step: "plan", points: 2 }), { step: "P1", points: 3, usd: 1.5 }), "fable");
+    assert.deepEqual(r.life.spent, [{ step: "plan", points: 2 }, { step: "P1", points: 3, usd: 1.5, model: "fable" }]);
+    assert.deepEqual(issues(r), []);
+    const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
+    const costed = addCost(running, { phase: "P1", units: 2, delta: 3, model: "fable" });
+    assert.deepEqual(costed.life.costs, [{ phase: "P1", units: 2, delta: 3, model: "fable" }]);
+    assert.deepEqual(issues(costed), []);
+    const parsed = parseRun(ROOT, "s", JSON.parse(JSON.stringify(costed)));
+    assert.ok(parsed.ok && parsed.run.life.status === "running" && parsed.run.life.costs?.[0]?.model === "fable", JSON.stringify(parsed));
   });
 });
 

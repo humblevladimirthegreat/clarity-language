@@ -96,6 +96,10 @@
     "hash": "d839a94ea13e",
     "reads": []
   },
+  "scripts/hooks/fable-override.test.ts": {
+    "hash": "46654ac570ca",
+    "reads": []
+  },
   "scripts/hooks/fire-log.test.ts": {
     "hash": "8c0b55ee8bde",
     "reads": []
@@ -627,6 +631,10 @@
   },
   "scripts/lib/retro-gate.test.ts": {
     "hash": "d0c5debf145b",
+    "reads": []
+  },
+  "scripts/lib/run-queue-fable.test.ts": {
+    "hash": "aa1e2d356c83",
     "reads": []
   },
   "scripts/lib/run-queue-leftover.test.ts": {

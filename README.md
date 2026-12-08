@@ -16,6 +16,7 @@ npm run run-queue -- --status   # the backlog, each story's status and any stop,
 npm run run-queue -- --stop     # graceful stop at the next step; --stop after-story lets the stories under way merge first
 npm run run-queue -- --stop after-story <id>   # start no new story once <id> is under way; --stop clear lifts it
 npm run run-queue -- --stories 3 --stop-at 18:00   # start no new story after 18:00 (local time; tomorrow if 18:00 has passed)
+npm run run-queue -- --stories 3 --fable-override   # run opus agents on fable until --no-fable-override
 npm run run-queue -- --resume   # carry on after a recorded stop (a failure or a block), once its cause is settled
 
 # A local page with the status, the backlog and the logs, live, and controls to set the limits,
