@@ -68,6 +68,7 @@ describe("backlog: parseArgs", () => {
       reload: false,
       cloud: false,
       global: false,
+      skipRetro: false,
     });
     assert.deepEqual(parseArgs(["new", "s", "--kind", "move", "--audit", "review", "--opportunity", "k"]), {
       command: "new",
@@ -82,9 +83,11 @@ describe("backlog: parseArgs", () => {
       reload: false,
       cloud: false,
       global: false,
+      skipRetro: false,
     });
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
     assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
+    assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
   });
 
   it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
@@ -275,6 +278,16 @@ describe("backlog: new", () => {
     assert.match(readFileSync(storyFile(root, "rc"), "utf8"), /"reload": true,\n  "cloud": true\n\}/);
     assert.equal(cli("new", "q").code, 0);
     assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /cloud/);
+  });
+
+  it("writes a story's skipRetro flag only when --skip-retro is given, after global", () => {
+    checkout([]);
+    assert.equal(cli("new", "k", "--skip-retro").code, 0);
+    assert.match(readFileSync(storyFile(root, "k"), "utf8"), /"defer_until": null,\n  "skipRetro": true\n\}/);
+    assert.equal(cli("new", "gk", "--global", "--skip-retro").code, 0);
+    assert.match(readFileSync(storyFile(root, "gk"), "utf8"), /"global": true,\n  "skipRetro": true\n\}/);
+    assert.equal(cli("new", "q").code, 0);
+    assert.doesNotMatch(readFileSync(storyFile(root, "q"), "utf8"), /skipRetro/);
   });
 
   it("refuses a taken or bad id, an epic not ready, and an unknown after", () => {

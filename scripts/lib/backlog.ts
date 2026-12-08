@@ -46,6 +46,8 @@ export type StoryFront = StoryLinks & {
    * with `parallel` at 1 and no other story under way, and starts no other story beside it; left out otherwise.
    */
   global?: boolean;
+  /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#stories`); left out otherwise. */
+  skipRetro?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
@@ -212,6 +214,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.reload !== undefined && typeof raw.reload !== "boolean") fail("`reload` must be true or false, or left out");
   if (raw.cloud !== undefined && typeof raw.cloud !== "boolean") fail("`cloud` must be true or false, or left out");
   if (raw.global !== undefined && typeof raw.global !== "boolean") fail("`global` must be true or false, or left out");
+  if (raw.skipRetro !== undefined && typeof raw.skipRetro !== "boolean") fail("`skipRetro` must be true or false, or left out");
   if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
   if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
@@ -228,8 +231,8 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "kind", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "kind", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "kind", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "kind", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {
@@ -329,6 +332,20 @@ export function setStoryPriority(root: string, id: string, priority: number | nu
   const next = head.replace(field, `$1${priority === null ? "null" : String(priority)}`) + text.slice(end);
   storyFromText(id, next);
   writeFileSync(file, next);
+  return was;
+}
+
+/**
+ * Sets story `id`'s `skipRetro` (`"skipRetro": true` when `on`, the key dropped when not), rewriting its file in the
+ * canonical shape (`storyText`); returns whether it was set. Throws an Error naming the story for a file that does not check.
+ */
+export function setStorySkipRetro(root: string, id: string, on: boolean): boolean {
+  const story = readStory(root, id);
+  const was = story.skipRetro === true;
+  const next: Story = { ...story };
+  if (on) next.skipRetro = true;
+  else delete next.skipRetro;
+  writeFileSync(storyFile(root, id), storyText(next));
   return was;
 }
 
