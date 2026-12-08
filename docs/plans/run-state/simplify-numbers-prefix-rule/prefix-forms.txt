@@ -1,0 +1,505 @@
+#
+#-
+#-1
+#-1xROOT
+#-2
+#-N
+#0
+#0e
+#0exROOT
+#0xROOT
+#1
+#12
+#1e
+#1e-
+#1e-xROOT
+#1exROOT
+#1xROOT
+#2
+#2xROOT
+#3
+#3xROOT
+#4
+#4xROOT
+#9
+#N
+#NxROOT
+#Nx…
+#_
+#_N
+#e
+#e-
+#e-xROOT
+#e0
+#exROOT
++
++0
++0e
++0e-1
++0e-1xROOT
++0e-xROOT
++0exROOT
++0ex…
++0xROOT
++0x…
++1
++12e
++12exROOT
++12xROOT
++1e
++1e-
++1e-xROOT
++1exROOT
++1xROOT
++2
++2.5
++2.5xROOT
++25%
++25e-1
++2xROOT
++3
++3,000
++3,000xROOT
++3e3
++3xROOT
++4
++4xROOT
++5
++50%
++5xROOT
++6
++6xROOT
++7
++7xROOT
++8
++8xROOT
++9
++9xROOT
++N
++e
++e-
++e-xROOT
++e0
++e1
++e1xROOT
++e2
++e2xROOT
++e3
++e3xROOT
++e6
++e6xROOT
++eN
++exROOT
++xROOT
+-
+-0
+-0e
+-0e-
+-0e-1
+-0e-1xROOT
+-0e-xROOT
+-0exROOT
+-0xROOT
+-0x…
+-12
+-12xROOT
+-1e
+-1e-
+-1e-xROOT
+-1exROOT
+-2
+-2xROOT
+-3e3
+-N
+-e
+-e-
+-e-1xROOT
+-e-2
+-e-2xROOT
+-e-N
+-e-xROOT
+-e-x…
+-exROOT
+-l
+-m
+-n
+-r
+-x
+-xROOT
+/b/
+/d/
+/h/
+/th/
+/v/
+/w/
+/x/
+/y/
+/z/
+/ɡ/
+0
+0e
+0e-
+0e-1
+1
+1e
+1e-
+2
+3
+4
+5
+6
+7
+8
+9
+Ne0
+ROOT
+V(CV)+
+_
+_101.9
+_101.9xROOT
+_12
+_12,3
+_12,3xROOT
+_N
+_NxROOT
+_b12
+_b12xROOT
+_xROOT
+agewol
+ahelan
+alazun
+anal
+avulul
+awahal
+azozon
+ba
+bl-
+blragexezuyol
+brebadoxurahal
+brumoxodoram
+bu
+do
+dobewom g#1
+dragemxezuyol
+dramomxaram
+dramoxaram
+drebadoxurahal
+drobaxobewom
+drowaxonom
+druebaxurahal
+drumoxaram
+drumoxevum
+druobaxobewom
+druodoxobewom
+druwudoxabewom
+druwuxubemum
+e
+e-
+e-1
+ebahal
+ededel
+egodel
+evelal
+ezahel
+g
+g#-1
+g#0e
+g#N
+g+0e-1
+g+3e3
+g-0e-1
+g-e-2
+ge
+gl-
+glruwuxezazem zahuyayel
+gradoxabewom
+gragem
+gramowal
+gramowaxeguyom
+gramoxodoram
+grawagel
+grawal
+grawamol
+grazamoyoxunugem
+grodoxumunom
+grudoxabewom
+grumoxeguyom
+grumoxodoram
+gruwaxeguyom
+gruwubal
+gruwudol
+gruwudoxabewom
+gruwul
+gruwuxezazem
+guexragexezuyel zazozon vayebel.
+hramowaxuzubam
+hramoxuzubam
+hrobawal
+hromoxaborom
+hrumoxuzubam
+hruwuxezazem
+l
+m
+mo
+mx
+obevam
+olama
+orebel
+quasi-
+r
+ra
+rabawa
+ramowa
+rawa
+rawu
+re
+rebado
+ro
+rowa
+rowu
+ru
+rue
+ruo
+ruwa
+ruwu
+ruwux
+the
+thousandsGroup
+thragexezuyol
+thruwul
+ugulol
+uvahal
+v#1
+v_…
+varozum
+vayebel
+velunel
+vobuvul
+vohowel
+vozedal
+vramowal
+vramowaxodoram
+vramoxodoram
+vramoxuzubam
+vrawubayamoxodoram
+vrobaxamahum
+vromowaxamahum
+vrumowaxuzubam
+vrumoxodoram
+vrumoxuzubam
+vruwul
+vruwuxahuyayel
+vruxonom
+wa
+wramowaxaram garam
+wramoxaram garam
+wrogexezuyol gezuyol
+wrumoxaram garam
+wruwuxubemum gubemum
+wu
+x
+x_…
+xruwul
+xruwuxahuyayel
+y#1
+ya
+ye
+yo
+yramowaxodoram
+yramoxodoram
+yrobaxobewom
+yrumoxodoram
+yruwul
+yruwuxahuyayel
+z
+z+3xezuyol vayebel.
+za
+zahelan drabathedomomoxezahel vayebel.
+zahelan drabaxuvahal vayebel.
+zahelan drawagexagewol vayebel.
+zahelan drawaxagewol vayebel.
+zahelan drawaxugulol vayebel.
+zahelan drowaxavulul vayebel.
+zahelan drowuxavulul vayebel.
+zahelan druedoxebahal vayebel.
+zahelan gahuyayel.
+zahelan gruwuxahuyayel.
+zalazun dobewom grobal varuyol.
+zalazun dobewom gruobal varuyol.
+zalazun drabaxobewom varuyol.
+zalazun drabaxugulol vobuvul.
+zalazun dradoyezaxegodel vozedal.
+zalazun dradoyezaxonom varuyol.
+zalazun dragethemomomoxobeval vayebel.
+zalazun dragexuvahal vayebel.
+zalazun drawadoxevelal varozum.
+zalazun drawageyagexobeval vayebel.
+zalazun drobaxobewom varuyol.
+zalazun drobaxugulol vobuvul.
+zalazun drowaxonom varuyol.
+zalazun drowuxonom varuyol.
+zalazun druobaxededel vozedal.
+zalazun druobaxobewom varuyol.
+zalazun vramowaxugulol.
+zalazun vrumoxavulul.
+zazozon dadowemx grawagel vebal.
+zazozon dawahal gruobal vayebel.
+zazozon dezuyolx g+12 vayebel.
+zazozon dezuyolx grabadol vayebel.
+zazozon dezuyolx gragel vayebel.
+zazozon drabadoxawahal vayebel.
+zazozon drabadoxezuyol vayebel.
+zazozon drabawaxazulam vayebel.
+zazozon dradoxabewom vayebel.
+zazozon dragemxezuyol vayebel.
+zazozon dragexezuyol vayebel.
+zazozon dramomxaram vayebel.
+zazozon dramowaxaram vayebel.
+zazozon dramoxaram vayebel.
+zazozon drawagexadowem vebal.
+zazozon drawageyazaxanal velunel.
+zazozon drawaxazulam vayebel.
+zazozon drawaxolamal vayebel.
+zazozon drawuxolamal vayebel.
+zazozon drawuxugulol vohowel.
+zazozon drebadoxurahal vayebel.
+zazozon drebaxubewal vayebel.
+zazozon drowuxavulul vayebel.
+zazozon drubadoxezuyol vayebel.
+zazozon drudoxabewom vayebel.
+zazozon druebaxurahal vayebel.
+zazozon drumowaxaram vayebel.
+zazozon drumoxaram vayebel.
+zazozon druobaxawahal vayebel.
+zazozon druwudoxabewom vayebel.
+zazozon druwuxugulol vobuvul.
+zazozon dunugemx g+50% vayebel.
+zazozon durahal g_12 vayebel.
+zazozon durahal grebadol vayebel.
+zazozon durahal gruebal vayebel.
+zemunam grazamoyoxunugem.
+zemunam gunugem.
+zogozelx g+25%
+zolamalrawal vayebel.
+zorebel grazamoyoxugulol.
+zrabadowaxazulam
+zrabadoxezuyol
+zrabawaxazulam
+zrabawuxadevem
+zrabaxadowem
+zradoyezaxonom
+zradozayoxunugem
+zragelxezuyel vayebel.
+zragemxal vayebel.
+zragenxezuyel vayebel.
+zragerxezuyel vayebel.
+zragethegexezuyol vayebel.
+zragethemomomoxobeval
+zragexal vayebel.
+zragexezuyeln vayebel.
+zragexezuyerl vayebel.
+zragexezuyerm vayebel.
+zragexezuyern vayebel.
+zragexezuyethel vayebel.
+zragexezuyexal vayebel.
+zragexezuyol
+zragexezuyolx
+zragexual vayebel.
+zragexuexavuvul vayebel.
+zrageyuxezuyol vayebel.
+zrahuxuhuyom
+zraluxugohum
+zramowamoxolamal vayebel.
+zramowaxaram
+zramowuxarunul
+zramowuxeguyom
+zramoxaram
+zranaxonurel
+zrarexorudam
+zravoxuvahal
+zrawabaxadowem
+zrawadoxadowem
+zrawadoyamoxaram vayebel.
+zrawagexadowem
+zrawamoxolamal vayebel.
+zrawamoyagexolamal vayebel.
+zrawamoyamoxolamal vayebel.
+zrawavoxadowem
+zrawaxolamal
+zrawaxolamal vuzuvem.
+zrawaxolamam
+zrawubaxolamal vayebel.
+zrawubayadozaxonom
+zrawubayamoxobevam
+zrawudoyamoxaram vayebel.
+zrawumoxolamal vayebel.
+zrawuxolamal
+zraxehaham
+zrazaxuwal
+zrebadothegexohahal
+zrebadoxurahal
+zrebamobayenaxarowel
+zrebaxubewal
+zrebubadoxurahal
+zrexubewal
+zrobadoxobewom
+zrobawaxayam
+zrobawaxoguvol
+zrobawuxazulam
+zrobayebaxezuyol vayebel.
+zrobayoxezuyol vayebel.
+zrodoxobewom
+zroebaxezuyol vayebel.
+zrogexobevam
+zromowaxamahum
+zromoxaborom
+zrowagexolamal vayebel.
+zrowageyagexobeval vayebel.
+zrowamoxolamal vayebel.
+zrowamoyamoxolamal vayebel.
+zrowawuxolamal vayebel.
+zrowaxonom
+zrowoxolamal vayebel.
+zrowubaxolamal vayebel.
+zrowuxolamal
+zrozaxoharem
+zruabaxezuyol vayebel.
+zrubadoxezuyol
+zrubawaxazulam
+zrubawuxazulam
+zrubaxadowem
+zrubayoxezuyol vayebel.
+zruebaxubewal
+zrugexogahom
+zruhuxemunam
+zruluxugohum
+zrumowadoxaram vayebel.
+zrumowaxaram
+zrumowuxevum
+zrumoxaram
+zrunaxonurel
+zruobadowaxazulam vayebel.
+zruobawaxobewom vayebel.
+zruobayebaxezuyol vayebel.
+zruobayoxezuyol vayebel.
+zruowagexolamal vayebel.
+zruowaxobewom vayebel.
+zrurexorudam
+zruvoxuhunam
+zruwagexolamal vayebel.
+zruwageyagexobeval
+zruwamoxolamal vayebel.
+zruwamoyagexolamal vayebel.
+zruwaxevemul
+zruwubamoxolamal vayebel.
+zruwubaxadowem
+zruwubayamoxaram
+zruwudoxewum
+zruwudoyamoxaram vayebel.
+zruwugexezuyol vayebel.
+zruwumoxaram vayebel.
+zruwuxahuyayel
+zruwuzaxezuyol vayebel.
+zruzaxagom
+zwazragexezuyel vayebel.
+±0e-1

@@ -1,0 +1,505 @@
+reject WordParseError	#
+reject WordParseError	#-
+accept 1st-from-end.short	#-1
+reject WordParseError	#-1xROOT
+accept 2nd-from-end.short	#-2
+reject WordParseError number.reserved.letterMarker	#-N
+accept 0th.short	#0
+accept #-0e.short	#0e
+reject WordParseError	#0exROOT
+reject WordParseError	#0xROOT
+accept 1st.short	#1
+accept 12th	#12
+accept #-1e.short	#1e
+accept #-1e-.short	#1e-
+reject WordParseError	#1e-xROOT
+reject WordParseError	#1exROOT
+reject WordParseError	#1xROOT
+accept 2nd.short	#2
+reject WordParseError	#2xROOT
+accept 3rd.short	#3
+reject WordParseError	#3xROOT
+accept 4th.short	#4
+reject WordParseError	#4xROOT
+accept 9th.short	#9
+reject WordParseError number.reserved.letterMarker	#N
+reject WordParseError number.reserved.letterMarker	#NxROOT
+reject WordParseError number.reserved.letterMarker	#Nx…
+reject WordParseError	#_
+reject WordParseError number.reserved.letterMarker	#_N
+accept last-place.short	#e
+accept start-place.short	#e-
+reject WordParseError	#e-xROOT
+accept #-e0.short	#e0
+reject WordParseError	#exROOT
+reject WordParseError	+
+accept zero.short	+0
+accept +-0e.short	+0e
+accept +-0e-1	+0e-1
+reject WordParseError	+0e-1xROOT
+reject WordParseError	+0e-xROOT
+reject WordParseError	+0exROOT
+reject WordParseError	+0ex…
+reject WordParseError	+0xROOT
+reject WordParseError	+0x…
+accept one.short	+1
+accept twelve-gazillion	+12e
+reject WordParseError	+12exROOT
+reject WordParseError	+12xROOT
+accept +-1e.short	+1e
+accept +-1e-.short	+1e-
+reject WordParseError	+1e-xROOT
+reject WordParseError	+1exROOT
+reject WordParseError	+1xROOT
+accept two.short	+2
+accept 2.5	+2.5
+reject WordParseError	+2.5xROOT
+accept 25yo	+25%
+accept 25e-1	+25e-1
+reject WordParseError	+2xROOT
+accept three.short	+3
+accept 3,000	+3,000
+reject WordParseError	+3,000xROOT
+accept 3e3	+3e3
+reject WordParseError	+3xROOT
+accept four.short	+4
+reject WordParseError	+4xROOT
+accept five.short	+5
+accept 50yo	+50%
+reject WordParseError	+5xROOT
+accept six.short	+6
+reject WordParseError	+6xROOT
+accept seven.short	+7
+reject WordParseError	+7xROOT
+accept eight.short	+8
+reject WordParseError	+8xROOT
+accept nine.short	+9
+reject WordParseError	+9xROOT
+reject WordParseError number.reserved.letterMarker	+N
+accept plus-infinity.short	+e
+accept +-e-.short	+e-
+reject WordParseError	+e-xROOT
+accept +-e0.short	+e0
+accept +-e1.short	+e1
+reject WordParseError	+e1xROOT
+accept +-e2.short	+e2
+reject WordParseError	+e2xROOT
+accept +-e3.short	+e3
+reject WordParseError	+e3xROOT
+accept +-e6.short	+e6
+reject WordParseError	+e6xROOT
+accept plus-infinity.named.short	+eN
+reject WordParseError	+exROOT
+reject WordParseError	+xROOT
+reject WordParseError	-
+accept minus-zero.short	-0
+accept --0e.short	-0e
+accept --0e-.short	-0e-
+accept --0e-1	-0e-1
+reject WordParseError	-0e-1xROOT
+reject WordParseError	-0e-xROOT
+reject WordParseError	-0exROOT
+reject WordParseError	-0xROOT
+reject WordParseError	-0x…
+accept minus-twelve	-12
+reject WordParseError	-12xROOT
+accept --1e.short	-1e
+accept --1e-.short	-1e-
+reject WordParseError	-1e-xROOT
+reject WordParseError	-1exROOT
+accept minus-two.short	-2
+reject WordParseError	-2xROOT
+accept minus-3e3	-3e3
+reject WordParseError number.reserved.letterMarker	-N
+accept minus-infinity.short	-e
+accept --e-.short	-e-
+reject WordParseError	-e-1xROOT
+accept --e-2.short	-e-2
+reject WordParseError	-e-2xROOT
+accept --e-.named.short	-e-N
+reject WordParseError	-e-xROOT
+reject WordParseError	-e-x…
+reject WordParseError	-exROOT
+reject WordParseError number.reserved.letterMarker	-l
+reject WordParseError number.reserved.letterMarker	-m
+reject WordParseError number.reserved.letterMarker	-n
+reject WordParseError number.reserved.letterMarker	-r
+reject WordParseError	-x
+reject WordParseError	-xROOT
+reject WordParseError	/b/
+reject WordParseError	/d/
+reject WordParseError	/h/
+reject WordParseError	/th/
+reject WordParseError	/v/
+reject WordParseError	/w/
+reject WordParseError	/x/
+reject WordParseError	/y/
+reject WordParseError	/z/
+reject WordParseError	/ɡ/
+reject WordParseError	0
+reject WordParseError	0e
+reject WordParseError	0e-
+reject WordParseError	0e-1
+reject WordParseError	1
+reject WordParseError	1e
+reject WordParseError	1e-
+reject WordParseError	2
+reject WordParseError	3
+reject WordParseError	4
+reject WordParseError	5
+reject WordParseError	6
+reject WordParseError	7
+reject WordParseError	8
+reject WordParseError	9
+reject WordParseError	Ne0
+reject WordParseError	ROOT
+reject WordParseError	V(CV)+
+reject WordParseError	_
+accept _101.9	_101.9
+reject WordParseError	_101.9xROOT
+accept _12	_12
+accept _12,3	_12,3
+reject WordParseError	_12,3xROOT
+accept _n	_N
+reject WordParseError	_NxROOT
+accept _b12	_b12
+reject WordParseError	_b12xROOT
+reject WordParseError	_xROOT
+accept candle	agewol
+accept Ahelan	ahelan
+accept Alazun	alazun
+accept book	anal
+accept fire	avulul
+accept shop	awahal
+accept Azozon	azozon
+reject WordParseError	ba
+reject blNoHost	bl-
+reject blNoHost	blragexezuyol
+accept b-_12-x-room	brebadoxurahal
+accept b-minus-zero-x-score	brumoxodoram
+reject WordParseError	bu
+reject WordParseError	do
+accept d-draft | g-1st.short	dobewom g#1
+accept d-three.about-x-speech	dragemxezuyol
+accept d-zero.about-x-debt	dramomxaram
+accept d-zero-x-debt	dramoxaram
+accept d-_12-x-room	drebadoxurahal
+accept d-1st-x-draft	drobaxobewom
+accept d-telos-x-tale	drowaxonom
+accept d-negative-label-1-x-room	druebaxurahal
+accept d-minus-zero-x-debt	drumoxaram
+accept d-minus-zero-x-memory	drumoxevum
+accept d-1st-from-end-x-draft	druobaxobewom
+accept d-2nd-from-end-x-draft	druodoxobewom
+accept d-quasi-two-x-commitment	druwudoxabewom
+accept d-quasi-x-melancholy	druwuxubemum
+reject WordParseError	e
+reject WordParseError	e-
+reject WordParseError	e-1
+accept parking	ebahal
+accept doughnut	ededel
+accept cake	egodel
+accept flower	evelal
+accept statue	ezahel
+reject WordParseError	g
+accept g-1st-from-end.short	g#-1
+accept g-#-0e.short	g#0e
+accept g-some-rank.named.short	g#N
+accept g-+-0e-1	g+0e-1
+accept g-3e3	g+3e3
+accept g---0e-1	g-0e-1
+accept g---e-2.short	g-e-2
+reject WordParseError	ge
+reject WordParseError	gl-
+accept [gl-quasi-x-imprimatur | z-friend]	glruwuxezazem zahuyayel
+accept g-two-x-commitment	gradoxabewom
+accept g-three.about	gragem
+accept g-+-0e	gramowal
+accept g-total-null-x-hope	gramowaxeguyom
+accept g-zero-x-score	gramoxodoram
+accept g-+-e3	grawagel
+accept g-plus-infinity	grawal
+accept g-+-e0	grawamol
+accept g-50-percent-x-fact	grazamoyoxunugem
+accept g-2nd-x-adventure	grodoxumunom
+accept g-minus-two-x-commitment	grudoxabewom
+accept g-minus-zero-x-hope	grumoxeguyom
+accept g-minus-zero-x-score	grumoxodoram
+accept g-void-x-hope	gruwaxeguyom
+accept g---e-1	gruwubal
+accept g---e-2	gruwudol
+accept g-quasi-two-x-commitment	gruwudoxabewom
+accept g---e-	gruwul
+accept g-quasi-x-imprimatur	gruwuxezazem
+reject WordParseError numeric.nesting	guexragexezuyel zazozon vayebel.
+accept h-total-null-x-effort	hramowaxuzubam
+accept h-zero-x-effort	hramoxuzubam
+accept h-#-1e	hrobawal
+accept h-0th-x-calculation	hromoxaborom
+accept h-minus-zero-x-effort	hrumoxuzubam
+accept h-quasi-x-imprimatur	hruwuxezazem
+reject WordParseError	l
+reject WordParseError	m
+reject WordParseError	mo
+reject WordParseError	mx
+accept problem	obevam
+reject WordParseError	olama
+accept ring	orebel
+reject WordParseError	quasi-
+reject WordParseError	r
+reject WordParseError	ra
+reject WordParseError	rabawa
+reject WordParseError	ramowa
+reject WordParseError	rawa
+reject WordParseError	rawu
+reject WordParseError	re
+reject WordParseError	rebado
+reject WordParseError	ro
+reject WordParseError	rowa
+reject WordParseError	rowu
+reject WordParseError	ru
+reject WordParseError	rue
+reject WordParseError	ruo
+reject WordParseError	ruwa
+reject WordParseError	ruwu
+reject WordParseError	ruwux
+reject WordParseError	the
+reject WordParseError	thousandsGroup
+accept th-three-x-speech	thragexezuyol
+accept th-virtually	thruwul
+accept gold	ugulol
+accept factory	uvahal
+accept v-1st.short	v#1
+reject WordParseError	v_…
+accept v-steal	varozum
+accept v-see	vayebel
+accept v-lift	velunel
+accept v-pour	vobuvul
+accept v-hammer	vohowel
+accept v-eat	vozedal
+accept v-+-0e	vramowal
+accept v-total-null-x-score	vramowaxodoram
+accept v-zero-x-score	vramoxodoram
+accept v-zero-x-effort	vramoxuzubam
+accept v-deci-null-x-score	vrawubayamoxodoram
+accept v-1st-x-challenge	vrobaxamahum
+accept v-disqualified-x-challenge	vromowaxamahum
+accept v-absolute-residue-x-effort	vrumowaxuzubam
+accept v-minus-zero-x-score	vrumoxodoram
+accept v-minus-zero-x-effort	vrumoxuzubam
+accept v---e-	vruwul
+accept v-quasi-x-friend	vruwuxahuyayel
+accept v-de-x-tale	vruxonom
+reject WordParseError	wa
+accept [w-total-null-x-debt | g-debt]	wramowaxaram garam
+accept [w-zero-x-debt | g-debt]	wramoxaram garam
+accept [w-3rd-x-speech | g-speech]	wrogexezuyol gezuyol
+accept [w-minus-zero-x-debt | g-debt]	wrumoxaram garam
+accept [w-quasi-x-melancholy | g-melancholy]	wruwuxubemum gubemum
+reject WordParseError	wu
+reject WordParseError	x
+reject WordParseError	x_…
+reject linkerAlone	xruwul
+accept x-quasi-x-friend	xruwuxahuyayel
+accept y-1st.short	y#1
+reject WordParseError	ya
+reject WordParseError	ye
+reject WordParseError	yo
+accept y-total-null-x-score	yramowaxodoram
+accept y-zero-x-score	yramoxodoram
+accept y-1st-x-draft	yrobaxobewom
+accept y-minus-zero-x-score	yrumoxodoram
+accept y---e-	yruwul
+accept y-quasi-x-friend	yruwuxahuyayel
+reject WordParseError	z
+reject WordParseError numeric.spelledBody	z+3xezuyol vayebel.
+reject WordParseError	za
+accept z-Ahelan | d-1,200-x-statue | v-see	zahelan drabathedomomoxezahel vayebel.
+accept z-Ahelan | d-one-x-factory | v-see	zahelan drabaxuvahal vayebel.
+accept #a81df991d917	zahelan drawagexagewol vayebel.
+accept z-Ahelan | d-infinity-x-candle | v-see	zahelan drawaxagewol vayebel.
+accept z-Ahelan | d-infinity-x-gold | v-see	zahelan drawaxugulol vayebel.
+accept z-Ahelan | d-telos-x-fire | v-see	zahelan drowaxavulul vayebel.
+accept z-Ahelan | d-origin-x-fire | v-see	zahelan drowuxavulul vayebel.
+accept #29ac543c5a1f	zahelan druedoxebahal vayebel.
+accept z-Ahelan | g-friend	zahelan gahuyayel.
+accept z-Ahelan | g-quasi-x-friend	zahelan gruwuxahuyayel.
+accept z-Alazun | [d-draft | g-1st] | v-write	zalazun dobewom grobal varuyol.
+accept #bc50d8141237	zalazun dobewom gruobal varuyol.
+accept z-Alazun | d-one-x-draft | v-write	zalazun drabaxobewom varuyol.
+accept z-Alazun | d-one-x-gold | v-pour	zalazun drabaxugulol vobuvul.
+accept z-Alazun | d-2.5-x-cake | v-eat	zalazun dradoyezaxegodel vozedal.
+accept z-Alazun | d-2.5-x-tale | v-write	zalazun dradoyezaxonom varuyol.
+accept z-Alazun | d-3,000-x-puzzle | v-see	zalazun dragethemomomoxobeval vayebel.
+accept z-Alazun | d-three-x-factory | v-see	zalazun dragexuvahal vayebel.
+accept #dc87d5d1506a	zalazun drawadoxevelal varozum.
+accept #9445f8e490c2	zalazun drawageyagexobeval vayebel.
+accept z-Alazun | d-1st-x-draft | v-write	zalazun drobaxobewom varuyol.
+accept z-Alazun | d-1st-x-gold | v-pour	zalazun drobaxugulol vobuvul.
+accept z-Alazun | d-telos-x-tale | v-write	zalazun drowaxonom varuyol.
+accept z-Alazun | d-origin-x-tale | v-write	zalazun drowuxonom varuyol.
+accept #155b16382dcb	zalazun druobaxededel vozedal.
+accept #5b4738bc3157	zalazun druobaxobewom varuyol.
+accept z-Alazun | v-total-null-x-gold	zalazun vramowaxugulol.
+accept z-Alazun | v-minus-zero-x-fire	zalazun vrumoxavulul.
+accept z-Azozon | [d-voice-x | g-+-e3] | v-hear	zazozon dadowemx grawagel vebal.
+accept #8c217a068331	zazozon dawahal gruobal vayebel.
+accept #d889e61cbe57	zazozon dezuyolx g+12 vayebel.
+accept #038515d5e2e1	zazozon dezuyolx grabadol vayebel.
+accept #81f196cd1055	zazozon dezuyolx gragel vayebel.
+accept z-Azozon | d-twelve-x-shop | v-see	zazozon drabadoxawahal vayebel.
+accept z-Azozon | d-twelve-x-speech | v-see	zazozon drabadoxezuyol vayebel.
+accept #3763b1b3015b	zazozon drabawaxazulam vayebel.
+accept z-Azozon | d-two-x-commitment | v-see	zazozon dradoxabewom vayebel.
+accept #4c1752fc0b00	zazozon dragemxezuyol vayebel.
+accept z-Azozon | d-three-x-speech | v-see	zazozon dragexezuyol vayebel.
+accept z-Azozon | d-zero.about-x-debt | v-see	zazozon dramomxaram vayebel.
+accept z-Azozon | d-total-null-x-debt | v-see	zazozon dramowaxaram vayebel.
+accept z-Azozon | d-zero-x-debt | v-see	zazozon dramoxaram vayebel.
+accept #b627e7bfb98a	zazozon drawagexadowem vebal.
+accept #c7a75b285f03	zazozon drawageyazaxanal velunel.
+accept z-Azozon | d-infinity-x-disorder | v-see	zazozon drawaxazulam vayebel.
+accept z-Azozon | d-infinity-x-love | v-see	zazozon drawaxolamal vayebel.
+accept z-Azozon | d-grain-x-love | v-see	zazozon drawuxolamal vayebel.
+accept z-Azozon | d-grain-x-gold | v-hammer	zazozon drawuxugulol vohowel.
+accept z-Azozon | d-_12-x-room | v-see	zazozon drebadoxurahal vayebel.
+accept z-Azozon | d-_1-x-petri-dish | v-see	zazozon drebaxubewal vayebel.
+accept z-Azozon | d-origin-x-fire | v-see	zazozon drowuxavulul vayebel.
+accept #221afd5db4d8	zazozon drubadoxezuyol vayebel.
+accept #ba3827bf7178	zazozon drudoxabewom vayebel.
+accept #fd81168da28c	zazozon druebaxurahal vayebel.
+accept #5be6a40cf6e6	zazozon drumowaxaram vayebel.
+accept z-Azozon | d-minus-zero-x-debt | v-see	zazozon drumoxaram vayebel.
+accept z-Azozon | d-1st-from-end-x-shop | v-see	zazozon druobaxawahal vayebel.
+accept #f6ca9cbe16b5	zazozon druwudoxabewom vayebel.
+accept z-Azozon | d-quasi-x-gold | v-pour	zazozon druwuxugulol vobuvul.
+accept z-Azozon | [d-fact-x | g-50yo] | v-see	zazozon dunugemx g+50% vayebel.
+accept z-Azozon | [d-room | g-_12] | v-see	zazozon durahal g_12 vayebel.
+accept #d75ecd1f5c3c	zazozon durahal grebadol vayebel.
+accept #3a474ce6e91a	zazozon durahal gruebal vayebel.
+accept z-message | g-50-percent-x-fact	zemunam grazamoyoxunugem.
+accept z-message | g-fact	zemunam gunugem.
+accept z-cat-x | g-25yo	zogozelx g+25%
+reject WordParseError numeric.rootFirst	zolamalrawal vayebel.
+accept z-ring | g-50-percent-x-gold	zorebel grazamoyoxugulol.
+accept z-twelve-gazillion-x-disorder	zrabadowaxazulam
+accept z-twelve-x-speech	zrabadoxezuyol
+accept z-gazillion-x-disorder	zrabawaxazulam
+accept z-gazillionth-x-chance	zrabawuxadevem
+accept z-one-x-voice	zrabaxadowem
+accept z-2.5-x-tale	zradoyezaxonom
+accept z-25-percent-x-fact	zradozayoxunugem
+reject WordParseError numeric.seamLx	zragelxezuyel vayebel.
+reject WordParseError numeric.oneVowelStem	zragemxal vayebel.
+reject WordParseError numeric.seamNxRx	zragenxezuyel vayebel.
+reject WordParseError numeric.seamNxRx	zragerxezuyel vayebel.
+reject thousandsGroup	zragethegexezuyol vayebel.
+accept z-3,000-x-puzzle	zragethemomomoxobeval
+reject WordParseError numeric.oneVowelStem	zragexal vayebel.
+reject WordParseError numeric.ending	zragexezuyeln vayebel.
+reject WordParseError numeric.ending	zragexezuyerl vayebel.
+reject WordParseError numeric.ending	zragexezuyerm vayebel.
+reject WordParseError numeric.ending	zragexezuyern vayebel.
+reject WordParseError numeric.nesting	zragexezuyethel vayebel.
+reject WordParseError numeric.nesting	zragexezuyexal vayebel.
+accept z-three-x-speech	zragexezuyol
+accept z-three-x-speech-x	zragexezuyolx
+reject WordParseError numeric.joinAfterSeam	zragexual vayebel.
+reject WordParseError numeric.nesting	zragexuexavuvul vayebel.
+reject WordParseError numeric.body.percentPoints	zrageyuxezuyol vayebel.
+accept z-four-x-judgment	zrahuxuhuyom
+accept z-eight-x-blockage	zraluxugohum
+reject WordParseError numeric.reserved.zeroAtMagnitude	zramowamoxolamal vayebel.
+accept z-total-null-x-debt	zramowaxaram
+accept z-null-grain-x-registered	zramowuxarunul
+accept z-null-grain-x-hope	zramowuxeguyom
+accept z-zero-x-debt	zramoxaram
+accept z-nine-x-note	zranaxonurel
+accept z-seven-x-ritual	zrarexorudam
+accept z-six-x-factory	zravoxuvahal
+accept z-magnitude-one-x-voice	zrawabaxadowem
+accept z-magnitude-two-x-voice	zrawadoxadowem
+reject WordParseError numeric.reserved.wipeAtScale	zrawadoyamoxaram vayebel.
+accept z-magnitude-three-x-voice	zrawagexadowem
+reject WordParseError numeric.reserved.onesBand	zrawamoxolamal vayebel.
+reject WordParseError numeric.reserved.scaleAssert	zrawamoyagexolamal vayebel.
+reject WordParseError numeric.reserved.zeroAtMagnitude	zrawamoyamoxolamal vayebel.
+accept z-magnitude-six-x-voice	zrawavoxadowem
+accept z-infinity-x-love	zrawaxolamal
+accept z-infinity-x-love | v-exist	zrawaxolamal vuzuvem.
+accept z-infinity-x-cherished	zrawaxolamam
+reject WordParseError numeric.reserved.onesBand	zrawubaxolamal vayebel.
+accept z-25-e-minus-one-x-tale	zrawubayadozaxonom
+accept z-deci-null-x-problem	zrawubayamoxobevam
+reject WordParseError numeric.reserved.wipeAtScale	zrawudoyamoxaram vayebel.
+reject WordParseError numeric.reserved.onesBand	zrawumoxolamal vayebel.
+accept z-grain-x-love	zrawuxolamal
+accept z-poly-x-faith	zraxehaham
+accept z-five-x-tool	zrazaxuwal
+accept z-_12,3-x-house	zrebadothegexohahal
+accept z-_12-x-room	zrebadoxurahal
+accept z-_101.9-x-radio	zrebamobayenaxarowel
+accept z-_1-x-petri-dish	zrebaxubewal
+accept z-_b12-x-room	zrebubadoxurahal
+accept z-some-label-x-petri-dish	zrexubewal
+accept z-12th-x-draft	zrobadoxobewom
+accept z-umpteenth-x-co-participation	zrobawaxayam
+accept z-umpteenth-x-climb	zrobawaxoguvol
+accept z-umpteenth-first-x-disorder	zrobawuxazulam
+reject WordParseError numeric.reserved.rankDecimalPercent	zrobayebaxezuyol vayebel.
+reject WordParseError numeric.reserved.rankDecimalPercent	zrobayoxezuyol vayebel.
+accept z-2nd-x-draft	zrodoxobewom
+reject WordParseError numeric.body.calendarMarker	zroebaxezuyol vayebel.
+accept z-3rd-x-problem	zrogexobevam
+accept z-disqualified-x-challenge	zromowaxamahum
+accept z-0th-x-calculation	zromoxaborom
+reject WordParseError numeric.reserved.rankExponent	zrowagexolamal vayebel.
+reject WordParseError numeric.reserved.rankExponent	zrowageyagexobeval vayebel.
+reject WordParseError numeric.reserved.rankExponent	zrowamoxolamal vayebel.
+reject WordParseError numeric.reserved.rankZeroMagnitude	zrowamoyamoxolamal vayebel.
+reject WordParseError	zrowawuxolamal vayebel.
+accept z-telos-x-tale	zrowaxonom
+reject WordParseError number.reserved.wo	zrowoxolamal vayebel.
+reject WordParseError numeric.reserved.rankExponent	zrowubaxolamal vayebel.
+accept z-origin-x-love	zrowuxolamal
+accept z-5th-x-harmony	zrozaxoharem
+reject WordParseError numeric.body.plusMinusMarker	zruabaxezuyol vayebel.
+accept z-minus-twelve-x-speech	zrubadoxezuyol
+accept z-minus-gazillion-x-disorder	zrubawaxazulam
+accept z-minus-gazillionth-x-disorder	zrubawuxazulam
+accept z-minus-one-x-voice	zrubaxadowem
+reject WordParseError numeric.reserved.minusSize	zrubayoxezuyol vayebel.
+accept z-negative-label-1-x-petri-dish	zruebaxubewal
+accept z-minus-three-x-institution	zrugexogahom
+accept z-minus-four-x-message	zruhuxemunam
+accept z-minus-eight-x-blockage	zruluxugohum
+reject WordParseError	zrumowadoxaram vayebel.
+accept z-absolute-residue-x-debt	zrumowaxaram
+accept z-micro-residue-x-memory	zrumowuxevum
+accept z-minus-zero-x-debt	zrumoxaram
+accept z-minus-nine-x-note	zrunaxonurel
+reject specialValueMarker	zruobadowaxazulam vayebel.
+reject specialValueMarker	zruobawaxobewom vayebel.
+reject WordParseError numeric.reserved.rankDecimalPercent	zruobayebaxezuyol vayebel.
+reject WordParseError numeric.reserved.rankDecimalPercent	zruobayoxezuyol vayebel.
+reject WordParseError numeric.reserved.rankExponent	zruowagexolamal vayebel.
+reject specialValueMarker	zruowaxobewom vayebel.
+accept z-minus-seven-x-ritual	zrurexorudam
+accept z-minus-six-x-teamwork	zruvoxuhunam
+reject WordParseError numeric.reserved.minusSize	zruwagexolamal vayebel.
+accept z-minus-three-e-three-x-puzzle	zruwageyagexobeval
+reject WordParseError numeric.reserved.minusSize	zruwamoxolamal vayebel.
+reject WordParseError numeric.reserved.scaleAssert	zruwamoyagexolamal vayebel.
+accept z-void-x-fear	zruwaxevemul
+reject WordParseError numeric.reserved.quasiMany	zruwubamoxolamal vayebel.
+accept z-quasi-one-x-voice	zruwubaxadowem
+accept z-deci-residue-x-debt	zruwubayamoxaram
+accept z-quasi-two-x-reciprocity	zruwudoxewum
+reject WordParseError numeric.reserved.wipeAtScale	zruwudoyamoxaram vayebel.
+reject WordParseError numeric.reserved.quasiMany	zruwugexezuyol vayebel.
+reject WordParseError numeric.reserved.quasiZero	zruwumoxaram vayebel.
+accept z-quasi-x-friend	zruwuxahuyayel
+reject WordParseError numeric.reserved.quasiMany	zruwuzaxezuyol vayebel.
+accept z-minus-five-x-plan	zruzaxagom
+reject WordParseError numeric.nesting	zwazragexezuyel vayebel.
+reject WordParseError	±0e-1
