@@ -778,7 +778,7 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
-  it("counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
+  it("bug P: counts a story held at todo off its slot and a stopped one --resume carries as under way, as the launch does", () => {
     // `alpha` stopped at todo, `beta` beside it in its epic; `gamma` held at todo for `x`, `delta` beside it in its epic.
     const w = world(["alpha", "gamma"], { settings: { parallel: 3 } });
     writeStory(w.root, storyOf("x", { epic: null, priority: 3, status: "running" }));

@@ -24,7 +24,7 @@ function phaseLeft(w: World, id: string, phase: string, lines: object[]): void {
 }
 
 describe("the run state a stop moves", () => {
-  it("merges the launch log's lines into the run-state copy by session, so a second stop adds no duplicate", async () => {
+  it("bug F: merges the launch log's lines into the run-state copy by session, so a second stop adds no duplicate", async () => {
     const w = world(["alpha"]);
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");
@@ -43,7 +43,7 @@ describe("the run state a stop moves", () => {
     );
   });
 
-  it("stops with git's message when the run worktree refuses the run state's commit", async () => {
+  it("bug D: stops with git's message when the run worktree refuses the run state's commit", async () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     const git = w.deps.git;
@@ -56,7 +56,7 @@ describe("the run state a stop moves", () => {
     assert.equal(w.story("alpha").stop!.parked, undefined, "a run state left uncommitted stops the runner, parked or not");
   });
 
-  it("stops with git's message when the run worktree refuses to stage the run state", async () => {
+  it("bug D: stops with git's message when the run worktree refuses to stage the run state", async () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     const git = w.deps.git;

@@ -135,7 +135,7 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(sectionOf(lines, "ideas older than 30 days"), ["old.md (64 days, since 2026-10-01)"]);
   });
 
-  it("lists finished epics, to delete or for the user's review", () => {
+  it("bug Q: lists finished epics, to delete or for the user's review", () => {
     repo();
     write(`${EPICS_READY_DIR}/fin.md`, "# fin\n\n**Status:** READY, 2026-12-01. Plan `fin.md` landed 2026-12-02.\n\n**Priority:** 1\n");
     write(`${EPICS_READY_DIR}/kept.md`, "# kept\n\n**Status:** READY, 2026-12-01. *Decided by agent* (`kept.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n**Priority:** 2\n");
