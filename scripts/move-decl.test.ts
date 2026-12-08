@@ -125,6 +125,36 @@ describe("move-decl", () => {
     assert.ok(!out["src/a.ts"]!.includes("function helper"));
   });
 
+  it("copies a default import of an unexported class to TO verbatim, and keeps it in FROM only while used", () => {
+    const pkg = {
+      "node_modules/foo/package.json": JSON.stringify({ name: "foo", types: "index.d.ts" }),
+      "node_modules/foo/index.d.ts": lines("declare class Foo {", "  constructor(n: number);", "  n: number;", "}", "export { Foo as default };"),
+      "src/x.ts": X,
+    };
+    const from = (otherType: string): string =>
+      lines(
+        "/** Header of f. */",
+        'import Foo from "foo";',
+        'import { x } from "./x.js";',
+        "",
+        "export function make(): Foo {",
+        "  return new Foo(x);",
+        "}",
+        "",
+        `export function other(): ${otherType} {`,
+        "  return x;",
+        "}",
+      );
+    const gone = move(project({ ...pkg, "src/f.ts": from("number") }), "src/f.ts", "make", "src/g.ts");
+    assert.ok(!Array.isArray(gone), String(gone));
+    assert.equal(gone["src/g.ts"], lines('import Foo from "foo";', 'import { x } from "./x.js";', "", "export function make(): Foo {", "  return new Foo(x);", "}"));
+    assert.equal(gone["src/f.ts"], lines("/** Header of f. */", 'import { x } from "./x.js";', "", "export function other(): number {", "  return x;", "}"));
+    const kept = move(project({ ...pkg, "src/f.ts": from("Foo | number") }), "src/f.ts", "make", "src/g.ts");
+    assert.ok(!Array.isArray(kept), String(kept));
+    assert.equal(kept["src/g.ts"], gone["src/g.ts"]);
+    assert.match(kept["src/f.ts"]!, /^\/\*\* Header of f\. \*\/\nimport Foo from "foo";\nimport \{ x \} from "\.\/x\.js";\n/);
+  });
+
   it("refuses a name not found or declared twice", () => {
     const root = project({ "src/a.ts": lines(A, "function helper(n: string): string {", "  return n;", "}"), "src/x.ts": X });
     const out = move(root, "src/a.ts", "nothing,helper", "src/b.ts");

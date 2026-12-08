@@ -7,10 +7,12 @@ import overlayCsv from '@data/lexicon-overlays.csv?raw'
 import {
   createLexiconIndex,
   createOverlayIndex,
-  parseOverlayCsv,
-  parsePublishedCsv,
   searchLexicon,
   type LexiconSearchResult,
+} from '@lexicon-index'
+import {
+  parseOverlayCsv,
+  parsePublishedCsv,
   type OverlayRow,
   type PublishedRow,
 } from '@lexicon-search'

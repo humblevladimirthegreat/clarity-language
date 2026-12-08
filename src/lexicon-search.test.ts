@@ -6,17 +6,19 @@ import { describe, it } from "node:test";
 
 import {
   attachOverlays,
-  createLexiconIndex,
-  createOverlayIndex,
   parseEnglishAliases,
   parseEnglishByPos,
   parseOverlayCsv,
   parsePublishedCsv,
-  searchLexicon,
   splitPosPrefixedQuery,
   tokenizeConcrete,
   validateOverlayPublishedHosts,
 } from "./lexicon-search.js";
+import {
+  createLexiconIndex,
+  createOverlayIndex,
+  searchLexicon,
+} from "./lexicon-index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");

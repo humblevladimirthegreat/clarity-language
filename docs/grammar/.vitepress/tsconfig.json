@@ -9,6 +9,7 @@
     "paths": {
       "@data/*": ["../../../data/*"],
       "@lexicon-search": ["../../../src/lexicon-search.ts"],
+      "@lexicon-index": ["../../../src/lexicon-index.ts"],
       "@learner-name": ["../../../src/learner-name.ts"],
       "@cmu-lookup": ["../../../src/cmu-lookup.ts"],
       "@name-respell": ["../../../src/name-respell.ts"],

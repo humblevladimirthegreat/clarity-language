@@ -9,15 +9,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  createCompoundIndex,
-  createLexiconIndex,
-  createOverlayIndex,
   parseCompoundCsv,
   parseOverlayCsv,
   parsePublishedCsv,
+} from "../src/lexicon-search.js";
+import {
+  createCompoundIndex,
+  createLexiconIndex,
+  createOverlayIndex,
   searchLexicon,
   type LexiconSearchResult,
-} from "../src/lexicon-search.js";
+} from "../src/lexicon-index.js";
 import { dataPath } from "../src/repo-paths.js";
 
 const publishedPath = dataPath("lexicon-published.csv");

@@ -61,6 +61,7 @@ export default defineConfig({
         '@claritish-owned-noun': `${srcDir}/claritish-editor/owned-noun.ts`,
         '@english-helper-browser': `${srcDir}/english-helper/browser.ts`,
         '@lexicon-search': `${srcDir}/lexicon-search.ts`,
+        '@lexicon-index': `${srcDir}/lexicon-index.ts`,
         '@learner-name': `${srcDir}/learner-name.ts`,
         '@cmu-lookup': `${srcDir}/cmu-lookup.ts`,
         '@digit-pegs': `${srcDir}/digit-pegs.ts`,
