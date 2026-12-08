@@ -74,6 +74,11 @@ export type StoryState = {
    * moves past it.
    */
   finished?: string[];
+  /**
+   * The last step of the merge that ended, so a resumed merge goes on from the step after it: the rebase onto main and
+   * its verify, the merge commit, the fold of the run state, and the removal of the worktree and the branch.
+   */
+  merge?: "rebased" | "merged" | "folded" | "cleaned";
   /** Every step's usage, in the order the steps ran. */
   spent?: StepCost[];
   /** Every claude session the story started. */

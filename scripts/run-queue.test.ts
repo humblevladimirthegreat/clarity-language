@@ -200,7 +200,7 @@ describe("run-queue loop", () => {
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
-      { step: "retro", points: 1 },
+      { step: "retro", points: 1, exit: 0 },
       { step: "optimize", points: 0 },
     ]);
     assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
@@ -223,7 +223,7 @@ describe("run-queue loop", () => {
       { step: "planning", points: 2 },
       { step: "phase P1", points: 3 },
       { step: "phase P2", points: 5 },
-      { step: "retro", points: 1 },
+      { step: "retro", points: 1, exit: 0 },
       { step: "optimize", points: 0 },
       { step: "rebase", points: 2 },
     ]);
