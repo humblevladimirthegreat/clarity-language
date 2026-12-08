@@ -25,7 +25,7 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zanal gruodol vuzuvem.
 -->
 
