@@ -844,3 +844,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a planner that keeps a plan the diff or check showed stale and the phase fails on it, or one that skips research for a story with no kept plan
 - **Status:** trial
 - **Runs:**
+
+### OPT-035 brief says what a large tag asks for
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `d3c5f0834`, `tips-from_runner-one-stop.md` #1
+- **Cause:** refines OPT-029, whose bare `[large]` tag changed no plan in three exercised runs: here R1 kept `[split] [large]` with 26 files on **May edit**, the planner spent no call on it, and R1 needed a continuation (53 and 57 calls, about 1,066k weighted tokens, about 250k of them avoidable with the tests as a unit of their own)
+- **Change:** `scripts/brief.ts`: `largeAdvice` and, after the summary lines, one stderr line per `large` unit: the unit, its count of files on **May edit**, that units this wide have needed a second worker, and the three answers (split into units that share no file, move its tests to a unit of the next wave, or say on its line why one worker finishes it)
+- **Expected:** about 250k weighted tokens and 1 critical-path minute per run with a `large` unit that one worker cannot finish
+- **Watch:** planner `brief --phase` runs that print the advice line: whether the planner then split the unit, moved its tests, or added a reason clause on its line, and whether the units with the line still needed continuations
+- **Harm:** planners that split units one worker would have finished (the tag was wrong twice before: a unit of generated pages, a unit of 16 files), or that merge items or drop files from **May edit** to clear the tag
+- **Status:** trial
+- **Runs:**
