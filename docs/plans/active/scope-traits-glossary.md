@@ -1,6 +1,6 @@
 # Scope traits: the glossary, four restatements, D-44
 
-**Status:** IN PROGRESS, 2026-12-07, phase 1 done 2026-12-07 (C1, R2, R3, K1; verify PASS, engine-diff 0 differences); next phase 2 (planned by the run queue). Settled in phase 1: open decision 2 (autonomous): the contrary row states its operand (`operand: { families: ["stance","intention"] }` on `FamilyRow`, derive rule `operand:<family>`), and `FrameReach` stays. *Decided by agent:* (1) 2026-12-07, the force × force pair cites `clause.md#which-covers-which` before `more-turn-words.md#stacked-acts` (the derived order; `FROZEN` and three tests updated, engine-diff 0 differences), because a `self` anchor standing in for the general one would only rename the exception (`binder` and `intention` keep the general anchor first), high, not flagged, carried in e0c265c95, recorded 17fce0704. (2) 2026-12-07, clause § which covers which defines every trait value but *frame* and *intensify*, one line each, naming holders not yet taught in words with no form and no link, medium, not flagged, carried in bbcc6deef, recorded 5c22aab73. (3) 2026-12-08, word-reach keeps its five section ids, each heading retitled to name its trait with words close to the id, plus new `#layer` and `#doubling` (open decision 1), because the ids already name each trait's concept and 37 row cites and nine pages point at them, high, not flagged, carried in phase 2's W1.
+**Status:** IN PROGRESS, 2026-12-07, phase 1 done 2026-12-07 (C1, R2, R3, K1; verify PASS, engine-diff 0 differences); phase 2 done 2026-12-08 (W1, D1; verify PASS, engine-diff only added sentences from W1's new examples, none changed or dropped, record saved after the merge; round-trip ok ratchet 2352 → 2353); next phase 3. Settled in phase 2: open decision 5 (autonomous): occasion over hinge is stated on word-reach in words, with the example `zazozon hual vowurol thohem blerulal.` and no link; `hinge-occasion` stays. Settled in phase 1: open decision 2 (autonomous): the contrary row states its operand (`operand: { families: ["stance","intention"] }` on `FamilyRow`, derive rule `operand:<family>`), and `FrameReach` stays. *Decided by agent:* (1) 2026-12-07, the force × force pair cites `clause.md#which-covers-which` before `more-turn-words.md#stacked-acts` (the derived order; `FROZEN` and three tests updated, engine-diff 0 differences), because a `self` anchor standing in for the general one would only rename the exception (`binder` and `intention` keep the general anchor first), high, not flagged, carried in e0c265c95, recorded 17fce0704. (2) 2026-12-07, clause § which covers which defines every trait value but *frame* and *intensify*, one line each, naming holders not yet taught in words with no form and no link, medium, not flagged, carried in bbcc6deef, recorded 5c22aab73. (3) 2026-12-08, word-reach keeps its five section ids, each heading retitled to name its trait with words close to the id, plus new `#layer` and `#doubling` (open decision 1), because the ids already name each trait's concept and 37 row cites and nine pages point at them, high, not flagged, carried in a7ec4a9cf, recorded f1a163777.
 
 **Epic:** `scope-traits.md` (the glossary part, story `scope-traits-glossary.md`: word-reach as one short section per trait, each value at its earliest stage, the four restatements with their pages and data, the word-reach fixes, D-44, the word-reach cheat sheet). Row fields, badges and the two reading changes are the epic's other stories.
 
@@ -10,24 +10,20 @@
 
 ## Implementation plan
 
-Three phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 (done) made the four restatements (`scope-traits.md#restatements`) in the engine and on the owning pages, and defined the beginner values on clause. Phases 2 and 3 rebuild word-reach as the glossary (`scope-traits.md#the-traits`), half each, since the page is one file and too large for one worker. Phase 3 also updates the cheat sheet against the finished section ids. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
+Three phases, each one wave of units in their own worktrees ([step 9](../../meta/procedures/conducting.md#running-with-subagents)). Phase 1 (done) made the four restatements (`scope-traits.md#restatements`) in the engine and on the owning pages, and defined the beginner values on clause. Phases 2 and 3 rebuild word-reach as the glossary (`scope-traits.md#the-traits`), half each, since the page is one file and too large for one worker. Phase 2 (done) rebuilt Reach, Order, Layer and Doubling and amended D-44. Phase 3 also updates the cheat sheet against the finished section ids. At the end of each phase, and if the user says to stop partway, the conductor [consolidates this plan](../../meta/procedures/conducting.md#consolidate) before the session ends.
 
 Fixed for every unit:
 
 - **Trait and value names.** The traits are **Reach**, **Order**, **Layer**, **Owner**, **Carry**, **Box** and **Doubling**, and the values are the epic's (`scope-traits.md#the-traits`). Reach: *word*, *operand*, *span*, *clause*, *onward*, *sentence*, *talk*. Order: *text*, *covers*, *free*, *none*. Layer: *act*, *remark*, *ground*, *claim*. Owner: *speaker*, *view*. Carry: *frame*, *thread*, *pointer*, *address*. Box: *part*, *argument*, *speech*. Doubling: *intensify*, *nest*, *free*. On a page, write a value in bold where it is defined and in italics elsewhere, each with a plain-words gloss. **Never** put one in a code span, because the build parses code spans as Ageben.
-- **word-reach ids.** The five section ids stay: `#reach-sizes` (Reach), `#earlier-covers-later` (Order), `#boxes` (Box), `#whose-it-is` (Owner), `#past-the-period` (Carry). 37 grammar-row cites and links from nine other pages point at them, `terminology.md` among those pages. Each heading is retitled to name its trait, with an id that still names the same concept. Two new sections are added: `### Layer … {#layer}` right after Order, and `### Doubling … {#doubling}` right after Carry, before Practice. `#intermediate-practice` and its sub-ids stay (`data/lexicon-published.csv` names them). See [Open decisions](#open-decisions) 1.
+- **word-reach ids.** The five section ids stay: `#reach-sizes` (Reach), `#earlier-covers-later` (Order), `#boxes` (Box), `#whose-it-is` (Owner), `#past-the-period` (Carry). 37 grammar-row cites and links from nine other pages point at them, `terminology.md` among those pages. Each heading is retitled to name its trait, with an id that still names the same concept. Phase 2 added `#layer` (after Order) and `#doubling` (after Carry, before Practice). `#intermediate-practice` and its sub-ids stay (`data/lexicon-published.csv` names them). (Settled: open decision 1, Status line.)
 - **Earliest stage.** Each value is defined at the earliest band that has a word with it. That puts every value but *frame* and *intensify* on clause's [which covers which](../../grammar/beginner/clause.md#which-covers-which), which since phase 1 names the seven traits and defines those values in one bulleted line each (holders not yet taught named in words). word-reach restates them and may link back to that section. *frame* (its carrying behavior) and *intensify* (`yul yul`, `??`) appear first at Intermediate, so word-reach defines them, and it restates all 29 values as the synthesis.
 - **No reading changes.** Every restatement keeps today's readings and pair rows. The frozen pair table in `src/parse/scope-profiles.test.ts` (`FROZEN`, lines 12–172) stays as phase 1 left it (force × force now cites `clause.md#which-covers-which` before `more-turn-words.md#stacked-acts`). Phase 1 dropped the `contrary-stance`, `contrary-intention` and `stacked-acts` exceptions; `hinge-occasion` is the only one left. The restated rules (a `uom` frame's operand, a stance join's operand, hinges ordering at their content's place) are on `contrary-to.md#contrary-to-stance`, `verb-and-stance-joins.md#stance-joins` and `#stance-join-reach`, `dependents.md#hinges` and `stand-in-vowels.md#stand-in-back`, and in `interpreter.md` (*Family profiles*); the glossary links them where the stage allows. `npm run engine-diff -- --diff` must show no changed output for any sentence that was already there.
 
 ### Phases
 
-- **Phase 2, the glossary: Reach, Order, Layer, Doubling.** Units: W1, D1. Then the steps in [after each merge](#after-each-merge).
-  - Ownership: W1 holds `word-reach.md` and the row files that quote it; D1 holds `design-decisions.md`. They share no file.
-  - D1 amends D-44 from the epic's decision 5 and needs none of W1's text.
-  - The phase ends here because W2 rewrites the rest of the same page.
 - **Phase 3, the glossary: Box, Owner, Carry; the cheat sheet.** Units: W2, CS. Tail: S9.
   - Ownership: W2 holds `word-reach.md` and the row files that quote it; CS holds the cheat sheet. They share no file.
-  - CS links only to the word-reach ids, which are fixed above and already exist after phase 2. It needs none of W2's prose.
+  - CS links only to the word-reach ids, which are fixed above and all exist since phase 2. It needs none of W2's prose.
   - S9 is the style tail over every grammar section the plan changed.
 
 No unit edits `say-*.md`, `english.md` or `src/english-helper/`, so no recall check runs (paused). No unit edits `src/realize/`, `src/interpret/read*.ts` or `translate*.ts`. Units that change doc examples run `npm run round-trip -- --check`. The conductor runs `engine-diff` after each merge.
@@ -36,37 +32,10 @@ No unit edits `say-*.md`, `english.md` or `src/english-helper/`, so no recall ch
 
 Every brief's **Reserved** list holds the files the other units of its wave may edit. It also holds the conductor's files: `AGENTS.md`, `scripts/lib/test-doc-reads.json`, every `*.generated.ts`, and every generated block (`<!-- grammar-rows … -->`, `<!-- generated: … -->`, `<!-- read-by … -->`).
 
-**W1 word-reach: Reach, Order, Layer, Doubling** (phase 2).
-Agent `worker`, `model: opus`, effort `high`. Procedure: no procedure; `docs/meta/grammar-docs.md` (*read-by blocks*, *agent summaries*, *marking Ageben*, *learning order*), `docs/meta/grammar-tables.md` (*Cites and verdicts*) and `docs/meta/doc-style.md`.
-(1) Read the page's read-by block (lines 5–15) first. Then rebuild [word-reach](../../grammar/intermediate/word-reach.md) `#reach-sizes` (21–67) and `#earlier-covers-later` (68–119) as the Reach and Order sections of the glossary, one short section per trait, each value with the one rule it predicts (`scope-traits.md#the-traits`).
-  - Reach goes from five sizes to the seven values. Add *operand*: `uom` with its stance, a `/th/` join right after stance words, a `u` list join, `/w/` on the next adjective, a restrictor's occasion list. Move the act word and a call to *sentence*. Add the shared rule: a newer *onward* or *talk* value of the same kind ends the old one, and the smaller reach wins for its word.
-  - Order states *text*, *covers*, *free*, *none*. Dissolve the own-rule table (105–116) into the traits its rows follow from:
-    - row 2 (two act words) is text order, plus *intensify* for the doubled word;
-    - row 5 (a stance after `uom`) is *operand* reach;
-    - row 8 (the hinge) is the content-place rule, linking [stand-in-back](../../grammar/intermediate/stand-in-vowels.md#stand-in-back);
-    - row 9 (the stance join) is *operand* reach, linking [how far a stance join reaches](../../grammar/intermediate/verb-and-stance-joins.md#stance-join-reach);
-    - the act word, call, remark and seam word go to their Reach, Order and Layer values.
-  - Then the fixed pairs under one rule, **when only one order makes sense, place doesn't matter** (`scope-traits.md#the-traits`, last paragraph; `scope-traits.md#word-reach-fixes`):
-    - channel over hinge ([evidence clause](../../grammar/intermediate/evidentiality.md#evidence-clause));
-    - occasion over hinge: new on the page, stated in words with an example. No link, because its owning section, `usually-vs-must.md#how-things-work`, is Advanced;
-    - FORMER over a restrictor before it ([former climate](../../grammar/intermediate/residue-and-former.md#former-climate)).
-  - Add `### Layer … {#layer}` after Order (*act*, *remark*, *ground*, *claim*, with the consequences in the epic's table) and `### Doubling … {#doubling}` after `#past-the-period`, before Practice (*intensify*, *nest*, *free*).
-  - Keep each existing example where its rule stays. Links go only to sections before word-reach. Write an agent summary for each changed or new heading.
-(2) Every sentence these sections lose or reword that a row quotes loses its cite. Find them with `npm run page-refs -- word-reach.md` (the cites into `#reach-sizes` and `#earlier-covers-later`) and fix each quote in `src/grammar/word-reach.ts`, `joins/clauses.ts`, `joins/universals.ts` or `spans/islands.ts`. Give each new sentence with an absolute a verdict in `word-reach.ts`: a backing cite, noise with its reason (*restates the X family's rule*, as the file's entries do), or pending. Check with `npm run grammar-rows -- --prose word-reach.md` and `npm run grammar-rows -- --check`, and run `npm run round-trip -- --check` before reporting: the row edits change cite quotes and verdicts only, so no `src/realize/` file is listed, and it must not drop.
-**May edit:** `docs/grammar/intermediate/word-reach.md`, `src/grammar/word-reach.ts`, `src/grammar/joins/clauses.ts`, `src/grammar/joins/universals.ts`, `src/grammar/spans/islands.ts`, `src/grammar/fill-ask.ts`, `src/grammar/speech/turns.ts`.
-
-**D1 D-44's wording** (phase 2).
-Agent `worker`, `model: sonnet`, effort `high`. Procedure: no procedure; `docs/meta/doc-style.md`.
-(1) Per `scope-traits.md#word-reach-fixes` (last item) and decision 5 of `scope-traits.md#settled`, amend D-44 in `docs/meta/design-decisions.md` (line 46).
-  - Word order carries no meaning beyond the speech act's default order, which verb a word goes with inside a verb join (D-47), and which of two scope-taking words covers the other.
-  - Add `word-reach.md` to its owning pages.
-  - Make D-51 (line 53, "D-44 gives order no meaning, so it cannot carry this job") and D-59 (line 58) agree with the amended D-44 without changing what they decide.
-  - Change nothing else in the file.
-**May edit:** `docs/meta/design-decisions.md`.
-
 **W2 word-reach: Box, Owner, Carry** (phase 3).
 Agent `worker`, `model: opus`, effort `high`. Procedure: no procedure; `docs/meta/grammar-docs.md` (*read-by blocks*, *agent summaries*, *marking Ageben*, *learning order*), `docs/meta/grammar-tables.md` (*Cites and verdicts*) and `docs/meta/doc-style.md`.
 (1) On [word-reach](../../grammar/intermediate/word-reach.md), read the read-by block, then rebuild `#boxes`, `#whose-it-is` and `#past-the-period` (`npm run -s outline` for their lines after phase 2) as the Box (*part*, *argument*, *speech*), Owner (*speaker*, *view*) and Carry (*frame*, *thread*, *pointer*, *address*) sections, per `scope-traits.md#the-traits`. Keep their ids and examples.
+  - Since phase 2 the page's sections are, in order: `### Reach: from one word to past the period {#reach-sizes}`, `### Order: earlier covers later {#earlier-covers-later}`, `### Layer: how a word stands to the claim {#layer}`, then the three this unit rebuilds (`### What gets into a box {#boxes}`, `### Whose it is {#whose-it-is}`, `### What carries past a period {#past-the-period}`), then `### Doubling: the same kind twice {#doubling}` and Practice. Retitle the three to name their trait in the same `Trait: …` shape, keeping the ids. Order's own-rule table is gone: its rows now sit under the Order values, the hinge content-place rule, the fixed-pair rule (*when only one order makes sense, place doesn't matter*) and *operand* reach.
   - Carry states the shared rules once: a goodbye ends every class, a quote starts empty, and a statement word ends only *frame*.
   - The carry table gains these rows (`scope-traits.md#word-reach-fixes`), each linking its owning section, all before word-reach:
     - who *you all* is ([addressing several people](../../grammar/intermediate/collectives.md#addressing-several-people));
@@ -82,7 +51,7 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: no procedure; `docs/met
 Agent `worker`, `model: opus`, effort `high`. Procedure: `cheat-sheets.md` (*Changing a sheet*, *Print breaks*); `docs/meta/grammar-docs.md` (*cheat sheets*).
 (1) Rework the hand-written parts of the [word-reach cheat sheet](../../grammar/cheat-sheets/word-reach.md) around the traits.
   - Lead with a seven-row trait table: trait, values, one rule each, linking `/word-reach#reach-sizes`, `#earlier-covers-later`, `#layer`, `#whose-it-is`, `#past-the-period`, `#boxes`, `#doubling`.
-  - Retitle the sections over the four generated blocks (lines 18–92) as Order, Box and Carry. Each lead links its word-reach section and names the fixed pairs under the one-order rule.
+  - Retitle the sections over the four generated blocks (lines 18–92) as Order, Box and Carry. Each lead links its word-reach section and names the fixed pairs under the one-order rule. The Order lead (line 20) still says *the rows after it are rules of their own*: phase 2 dissolved that own-rule table on word-reach into the Order values, the hinge content-place rule, *operand* reach and the fixed-pair rule, so restate the lead in those terms.
   - Add a short hand table under Carry for resume `-r`, role pointers and tags, which have no slot in `src/parse/discourse-slots.ts`. Each row links its owning section, as W2's carry rows do. Add one line on a sentence-start `xan` clearing the topic.
   - Never edit inside a `<!-- generated: … -->` block. Every table keeps the paradigm shape the English helper reads (read-by block, lines 6–10): code-span forms, italic English, section links. Trait and value names go in bold or italics, never in code spans.
   - Run `npm run cheat-sheet-blocks -- --write` (expected to change nothing after phase 1's regeneration), then `npm run lint:cheat-sheet-print -- --only word-reach`, and move `<PageBreak />` markers until it passes.
@@ -100,11 +69,11 @@ Agent `style-editor`, `model: fable`, effort `high`. Procedure: no procedure; `d
 
 Each item is a fenced commit of its own ([fence automated rewrites](../../meta/procedures/conducting.md#fence-automated-rewrites)).
 
-Phases 2 and 3:
+Phase 3:
 
 1. `npm run page-readers -- --write`, for the new ids.
 2. `npm run grammar-rows -- --render --write`, expected to change nothing.
-3. Phase 3 only: `npm run cheat-sheet-blocks -- --write`.
+3. `npm run cheat-sheet-blocks -- --write`.
 4. `npm run engine-diff -- --diff`. A doc example added or removed shows as an added or dropped sentence. Any other difference is a stop.
 5. The full verify.
 
@@ -131,7 +100,7 @@ Phases 2 and 3:
 
 - **At the start of each phase:**
   - `npm run verify -- --baseline`.
-  - `npm run engine-diff -- --save --reuse` (the record was saved clean at the end of phase 1).
+  - `npm run engine-diff -- --save --reuse` (the record was saved after phase 2's merge).
   - Then `npm run unit-worktree -- add` for the wave.
 - **Each unit:**
   - Its scoped check, `npm run verify -- --changed`, before its commit.
@@ -147,21 +116,10 @@ Phases 2 and 3:
 
 The conductor commits each unit in its own worktree after its scoped check, then merges it with `unit-worktree merge`. A unit or tail that changes nothing makes no commit.
 
-- **Phase 2:** about four: W1, D1, the page-readers rewrite, the consolidation.
 - **Phase 3:** about six: W2, CS, S9, the generated rewrites, the consolidation, and the epic's Status line (*plan `scope-traits-glossary.md` landed <date>*).
 
-Messages start `scope-traits-glossary W1:` and so on (`scope-traits-glossary phase 2:` for a consolidation), then the co-author line.
+Messages start `scope-traits-glossary W2:` and so on (`scope-traits-glossary phase 3:` for a consolidation), then the co-author line.
 
 ## Open decisions
 
-Decisions 2 to 4 were settled in phase 1 (Status line).
-
-1. **Keep word-reach's section ids.**
-   - The policy for a renamed section is to rename its id and retarget every link (`grammar-docs.md#one-current-heading`). Here, though, the five ids already name the concept each trait section holds (reach sizes, earlier covers later, boxes, whose it is, past the period).
-   - They are quoted by 37 row cites and linked from nine pages. Two of those pages are under way in other slots: `terminology.md`, and `joins.md` through its links.
-   - **Recommendation:** keep the five ids, retitle each heading to name its trait with words close to the id, and add `#layer` and `#doubling`. The badge story links values to these sections.
-   - Class: review later. **Settled** 2026-12-08 by the agent as recommended (high); Status line, *Decided by agent* (3).
-5. **Occasion over hinge on word-reach.**
-   - Its owning section, `usually-vs-must.md#how-things-work`, is Advanced, so word-reach cannot link it.
-   - **Recommendation:** state the pair in words with an example of known forms (a restrictor and an *if* hinge) and no link. The `hinge-occasion` exception and its anchor stay.
-   - Class: autonomous.
+None open. Decisions 2 to 4 were settled in phase 1, and 1 and 5 in phase 2 (Status line).
