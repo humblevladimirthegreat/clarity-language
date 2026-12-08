@@ -29,6 +29,11 @@ npm run runner-ui
 -run experiment to downgrade retro to opus/sonnet medium
 -track costs by dollar amount, not percentage spend
 -testing prune according to new policy, replace with property testing?
+-stop at has strict option where it "stops now" when hitting time
+-standing epics should have button to spawn the filling story instead of it happening automatically
+-optimize runner ui (api/backlog takes several seconds), consider moving status/priority tracking out of md files
+-in runner UI: remove phase, move status badge in its place. For phases, status should be N / T where n is current phase and t is total. Move stop after story from status to controls, with ability to cancel the wait by clicking on it. add a button for skip retro on the story card. Also UI message cards should disappear after 10 seconds. changing something about a story that results in changing the underlying file should immediately commit it
+-i see a fair number of stories that say "epic depends on vowel-series.md (not landed)" and "epic depends on scope-traits.md (not landed)" but those have been landed I'm pretty sure. Double check the status
 
 epic order (used later by):
 0. shared-interpretation

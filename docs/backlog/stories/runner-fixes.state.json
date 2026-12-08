@@ -11,6 +11,11 @@
       "step": "planning",
       "points": 0,
       "usd": 4.5
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
