@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { Bracket, MapNode } from '../../../../src/mind-map/types.ts'
+import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel } from '../lib/mind-map-layout.ts'
+import { bracketLabel, linkView } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 
 /** The phone view: the same tree as an indented outline, with the same folding, badges and markers, and no layout. */
@@ -60,6 +60,18 @@ const bracketAt = computed(() => {
   return out
 })
 
+/** The ids of the rows a shown bracket spans, so each member carries the bracket's line. */
+const inBracket = computed(() => {
+  const out = new Set<string>()
+  for (const node of rows.value) {
+    if (props.folded.has(node.id)) continue
+    for (const b of node.brackets) node.children.slice(b.from, b.to + 1).forEach((c) => out.add(c.id))
+  }
+  return out
+})
+
+const viewOf = (link: CrossLink) => linkView(props.tree, props.folded, link, props.english)
+
 const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss : props.tree.label}`)
 </script>
 
@@ -81,8 +93,8 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
       @focus="focusId = node.id"
       @keydown="onKey($event, node.id)"
     >
-      <p v-if="bracketAt.get(node.id)" class="bracket">┌ {{ bracketLabel(bracketAt.get(node.id)!, english) }}</p>
-      <div class="row">
+      <p v-if="bracketAt.get(node.id)" class="bracket">{{ bracketLabel(bracketAt.get(node.id)!, english) }}</p>
+      <div class="row" :class="{ 'in-bracket': inBracket.has(node.id) }">
         <button
           v-if="node.children.length"
           type="button"
@@ -99,6 +111,7 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
           :english="english"
           :folded="folded.has(node.id)"
           :outlined="outlined.has(node.id)"
+          :link-view="viewOf"
           @toggle="emit('toggle', node.id)"
           @point="(target) => emit('point', target)"
           @reveal="reveal"
@@ -141,9 +154,29 @@ const treeLabel = computed(() => `Mind map: ${props.english ? props.tree.gloss :
   line-height: 1.6;
   cursor: pointer;
 }
+/* A bracket is a line down the left of its members, opened by its label. */
 .bracket {
-  margin: 0 0 0.15rem 1.45rem;
+  width: fit-content;
+  margin: 0 0 0 1.3rem;
+  padding: 0 0.5rem 0.15rem 0.35rem;
+  border-top: 1.5px solid var(--vp-c-text-2);
+  border-left: 1.5px solid var(--vp-c-text-2);
+  border-top-left-radius: 3px;
   color: var(--vp-c-text-2);
   font-size: 0.72rem;
+}
+.row.in-bracket {
+  position: relative;
+}
+.row.in-bracket::before {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  bottom: 0;
+  left: 1.3rem;
+  border-left: 1.5px solid var(--vp-c-text-2);
+}
+.row.in-bracket > .mm-node {
+  margin-left: 0.15rem;
 }
 </style>

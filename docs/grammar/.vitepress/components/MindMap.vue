@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 
-import type { MapNode } from '../../../../src/mind-map/types.ts'
+import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel, layoutMap, type Size } from '../lib/mind-map-layout.ts'
+import { bracketLabel, layoutMap, linkView, type Size } from '../lib/mind-map-layout.ts'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
@@ -154,6 +154,8 @@ const layout = computed(() =>
   layoutMap(props.tree, folded.value, sizes.value, { bracketLabelHeight: BRACKET_LABEL }),
 )
 
+const viewOf = (link: CrossLink) => linkView(props.tree, folded.value, link, english.value)
+
 const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss : props.tree.label}`)
 </script>
 
@@ -236,6 +238,7 @@ const treeLabel = computed(() => `Mind map: ${english.value ? props.tree.gloss :
             :english="english"
             :folded="folded.has(p.id)"
             :outlined="outlined.has(p.id)"
+            :link-view="viewOf"
             @toggle="toggle(p.id)"
             @point="point"
             @reveal="reveal"

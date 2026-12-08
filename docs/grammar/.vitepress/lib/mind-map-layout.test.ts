@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import { layoutMap, visibleNodes, type PlacedNode, type Size } from './mind-map-layout.js'
+import { alsoIn, layoutMap, linkView, visibleNodes, type PlacedNode, type Size } from './mind-map-layout.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -135,5 +135,33 @@ describe('layoutMap', () => {
     const { links, nodes } = layoutMap(root, new Set(['c2']), sizes)
     assert.equal(links.length, nodes.length - 1)
     assert.ok(!links.some((l) => l.from === 'c2'))
+  })
+})
+
+describe('alsoIn', () => {
+  const root = sample()
+  const link = root.children[1]!.children[0]!.crossLinks[0]!
+
+  it('names the path to a folded-away target, and nothing while it shows', () => {
+    assert.equal(alsoIn(root, new Set(), link, false), null)
+    assert.equal(alsoIn(root, new Set(['c2']), link, false), null)
+    assert.deepEqual(alsoIn(root, new Set(['d']), link, false), ['c1', 'd'])
+    assert.deepEqual(alsoIn(root, new Set(['c1']), link, false), ['c1', 'd'])
+  })
+
+  it('uses glosses in English mode', () => {
+    const glossed = sample()
+    glossed.children[0]!.gloss = 'first'
+    assert.deepEqual(alsoIn(glossed, new Set(['d']), link, true), ['first', 'd'])
+  })
+})
+
+describe('linkView', () => {
+  it("labels a link with its target's gloss in English mode", () => {
+    const root = sample()
+    root.children[0]!.children[3]!.children[1]!.gloss = 'second'
+    const link = root.children[1]!.children[0]!.crossLinks[0]!
+    assert.deepEqual(linkView(root, new Set(), link, false), { label: 'it', alsoIn: null })
+    assert.deepEqual(linkView(root, new Set(['d']), link, true), { label: 'second', alsoIn: ['c1', 'd'] })
   })
 })

@@ -253,3 +253,37 @@ export function bracketLabel(bracket: Bracket, english: boolean): string {
   if (shared.length) parts.push(`shared: ${shared.join(', ')}`)
   return parts.join(' · ')
 }
+
+/**
+ * Where a cross-link's target sits when a fold hides it: the labels on its path between the root and the target
+ * (the root's own label when there are none), or `null` while no node above the target is folded. The CLI's
+ * *also in: A > B* reads the same way.
+ */
+export function alsoIn(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean): string[] | null {
+  if (!link.path.slice(0, -1).some((id) => folded.has(id))) return null
+  const byId = new Map<string, MapNode>()
+  const walk = (node: MapNode) => {
+    byId.set(node.id, node)
+    node.children.forEach(walk)
+  }
+  walk(root)
+  const name = (node: MapNode) => (english && node.gloss ? node.gloss : node.label)
+  const where = link.path.slice(1, -1).map((id) => {
+    const node = byId.get(id)
+    return node ? name(node) : id
+  })
+  return where.length ? where : [name(root)]
+}
+
+/** A cross-link as a card shows it: its label (the target's gloss in English mode) and `alsoIn` while a fold hides the target. */
+export type LinkView = { label: string; alsoIn: string[] | null }
+
+export function linkView(root: MapNode, folded: ReadonlySet<string>, link: CrossLink, english: boolean): LinkView {
+  let label = link.label
+  if (english) {
+    const find = (node: MapNode): MapNode | undefined =>
+      node.id === link.to ? node : node.children.reduce<MapNode | undefined>((hit, c) => hit ?? find(c), undefined)
+    label = find(root)?.gloss || label
+  }
+  return { label, alsoIn: alsoIn(root, folded, link, english) }
+}

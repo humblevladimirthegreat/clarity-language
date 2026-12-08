@@ -2,12 +2,15 @@
 import { computed } from 'vue'
 
 import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
+import type { LinkView } from '../lib/mind-map-layout.ts'
 
 const props = defineProps<{
   node: MapNode
   english: boolean
   folded: boolean
   outlined: boolean
+  /** How each link reads (`linkView` in the layout library): its label, and where its target sits when a fold hides it. */
+  linkView?: (link: CrossLink) => LinkView
 }>()
 
 const emit = defineEmits<{
@@ -64,8 +67,16 @@ const LINK_WORDS: Partial<Record<CrossLink['kind'], string>> = {
   listener: 'addressed to',
   addressees: 'addressed to',
 }
-function linkName(link: CrossLink): string {
-  return `${LINK_WORDS[link.kind] ?? 'linked to'} ${link.label}: show it`
+/** Each link with its label and the path to its target when a fold hides it. */
+const links = computed(() =>
+  props.node.crossLinks.map((link) => {
+    const view = props.linkView?.(link)
+    return { link, label: view?.label ?? link.label, where: view?.alsoIn?.join(' > ') ?? '' }
+  }),
+)
+function linkName(link: CrossLink, label: string, where: string): string {
+  const shown = where ? `, folded away in ${where}` : ''
+  return `${LINK_WORDS[link.kind] ?? 'linked to'} ${label}${shown}: show it`
 }
 </script>
 
@@ -104,20 +115,20 @@ function linkName(link: CrossLink): string {
       </li>
     </ul>
     <ul v-if="node.crossLinks.length" class="links" aria-label="links">
-      <li v-for="(link, i) in node.crossLinks" :key="i">
+      <li v-for="({ link, label, where }, i) in links" :key="i">
         <button
           type="button"
           class="link"
-          :class="`link-${link.kind}`"
-          :title="linkName(link)"
-          :aria-label="linkName(link)"
+          :class="[`link-${link.kind}`, { 'folded-away': where }]"
+          :title="linkName(link, label, where)"
+          :aria-label="linkName(link, label, where)"
           @mouseenter="emit('point', { node: link.to })"
           @mouseleave="emit('point', null)"
           @focus="emit('point', { node: link.to })"
           @blur="emit('point', null)"
           @click.stop="emit('reveal', link.path)"
         >
-          → {{ link.label }}
+          → {{ label }}<span v-if="where" class="also"> (also in: {{ where }})</span>
         </button>
       </li>
     </ul>
@@ -253,6 +264,12 @@ button {
   color: var(--vp-c-brand-1);
   font-size: 0.72rem;
   font-weight: 400;
+}
+.link.folded-away {
+  border-style: dashed;
+}
+.also {
+  color: var(--vp-c-text-2);
 }
 .link:hover,
 .pair:hover,
