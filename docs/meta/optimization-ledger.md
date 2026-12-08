@@ -588,3 +588,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** workers that Read whole files they only meant to inspect, or a nudge that fires more than once per agent
 - **Status:** deferred: a later retro finds Edits refused with *has not been read yet* in 3 or more workers of one run
 - **Runs:**
+
+### OPT-029 brief warns large on a unit of over 15 files
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `d3c1cf36f`, `tips-from_runner-hardening-core.md` #1
+- **Cause:** F3 and M4 each named over 20 files on **May edit** and were planned as one worker each, then took ten workers between them (about 700k weighted tokens and 5 to 8 minutes of P3's critical path); `brief` warned `split` on 8 of the plan's 10 units, so the tag marked nothing about these two
+- **Change:** `scripts/brief.ts`: `unitWarnings` adds `large` when a unit's **May edit** line names more than 15 files outside the editor notes (`LARGE_MAX_FILES`), named in the header comment's list of warnings
+- **Expected:** with a planning rule that acts on it, about 600k weighted tokens and 5 critical-path minutes per run with a unit too large for one worker; the tag alone may change no plan
+- **Watch:** planner `brief --phase` summary lines with `[large]`, and whether the planner split or resequenced those units; units of over 15 files that still needed continuations
+- **Harm:** `large` on units that one worker finished, so the planner splits needlessly or learns to ignore the tag
+- **Status:** trial
+- **Runs:**
