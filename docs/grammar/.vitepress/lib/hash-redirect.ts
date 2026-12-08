@@ -208,6 +208,12 @@ export const hashRedirects: HashRedirect[] = [
   { page: "viewpoint.md", hash: "arrow-rose-compass-vs-face", to: "viewpoint.md", toHash: "the-eight-arrow-roots" },
   { page: "list-structure.md", hash: "shared-after-the-join", to: "list-structure.md", toHash: "a-word-for-the-whole-list" },
   { page: "singability.md", hash: "singability-constraints", to: "singability.md", toHash: "word-shapes-that-are-easy-to-sing" },
+  { page: "more-numeric-prefixes.md", hash: "longer-part-count", to: "numeric-derivation.md", toHash: "longer-part-count" },
+  { page: "more-numeric-prefixes.md", hash: "part-count-with-exponent", to: "numeric-derivation.md", toHash: "part-count-with-exponent" },
+  { page: "more-numeric-prefixes.md", hash: "thousands-of-a-kind", to: "numeric-derivation.md", toHash: "thousands-of-a-kind" },
+  { page: "more-numeric-prefixes.md", hash: "portion-of-a-kind", to: "numeric-derivation.md", toHash: "portion-of-a-kind" },
+  { page: "more-numeric-prefixes.md", hash: "rank-from-the-end", to: "numeric-derivation.md", toHash: "rank-from-the-end" },
+  { page: "more-numeric-prefixes.md", hash: "label-below-zero", to: "numeric-derivation.md", toHash: "label-below-zero" },
 ]
 
 /** VitePress route path (`/joins.html`) → grammar page file (`joins.md`). */
