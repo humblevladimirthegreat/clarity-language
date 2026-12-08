@@ -63,8 +63,13 @@ export type Story = StoryFront & { id: string; body: string };
 // ---------------------------------------------------------------------------
 // The state file
 
-/** One phase's cost: its units and the window it used. */
-export const phaseCostSchema = z.strictObject({ phase: z.string(), units: z.number(), delta: z.number() });
+/** One phase's cost: its units, the window it used, and the conductor's model (missing on older entries). */
+export const phaseCostSchema = z.strictObject({
+  phase: z.string(),
+  units: z.number(),
+  delta: z.number(),
+  model: z.string().optional(),
+});
 
 /** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
 export const stepCostSchema = z.strictObject({
@@ -75,6 +80,8 @@ export const stepCostSchema = z.strictObject({
   exit: z.number().optional(),
   /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small story, no incident` or `skipRetro`. */
   skipped: z.string().optional(),
+  /** A phase step's conductor model (`setSpentModel`, `run-queue-life.ts`). */
+  model: z.string().optional(),
 });
 
 /**
