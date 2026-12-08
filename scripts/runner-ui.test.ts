@@ -429,6 +429,13 @@ describe("runner-ui page", () => {
     assert.equal(reloadMark({ reload: true, status: "done" }), null);
   });
 
+  it("marks a slot's story flagged to reload the runner while it is under way", () => {
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, reload: true };
+    assert.deepEqual(reloadMark(slot), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.deepEqual(reloadMark({ ...slot, status: "merging" }), { text: "reload", title: "Reloads the runner after it merges" });
+    assert.equal(reloadMark({ ...slot, reload: false }), null);
+  });
+
   it("reads a held story's backlog row in cloud, held, and leaves held and stopped records out of the stories under way", () => {
     const status = { running: false, stories: [], cloud: [held, { ...fired, id: "gone", stop: "stopped" }, { ...fired, id: "live" }] };
     assert.deepEqual(liveStories(status).map((s) => s.id), ["live"]);
