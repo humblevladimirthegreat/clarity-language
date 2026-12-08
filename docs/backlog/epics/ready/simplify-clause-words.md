@@ -1,6 +1,6 @@
 # Simplify the clause core, word shape, roles, compounds and phonology pages
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/clause-words.md`.
+**Status:** READY, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/clause-words.md`. Decided 2026-12-07 (user, recommendations applied): (1) each quality pointer states what it reads, positively, and the skip lists go, with no layer trait; (2) a hostless `gorem` after a noun reads *basically the same one already mentioned*; (3) the conversation bid and ability stay two constructions, with a one-line cross-link on the shared `x` + vowel shape.
 
 **Priority:** 6
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
-**Design authority:** restatements with no reading change: the **attachment trait** (binds left / binds right / free / head) and the **hosting rule** (*a word hosts `bl-` iff it is relational and not a noun*), stated once on `clause.md#role-letters`; D-22's wording brought in line with the parser (a verb with pair reach `the` hosts its party, which already parses); label reach taught once with two slots; one seam meaning each for mid-word `th` and `x`; dictionary words and tail suffixes taught as listed, read-only; "the ending goes on the last root" stated once; the cluster's ending and vowel tables rewritten as glosses of `ending-grades.md` and `vowel-series.md`; the country endings reframed as a lexicon class; one predicate-position rule for verbless clauses, with `hual` placed as freely as any `/h/` word (both orders already parse with one reading). Grammar changes only as the open decisions settle: a hostless `gorem` (new form), and the framing of the pointer skip lists and of the conversation bid.
+**Design authority:** restatements with no reading change: the **attachment trait** (binds left / binds right / free / head) and the **hosting rule** (*a word hosts `bl-` iff it is relational and not a noun*), stated once on `clause.md#role-letters`; D-22's wording brought in line with the parser (a verb with pair reach `the` hosts its party, which already parses); label reach taught once with two slots; one seam meaning each for mid-word `th` and `x`; dictionary words and tail suffixes taught as listed, read-only; "the ending goes on the last root" stated once; the cluster's ending and vowel tables rewritten as glosses of `ending-grades.md` and `vowel-series.md`; the country endings reframed as a lexicon class; one predicate-position rule for verbless clauses, with `hual` placed as freely as any `/h/` word (both orders already parse with one reading). Grammar changes, as the decisions below settle them: a hostless `gorem` (new form), the pointer skip lists restated as what each pointer reads, and the conversation bid cross-linked to ability.
 
 ## Problem
 
@@ -20,7 +20,7 @@ The cluster's pages teach one rule per letter where one property decides them al
 2. One hosting rule, so the verb case is predicted and only the noun ban needs its reason (D-22 / D-51).
 3. Label reach, the `th` seam, the `x` seam and the last-root ending each taught on one owning page; other pages point back and list only what differs.
 4. Each page's ending and vowel tables become glosses of the A and B principles plus this cluster's named exceptions.
-5. The user settles the three open decisions below.
+5. The three decisions below land: positive pointer lists, a hostless `gorem`, and the bid cross-link.
 
 ## Non-goals
 
@@ -61,9 +61,11 @@ Story `simplify-clause-words-glosses`. No reading change.
 
 ### Grammar decisions {#grammar}
 
-Story `simplify-clause-words-grammar`, after the three above. It carries out whatever the user settles below: the S9 wording on `role-parts.md#content-of-the-event`, the hostless `gorem` (label-reach, predication, the identity rows, `unassigned-reserved.md`), and the S5 framing on conversation-length. If every recommendation is taken, the only new form is the hostless `gorem`.
+Story `simplify-clause-words-grammar`, after the three above. It carries out the decisions below: the S9 wording on `role-parts.md#content-of-the-event`, the hostless `gorem` (label-reach, predication, the identity rows, `unassigned-reserved.md`), and the S5 cross-link on conversation-length. The only new form is the hostless `gorem`.
 
-## Open decisions
+## Decisions
+
+Settled 2026-12-07 (user): the recommendation of each.
 
 ### 1. Pointer skip lists (S9)
 
@@ -71,7 +73,7 @@ Story `simplify-clause-words-grammar`, after the three above. It carries out wha
 
 **Options.** (a) Add a second layer trait (event / frame / act) beside C's. (b) State what a quality pointer reads, positively: an `h` pointer reads the event's manner, state, reason or extent words on `/h/`; a `th` pointer reads sake words, feeling roots and causation hinges (the page already says this for `th`). The skip lists go, and their members are simply not on the list. (c) Keep the skip lists.
 
-**Recommendation:** (b), medium. The learner gets one short positive list per pointer and no second, partly overlapping set of layer names to tell apart from C's. (a) predicts the lists but costs two layer vocabularies; (c) keeps lists that read as arbitrary. The `g` pointer's fallback (`/d/` else `/z/`) and "no `a` on `g` / `w` pointers" stay exceptions under every option.
+**Decided:** (b). The learner gets one short positive list per pointer and no second, partly overlapping set of layer names to tell apart from C's. (a) predicts the lists but costs two layer vocabularies; (c) keeps lists that read as arbitrary. The `g` pointer's fallback (`/d/` else `/z/`) and "no `a` on `g` / `w` pointers" stay exceptions under every option.
 
 ### 2. A hostless `gorem` (audit §1, *Checked and kept*)
 
@@ -79,7 +81,7 @@ Story `simplify-clause-words-grammar`, after the three above. It carries out wha
 
 **Options.** (a) Give a hostless `gorem` after a noun the reading *basically the same one already mentioned*, the open twin of `gorel`'s anaphoric reading. (b) Keep it reserved and say why on label-reach, next to `gorel`.
 
-**Recommendation:** (a), low. It removes an asymmetry the ending principle makes the learner expect, and the antecedent is the one already mentioned, as for `gorel`, so nothing is guessed; it adds a second way to say what `gorem bl-…` with a resumed noun says, which is no cost. What would settle it: whether the reserved entry's worry (a reading with no antecedent, *the same as each other*) also arises when no earlier noun of that kind is in play; if it does, (b).
+**Decided:** (a). It removes an asymmetry the ending principle makes the learner expect, and the antecedent is the one already mentioned, as for `gorel`, so nothing is guessed; it adds a second way to say what `gorem bl-…` with a resumed noun says, which is no cost. The reserved entry's worry (a reading with no antecedent, *the same as each other*) is met by giving a hostless `gorem` with no earlier noun of that kind in play whatever a hostless `gorel` gets there; the story checks that case before writing the rule.
 
 ### 3. The conversation bid as ability (S5)
 
@@ -87,4 +89,4 @@ Story `simplify-clause-words-grammar`, after the three above. It carries out wha
 
 **Options.** (a) Merge the teaching: one capacity-grade rule on two hosts. (b) Keep two constructions, each a gloss of epic B's size series, with a one-line cross-link noting the shared shape.
 
-**Recommendation:** (b), medium. B's series already gives the learner the shared mnemonic for the vowels. (a) would lead the learner to expect ability's readings on a name, and "a name has no ability" is a claim no page states. The audit itself rated (a) low.
+**Decided:** (b). B's series already gives the learner the shared mnemonic for the vowels. (a) would lead the learner to expect ability's readings on a name, and "a name has no ability" is a claim no page states. The audit itself rated (a) low.

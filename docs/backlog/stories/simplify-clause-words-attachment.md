@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "simplify-clause-words.md",
-  "priority": null,
+  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,
