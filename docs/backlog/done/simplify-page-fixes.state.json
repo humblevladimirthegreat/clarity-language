@@ -71,8 +71,6 @@
     "P1",
     "P2"
   ],
-  "phase": "P2",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -88,9 +86,5 @@
   "finished": [
     "P1",
     "P2"
-  ],
-  "stop": {
-    "reason": "the rebase onto main needs the user: scripts/brief.ts: main and the branch each applied the same retro optimization in different words, and both cannot stand. Main (b243c011b, ledger OPT-023) prints one stderr line when brief --phase gives no job: phase ID: no units to brief; its line reads as no wave (...), and scripts/brief.test.ts:523 asserts stderr is exactly that line. The branch (06fe273fa, its OPT-021, with noWaveWords in scripts/lib/brief-plan.ts) prints at the same place: brief: phase ID reads as no wave (its Phases bullet says WORDS), so no briefs were written; if it has units, reword that bullet. Keeping both prints two lines and fails that test. Choice needed: main message only (drop 06fe273fa and its ledger commit 8de119888), one line that also quotes the bullet words as the branch does (test updated), or both lines (test updated). The same duplication, which does not force a choice but is the same decision: .claude/agents/worker.md gets a bullet on running grammar-rows -- --prose before the scoped verify from main (6605a52d9, OPT-020) and another from the branch (9ead4733a, its OPT-020); they agree and can both stay, or be one bullet. Whatever stays, the branch ledger entries OPT-020 to OPT-023 in docs/meta/optimization-ledger.md collide with main OPT-020 to OPT-023 and need the next free ids (OPT-024 on) and their Applied hashes set to the rebased commits. The first 15 commits (the story work) rebase cleanly; only the retro optimization commits conflict. The rebase was aborted; the branch is at 3763e9724 as before.",
-    "at": "2026-12-08T00:13:31.050Z"
-  }
+  ]
 }
