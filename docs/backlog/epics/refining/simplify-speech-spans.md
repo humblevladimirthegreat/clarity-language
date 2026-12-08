@@ -1,6 +1,6 @@
 # Simplify speech moves, questions and spans
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/speech-questions-spans.md`.
+**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` and the audit `grammar-simplification/speech-questions-spans.md`. Decided 2026-12-07 (user): decision 1 (c), two polar words in a row, the same word or two different ones (*yes and no* is a real answer); decision 4 (a). Open: decisions 2, 3, and 5 (how a pair of different polar words reads, opened by decision 1).
 
 **Priority:** 10
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `vowel-series.md`, `scope-traits.md`.
 
-**Design authority:** Restatements with no reading change: the turn-edge template ([turn-edge](#turn-edge)), stacked act words as one rule and table ([stacked-acts](#stacked-acts)), the intensity table for `/y/` words ([intensity](#intensity), its restating half), the `/y/` endings split ([endings-split](#endings-split)), reply-opening `yul` ([reply-yul](#reply-yul)), the span pages in the box traits ([boxes](#boxes)). Changes only if the user accepts them under Open decisions: (1) the same polar word said twice (`yaol yaol`, `yuol yuol`) becomes well formed and reads as insisting, with D-31 amended; (2) the mention marker loses its *only directly before a span* clause, or keeps it with a stated reason; (3) a short reply carries a holder's `/th/` seam word; (4) `speech-manner.md` folds into `tone-marks.md`, moving a public URL behind a redirect. No other form or reading changes, and the parser's accept / reject behavior changes only under (1) and, if chosen, (2).
+**Design authority:** Restatements with no reading change: the turn-edge template ([turn-edge](#turn-edge)), stacked act words as one rule and table ([stacked-acts](#stacked-acts)), the intensity table for `/y/` words ([intensity](#intensity), its restating half), the `/y/` endings split ([endings-split](#endings-split)), reply-opening `yul` ([reply-yul](#reply-yul)), the span pages in the box traits ([boxes](#boxes)). Changes only if the user accepts them under Open decisions: (1) two polar words in a row become well formed, with D-31 amended: the same word twice (`yaol yaol`, `yuol yuol`) reads as insisting, and two different words (`yaol yuol`, `yaol yuel`) read as decision 5 settles; (2) the mention marker loses its *only directly before a span* clause, or keeps it with a stated reason; (3) a short reply carries a holder's `/th/` seam word; (4) `speech-manner.md` folds into `tone-marks.md`, moving a public URL behind a redirect. No other form or reading changes, and the parser's accept / reject behavior changes only under (1) and, if chosen, (2).
 
 ## Problem
 
@@ -29,7 +29,7 @@ The closed `/y/` words (calls, reactions, act words, polar words) are taught acr
 - The `stacked-acts` pair exception in `src/parse/scope-profiles.ts` and the box-kind names: epic `scope-traits.md`. This epic restates its pages in those terms only.
 - The ending and vowel principles themselves: epics `ending-grades.md` and `vowel-series.md`. This epic glosses them on its pages.
 - The claritish `tone-marks.md` track.
-- Polar pairs of two different words (`yaol yael`, the audit's bold idea 2) and a degree word on act or polar words (`reserved.wOnActOrPolar` stays).
+- A degree word on act or polar words (`reserved.wOnActOrPolar` stays).
 - Routing reply-opening `yul` through `yuel`: it would take a reading from `yul`, and nobody has checked what `yuel` before a body already means.
 - Aligning every family's `inShortReply` with layer (parent question 5(d)); the holder row is weighed only under [short replies](#short-replies).
 - Whether `|` or `#` closes an island (the audit's open question): no page states it; a later idea.
@@ -68,7 +68,7 @@ Audit S6 and Table B; no reading change. Once epic C's glossary lands, each span
 
 #### Polar doubling {#polar-doubling}
 
-If open decision 1 takes (a): the same polar word said twice (`yaol yaol`, `yuol yuol`) parses and reads as insisting, like `yul yul`; the intensity table's polar row gains it. `src/grammar/questions/polar.ts` (`polarOrder`), its parser rule and D-31's entry change; `questions#polar-particle` and `polar-inventory` teach it.
+Per open decision 1 (c): two polar words may stand in a row, as two act words may (D-59), with nothing between them and at most two. The same word twice (`yaol yaol`, `yuol yuol`) reads as insisting, like `yul yul`, and the intensity table's polar row gains it beside `!!`. Two different words (`yaol yuol`, `yael yuel`, `yaol yuel`) read as open decision 5 settles, each ending grading its own word. D-31 keeps only its ban on a polar word before an act word (*an answer and then a question are two turns*) and on a topic-only question. `src/grammar/questions/polar.ts` (`polarOrder`), its parser rule, the reader's polar answer and D-31's entry change; `questions#polar-particle` and `polar-inventory` teach it, and the check-back section says which word of a pair a check-back asks about.
 
 #### Mention marker {#mention}
 
@@ -86,6 +86,7 @@ Audit S11; no reading change. Per open decision 4. Under (a), `speech-manner.md`
 
 1. **Polar doubling (D-31)**: Act words insist by doubling (`yul yul`, D-59), but polar words cannot (`yaol yaol` is rejected by `polarOrder`); they insist only with `!!`. D-31's reason, *a polar word is one answer*, holds for two different polar words (`yael yuel`) but not for the same word repeated. Options: (a) allow the same polar word twice, read as insisting, and amend D-31 to ban only two different polar words; `!!yael` stays as a second way; (b) keep the ban and add D-31's reason to the intensity table's polar row; (c) also allow pairs of different polar words, read like stacked acts (bold idea 2).
    **Recommendation:** (medium) (a). One rule, *say a closed `/y/` word twice to insist*, covers act and polar words alike, and *no, no* is how a speaker already insists; it adds no new reading, only the act words' own. (c) would give answers that sound like other answers, a payoff nobody has shown. Contradiction class: it amends D-31.
+   **Decided 2026-12-07 (user):** (c). *Yes and no* is a real answer, so two different polar words are allowed as well as the same word twice. How a different pair reads is decision 5.
 
 2. **Mention marker**: `glegol` directly before a span means *the word as spelled*; anywhere else it is the ordinary adjective *lettered*. Options: (a) keep the reading and the adjacency, and teach why: the *letters* adjective on a span, which is already a string of letters, picks out its spelling; (b) drop the clause, so `glegol` is always the ordinary adjective and *lettered "odoze"* is the mention by composition (the `overlay.mention` rows in `src/grammar/spans/words.ts` go); (c) leave the page as it is.
    **Recommendation:** (low) (a). It gives the learner the reason with no change. (b) holds only if `glegol zodozel` (*lettered dog*) and `glegol z[odoze]` really compose alike, and the audit did not check it; a parse of both, and a look at what the reader makes of `glegol zodozel`, would settle it.
@@ -95,3 +96,7 @@ Audit S11; no reading change. Per open decision 4. Under (a), `speech-manner.md`
 
 4. **Fold `speech-manner.md`**: The page holds two stance words (`thagebem`, `thavewom`) and no rule of its own: it is the ordinary `/th/` vs `/h/` contrast, and its one contrast is with tone marks. Folding changes a public URL and the sidebar. Options: (a) fold it into `tone-marks.md` with a redirect; (b) fold it into `feelings.md#speaker-attitude`, where plain `/th/` speaker attitude is taught (a page of the feelings cluster, so that epic must land first); (c) keep the page.
    **Recommendation:** (medium) (a). The learner reaches *frankly* from the voice-vs-words contrast that the page already draws, on a page of this cluster, and the redirect keeps old links working. (b) is defensible as the mechanism's home but puts a speech-manner section among the feelings roots.
+   **Decided 2026-12-07 (user):** (a).
+
+5. **How two different polar words read** (opened by decision 1 (c)): `yaol yuol`, `yael yuel`, `yaol yuel` and the like are now well formed. Options: (a) as stacked acts: the first word is your answer, the one a check-back asks about and a later turn holds you to; the second qualifies it, pulling the other way on the same point (`yaol yuol` *yes, but partly no*; `yuol yaol` *no, but partly yes*) or answering another point (`yaol yuel` *true, but no thanks*; `yuol yual` *no, and the question doesn't apply anyway*); order matters; (b) as two equal answers: `yaol yuol` = *yes and no*, partly true and partly false, with no lean; order is free, so `yuol yaol` is a second spelling of the same answer; (c) allow only the two opposite pairs on one point (`yaol` / `yuol`, `yael` / `yuel`, either order), read as (b), and reject other mixes.
+   **Recommendation:** (medium) (a). It is bold idea 2's one rule for closed `/y/` words, so a learner who knows stacked acts already knows it; order gets a meaning instead of being a free variant; and the lean it adds is what English speakers add when they say *yes and no* and go on to explain (*yes and no: mostly yes, but…*). (b) leaves half the pairs as duplicates, and (c) rejects mixes such as *true, but no thanks* that have an obvious reading.
