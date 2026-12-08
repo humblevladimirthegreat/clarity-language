@@ -1,9 +1,8 @@
-import type MarkdownIt from 'markdown-it'
-import type StateCore from 'markdown-it/lib/rules_core/state_core.mjs'
+import type { MarkdownRenderer } from 'vitepress'
 
 /** Insert VitePress `[[toc]]` tokens after the title + lead, before the first later heading. */
-export function injectInArticleToc(md: MarkdownIt): void {
-  md.core.ruler.push('inject_in_article_toc', (state: StateCore) => {
+export function injectInArticleToc(md: MarkdownRenderer): void {
+  md.core.ruler.push('inject_in_article_toc', (state) => {
     const frontmatter = state.env?.frontmatter as Record<string, unknown> | undefined
     if (frontmatter?.outline === false) return
 
