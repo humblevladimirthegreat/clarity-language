@@ -2,12 +2,13 @@
 {
   "status": "todo",
   "epic": null,
-  "priority": 5,
+  "priority": 0.3,
   "after": [],
   "related": [],
   "size": 2,
   "defer_until": null,
-  "cloud": true
+  "cloud": true,
+  "global": true
 }
 ---
 Turn on TypeScript's `exactOptionalPropertyTypes` and fix every error it raises, so that an optional property `x?: T` no longer silently accepts an explicit `undefined`. Behavior and every tool's output stay the same.

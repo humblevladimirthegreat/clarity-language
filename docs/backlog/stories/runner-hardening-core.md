@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": null,
-  "priority": 4,
+  "priority": 0.1,
   "after": [
     "runner-hardening"
   ],

@@ -1,6 +1,6 @@
 # Simplify feelings, sakes, causation and comparatives
 
-**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open questions 10(b) and 10(c)) and the audit `grammar-simplification/feelings-sakes-causation.md`.
+**Status:** REFINING, 2026-12-07. Drawn from the idea `grammar-simplification.md` (its open questions 10(b) and 10(c)) and the audit `grammar-simplification/feelings-sakes-causation.md`. Decided 2026-12-07 (user; decisions 1 and 5 the recommendations, decision 3 the recommendation with the user's reason): decision 1 (b), the *because* endings taught as the grade principle on that hinge (`-l` the firmest claim, fault; `-m` plain cause; `-r` one share), `hingeStack` stays; decision 3 (a), a `/ɡ/` sake word keeps its *yours* reading, recorded in design-decisions for its reason (gratitude for a met sake, minimalism for an unmet one); decision 5 (a), *make* stays, stated as CAUSE's own `/b/` job. Decisions 2 and 4 are open.
 
 **Priority:** 9
 
@@ -8,7 +8,7 @@
 
 **Depends on:** `ending-grades.md`, `scope-traits.md`.
 
-**Design authority:** stories 1 and 2 restate, with no reading change: each ending table on these pages becomes a gloss of the ending-grade principle; the urge table gains a *directed* column; bars are taught once on [bars](../../../grammar/intermediate/bars.md#bars) with one owner rule; the comparison sizes become one table. Readings that change only if the user accepts them under [Open decisions](#open-decisions): the attitude `theguyom` (and every speaker attitude) under a holder seam (decision 2); `thahul` freed for *only because*, with fault said another way (decision 1, option a only); a ban over a list (decision 4, option b only); *make* with a person (decision 5, option b only).
+**Design authority:** stories 1 and 2 restate, with no reading change: each ending table on these pages becomes a gloss of the ending-grade principle; the urge table gains a *directed* column; bars are taught once on [bars](../../../grammar/intermediate/bars.md#bars) with one owner rule; the comparison sizes become one table. Readings that change only if the user accepts them under [Open decisions](#open-decisions): the attitude `theguyom` (and every speaker attitude) under a holder seam (decision 2, option a only); a say word over a list (decision 4, option b or c only). Decisions 1 and 5 keep every reading.
 
 ## Problem
 
@@ -55,7 +55,7 @@ No reading change. Audit S8. One table on [comparative arity](../../../grammar/i
 
 ### Decided changes (story 3) {#decided-changes}
 
-Whatever the user accepts under Open decisions: the owner rule for `/th/` mind words (decision 2) on [speaker attitude](../../../grammar/intermediate/feelings.md#speaker-attitude), on `holder.md` (outside this cluster) and in `feelings/more.ts`; the fault form (decision 1) on [fault](../../../grammar/beginner/fault.md#fault), [closed hinges](../../../grammar/intermediate/because-and-iff.md#closed-hinges) and `hingeStack`; the list reading of say words (decision 4) on [say reach](../../../grammar/intermediate/permission-consent.md#say-reach); *make* (decision 5). The design-decisions entries for every decision, adopted or rejected with a reason, are batched at the story's end.
+Whatever the user accepts under Open decisions: the owner rule for `/th/` mind words (decision 2) on [speaker attitude](../../../grammar/intermediate/feelings.md#speaker-attitude), on `holder.md` (outside this cluster) and in `feelings/more.ts`; the *because* endings as the grade principle (decision 1 (b)) on [fault](../../../grammar/beginner/fault.md#fault), dropping "the hinge's own set" sentence; the reason for the `/ɡ/` sake word's *yours* reading (decision 3 (a)) on [personal possession](../../../grammar/beginner/sakes.md#personal-possession) if the page states reasons there; the list reading of say words (decision 4) on [say reach](../../../grammar/intermediate/permission-consent.md#say-reach). The design-decisions entries for every decision, adopted or rejected with a reason, are batched at the story's end.
 
 ## Open decisions
 

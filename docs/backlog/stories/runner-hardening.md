@@ -2,7 +2,7 @@
 {
   "status": "planned",
   "epic": null,
-  "priority": 4,
+  "priority": 0,
   "after": [
     "cloud-launch-hold"
   ],
