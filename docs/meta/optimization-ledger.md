@@ -654,3 +654,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-dependency-sync 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole: R2 read one 46-line range of `scripts/run-queue.ts` (1,411 lines)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the longest code file a worker read whole was `scripts/unit-worktree.ts` at 562 lines (U1, one Read, before its 18 edits to that file and its test)
+
+### OPT-031 The conductor saves the start record on a clean tree
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `272398ea8`, `tips-from_exact-optional-property-types.md` #2
+- **Cause:** the conductor started the baseline and the start-of-phase `engine-diff -- --save` in one message; the baseline's build rewrote `src/generated/word-parser.js`, so the save recorded `clean: false` and was not filed, and U2's `--save --reuse` ran the engines for 71 s under the parent's lock while U1, U3, U4 and U5 waited 77 s for it (about 1.3 critical-path minutes)
+- **Change:** `.claude/agents/conductor.md`: run the start-of-phase save after the start baseline has ended, first run `git status --short`, and restore a generated file the build rewrote (`git checkout -- <file>`)
+- **Expected:** about 1.3 critical-path minutes per run whose units run `engine-diff` and whose baseline's build rewrites a tracked file
+- **Watch:** start-of-phase saves whose record says `clean: false`, unit `--save --reuse` calls that ran the engines rather than reusing the record, and whether the conductor ran `git status --short` before the save
+- **Harm:** a unit launch delayed by waiting for a full start baseline that the save would not otherwise have waited for, or a `git checkout --` that discards a change the phase meant to keep
+- **Status:** trial
+- **Runs:**
