@@ -59,6 +59,19 @@ describe('llms-txt', () => {
     )
   })
 
+  it('drops a line that is only an anchor tag, with its line break, and keeps an inline <a>', () => {
+    const source = [
+      '### Asking {#asking}',
+      '  <a id="old-asking"></a> ',
+      '<!-- Agent summary: asking = a question. -->',
+      'See <a id="here"></a>this.',
+    ].join('\n')
+    assert.equal(
+      cleanPageMarkdown(source, 'roles', '/nowhere.md'),
+      ['### Asking', '> Rules: asking = a question.', '', 'See <a id="here"></a>this.'].join('\n'),
+    )
+  })
+
   it('keeps a summary as a Rules line with its block form and family lines, and strips the rest', () => {
     const source = [
       '# Title',
@@ -91,7 +104,6 @@ describe('llms-txt', () => {
         '# Title',
         '',
         '### Doers (`z`)',
-        '<a id="old-doers"></a>',
         `> Rules: \`z\` = the doer; see [clause](${G}clause.html).`,
         '> form doer = the one who does it | set X',
         '> family roles',

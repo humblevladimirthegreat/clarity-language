@@ -54,9 +54,12 @@ export function resolveLink(target: string, fromSlug: string): string {
   return `${GRAMMAR_URL}${linkSlug(`/${joined}`)}.html${hash}`
 }
 
+/** A line that is only an id anchor (`<a id="…"></a>`), an extra heading id; an inline `<a>` in prose is kept. */
+const ANCHOR_LINE = /^[ \t]*<a\s+id=(["'])[^"']*\1\s*><\/a>[ \t]*$/
+
 /**
  * Page Markdown as an agent should read it: frontmatter, HTML comments, Vue
- * components and heading ids removed; `@include`s inlined; links made absolute.
+ * components and heading ids (`{#id}` and anchor-only lines) removed; `@include`s inlined; links made absolute.
  * Each agent summary stays as a `> Rules: …` line under its heading, followed by
  * the `form` and `family` lines of its row blocks as further `> ` lines
  * (read through {@link sectionRules}); the rest of each block goes with the other
@@ -83,6 +86,7 @@ export function cleanPageMarkdown(source: string, slug: string, file: string): s
       out.push(line)
       continue
     }
+    if (ANCHOR_LINE.test(line)) continue
     const rule = rules.get(index)
     if (rule) {
       out.push(cleanProseLine(`> Rules: ${rule.summary}`, slug), ...rule.blockLines.map((form) => `> ${form}`), '')

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { after, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
@@ -118,5 +120,20 @@ describe("summaries dump output", () => {
     assert.deepEqual(rest, []);
     assert.match(line!, /^Summaries of 2 pages, ~201 tokens, past ~100: written to .*long\.txt$/);
     assert.equal(readFileSync(file, "utf8"), `${dump.join("\n")}\n`);
+  });
+});
+
+describe("outline on a closed pipe", () => {
+  // The unhandled EPIPE depends on timing (whether a write fails after the reader closes, outside console.log's own
+  // error guard), so this run guards the handler's path rather than reproducing the crash every time.
+  it("exits 0 with nothing on stderr when the reader closes stdout after one chunk", async () => {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "docs/grammar/terminology.md"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    let stderr = "";
+    child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+    child.stdout.once("data", () => child.stdout.destroy());
+    const code = await new Promise<number | null>((done) => child.on("close", done));
+    assert.equal(code, 0, stderr);
+    assert.doesNotMatch(stderr, /Error|^\s+at /m);
   });
 });

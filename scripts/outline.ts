@@ -489,4 +489,15 @@ function summariesMain(files: readonly string[], opts: Options): void {
   for (const file of code) outlineCode(file, readFileSync(file, "utf8"), opts);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+/** Exit quietly when the reader closes the pipe (`outline … | head`); any other stdout error is rethrown. */
+function exitOnClosedPipe(): void {
+  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
+    if (err.code === "EPIPE") process.exit(0);
+    throw err;
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  exitOnClosedPipe();
+  main();
+}
