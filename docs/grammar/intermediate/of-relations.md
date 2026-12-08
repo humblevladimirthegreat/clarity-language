@@ -17,12 +17,12 @@ Inbound links: npm run page-refs -- of-relations.md
 <!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-` word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-` word = what follows English *of* / *about*, not a recipient; a recipient = a plain `/b/` word with no relation word before it, and it can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event: `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-` word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-` (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-` word in the work's phrase → their yes = `hwevam` + `bl-`. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul banaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/relations/of-and-locative.ts)
-form gobom / hobom = part-of | no job | set overlay.ofRelation
-form gadam / hadam = contents | no job | set overlay.ofRelation
-form gulom / hulom = material | no job | set overlay.ofRelation
-form gaham / haham = origin | no job | set overlay.ofRelation
-form guvam / huvam = depiction | no job | set overlay.ofRelation
-form gehugom = about | no job | set overlay.ofRelation
+form gobom / hobom = part-of | set overlay.ofRelation
+form gadam / hadam = contents | set overlay.ofRelation
+form gulom / hulom = material | set overlay.ofRelation
+form gaham / haham = origin | set overlay.ofRelation
+form guvam / huvam = depiction | set overlay.ofRelation
+form gehugom = about | set overlay.ofRelation
 row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:g
@@ -54,7 +54,7 @@ row overlay.uvam.h | word | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/topic.ts)
-form hehugom = about | no job | set overlay.ofRelation
+form hehugom = about | set overlay.ofRelation
 row overlay.ehugom.h | word | allowed
   slot: h root ehugom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h

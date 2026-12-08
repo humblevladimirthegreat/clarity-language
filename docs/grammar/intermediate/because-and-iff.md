@@ -21,8 +21,8 @@ English *if*, *only if*, *if and only if*, and *because* each tie an outcome to 
 <!-- Agent summary: choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact. `thohem` *if* = enough, not claimed. `thahum` *because* = enough, claimed as the reason. `thebem` *only if* = needed, not claimed. `thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum` (`zazozon vowurol thebem thahum blerulal.`; without `thahum`, `zazozon vowurol thebem blerulal.` leaves the rain open). `thewum` *if and only if* = both ways, not claimed. All end `-m`: `/th/` after a verb, `/ɡ/` after a noun (`gohem`, `gahum`, `gebem`, `gebem gahum`, `gewum`; `zerulal gahum blugalal.`, `zerulal gewum blugalal.`). `gebem gahum` is one hinge sharing the `bl-` word after `gahum`: with no verb the pair is the predicate (`zerulal gebem gahum blugalal.` = there is rain only because there are clouds). Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason). Several conditions → a join in `/b/` (`thohem blugalal blozulal baem`). Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity). Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place. A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence: `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason. Fact as the reason, outcome only possible → hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`). *If and only if* also = the *if* or *only if* hinge closed with `-l` (see Closed hinges); `thewum` says both ways in one word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/causation/because.ts)
-form gahum = because | no job | set overlay.clauseHinge
-form gewum = iff | no job | set overlay.clauseHinge
+form gahum = because | set overlay.clauseHinge
+form gewum = iff | set overlay.clauseHinge
 row overlay.ahum.g | word | allowed
   slot: g root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
@@ -179,10 +179,10 @@ With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds e
 <!-- Agent summary: a hinge takes a B (the `/b/` word after it) as a hook does, so the hook endings apply: `-m` = room for more than B, `-l` = B is the whole of it. A closed hinge keeps its own reading and adds *and B is the only one*; use `-l` to rule the other conditions out in the same word; unsure whether B is the only one → keep `-m` (knowing.md#when-unsure). `thohel` = B is enough and the only route = *if and only if* (`zazozon vowurol thohel blarl zalazun vezuvel.`; `thohem` leaves other routes open). `herol` = during B and at no other time, *only while* / *as long as* (`zazozon vowurol herol blozulul.` vs `zazozon vowurol herom blozulul.` = *while*, other times left open). `thebel` = B is needed and the only requirement = *all it takes is B*, so also *if and only if* (`thebem`: other things may be needed too). `thoval` = B is the whole aim, *only so that* / *just so that* (`thovam` = *so that*). `/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`). Closing *if* → *if and only if*; for *only if* keep `thebem`. Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first. Exception: `thahul` keeps its fault reading, so *only because* stays `thebem thahum`. No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/causation/because.ts)
-form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
-form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
-form thoval / goval = so-that.only | no job | set overlay.clauseHinge
-form herol / gerol = while.only | no job | set overlay.clauseHinge
+form thohel / gohel = iff.enough | set overlay.clauseHinge
+form thebel / gebel = iff.needed | set overlay.clauseHinge
+form thoval / goval = so-that.only | set overlay.clauseHinge
+form herol / gerol = while.only | set overlay.clauseHinge
 row overlay.ohel.th | word | allowed
   slot: th root ohel {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th

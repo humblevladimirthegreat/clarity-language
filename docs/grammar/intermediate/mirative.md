@@ -16,9 +16,9 @@ Inbound links: npm run page-refs -- mirative.md
 <!-- Agent summary: MIRATIVE = `/th/` stance word `themem` on the clause: the news ran against what you expected (*it turns out*, *to my surprise*): `zalazun themem vudurul.` vs plain `zalazun vudurul.` Ending = how firm the overturned expectation was, on the settled-to-passing scale: `themel` firm, locked in (`zalazun themel vudurul.` = I never expected that); `themem` ordinary, the middle and the one to use when unsure; `themer` a loose guess (`zalazun themer vudurul.` = as it happens). Not a channel: says nothing about how you know, so add a channel beside it (`zalazun thugem themel vowurol.`). In a question the surprise stays the speaker's and the question asks only about the claim (`yel themem vowurol zazozon.`); to ask whether the listener is surprised → the surprise as the verb (`yel zawan vemem darl zazozon vowurol.`). Does not end a carried channel: the news is still what you heard, and the surprise is yours (`zalazun thebam vudurul. zazozon themem vowurol.` = Alazun left, so they say; and Azozon walked, it turns out). Says unexpected, never good or bad: add a feeling word; MIRATIVE after `goyom` = the stimulus was unexpected (`zewal wawethamar goyom themem.`). With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`). Never a comparison bar; never after `uom`; never on a command, request or prohibition. `zazozon themem vowurol.` (the walking surprised you) vs `zazozon vowurol uom thabem.` (your gut expected otherwise, surprised or not). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/residue/contrary.ts)
-form themem = MIRATIVE | no job | set overlay.mirative
-form themel = MIRATIVE.firm | no job | set overlay.mirative
-form themer = MIRATIVE.mild | no job | set overlay.mirative
+form themem = MIRATIVE | set overlay.mirative
+form themel = MIRATIVE.firm | set overlay.mirative
+form themer = MIRATIVE.mild | set overlay.mirative
 family mirative | seat body | order text | forms overlay:mirative:th/clause
   in a short reply: dropped
   boundary: outerFrames

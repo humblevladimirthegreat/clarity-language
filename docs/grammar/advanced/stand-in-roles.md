@@ -19,16 +19,7 @@ English verbs such as *confirm* and *deny* name a speech act. Ageben builds them
 <!-- Agent summary: speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it. One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit. Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim. Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer. Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it). One fixed form per content type, no locked / open pair. Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits). The following sentence has its own subject when the content type requires one, as after `darl` / `derl`. Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.reading.standInNamed | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
   reads: link | key lexReading:standInNamed

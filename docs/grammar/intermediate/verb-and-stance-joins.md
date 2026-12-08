@@ -246,16 +246,7 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 <!-- Agent summary: a `/th/` join word after stance words is about that stance run only (the word or run it attaches to) and takes no part in which word covers which, as a `u` list join is about its list and a `/w/` word about the adjective after it: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). One rule: a join denies or weighs what it attaches to → after stance words the grounds, on the verb the event (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain), standalone the whole claim (how to take it). Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight. One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground. Nothing SHARED after an `/h/` or `/th/` join. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l` / `-m` / `-r`); `-m` = the open version of `-l`; one-vowel `-r` = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r` is a word only under a question. Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m` (`zazozon vowurol thum.`). No stance word = your stance is unsaid and the listener may guess one; `thul` says outright that you give none (no cause, likelihood or value to read into the claim); a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join attaches to the stance words right before it with nothing between (a hinge's `bl-` word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/joins/verbs.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.hCoord.hCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
   reads: detail:adverb | key unit:h
@@ -348,16 +339,7 @@ Only one join fits there, and only when the last stance word before it is a hing
 #### Standalone stance joins {#standalone-stance-joins}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 11 (src/grammar/joins/verbs.ts)
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
 row sentence.hCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker

@@ -22,7 +22,7 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. No digitless exponent on `#-`, so no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/roles.ts)
-form marker.ordinalEnd = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
@@ -88,8 +88,7 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 <!-- Agent summary: two marker symbols on one number word, written in their conventional order; the vowels are spoken `u` first. `#_` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/roles.ts)
-form marker.negativeLabel = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-form marker.errorBound = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon al burahal gruebal vehohel.

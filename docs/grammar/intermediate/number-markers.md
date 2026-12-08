@@ -98,7 +98,7 @@ As an extra noun it takes `b`. The Beginner clock times after the hooks `ul` *fr
 <!-- Agent summary: marker vowel V = the kind of number. `a` (`+`) positive scalar, a count or measure amount (`gragel`); `u` (`-`) negative scalar (`drugel` −3); `o` (`#`) ordinal, rank from the start (`grogel`); `e` (`_`) digit-string, a label read digit by digit (`g_3`, spoken `gregel`). Contrast: `dodoralx gragel` three trophies / `dodoral grogel` the third trophy / `dodoral g_3` trophy 3. One marker per word → one kind of number. Digitless: `gral` more than one, `zrul` some negative amount, `grol` some rank, `drel` some code. Sign: on a scalar V is the sign, one sign for the whole word, multi-group words too; ordinal `o` = direction from the start; a label is unsigned. Cues: `a` ≈ add, `u` ≈ undo, `o` ≈ rank, `e` ≈ choice (one string). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/markers.ts)
-form marker.scalarNeg = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form marker.scalarNeg | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.scalarNeg | word | allowed
   slot: root marker.scalarNeg {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zalazun drugel vayebel.
@@ -164,9 +164,7 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 <!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/markers.ts)
-form writingMark.~ = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-form writingMark.@ = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-form writingMark.= = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form writingMark.~ / writingMark.@ / writingMark.= | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.writingMark.~ | word | allowed
   slot: root writingMark.~ {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#writing-preferred-shorthand
@@ -379,7 +377,7 @@ A free number can be written either way, `g~+3` in shorthand or `gragem` spelled
 <!-- Agent summary: a `_` code may hold letters: lowercase, in shorthand like the digits (`g_b12`; `zazozon debebul g_b12 vozedal.`). Spoken: `re`, then one syllable per character. Digit = its digit syllable (`ba` … `mo`); consonant = its letter name (`bu` … `me`, `tho`, `wa`, `yu`), which has the opposite vowel to a digit (`bu` *b* / `ba` *1*); vowel = its own sound after a short break, spelled `'` (`zrevebu'al`, `zre'ebal`). `grebubadol` = `g` + `re` + `bu` + `ba` + `do` + `l`. `th` is one letter (`z_thw`). Rules: no comma between letters and digits (`z_b12`); `x` is never a character → a code before `x` = numeric prefix or plural `-x` (`z_b0x` = B0 to B9); only `_` takes letters (no count, rank, sign, or date); in a code `e` = the vowel letter, never an exponent; a final letter is a character, so the ending shows as a mark (`z_nl` = `-l`, `z@_nl` = `-n`, `z=_nl` = `-r`). A foreign code keeps each letter that has an Ageben letter; English *p*, *t*, *k*, *s*, *f* → `b`, `d`, `g`, `z`, `v` (*F-16* = `z_v16`, *P2* = `z_b2`); a code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a span (*FBI*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/markers.ts)
-form code = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-markers.md#letter-codes

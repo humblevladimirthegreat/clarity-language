@@ -30,7 +30,7 @@ pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/causation/core.ts)
-form thohem / gohem = if | no job | set overlay.clauseHinge
+form thohem / gohem = if | set overlay.clauseHinge
 row overlay.ohem.th | word | allowed
   slot: th root ohem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -135,8 +135,8 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 <!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/causation/core.ts)
-form thebem / gebem = only-if | no job | set overlay.clauseHinge
-form thewum = iff | no job | set overlay.clauseHinge
+form thebem / gebem = only-if | set overlay.clauseHinge
+form thewum = iff | set overlay.clauseHinge
 row overlay.ebem.th | word | allowed
   slot: th root ebem {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th

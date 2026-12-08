@@ -106,12 +106,12 @@ Suppose you were saying that Azozon walks, turned to a side topic, and now want 
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `/b/` right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/hooks/discourse.ts)
-form oe = (no English) | no job | no inventory row
-form ua = (no English) | no job | no inventory row
-form uo = (no English) | no job | no inventory row
-form ue = (no English) | no job | no inventory row
-form ao = (no English) | no job | no inventory row
-form ae = (no English) | no job | no inventory row
+form oe
+form ua
+form uo
+form ue
+form ao
+form ae
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
   at: leftEdge, afterJoin, afterLinker

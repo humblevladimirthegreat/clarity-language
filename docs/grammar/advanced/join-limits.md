@@ -21,16 +21,7 @@ Use this page to check a join word before you write it. A join's role letter dec
 <!-- Agent summary: a join has at most two vowels; its role letter sets its endings (table). `-r`: on a one-vowel join only (`a` / `o` / `e` / `u`; `zur`); exception: a `/th/` stance join in a question (`thuar`). `-x`: after `-r` on `/z/` `/d/` `/b/` = more than one unnamed member (`zar` something, `zarx` some of them); after any ending on `/v/` = one shared act (`zayan varx.`, `zayan valx.`). `-n` by letter: `/z/` `/d/` `/b/` names the list as one package (`dogudal dedudal dal` → `dogudal dedudal dan`); `/ɡ/` `/h/` = join-relation (`gan`, `han` + one `/b/` word), no name; `/v/` = list verb (`zazozon daledel van.`), no name; `/x/` `xan` = and then (`zazozon vowurol xan zalazun veruvol.`); a `/th/` join takes no `-n`. `/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`). `/w/` has no join; two `/w/` words go right before another letter's join word: `wubam` (respectively) before an `a` join on `-l` or `-m` (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.`), and the unpicked marker `wohevem` before the tie `zoem` (`zazozon zalazun wohevem zoem gamahum.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/universals.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row stanceJoinNamed | word | open | rejects stanceJoinNamed
   slot: th {parser.JOIN_SERIES} -n
   note: Join-relations frame a noun or an event, and a stance is neither, so no reading composes.

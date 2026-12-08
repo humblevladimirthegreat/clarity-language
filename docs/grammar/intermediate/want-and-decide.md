@@ -21,9 +21,9 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 <!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim; `-n` → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/core.ts)
-form thalol = WANT-lasting | no job | set overlay.want
-form thalom = WANT-these-days | no job | set overlay.want
-form thalor = WANT-passing | no job | set overlay.want
+form thalol = WANT-lasting | set overlay.want
+form thalom = WANT-these-days | set overlay.want
+form thalor = WANT-passing | set overlay.want
 row overlay.want.th | word | allowed | each member of overlay.want
   slot: th {overlay.want}
   reads: frame:intention | family intention | reach clause | key overlay:want:th
@@ -135,9 +135,9 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`) irreversible, *for good*; `thoger` (`-r`) temporary, *for now*; `thogem` (`-m`) leaves how final unstated, like `-m` on every stance word, so it is the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n` → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stack order: WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; PLAN and DECISION endings both run `-l` most settled → `-r` most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/core.ts)
-form thogel = DECISION-irreversible | no job | set overlay.decision
-form thogem = DECISION | no job | set overlay.decision
-form thoger = DECISION-temporary | no job | set overlay.decision
+form thogel = DECISION-irreversible | set overlay.decision
+form thogem = DECISION | set overlay.decision
+form thoger = DECISION-temporary | set overlay.decision
 row overlay.decision.th | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
   reads: frame:intention | family intention | reach clause | key overlay:decision:th
@@ -236,15 +236,15 @@ The decision keeps its ending after `uom`, and the event can be your own act:
 <!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/intention/core.ts)
-form thalol = WANT-lasting | no job | set overlay.want
-form thalom = WANT-these-days | no job | set overlay.want
-form thalor = WANT-passing | no job | set overlay.want
-form thagor = plan-sketch | no job | set overlay.plan
-form thagom = plan-itinerary | no job | set overlay.plan
-form thagol = plan-atlas | no job | set overlay.plan
-form thogel = DECISION-irreversible | no job | set overlay.decision
-form thogem = DECISION | no job | set overlay.decision
-form thoger = DECISION-temporary | no job | set overlay.decision
+form thalol = WANT-lasting | set overlay.want
+form thalom = WANT-these-days | set overlay.want
+form thalor = WANT-passing | set overlay.want
+form thagor = plan-sketch | set overlay.plan
+form thagom = plan-itinerary | set overlay.plan
+form thagol = plan-atlas | set overlay.plan
+form thogel = DECISION-irreversible | set overlay.decision
+form thogem = DECISION | set overlay.decision
+form thoger = DECISION-temporary | set overlay.decision
 row intentionHost | partner | closed | rejects intentionHost
   slot: th {overlay.want} ; th {overlay.plan} ; th {overlay.decision}
   partner: after * [forbidden, adjacent, except th {overlay.want} + body or amount body, except th {overlay.plan} + body or amount body]

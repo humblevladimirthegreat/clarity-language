@@ -246,25 +246,8 @@ Here *there* is the school. A hooked join with `r` needs a landmark that has alr
 <!-- Agent summary: on `/h/`, the join of a hooked join is a bare restrictor, spelled as after the `h` of `hal` never, `ham`, `hual` always, `huam`, `har` sometimes, `her`, `hur`, `hor`; the restrictor says how often, the hook + time landmark say over which stretch (`zawan vebal huxam blozulul.` = you haven't listened since the thunderstorm, as far as I know). Exact bounds: `a` within the landmark's span (`haxual` always, during), `ue` every part of the span (`huexual` always, throughout), `e` at that moment (`hexar` at some point at), `u` from that point on (`huxal` never since), `oe` up to that point (`hoexual` always, until). Zones: `am` the busiest part of the span (`hamxual` in the thick of), `em` around that moment (`hemxual` around the time of), `oem` the stretch leading up to it (`hoemxual` in the run-up to). A loose bound is often the honest one (`hemxual`). Near misses: time hinges `harum` until and `habam` before place the event itself, where `hoexual` and `hoemxual` bound the always; `haxual` counts the times within the span, `huexual` says they fill every part of it, `hamxual` keeps to its busiest part. Point back: with `r`, `ar`, `er`, `ur` also point back to the latest time landmark = the `bl-` word of a time hinge (`herom`, `habam`, `halam`, `harum`, `huvahum`), the landmark of an earlier `/h/` hooked join, or a `blarl` in either; a place landmark does not count (`zazozon vowurol halam blozulul. zawan vebal hurxal.` = never since then). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/hooks/joined.ts)
-form al = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form am = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form ar = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form er = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form or = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form ual = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form uam = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form ur = (no English: a parser set member) | no job | set parser.TIME_JOINS
-form al = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form am = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form ar = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form el = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form em = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form er = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form oel = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form oem = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form uel = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form ul = (no English: a parser set member) | no job | set parser.TIME_HOOKS
-form ur = (no English: a parser set member) | no job | set parser.TIME_HOOKS
+form al / am / ar / er / or / ual / uam / ur | set parser.TIME_JOINS
+form al / am / ar / el / em / er / oel / oem / uel / ul / ur | set parser.TIME_HOOKS
 row hookedJoinRestrictor | word | open | rejects hookedJoinRestrictor
   slot: h {parser.TIME_JOINS}
   note: Another join bounded by a time has no reading yet.

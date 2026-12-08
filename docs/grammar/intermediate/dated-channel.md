@@ -18,41 +18,33 @@ English counts time from now (*three hours ago*, *in three hours*); in Ageben yo
 <!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`). No bare *ago* word → a dated claim always says how you know it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE no offset; `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset. A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply; digitless `blrel` = at some date or time. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/knowing/core.ts)
-form evul = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form evum = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form evur = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-form thagor = plan-sketch | no job | set overlay.plan
-form thagom = plan-itinerary | no job | set overlay.plan
-form thagol = plan-atlas | no job | set overlay.plan
-form thevum = MEMORY | no job | set overlay.evidential
-form thevul = MEMORY.strong | no job | set overlay.evidential
-form thevur = MEMORY.weak | no job | set overlay.evidential
-form thugem = LIVE | no job | set overlay.evidential
-form thugel = LIVE.strong | no job | set overlay.evidential
-form thuger = LIVE.weak | no job | set overlay.evidential
-form thubom = PATTERN | no job | set overlay.evidential
-form thubol = PATTERN.strong | no job | set overlay.evidential
-form thubor = PATTERN.weak | no job | set overlay.evidential
-form theyom = CLUES | no job | set overlay.evidential
-form theyol = CLUES.strong | no job | set overlay.evidential
-form theyor = CLUES.weak | no job | set overlay.evidential
-form thanam = DEDUCED | no job | set overlay.evidential
-form thanal = DEDUCED.strong | no job | set overlay.evidential
-form thanar = DEDUCED.weak | no job | set overlay.evidential
-form thebam = REPORTED | no job | set overlay.evidential
-form thebal = REPORTED.strong | no job | set overlay.evidential
-form thebar = REPORTED.weak | no job | set overlay.evidential
-form thabem = INTUITION | no job | set overlay.evidential
-form thabel = INTUITION.strong | no job | set overlay.evidential
-form thaber = INTUITION.weak | no job | set overlay.evidential
-form after = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
-form before = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
-form by = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
-form until = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
-form while = (no English: a parser set member) | no job | set parser.ENFORCE_TIME_HINGES
+form evul / evum / evur | set parser.MEMORY_CHANNELS
+form ugel / ugem / uger | set parser.LIVE_CHANNELS
+form thagor = plan-sketch | set overlay.plan
+form thagom = plan-itinerary | set overlay.plan
+form thagol = plan-atlas | set overlay.plan
+form thevum = MEMORY | set overlay.evidential
+form thevul = MEMORY.strong | set overlay.evidential
+form thevur = MEMORY.weak | set overlay.evidential
+form thugem = LIVE | set overlay.evidential
+form thugel = LIVE.strong | set overlay.evidential
+form thuger = LIVE.weak | set overlay.evidential
+form thubom = PATTERN | set overlay.evidential
+form thubol = PATTERN.strong | set overlay.evidential
+form thubor = PATTERN.weak | set overlay.evidential
+form theyom = CLUES | set overlay.evidential
+form theyol = CLUES.strong | set overlay.evidential
+form theyor = CLUES.weak | set overlay.evidential
+form thanam = DEDUCED | set overlay.evidential
+form thanal = DEDUCED.strong | set overlay.evidential
+form thanar = DEDUCED.weak | set overlay.evidential
+form thebam = REPORTED | set overlay.evidential
+form thebal = REPORTED.strong | set overlay.evidential
+form thebar = REPORTED.weak | set overlay.evidential
+form thabem = INTUITION | set overlay.evidential
+form thabel = INTUITION.strong | set overlay.evidential
+form thaber = INTUITION.weak | set overlay.evidential
+form after / before / by / until / while | set parser.ENFORCE_TIME_HINGES
 row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after body(sign +) [forbidden, adjacent, or amount body(sign +)]

@@ -173,8 +173,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/exponents.ts)
-form exponent = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-form decimal = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
   slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: digitless-exponents.md#exponents, generations.md#generation-counting
@@ -266,7 +265,7 @@ Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an
 <!-- Agent summary: bare order of magnitude (OoM) = exponent digits with no mantissa: a band of sizes, no count. Exponent K covers 10ᴷ up to, not including, 10ᴷ⁺¹: `g+e3` = 1000–9999 (*thousands*), not every larger amount; spoken `wa` + exponent digits, no `ya` (`grawagel`). `g+e0` ones (1–9), `g+e1` tens, `g+e2` hundreds, `e4` / `e5` tens / hundreds of thousands, `g+e6` millions band only, `g-e3` negative thousands band (marker `ru`, `gruwagel`). `zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`). `-m`: `grawagem` = about in the thousands band. Exact count inside a band → mantissa (`g+4e3` = 4000), not bare OoM. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/exponents.ts)
-form exp.bareOom = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
   slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: digitless-exponents.md#bare-oom

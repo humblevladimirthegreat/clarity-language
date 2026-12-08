@@ -21,19 +21,19 @@ You say how far a change has come by now with four words, for *already*, *still*
 <!-- Agent summary: four words compare now with a change; no tense. `/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped). `/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come). Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m` could change back, or you do not know (default); `-l` not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r` only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*). On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come. MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`). Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat). Cue: each root pictures the stage the change is at. The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 15 (src/grammar/residue/phase.ts)
-form havel / wavel = already.lasting | no job | set overlay.phasal
-form havem / wavem = already | no job | set overlay.phasal
-form haver / waver = already.for-now | no job | set overlay.phasal
-form hawul / wawul = still.lasting | no job | set overlay.phasal
-form hawum / wawum = still | no job | set overlay.phasal
-form hawur / wawur = still.for-now | no job | set overlay.phasal
-form huvul / wuvul = no-longer.lasting | no job | set overlay.phasal
-form huvum / wuvum = no-longer | no job | set overlay.phasal
-form huvur / wuvur = no-longer.for-now | no job | set overlay.phasal
-form thelol / welol = not-yet.sure | no job | set overlay.phasal
-form thelom / welom = not-yet | no job | set overlay.phasal
-form thelor / welor = not-yet.maybe-never | no job | set overlay.phasal
-form elo = (no English) | no job | no inventory row
+form havel / wavel = already.lasting | set overlay.phasal
+form havem / wavem = already | set overlay.phasal
+form haver / waver = already.for-now | set overlay.phasal
+form hawul / wawul = still.lasting | set overlay.phasal
+form hawum / wawum = still | set overlay.phasal
+form hawur / wawur = still.for-now | set overlay.phasal
+form huvul / wuvul = no-longer.lasting | set overlay.phasal
+form huvum / wuvum = no-longer | set overlay.phasal
+form huvur / wuvur = no-longer.for-now | set overlay.phasal
+form thelol / welol = not-yet.sure | set overlay.phasal
+form thelom / welom = not-yet | set overlay.phasal
+form thelor / welor = not-yet.maybe-never | set overlay.phasal
+form elo
 family phase | seat body | order text | forms overlay:phasal:h/clause, overlay:phasal:w/adjective, overlay:phasal:th/clause
   in a short reply: carried
   boundary: outerFrames

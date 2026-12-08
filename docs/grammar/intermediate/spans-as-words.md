@@ -42,8 +42,8 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-` adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span; anywhere else the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.`). No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/spans/words.ts)
-form gegol = MENTION | no job | set overlay.mention
-form gegon = NAME.MENTION | no job | set overlay.mention
+form gegol = MENTION | set overlay.mention
+form gegon = NAME.MENTION | set overlay.mention
 row overlay.egol.g | word | allowed
   slot: g root egol {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:g

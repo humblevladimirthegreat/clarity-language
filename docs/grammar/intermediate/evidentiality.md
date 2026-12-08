@@ -30,27 +30,27 @@ English *apparently*, *I hear*, *according to Azozon*, *judging by*, and *it wil
 <!-- Agent summary: seven channels, each a `/th/` stance word saying how you know; pick one. Direct (taught earlier): `thugem` LIVE, `thevum` MEMORY. Reasoned: `thubom` PATTERN (similar cases), `theyom` CLUES (clues about this case), `thanam` DEDUCED (must hold if the premises hold). Received: `thebam` REPORTED (someone said or wrote it; a document counts). Internal: `thabem` INTUITION (a gut sense). Same claim per channel: `zalazun thubom vezuvel.` / `zalazun theyom vezuvel.` / `zalazun thanam vezuvel.` Only LIVE and MEMORY place the event in time; another time on the other channels → a when-frame (time hinge, clock or date, signed offset on the channel); forecast = channel + later offset. Channel word alone = short reply (`yel zalazun varuyol. thebam.`). Heard it yourself → LIVE (`zalazun thugem vozuyel.`); told about it → REPORTED (`zalazun thebam vozuyel.`); hearing as an act = `/v/` verb. Nothing behind the claim → MAY; can't name the channel → leave the channel word out (knowing.md#when-unsure); a feeling ≠ INTUITION; what a schedule says → PLAN; a tale ≠ a report. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | no job | set overlay.evidential
-form thevul = MEMORY.strong | no job | set overlay.evidential
-form thevur = MEMORY.weak | no job | set overlay.evidential
-form thugem = LIVE | no job | set overlay.evidential
-form thugel = LIVE.strong | no job | set overlay.evidential
-form thuger = LIVE.weak | no job | set overlay.evidential
-form thubom = PATTERN | no job | set overlay.evidential
-form thubol = PATTERN.strong | no job | set overlay.evidential
-form thubor = PATTERN.weak | no job | set overlay.evidential
-form theyom = CLUES | no job | set overlay.evidential
-form theyol = CLUES.strong | no job | set overlay.evidential
-form theyor = CLUES.weak | no job | set overlay.evidential
-form thanam = DEDUCED | no job | set overlay.evidential
-form thanal = DEDUCED.strong | no job | set overlay.evidential
-form thanar = DEDUCED.weak | no job | set overlay.evidential
-form thebam = REPORTED | no job | set overlay.evidential
-form thebal = REPORTED.strong | no job | set overlay.evidential
-form thebar = REPORTED.weak | no job | set overlay.evidential
-form thabem = INTUITION | no job | set overlay.evidential
-form thabel = INTUITION.strong | no job | set overlay.evidential
-form thaber = INTUITION.weak | no job | set overlay.evidential
+form thevum = MEMORY | set overlay.evidential
+form thevul = MEMORY.strong | set overlay.evidential
+form thevur = MEMORY.weak | set overlay.evidential
+form thugem = LIVE | set overlay.evidential
+form thugel = LIVE.strong | set overlay.evidential
+form thuger = LIVE.weak | set overlay.evidential
+form thubom = PATTERN | set overlay.evidential
+form thubol = PATTERN.strong | set overlay.evidential
+form thubor = PATTERN.weak | set overlay.evidential
+form theyom = CLUES | set overlay.evidential
+form theyol = CLUES.strong | set overlay.evidential
+form theyor = CLUES.weak | set overlay.evidential
+form thanam = DEDUCED | set overlay.evidential
+form thanal = DEDUCED.strong | set overlay.evidential
+form thanar = DEDUCED.weak | set overlay.evidential
+form thebam = REPORTED | set overlay.evidential
+form thebal = REPORTED.strong | set overlay.evidential
+form thebar = REPORTED.weak | set overlay.evidential
+form thabem = INTUITION | set overlay.evidential
+form thabel = INTUITION.strong | set overlay.evidential
+form thaber = INTUITION.weak | set overlay.evidential
 row overlay.evidential.th | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
   reads: frame:stance | family stance | reach clause | key overlay:evidential:th
@@ -234,12 +234,8 @@ Strength is also not distance from the event. That is `th#N`, a count of the han
 <!-- Agent summary: `th#N` = stance number with the rank marker, after the channel, N from 2: *N-th hand*. Channel = the form the claim reached you in; number = how far that is from the event. `throdol` (`th#2`) = one step removed (told by someone who was there, or written by someone who asked them); `throgel` (`th#3`) = two steps removed (told by someone who was told, or compiled from reports): `zalazun thebam throdol vudurul.` vs `zalazun thebam throgel vudurul.` Alone (`zalazun throdol vudurul.`) = passed on to you, form unsaid. With REPORTED = a retelling, secondary source or lore; with PATTERN / CLUES / DEDUCED = cases / clues / premises known only from reports (`zalazun thanam throdol vudurul.` = must have left, from second-hand premises); with INTUITION = a gut sense formed from impressions known only from reports (`zalazun thabem throdol vudurul.`): unlike REPORTED, nobody passed on the claim itself. Counts hands on the evidence, never reasoning steps: own clues → plain CLUES, own premises → plain DEDUCED. Not used with LIVE or MEMORY (`thugem`, `thevum`): first-hand is a channel. Endings: `throgem` about N-th hand; `throger` the same depth as before; digitless `thror` under a question = *how many hands?* (`yel zalazun thebam thror vudurul.`, answered with a `th#N` word). `th_N` = which numbered source. Reliability of the source = the channel's ending (`thebal` / `thebar`), independent of depth. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/knowing/channels.ts)
-form evul = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form evum = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form evur = (no English: a parser set member) | no job | set parser.MEMORY_CHANNELS
-form ugel = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-form ugem = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
-form uger = (no English: a parser set member) | no job | set parser.LIVE_CHANNELS
+form evul / evum / evur | set parser.MEMORY_CHANNELS
+form ugel / ugem / uger | set parser.LIVE_CHANNELS
 row handDepth | word | closed | rejects handDepth
   slot: th body(markers ro, value ..1) ; th body(markers ro, digits 1.., !plain)
   decision: D-38
@@ -458,27 +454,27 @@ On a [feeling](how-you-feel.md#feeling-word) (a sake word with an urge and a dur
 <!-- Agent summary: grounds = the fact that tells you a claim holds (*judging by*, *going by*, *given that*). The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`; the main sentence stops after `blarl` and the next sentence is the grounds: `zalazun vabuvul theyom blarl zazozon vozumul.` Grounds ≠ cause: `thahum blarl` = what made it happen (`zazozon vozumul thahum blarl zalazun vabuvul.`); condition = `thohem blarl` / `thebem blarl` / `thewum blarl`. Channel ending grades the grounds (`verulal theyol blarl zugalal gagulel.`); the claim must hold if the grounds do → DEDUCED. Forecast: keep the offset, `blarl` after it (`verulal thubol blral blarl zugalal gagulel.`): the pattern is what you go by, the grounds what you see now. Grounds are asserted; unsure → a channel inside the grounds clause (`zalazun vabuvul theyom blarl zazozon thugem vozumul.`). A channel backs the whole claim and is never under an attitude, surprise, sake on the clause (a sake word, or a feeling word for someone's sake), cause or condition: it backs the claim, is not part of it, so `zalazun vezuyol thebam thawetham.` = `zalazun vezuyol thawetham thebam.`; it covers the clause after a hinge's `blarl` too (`zalazun thebam vudurul thahum blarl zazozon vowurol.` = the leaving, the walking and the link are all hearsay); after *if* it backs the *if* as a whole; a channel inside that clause is about that part alone (`zalazun thebam vudurul thahum blarl zazozon thugem vowurol.`). MAY is part of the claim and keeps text order. Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning. A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | no job | set overlay.evidential
-form thevul = MEMORY.strong | no job | set overlay.evidential
-form thevur = MEMORY.weak | no job | set overlay.evidential
-form thugem = LIVE | no job | set overlay.evidential
-form thugel = LIVE.strong | no job | set overlay.evidential
-form thuger = LIVE.weak | no job | set overlay.evidential
-form thubom = PATTERN | no job | set overlay.evidential
-form thubol = PATTERN.strong | no job | set overlay.evidential
-form thubor = PATTERN.weak | no job | set overlay.evidential
-form theyom = CLUES | no job | set overlay.evidential
-form theyol = CLUES.strong | no job | set overlay.evidential
-form theyor = CLUES.weak | no job | set overlay.evidential
-form thanam = DEDUCED | no job | set overlay.evidential
-form thanal = DEDUCED.strong | no job | set overlay.evidential
-form thanar = DEDUCED.weak | no job | set overlay.evidential
-form thebam = REPORTED | no job | set overlay.evidential
-form thebal = REPORTED.strong | no job | set overlay.evidential
-form thebar = REPORTED.weak | no job | set overlay.evidential
-form thabem = INTUITION | no job | set overlay.evidential
-form thabel = INTUITION.strong | no job | set overlay.evidential
-form thaber = INTUITION.weak | no job | set overlay.evidential
+form thevum = MEMORY | set overlay.evidential
+form thevul = MEMORY.strong | set overlay.evidential
+form thevur = MEMORY.weak | set overlay.evidential
+form thugem = LIVE | set overlay.evidential
+form thugel = LIVE.strong | set overlay.evidential
+form thuger = LIVE.weak | set overlay.evidential
+form thubom = PATTERN | set overlay.evidential
+form thubol = PATTERN.strong | set overlay.evidential
+form thubor = PATTERN.weak | set overlay.evidential
+form theyom = CLUES | set overlay.evidential
+form theyol = CLUES.strong | set overlay.evidential
+form theyor = CLUES.weak | set overlay.evidential
+form thanam = DEDUCED | set overlay.evidential
+form thanal = DEDUCED.strong | set overlay.evidential
+form thanar = DEDUCED.weak | set overlay.evidential
+form thebam = REPORTED | set overlay.evidential
+form thebal = REPORTED.strong | set overlay.evidential
+form thebar = REPORTED.weak | set overlay.evidential
+form thabem = INTUITION | set overlay.evidential
+form thabel = INTUITION.strong | set overlay.evidential
+form thaber = INTUITION.weak | set overlay.evidential
 row stance.channel.grounds | predicate | allowed
   slot: th {overlay.evidential} ; b standIn
   reads: link | key slot:grounds
@@ -581,27 +577,27 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 <!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep: `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol.`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/knowing/channels.ts)
-form thevum = MEMORY | no job | set overlay.evidential
-form thevul = MEMORY.strong | no job | set overlay.evidential
-form thevur = MEMORY.weak | no job | set overlay.evidential
-form thugem = LIVE | no job | set overlay.evidential
-form thugel = LIVE.strong | no job | set overlay.evidential
-form thuger = LIVE.weak | no job | set overlay.evidential
-form thubom = PATTERN | no job | set overlay.evidential
-form thubol = PATTERN.strong | no job | set overlay.evidential
-form thubor = PATTERN.weak | no job | set overlay.evidential
-form theyom = CLUES | no job | set overlay.evidential
-form theyol = CLUES.strong | no job | set overlay.evidential
-form theyor = CLUES.weak | no job | set overlay.evidential
-form thanam = DEDUCED | no job | set overlay.evidential
-form thanal = DEDUCED.strong | no job | set overlay.evidential
-form thanar = DEDUCED.weak | no job | set overlay.evidential
-form thebam = REPORTED | no job | set overlay.evidential
-form thebal = REPORTED.strong | no job | set overlay.evidential
-form thebar = REPORTED.weak | no job | set overlay.evidential
-form thabem = INTUITION | no job | set overlay.evidential
-form thabel = INTUITION.strong | no job | set overlay.evidential
-form thaber = INTUITION.weak | no job | set overlay.evidential
+form thevum = MEMORY | set overlay.evidential
+form thevul = MEMORY.strong | set overlay.evidential
+form thevur = MEMORY.weak | set overlay.evidential
+form thugem = LIVE | set overlay.evidential
+form thugel = LIVE.strong | set overlay.evidential
+form thuger = LIVE.weak | set overlay.evidential
+form thubom = PATTERN | set overlay.evidential
+form thubol = PATTERN.strong | set overlay.evidential
+form thubor = PATTERN.weak | set overlay.evidential
+form theyom = CLUES | set overlay.evidential
+form theyol = CLUES.strong | set overlay.evidential
+form theyor = CLUES.weak | set overlay.evidential
+form thanam = DEDUCED | set overlay.evidential
+form thanal = DEDUCED.strong | set overlay.evidential
+form thanar = DEDUCED.weak | set overlay.evidential
+form thebam = REPORTED | set overlay.evidential
+form thebal = REPORTED.strong | set overlay.evidential
+form thebar = REPORTED.weak | set overlay.evidential
+form thabem = INTUITION | set overlay.evidential
+form thabel = INTUITION.strong | set overlay.evidential
+form thaber = INTUITION.weak | set overlay.evidential
 row directiveChannel | predicate | closed | rejects directiveChannel
   slot: th {overlay.evidential}
   predicate: enforceDirectiveRemarks (kept as code)

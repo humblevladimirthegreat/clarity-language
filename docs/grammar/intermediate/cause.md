@@ -19,7 +19,7 @@ English *makes it happen* can name how a result comes about or the one who makes
 <!-- Agent summary: CAUSE = root `ewo` as a stance word. `thewom` right before a hinge: the hinge still names the condition (its `bl-` word), and CAUSE says that condition is how the result is produced (the mechanism). Contrast: `zalazun vobuvul thahum blavulul.` (fire named as the reason; plain `thahum` leaves the mechanism unstated) vs `zalazun vobuvul thewom thahum blavulul.` (fire is what makes Alazun pour). English *habit* / *triggered by*, when the trigger is how the act is produced = this same stack: trigger in the hinge's `/b/`, verb stays the ordinary act; `thahum` = trigger claimed as a fact (`zazozon vowurol thewom thahum blerulal.`), `thohem` = not claimed (`zazozon vowurol thewom thohem blerulal.`). ≠ `hual` *always* (the act holds at every time, no trigger: `zazozon vowurol hual.`); ≠ `herulal hal` *only when it rains* (when the walking counts, not that rain produces it: `zazozon vowurol herulal hal.`). `wewom` right before an adjective → CAUSE applies only to that adjective: the mechanism produces that one property (`zazozon wewom gelunem vowurol.`). Plain words: `zewol` a machine, `vewol` to operate / engage. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/causation/core.ts)
-form thewom / wewom = CAUSE | no job | set overlay.cause
+form thewom / wewom = CAUSE | set overlay.cause
 row overlay.ewom.th | word | allowed
   slot: th root ewom {overlay.cause}
   reads: frame:hinge | family hinge | reach clause | key overlay:cause:th

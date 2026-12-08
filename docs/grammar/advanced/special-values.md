@@ -42,7 +42,7 @@ In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless mean
 <!-- Agent summary: No mantissa + digitless `wa`/`wu` = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). `wa` far / `wu` near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l` exact (default); `-m` on `wa` → arbitrarily large but finite / near last place; `-m` on `wu` → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m` (knowing.md#when-unsure); `-n` named; `-r` resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m` form. `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:*; numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numbers/special-values.ts)
-form exp.landmark = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start
@@ -87,7 +87,7 @@ A few cells mean more than the value and the role together predict, such as `hra
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
-form exp.shortfall = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zazozon gruwul vayebel.
@@ -369,7 +369,7 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 <!-- Agent summary: Mantissa `0` + exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale, engineering `e-1` at scale 10⁻¹ (amounts only, `ra` / `ru`). `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue, `g+0e-1` engineering null, `g-0e-1` engineering residue; same on `/z/` `/d/` `/b/`. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
-form exp.zero = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx gramowal vuzuvem.
@@ -505,7 +505,7 @@ On a free-standing number, `grawamol` and `g+Ne0` are a bare order of magnitude 
 <!-- Agent summary: Nonzero mantissa + digitless `wa`/`wu` = hyperbole. Amount: `grabawal` *one gazillion*, `g+1e-` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `g#1e-` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l` committed, `-m` hedged (`grabawam` *about a gazillion*), `-n` proper name, `-r` resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent sits in its own group: no `ye` / `yo` / `yu` stacked in it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
-form exp.hyperbole = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form exp.hyperbole | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.hyperbole | word | allowed
   slot: root exp.hyperbole {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   accept: zogozelx grabawal vuzuvem.

@@ -18,10 +18,7 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 <!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th` + `e` + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-` word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds. None of the three applies → drop `the`. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 5 (src/grammar/sakes/stances.ts)
-form stance.e = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.e.l = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.e.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.e.r = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake

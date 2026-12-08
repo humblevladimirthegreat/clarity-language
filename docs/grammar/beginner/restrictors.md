@@ -31,7 +31,7 @@ Use a **restrictor** when you want to say *when* a claim counts: *only when it r
 <!-- Agent summary: *only when X* = occasion words (times or cases, each a content word on `/h/`), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l` = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of occasion words on `/h/` right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a` ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/restrictors/core.ts)
-form onlyWhen = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
   in a short reply: carried
   boundary: outerFrames
@@ -93,7 +93,7 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 <!-- Agent summary: *always* = bare `hual` (vowels `u` then `a`, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u` ≈ undo, then `a` ≈ add. Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/restrictors/core.ts)
-form always = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+form always | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes
@@ -156,8 +156,7 @@ With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times ex
 <!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; vowels as on joins (`zar` / `zer` / `zur`). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/restrictors/core.ts)
-form sometimes = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
-form set = (no English: a parser set member) | no job | set parser.RESTRICTOR_CONSTRUCTIONS
+form sometimes / set | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
   also cites: restrictors.md#sometimes-anytime-some-other-time, more-occasions.md#more-occasions

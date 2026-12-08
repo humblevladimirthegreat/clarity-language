@@ -45,16 +45,7 @@ row sentence.boundJoinTail.JoinB | placement | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/lists.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
@@ -62,13 +53,13 @@ row slot.boundJoin | word | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/of-and-locative.ts)
-form hedam / gedam = between | no job | set overlay.locative
-form hohom / gohom = across | no job | set overlay.locative
-form hevam / gevam = around | no job | set overlay.locative
-form hegalom / gegalom = past | no job | set overlay.locative
-form herahom / gerahom = along | no job | set overlay.locative
-form havunam / gavunam = opposite | no job | set overlay.locative
-form huzurum / guzurum = beyond | no job | set overlay.locative
+form hedam / gedam = between | set overlay.locative
+form hohom / gohom = across | set overlay.locative
+form hevam / gevam = around | set overlay.locative
+form hegalom / gegalom = past | set overlay.locative
+form herahom / gerahom = along | set overlay.locative
+form havunam / gavunam = opposite | set overlay.locative
+form huzurum / guzurum = beyond | set overlay.locative
 row overlay.locative.h | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:h

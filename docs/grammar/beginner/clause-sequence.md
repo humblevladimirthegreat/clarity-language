@@ -17,11 +17,7 @@ Inbound links: npm run page-refs -- clause-sequence.md
 <!-- Agent summary: events told in time order (*and then*) = ending `-n` on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a` ≈ add), `xen` *failing that* / *otherwise* (`e` ≈ choice; `zazozon vowurol xen zazozor veruvol.`; the later clause comes into play only if the one before it fails, so exactly one holds, and the first is the preferred one), `xun` *and then not* (`u` ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join that is not a clause join, `-n` is the name ending (`zazozon zalazun zan` as a name). All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n` orders the clauses and does not mark a name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/joins/clauses.ts)
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
+form o / ua / ue / ao / oe | set parser.JOIN_SERIES
 row sequenceSeries | word | open | rejects sequenceSeries
   slot: x root o {parser.JOIN_SERIES} -n ; x root ua {parser.JOIN_SERIES} -n ; x root ue {parser.JOIN_SERIES} -n ; x root ao {parser.JOIN_SERIES} -n ; x root oe {parser.JOIN_SERIES} -n
   note: No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.

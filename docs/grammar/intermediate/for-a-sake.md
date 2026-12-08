@@ -23,10 +23,7 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 <!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th` + `o` + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the settled-to-passing scale as on met: `…thol` lasting (serves the sake over time), `…thom` *for a while* (a stretch: this week, this project; the middle, use when unsure), `…thor` immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho` = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → because hinge, the situation as `/b/`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/sakes/stances.ts)
-form stance.o = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.o.l = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.o.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.o.r = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.o / ending.o.l / ending.o.m / ending.o.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.o | word | allowed
   slot: root stance.o {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon

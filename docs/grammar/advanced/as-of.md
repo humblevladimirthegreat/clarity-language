@@ -22,29 +22,29 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 <!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al bohahal.` vs `zazozon hunom bl_#22,7 vehohel al bohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume on a following `/x/` clause = same word with `-r`, no `/b/` (`henar`, `hunor`): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). A pair inside a finished inner clause can't be resumed in the main clause; write `henar` only after a clause with `henam` + `/b/`. ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't carry an as-of forward. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 23 (src/grammar/relations/as-of.ts)
-form henam / genam / wenam / thenam = as-of.ledger | no job | set overlay.clauseHinge
-form henar / genar / wenar / thenar = as-of.ledger | no job | set overlay.clauseHinge
-form hunom / gunom / wunom / thunom = as-of.bookmark | no job | set overlay.clauseHinge
-form hunor / gunor / wunor / thunor = as-of.bookmark | no job | set overlay.clauseHinge
-form thohem = if | no job | set overlay.clauseHinge
-form thohel = iff.enough | no job | set overlay.clauseHinge
-form thewum = iff | no job | set overlay.clauseHinge
-form thahum = because | no job | set overlay.clauseHinge
-form thahul = because.fault | no job | set overlay.clauseHinge
-form thahur = because.share | no job | set overlay.clauseHinge
-form thebem = only-if | no job | set overlay.clauseHinge
-form thebel = iff.needed | no job | set overlay.clauseHinge
-form hezem = whereas | no job | set overlay.clauseHinge
-form thezem = although | no job | set overlay.clauseHinge
-form herom = while | no job | set overlay.clauseHinge
-form herol = while.only | no job | set overlay.clauseHinge
-form harum = until | no job | set overlay.clauseHinge
-form huvahum = by | no job | set overlay.clauseHinge
-form habam = before | no job | set overlay.clauseHinge
-form halam = after | no job | set overlay.clauseHinge
-form thovam = so-that | no job | set overlay.clauseHinge
-form thoval = so-that.only | no job | set overlay.clauseHinge
-form hahom = so-result | no job | set overlay.clauseHinge
+form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | set overlay.clauseHinge
+form thohem = if | set overlay.clauseHinge
+form thohel = iff.enough | set overlay.clauseHinge
+form thewum = iff | set overlay.clauseHinge
+form thahum = because | set overlay.clauseHinge
+form thahul = because.fault | set overlay.clauseHinge
+form thahur = because.share | set overlay.clauseHinge
+form thebem = only-if | set overlay.clauseHinge
+form thebel = iff.needed | set overlay.clauseHinge
+form hezem = whereas | set overlay.clauseHinge
+form thezem = although | set overlay.clauseHinge
+form herom = while | set overlay.clauseHinge
+form herol = while.only | set overlay.clauseHinge
+form harum = until | set overlay.clauseHinge
+form huvahum = by | set overlay.clauseHinge
+form habam = before | set overlay.clauseHinge
+form halam = after | set overlay.clauseHinge
+form thovam = so-that | set overlay.clauseHinge
+form thoval = so-that.only | set overlay.clauseHinge
+form hahom = so-result | set overlay.clauseHinge
 row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
   reads: detail:time | key slot:asOf

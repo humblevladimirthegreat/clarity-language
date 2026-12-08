@@ -26,7 +26,7 @@ When English would name a person or thing from an event (*a teacher* from *teach
 <!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w` + reach vowel `u` (one act is enough; no earlier event needed, no claim about how often) + part consonant `z` (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l` everyday concrete sense, `-m` abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w` after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role
@@ -88,7 +88,7 @@ A role compound has one part consonant, right after its reach vowel. It is never
 <!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Cues: `u` ≈ none (a speck of time), `o` ≈ medium (a life they inhabit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.o | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwozeduyol veruvol.
@@ -127,7 +127,7 @@ To remember which vowel is which, think of `u` as a speck of time and of `o` as 
 <!-- Agent summary: `-r` on a role compound = the participant of an event already mentioned, the one with the same stem: `zazozon veduyol. zwuzeduyor vezuvel.` = the one teaching sleeps; with `-l` the word is anyone who teaches (`zazozon veduyol. zwuzeduyol vezuvel.` = someone who teaches sleeps). Build: person or thing letter + `wu` + part consonant + the earlier verb's whole stem + `-r` (`vehohel`, stem `ehohe` → `zwuzehoher` the one sitting). No earlier event with that stem → `-r` points at one the listener already knows (`zwuzeduyor vezuvel.` opening a conversation = the one teaching, of the teaching you both know), as a bare resume does on pronouns.md#resume-r. Reach vowel reads the same on `-r`: `zwozeduyor` = the one teaching, in their practiced role. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.instance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -r
   prefer: realizer plainWord
@@ -167,7 +167,7 @@ When no earlier sentence has that stem, `-r` still points at a particular event:
 <!-- Agent summary: part consonant `d` = the undergoer: who or what sat in `/d/` in the event, either what the verb acts on (*see*) or what it brings into being (*construct*); the verb says which. The stem takes the root's verb sense (`zwudayebel` someone seen, from `vayebel` see, not from the noun sense *eye*). `-l` = anyone it happens to (*someone seen*; `dwudoguyol` something built); `-r` = the undergoer of the latest matching event: `zazozon dogozel vayebel. zwudayeber veruvol.` = the one seen runs; part `z` on the same event: `zazozon dogozel vayebel. zwuzayeber veruvol.` = the one seeing runs. As a direct object the word starts with `d` and has part `d` too: `zalazun voguyol. zazozon dwudoguyor vayebel.` = Azozon sees what Alazun built. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.d | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon dogozel vayebel. zwudayeber veruvol.
@@ -208,7 +208,7 @@ In the next example the role compound is itself a direct object, so it starts wi
 <!-- Agent summary: part consonant `b` = the extra `/b/` party of the event: the recipient (a `/b/` word with no relation word before it), or, for a relation stem, the other party (the `/b/` word right after the relation word). `zazozon vezuyol. zwubezuyor veruvol.` = the one spoken to runs; `zazozon daral varal balazun. zwubarar veruvol.` = the one paid runs, vs part `d`: `zazozon daral varal balazun. zahelan dwudarar vayebel.` = Ahelan sees what is paid. No prior event needed: `zwubezuyol` someone told something, `zwobezuyol` a confidant. Relation stem: `zazozon gawem blalazun.` then `zwubawer veruvol.` = the one Azozon is bound to runs. Not the *for* party: hook `ol` + `/b/` is who the act is meant to benefit, not the recipient (`zazozon daral varal ol balazun.`: nobody is named as the one paid). Table: part `z` = doer, `d` = what the event acts on or makes, `b` = extra `/b/` party; each is the role letter the participant sat in. A role compound fills `/z/`, `/d/` or `/b/` (`zazozon daral varal bwozeduyol.` = Azozon pays a teacher money). Stem = an event or a state (`zwuzonumul` someone who is angry); a special pronoun is not a stem (`zwuzuwen` is not a word), the same root on `-l` is (`zwuzuwel` someone who performs). `-l`, `-m`, `-n` = any such participant; `-r` = this instance: the latest verb, event noun or relation with that whole stem, including a stem inside a role compound; with none earlier, an event the listener already knows. vs role pointer: the same word with the event stem left out, ending after its pointer vowel and ending (`zwuzer`); a compound's stem goes on (`zwuzaruyol` someone who writes). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.b | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
@@ -308,7 +308,7 @@ Add `wuz` after the first letter and what Azozon sees is a person:
 <!-- Agent summary: role compound on `/ɡ/` right after a noun, with no word for *is* (classification) = the noun is one who does it. `u`: only that they do it, no claim about how often (`zazozon gwuzeduyol.` = Azozon is someone who teaches; `-m` sense: `zazozon gwuzuvuvum.` = is someone who struggles). `o`: `zazozon gwozeduyol.` = Azozon is a teacher. `-r` on `/ɡ/` = is the doer of the matching event (`zahelan duvuvul vayebel. zazozon gwuzuvuvur.` = Azozon is the one fighting). After a noun in a longer sentence, the same `/ɡ/` word says which one you mean by that role: `zazozon dagayul gwuzuvuvul vayebel.` = Azozon sees a guard who fights. vs the plain root on `/ɡ/` = the act in progress: `zazozon dagayul guvuvul vayebel.` = sees a fighting guard, in the middle of a fight. *The guard who fought (that time)* with extra participants or a place → two sentences, not this role word. So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`; under `/y/` with `-n` or `-r` it calls someone (`ywozebebun` calls the doctor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/roles/core.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row roleCompoundSlot | word | allowed | rejects roleCompoundSlot
   slot: z|d|b|g|x ; y -n|r ; h
   also cites: roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b

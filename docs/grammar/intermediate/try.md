@@ -19,9 +19,9 @@ English *try to* says that someone attempts an act, and *failing that* says what
 <!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l` kept up until the question is settled, `-r` made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n` → ordinary name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/intention/core.ts)
-form howal = ATTEMPT-committed | no job | set overlay.attempt
-form howam = ATTEMPT-real-go | no job | set overlay.attempt
-form howar = ATTEMPT-trial | no job | set overlay.attempt
+form howal = ATTEMPT-committed | set overlay.attempt
+form howam = ATTEMPT-real-go | set overlay.attempt
+form howar = ATTEMPT-trial | set overlay.attempt
 row overlay.attempt.h | word | allowed | each member of overlay.attempt
   slot: h {overlay.attempt}
   reads: frame:intention | family intention | reach clause | key overlay:attempt:h

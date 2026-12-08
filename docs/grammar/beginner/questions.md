@@ -348,8 +348,7 @@ If only one role is unknown, put join `-r` only there. Write the known thing as 
 <!-- Agent summary: polar particle = `y` + two vowels + `-l` (firm) or `-m` (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol.`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. One polar word per turn: no stacking, none before an act word. `yaol.` as its own turn after your own statement backs it up. Check-back: `yel yaol.` after a statement = *…, right?*; soft `yem yaol.` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 5 (src/grammar/questions/polar.ts)
-form fuller = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
-form starter = (no English: a parser set member) | no job | set parser.POLAR_CONSTRUCTIONS
+form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed
   template: [sentence] calls:(y -n)* polar:{parser.POLAR_CONSTRUCTIONS} body:…*
   at: turn

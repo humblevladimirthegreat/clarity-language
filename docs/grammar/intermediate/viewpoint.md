@@ -25,7 +25,7 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th` and a f
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th` + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r` (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th` after one starts a sake word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
-form lateral = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form lateral | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.lateral | word | allowed
   slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:lateral

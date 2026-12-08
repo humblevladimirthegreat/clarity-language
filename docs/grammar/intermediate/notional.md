@@ -74,9 +74,9 @@ pair holder over notional: no solver row
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/residue/core.ts)
-form theyum = NOTIONAL | no job | set overlay.notional
-form theyur = NOTIONAL-suppose | no job | set overlay.notional
-form theyul = NOTIONAL-rehearse | no job | set overlay.notional
+form theyum = NOTIONAL | set overlay.notional
+form theyur = NOTIONAL-suppose | set overlay.notional
+form theyul = NOTIONAL-rehearse | set overlay.notional
 row overlay.notional.th | word | allowed | each member of overlay.notional
   slot: th {overlay.notional}
   reads: frame:notional | family notional | reach clause | key overlay:notional:th

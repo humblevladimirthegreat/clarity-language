@@ -17,26 +17,7 @@ Inbound links: npm run page-refs -- extra-noun-hooks.md
 <!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`/b/` shape as the one-vowel hooks, with the same test: `/b/` right after the hook, and the word right before the hook (skipping any `/w/`) is not a recipient `/b/` (`bazozon al balazun` = including). Ending: `-l` = the exact contact, source, tool or opponent; `-m` = a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bedohel.` at a table vs `zazozon vehohel em bedohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel), `uol` against / `uom` contrary to (*despite*). Memory aid, the stack rule: a pair with `u` first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*): right after a noun, with the user in `/b/` (`zazozon danal om balazun vayebel.` = sees Alazun's book). A hook + `/b/` right after a landmark describes that landmark, not the clause (`zazozon vowurol al bohahal em buwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al bohahal vowurol em buwen.`). *So that* = `thovam blarl`, not a hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/hooks/core.ts)
-form ael = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form aem = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form al = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form am = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form aol = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form aom = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form el = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form em = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form oel = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form oem = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form ol = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form om = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form ual = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form uam = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form uel = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form uem = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form ul = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form um = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form uol = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
-form uom = (no English: a parser set member) | no job | set parser.EXTRA_NOUN_HOOKS
+form ael / aem / al / am / aol / aom / el / em / oel / oem / ol / om / ual / uam / uel / uem / ul / um / uol / uom | set parser.EXTRA_NOUN_HOOKS
 row sentence.hookUnit.ExtraNoun | placement | allowed
   slot: {parser.EXTRA_NOUN_HOOKS} job extraNoun
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b

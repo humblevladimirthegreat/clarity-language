@@ -105,7 +105,7 @@ A topic word marks the change of topic by itself, and no other word is needed fo
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n` in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om balen vowurol.`. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence, except in a cite with no `/x/` word inside, where it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes). `-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility. `zalenx` = the topic and associates. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/topic.ts)
-form ale = (no English) | no job | no inventory row
+form ale
 row resolve.topic.bound | reach | allowed
   slot: z|d|b root ale -n
   reach: antecedent

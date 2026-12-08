@@ -87,8 +87,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `a` + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/sakes/core.ts)
-form stance.a = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.a.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.a / ending.a.m | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
@@ -122,8 +121,7 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <!-- Agent summary: Ending on a `tha` word = time horizon of the payoff: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. Same order as the settled-to-passing scale from MAY (`-l` settled end, `-m` middle and most common, `-r` passing end); other sake endings reuse it. Horizon unsure → `…tham`, the best guess (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/sakes/core.ts)
-form ending.a.l = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.a.r = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.a.l | word | allowed
   slot: root ending.a.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zanal guwathal.
@@ -176,10 +174,7 @@ An immediate payoff is often exactly what is needed:
 <!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu` word = changeability, how lasting the harm is, on the same settled-to-passing scale: `…thul` irreversible (fixed as far as you can tell), `…thum` modifiable (effort or circumstance may soften it; use when unknown), `…thur` passing (no lasting impact). One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). Without `gal`, only the last word is the predicate. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/sakes/core.ts)
-form stance.u = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.u.l = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.u.m = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
-form ending.u.r = (no English: a parser set member) | no job | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.u / ending.u.l / ending.u.m / ending.u.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.u | word | allowed
   slot: root stance.u {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zanal guwathum.
@@ -239,16 +234,16 @@ One noun can take both a `tha` word and a `thu` word. The pair can go either way
 <!-- Agent summary: Sake word = sake root + mid-word `th` + stance vowel + ending. Stance vowel: `a` serves (met), `u` detracts from (unmet); memory aid: how much of the sake is in (`a` the payoff, `u` none). Ending `-l`, `-m` or `-r` with the meaning from that stance's table, never `-n`. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th` the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/sakes/core.ts)
-form sake = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-form thunam = autonomy | no job | set overlay.sake
-form thuwam = competence | no job | set overlay.sake
-form thurom = purpose | no job | set overlay.sake
-form thawem = relatedness | no job | set overlay.sake
-form thewam = beneficence | no job | set overlay.sake
-form thodem = pleasure | no job | set overlay.sake
-form thobam = physical | no job | set overlay.sake
-form thowem = understanding | no job | set overlay.sake
-form thudam = sake | no job | set overlay.sake
+form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form thunam = autonomy | set overlay.sake
+form thuwam = competence | set overlay.sake
+form thurom = purpose | set overlay.sake
+form thawem = relatedness | set overlay.sake
+form thewam = beneficence | set overlay.sake
+form thodem = pleasure | set overlay.sake
+form thobam = physical | set overlay.sake
+form thowem = understanding | set overlay.sake
+form thudam = sake | set overlay.sake
 family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:g/noun, xFamily:sake/clause, overlay:sake:th/clause, overlay:sake:w/adjective, overlay:stimulus:g/noun
   in a short reply: carried
   boundary: outerFrames
@@ -343,16 +338,16 @@ Without mid-word `th`, the root keeps its everyday sense: `gunal` is *ballot-lik
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-` word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/sakes/core.ts)
-form wunam = autonomy | no job | set overlay.sake
-form wuwam = competence | no job | set overlay.sake
-form wurom = purpose | no job | set overlay.sake
-form wawem = relatedness | no job | set overlay.sake
-form wewam = beneficence | no job | set overlay.sake
-form wodem = pleasure | no job | set overlay.sake
-form wobam = physical | no job | set overlay.sake
-form wowem = understanding | no job | set overlay.sake
-form wudam = sake | no job | set overlay.sake
-form goyom = stimulus | no job | set overlay.stimulus
+form wunam = autonomy | set overlay.sake
+form wuwam = competence | set overlay.sake
+form wurom = purpose | set overlay.sake
+form wawem = relatedness | set overlay.sake
+form wewam = beneficence | set overlay.sake
+form wodem = pleasure | set overlay.sake
+form wobam = physical | set overlay.sake
+form wowem = understanding | set overlay.sake
+form wudam = sake | set overlay.sake
+form goyom = stimulus | set overlay.stimulus
 row overlay.sake.w | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
   reads: frame:sake | family sake | reach adjective | key overlay:sake:w

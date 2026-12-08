@@ -57,17 +57,8 @@ row sentence.turnWord.glAdj | placement | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/speech/turns.ts)
-form a = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ae = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ao = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form e = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form o = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form oe = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form u = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ua = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form ue = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form uo = (no English: a parser set member) | no job | set parser.JOIN_SERIES
-form awan = you (the listener) | no job | set closed.pronoun
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
+form awan = you (the listener) | set closed.pronoun
 row sentence.leftEdge.turnWord | placement | allowed
   template: [sentence] turnWord:y
   at: turn
@@ -209,10 +200,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y` + a vowel + `-l`, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/speech/turns.ts)
-form a = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
-form e = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
-form o = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
-form u = (no English: a parser set member) | no job | set parser.FORCE_CONSTRUCTIONS
+form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
   template: [sentence] calls:(y -n)* act:act body:…*
   at: turn

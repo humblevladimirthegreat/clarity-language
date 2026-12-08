@@ -50,8 +50,7 @@ You need the second sentence only when the description is a clause. A descriptio
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d` + `a` + `-rl`) = *that …* as direct object; `derl` (vowel `e`) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in goes last: the main sentence stops after it and the next full sentence is its content; main word order is otherwise free, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; names its own `/z/` even where English drops it (*wants to walk*). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = two sentences, never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 8 (src/grammar/dependents/stand-ins.ts)
-form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
@@ -99,8 +98,7 @@ row standInHost | predicate | allowed | rejects standInHost
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
-form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.o | word | allowed
   slot: z|d|b root o {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
@@ -114,7 +112,7 @@ row standIn.u | word | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/fill-ask.ts)
-form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.e.blank | word | allowed
   slot: root e {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
@@ -177,16 +175,16 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 15 (src/grammar/dependents/hinges.ts)
-form thahum = because | no job | set overlay.clauseHinge
-form thezem = although | no job | set overlay.clauseHinge
-form thovam = so-that | no job | set overlay.clauseHinge
-form hezem = whereas | no job | set overlay.clauseHinge
-form herom / gerom = while | no job | set overlay.clauseHinge
-form harum / garum = until | no job | set overlay.clauseHinge
-form huvahum / guvahum = by | no job | set overlay.clauseHinge
-form habam / gabam = before | no job | set overlay.clauseHinge
-form halam / galam = after | no job | set overlay.clauseHinge
-form eze = (no English) | no job | no inventory row
+form thahum = because | set overlay.clauseHinge
+form thezem = although | set overlay.clauseHinge
+form thovam = so-that | set overlay.clauseHinge
+form hezem = whereas | set overlay.clauseHinge
+form herom / gerom = while | set overlay.clauseHinge
+form harum / garum = until | set overlay.clauseHinge
+form huvahum / guvahum = by | set overlay.clauseHinge
+form habam / gabam = before | set overlay.clauseHinge
+form halam / galam = after | set overlay.clauseHinge
+form eze
 row overlay.ahum.th | word | allowed
   slot: th root ahum {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
@@ -421,7 +419,7 @@ Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until
 <!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/dependents/hinges.ts)
-form ova = (no English) | no job | no inventory row
+form ova
 row retiredPurposeHinge | word | closed | rejects retiredPurposeHinge
   slot: h root ova -m
   decision: D-64

@@ -191,16 +191,10 @@ A discourse hook (a hook at the front of a sentence that ties it to what was sai
 <!-- Agent summary: extra-noun hook with `-r`, no `/b/` word, after the verb = points back to the landmark in play, like resume `-r` on a noun: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el bohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). A verb after it still needs its join (`zazozon vowurol veruvol val er.`). Landmark in play = the latest one named on an extra-noun hook, whichever hook named it (`zodozel vezuvel al bohahal. zodozer veruvol ur.`) and whoever said it; a new landmark replaces it. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark named with its own vowels. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/hooks/in-clause.ts)
-form aer = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form aor = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form ar = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form er = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form or = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form uer = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form ur = (no English: a parser set member) | no job | set parser.POINT_BACK_HOOKS
-form ae = (no English) | no job | no inventory row
-form ao = (no English) | no job | no inventory row
-form ue = (no English) | no job | no inventory row
+form aer / aor / ar / er / or / uer / ur | set parser.POINT_BACK_HOOKS
+form ae
+form ao
+form ue
 row hookJob.resume | word | allowed
   slot: {parser.POINT_BACK_HOOKS} job resume
   reads: link | edge hookJob:resume

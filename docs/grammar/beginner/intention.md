@@ -18,11 +18,11 @@ Inbound links: npm run page-refs -- intention.md
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`) sketch, direction only; `-n` → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/intention/core.ts)
-form thagor = plan-sketch | no job | set overlay.plan
-form thagom = plan-itinerary | no job | set overlay.plan
-form thagol = plan-atlas | no job | set overlay.plan
-form ago = (no English) | no job | no inventory row
-form oge = (no English) | no job | no inventory row
+form thagor = plan-sketch | set overlay.plan
+form thagom = plan-itinerary | set overlay.plan
+form thagol = plan-atlas | set overlay.plan
+form ago
+form oge
 family intention | seat body | order text | forms overlay:plan:th/clause, overlay:decision:th/clause, overlay:attempt:h/clause, overlay:want:th/clause
   in a short reply: carried
   boundary: outerFrames

@@ -20,37 +20,34 @@ This page adds to what a stand-in word says. In the first section its vowel says
 <!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers: `-rl` the whole content (locked), `-rm` only the gist or not the only thing (open): `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm` (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). Inner `/z/` may be left out only when all three hold: the stand-in is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told) → the missing subject is that `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). Otherwise write it: after `darl` / `derl`, after any hinge, with no plain `/b/` (`zazozon valom dorl zazozon vehohel.`), and when the doer is someone other than that `/b/` (resume `-r` if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join. Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
-form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form thohem / gohem = if | no job | set overlay.clauseHinge
-form thohel / gohel = iff.enough | no job | set overlay.clauseHinge
-form thewum / gewum = iff | no job | set overlay.clauseHinge
-form thahum / gahum = because | no job | set overlay.clauseHinge
-form thahul = because.fault | no job | set overlay.clauseHinge
-form thahur = because.share | no job | set overlay.clauseHinge
-form thebem / gebem = only-if | no job | set overlay.clauseHinge
-form thebel / gebel = iff.needed | no job | set overlay.clauseHinge
-form hezem = whereas | no job | set overlay.clauseHinge
-form thezem / gezem = although | no job | set overlay.clauseHinge
-form herom / gerom / citeerom = while | no job | set overlay.clauseHinge
-form herol / gerol = while.only | no job | set overlay.clauseHinge
-form harum / garum = until | no job | set overlay.clauseHinge
-form huvahum / guvahum = by | no job | set overlay.clauseHinge
-form habam / gabam / citeabam = before | no job | set overlay.clauseHinge
-form halam / galam / citealam = after | no job | set overlay.clauseHinge
-form thovam / govam = so-that | no job | set overlay.clauseHinge
-form thoval / goval = so-that.only | no job | set overlay.clauseHinge
-form hahom = so-result | no job | set overlay.clauseHinge
-form henam / genam / wenam / thenam = as-of.ledger | no job | set overlay.clauseHinge
-form henar / genar / wenar / thenar = as-of.ledger | no job | set overlay.clauseHinge
-form hunom / gunom / wunom / thunom = as-of.bookmark | no job | set overlay.clauseHinge
-form hunor / gunor / wunor / thunor = as-of.bookmark | no job | set overlay.clauseHinge
-form citeabal = before | no job | set overlay.clauseHinge
-form citealal = after | no job | set overlay.clauseHinge
-form citeerol = while | no job | set overlay.clauseHinge
-form gohevem / wohevem = UNPICKED | no job | set overlay.unpicked
+form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
+form thohem / gohem = if | set overlay.clauseHinge
+form thohel / gohel = iff.enough | set overlay.clauseHinge
+form thewum / gewum = iff | set overlay.clauseHinge
+form thahum / gahum = because | set overlay.clauseHinge
+form thahul = because.fault | set overlay.clauseHinge
+form thahur = because.share | set overlay.clauseHinge
+form thebem / gebem = only-if | set overlay.clauseHinge
+form thebel / gebel = iff.needed | set overlay.clauseHinge
+form hezem = whereas | set overlay.clauseHinge
+form thezem / gezem = although | set overlay.clauseHinge
+form herom / gerom / citeerom = while | set overlay.clauseHinge
+form herol / gerol = while.only | set overlay.clauseHinge
+form harum / garum = until | set overlay.clauseHinge
+form huvahum / guvahum = by | set overlay.clauseHinge
+form habam / gabam / citeabam = before | set overlay.clauseHinge
+form halam / galam / citealam = after | set overlay.clauseHinge
+form thovam / govam = so-that | set overlay.clauseHinge
+form thoval / goval = so-that.only | set overlay.clauseHinge
+form hahom = so-result | set overlay.clauseHinge
+form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
+form henar / genar / wenar / thenar = as-of.ledger | set overlay.clauseHinge
+form hunom / gunom / wunom / thunom = as-of.bookmark | set overlay.clauseHinge
+form hunor / gunor / wunor / thunor = as-of.bookmark | set overlay.clauseHinge
+form citeabal = before | set overlay.clauseHinge
+form citealal = after | set overlay.clauseHinge
+form citeerol = while | set overlay.clauseHinge
+form gohevem / wohevem = UNPICKED | set overlay.unpicked
 row word.ending.rm | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
   reads: link | key ending:rm
@@ -254,10 +251,7 @@ A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and t
 <!-- Agent summary: `-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits. Azozon says so). `-rl` / `-rm` hold a place for the next sentence instead. The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*). The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`. Resume `-r` picks up one word ≠ `-rth` picks up what was said. Inside a quote: only within the quoted words, never what was said before the quote. Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it. After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back. A greeting claims nothing → a hello is skipped; a bare name that answers a question is content. Other role letters: `blarth` after a hinge (*because of that*) or after `hewem` (*like that*), `zarth` as the subject; stand-ins fill `/z/` `/d/` `/b/` only, none on `/ɡ/` `/h/` `/w/` `/th/`. *Such* = whole-stem `-r`; *then* / *so* = a hinge + `blarth`. Order: a hinge orders at the place of the sentence it links; with `blarl` that sentence follows → the hinge counts as last → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` that sentence came before → the hinge counts as first: put first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/dependents/stand-in-vowels.ts)
-form a = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form e = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form o = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
-form u = (no English: a parser set member) | no job | set parser.STAND_IN_CONSTRUCTIONS
+form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
 row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack

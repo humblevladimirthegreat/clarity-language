@@ -17,16 +17,16 @@ Inbound links: npm run page-refs -- list-verbs.md
 <!-- Agent summary: list verb = `v` + join vowel + `-n`: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`). `-n` here marks no name. Associative group → noun `-x` on the object (`zazozon dalazunx van`); `-x` on the verb = collective. Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes. Shape: one vowel `a` add, `e` choice, `u` undo, `o` rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`. Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order). Near misses: two acts joined = a verb join (`zazozon vowurol veruvol val`), not `van`; *and then* = clause sequence (`zazozon vehohel xan zazozor vowurol`): `/x/` forms connect clauses and keep one speech act, `/v/` forms take an object and name an act. Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only. Sentence-initial `xuon` = *before that*; `xaen` and `xen` can't start a sentence. Ten different acts, so no fallback among them when unsure: pick by what was done. Ordinary content verbs with no `-r` resume: the stem is only the join vowel, and that vowel + `-r` is a join word (`var` = *does something*); refer back by saying the verb again in full (`zazozon daledel van. zalazun daleder van.` = Alazun adds it too). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/joins/list-verbs.ts)
-form van = includes | no job | set overlay.listVerb
-form von = prioritizes | no job | set overlay.listVerb
-form vaon = starts-with | no job | set overlay.listVerb
-form vun = denies | no job | set overlay.listVerb
-form vuan = excludes | no job | set overlay.listVerb
-form vuon = deprioritizes | no job | set overlay.listVerb
-form ven = choose | no job | set overlay.listVerb
-form vaen = picks | no job | set overlay.listVerb
-form voen = equates | no job | set overlay.listVerb
-form vuen = bars | no job | set overlay.listVerb
+form van = includes | set overlay.listVerb
+form von = prioritizes | set overlay.listVerb
+form vaon = starts-with | set overlay.listVerb
+form vun = denies | set overlay.listVerb
+form vuan = excludes | set overlay.listVerb
+form vuon = deprioritizes | set overlay.listVerb
+form ven = choose | set overlay.listVerb
+form vaen = picks | set overlay.listVerb
+form voen = equates | set overlay.listVerb
+form vuen = bars | set overlay.listVerb
 row token.listVerb | word | allowed
   slot: v {overlay.listVerb} -n
   reads: structure | key lexReading:listVerb

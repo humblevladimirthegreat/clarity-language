@@ -25,7 +25,7 @@ English *Alazun is angry* can mean one outburst or the kind of person Alazun is,
 <!-- Agent summary: reach vowel = how much of a person's scenes a label covers. Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter. Biggest to smallest: `tha` a type across scenes, `tho` a practiced role, `the` this pair (one relationship), `thu` this episode. This order is the size series: `a` widest or most, `o`, `e`, `u` narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha` met … `thu` unmet). `zalazun gonumuthul.` = angry this time; `zalazun gonumuthal.` = an angry type; no reach vowel (`zalazun gonumul.`) says nothing about reach, so add one only when the reach matters. Goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, `/h/`, on a content root; the seam labels what the word says: the quality on `/ɡ/`, the act on a verb, how far the manner reaches on `/h/` (`hadurothul` = hastily, this time), and on a noun how far the noun's label holds of the thing (`zodozethul` = a dog, this time, acting as one; an act root names the act at that reach, `zenumuthal` = misstating as a type). None on a special pronoun with `-n`; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w` and takes no `th` seam after its stem (`gwozeduyol` = is a teacher). `the`: the other party on `bl-` right after the word, on `/ɡ/`, `/h/`, `/v/`; a verb's recipient stays plain `/b/`; on a noun `the` stands alone; no `bl-` word → party unstated. When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence. `hual` / `wual` = at every time; `tha` = that type across scenes, exceptions possible. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 7 (src/grammar/predication/reach.ts)
-form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form scope | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.scope | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:scope
@@ -148,7 +148,7 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 #### This pair (`the`) {#reach-relative}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/predication/reach.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.e | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role
@@ -190,7 +190,7 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after 
 #### Type across scenes (`tha`) {#reach-type}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/reach.ts)
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.a | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role
@@ -243,8 +243,7 @@ A role word takes no `th` seam after its stem: its reach is written once, at the
 <!-- Agent summary: two reach vowels in a pair, the same pairs joins and extra-noun hooks use; stack rule: a pair with `u` first inverts the other vowel; any other pair combines its two as the same pair does on extra-noun hooks, not as one reach followed by another. `u` pairs read like a join's *everything but* (`u` = every scene, second vowel = the one set aside): `thua` a type except this episode; `thue` a type except this pair (party on `bl-`, as with `the`); `thuo` as themselves, not in the role (off duty; never refusing the role or *fake teacher*; to deny the label put `gul` after it). The other pairs read like the extra-noun hooks: `thae` (`ae` over) the situation, not the person (a `bl-` word = the situation the label belongs to, no cause claimed; none → the scene at hand); `thao` (`ao` using) using the role for a purpose; `thoe` (`oe` toward) becoming. On a role compound the same pairs go after `w` (`gwoezeduyol` = is becoming a teacher). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 12 (src/grammar/predication/reach.ts)
-form scope = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
-form role = (no English: a parser set member) | no job | set parser.WORD_XFAMILY_CONSTRUCTIONS
+form scope / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row scope.vowel.ae | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks

@@ -66,10 +66,10 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 13 (src/grammar/relations/same-role.ts)
-form habam / gabam / citeabam = before | no job | set overlay.clauseHinge
-form citeabal = before | no job | set overlay.clauseHinge
-form halam / galam / citealam = after | no job | set overlay.clauseHinge
-form citealal = after | no job | set overlay.clauseHinge
+form habam / gabam / citeabam = before | set overlay.clauseHinge
+form citeabal = before | set overlay.clauseHinge
+form halam / galam / citealam = after | set overlay.clauseHinge
+form citealal = after | set overlay.clauseHinge
 row sentence.unit.sameRolePair | placement | allowed
   template: [clause] word:* blank:*
   reads: detail:time | key lexReading:sameRole
@@ -190,9 +190,9 @@ When the blank is A, it already comes first, and nothing moves: `yel zar abam za
 <!-- Agent summary: `erom` = A and B happen at the same time. Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`). `erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time). Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence. Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/same-role.ts)
-form herom / gerom / citeerom = while | no job | set overlay.clauseHinge
-form herol / gerol = while.only | no job | set overlay.clauseHinge
-form citeerol = while | no job | set overlay.clauseHinge
+form herom / gerom / citeerom = while | set overlay.clauseHinge
+form herol / gerol = while.only | set overlay.clauseHinge
+form citeerol = while | set overlay.clauseHinge
 row overlay.erom.cite | word | allowed
   slot: root erom {overlay.clauseHinge}
   reads: detail:time
@@ -237,9 +237,9 @@ With `erom`, the walking may not be the only time Azozon talks.
 <!-- Agent summary: `ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks). `ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`). `ewel` ≠ *exactly like*: an exact match = `hewel` + a `bl-` model, which says how the act is done (`zazozon hewel blahelan vowurol.` = Azozon walks exactly like Ahelan). A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`). B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A. A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/same-role.ts)
-form hewem / gewem / wewem / citeewem = like | no job | set overlay.likeness
-form hewel / gewel / wewel = exactly-like | no job | set overlay.likeness
-form citeewel = like | no job | set overlay.likeness
+form hewem / gewem / wewem / citeewem = like | set overlay.likeness
+form hewel / gewel / wewel = exactly-like | set overlay.likeness
+form citeewel = like | set overlay.likeness
 row overlay.ewem.cite | word | allowed
   slot: root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite
