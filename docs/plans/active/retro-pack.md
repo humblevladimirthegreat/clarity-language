@@ -1,6 +1,6 @@
 # Retro pack: `token-report` measures a story, the ledger triages by probe, and a `skipRetro` story field
 
-**Status:** READY, 2026-12-08, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-08: phase 1 under way. Planned by the run queue.
 
 **Story:** `retro-pack.md`
 
