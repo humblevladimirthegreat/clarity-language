@@ -64,6 +64,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### refill-candidates-dropped-by-cap
+
+- **Cause:** a refill's four scouts may write up to 5 candidates each and the synthesizer only 5 stories, so candidates it leaves out (6 of 11 here: all of S1's and 2 of S3's) live only in the run-state files and the plan, which are deleted when the plan lands; the next refill's scouts pay for them again or pass them by (medium confidence)
+- **Estimate:** 550k weighted tokens per run, 1 retro, 550k weighted tokens in total
+- **Fix size:** medium, a kept file of left-out candidates that the synthesizer appends to and the scouts read first, in the epic's `## Refill` template of `optimization.md`; it changes an epic, so it is for the user
+- **Source:** `tips-from_optimization-refill-2026-12-08.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
