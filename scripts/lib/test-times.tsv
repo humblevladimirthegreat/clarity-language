@@ -1,24 +1,27 @@
 # Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).
 # Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.
-scripts/engine-diff.test.ts	7
-scripts/lib/agent-bundle.test.ts	7
+scripts/engine-diff.test.ts	18
+scripts/grammar-rows.test.ts	5
+scripts/lib/agent-bundle.test.ts	3
 scripts/lib/heavy-lock.test.ts	7
 scripts/lib/run-story-deps.test.ts	5
+scripts/lib/sweep.test.ts	4
 scripts/lib/token-report.test.ts	4
 scripts/lint-forward-links.test.ts	5
 scripts/unit-worktree.test.ts	16
 src/claritish-editor/data.test.ts	16
 src/english-helper/llm-prompt.test.ts	3
+src/game/compose.test.ts	4
 src/game/engine.test.ts	5
-src/interpret/accounting.test.ts	17
+src/interpret/accounting.test.ts	8
 src/interpret/cli.test.ts	7
 src/interpret/solve-browser.test.ts	5
 src/interpret/solve-claims.test.ts	3
 src/interpret/solve-details.test.ts	5
-src/interpret/solve-fill.test.ts	4
+src/interpret/solve-fill.test.ts	2
 src/interpret/solve-rounds.test.ts	8
 src/interpret/solve.test.ts	9
-src/interpret/sweep.test.ts	3
+src/interpret/sweep.test.ts	1
 src/interpret/translate.test.ts	10
 src/lexicon-published-lint.test.ts	9
 src/parse/allstar/fast-first.test.ts	10
