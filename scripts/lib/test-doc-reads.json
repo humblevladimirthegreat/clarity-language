@@ -837,7 +837,7 @@
     "reads": []
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "fdb245937a45",
+    "hash": "aaf7e25b2904",
     "reads": [
       "docs/meta/optimization-ledger.md"
     ]
