@@ -129,6 +129,7 @@ import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { machineLoadLog, startSampler } from "./lib/machine-load.ts";
+import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseBeforePhase, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
@@ -153,6 +154,8 @@ export type Deps = {
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
+  /** Runs `npm ci` in `checkout`, its output in `log` (scripts/lib/node-modules-sync.ts); false when it fails. */
+  npmCi(checkout: string, log: string): Promise<boolean>;
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
   /** Waits `ms` before a retry. */
@@ -1319,6 +1322,13 @@ async function main(): Promise<void> {
       out.write(text);
     };
     out.write(`\n${logStamp()} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
+    // The main checkout is brought in step here only, at a launch or resume: a reload restarts the child below.
+    const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), npmCi: realNpmCi }, REPO_ROOT);
+    if (unsynced) {
+      console.error(unsynced);
+      await new Promise<void>((done) => out.end(`${unsynced}\n`, done));
+      process.exit(2);
+    }
     const logLine = `run-queue: log ${relative(REPO_ROOT, log)}\n`;
     let child: ChildProcess | null = null;
     // Ctrl-C reaches the child through the terminal's process group, so this process only waits; a SIGTERM sent here is passed on.

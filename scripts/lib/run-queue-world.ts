@@ -78,6 +78,10 @@ export type World = {
   gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
   /** Answers an npm script before the default success, or null to fall through. */
   npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
+  /** Answers an `npm ci` before the default success, or null to fall through. */
+  npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
+  /** Each `npm ci` the run started, in order. */
+  npmCis: { checkout: string; log: string }[];
   /** The settings file's text; null when there is none. */
   limits: string | null;
   /** Called after each phase with the count run so far, as the user editing the settings file mid-run. */
@@ -144,6 +148,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     retroExit: 0,
     gitHook: null,
     npmHook: null,
+    npmCiHook: null,
+    npmCis: [],
     limits: limitsOf({ ceiling: 98 }, opts.settings),
     afterPhase: null,
     merges: [],
@@ -228,6 +234,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     gitRaw,
     npm: async (cwd, script, ...args) => w.npmHook?.(cwd, script, args) ?? true,
+    npmCi: async (checkout, log) => {
+      w.npmCis.push({ checkout, log });
+      return w.npmCiHook?.(checkout, log) ?? true;
+    },
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
       return 0;

@@ -13,7 +13,7 @@ import { parseStoryText, writeStory, readStory, loadBacklog } from "./backlog.ts
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, storyFile } from "./plan-paths.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
-import { rebaseOntoMain } from "./run-queue-phases.ts";
+import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
@@ -99,6 +99,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   // One whose branch has commits of its own refuses the fast-forward and stays as it was.
   // The result is ignored on purpose: a refused fast-forward is that case, and the plan starts from the branch as is.
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
+  await syncWorktree(tr, id, cwd);
   const reading = tr.deps.usage(cwd, `before ${id}.md planning`);
   if (!reading) return tr.stop(id, "the usage reading failed before planning");
   tr.begin(id, cwd, "planning", reading, since);
@@ -352,6 +353,7 @@ async function planRefill(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // The result is ignored on purpose: a kept worktree whose branch has its own commits refuses it and stays as it was.
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
+  await syncWorktree(tr, id, cwd);
   let plan: { file: string; message: string };
   try {
     plan = writeRefillPlan(cwd, story, tr.deps.now().toISOString().slice(0, 10));

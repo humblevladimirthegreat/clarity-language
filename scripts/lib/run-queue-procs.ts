@@ -338,7 +338,9 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 /**
  * Makes and seeds the run worktree of a plan from `start` (`main` by default; a landing's `origin/run/<id>`)
  * (docs/meta/procedures/runs.md#running-in-a-worktree, steps 1 and 2): branch `branch` (`run/<id>` by default),
- * node_modules and .venv linked, tmp/cache and tmp/state copied.
+ * node_modules and .venv linked, tmp/cache and tmp/state copied. The runner then checks the linked node_modules against
+ * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
+ * when the lockfile needs it.
  */
 export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): GitResult {
   const path = worktreePath(id, root);

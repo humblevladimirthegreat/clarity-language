@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
+import { realNpmCi } from "./node-modules-sync.ts";
 import { planIssues } from "./plan-check.ts";
 import { planFile } from "./plan-paths.ts";
 import { git, gitRaw, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
@@ -49,6 +50,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     git,
     gitRaw,
     npm: npmRun,
+    npmCi: realNpmCi,
     runLogged,
     pause,
     stopRequested: opts.stopRequested,

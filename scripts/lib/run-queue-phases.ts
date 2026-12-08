@@ -8,6 +8,7 @@ import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { epicFile } from "./plan-paths.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { z } from "zod";
@@ -370,7 +371,8 @@ function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
 
 /**
  * The rebases onto main with their verify, then the merge commit, in the merge lock: each recorded once it ends
- * (`mergeStep`).
+ * (`mergeStep`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
+ * verify.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
@@ -439,7 +441,9 @@ function mainMoved(tr: QueueRun, id: string): boolean {
 
 /**
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
- * runner stops for the user. Returns the paths main changed since the branch's old base. The caller ends the step.
+ * runner stops for the user. A clean rebase or the merger's then brings the worktree's node_modules in step with its
+ * lockfile (`syncWorktree`), before any verify. Returns the paths main changed since the branch's old base. The caller
+ * ends the step.
  */
 export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string): Promise<string[]> {
   const branch = `run/${id}`;
@@ -454,7 +458,10 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
     return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`);
   }
   const rebase = tr.deps.git(cwd, "rebase", "main");
-  if (rebase.ok) return changed;
+  if (rebase.ok) {
+    await syncWorktree(tr, id, cwd);
+    return changed;
+  }
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
   if (rebase.reason !== "conflict") return tr.stop(id, `git rebase main failed (${rebase.reason}): ${rebase.out}`);
@@ -468,7 +475,18 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   if (!parsed.success) return tr.stop(id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`);
   const merged: MergerResult = parsed.data;
   if (merged.outcome !== "rebased") await tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`);
+  await syncWorktree(tr, id, cwd);
   return changed;
+}
+
+/**
+ * Brings story `id`'s run worktree `cwd` in step with its own package-lock.json (scripts/lib/node-modules-sync.ts): a
+ * stale linked node_modules is unlinked and `npm ci` gives the worktree its own. Called when no unit runs there; a
+ * failed `npm ci` stops the story.
+ */
+export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promise<void> {
+  const synced = await syncCheckout({ log: (line) => tr.deps.log(line), npmCi: (checkout, log) => tr.deps.npmCi(checkout, log) }, id, cwd, npmCiLog(tr.deps.root, id));
+  if (!synced.ok) await tr.stop(id, synced.reason);
 }
 
 /**
