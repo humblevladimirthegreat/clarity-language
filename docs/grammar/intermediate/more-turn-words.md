@@ -33,7 +33,7 @@ row sentence.leftEdge.ForceEcho | placement | allowed
   accept: yul yul vozuyul.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker takes it up](/clause#which-covers-which) · Doubling: stronger*
+*Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker can take it up](/clause#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
 In English you insist with extra words: *I mean it*, *I'm telling you*, *now*. In Ageben you say the act word twice among the opening `/y/` words. The act is still the same one, and you mean it more insistently. The repeat never cancels it, so two prohibition words still forbid.
@@ -217,7 +217,7 @@ row force.ask.rhetorical | predicate | allowed
   accept: yal yel ?zar vegemal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker takes it up](/clause#which-covers-which) · Doubling: stronger*
+*Reach: [the whole sentence](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Makes the sentence a statement, a question or another act](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Carry: [either speaker can take it up](/clause#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
 A **rhetorical question** sounds like a question, but you are not waiting for a reply: you think the answer is obvious. It [stacks two act words](#stacked-acts), the first for what you really do and the second for how it sounds. The statement word goes first, because a claim is what you really make, and the question word follows. The body is an ordinary yes/no question or fill-ask, in a statement's default order.

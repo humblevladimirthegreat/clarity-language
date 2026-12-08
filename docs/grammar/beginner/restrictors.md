@@ -250,7 +250,7 @@ To say the same thing happens once more, use the fixed word **`herugom`** *again
 ### On the following adjective (`/w/`)
 <!-- Agent summary: a restrictor on `w` right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`). Its occasion words take `w` too, right before the restrictor (`zazozon werulal wal guzemel.` = sleepy only when it rains). An `/h/` restrictor limits the whole clause: `zodozel wal guzemel veruvol.` (never sleepy, runs) vs `zodozel guzemel veruvol hal.` (sleepy, never runs). Near miss: an ordinary `/w/` word adds detail to the adjective (`zazozon welazem guzemel.` = very sleepy), not when it holds. Table: `/h/` vs `/w/`. -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the word after it](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+*Reach: [the word it attaches to](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
 An `/h/` restrictor limits the whole clause. To limit one adjective instead, as in *never sleepy* or *sometimes sleepy*, use the same vowels and endings on the letter `w`, and put the word right before the adjective. Occasion words for that adjective take `w` too and sit immediately before the restrictor.

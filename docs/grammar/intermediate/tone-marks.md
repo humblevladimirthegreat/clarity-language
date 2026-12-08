@@ -99,7 +99,7 @@ row tone.scope.island | word | allowed
   accept: zazozon !{ hogugem zodozel gerulol } vayebel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Yours, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
 When you speak, your voice shows how you feel and which word you stress, and English writing has only *!* and italics for that. In Ageben you write a **tone mark** in front of a word or a sentence to show that voice.

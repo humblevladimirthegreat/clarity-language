@@ -71,7 +71,7 @@ row overlay.notional.w | word | allowed | each member of overlay.notional
   accept: zazozon dahobal w{member} gerulol vayebel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the word after it](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which)*
+*Reach: [the word it attaches to](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
 English can hedge or source one description inside a sentence: *a hat that I remember as red*, *still tired*. In Ageben the mood words, which say how you know something or how it stands, cover the whole sentence: the `/th/` words MAY and the channels, [NOTIONAL](/notional#notional), and the `/h/` words [RESIDUE and FORMER](/residue-and-former#residue). When one applies only to a single `/ɡ/` adjective, put the same word on `/w/` right before that adjective instead, and it covers that adjective, not the rest of the sentence. The word is spelled as before apart from its first letter: `thevum` becomes `wevum`, and `haram` becomes `waram`.

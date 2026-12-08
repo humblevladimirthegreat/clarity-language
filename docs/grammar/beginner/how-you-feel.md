@@ -97,7 +97,7 @@ row sake.emotion | word | allowed
   accept: thudathumum.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Yours, outside what a question asks](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Your own comment, outside what a question asks](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Doubling: [with another of its kind, either order says the same](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
 A **feeling word** says the two things a label leaves out: what you need, and what the feeling makes you want to do. Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`. Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met. (cue: a feeling word is a sake word plus what it makes you want to do)
