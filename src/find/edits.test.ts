@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { loadDefaultTables, morphGlossLine } from "../parse/index.js";
+import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec } from "./edits.js";
+import type { Example } from "./examples.js";
+import { matchSequenceHits, parseTerm, SEQ_GAP } from "./query.js";
+import { parseMap, rewriteExample, rewriteMarkdownSpans, rewritePlainSpans, type FieldMaps } from "./rewrite.js";
+import { collectFileSpans } from "./walk.js";
+
+const tables = loadDefaultTables();
+const here = dirname(fileURLToPath(import.meta.url));
+const dir = mkdtempSync(join(tmpdir(), "find-edits-"));
+const FIXTURES = ["edits.md", "edits.ts", "edits.tsv"] as const;
+
+const PLAIN = "zazozon vowurol bezahol.";
+const GAP = "zazozon vowurol ul bezahol.";
+const JOIN = "zazozon zol vowurol.";
+
+function spec(edits: Partial<EditSpec> = {}): EditSpec {
+  return { insertBefore: [], insertAfter: [], delete: [], ...edits };
+}
+
+/** A temp copy of one fixture, its examples, and the example whose span is `sentence`. */
+function fixture(name: (typeof FIXTURES)[number], sentence: string) {
+  const file = join(dir, name);
+  copyFileSync(join(here, "fixtures", name), file);
+  const text = readFileSync(file, "utf8");
+  const example = collectFileSpans(file, text, tables).examples.find((e) => e.source.trim() === sentence);
+  assert.ok(example, `${name} holds ${sentence}`);
+  return { file, text, example };
+}
+
+/** `--seq` hits (`...` is a gap); one term is a `--word` query. */
+function hitsOf(example: Example, terms: string[]): number[][] {
+  return matchSequenceHits(
+    example.words,
+    terms.map((t) => (t === "..." ? SEQ_GAP : parseTerm(t))),
+  );
+}
+
+/** Plan the edits on each fixture's copy of `sentence`, write the copy, and return what each file holds. */
+function editEverywhere(sentence: string, terms: string[], edits: EditSpec, maps: FieldMaps = {}) {
+  return FIXTURES.map((name) => {
+    const { file, text, example } = fixture(name, sentence);
+    const rewrite = planEdits(example, hitsOf(example, terms), edits, maps);
+    const patches = [{ example, nextSource: rewrite.nextSource }];
+    const out = name.endsWith(".md")
+      ? rewriteMarkdownSpans(text, patches, tables)
+      : rewritePlainSpans(text, patches, tables);
+    writeFileSync(file, out.text);
+    return { name, rewrite, out, written: readFileSync(file, "utf8") };
+  });
+}
+
+/** Each file kind holds `expected` in place of `sentence`, reparsed, with the Markdown morph line regenerated. */
+function assertWritten(sentence: string, terms: string[], edits: EditSpec, expected: string, maps: FieldMaps = {}) {
+  for (const { name, rewrite, out, written } of editEverywhere(sentence, terms, edits, maps)) {
+    assert.deepEqual(rewrite.reviews, [], name);
+    assert.equal(rewrite.nextSource, expected, name);
+    assert.deepEqual(out.parseErrors, [], name);
+    assert.ok(written.includes(expected), `${name} holds ${expected}`);
+    if (name.endsWith(".md") && sentence === PLAIN) {
+      assert.ok(written.includes(morphGlossLine(expected, tables)), "the morph line is regenerated");
+    }
+  }
+}
+
+describe("edit flag values", () => {
+  it("parses an order as a permutation and refuses others", () => {
+    assert.deepEqual(parseOrder("2,1"), [2, 1]);
+    assert.deepEqual(parseOrder("3,1,2", 3), [3, 1, 2]);
+    assert.throws(() => parseOrder("1,1"), /bad --order/);
+    assert.throws(() => parseOrder("0,1"), /bad --order/);
+    assert.throws(() => parseOrder("2,1", 3), /the query has 3/);
+  });
+  it("parses N:TEXT and keeps colons in the text", () => {
+    assert.deepEqual(parseIndexedText("2:ol"), { index: 2, text: "ol" });
+    assert.deepEqual(parseIndexedText("1:a:b"), { index: 1, text: "a:b" });
+    assert.throws(() => parseIndexedText("ol"), /N:TEXT/);
+    assert.throws(() => parseIndexedText("1:"), /N:TEXT/);
+  });
+  it("tells an empty spec from one with edits", () => {
+    assert.equal(hasEdits(spec()), false);
+    assert.equal(hasEdits(spec({ delete: [1] })), true);
+    assert.equal(hasEdits(spec({ replace: "{raw}" })), true);
+  });
+});
+
+describe("planEdits", () => {
+  it("gives rewriteExample's result with an empty spec", () => {
+    for (const name of FIXTURES) {
+      const { example } = fixture(name, JOIN);
+      const hits = hitsOf(example, ["role=z", "role=z"]);
+      const maps = parseMap("series=o:e");
+      assert.deepEqual(planEdits(example, hits, spec(), maps), rewriteExample(example, hits.flat(), maps));
+      assert.deepEqual(planEdits(example, hits, spec(), {}), rewriteExample(example, hits.flat(), {}));
+    }
+  });
+
+  it("replaces a word from a template with {root} and literal text", () => {
+    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{root}{ending}" }), "zazozon vowurol dezahol.");
+  });
+
+  it("reviews an unknown template name and a part the word lacks, and writes nothing", () => {
+    for (const { name, rewrite, written } of editEverywhere(PLAIN, ["role=b"], spec({ replace: "{nope}" }))) {
+      assert.deepEqual(rewrite.reviews, [{ raw: "bezahol", message: "--replace: unknown name {nope}" }], name);
+      assert.ok(written.includes(PLAIN), name);
+    }
+    const { example } = fixture("edits.md", GAP);
+    const lacks = planEdits(example, hitsOf(example, ["raw=ul"]), spec({ replace: "{pos}ol" }), {});
+    assert.deepEqual(lacks.reviews, [{ raw: "ul", message: "--replace: the word has no {pos}" }]);
+    assert.equal(lacks.nextSource, example.source);
+  });
+
+  it("swaps a two-term hit", () => {
+    assertWritten(PLAIN, ["role=z", "role=v"], spec({ order: [2, 1] }), "vowurol zazozon bezahol.");
+  });
+
+  it("reorders a three-term hit and leaves the gap's words in place", () => {
+    assertWritten(GAP, ["role=z", "role=v", "...", "role=b"], spec({ order: [2, 1, 3] }), "vowurol zazozon ul bezahol.");
+    const { example } = fixture("edits.md", GAP);
+    // The two terms trade places across the gap; `vowurol ul` (the gap's words) stays.
+    const moved = planEdits(example, hitsOf(example, ["role=z", "...", "role=b"]), spec({ order: [2, 1] }), {});
+    assert.equal(moved.nextSource, "bezahol vowurol ul zazozon.");
+  });
+
+  it("inserts before and after a term", () => {
+    assertWritten(PLAIN, ["role=b"], spec({ insertBefore: [{ index: 1, text: "el" }] }), "zazozon vowurol el bezahol.");
+    assertWritten(PLAIN, ["role=v"], spec({ insertAfter: [{ index: 1, text: "ol" }] }), "zazozon vowurol ol bezahol.");
+  });
+
+  it("deletes a word with one separator, keeping the span's final punctuation", () => {
+    assertWritten(GAP, ["raw=ul"], spec({ delete: [1] }), PLAIN);
+    assertWritten(PLAIN, ["role=b"], spec({ delete: [1] }), "zazozon vowurol.");
+  });
+
+  it("combines --map with --order on one hit", () => {
+    assertWritten(
+      JOIN,
+      ["role=z", "role=z", "role=v"],
+      spec({ order: [3, 1, 2] }),
+      "vowurol zazozon zel.",
+      parseMap("series=o:e"),
+    );
+  });
+
+  it("reviews a hit that overlaps an earlier one and edits only the first", () => {
+    for (const name of FIXTURES) {
+      const { example } = fixture(name, PLAIN);
+      const rewrite = planEdits(example, [[0, 1], [1, 2]], spec({ order: [2, 1] }), {});
+      assert.equal(rewrite.nextSource, "vowurol zazozon bezahol.", name);
+      assert.deepEqual(rewrite.reviews, [
+        { raw: "vowurol bezahol", message: "hit overlaps an earlier hit's words; hit not edited" },
+      ]);
+    }
+  });
+
+  it("reviews a hit with an unplaced word and writes nothing", () => {
+    for (const name of FIXTURES) {
+      const { text, example } = fixture(name, PLAIN);
+      const unplaced = { ...example, words: example.words.map((w, i) => (i === 1 ? { ...w, position: -1 } : w)) };
+      const rewrite = planEdits(unplaced, [[0, 1]], spec({ order: [2, 1] }), {});
+      assert.deepEqual(rewrite.reviews, [
+        { raw: "zazozon vowurol", message: "word not placed in the span; hit not edited" },
+      ]);
+      assert.equal(rewrite.nextSource, example.source, name);
+      const patches = [{ example, nextSource: rewrite.nextSource }];
+      const out = name.endsWith(".md")
+        ? rewriteMarkdownSpans(text, patches, tables)
+        : rewritePlainSpans(text, patches, tables);
+      assert.equal(out.text, text, name);
+    }
+  });
+});
