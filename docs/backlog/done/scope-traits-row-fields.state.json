@@ -4,8 +4,6 @@
     "2",
     "3"
   ],
-  "phase": "3",
-  "rest": false,
   "costs": [
     {
       "phase": "1",
@@ -47,6 +45,19 @@
     },
     {
       "step": "phase 3",
+      "points": 0
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "exit": 0
+    },
+    {
+      "step": "optimize",
+      "points": 0
+    },
+    {
+      "step": "rebase",
       "points": 0
     }
   ],
