@@ -10,12 +10,13 @@
 // stopped: it replaces the record's session and starts a watcher only when none is alive. The cancel removes a record
 // that never fired and ends its watcher's process group.
 import { spawn } from "node:child_process";
-import { closeSync, mkdirSync, openSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
 import { underWay as carriedOn } from "./backlog-queue.ts";
-import type { Git } from "./run-queue-procs.ts";
+import { storyFile } from "./plan-paths.ts";
+import { type Git, git as realGit } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { type CloudRecord, cloudHeldBy, cloudLogPath, cloudRecords, isHeld, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
@@ -81,14 +82,16 @@ export function parseStoryArgs(argv: readonly string[]): StoryArgs {
 /**
  * The stories under way beside `candidate`, in backlog order: the running runner's (its lock's), each other story the
  * runner would carry on when it starts again (`underWay` in backlog-queue.ts: open, past `todo` or stopped, and not
- * parked), and every story with a cloud record, held ones included; less each story whose held cloud record waits for
- * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
- * would let the story start (`cloud-launch-hold.md#spec`, point 4).
+ * parked), and every story not done with a cloud record, held ones included; less each story whose held cloud record
+ * waits for `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the
+ * runner would let the story start (`cloud-launch-hold.md#spec`, point 4).
  */
 function underWay(root: string, backlog: Backlog, candidate: Story): Story[] {
   const lock = isRunning(root).running ? (readLock(root)?.stories ?? []) : [];
   const ids = new Set(carriedOn(backlog, lock, (s) => readStoryState(root, s.id)).map((s) => s.id));
-  for (const r of cloudRecords(root)) ids.add(r.id);
+  // A done story's record left behind (a landing that never removed it) holds nothing back, as `pick` counts them.
+  const done = new Set(backlog.stories.filter((s) => s.status === "done").map((s) => s.id));
+  for (const r of cloudRecords(root)) if (!done.has(r.id)) ids.add(r.id);
   ids.delete(candidate.id);
   const stories = backlog.stories.filter((s) => ids.has(s.id));
   return exceptCloudHolders(stories, cloudHeldBy(root), candidate);
@@ -143,6 +146,8 @@ export function pushMain(root: string, git: (cwd: string, ...args: string[]) => 
 /**
  * Starts story `id`'s watcher (`run-story --watch <id>`) detached, in a process group of its own, as the runner UI
  * starts the runner, with its output appended to the watcher's log; writes its pid into the cloud record and returns it.
+ * A spawn that fails (its `error` event, after the spawn returns, with no pid: null) is logged to the watcher's log,
+ * so it never throws as an unhandled `error` in the runner UI.
  */
 export function startWatcher(root: string, id: string, spawnFn: typeof spawn = spawn): number | null {
   const log = cloudLogPath(root, id);
@@ -151,6 +156,8 @@ export function startWatcher(root: string, id: string, spawnFn: typeof spawn = s
   let pid: number | null;
   try {
     const child = spawnFn(join(root, "node_modules", ".bin", "tsx"), ["scripts/run-story.ts", "--watch", id], { cwd: root, detached: true, stdio: ["ignore", fd, fd] });
+    // `?.`: a stand-in spawn in a test may hand back a child with no events.
+    child.on?.("error", (error) => appendFileSync(log, `run-story: watcher of ${id} not started: ${error.message}\n`));
     child.unref();
     pid = child.pid ?? null;
   } finally {
@@ -169,7 +176,24 @@ export type LaunchDeps = {
   log(line: string): void;
   /** The routine's id and token, or a message naming the missing key. */
   routine(): Routine | string;
+  /**
+   * Git for the launch's one read, `git status` of the story file (`uncommittedStory`), apart from `git`, the push's.
+   * When absent, the real git in a root with a `.git`, and no read in a root without one, which has no commits.
+   */
+  status?(cwd: string, ...args: string[]): Git;
 };
+
+/**
+ * Why story `id`'s file keeps the launch back: it has uncommitted changes (a hand edit, or a new story never
+ * committed), which the cloud, seeing only pushed commits, would not see; or `git status` failed. Null when it is clean.
+ */
+export function uncommittedStory(root: string, id: string, git: (cwd: string, ...args: string[]) => Git): string | null {
+  const file = relative(root, storyFile(root, id));
+  const status = git(root, "status", "--porcelain", "--", file);
+  if (!status.ok) return `git status -- ${file} failed: ${status.out}`;
+  if (status.out === "") return null;
+  return `${file} has uncommitted changes, which the cloud would not see: commit it, then launch again`;
+}
 
 /** What `fireStory` needs: the fire, git, the clock and the routine's keys. */
 export type FireDeps = Pick<LaunchDeps, "fire" | "git" | "now" | "routine">;
@@ -208,7 +232,8 @@ function ensureWatcher(root: string, id: string, deps: LaunchDeps): void {
 }
 
 /**
- * Launches story `args.id` in the cloud: the checks (exit 2), the routine's `.env` keys (exit 2, a held launch's
+ * Launches story `args.id` in the cloud: the checks (exit 2), a story file with uncommitted changes (`uncommittedStory`,
+ * exit 2, since the cloud sees only pushed commits), the routine's `.env` keys (exit 2, a held launch's
  * included, since its later fire needs them), then either the hold (a held record, a watcher, exit 0, nothing pushed or
  * fired) or `fireStory` (a refused push exit 2, a failed fire exit 1, never retried) and a watcher unless the record's
  * watcher is alive. Returns the exit code.
@@ -218,6 +243,12 @@ export async function launch(root: string, args: Extract<StoryArgs, { mode: "lau
   const block = launchBlock(root, loadBacklog(root), id, { again });
   if (block !== null && "refuse" in block) {
     deps.log(`run-story: ${id} not launched: ${block.refuse}`);
+    return 2;
+  }
+  const status = deps.status ?? (existsSync(join(root, ".git")) ? realGit : null);
+  const uncommitted = status === null ? null : uncommittedStory(root, id, status);
+  if (uncommitted !== null) {
+    deps.log(`run-story: ${id} not launched: ${uncommitted}`);
     return 2;
   }
   const routine = deps.routine();
