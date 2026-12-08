@@ -542,14 +542,16 @@ describe("runner-ui page", () => {
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro")], [typed(""), typed(""), typed("1"), typed("")]);
   });
 
-  it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is 1, whatever set it", () => {
-    assert.equal(stopPressed("now", true, { stories: 0 }), true);
-    assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }), true, "a stories the countdown brought to 0 too");
-    for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings), false);
-    assert.equal(stopPressed("now", false, { stories: 0 }), false, "no runner, nothing to stop");
-    assert.equal(stopPressed("after-story", true, { stories: 1 }), true, "a stories of 1, typed or counted down, not only a press");
-    for (const settings of [{ stories: 0 }, { stories: 2 }, { stories: null }, {}, null]) assert.equal(stopPressed("after-story", true, settings), false);
-    assert.equal(stopPressed("after-story", false, { stories: 1 }), false, "no runner, nothing to stop");
+  it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {
+    assert.equal(stopPressed("now", true, { stories: 0 }, 1), true);
+    assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }, 0), true, "a stories the countdown brought to 0 too");
+    for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings, 1), false);
+    assert.equal(stopPressed("now", false, { stories: 0 }, 0), false, "no runner, nothing to stop");
+    assert.equal(stopPressed("after-story", true, { stories: 1 }, 1), true, "a stories of 1 with one under way, typed or counted down, not only a press");
+    assert.equal(stopPressed("after-story", true, { stories: 2 }, 2), true, "two under way in two slots");
+    for (const settings of [{ stories: 0 }, { stories: 1 }, { stories: 3 }, { stories: null }, {}, null]) assert.equal(stopPressed("after-story", true, settings, 2), false);
+    assert.equal(stopPressed("after-story", true, { stories: 0 }, 0), false, "none under way: a 0 is Stop now's alone");
+    assert.equal(stopPressed("after-story", false, { stories: 1 }, 1), false, "no runner, nothing to stop");
   });
 
   it("a press of a pressed stop button posts clear; an unpressed button posts its own when", () => {

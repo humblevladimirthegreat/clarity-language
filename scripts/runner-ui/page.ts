@@ -968,7 +968,7 @@ function press(button: HTMLButtonElement, on: boolean): void {
 function renderControls(status: RunnerStatus): void {
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
-  for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings));
+  for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
   press(reloadButton, status.running && status.settings?.reload === true);
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
@@ -1006,8 +1006,8 @@ for (const field of SETTINGS_FIELDS) {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 
-// Both stop buttons are toggles: pressed (the file's `stories` is 0 for Stop now, 1 for Stop after story), a press
-// clears the cap.
+// Both stop buttons are toggles: pressed (the file's `stories` is 0 for Stop now, the stories under way for Stop after
+// story), a press clears the cap.
 for (const button of stopButtons) {
   button.addEventListener("click", () => {
     const pressed = button.getAttribute("aria-pressed") === "true";
