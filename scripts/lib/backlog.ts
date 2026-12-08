@@ -92,10 +92,13 @@ export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
 export const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
 
 /**
- * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: the rebase
- * onto main and its verify, the merge commit, the fold of the run state, and the removal of the worktree and the branch.
+ * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: a rebase onto
+ * main whose verify is still owed (`unverified`: a resumed merge runs that verify first, with no rebase), the rebase
+ * onto main with its verify done or not needed (`rebased`), the merge commit, the fold of the run state, and the
+ * removal of the worktree and the branch. A rebase that main moved past again goes back from `rebased` to
+ * `unverified` when its verify is owed.
  */
-export const MERGE_STEPS = ["rebased", "merged", "folded", "cleaned"] as const;
+export const MERGE_STEPS = ["unverified", "rebased", "merged", "folded", "cleaned"] as const;
 
 /**
  * A story's execution state, `<id>.state.json`, every field optional: what any status may hold. `lifeSchema`

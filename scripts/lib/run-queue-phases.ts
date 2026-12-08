@@ -434,20 +434,37 @@ function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
 /**
  * The rebases onto main with their verify, then the merge commit, in the merge lock: each recorded once it ends
  * (`mergeStep`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
- * verify.
+ * verify. A rebase whose verify is owed records `unverified` before the verify's stop check, and `rebased` once the
+ * verify passes, so a merge stopped at or in that verify (`stories` 0, a failed verify) runs it first when it goes on,
+ * with no rebase while main has not moved again; when main has, the rebase runs and the verify stays owed after it.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
+  let owed = narrow(tr.get(id), "merging").life.merge === "unverified";
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
   // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
-  for (let round = 1; mainMoved(tr, id); round++) {
-    if (round > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
-    if (round > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${round} of ${MERGE_REBASES})`);
-    await tr.checkStop(id, "the rebase onto main");
-    const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
-    if (buildReads(changed)) {
+  for (let rebases = 0; ; ) {
+    const moved = mainMoved(tr, id);
+    if (!moved && !owed) break;
+    if (moved) {
+      rebases++;
+      if (rebases > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
+      if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
+      await tr.checkStop(id, "the rebase onto main");
+      const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
+      if (buildReads(changed) && !owed) {
+        owed = true;
+        mergeStep(tr, id, "unverified");
+      }
+    } else {
+      // The verify an earlier, stopped pass owed after its rebase, measured as part of the rebase.
+      tr.begin(id, cwd, "rebase");
+    }
+    if (owed) {
       await tr.checkStop(id, "the verify after the rebase");
       if (!(await tr.deps.npm(cwd, "verify"))) await tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
+      owed = false;
+      mergeStep(tr, id, "rebased");
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     tr.spend(id);

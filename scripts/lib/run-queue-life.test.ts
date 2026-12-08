@@ -197,6 +197,7 @@ describe("loadRun", () => {
   });
 
   it("mergeProgress: a merge's steps in MERGE_STEPS' order, after none", () => {
-    assert.deepEqual([undefined, ...MERGE_STEPS].map(mergeProgress), [0, 1, 2, 3, 4]);
+    assert.deepEqual([undefined, ...MERGE_STEPS].map(mergeProgress), [0, 1, 2, 3, 4, 5]);
+    assert.equal(MERGE_STEPS[0], "unverified", "a rebase with its verify owed comes before every other step");
   });
 });

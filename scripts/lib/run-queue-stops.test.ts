@@ -315,8 +315,7 @@ describe("run-queue stories 0 at each step boundary", () => {
     assert.deepEqual(w.merges, ["alpha"]);
   });
 
-  const verifyTodo = "a relaunch after a stop at the verify after the rebase finds main no longer moved past the branch, so it merges with no verify";
-  it("before the verify after the rebase: stories 0 written during the rebase, which does not run again", { todo: verifyTodo }, async () => {
+  it("before the verify after the rebase: stories 0 written during the rebase, which does not run again", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const main = mainMoves(w, "alpha");
@@ -329,6 +328,30 @@ describe("run-queue stories 0 at each step boundary", () => {
     await carriedOn(w, "alpha");
     assert.equal(main.rebases(), 1, "the rebase does not run again");
     assert.equal(verified(), 1, "the verify the rebase needs runs before the merge");
+    assert.deepEqual(w.merges, ["alpha"]);
+  });
+
+  it("a verify that fails after the rebase stops; --resume runs it again, with no second rebase, and merges", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    const main = mainMoves(w, "alpha");
+    let passes = false;
+    let verified = 0;
+    w.npmHook = (_cwd, script) => {
+      if (script !== "verify") return null;
+      verified++;
+      return passes;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(w.story("alpha").stop!.reason, /the full verify failed after the rebase onto main/);
+    assert.equal(main.rebases(), 1);
+    assert.equal(verified, 1);
+    assert.deepEqual(w.merges, []);
+    passes = true;
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(main.rebases(), 1, "the rebase does not run again");
+    assert.equal(verified, 2, "the owed verify runs once before the merge");
     assert.deepEqual(w.merges, ["alpha"]);
   });
 });
