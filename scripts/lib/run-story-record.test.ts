@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
+import { effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Story } from "./backlog.ts";
 import {
   type CloudRecord,
@@ -159,10 +159,14 @@ describe("run-story-record", () => {
     const seen = { tip: "abc", status: "running", phase: "2", stop: null, at: "2026-12-07T11:00:00Z" };
     assert.deepEqual(cloudLines([base, { ...base, id: "b", watching: false, seen, stop: "rebase stopped" }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen",
-      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch running phase 2, stop: rebase stopped",
+      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at 2, stop: rebase stopped",
     ]);
-    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "stopped", phase: null, stop: "park" }, stop: "parked on run/a: park" }]), [
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped phase -, stop: parked on run/a: park",
+    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", stop: "park", step: "retro" }, stop: "parked on run/a: park" }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped at retro, stop: parked on run/a: park",
+    ]);
+    assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", step: "optimize" } }, { ...base, seen: { ...seen, status: "todo", phase: null } }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch optimizing",
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch planning",
     ]);
   });
 
@@ -171,8 +175,7 @@ describe("run-story-record", () => {
     // last session recorded, from before this `fired`.
     const again: CloudView = { ...record(42), fired: "2026-12-07T12:00:00Z", id: "a", watching: true };
     const seen = { tip: "abc", status: "running", phase: "2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudLines([{ ...again, seen }]), ["cloud: a https://example.test/s1, fired 2026-12-07T12:00:00Z, watcher 42, branch running phase 2"]);
-    assert.deepEqual(cloudStep({ ...again, seen }), ["running", "ok"], "the UI card reads the same stop");
+    assert.deepEqual(cloudLines([{ ...again, seen }]), ["cloud: a https://example.test/s1, fired 2026-12-07T12:00:00Z, watcher 42, branch 2"]);
     assert.equal(effectiveStop({ ...again, seen, stop: "stopped on run/a: verify failed" }), "stopped on run/a: verify failed");
   });
 

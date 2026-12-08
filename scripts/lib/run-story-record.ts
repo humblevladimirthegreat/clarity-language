@@ -10,7 +10,7 @@ import { effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Story } from "./backlog.ts";
 import { alive, unusable } from "./runner-lock.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
-import { END_STEPS } from "./story-stage.ts";
+import { END_STEPS, storyStage, type StageInput } from "./story-stage.ts";
 
 /**
  * A story's cloud record: the session's id and URL, when it was fired, and its watcher's pid (null when none was
@@ -229,15 +229,37 @@ export function cloudViews(root: string): CloudView[] {
   return cloudRecords(root).map(({ id, record }) => ({ ...record, id, watching: record.watcher !== null && alive(record.watcher) }));
 }
 
-/** One line per view (`--status`), or `cloud: none`. */
+/**
+ * One line per view (`--status`), or `cloud: none`. A fired record's line gives the branch's stage as its watcher last
+ * read it (`branch retro`, `branch stopped at P2`; `storyStage`), or `branch not seen` before the watcher has read it.
+ */
 export function cloudLines(views: CloudView[]): string[] {
   if (!views.length) return ["cloud: none"];
   return views.map((v) => {
     const watcher = v.watching ? `watcher ${v.watcher}` : "watcher not watched";
-    const branch = v.seen ? `branch ${v.seen.status} phase ${v.seen.phase ?? "-"}` : "branch not seen";
     const reason = effectiveStop(v);
+    const branch = v.seen ? `branch ${cloudStage(v, reason)}` : "branch not seen";
     const stop = reason ? `, stop: ${reason}` : "";
     if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
     return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
   });
+}
+
+/**
+ * A cloud story's stage word (`storyStage`) from its record: the branch's status, phase and end step as the watcher
+ * last read them, the record's stop that counts (`effectiveStop`, given as `reason`), and its launch's hold.
+ */
+function cloudStage(v: CloudView, reason: string | null): string {
+  const input: StageInput = {
+    status: v.seen?.status ?? null,
+    step: v.seen?.step ?? null,
+    phase: v.seen?.phase ?? null,
+    rest: false,
+    stop: reason === null ? null : { parked: false },
+    held: v.held ? { by: v.held.by.join(", "), paths: [] } : null,
+    idle: false,
+    running: false,
+    cloud: true,
+  };
+  return storyStage(input).word;
 }

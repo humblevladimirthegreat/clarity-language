@@ -6,6 +6,7 @@ import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP_WHENS, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
+import { END_STEPS, type EndStep } from "./story-stage.ts";
 
 /**
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `started <ISO time>`, the
@@ -20,12 +21,11 @@ import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP
 export type RunnerLock = z.infer<typeof runnerLockSchema>;
 
 /**
- * The steps a story goes through once its phases are done, each its own status in the runner UI: a refill's audit, the
- * retro, the optimize, then the rebase and merge into main (`run-queue-phases.ts`). The story file says `finishing`
- * through all of them.
+ * The steps a story goes through once its phases are done, each its own stage in `--status` and the runner UI: a
+ * refill's audit, the retro, the optimize, then the rebase and merge into main (`run-queue-phases.ts`). The story file
+ * says `finishing` through all of them. Their home is `story-stage.ts`; the lock re-exports them for its importers.
  */
-export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
-export type EndStep = (typeof END_STEPS)[number];
+export { END_STEPS, type EndStep } from "./story-stage.ts";
 
 /** The schema of the object built from the runner lock's lines (`RunnerLock`); its pid is 0 when it names none. */
 const runnerLockSchema = z.object({
