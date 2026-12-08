@@ -1,4 +1,4 @@
-// `npm run runner-ui [-- --port N]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// `npm run runner-ui [-- --port N] [--verbose]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
 // status, the product backlog and the runner's, optimize and conductor logs, and sets the run keys, stops, reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
@@ -14,6 +14,11 @@
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
 // alive, held records included, and none for one whose landing is under way. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
+//
+// The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
+// spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
+// thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
+// write as it starts and as it is answered, with its body and its answer. `--verbose` logs every request.
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -44,6 +49,10 @@ const MAX_BODY = 64 * 1024;
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
 const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "cloud", "cancel"];
+/** An answer slower than this is logged. */
+const SLOW_MS = 3000;
+/** A request after this long without one is logged, with the gap: the page polls every 2 to 3 seconds. */
+const QUIET_MS = 30_000;
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
@@ -268,7 +277,21 @@ function jsonObject(text: string | null): Record<string, unknown> | null {
   }
 }
 
+/** An answer's message (a write's, or a refusal's), by response, for the log line its `finish` writes. */
+const messages = new WeakMap<ServerResponse, string>();
+/** A write's body as sent, by request, for its log lines. */
+const writeBodies = new WeakMap<IncomingMessage, string>();
+/** The most of a write's body or answer one log line shows. */
+const LOG_CLIP = 300;
+
+function clipped(text: string): string {
+  const one = text.replace(/\s+/g, " ").trim();
+  return one.length > LOG_CLIP ? `${one.slice(0, LOG_CLIP)}…` : one;
+}
+
 function sendJson(res: ServerResponse, answer: Answer): void {
+  const message = (answer.body as { message?: unknown } | null)?.message;
+  if (typeof message === "string") messages.set(res, message);
   res.writeHead(answer.status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(answer.body));
 }
@@ -293,7 +316,9 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   if (type !== "application/json") return sendJson(res, refused(415, "a write needs Content-Type: application/json"));
   const action = url.pathname.startsWith("/api/control/") ? url.pathname.slice("/api/control/".length) : null;
   if (action === null || !ACTIONS.includes(action)) return sendJson(res, refused(404, "not found"));
-  const body = jsonObject(await bodyText(req));
+  const text = await bodyText(req);
+  writeBodies.set(req, text ?? `(over ${MAX_BODY} bytes)`);
+  const body = jsonObject(text);
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
   if (action === "cloud") return sendJson(res, await cloud(root, body, deps.cloudLaunch));
   if (action === "cancel") return sendJson(res, await cancelCloud(root, body, deps.cloudCancel));
@@ -303,7 +328,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel` and `o.startWatcher` stand in for the runner's launch, the cloud launch,
- * its cancel and B2's `startWatcher` in tests. Resolves once it listens, with the port it took.
+ * its cancel and B2's `startWatcher` in tests. `o.log` takes the terminal log's lines (none without it), every request's
+ * with `o.verbose`. Resolves once it listens, with the port it took.
  */
 export async function createRunnerUi(o: {
   root: string;
@@ -312,7 +338,11 @@ export async function createRunnerUi(o: {
   cloudLaunch?: CloudLaunch;
   cloudCancel?: CloudCancel;
   startWatcher?: StartWatcher;
+  log?: (line: string) => void;
+  verbose?: boolean;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
+  const log = o.log ?? (() => {});
+  const watch = requestWatch(log, o.verbose ?? false);
   const assets = await loadAssets();
   const deps: Deps = {
     launch: o.launch ?? launchRunner,
@@ -322,11 +352,19 @@ export async function createRunnerUi(o: {
   };
   let port = o.port;
   const server = createServer((req, res) => {
+    watch(req, res);
     handle(req, res, o.root, port, assets, deps).catch((e: unknown) => {
+      log(`${req.method} ${req.url} threw: ${(e as Error).stack ?? String(e)}`);
       if (res.headersSent) res.end();
       else sendJson(res, refused(500, (e as Error).message ?? String(e)));
     });
   });
+  server.on("clientError", (e: Error, socket) => {
+    log(`malformed request: ${e.message}`);
+    if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+    else socket.destroy();
+  });
+  server.on("error", (e: Error) => log(`server error: ${e.stack ?? e.message}`));
   await new Promise<void>((resolve, reject) => {
     server.once("error", reject);
     server.listen(o.port, HOST, () => resolve());
@@ -339,27 +377,74 @@ export async function createRunnerUi(o: {
   return { server, port, close };
 }
 
-/** The port `--port N` names, the default without it, or a message for a bad one. */
-function parsePort(args: string[]): number | string {
+/**
+ * The terminal log's watch on one request: when its answer is sent, or its connection closes first, it logs what the
+ * header of this file lists, as `METHOD PATH STATUS MSms`, with the refusal's message, Host and Origin for a refusal.
+ * Every write (any method but GET) is logged, verbose or not: a `started` line as it arrives, then its answer with the
+ * body it sent and the message it got, so a write that holds the server up shows between the two.
+ */
+function requestWatch(log: (line: string) => void, verbose: boolean): (req: IncomingMessage, res: ServerResponse) => void {
+  let served = 0;
+  let lastAt = 0;
+  return (req, res) => {
+    const started = Date.now();
+    const gap = lastAt ? started - lastAt : 0;
+    lastAt = started;
+    const what = `${req.method} ${req.url}`;
+    const write = req.method !== "GET";
+    if (write) log(`${what} started (Host ${req.headers.host ?? "none"}, Origin ${req.headers.origin ?? "none"}, Content-Type ${req.headers["content-type"] ?? "none"})`);
+    res.on("finish", () => {
+      served += 1;
+      const ms = Date.now() - started;
+      const line = `${what} ${res.statusCode} ${ms}ms`;
+      const message = messages.get(res);
+      const body = writeBodies.get(req);
+      const notes: string[] = [];
+      if (served === 1) notes.push("first request served");
+      if (gap >= QUIET_MS) notes.push(`first request in ${Math.round(gap / 1000)}s`);
+      if (ms >= SLOW_MS) notes.push("slow");
+      if (write && body !== undefined) notes.push(`body ${clipped(body)}`);
+      if (res.statusCode >= 400) notes.push(`refused: ${message ?? "no message"}; Host ${req.headers.host ?? "none"}, Origin ${req.headers.origin ?? "none"}`);
+      else if (write) notes.push(`answer: ${clipped(message ?? "no message")}`);
+      if (notes.length || verbose) log(notes.length ? `${line} (${notes.join("; ")})` : line);
+    });
+    res.on("close", () => {
+      if (!res.writableFinished) log(`${what}: the connection closed before the answer was sent (after ${Date.now() - started}ms)`);
+    });
+  };
+}
+
+const USAGE = "usage: npm run runner-ui [-- --port N] [--verbose]";
+
+/** The port `--port N` names (the default without it) and `--verbose`, or a message for a bad argument. */
+function parseArgs(args: string[]): { port: number; verbose: boolean } | string {
   const i = args.indexOf("--port");
-  const unknown = args.filter((a, j) => a !== "--port" && j !== i + 1);
-  if (unknown.length) return `runner-ui: unknown argument ${unknown[0]}\nusage: npm run runner-ui [-- --port N]`;
-  if (i < 0) return DEFAULT_PORT;
+  const unknown = args.filter((a, j) => a !== "--port" && a !== "--verbose" && (i < 0 || j !== i + 1));
+  if (unknown.length) return `runner-ui: unknown argument ${unknown[0]}\n${USAGE}`;
+  const verbose = args.includes("--verbose");
+  if (i < 0) return { port: DEFAULT_PORT, verbose };
   const port = Number(args[i + 1]);
-  return Number.isInteger(port) && port > 0 && port < 65536 ? port : `runner-ui: --port needs a port number, 1 to 65535\nusage: npm run runner-ui [-- --port N]`;
+  return Number.isInteger(port) && port > 0 && port < 65536 ? { port, verbose } : `runner-ui: --port needs a port number, 1 to 65535\n${USAGE}`;
+}
+
+/** A terminal log line, stamped with the local time. */
+function logLine(line: string): void {
+  console.log(`${new Date().toLocaleTimeString("en-GB", { hour12: false })} runner-ui: ${line}`);
 }
 
 async function main(): Promise<void> {
-  const port = parsePort(process.argv.slice(2));
-  if (typeof port === "string") {
-    console.error(port);
+  const args = parseArgs(process.argv.slice(2));
+  if (typeof args === "string") {
+    console.error(args);
     process.exit(2);
   }
-  const ui = await createRunnerUi({ root: REPO_ROOT, port }).catch((e: unknown) => {
+  const { port, verbose } = args;
+  const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose }).catch((e: unknown) => {
     console.error(`runner-ui: cannot listen on ${HOST}:${port}: ${(e as Error).message}`);
     process.exit(1);
   });
   console.log(`runner-ui: http://${HOST}:${ui.port}/`);
+  logLine(verbose ? "logging every request" : "logging failures, slow answers and quiet spells (--verbose logs every request)");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

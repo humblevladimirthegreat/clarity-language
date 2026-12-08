@@ -172,18 +172,68 @@ function phaseText(phase: string | null, rest: boolean): Child[] {
 
 const banner = byId<HTMLDivElement>("banner");
 
+// The console log: the banner showing and hiding, and each API path's failure, logged once until the path answers
+// again, so a poll that keeps failing the same way does not fill the console.
+
+/** A console line's prefix: the local time and the page's name. */
+function stamp(): string {
+  return `${new Date().toLocaleTimeString("en-GB", { hour12: false })} [runner-ui]`;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
+
+/** Whether the last request reached the server, as the banner shows it. */
+let answering = true;
+
 function serverAnswers(ok: boolean): void {
   banner.hidden = ok;
+  if (ok === answering) return;
+  answering = ok;
+  if (ok) console.info(`${stamp()} the server answers again`);
+  else console.error(`${stamp()} the server does not answer; the banner shows until it does`);
+}
+
+/** The last failure logged for each API path, without its query. */
+const lastProblem = new Map<string, string>();
+
+/** Logs `problem` for `path` when it differs from the last one logged, or that the path answers again when it is null. */
+function report(path: string, problem: string | null): void {
+  const key = path.split("?")[0]!;
+  const before = lastProblem.get(key);
+  if (problem === null) {
+    if (before === undefined) return;
+    lastProblem.delete(key);
+    console.info(`${stamp()} ${key} answers again (it failed with: ${before})`);
+    return;
+  }
+  lastProblem.set(key, problem);
+  if (problem !== before) console.warn(`${stamp()} ${key}: ${problem}`);
 }
 
 async function getJson<T>(path: string): Promise<T | null> {
+  let response: Response;
   try {
-    const response = await fetch(path, { cache: "no-store" });
-    serverAnswers(true);
-    if (!response.ok) return null;
-    return (await response.json()) as T;
-  } catch {
+    response = await fetch(path, { cache: "no-store" });
+  } catch (error) {
     serverAnswers(false);
+    report(path, `the request failed: ${errorText(error)}`);
+    return null;
+  }
+  serverAnswers(true);
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
+    report(path, `HTTP ${response.status}${typeof data?.message === "string" ? `: ${data.message}` : ""}`);
+    return null;
+  }
+  try {
+    const body = (await response.json()) as T;
+    report(path, null);
+    return body;
+  } catch (error) {
+    serverAnswers(false);
+    report(path, `HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`);
     return null;
   }
 }
@@ -196,24 +246,39 @@ function showAnswer(answer: Answer): void {
   answerBox.textContent = answer.message;
 }
 
+/**
+ * Sends a write and shows its answer. Every write is logged to the console: the body as it goes, then its answer (info
+ * for a done write, a warning for a refusal or an answer that is not JSON, an error for no answer) with the time it took.
+ */
 async function post(path: string, body: unknown): Promise<Answer> {
   let answer: Answer;
+  const what = `POST /api/control/${path}`;
+  const text = JSON.stringify(body);
+  const started = performance.now();
+  const took = (): string => `${Math.round(performance.now() - started)}ms`;
+  console.info(`${stamp()} ${what} sent: ${text}`);
   try {
     const response = await fetch(`/api/control/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: text,
     });
     serverAnswers(true);
-    const data = (await response.json().catch(() => null)) as Partial<Answer> | null;
+    const data = (await response.json().catch((error: unknown) => {
+      console.warn(`${stamp()} ${what}: HTTP ${response.status}, but the body did not read as JSON: ${errorText(error)}`);
+      return null;
+    })) as Partial<Answer> | null;
     const message = typeof data?.message === "string" ? data.message : `HTTP ${response.status}`;
     answer = { ok: response.ok && data?.ok !== false, message };
+    if (answer.ok) console.info(`${stamp()} ${what} done (HTTP ${response.status}, ${took()}): ${message}`);
+    else console.warn(`${stamp()} ${what} refused (HTTP ${response.status}, ${took()}): ${message}`);
   } catch (error) {
     serverAnswers(false);
     answer = { ok: false, message: `the server does not answer: ${error instanceof Error ? error.message : String(error)}` };
+    console.error(`${stamp()} ${what} failed after ${took()}: ${errorText(error)}`);
   }
   showAnswer(answer);
-  void pollStatus();
+  pollStatus().catch((error: unknown) => console.error(`${stamp()} the status poll after ${what} threw`, error));
   return answer;
 }
 
@@ -973,16 +1038,25 @@ resumeButton.addEventListener("click", () => {
 
 // ---- Polling ----
 
-function every(ms: number, poll: () => Promise<void>): void {
+/**
+ * Runs `poll` now and `ms` after each run ends. A poll that throws (a render of an answer the page did not expect) is
+ * logged with its stack and runs again on time, so one bad answer does not stop that poll for good.
+ */
+function every(name: string, ms: number, poll: () => Promise<void>): void {
   const tick = async (): Promise<void> => {
-    await poll();
+    try {
+      await poll();
+    } catch (error) {
+      console.error(`${stamp()} the ${name} poll threw; it runs again in ${ms / 1000}s`, error);
+    }
     setTimeout(() => void tick(), ms);
   };
   void tick();
 }
 
-every(STATUS_MS, pollStatus);
-every(BACKLOG_MS, async () => {
+console.info(`${stamp()} page loaded; polling status every ${STATUS_MS / 1000}s, the backlog every ${BACKLOG_MS / 1000}s, the log every ${LOG_MS / 1000}s`);
+every("status", STATUS_MS, pollStatus);
+every("backlog", BACKLOG_MS, async () => {
   await Promise.all([pollBacklog(), pollLogs(), pollStory()]);
 });
-every(LOG_MS, pollLog);
+every("log", LOG_MS, pollLog);

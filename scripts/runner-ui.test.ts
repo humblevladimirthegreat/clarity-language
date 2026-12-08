@@ -38,6 +38,8 @@ let cloudCancels: string[] = [];
 /** What the stub cancel answers next. */
 let cancelAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
+/** The server's terminal log lines. */
+let logged: string[] = [];
 
 async function setUp(): Promise<void> {
   root = mkdtempSync(join(tmpdir(), "runner-ui-"));
@@ -47,9 +49,11 @@ async function setUp(): Promise<void> {
   cloudCancels = [];
   cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud record is removed" };
   watchers = [];
+  logged = [];
   ui = await createRunnerUi({
     root,
     port: 0,
+    log: (line) => logged.push(line),
     launch: (_root, o) => {
       launches.push({ resume: o.resume });
       return { ok: true, message: "stub launched" };
@@ -131,6 +135,18 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/start", "{}", { Origin: "http://evil.example" })).status, 403);
     assert.equal(existsSync(settingsPath(root)), false);
     assert.deepEqual(launches, []);
+  });
+
+  it("logs the first request, a refusal with its Host, and a write with its body and answer, but not a later plain read", async () => {
+    await send("GET", "/api/logs");
+    await send("GET", "/api/logs");
+    await send("GET", "/api/status", undefined, { Host: "localhost:1" });
+    await send("POST", "/api/control/settings", JSON.stringify({ ceiling: 80 }));
+    assert.equal(logged.length, 4, logged.join("\n"));
+    assert.match(logged[0]!, /^GET \/api\/logs 200 \d+ms \(first request served\)$/);
+    assert.match(logged[1]!, /^GET \/api\/status 403 .*refused: the Host is not this server's; Host localhost:1, Origin none/);
+    assert.match(logged[2]!, /^POST \/api\/control\/settings started \(Host 127\.0\.0\.1:\d+, Origin http:\/\/127\.0\.0\.1:\d+, Content-Type application\/json\)$/);
+    assert.match(logged[3]!, /^POST \/api\/control\/settings 200 \d+ms \(body \{"ceiling":80\}; answer: /);
   });
 
   it("refuses a Host of another name", async () => {
