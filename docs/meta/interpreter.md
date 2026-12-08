@@ -953,6 +953,20 @@ Each family that pairs has a profile in `src/parse/scope-profiles.ts` or, for a 
 | claims (member) | `false`: it claims nothing, so a carried frame skips the statement | `intention`: WANT, PLAN, DECISION (its content is not asserted); `force`: a greeting | `evidentiality.md#carry-forward`, `intention.md#plan` |
 | self | two frames of the family have a row | `stance`, `intention`, `binder`, `force`, `call` | `already-still-yet.md#stage-of-change`, `intention.md#plan`, `joins.md#everything-ua`, `more-turn-words.md#stacked-acts`, `speech-moves.md#vocative` |
 
+<a id="trait-agreement"></a>
+**Traits.** A family row and a member row state scope traits too ([traits](grammar-tables.md#rows)), and nothing reads them yet. The test in `src/grammar/traits.test.ts` holds each to the profile property or row field that states the same rule, a member by its effective traits. *Both ways* means a row has the trait value exactly when it has the field. `asks` and `carries` reach no profile today: the test reads them from the row.
+
+| Trait value | Agrees with | Way |
+|-------------|-------------|-----|
+| reach sentence | `seat` is `edge` | both ways |
+| order none | the family has `operand`, or none of its `forms` has `reach: "clause"` | both ways |
+| order text, covers, free | otherwise, the family's `order`: `text`, `covers`, `commutes` in turn | one value each |
+| owner speaker | `seat` is `edge`, or the family sets `escapes.holder` | both ways |
+| owner speaker (member) | the member's `escapes` list is not empty | the field gives the value |
+| layer remark | the family sets `remark` | both ways |
+| layer ground, and carry frame | the row is carried: the family has `carries` with no `members` list, or the member is named in `carries.members` | both ways |
+| layer ground | the row has `asks: true` | the field gives the value |
+
 **Rule order.** `derivePairRows()` gives each pair the first rule that applies, and `explainPair(a, b)` names it (the scope report counts them):
 
 1. **Exception** (`exception:<id>`): the pair's row from the list below.
