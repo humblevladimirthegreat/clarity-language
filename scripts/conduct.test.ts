@@ -6,9 +6,47 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
-import { buildPrompt, claudeArgs, claudeEnv, finishOutput, parseArgs, parseResult, recordEnd, recordStart, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, recordEnd, recordStart, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
+
+const LAST_SENTENCE =
+  "This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`conducting.md`, *When a plan lands*).";
+
+/** A plan of two phases with units. */
+const TWO = ["### Phases", "", "- **P1, part 1.** Units: A1, A2.", "- **P2, part 2.** Units: B1.", ""].join("\n");
+
+/** A plan whose finished phases are folded into one `Done` bullet before its last runnable phase. */
+const FOLDED = `### Phases
+
+- **P1 Surveys** and **P2 The rows.** Done 2026-12-05. What they settled is under *Settled in P1 and P2*.
+- **P3 The engines and the end.** Units: E1, E2.
+`;
+
+describe("conduct's last phase", () => {
+  it("knows the plan's last runnable phase, by the plan's name or its number", () => {
+    assert.equal(isLastPhase(TWO, "P2"), true);
+    assert.equal(isLastPhase(TWO, "2"), true);
+    assert.equal(isLastPhase(TWO, "p2"), true);
+    assert.equal(isLastPhase(TWO, "P1"), false);
+    assert.equal(isLastPhase(TWO, "1"), false);
+    assert.equal(isLastPhase(FOLDED, "P3"), true);
+    assert.equal(isLastPhase(FOLDED, "3"), true);
+  });
+
+  it("says so in the prompt for the last phase and its rest, and not for an earlier phase", () => {
+    const started = new Date("2026-11-25T18:03:19.490Z");
+    for (const phase of ["P2", "2"]) {
+      const args = parseArgs(["two", phase]);
+      const prompt = buildPrompt(args, UUID, started, isLastPhase(TWO, phase));
+      assert.ok(prompt.endsWith(`You started at 2026-11-25T18:03:19.490Z. ${LAST_SENTENCE}`), prompt);
+      assert.ok(buildPrompt({ ...args, rest: true }, UUID, started, isLastPhase(TWO, phase)).endsWith(LAST_SENTENCE));
+      assert.ok(claudeArgs(args, UUID, started, isLastPhase(TWO, phase))[1]!.endsWith(LAST_SENTENCE));
+    }
+    for (const phase of ["P1", "1"]) assert.ok(!buildPrompt(parseArgs(["two", phase]), UUID, started, isLastPhase(TWO, phase)).includes(LAST_SENTENCE));
+    assert.ok(buildPrompt(parseArgs(["folded", "P3"]), UUID, started, isLastPhase(FOLDED, "P3")).endsWith(LAST_SENTENCE));
+  });
+});
 
 describe("conduct arguments", () => {
   it("takes a plan by name, file name or path, and defaults to opus at high effort", () => {
@@ -50,6 +88,7 @@ describe("conduct arguments", () => {
     assert.ok(buildPrompt({ ...args, rest: true }, UUID).includes(`as a run's conductor. ${sentence} Your session id`));
     assert.ok(!buildPrompt(args, UUID).includes("A decision the user settled"));
     assert.match(buildPrompt({ ...args, phase: "P5a" }, UUID), /^Carry out phase P5a of .*full-run-costs-phase-P5a\.md/);
+    assert.ok(!buildPrompt(args, UUID).includes(LAST_SENTENCE));
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");
     assert.deepEqual(flags.slice(2), ["--agent", "conductor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
