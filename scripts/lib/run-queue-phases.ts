@@ -70,7 +70,7 @@ export async function runPhases(tr: QueueRun, story: StoryRun): Promise<void> {
     const outcome = reportOutcome(run.report);
     // Recorded before any stop below, so a `--resume` after one never runs the finished phase again.
     if (outcome === "DONE") addFinished(story, phase.name);
-    const dirty = blockingDirtyPaths(tr.deps.git(cwd, "status", "--short").out, story.id, planText(cwd, story.id) ?? text);
+    const dirty = blockingDirtyPaths(tr.deps.git(cwd, "status", "--short").out, story.id, planText(cwd, story.id) ?? text, cwd);
     if (dirty.length) await tr.stop(story, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
     if (outcome === null) await tr.stop(story, `the report of phase ${phase.name} has no Outcome`);
     if (outcome === "BLOCKED") await tr.blocked(story, cwd, phase.name);
