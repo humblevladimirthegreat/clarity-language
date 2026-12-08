@@ -8,6 +8,7 @@ export const PARSE_FLAGS = [
   "--loose",
   "--examples",
   "--json",
+  "--rejections",
   "--at",
 ] as const;
 
@@ -20,6 +21,8 @@ export type ParseCliOptions = {
   examples: number | undefined;
   /** Print the parse tree instead of the gloss report. */
   json: boolean;
+  /** Print a failed parse's rejection id. */
+  rejections: boolean;
   /** `--at <page>[#<id>]`: also report constructions taught after that point in the reading order. */
   at: string | undefined;
   args: string[];
@@ -36,6 +39,7 @@ export function parseCliArgs(raw: string[]): ParseCliOptions {
     loose: false,
     examples: undefined,
     json: false,
+    rejections: false,
     at: undefined,
     args: [],
   };
@@ -57,6 +61,7 @@ export function parseCliArgs(raw: string[]): ParseCliOptions {
       else if (arg === "--llm-prompt") options.llmPrompt = true;
       else if (arg === "--loose") options.loose = true;
       else if (arg === "--json") options.json = true;
+      else if (arg === "--rejections") options.rejections = true;
     } else {
       options.args.push(arg);
     }
@@ -69,6 +74,9 @@ export function parseCliArgs(raw: string[]): ParseCliOptions {
   }
   if (options.at !== undefined && (options.llmPrompt || options.json)) {
     throw new Error("--at adds lines to the gloss report; it does not combine with --llm-prompt or --json");
+  }
+  if (options.rejections && options.llmPrompt) {
+    throw new Error("--rejections goes with the gloss report or --json, not --llm-prompt");
   }
   return options;
 }

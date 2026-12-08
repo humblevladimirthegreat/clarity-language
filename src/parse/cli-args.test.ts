@@ -26,6 +26,12 @@ describe("parseCliArgs", () => {
     assert.throws(() => parseCliArgs(["--at", "clause", "--json", "zal."]), /does not combine/);
   });
 
+  it("reads --rejections, which does not combine with --llm-prompt", () => {
+    assert.equal(parseCliArgs(["--rejections", "hanurul."]).rejections, true);
+    assert.equal(parseCliArgs(["hanurul."]).rejections, false);
+    assert.throws(() => parseCliArgs(["--rejections", "--llm-prompt", "zal."]), /goes with the gloss report/);
+  });
+
   it("rejects any other unknown flag", () => {
     assert.throws(() => parseCliArgs(["--pretty", "zal."]), /unknown flag --pretty/);
   });
