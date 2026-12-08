@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { clipTo } from "./build-output.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 
 /** The token counts of one API call, as a transcript's `message.usage` records them. */
@@ -62,8 +63,21 @@ export type ToolCallRow = {
   label: string;
 };
 
-/** A transcript's fix-loop counts: checks, failures, and what happened after a failure before the next edit. */
-export type FixLoops = { checks: number; failed: number; rerunNoEdit: number; logPeeks: number; srcGreps: number; steps: Record<string, number> };
+/** A tool call as a gap names it: its number, kind and label (clipped to 120 characters). */
+export type GapCall = { n: number; kind: string; label: string };
+
+/**
+ * The time between two consecutive API calls of a transcript: when each started, the last tool call before
+ * the gap and the first after it (null when there is none), and the background Bash runs and the Agent
+ * calls launched before the gap that had not finished when it began.
+ */
+export type Gap = { start: string; end: string; ms: number; before: GapCall | null; after: GapCall | null; running: { n: number; name: string }[] };
+
+/** The kinds of waste the Flags section lists, each named by a fixed word. */
+export type FlagKind = "rerun" | "heavy-in-unit" | "big-read" | "saved-output" | "timeout" | "continuation";
+
+/** One waste candidate of a transcript: its kind, the tool calls it names, the weighted tokens of its costly call, and what it was. */
+export type Flag = { kind: FlagKind; calls: number[]; cost: number; note: string };
 
 /** The skill listing a transcript carried. */
 export type Listing = { names: string[]; chars: number; syncedChars: number };
@@ -76,9 +90,13 @@ export type Analysis = Omit<Transcript, "lines"> & {
   comp: { input: number; cacheWrite: number; cacheRead: number; output: number; above80k: number };
   w5m: number;
   w1h: number;
+  /** The longest gap between consecutive API calls, in milliseconds. */
   gap: number;
+  /** Every gap between consecutive API calls, in order. */
+  gaps: Gap[];
   items: Item[];
-  loop: FixLoops;
+  /** The waste candidates, in call order. */
+  flags: Flag[];
   skills: string[];
   listing: Listing | undefined;
   ctx0: number;
@@ -241,12 +259,57 @@ export function failedSteps(text: string): string[] {
   return ["(other)"];
 }
 
+// ── Flags ──
+
+/** A Bash command as the flags compare it: without a leading `cd …&&`, a `timeout N`, a trailing pipe or `2>&1`, and with its spaces collapsed. */
+export const bareCommand = (command: string): string =>
+  command
+    .replace(/^\s*cd [^;&]+(;|&&)\s*/, "")
+    .replace(/^timeout \d+[smh]? /, "")
+    .replace(/\s*(2>&1)?\s*(\|[\s\S]*)?$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+/** A check whose second run with no edit between is a `rerun`: verify, npm test, build, engine-diff or round-trip. */
+export const RERUN_CHECK = /\bnpm run( -s| --silent)? (verify|build|engine-diff|round-trip)(?![\w:-])|\bnpm (run )?test(?![\w:-])/;
+/** A heavy run a worker should scope: a full verify, a bare npm test, or a build. */
+export const isHeavy = (command: string): boolean =>
+  (/\bnpm run( -s| --silent)? verify(?![\w:-])/.test(command) && !/--changed|--since|--last/.test(command)) ||
+  /\bnpm (run )?test$/.test(command) ||
+  /\bnpm run( -s| --silent)? build(?![\w:-])/.test(command);
+/** The tokens over which a Read or `cat` result is a `big-read`. */
+export const BIG_READ_TOKENS = 20_000;
+/** A result that saved its output to a file: the path it names. */
+const SAVED_TO = /Output too large[^\n]*?saved to:?\s*(\S+)/;
+/** A Bash result that says the command timed out (Claude Code's limit, or `timeout`'s exit code 124). */
+export const TIMED_OUT = /\bCommand timed out\b|^Exit code 124\b/m;
+/** The width a gap's call label is clipped to. */
+const GAP_LABEL_WIDTH = 120;
+
 // ── Per-transcript pass ──
 
-type CallRecord = { n: number; kind: string; name: string; input: ToolInput; msgId: string; before: string; inIt?: Item; outIt?: Item; resultChars?: number };
-type LoopEvent = { type: "edit" } | { type: "check"; fail: boolean; steps: string[] } | { type: "log peek" } | { type: "src grep" };
+type CallRecord = {
+  n: number;
+  kind: string;
+  name: string;
+  input: ToolInput;
+  msgId: string;
+  /** The index of its API call in the transcript's order. */
+  msgAt: number;
+  before: string;
+  inIt?: Item;
+  outIt?: Item;
+  resultChars?: number;
+  /** Whether it runs in the background (a Bash or Agent with `run_in_background`). */
+  bg: boolean;
+  /** When it finished (ms): its result, or for a background run its task notification. */
+  end?: number;
+  /** Whether its result showed a failure. */
+  failed?: boolean;
+};
+/** A flag found during the pass; its cost is the weighted tokens of call `costN`, read once the rows exist. */
+type PendingFlag = { kind: FlagKind; calls: number[]; costN: number; note: () => string };
 
-/** One transcript's spend, context sizes, carried items, fix loops, skills and tool-call rows. */
+/** One transcript's spend, context sizes, carried items, gaps, flags, skills and tool-call rows. */
 export function analyse(t: Transcript): Analysis {
   const usage = new Map<string, Usage>();
   const order: string[] = [];
@@ -254,7 +317,42 @@ export function analyse(t: Transcript): Analysis {
   const stamps = new Map<string, number>(); // message id -> first timestamp (ms)
   const items: Item[] = []; // { kind, tok, at, label, big }
   const callList: CallRecord[] = []; // { n, kind, name, input, msgId, inIt, outIt }
-  const events: LoopEvent[] = []; // check / edit / log-peek / src-grep, in order
+  const pending: PendingFlag[] = [];
+  const lastRun = new Map<string, CallRecord>(); // a check's bare command -> its last run since the last edit
+  const savedPaths = new Map<string, number>(); // a saved output's path -> the call whose result named it
+  const msgIndex = new Map<string, number>(); // message id -> its index in order
+  // The flags a tool call shows when it is issued: a rerun, a heavy run in a worker, a saved output read whole, a continuation.
+  const flagCall = (rec: CallRecord) => {
+    if (coarse(rec.kind) === "edit") lastRun.clear();
+    if (rec.name === "Bash") {
+      const cmd = bareCommand(rec.input.command ?? "");
+      if (RERUN_CHECK.test(cmd) && !/--last\b/.test(cmd)) {
+        const prev = lastRun.get(cmd);
+        if (prev) pending.push({ kind: "rerun", calls: [prev.n, rec.n], costN: rec.n, note: () => `${cmd}, after a ${prev.failed === undefined ? "run with no result" : prev.failed ? "failure" : "pass"}` });
+        lastRun.set(cmd, rec);
+      }
+      if (t.type === "worker" && isHeavy(cmd)) pending.push({ kind: "heavy-in-unit", calls: [rec.n], costN: rec.n, note: () => cmd });
+    }
+    if (rec.name === "Read" && rec.input.offset === undefined && rec.input.limit === undefined) {
+      const savedBy = savedPaths.get(rec.input.file_path ?? "");
+      if (savedBy !== undefined) pending.push({ kind: "saved-output", calls: [savedBy, rec.n], costN: rec.n, note: () => `read whole: ${rec.input.file_path}` });
+    }
+    if (rec.name === "Agent") {
+      const said = [rec.input.description, rec.input.prompt].find((s) => typeof s === "string" && /\bcontinuation\b/i.test(s));
+      if (said !== undefined) pending.push({ kind: "continuation", calls: [rec.n], costN: rec.n, note: () => clipTo(String(rec.input.description ?? said).replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
+    }
+  };
+  // The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout.
+  const flagResult = (rec: CallRecord, text: string, tok: number) => {
+    rec.failed ??= FAIL.test(text);
+    const cmd = rec.name === "Bash" ? bareCommand(rec.input.command ?? "") : "";
+    if ((rec.name === "Read" || /^cat\s+(?!>)/.test(cmd)) && tok > BIG_READ_TOKENS) {
+      pending.push({ kind: "big-read", calls: [rec.n], costN: rec.n, note: () => `${Math.round(tok / 1000)}k tokens: ${rec.name === "Read" ? rec.input.file_path : cmd}` });
+    }
+    const saved = SAVED_TO.exec(text);
+    if (saved) savedPaths.set(saved[1]!.replace(/[.,;:)]+$/, ""), rec.n);
+    if (rec.name === "Bash" && TIMED_OUT.test(text)) pending.push({ kind: "timeout", calls: [rec.n], costN: rec.n, note: () => clipTo(cmd, GAP_LABEL_WIDTH) });
+  };
   const skills: string[] = [];
   let listing: Listing | undefined;
   let textBefore = ""; // assistant text since the previous tool call
@@ -266,8 +364,15 @@ export function analyse(t: Transcript): Analysis {
     } catch {
       continue;
     }
+    // A background run's task notification marks when it finished.
+    if (l.includes("<task-notification>") && o.timestamp) {
+      for (const m of l.matchAll(/<tool-use-id>(\w+)<\/tool-use-id>/g)) {
+        const rec = tools.get(m[1]!)?.rec;
+        if (rec?.bg && rec.end === undefined) rec.end = Date.parse(o.timestamp);
+      }
+    }
     if (o.type === "assistant" && o.message?.id) {
-      if (!usage.has(o.message.id)) order.push(o.message.id);
+      if (!usage.has(o.message.id)) msgIndex.set(o.message.id, order.push(o.message.id) - 1);
       usage.set(o.message.id, o.message.usage);
       if (!stamps.has(o.message.id) && o.timestamp) stamps.set(o.message.id, Date.parse(o.timestamp));
       for (const c of o.message.content ?? []) {
@@ -275,17 +380,19 @@ export function analyse(t: Transcript): Analysis {
           const kind = kindOf(c.name, c.input);
           // A tool_use can repeat on later lines of the same message: one call record per id.
           const seen = tools.get(c.id)?.rec;
-          const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input: c.input ?? {}, msgId: o.message.id, before: textBefore };
+          const input: ToolInput = c.input ?? {};
+          const bg = (c.name === "Bash" || c.name === "Agent") && input.run_in_background === true;
+          const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId: o.message.id, msgAt: msgIndex.get(o.message.id)!, before: textBefore, bg };
           if (!seen) {
             callList.push(rec);
             textBefore = "";
+            flagCall(rec);
           }
           tools.set(c.id, { name: c.name, input: c.input ?? {}, kind, rec });
           const inputTok = repoTok(JSON.stringify(c.input ?? {}));
           const inIt = item({ kind: coarse(kind) === "edit" || kind === "subagent" ? coarse(kind) : "tool input", tok: inputTok, at: order.length });
           items.push(inIt);
           rec.inIt ??= inIt;
-          if (coarse(kind) === "edit") events.push({ type: "edit" });
           if (c.name === "Skill") skills.push(c.input?.skill ?? "?");
         } else if (c.type === "text") {
           items.push(item({ kind: "assistant text", tok: proseTok(c.text ?? ""), at: order.length }));
@@ -304,13 +411,8 @@ export function analyse(t: Transcript): Analysis {
           if (tool?.rec) {
             tool.rec.outIt = outIt;
             tool.rec.resultChars = text.length;
-          }
-          if (kind === "check") events.push({ type: "check", fail: FAIL.test(text), steps: FAIL.test(text) ? failedSteps(text) : [] });
-          else if (kind.startsWith("exploration")) {
-            const cmd = tool?.name === "Bash" ? tool.input.command ?? "" : tool?.input.file_path ?? "";
-            if (/tmp\/\S*\.log|tool-results|\/tasks\/\S+\.output/.test(cmd)) events.push({ type: "log peek" });
-            else if (/\b(grep|rg)\b/.test(cmd) && /\b(src|scripts)\//.test(cmd)) events.push({ type: "src grep" });
-            else if (tool?.name === "Grep" && /\b(src|scripts)\b/.test(tool.input.path ?? "")) events.push({ type: "src grep" });
+            if (!tool.rec.bg && o.timestamp) tool.rec.end ??= Date.parse(o.timestamp);
+            flagResult(tool.rec, text, outIt.tok);
           }
         } else if (c.type === "text") {
           items.push(item({ kind: o.isMeta ? "reminders" : "user text", tok: proseTok(c.text ?? ""), at: order.length + 1 }));
@@ -347,29 +449,6 @@ export function analyse(t: Transcript): Analysis {
     it.carry = later > 0 ? it.tok * (2 + 0.1 * Math.max(0, later - 1)) : 0;
     it.early = it.at <= n / 4;
   }
-  // Fix loops: after a failed check, until the next edit.
-  const loop: FixLoops = { checks: 0, failed: 0, rerunNoEdit: 0, logPeeks: 0, srcGreps: 0, steps: {} };
-  let failing = false;
-  let editedSinceFail = true;
-  for (const e of events) {
-    if (e.type === "edit") {
-      editedSinceFail = true;
-      continue;
-    }
-    if (e.type === "check") {
-      loop.checks++;
-      if (failing && !editedSinceFail) loop.rerunNoEdit++;
-      failing = e.fail;
-      editedSinceFail = false;
-      if (e.fail) {
-        loop.failed++;
-        for (const s of e.steps) loop.steps[s] = (loop.steps[s] ?? 0) + 1;
-      }
-      continue;
-    }
-    if (failing && !editedSinceFail && e.type === "log peek") loop.logPeeks++;
-    if (failing && !editedSinceFail && e.type === "src grep") loop.srcGreps++;
-  }
   const w5m = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_5m_input_tokens ?? 0), 0);
   const w1h = calls.reduce((a, u) => a + (u.cache_creation?.ephemeral_1h_input_tokens ?? 0), 0);
   const times = order.map((id) => stamps.get(id)).filter((x): x is number => Number.isFinite(x));
@@ -393,8 +472,34 @@ export function analyse(t: Transcript): Analysis {
     carry: (r.inIt?.carry ?? 0) + (r.outIt?.carry ?? 0),
     label: callLabel(r.name, r.input),
   }));
+  const gaps = gapsOf(order, stamps, callList);
+  const flags: Flag[] = pending.map((p) => {
+    const row = toolCalls[p.costN - 1];
+    return { kind: p.kind, calls: p.calls, cost: (row?.ownCost ?? 0) + (row?.carry ?? 0), note: p.note() };
+  });
   const { lines: _lines, ...rest } = t;
-  return { ...rest, toolCalls, n, cost, comp, w5m, w1h, gap, items, loop, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
+  return { ...rest, toolCalls, n, cost, comp, w5m, w1h, gap, gaps, items, flags, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
+}
+
+/** A tool call as a gap names it, its label clipped to 120 characters. */
+const gapCall = (r: CallRecord): GapCall => ({ n: r.n, kind: r.kind, label: clipTo(`${r.name}: ${r.name === "Bash" ? (r.input.command ?? "") : (r.input.file_path ?? r.input.pattern ?? r.input.skill ?? r.input.description ?? "")}`.replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
+
+/** Every gap between consecutive API calls (both with a timestamp), with the tool calls around it and the background work still running. */
+function gapsOf(order: string[], stamps: Map<string, number>, callList: CallRecord[]): Gap[] {
+  const gaps: Gap[] = [];
+  const watched = callList.filter((r) => r.bg || r.name === "Agent");
+  let next = 0; // the first tool call issued at or after API call i
+  for (let i = 1; i < order.length; i++) {
+    while (next < callList.length && callList[next]!.msgAt < i) next++;
+    const from = stamps.get(order[i - 1]!);
+    const to = stamps.get(order[i]!);
+    if (from === undefined || to === undefined || !Number.isFinite(from) || !Number.isFinite(to)) continue;
+    const before = next > 0 ? callList[next - 1]! : null;
+    const after = next < callList.length ? callList[next]! : null;
+    const running = watched.filter((r) => r.msgAt < i && (r.end === undefined || r.end > from)).map((r) => ({ n: r.n, name: r.name }));
+    gaps.push({ start: new Date(from).toISOString(), end: new Date(to).toISOString(), ms: to - from, before: before && gapCall(before), after: after && gapCall(after), running });
+  }
+  return gaps;
 }
 
 // ── Hook fires ──

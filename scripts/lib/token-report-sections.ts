@@ -3,8 +3,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { clipTo } from "./build-output.ts";
 import { agentType, SCRATCH } from "./token-report-parse.ts";
-import type { Analysis, HookFire, ToolCallRow, ToolInput } from "./token-report-parse.ts";
+import type { Analysis, GapCall, HookFire, ToolCallRow, ToolInput } from "./token-report-parse.ts";
 
 /** `x` as a share of `of`, to one decimal place. */
 export const pct = (x: number, of: number): string => `${((100 * x) / of).toFixed(1)}%`;
@@ -74,17 +75,33 @@ export function largestLines(all: Analysis[]): string[] {
   return out;
 }
 
-// ── Fix loops and subagents ──
+// ── Flags, gaps and subagents ──
 
-/** The *Fix loops* section: check runs, failures, failing steps, and what came after a failure before the next edit. */
-export function fixLoopLines(all: Analysis[]): string[] {
-  const out = ["\n## Fix loops"];
-  const loops = all.map((x) => x.loop);
-  const steps: Record<string, number> = {};
-  for (const l of loops) for (const [s, c] of Object.entries(l.steps)) steps[s] = (steps[s] ?? 0) + c;
-  out.push(`  check runs ${sum(loops, (l) => l.checks)}, failed ${sum(loops, (l) => l.failed)}`);
-  out.push(`  failing steps: ${Object.entries(steps).sort((a, b) => b[1] - a[1]).map(([s, c]) => `${s} ${c}`).join(", ") || "none"}`);
-  out.push(`  after a failure, before the next edit: re-runs ${sum(loops, (l) => l.rerunNoEdit)}, log / saved-output reads ${sum(loops, (l) => l.logPeeks)}, src/ or scripts/ greps ${sum(loops, (l) => l.srcGreps)}`);
+/** A transcript as the Flags and gap rows name it: `main <session>`, or `sub <id> <description>`. */
+export const transcriptName = (x: Analysis): string => (x.sub ? `sub ${x.id.slice(0, 8)} ${clipTo(x.desc || x.type, 40)}` : `main ${x.session.slice(0, 8)}`);
+
+/** The *Flags* section: one row per waste candidate (kind, transcript, call numbers, weighted tokens, what), in transcript and call order. */
+export function flagLines(all: Analysis[]): string[] {
+  const rows = all.flatMap((x) => x.flags.map((f) => ({ x, f })));
+  const counts: Record<string, number> = {};
+  for (const { f } of rows) counts[f.kind] = (counts[f.kind] ?? 0) + 1;
+  const out = [`\n## Flags: kind, transcript, calls, weighted tokens, what (${rows.length} candidates${rows.length ? `: ${Object.entries(counts).map(([kind, c]) => `${kind} ${c}`).join(", ")}` : ""})`];
+  for (const { x, f } of rows) out.push(`  ${f.kind.padEnd(14)} ${transcriptName(x)}  calls ${f.calls.join(", ")}  ${k(f.cost)}  ${f.note}`);
+  if (!rows.length) out.push("  none");
+  return out;
+}
+
+/** The `--gaps` section: every gap between consecutive API calls longer than `minutes`, with the calls around it and the background work still running. */
+export function gapLines(all: Analysis[], minutes: number): string[] {
+  const rows = all.flatMap((x) => x.gaps.filter((g) => g.ms > minutes * 60_000).map((g) => ({ x, g })));
+  const out = [`\n## Gaps over ${minutes} min between calls (${rows.length}): length, from, transcript; the calls before and after`];
+  const call = (c: GapCall | null) => (c ? `${c.n} ${c.kind}  ${c.label}` : "none");
+  for (const { x, g } of rows) {
+    out.push(`  ${(g.ms / 60_000).toFixed(1)} min  ${g.start.slice(0, 16).replace("T", " ")}  ${transcriptName(x)}${g.running.length ? `  background running: ${g.running.map((r) => `${r.name} ${r.n}`).join(", ")}` : ""}`);
+    out.push(`    before: ${call(g.before)}`);
+    out.push(`    after:  ${call(g.after)}`);
+  }
+  if (!rows.length) out.push("  none");
   return out;
 }
 

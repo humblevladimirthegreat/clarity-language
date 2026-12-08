@@ -14,7 +14,12 @@ export const LINE_WIDTH = 200;
 
 /** A line cut to {@link LINE_WIDTH}, saying how much was cut. */
 export function clip(line: string): string {
-  return line.length <= LINE_WIDTH ? line : `${line.slice(0, LINE_WIDTH)}… (+${line.length - LINE_WIDTH} chars)`;
+  return clipTo(line, LINE_WIDTH);
+}
+
+/** A line cut to `width` characters, saying how much was cut. */
+export function clipTo(line: string, width: number): string {
+  return line.length <= width ? line : `${line.slice(0, width)}… (+${line.length - width} chars)`;
 }
 
 /** Lines that count or report success: useful in the log, noise in a failure footer. */

@@ -27,6 +27,10 @@
 //                      tmp/logs/token-report-calls.txt, naming the file.
 //   --top N            with --calls: per transcript, only the N rows with the largest cost plus carry,
 //                      in call order, and a line saying how many rows were left out
+//   --gaps <minutes>   every gap between consecutive API calls of the selected transcripts longer than
+//                      that many minutes (a number, such as 2 or 0.5): its length, when it began, the
+//                      tool call before and after it (number, kind, label clipped to 120 characters),
+//                      and the background Bash runs and Agent calls still running in it
 //   --show <t>:<from>-<to>  only this section: tool calls <from> to <to> of transcript <t> (a subagent id
 //                      prefix, or main for the session given by --session), each with its number, cost,
 //                      the assistant text before it and its tool input (each trimmed to about 300
@@ -38,6 +42,17 @@
 //   deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted per
 //   hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
 //   when the file is missing or no line matches.
+//   The Flags section lists each waste candidate of the selected transcripts with its transcript, tool
+//   call numbers and the weighted tokens (cost plus carry) of its costly call, named by one word:
+//     rerun          a verify, npm test, build, engine-diff or round-trip command run again with no Edit,
+//                    Write or editing Bash between, saying whether the run before failed or passed
+//     heavy-in-unit  a full npm run verify (no --changed or --since), a bare npm test or an npm run build
+//                    in a worker's transcript
+//     big-read       a Read or a cat whose result is over 20k tokens
+//     saved-output   a Read with no offset or limit of a file a result named after "Output too large …
+//                    saved to"
+//     timeout        a Bash result saying the command timed out (or timeout's exit code 124)
+//     continuation   an Agent launch whose description or prompt names a continuation
 //
 // Costs are weighted by relative price: input 1×, cache write 2× (1 h) or 1.25× (5 min), cache
 // read 0.1×, output 5×. Token sizes of carried items are estimated at 3.6 characters per token,
@@ -62,7 +77,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
-import { cacheGapLines, callLines, carryLines, fixLoopLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
+import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -78,6 +93,7 @@ function parseArgs(argv) {
     calls: false,
     top: undefined,
     show: undefined,
+    gaps: undefined,
     dir: path.join(os.homedir(), ".claude", "projects", root.replace(/[^A-Za-z0-9]/g, "-")),
   };
   let explicitSince = false;
@@ -87,9 +103,9 @@ function parseArgs(argv) {
       opts.calls = true;
       continue;
     }
-    const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show" }[flag];
+    const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps" }[flag];
     if (!key || argv[i + 1] === undefined) {
-      console.error(`Unknown or incomplete argument: ${flag}\nUsage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH] [--agent ID_OR_TEXT|main] [--session ID[,ID…]] [--calls [--top N]] [--show AGENT|main:FROM-TO]`);
+      console.error(`Unknown or incomplete argument: ${flag}\nUsage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH] [--agent ID_OR_TEXT|main] [--session ID[,ID…]] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main:FROM-TO]`);
       process.exit(2);
     }
     opts[key] = argv[++i];
@@ -100,6 +116,13 @@ function parseArgs(argv) {
     opts.top = Number(opts.top);
     if (!Number.isInteger(opts.top) || opts.top < 1) {
       console.error("--top takes a whole number of rows, such as --top 15");
+      process.exit(2);
+    }
+  }
+  if (opts.gaps !== undefined) {
+    opts.gaps = Number(opts.gaps);
+    if (!Number.isFinite(opts.gaps) || opts.gaps < 0) {
+      console.error("--gaps takes a number of minutes, such as --gaps 2");
       process.exit(2);
     }
   }
@@ -177,7 +200,7 @@ console.log(
 print(spendLines(all));
 print(carryLines(all));
 print(largestLines(all));
-print(fixLoopLines(all));
+print(flagLines(all));
 print(subagentLines(all, { mainOnly }));
 print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
 if (opts.session) {
@@ -186,3 +209,4 @@ if (opts.session) {
 print(skillLines(all));
 if (opts.calls) print(callLines(all, { top: opts.top, root }));
 print(cacheGapLines(all));
+if (opts.gaps !== undefined) print(gapLines(all, opts.gaps));

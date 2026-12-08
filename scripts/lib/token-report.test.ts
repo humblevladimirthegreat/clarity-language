@@ -200,3 +200,87 @@ describe("token-report", () => {
     assert.doesNotMatch(runWith(log, "--session", "aaaa"), /## Hook fires/);
   });
 });
+
+/** A main session with gaps of 3, 1 and 4 minutes; a background build runs through the first and finishes in the second. */
+function gappedTranscript(): string {
+  const at = (min: number, sec = 0) => `2026-01-01T10:${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.000Z`;
+  const msg = (id: string, time: string, content: object[]) => ({ type: "assistant", timestamp: time, message: { id, usage: usage(1000), content } });
+  const result = (id: string, time: string, content: string) => ({ type: "user", timestamp: time, message: { content: [{ type: "tool_result", tool_use_id: id, content }] } });
+  const out = [
+    msg("g1", at(0), [{ type: "tool_use", id: "tg1", name: "Bash", input: { command: "npm run build", run_in_background: true } }]),
+    result("tg1", at(0, 1), "Command running in background with ID: b1."),
+    msg("g2", at(3), [{ type: "tool_use", id: "tg2", name: "Read", input: { file_path: "docs/a.md" } }]),
+    result("tg2", at(3, 1), "short"),
+    { type: "user", timestamp: at(3, 30), message: { content: "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>tg1</tool-use-id>\n<status>completed</status>\n</task-notification>" } },
+    msg("g3", at(4), [{ type: "text", text: "The build is done." }]),
+    msg("g4", at(8), [{ type: "tool_use", id: "tg4", name: "Bash", input: { command: "ls docs" } }]),
+    result("tg4", at(8, 1), "a.md"),
+    msg("g5", at(8, 10), [{ type: "text", text: "done" }]),
+  ];
+  return out.map((o) => JSON.stringify(o)).join("\n") + "\n";
+}
+
+describe("token-report --gaps and Flags", () => {
+  let dir = "";
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), "ageben-token-report-flags-"));
+    writeFileSync(join(dir, "gggg7777.jsonl"), gappedTranscript());
+    writeFileSync(join(dir, "ffff5555.jsonl"), transcript([bash("ls")]));
+    const subs = join(dir, "ffff5555", "subagents");
+    mkdirSync(subs, { recursive: true });
+    writeFileSync(join(subs, "agent-w1w1w1.meta.json"), JSON.stringify({ description: "Unit W1", agentType: "worker" }));
+    const saved = "/tmp/claude/tool-results/abc.txt";
+    writeFileSync(
+      join(subs, "agent-w1w1w1.jsonl"),
+      transcript([
+        bash("npm run verify -- --changed", "verify: FAIL\nfailed: grammar rows"),
+        bash("cd /repo && npm run verify -- --changed 2>&1 | tail -5", "verify: PASS"),
+        bash("npm run verify -- --changed", "verify: PASS"),
+        { name: "Edit", input: { file_path: "src/a.ts", old_string: "a", new_string: "b" }, result: "ok" },
+        bash("npm run verify -- --changed", "verify: PASS"),
+        bash("npm test", "ℹ pass 3"),
+        { name: "Read", input: { file_path: "docs/big.md" }, result: "x".repeat(80_000) },
+        bash("grep -rn foo src", `Output too large (80KB). Full output saved to: ${saved}\n\nPreview (first 2KB):`),
+        { name: "Read", input: { file_path: saved }, result: "foo" },
+        { name: "Read", input: { file_path: saved, offset: 1, limit: 10 }, result: "foo" },
+        bash("sleep 999", "Command timed out after 2m 0.0s"),
+        { name: "Agent", input: { description: "Unit W1 continuation", prompt: "Carry on." }, result: "done" },
+      ]),
+    );
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const run = (...args: string[]) => execFileSync("node", ["scripts/token-report.mjs", "--dir", dir, "--since", "2020-01-01", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+
+  it("--gaps 2 lists the 3- and 4-minute gaps with the calls around them, not the 1-minute one, and marks the background build", () => {
+    const out = run("--session", "gggg", "--gaps", "2");
+    const section = out.slice(out.indexOf("## Gaps over 2 min"));
+    assert.match(section, /^## Gaps over 2 min between calls \(2\)/);
+    assert.match(section, /\n {2}3\.0 min {2}2026-01-01 10:00 {2}main gggg7777 {2}background running: Bash 1\n {4}before: 1 check {2}Bash: npm run build\n {4}after: {2}2 exploration {2}Read: docs\/a\.md\n/);
+    assert.match(section, /\n {2}4\.0 min {2}2026-01-01 10:04 {2}main gggg7777\n {4}before: 2 exploration {2}Read: docs\/a\.md\n {4}after: {2}3 exploration {2}Bash: ls docs/);
+    assert.doesNotMatch(section, /1\.0 min/);
+    assert.doesNotMatch(run("--session", "gggg"), /## Gaps over/);
+    assert.match(run("--session", "gggg", "--gaps", "5"), /## Gaps over 5 min between calls \(0\)[^\n]*\n {2}none/);
+  });
+
+  it("the Flags section lists one row per candidate kind, and not a check rerun after an edit", () => {
+    const out = run("--session", "ffff");
+    const section = out.slice(out.indexOf("## Flags"), out.indexOf("## Subagents"));
+    const rows = section.split("\n").filter((l) => /^ {2}\S/.test(l));
+    const row = (kind: string, calls: string) => rows.find((l) => l.startsWith(`  ${kind.padEnd(14)} sub w1w1w1 Unit W1  calls ${calls}  `));
+    assert.match(section, /^## Flags: kind, transcript, calls, weighted tokens, what \(7 candidates: rerun 2, heavy-in-unit 1, big-read 1, saved-output 1, timeout 1, continuation 1\)/);
+    assert.match(row("rerun", "1, 2") ?? "", /npm run verify -- --changed, after a failure$/);
+    assert.match(row("rerun", "2, 3") ?? "", /npm run verify -- --changed, after a pass$/);
+    assert.match(row("heavy-in-unit", "6") ?? "", /\d+k {2}npm test$/);
+    assert.match(row("big-read", "7") ?? "", /22k tokens: docs\/big\.md$/);
+    assert.match(row("saved-output", "8, 9") ?? "", /read whole: \/tmp\/claude\/tool-results\/abc\.txt$/);
+    assert.match(row("timeout", "11") ?? "", /sleep 999$/);
+    assert.match(row("continuation", "12") ?? "", /Unit W1 continuation$/);
+    assert.equal(rows.length, 7);
+    assert.doesNotMatch(section, /calls (4, 5|5)\b/);
+  });
+
+  it("flags no heavy run outside a worker, and says none when nothing is flagged", () => {
+    assert.match(run("--session", "gggg"), /## Flags: kind, transcript, calls, weighted tokens, what \(0 candidates\)\n {2}none/);
+  });
+});

@@ -36,8 +36,12 @@ describe("token-report-parse", () => {
     assert.equal(a.n, 3);
     assert.equal(a.cost, 210 + 685 + 235);
     assert.equal(a.gap, 150_000);
-    assert.equal(a.loop.failed, 1);
-    assert.deepEqual(a.loop.steps, { "grammar rows": 1 });
+    assert.deepEqual(a.flags, []);
+    assert.deepEqual(
+      a.gaps.map((g) => [g.ms, g.before?.n, g.after?.n ?? null]),
+      [[30_000, 1, 2], [150_000, 2, null]],
+    );
+    assert.deepEqual(a.gaps[1]!.before, { n: 2, kind: "check", label: "Bash: npm run verify -- --changed" });
     assert.deepEqual(
       a.toolCalls.map(({ n, msgId, ownCost, kind, tok, ctx, resultChars, before, label }) => ({ n, msgId, ownCost, kind, tok, ctx, resultChars, before, label })),
       [
