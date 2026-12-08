@@ -136,7 +136,10 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const r of file.everyProgram ?? []) checkRule(r.id, r.rule, add);
     for (const r of file.pairExceptions ?? []) if (Array.isArray(r.rules)) for (const rule of r.rules) checkRule(pairName(r), rule, add);
-    for (const f of file.families ?? []) checkBoundaryCells(f, add);
+    for (const f of file.families ?? []) {
+      checkBoundaryCells(f, add);
+      checkFamilyTraits(f, add);
+    }
     for (const m of file.memberEnglish ?? []) {
       const members = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)[m.set]?.members ?? [];
       if (!members.includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
@@ -573,7 +576,15 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
   }
 }
 
-export type StatusItem = { id: string; status: "open" | "closed" | "ruled" | "noStatus" | "noRow" };
+/** A family row states its scope traits (traits.ts): the four every family has, reach, order, layer and owner. */
+function checkFamilyTraits(f: FamilyRow, add: Add): void {
+  const where = "see the glossary (clause.md#which-covers-which) and src/grammar/traits.ts";
+  if (!f.traits) return add(`family ${f.family}`, "field", `a family row states its traits: reach, order, layer and owner; ${where}`);
+  const missing = (["reach", "order", "layer", "owner"] as const).filter((t) => f.traits![t] === undefined);
+  if (missing.length) add(`family ${f.family}`, "field", `traits lacks ${missing.join(", ")}; ${where}`);
+}
+
+export type StatusItem ={ id: string; status: "open" | "closed" | "ruled" | "noStatus" | "noRow" };
 
 /**
  * Each rejection id with the status some row gives it: `open` or `closed` from a word rule or a construction row

@@ -1,6 +1,6 @@
 // The row types of the grammar tables (executable-grammar-tables pilot; a draft that the pilot's rows settle).
 //
-// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts and the generated files holds
+// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, traits.ts, trait-badge.ts and the generated files holds
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
@@ -12,6 +12,7 @@ import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel
 import type { OverlayKind } from "../lexicon-search.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
+import type { Traits } from "./traits.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
@@ -851,6 +852,11 @@ export type MemberRow = {
   wrap?: Wrap[];
   /** The frames this member composes with by its wrap (an allow list, as on the family row). */
   composesWith?: FrameRef[];
+  /**
+   * The scope traits where this member's differ from its family's (traits.ts; `effectiveTraits` lays them over the
+   * family's). Stated, not yet derived from: traits.test.ts holds them to today's fields.
+   */
+  traits?: Partial<Traits>;
 };
 
 /** What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. */
@@ -891,6 +897,11 @@ export type FamilyRow = {
   wrap?: Wrap[];
   /** The frames it composes with by its wrap (a family, or `family.member`); any other pair keeps today's result (an allow list). */
   composesWith?: FrameRef[];
+  /**
+   * The family's scope traits: reach, order, layer, owner, and its carry and doubling where it has them (traits.ts).
+   * Stated, not yet derived from: traits.test.ts holds them to `seat`, `order`, `remark`, `escapes`, `carries` and `asks`.
+   */
+  traits?: Traits;
 };
 
 // ---- one file ----

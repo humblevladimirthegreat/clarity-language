@@ -13,6 +13,7 @@ export const grammar = {
       anchor: "speech-moves.md#speech-act-statement-question-command",
       seat: "edge",
       order: "text",
+      traits: { reach: "sentence", order: "text", layer: "act", owner: "speaker", carry: "thread", doubling: "intensify" },
       self: true,
       textCites: [
         {
@@ -52,6 +53,7 @@ export const grammar = {
       anchor: "speech-moves.md#vocative",
       seat: "edge",
       order: "commutes",
+      traits: { reach: "sentence", order: "free", layer: "act", owner: "speaker", carry: "address", doubling: "free" },
       orderCite: { anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims." },
       self: true,
       forms: [{ key: "edge:vocative", reach: "clause", anchor: "speech-moves.md#vocative", note: "Names the addressee (`party`); in the scope record, and commutes with every frame. The log gives each turn its `addressees` (`LogEntry`): its own calls, the frames on its utterance's first body; else its speaker's last call since anyone's goodbye; else, with two speakers, the other one (decision D16 of `solver-coverage.md`). A reading with only a call claims nothing" }],

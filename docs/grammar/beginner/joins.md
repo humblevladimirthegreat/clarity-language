@@ -546,6 +546,9 @@ family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:
   in a short reply: carried
   boundary: binder
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [from its place to the period](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`. Both vowels sit in one word, so say them in order and then the ending. (cue: think of `u` as *undo*, then `a` as *add*)
 

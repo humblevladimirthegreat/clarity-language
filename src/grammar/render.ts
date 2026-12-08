@@ -472,17 +472,11 @@ export function stripBlocks(markdown: string): string {
   return out.join("\n");
 }
 
-const ANCHOR_LINE = /^<a id="[^"]*"><\/a>\s*$/;
-const SUMMARY_LINE = /^<!-- Agent summary:/;
+export const ANCHOR_LINE = /^<a id="[^"]*"><\/a>\s*$/;
+export const SUMMARY_LINE = /^<!-- Agent summary:/;
 
-/**
- * A page's Markdown with its blocks in place: the old blocks taken out, then each block under the heading of the
- * section its anchor lands in, after the heading's `<a id>` lines and its agent summary; blocks at one place keep the
- * order of `blocks`. `unplaced`: the anchors no heading holds.
- */
-export function placeBlocks(markdown: string, blocks: readonly Block[]): { markdown: string; unplaced: string[] } {
-  const lines = stripBlocks(markdown).split("\n");
-  const text = lines.join("\n");
+/** Each heading id and `<a id>` anchor of a page's text, by the line of the heading whose section holds it. */
+export function headingLines(text: string): Map<string, number> {
   const headings = grammarHeadings(text);
   const lineAt = (offset: number) => text.slice(0, offset).split("\n").length - 1;
   const headingLine = new Map<string, number>(headings.map((h) => [h.id, lineAt(h.offset)]));
@@ -491,6 +485,17 @@ export function placeBlocks(markdown: string, blocks: readonly Block[]): { markd
     const before = headings.filter((h) => h.offset <= a.offset).at(-1);
     if (before) headingLine.set(a.id, lineAt(before.offset));
   }
+  return headingLine;
+}
+
+/**
+ * A page's Markdown with its blocks in place: the old blocks taken out, then each block under the heading of the
+ * section its anchor lands in, after the heading's `<a id>` lines and its agent summary; blocks at one place keep the
+ * order of `blocks`. `unplaced`: the anchors no heading holds.
+ */
+export function placeBlocks(markdown: string, blocks: readonly Block[]): { markdown: string; unplaced: string[] } {
+  const lines = stripBlocks(markdown).split("\n");
+  const headingLine = headingLines(lines.join("\n"));
   const at = new Map<number, string[]>();
   const unplaced: string[] = [];
   for (const b of blocks) {

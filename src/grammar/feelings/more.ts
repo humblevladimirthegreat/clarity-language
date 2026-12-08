@@ -10,6 +10,7 @@ export const grammar = {
       anchor: "feelings.md#speaker-attitude",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "remark", owner: "speaker", doubling: "free" },
       // `attitude × force` is derived from this remark (`derive`, scope-profiles.ts), not a pair exception.
       remark: { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:" },
       escapes: { holder: { anchor: "holder.md#what-the-holder-covers" } },

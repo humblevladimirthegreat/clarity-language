@@ -138,6 +138,7 @@ export const grammar = {
       anchor: "contrary-to.md#contrary-to-stance",
       seat: "body",
       order: "text",
+      traits: { reach: "operand", order: "none", layer: "remark", owner: "view" },
       remark: { anchor: "contrary-to.md#contrary-to-stance", quote: "In a question, `uom` and its stance stay yours and outside what is asked" },
       // `uom` and the stance or intention word right after it are one frame (the operand), so a stance or intention
       // elsewhere in the clause is a frame of its own and commutes with it (scope-profiles.ts, rule `operand`).
@@ -164,6 +165,7 @@ export const grammar = {
       anchor: "mirative.md#mirative",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
       remark: { anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours." },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "intention", "ability", "phase", "residue", "occasion"] }],
       forms: [{ key: "overlay:mirative:th", reach: "clause", anchor: "mirative.md#mirative" }],

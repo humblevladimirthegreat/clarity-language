@@ -242,6 +242,7 @@ export const grammar = {
       anchor: "joins.md#everything-ua",
       seat: "body",
       order: "text",
+      traits: { reach: "onward", order: "text", layer: "claim", owner: "view", doubling: "nest" },
       self: true,
       textCites: [
         {

@@ -12,10 +12,11 @@
 // quote is checked like a cite (`verdictProblems`), so a reworded sentence loses its verdict.
 // A sentence counts as `cited` when it sits in a section some row cites (the report on an unjudged page counts those);
 // a section's span runs to its next heading of the same or a higher level, as the cite check's does.
-// Prose only: front matter, HTML comments (the generated blocks, agent summaries), fenced code, block quotes (the
-// examples), tables, headings and a `## See also` section are skipped. Inline code is kept, masked, so a sentence
-// never splits inside it.
+// Prose only: front matter, HTML comments (the generated blocks, agent summaries), a trait badge's generated region
+// (trait-badge.ts), fenced code, block quotes (the examples), tables, headings and a `## See also` section are
+// skipped. Inline code is kept, masked, so a sentence never splits inside it.
 import { citesIn, normalizeQuote, splitAnchor } from "../grammar/check.js";
+import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { pageSections } from "./learning-order.js";
@@ -150,6 +151,7 @@ function proseSpans(markdown: string): Span[] {
   let at = 0;
   let fence = false;
   let comment = false;
+  let badge = false;
   let front = markdown.startsWith("---\n");
   let first = true;
   for (const line of markdown.split("\n")) {
@@ -163,6 +165,10 @@ function proseSpans(markdown: string): Span[] {
     }
     if (comment) {
       if (trimmed.includes("-->")) comment = false;
+      continue;
+    }
+    if (badge || trimmed === BADGE_START) {
+      badge = trimmed !== BADGE_END;
       continue;
     }
     if (trimmed.startsWith("<!--")) {

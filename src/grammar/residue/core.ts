@@ -103,6 +103,7 @@ export const grammar = {
       anchor: "residue-and-former.md#residue",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "attitude", "sake", "intention", "ability"] }],
       members: [
         {
@@ -143,6 +144,7 @@ export const grammar = {
       anchor: "notional.md#notional-as-if-framing",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "ground", owner: "view", carry: "frame" },
       holderSeam: { anchor: "notional.md#follow-up-endings-notional" },
       seamHost: true,
       forms: [

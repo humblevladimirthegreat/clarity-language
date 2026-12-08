@@ -10,6 +10,7 @@ export const grammar = {
       anchor: "can-and-cant.md#ability",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       // Only the clause.md cite: a second cite would add a text anchor the hand profile (scope-profiles.ts) lacks.
       // `ability × intention` is named by the `intention` row (intention/core.ts).
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude"] }],

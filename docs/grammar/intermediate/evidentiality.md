@@ -488,6 +488,9 @@ row stance.channel.grounds | predicate | allowed
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Backs the claim](/clause#which-covers-which) · Carry: your later statements, until a written statement word · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *judging by*, *going by*, and *given that* name the **grounds** for a claim: the fact that tells you it holds. The three reasoned channels take grounds: CLUES (`theyom`, from clues), PATTERN (`thubom`, from cases that repeat) and DEDUCED (`thanam`, from premises). Each one takes `blarl` as its `/b/`. The main sentence stops after `blarl`, and the next sentence is the grounds, as in any [dependent clause](/dependents#dependent-clauses). That way one sentence holds the claim, the strength of your grounds, and the grounds themselves.
 

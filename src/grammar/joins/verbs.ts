@@ -453,6 +453,7 @@ export const grammar = {
       anchor: "joins.md#negation-u",
       seat: "body",
       order: "text",
+      traits: { reach: "clause", order: "text", layer: "claim", owner: "view" },
       textCites: [
         {
           cites: [{ anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "The claim itself is untouched." }],

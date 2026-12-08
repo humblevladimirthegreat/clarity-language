@@ -1593,7 +1593,7 @@
     "reads": []
   },
   "src/grammar/check.test.ts": {
-    "hash": "268e7ece65c2",
+    "hash": "4c2a13b7d0be",
     "reads": []
   },
   "src/grammar/every-program.test.ts": {
@@ -1610,6 +1610,14 @@
   },
   "src/grammar/render.test.ts": {
     "hash": "bd5df56abd68",
+    "reads": []
+  },
+  "src/grammar/trait-badge.test.ts": {
+    "hash": "6990ce17c09b",
+    "reads": []
+  },
+  "src/grammar/traits.test.ts": {
+    "hash": "513999759ee2",
     "reads": []
   },
   "src/grammar/word-shapes.test.ts": {
