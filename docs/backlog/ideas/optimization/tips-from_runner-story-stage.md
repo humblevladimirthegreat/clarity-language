@@ -21,23 +21,3 @@ The run cost about 3.5M weighted tokens ($11.25): the planner 0.7M and its six r
 ## Open questions
 
 - **Where does the rule go?** The options are `planner.md` alone, `planning.md` alone, or both. **Recommendation:** `planner.md` alone (one sentence), since the planner reads it every launch and the plan-check cannot test it. Confidence: medium.
-
-## Ledger watch
-
-- OPT-003: not exercised, no rows unit in either phase
-- OPT-011: not exercised, 0 Bash calls of the 2 conductors ran to a timeout (longest the full verify, about 1.8 min), each background baseline had ended, and both processes exited 0.2 s after their last entry
-- OPT-016: not exercised, no unit ran `engine-diff`
-- OPT-017: not exercised, no unit spent calls correcting a move target or anchor (V2's `move-decl` ran once with `--dry-run` and once for real)
-- OPT-018: not exercised, the planner applied no trial change; the P1 conductor's recount of `merging` sites (calls 10 to 13) matched the plan's 29 files
-- OPT-020: not exercised, no unit touched a judged page
-- OPT-023: not exercised, `brief --phase` printed no *no units to brief* in the planner's 2 runs or either conductor's
-- OPT-024: not exercised, no unit edited a file under `data/`
-- OPT-025: not exercised, no `grammar rows` failure
-- OPT-026: not exercised, a queue run has no runner session
-- OPT-027: not exercised, both conductors exited 0
-- OPT-030: not exercised, V2 read `scripts/runner-ui/page.ts` (1,054 lines) in 3 ranges of 100 to 130 lines, never whole
-- OPT-031: not exercised, no `engine-diff` save. P1's baseline build left `src/generated/word-parser.js` modified, `unit-worktree add` refused once, and the classifier denied `git checkout --` and `git restore` on the file (calls 19 to 24, about 50k), so the conductor stashed it instead
-- OPT-032: not exercised, `brief` warned `split` on 5 units; the planner put reason clauses on the lines (calls 23 to 25) and merged or renumbered no items
-- OPT-034: not exercised, the planner met no kept plan (one launch, no revise)
-- OPT-035: helped, `brief` printed the advice line for R1 (29 files); the planner added a reason on R1's line (call 23), and R1 finished in one worker (15 calls, 128k) with no continuation
-- OPT-036: helped, the P1 conductor ran `plan-check` on the consolidated plan (call 47) before its commit (call 48), and the P2 conductor found every unit paragraph
