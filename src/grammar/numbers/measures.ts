@@ -153,12 +153,12 @@ export const grammar = {
       },
       {
         anchor: "measures-and-percent.md#fractions",
-        quote: "`g-N` alone is a fraction only right after a plain noun.",
+        quote: "`g-N` right after a noun divides, unless the noun is a [measure](#measure-phrases) unit, which can take a negative amount",
         why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)",
       },
       {
         anchor: "measures-and-percent.md#fractions",
-        quote: "A count then a minus is never a negative amount, since a unit takes one amount",
+        quote: "A count then a minus is always a fraction, since a unit takes one amount",
         why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)",
       },
     ],

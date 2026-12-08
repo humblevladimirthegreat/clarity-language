@@ -6,7 +6,7 @@ band: advanced
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 3 grammar row cites (src/grammar/)
+- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 4 grammar row cites (src/grammar/)
 - #stacked-markers: 2 construction homes, 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
@@ -19,13 +19,13 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="from-the-end"></a>
 <a id="nth-from-the-end"></a>
 <a id="negative-ordinal"></a>
-<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
+<!-- Agent summary: place counted from the last one = rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Counts back within the same generation (peers at one level) → no exponent. Role letter + `r` → a number, not the join word `uo`. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. No digitless exponent on `#-`, so no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zanal gruodol vuzuvem.
 -->
 
@@ -59,6 +59,8 @@ The table shows other places from the end, then the [ending marks](/number-marke
 | **`g#-`** | unspecified end-relative rank ([zero groups](/digitless-exponents#a-number-with-no-digits)) |
 
 Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
+
+`#-` takes no digitless exponent, so it has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson. Landmarks and the other special values, `#e` and `#e-` among them, are the next lesson.
 
 `g#-1` is the last one. Use it when you are counting from the end and start there.
 
@@ -150,6 +152,8 @@ An error bound is a number word of its own. In this sentence it comes right afte
 Without `gruabal`, the sentence says *Azozon sees five cats* and gives no bound.
 
 You've used the last two rows already. `ruo` counts from the end, as in the section before this one. `roe` marks a calendar date, as in `h_#22,7` *on 22 July*.
+
+The comma in a date works as on any rank ([group separator](/digitless-exponents#group-separator)): the inner place comes first, so the day comes before the month.
 
 These four are the whole set. Two other pairs, `rao` and `rae`, have no reading and are not used. A plain label has no sign (a dialing code `+44` is written `_44`), and a count and a rank are separate markers on separate words.
 

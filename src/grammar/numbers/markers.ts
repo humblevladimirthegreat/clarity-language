@@ -93,7 +93,7 @@ export const grammar = {
       status: "allowed",
       message: "a number -r needs an earlier number to match",
       cite: [
-        { anchor: "number-markers.md#number-endings", quote: "resume of a previously stated number, code, or rank (at least one digit)" },
+        { anchor: "number-markers.md#number-endings", quote: "resume of a number, code, or rank already stated (needs a digit)" },
         { anchor: "number-markers.md#number-endings", quote: "With no digits, `-r` is not a resume." },
       ],
       accept: ["zalazun dragel vayebel. zazozon drager vayebel.", "zazozon d_7 vayebel. zalazun d=_7 vayebel.", "zalazun grar vayebel."],

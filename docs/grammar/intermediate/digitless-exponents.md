@@ -12,7 +12,7 @@ Sections named by data:
 - #exponents: 2 construction homes, 4 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 4 grammar row cites (src/grammar/)
 - #exponent-the-conversation-sets: 3 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 3 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 2 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->
@@ -329,7 +329,7 @@ Suppose the talk is counting in thousands. `zogozelx gragel vuzuvem.` is then of
 The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
 
 ### Group separator {#group-separator}
-<!-- Agent summary: a long count is broken into groups of at most three digits where English writes its commas (*5,860*); a code into its fields; a rank takes a comma only for a place within a place. A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Code: `d_555,123,4567`. Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
+<!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/exponents.ts)
 row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
@@ -341,7 +341,16 @@ row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   reject: zogozelx g+1,5 vuzuvem.
 -->
 
-A long count is broken into groups of at most three digits, where English writes its commas (*5,860*). A code is broken into its fields, and a rank takes a comma only for a place within a place (below). When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
+English breaks a long number with commas and a phone number with hyphens. In Ageben a comma breaks a number into digit groups, and what the groups are depends on the marker:
+
+<!-- cheat-sheet: numbers -->
+| Marker | Ageben | A comma splits off | English |
+|--------|--------|--------------------|---------|
+| amount (`+` / `-`) | `g+5e3,860`, `g-1e9,265e3,4` | thousands groups, where English writes its commas | *5860*, *−1,000,265,004* |
+| label (`_`) | `d_555,123,4567` | the code's [fields](/digit-strings#code-fields) | *555-123-4567* |
+| rank (`#`) | `g#2,3` | a place within the place before it, inner place first | *2nd within the 3rd* |
+
+When a number has more than one digit group, you say each comma aloud as `the`, whatever the marker. Written text keeps the comma.
 
 > `g+5e3,860`
 >
@@ -363,15 +372,7 @@ On a count, a group with no exponent that is not the last counts in thousands, a
 >
 > "5860."
 
-<!-- cheat-sheet: numbers -->
-| Ageben | Use | English |
-|--------|-----|---------|
-| `g+5e3,860` | count | *5860* |
-| `g-1e9,265e3,4` | negative count | *−1,000,265,004* |
-| `g#2,3` | rank | *2nd within the 3rd* |
-| `d_555,123,4567` | code | *555-123-4567* |
-
-The negative count has three groups, `1e9`, `265e3`, and `4`, and two separators. Its sign is said once, at the start of the word. In the code, the commas stand where English writes the hyphens of a phone number.
+The negative count in the table, `g-1e9,265e3,4`, has three groups, `1e9`, `265e3`, and `4`, and two separators. Its sign is said once, at the start of the word.
 
 The `e` of `the` is the vowel of order: the next group comes in order. Say a separator exactly where a comma is written, and nowhere else: `g+860` has none, and `g+5e3,860` has one.
 

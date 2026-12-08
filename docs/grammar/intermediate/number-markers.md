@@ -144,7 +144,7 @@ The table shows each marker's shorthand symbol in parentheses. The `o` of the ra
 | Ageben | Use | English | Cue |
 |---|---------|---------|-----|
 | `a` (`+`) | positive **scalar** (count or measure amount) | `g+3` *three cats*; `g+` *plural / more than one*; `z+3` *three* (subj); `b+12` *of size 12* | `a` ≈ add |
-| `u` (`-`) | negative scalar | `d-3` *−3* (obj); `z-` *some negative amount*; `g-2` signed measure on a noun | `u` ≈ undo |
+| `u` (`-`) | negative scalar | `d-3` *−3* (obj); `z-` *some negative amount*; `g-2` signed measure *−2* | `u` ≈ undo |
 | `o` (`#`) | **ordinal** / rank from the start | `g#2` *the second page*; `g#` *some rank*; `z#2` *second* (rank as subject) | `o` ≈ rank |
 | `e` (`_`) | **digit-string** / label (phones, IDs, “read the digits”) | `d_5551234`; `d_` *some code*; `g_12` *room 12*-style; `b_…` under a host relation | `e` ≈ choice (one string) |
 
@@ -161,7 +161,7 @@ On an amount the marker vowel is the sign, and one sign covers the whole word, h
 | Digit-string (`e`, written `_`) | Labels are unsigned. |
 
 ### Number endings {#number-endings}
-<!-- Agent summary: a number word takes the four ending letters with meanings of their own. `-l` exact, newly stated: the default, written with no mark (`gragel`, `g+3`). `-m` approximate / non-literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). `-n` named designation: a title or official label (`grodon`, `g@#2`). `-r` resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
+<!-- Agent summary: a number word takes the four ending letters with the four traits (knowing#ending-traits), each with one use on a number. Pinned `-l`: exact, newly stated: the default, written with no mark (`gragel`, `g+3`). Open `-m`: approximate / not literal, *about N* (`gragem`, `g~+3`); unsure whether a figure is exact → `-m` (`-l` claims the exact number, `-m` only that it is near). Designated `-n`: a title or official label (`grodon`, `g@#2`). Displaced `-r`: resume of a number, code, or rank already stated (`grager`, `g=+3`): needs at least one digit and the same marker as the number repeated (`zalazun dragel vayebel. zazozon drager vayebel.`; `zazozon d_7 vayebel. zalazun d=_7 vayebel.`). Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`). Speech keeps the ending letter; shorthand shows it as a mark right after the role letter, the same marks as on spans. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/markers.ts)
 form writingMark.~ = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
@@ -185,17 +185,17 @@ row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   reject: zalazun d=_7 vayebel.
 -->
 
-A number word takes the same four ending letters as any other word, but on a number they have their own meanings. Beginner already used `-l`: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
+A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`. On a number each trait has one use. Beginner already used `-l`: the number is exact, and you are stating it for the first time. That is the default. The other three let you give a rough count (*about three*), use a number as a title (*the Second …*), or point back to a number you already gave without saying it fresh.
 
 Speech keeps the ending letter. Shorthand writing shows the ending as a mark right after the role letter (the same marks as on [spans](/spans)).
 
 <!-- cheat-sheet: numbers -->
 | Written | Spoken | Use | Cue |
 |---------|--------|-----|-----|
-| *(none)*: `g+3`, `g+` | `-l` | exact, newly stated (default) | `-l` stands behind the amount |
-| `~` after PoS: `g~+3`, `g~+` | `-m` | approximate / non-literal (“about N”) | `-m` leaves the hold open |
-| `@` after PoS: `g@#2` | `-n` | named designation (titles, official labels, *the Second…*) | `-n` names the number |
-| `=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r` | resume of a previously stated number, code, or rank (at least one digit) | `-r` points back |
+| *(none)*: `g+3`, `g+` | `-l` | exact, newly stated (default) | pinned: fixed and exact |
+| `~` after PoS: `g~+3`, `g~+` | `-m` | approximate or not literal (*about N*) | open: loose, near |
+| `@` after PoS: `g@#2` | `-n` | a title or official label (*the Second …*) | designated: one fixed individual |
+| `=` after PoS: `g=+3`, `g=#2`, `d=_12` | `-r` | resume of a number, code, or rank already stated (needs a digit) | displaced: said earlier, not in this word |
 
 Use `-m` when the number is rough or not meant literally. When you are not sure a figure is exact, use `-m`: `-l` claims the exact number, and `-m` claims only that it is near. Watch the last letter of the number word:
 

@@ -98,6 +98,8 @@ The mantissa of a [hyperbole](numeric-derivation.md#hyperbole-sense) body may ha
 
 A [label](numeric-derivation.md#label-code-sense) body may have fields, with `the` between them as in a free [code](/digit-strings#code-fields): `zrebadothegexohahal`, with the body `_12,3`, is *house 12-3* as a coded kind. A code's fields are not a count's groups, so a field after the first may have fewer than three digits. The code may also have a decimal point, said `ye` as [in a free code](/digitless-exponents#exponents): `zrebamobayenaxarowel`, with `_101.9`, is *station 101.9*, a station named by its frequency.
 
+What the comma marks depends on the marker, groups on an amount and fields on a label, as the [group separator](/digitless-exponents#group-separator) table sets out.
+
 | Ageben | Use | English |
 |--------|-----|---------|
 | **`+12xROOT`** | a part count with several digits | `zrabadoxezuyol`: *a twelve-part dialogue* |

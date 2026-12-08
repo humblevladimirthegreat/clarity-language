@@ -179,7 +179,7 @@ The endings still apply. `-l` is a newly stated item, and `-r` with a digit is *
 
 ### A number as a place on a scale {#number-as-degree}
 <a id="place-on-a-scale"></a>
-<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Count starts at 2: first place is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
+<!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used; *twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
@@ -204,13 +204,13 @@ On `/w/`, a number sits in the degree position right before an adjective or adve
 >
 > "Azozon is the second biggest."
 
-The count starts at 2, because first place is the superlative itself: `zazozon zol gelazem`, with no number.
+Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.
 
 A count or a fraction on `/w/` (`w+3`) is not used. For *twice as big*, the factor is the `/h/` number `hradol`, placed after the adjective of an equative.
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
-<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-` (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re` (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro` (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m` about (`th~+70`), `-n` named level (`th@+95`), `-r` same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 3 (src/grammar/numbers/roles.ts)
 form pos.th = (no English: a parser set member) | no job | set parser.NUMBER_FEATURE_CONSTRUCTIONS
@@ -274,7 +274,7 @@ The source can also be a reference or an exhibit label: `th_3` reads *per [3]*.
 >
 > "Alazun is walking, as I have it third-hand." (from a tertiary source)
 
-The count starts at 2. `th#1` is not used. First-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`).
+`th#1` is not used, because first-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`). So the hands count from 2, as a rank does on any role with its own word for first place ([place on a scale](#number-as-degree)).
 
 The endings still apply. `-m` is *about* that likelihood (`th~+70` *roughly 70%*), `-n` is a named level (`th@+95` *at the 95% confidence level*), and `-r` is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 
@@ -289,7 +289,7 @@ The table below is for all six roles on this page. It gathers the cells marked �
 | `/th/` `-` | `th-N` | not used with digits; `thrul` *unlikely* has none | for *30% unlikely*, give the likelihood of the claim itself (`th+70`) | [how likely](#number-as-stance-by-marker) |
 | `/th/` `+` | `th+N` (`th+70`) | N percent likely | the digits are already a percent, from 0 to 100, so `%` is left out | [how likely](#number-as-stance-by-marker) |
 | `/th/` `_` | `th_N` (`th_3`), `th_` | according to source N; per a source you do not name | the label says which source the claim rests on | [how likely](#number-as-stance-by-marker) |
-| `/th/` `#` | `th#N` (`throgel`) | N-th hand, counted from 2 | first-hand is a live look or a memory, each with its own channel word (`thugem`, `thevum`) | [how likely](#number-as-stance-by-marker) |
+| `/th/` `#` | `th#N` (`throgel`) | N-th hand, counted from 2 | first-hand is a live look or a memory, each with its own channel word (`thugem`, `thevum`), so the count starts at 2 ([place on a scale](#number-as-degree)) | [how likely](#number-as-stance-by-marker) |
 
 ### Practice {#intermediate-practice}
 

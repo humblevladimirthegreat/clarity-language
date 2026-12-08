@@ -134,7 +134,6 @@ export const grammar = {
       { anchor: "digitless-exponents.md#exponent-the-conversation-sets", quote: "a size that applies to every number written without an exponent", why: "pragmatics: what an ambient magnitude covers; no form is ruled out" },
       { anchor: "digitless-exponents.md#exponent-the-conversation-sets", quote: "With no mantissa, `g+e0` is the bare", why: "a reading claim; no form is ruled out" },
       { anchor: "digitless-exponents.md#exponent-the-conversation-sets", quote: "Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.", why: "advice: a choice between two accepted forms" },
-      { anchor: "digitless-exponents.md#group-separator", quote: "A code is broken into its fields, and a rank takes a comma only for a place within a place (below).", why: "a reading claim: a rank's comma reads as a place within a place (`g#2,3` is accepted)" },
       { anchor: "digitless-exponents.md#group-separator", quote: "On a count, a group with no exponent that is not the last counts in thousands, as an English comma does.", why: "a reading claim: how the groups add up" },
       { anchor: "digitless-exponents.md#intermediate-english-to-ageben", quote: "(somewhere from 1000 to 9999, no exact count)", why: "*no* is in a gloss" },
     ],
