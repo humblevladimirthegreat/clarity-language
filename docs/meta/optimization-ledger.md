@@ -792,7 +792,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scope-traits-badges 2026-12-08: not exercised, the planner's brief lines had `[large]` and `[survey]` and no `split` warning
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no planner ran
   - last-phase-plan-cleanup 2026-12-08: not exercised, after the 1 `split` warning the planner made 1 edit, a one-clause reason on the unit's line, and merged or renumbered no items
-  - md-balance-headless-editor 2026-12-08: promote, after the 1 `[split]` warning on H1 (planner `f9fc3c1a` call 13, a four-item unit) the planner made 4 edits (calls 16 to 19) that merged items (3) and (4) into (2), and ran `brief` again (call 20): calls 14 to 20, about 46k weighted tokens and 21 s; the edits also dropped a second file from **May edit**, and H1 then took 12 calls
+  - md-balance-headless-editor 2026-12-08: promote, after the 1 `[split]` warning on H1 (planner `f9fc3c1a` call 13, a four-item unit) the planner made 4 edits (calls 16 to 19) that merged items (3) and (4) into (2), and ran `brief` again (call 20): calls 14 to 20, about 46k weighted tokens and 21 s; the edits also dropped a second file from **May edit**, and H1 then took 12 calls; not applied, it fails the envelope: an edit to `.claude/agents/planner.md`, which is not among the unattended kinds' agent files, at **low** confidence in its sketch and open question, whose answer to a `split` warning the source leaves to the user
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
