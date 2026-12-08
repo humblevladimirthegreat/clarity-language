@@ -13,13 +13,19 @@ Sections named by data:
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
 - #scalar-digit-morphs-n-n: 1 grammar row cite (src/grammar/)
 - #null-anti-null-by-pos-0-0: 4 grammar row cites (src/grammar/)
+- #longer-part-count: 7 grammar row cites (src/grammar/)
+- #part-count-with-exponent: 2 grammar row cites (src/grammar/)
+- #thousands-of-a-kind: 5 grammar row cites (src/grammar/)
+- #portion-of-a-kind: 3 grammar row cites (src/grammar/)
 - #a-kind-wiped-out-or-left-as-a-residue: 3 grammar row cites (src/grammar/)
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
 - #zero-exp-prefix-by-pos: 1 grammar row cite (src/grammar/)
 - #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
 - #ordinal-digit-morphs-n: 3 grammar row cites (src/grammar/)
-- #label-code-sense: 4 grammar row cites (src/grammar/)
-- #hyperbole-sense: 5 grammar row cites (src/grammar/)
+- #rank-from-the-end: 1 grammar row cite (src/grammar/)
+- #label-code-sense: 6 grammar row cites (src/grammar/)
+- #label-below-zero: 2 grammar row cites (src/grammar/)
+- #hyperbole-sense: 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- numeric-derivation.md
 -->
 
