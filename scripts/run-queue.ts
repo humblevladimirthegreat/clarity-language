@@ -102,8 +102,9 @@ import {
   defaultCeiling,
   duration,
   backlogSpentLine,
+  dollars,
   planPhases,
-  points,
+  stepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { addCloudLog, addSpent, asOpen, clearStop, heldOf, phaseOf, recordStop, saveParts, stopOf, storyOf, takeUp, type StoryRun } from "./lib/run-queue-life.ts";
@@ -151,6 +152,8 @@ export type Deps = {
   now(): Date;
   log(line: string): void;
   usage(cwd: string, label: string): Reading | null;
+  /** The dollar cost each finished session of story `id` has recorded in checkout `cwd`, by session (`readCosts`). */
+  costs(cwd: string, id: string): Map<string, number>;
   /** Story `id`'s run worktree (in the cloud, the clone). */
   worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
@@ -457,7 +460,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
   /** The forecast, in points, of each story's phase while it runs, by story id: each other slot's phase budget check adds it. */
   readonly running = new Map<string, number>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
@@ -983,7 +986,7 @@ export class QueueRun {
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
   begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
-    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, shared: this.otherSlots(id).length > 0 });
+    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0 });
   }
 
   /** Every slot busy with a story other than story `id`, in the order they started; empty when none is. */
@@ -1084,8 +1087,10 @@ export class QueueRun {
 
   /**
    * Ends the story's step being measured: takes the `after` reading, writes the step's points to the story's `spent`
-   * through the store (null when a reading failed or the window reset in between) and logs them with the step's
-   * wall-clock time. A step during which another slot was busy, at its begin or now, is marked `shared`.
+   * through the store (null when a reading failed or the window reset in between) with its dollar cost, and logs the
+   * cost with the step's wall-clock time and the window's reading. The cost is what the story's sessions in the step's
+   * checkout recorded during the step (`stepCost`). A step during which another slot was busy, at its begin or now, is
+   * marked `shared`.
    */
   spend(id: string): { after: Reading | null; points: number | null } {
     const o = this.open.get(id);
@@ -1093,10 +1098,11 @@ export class QueueRun {
     this.open.delete(id);
     const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
-    const entry = { step: o.step, points: used, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
+    const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
+    const entry = { step: o.step, points: used, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
     const took = duration(this.deps.now().getTime() - o.since.getTime());
-    if (used !== null) this.deps.log(`run-queue: ${o.id} ${o.step} used ${points(used)} points in ${took}; 7d ${after!.used}%`);
-    else this.deps.log(`run-queue: ${o.id} ${o.step} took ${took}, usage not measured: ${o.before && after ? "the 7-day window reset during it" : "a usage reading failed"}`);
+    const window = used !== null ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
+    this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);
     this.update(id, (run) => addSpent(run, entry));
     return { after, points: used };
   }

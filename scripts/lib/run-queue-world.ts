@@ -52,6 +52,8 @@ export type World = {
   deps: Deps;
   root: MainCheckout;
   usage: number[];
+  /** Each story's session costs in dollars, by session, as `deps.costs` reads them; a test sets them as a step runs. */
+  costs: Map<string, Map<string, number>>;
   phases: string[];
   /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
   started: string[];
@@ -132,6 +134,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   const w: World = {
     root,
     usage: [],
+    costs: new Map(),
     phases: [],
     started: [],
     agents: [],
@@ -197,6 +200,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     now: () => new Date("2026-12-05T00:00:00Z"),
     log: (line) => w.lines.push(line),
     usage: (_cwd, label): Reading | null => w.usageAt?.(label) ?? { used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 },
+    costs: (_cwd, id) => new Map(w.costs.get(id) ?? []),
     worktree,
     makeWorktree: (id) => {
       mkdirSync(worktree(id), { recursive: true });

@@ -64,10 +64,11 @@ export type Story = StoryFront & { id: string; body: string };
 /** One phase's cost: its units and the window it used. */
 export const phaseCostSchema = z.strictObject({ phase: z.string(), units: z.number(), delta: z.number() });
 
-/** One step's usage of the 7-day window (`StepCost`, `run-queue-state.ts`). */
+/** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
 export const stepCostSchema = z.strictObject({
   step: z.string(),
   points: z.number().nullable(),
+  usd: z.number().optional(),
   shared: z.literal(true).optional(),
   exit: z.number().optional(),
 });

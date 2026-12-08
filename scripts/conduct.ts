@@ -187,6 +187,24 @@ export function sessionField(file: string, session: string, key: string): string
   return null;
 }
 
+/**
+ * The `cost_usd` of each session line in the JSONL file whose `proposal` is `proposal`, by session; a line with no
+ * cost yet (its process still running, or dead before its result) is left out. Empty when the file is missing.
+ */
+export function sessionCosts(file: string, proposal: string): Map<string, number> {
+  const costs = new Map<string, number>();
+  if (!existsSync(file)) return costs;
+  for (const l of readFileSync(file, "utf8").split("\n")) {
+    try {
+      const o = JSON.parse(l) as Record<string, unknown>;
+      if (o.proposal === proposal && typeof o.session === "string" && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
+    } catch {
+      /* skip a line that is not JSON */
+    }
+  }
+  return costs;
+}
+
 /** The fields of `claude -p --output-format json`'s result object read here; other keys are dropped. */
 const ClaudeResult = z.object({
   result: z.string().optional(),

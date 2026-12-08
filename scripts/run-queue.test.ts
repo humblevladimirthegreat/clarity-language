@@ -66,14 +66,14 @@ describe("run-queue state", () => {
     assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 0 }]), 1);
   });
 
-  it("sums a story's and the backlog's usage, counting unmeasured steps apart", () => {
-    const alpha = { id: "alpha", spent: [{ step: "planning", points: 2 }, { step: "phase P1", points: 3.25 }] };
-    const beta = { id: "beta", spent: [{ step: "planning", points: 1 }, { step: "phase P1", points: null }] };
-    assert.equal(storySpentLine(alpha), "alpha used 5.3 points: planning 2.0, phase P1 3.3");
-    assert.equal(storySpentLine(beta), "beta used 1.0 points (1 step(s) unmeasured, so at least that): planning 1.0, phase P1 ?");
-    assert.equal(storySpentLine({ id: "gamma" }), "gamma has no usage measured");
-    assert.equal(backlogSpentLine([alpha, beta, {}]), "6.3 points (1 step(s) unmeasured, so at least that) over 2 stories");
-    assert.equal(backlogSpentLine([alpha]), "5.3 points over 1 story");
+  it("sums a story's and the backlog's cost, counting steps with no cost recorded apart", () => {
+    const alpha = { id: "alpha", spent: [{ step: "planning", points: 2, usd: 1.5 }, { step: "phase P1", points: 3.25, usd: 4.25 }] };
+    const beta = { id: "beta", spent: [{ step: "planning", points: 1, usd: 0.75 }, { step: "phase P1", points: null }] };
+    assert.equal(storySpentLine(alpha), "alpha cost $5.75: planning $1.50, phase P1 $4.25");
+    assert.equal(storySpentLine(beta), "beta cost $0.75 (1 step(s) with no cost recorded, so at least that): planning $0.75, phase P1 ?");
+    assert.equal(storySpentLine({ id: "gamma" }), "gamma has no cost recorded");
+    assert.equal(backlogSpentLine([alpha, beta, {}]), "$6.50 (1 step(s) with no cost recorded, so at least that) over 2 stories");
+    assert.equal(backlogSpentLine([alpha]), "$5.75 over 1 story");
   });
 
   it("names phases as conduct takes them", () => {
@@ -183,28 +183,43 @@ describe("run-queue loop", () => {
       ["planner", "retro"],
     );
     assert.match(w.agents[0]!.prompt, /at most 88 phases/);
-    assert.match(w.agents[1]!.prompt, /share of the 7-day window: alpha used .*planning/, "the retro sees what planning cost");
+    assert.match(w.agents[1]!.prompt, /Each step's cost: alpha cost .*planning/, "the retro sees what planning cost");
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
   });
 
-  it("records each step's usage, logs the story's total after the retro and the backlog's at the end", async () => {
+  it("records each step's usage and cost, logs the story's total after the retro and the backlog's at the end", async () => {
     const w = world(["alpha"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
+    // Each session records its cost as it ends: the planner $1.50, each phase's conductor $2, the retro $0.25.
+    const record = (id: string, session: string, usd: number) => w.costs.set(id, new Map([...(w.costs.get(id) ?? []), [session, usd]]));
+    const agent = w.deps.agent;
+    w.deps.agent = async (launch) => {
+      const run = await agent(launch);
+      record(launch.id, launch.role, launch.role === "planner" ? 1.5 : 0.25);
+      return run;
+    };
+    const phase = w.deps.phase;
+    w.deps.phase = async (cwd, id, name, rest) => {
+      const run = await phase(cwd, id, name, rest);
+      record(id, `phase ${name}`, 2);
+      return run;
+    };
     // Readings: planning before/after, run, P1 before/after, P2 before/after, retro before/after, optimize before/after.
     w.usage = [10, 12, 12, 12, 15, 15, 20, 20, 21, 21, 21];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { step: "planning", points: 2 },
-      { step: "phase P1", points: 3 },
-      { step: "phase P2", points: 5 },
-      { step: "retro", points: 1, exit: 0 },
-      { step: "optimize", points: 0 },
+      { step: "planning", points: 2, usd: 1.5 },
+      { step: "phase P1", points: 3, usd: 2 },
+      { step: "phase P2", points: 5, usd: 2 },
+      { step: "retro", points: 1, usd: 0.25, exit: 0 },
+      { step: "optimize", points: 0, usd: 0 },
     ]);
-    assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0"));
-    assert.ok(lines.includes("run-queue: alpha used 11.0 points: planning 2.0, phase P1 3.0, phase P2 5.0, retro 1.0, optimize 0.0"));
-    assert.equal(lines.at(-1), "run-queue: the backlog used 11.0 points over 1 story in all");
+    assert.ok(lines.some((l) => /^run-queue: alpha phase P2 cost \$2\.00 in \S+; 7d 20%$/.test(l)), lines.join("\n"));
+    assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25"));
+    assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25, optimize $0.00"));
+    assert.equal(lines.at(-1), "run-queue: the backlog used $5.75 over 1 story in all");
   });
 
   it("records the step a stop ends, and logs the backlog's usage so far", async () => {
@@ -224,14 +239,14 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { step: "planning", points: 2 },
-      { step: "phase P1", points: 3 },
-      { step: "phase P2", points: 5 },
-      { step: "retro", points: 1, exit: 0 },
-      { step: "optimize", points: 0 },
-      { step: "rebase", points: 2 },
+      { step: "planning", points: 2, usd: 0 },
+      { step: "phase P1", points: 3, usd: 0 },
+      { step: "phase P2", points: 5, usd: 0 },
+      { step: "retro", points: 1, usd: 0, exit: 0 },
+      { step: "optimize", points: 0, usd: 0 },
+      { step: "rebase", points: 2, usd: 0 },
     ]);
-    assert.equal(lines.at(-1), "run-queue: the backlog has used 13.0 points over 1 story so far");
+    assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
 
   it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {

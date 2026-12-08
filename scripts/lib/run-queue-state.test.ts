@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, runnable, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, nextPhase, phaseUnits, phaseWave, planPhases, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
@@ -80,15 +80,22 @@ describe("run-queue-state", () => {
     assert.throws(() => phaseUnits(odd), /unexpected phase kind/);
   });
 
-  it("says how much of a story's usage was shared with another slot", () => {
+  it("gives a story's cost in dollars, a step's own whether or not it shared the window", () => {
     const spent = [
-      { step: "planning", points: 2 },
-      { step: "phase P1", points: 3.25, shared: true as const },
-      { step: "phase P2", points: null, shared: true as const },
-      { step: "retro", points: 0.5, shared: true as const },
+      { step: "planning", points: 2, usd: 1.25 },
+      { step: "phase P1", points: 3.25, usd: 3.5, shared: true as const },
+      { step: "phase P2", points: null, usd: 0, shared: true as const },
+      { step: "retro", points: 0.5 },
     ];
-    assert.equal(storySpentLine({ id: "a", spent }), "a used 5.8 points (1 step(s) unmeasured, so at least that): planning 2.0, phase P1 3.3, phase P2 ?, retro 0.5, 3.8 of it shared");
-    assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2 }] }), "b used 2.0 points: planning 2.0");
+    assert.equal(storySpentLine({ id: "a", spent }), "a cost $4.75 (1 step(s) with no cost recorded, so at least that): planning $1.25, phase P1 $3.50, phase P2 $0.00, retro ?");
+    assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2, usd: 2 }] }), "b cost $2.00: planning $2.00");
+  });
+
+  it("costs a step at what each session added during it, a resumed one included", () => {
+    const before = new Map([["planner", 1.5]]);
+    const after = new Map([["planner", 2.25], ["conductor", 3.004]]);
+    assert.equal(stepCost(before, after), 3.75);
+    assert.equal(stepCost(new Map(), new Map()), 0);
   });
 
   it("keeps going past a done story's own state file, which sits beside its story file in done/", () => {

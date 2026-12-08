@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
-import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionField } from "../conduct.ts";
+import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 
 export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
@@ -116,7 +116,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   const session = launch.resume ?? randomUUID();
   const log = agentLogPath(launch);
   const result = resultPath(launch.cwd, launch);
-  const runs = join(launch.cwd, "tmp", "state", "full-runs.jsonl");
+  const runs = runsPath(launch.cwd);
   for (const file of [log, result, runs]) mkdirSync(dirname(file), { recursive: true });
   const start = new Date();
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
@@ -214,6 +214,16 @@ export async function runPhase(cwd: string, id: string, phase: string, rest: boo
   const path = /^conduct: (?:FAIL report missing )?(\S+)/.exec(line)?.[1];
   const report = ok && path && existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null;
   return { ok, exit, session, report, line };
+}
+
+/** The checkout `cwd`'s session records, one line per `claude -p` session its agents and conductors ran. */
+function runsPath(cwd: string): string {
+  return join(cwd, "tmp", "state", "full-runs.jsonl");
+}
+
+/** The dollar cost (`total_cost_usd`) each finished session of story `id` has recorded in checkout `cwd`, by session. */
+export function readCosts(cwd: string, id: string): Map<string, number> {
+  return sessionCosts(runsPath(cwd), `${id}.md`);
 }
 
 export type Reading = { used: number; resetsAt: number };

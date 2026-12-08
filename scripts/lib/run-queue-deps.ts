@@ -9,7 +9,7 @@ import { logStamp } from "./run-queue-args.ts";
 import { realNpmCi } from "./node-modules-sync.ts";
 import { planIssues } from "./plan-check.ts";
 import { planFile } from "./plan-paths.ts";
-import { git, gitRaw, makeWorktree, npmRun, pause, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
+import { git, gitRaw, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
 import { runnerCode } from "./run-queue-reload.ts";
 import type { EndStep } from "./runner-lock.ts";
 import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
@@ -42,6 +42,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     now: () => new Date(),
     log: (line) => console.log(`${logStamp()} ${line}`),
     usage: readUsage,
+    costs: readCosts,
     worktree: (id) => runCheckout(worktreePath(id, root)),
     makeWorktree: (id) => makeWorktree(id, root),
     agent: runAgent,

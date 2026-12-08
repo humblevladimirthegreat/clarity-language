@@ -19,12 +19,15 @@ export type AgentSetting = { model: string; effort: string };
 export type PhaseCost = { phase: string; units: number; delta: number };
 
 /**
- * What one step of a story used of the 7-day window (planning, a plan check's revision, a trim, a phase, a rebase, the retro),
- * in points; null when a reading failed or the window reset between the two readings, so the step went unmeasured.
+ * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): of the 7-day
+ * window in points, null when a reading failed or the window reset between the two readings, so the step went
+ * unmeasured; and in dollars, the `total_cost_usd` its sessions recorded.
  */
 export type StepCost = {
   step: string;
   points: number | null;
+  /** The step's dollar cost (`stepCost`); missing on a step recorded before the runner kept costs. */
+  usd?: number | undefined;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
   shared?: true | undefined;
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
@@ -122,6 +125,21 @@ export function duration(ms: number): string {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${String(s % 60).padStart(2, "0")}s`;
 }
 
+/** A dollar amount as the queue's log gives it: `$1.23`. */
+export function dollars(n: number): string {
+  return `$${n.toFixed(2)}`;
+}
+
+/**
+ * A step's dollar cost from the story's session costs at its begin (`before`) and its end (`after`), by session: what
+ * each session added, so a session resumed in this step counts only its new cost. Rounded to the cent.
+ */
+export function stepCost(before: Map<string, number>, after: Map<string, number>): number {
+  let sum = 0;
+  for (const [session, usd] of after) sum += Math.max(0, usd - (before.get(session) ?? 0));
+  return Math.round(sum * 100) / 100;
+}
+
 /** The points a list of steps used in all, and how many of them went unmeasured. */
 export function spentTotal(steps: StepCost[]): { points: number; unmeasured: number } {
   let sum = 0;
@@ -133,27 +151,33 @@ export function spentTotal(steps: StepCost[]): { points: number; unmeasured: num
   return { points: sum, unmeasured };
 }
 
-/** `N points` plus, when some steps went unmeasured, how many, since the total then falls short. */
-function totalText(steps: StepCost[]): string {
-  const t = spentTotal(steps);
-  return `${points(t.points)} points${t.unmeasured ? ` (${t.unmeasured} step(s) unmeasured, so at least that)` : ""}`;
+/** The dollars a list of steps cost in all, and how many of them were recorded before the runner kept costs. */
+function costTotal(steps: StepCost[]): { usd: number; unpriced: number } {
+  let usd = 0;
+  let unpriced = 0;
+  for (const s of steps) {
+    if (s.usd === undefined) unpriced++;
+    else usd += s.usd;
+  }
+  return { usd, unpriced };
 }
 
-/**
- * One story's usage: its total, then each step's points, `?` for an unmeasured one; when some steps ran beside another
- * slot's work, how many of the points those steps' readings hold.
- */
+/** `$N` plus, when some steps have no cost recorded, how many, since the total then falls short. */
+function totalText(steps: StepCost[]): string {
+  const t = costTotal(steps);
+  return `${dollars(t.usd)}${t.unpriced ? ` (${t.unpriced} step(s) with no cost recorded, so at least that)` : ""}`;
+}
+
+/** One story's cost: its total, then each step's, `?` for a step with no cost recorded. */
 export function storySpentLine(run: { id: string; spent?: StepCost[] | undefined }): string {
   const steps = run.spent ?? [];
-  if (!steps.length) return `${run.id} has no usage measured`;
-  const shared = steps.filter((s) => s.shared);
-  const tail = shared.length ? `, ${points(spentTotal(shared).points)} of it shared` : "";
-  return `${run.id} used ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.points === null ? "?" : points(s.points)}`).join(", ")}${tail}`;
+  if (!steps.length) return `${run.id} has no cost recorded`;
+  return `${run.id} cost ${totalText(steps)}: ${steps.map((s) => `${s.step} ${s.usd === undefined ? "?" : dollars(s.usd)}`).join(", ")}`;
 }
 
 const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
 
-/** The usage over every story whose state file records steps, and how many stories those are. */
+/** The cost over every story whose state file records steps, and how many stories those are. */
 export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): string {
   const used = states.filter((t) => t.spent?.length);
   return `${totalText(used.flatMap((t) => t.spent!))} over ${storiesWord(used.length)}`;

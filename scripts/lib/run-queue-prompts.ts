@@ -109,12 +109,12 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
-/** `spent`: the story's usage line (`storySpentLine`), each step's share of the window, planning's included. */
+/** `spent`: the story's cost line (`storySpentLine`), each step's dollars, planning's included. */
 export function retroPrompt(id: string, sessions: string[], inefficient: string[], spent: string): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran in place of a runner session, planning included.`,
     `Session ids (planners, conductors, merger): ${sessions.join(", ")}`,
-    `Each step's share of the 7-day window: ${spent}`,
+    `Each step's cost: ${spent}`,
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
   ].join("\n\n");
 }
