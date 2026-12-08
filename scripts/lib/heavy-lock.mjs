@@ -179,12 +179,28 @@ function hasFlock() {
 }
 
 /**
+ * Starts the command under flock: writes a byte to fd 3 once flock has taken the lock, closes fd 3 so
+ * the script and its jobs do not hold the pipe open, and execs the command in its place.
+ */
+const STARTED_WRAPPER = ["sh", "-c", 'printf x >&3; exec "$@" 3>&-', "sh"];
+
+/**
  * Runs `flock <flags> <lock> <command…>` in its own process group, so a SIGINT or SIGTERM sent to
- * this process reaches the script under the lock and its jobs, not only flock. Resolves to the exit code.
+ * this process reaches the script under the lock and its jobs, not only flock. Resolves to the exit
+ * code and whether the command started: every code is one a script may return, so a `-n` busy code
+ * counts as busy only when the command never started.
  */
 function runFlock(flags, lock, command, env) {
   return new Promise((resolve) => {
-    const child = spawn("flock", [...flags, lock, ...command], { stdio: "inherit", env, detached: true });
+    const child = spawn("flock", [...flags, lock, ...STARTED_WRAPPER, ...command], {
+      stdio: ["inherit", "inherit", "inherit", "pipe"],
+      env,
+      detached: true,
+    });
+    let started = false;
+    child.stdio[3].on("data", () => {
+      started = true;
+    });
     const forward = (signal) => {
       try {
         process.kill(-child.pid, signal);
@@ -195,7 +211,7 @@ function runFlock(flags, lock, command, env) {
     for (const signal of Object.keys(SIGNALS)) process.on(signal, forward);
     child.on("close", (code, signal) => {
       for (const name of Object.keys(SIGNALS)) process.off(name, forward);
-      resolve(code ?? 128 + (SIGNALS[signal] ?? 1));
+      resolve({ code: code ?? 128 + (SIGNALS[signal] ?? 1), started });
     });
   });
 }
@@ -295,12 +311,12 @@ async function holdLock(lock, held, shared, waitingFor) {
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
   const env = { ...process.env, [held]: "1" };
   const mode = shared ? ["-s"] : [];
-  let code = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env);
-  if (code === BUSY) {
+  let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env);
+  if (run.code === BUSY && !run.started) {
     console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
-    code = await runFlock(mode, lock, command, env);
+    run = await runFlock(mode, lock, command, env);
   }
-  process.exit(code);
+  process.exit(run.code);
 }
 
 /**
@@ -331,8 +347,8 @@ async function holdHeavySlot(root) {
       if (taken[i]) continue;
       const slotsHeld = taken.filter(Boolean).length + 1;
       const started = Date.now();
-      const code = await runFlock(["-n", "-E", String(BUSY)], slot, command, env);
-      if (code === BUSY) {
+      const { code, started: ran } = await runFlock(["-n", "-E", String(BUSY)], slot, command, env);
+      if (code === BUSY && !ran) {
         taken[i] = true;
         continue;
       }

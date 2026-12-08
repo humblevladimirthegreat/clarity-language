@@ -28,7 +28,8 @@ const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "heav
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
 // Takes the heavy lock, or the recall lock when RECALL is set (shared when SHARED is set), logs `<name> start`,
-// waits for its stdin to close when argv[3] is `hold` (the test's release()), logs `<name> end`.
+// waits for its stdin to close when argv[3] is `hold` (the test's release()), logs `<name> end`, and
+// exits with EXIT when it is set.
 const HOLDER = `import { appendFileSync } from "node:fs";
 import { holdHeavyLock, holdRecallLock } from ${JSON.stringify(MODULE)};
 await (process.env.RECALL ? holdRecallLock : holdHeavyLock)(process.cwd(), { shared: Boolean(process.env.SHARED) });
@@ -36,6 +37,7 @@ const [, , name, mode] = process.argv;
 appendFileSync(process.env.LOG, name + " start\\n");
 if (mode === "hold") await new Promise((r) => process.stdin.on("end", r).resume());
 appendFileSync(process.env.LOG, name + " end\\n");
+if (process.env.EXIT) process.exit(Number(process.env.EXIT));
 `;
 
 let dir = "";
@@ -222,6 +224,15 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     await a.done;
   });
 
+  it("a script that exits 75 (flock's busy code) under a free lock runs once, and its caller exits 75", async () => {
+    const a = holder("a", "go", { RECALL: "1", EXIT: "75" });
+    await until(a.finished, 10_000);
+    const ra = await a.done;
+    assert.equal(ra.code, 75);
+    assert.deepEqual(lines(), ["a start", "a end"]);
+    assert.doesNotMatch(ra.out, /waiting/);
+  });
+
   it("outside git, with no HEAVY_LOCK_PATH, runs unlocked", async () => {
     const a = holder("a", "hold");
     await until(() => lines().includes("a start"));
@@ -291,6 +302,18 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
       assert.equal(rb.code, 0);
       assert.deepEqual(lines(), ["a start", "a end", "b start", "b end"]);
       assert.match(rb.out, /^waiting for a heavy-build slot \(1 of 1 in use, /m);
+    });
+
+    it("a script that exits 75 (flock's busy code) under a free slot runs once, and its caller exits 75", async () => {
+      const a = holder("a", "go", { ...checkout("a", 1), EXIT: "75" });
+      await until(a.finished, 10_000);
+      const ra = await a.done;
+      assert.equal(ra.code, 75);
+      assert.deepEqual(lines(), ["a start", "a end"]);
+      assert.doesNotMatch(ra.out, /waiting/);
+      const run = runLog().find((r) => r.command === "holder.mjs a go");
+      assert.equal(run?.exit, 75);
+      assert.equal(held(1), 0);
     });
 
     it("a scoped check runs while every slot is held", async () => {
