@@ -61,7 +61,7 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: `docs/meta/procedures/r
 (4) Tests in a new `src/find/edit-pass.test.ts`, through `parseFindArgs` and `scanFile` on temp copies of E1's fixtures: each edit flag with `--write` on the Markdown, source and TSV fixture; `--map` with `--order` in one run; `--from` with a stub parser and `--order`; the free-gloss report. Usage errors in `pass.test.ts` and `batch.test.ts`. Spec: `find-mass-edit.md#tests`.
 (5) If `pass.ts` passes 800 lines, move the usage text and argument parsing (`FIND_USAGE` through `parseFindArgs`) to a new `src/find/args.ts` with `npm run move-decl` ([splitting a file](../../meta/code-layout.md#splitting-a-file)), as the last step.
 Run `npm test -- src/find/` and `npm run verify -- --changed`.
-**May edit:** `src/find/pass.ts`, `src/find/cli.ts`, `src/find/query.ts`, `src/find/edits.ts`, `src/find/args.ts`, `src/find/worker.ts`, `src/find/batch.ts`, `src/find/pool.ts`, `src/find/edit-pass.test.ts`, `src/find/pass.test.ts`, `src/find/batch.test.ts`, `src/find/from.test.ts`, `src/find/edits.test.ts`.
+**May edit:** `src/find/pass.ts`, `src/find/cli.ts`, `src/find/query.ts`, `src/find/edits.ts`, `src/find/args.ts`, `src/find/worker.ts`, `src/find/batch.ts`, `src/find/pool.ts`, `src/find/edit-pass.test.ts`, `src/find/pass.test.ts`, `src/find/batch.test.ts`, `src/find/from.test.ts`, `src/find/edits.test.ts`, `src/find/frames.test.ts`, `src/find/scope-diff.test.ts`, `src/find/pool.test.ts`.
 
 **D1 The policy and the tool docs** (phase 2).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: `docs/meta/procedures/read-ageben.md` (*Searching examples by construction*); `docs/meta/doc-style.md` for wording.
