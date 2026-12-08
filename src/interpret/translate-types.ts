@@ -6,16 +6,16 @@ import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./typ
 
 export type TranslateOptions = {
   /** The parser's lexicon tables: compound heads (`head/2` facts) come from them. Without them no `head` facts. */
-  lexicon?: StepLexicon;
+  lexicon?: StepLexicon | undefined;
   /** Host switches written as `switch(Name).` facts: `widen` (compound to head), `defaults` (everyday defaults), `closed` (closed world). */
   switches?: Partial<Record<"widen" | "defaults" | "closed", boolean>>;
   /** R4c-9: the blanks the fill job reads (`blank` terms, or a listed blank's list). Only `fill` marks them used. */
-  blanks?: ReadonlySet<object>;
+  blanks?: ReadonlySet<object> | undefined;
   /**
    * The reading asked as a question (solve-questions.ts `prepare`, told by its force frame before the frame is stripped): under
    * NOTIONAL it asks inside the view its `supposition` link names (notional.md#notional-as-if-framing).
    */
-  question?: ReadingId;
+  question?: ReadingId | undefined;
 };
 
 /**
@@ -24,7 +24,7 @@ export type TranslateOptions = {
  * unused (the accounting guard), listed in `unused`; `fragment` (R4c decision 5): a verbless list (`zobudal zuel.`), an offer or
  * a name rather than a claim, with no claim term (`construction` `fragment`, `key` the list's join frame).
  */
-export type LeftOut = { reading: ReadingId; construction: string; key?: string; reason: string; unused?: string[] };
+export type LeftOut = { reading: ReadingId; construction: string; key?: string | undefined; reason: string; unused?: string[] };
 
 /**
  * A part of a reading a row must use, or the reading is left out (the accounting guard): a frame (with the frames held
@@ -57,12 +57,12 @@ export type TermSource = { reading: ReadingId; claim: Claim };
  * intention (rows 56 and 57): `plan(T)`, `want(T)` or `decision(T)` for your own, `plan(H, T)` for a holder's.
  */
 export type Wrap =
-  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap }
+  | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined }
   | { kind: "intention"; name: string; holder?: string }
   | SayWrap;
 
 /** A say word's wrap. */
-export type SayWrap = { kind: "say"; who: string; part: string; reach: string; answer: string; ending: string; to?: string };
+export type SayWrap = { kind: "say"; who: string; part: string; reach: string; answer: string; ending: string; to?: string | undefined };
 
 /** The say word in a wrap: the wrap itself, or one a holder's view holds (R4a-13). */
 export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {
@@ -132,10 +132,10 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * your claim (a new noun is a first mention); `"held"`, it would be but sits in a holder's view, so a new noun is its kind
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; choice?: boolean; gate?: string; deny?: boolean; every?: { list: Term; kind: string } };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; choice?: boolean; gate?: string | undefined; deny?: boolean; every?: { list: Term; kind: string } };
 /** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. */
 export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; conditional: Omit<Conditional, "id"> };
-export type Why = { construction: string; key?: string; reason: string };
+export type Why = { construction: string; key?: string | undefined; reason: string };
 /** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
 export type MayOver = "gate" | "outcome" | "link";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; standalone: Frame[]; other?: Frame };
+export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; intention?: Frame; motive?: Frame; standalone: Frame[]; other?: Frame | undefined };

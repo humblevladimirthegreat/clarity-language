@@ -48,7 +48,7 @@ export type OverloadSignal = "oom" | "swap-in" | "memory" | "load";
 /** One line of the load log; a field whose `/proc` file is missing is left out. */
 export type LoadSample = {
   t: string;
-  intervalS?: number;
+  intervalS?: number | undefined;
   memTotalKb?: number;
   memAvailableKb?: number;
   swapTotalKb?: number;
@@ -127,8 +127,8 @@ function readProc(procDir: string, name: string): string | null {
  * `/proc/pressure`. Returns the sample and the state to pass as `prev` next time.
  */
 export function takeSample(opts: {
-  procDir?: string;
-  prev?: SampleState;
+  procDir?: string | undefined;
+  prev?: SampleState | undefined;
   stories?: string[];
   slotsHeld?: number | null;
   now?: Date;
@@ -288,7 +288,7 @@ export function loadStatusLine(sample: LoadSample): string {
 export function startSampler(opts: {
   file: string;
   intervalMs?: number;
-  procDir?: string;
+  procDir?: string | undefined;
   stories: () => string[];
   slotsHeld: () => number | null;
 }): () => void {

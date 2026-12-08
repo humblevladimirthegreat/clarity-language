@@ -171,14 +171,14 @@ export const familyOf = (file: GrammarFile): string => /^src\/grammar\/([^/]+)\/
 const textOf = (r: Reject): string => (typeof r === "string" ? r : r.text);
 
 /** The parser's outcome per witness, deduplicated in order: the witness's own id, else the row's, else `no word`. */
-function parserOf(row: { rejection?: string; noWord?: true; reject?: Reject[] }): string[] {
+function parserOf(row: { rejection?: string | undefined; noWord?: true | undefined; reject?: Reject[] }): string[] {
   const own = row.noWord || !row.rejection ? "no word" : `\`${row.rejection}\``;
   const out = (row.reject ?? []).map((r) => (typeof r === "string" ? own : `\`${r.rejection}\``));
   if (out.length === 0) out.push(own);
   return [...new Set(out)];
 }
 
-const siteOf = (row: { cite?: ConstructionRow["cite"]; decision?: string; site?: string }): string => {
+const siteOf = (row: { cite?: ConstructionRow["cite"]; decision?: string | undefined; site?: string | undefined }): string => {
   const site = rowSite(row);
   if (!site) return NO_CITE;
   return site;

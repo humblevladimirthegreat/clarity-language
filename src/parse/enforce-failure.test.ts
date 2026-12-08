@@ -83,7 +83,8 @@ describe("enforce-failure: the failed-parse reader", () => {
 
   it("refuses a row with no pattern or an unknown token, naming the row, and one the grammar files do not hold", () => {
     const { tokens, at } = failed("zodozel welazem vowurol.");
-    assert.throws(() => readFailureRows([{ ...onFailure("wNoHost", {}), onFailure: undefined }], tokens, at), /grammar row wNoHost: no row with a rejection and onFailure/);
+    const { onFailure: _onFailure, ...noFailure } = onFailure("wNoHost", {});
+    assert.throws(() => readFailureRows([noFailure], tokens, at), /grammar row wNoHost: no row with a rejection and onFailure/);
     assert.throws(() => readFailureRows([onFailure("wNoHost", { at: ["Wobble"] })], tokens, at), /grammar row wNoHost: onFailure names no token type Wobble/);
     assert.throws(() => failureRow(["noSuchRow"], tokens, at), /grammar row noSuchRow: no grammar file holds it/);
   });

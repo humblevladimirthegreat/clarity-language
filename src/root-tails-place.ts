@@ -49,7 +49,7 @@ export type TailPlaceRow = {
   kind?: Kind;
   shape?: Shape;
   /** Preferred middle vowel, by size; none leaves it to the echo. */
-  size?: Size;
+  size?: Size | undefined;
   /** CMU pronunciation of the label; empty loses only the echo tie-break. */
   cmu: string;
   /**
@@ -60,9 +60,9 @@ export type TailPlaceRow = {
   /** A root kept as it is: the row is not placed, but its root counts against the others. */
   fixed?: string;
   /** The row's root before this run: placement leaves it there unless moving gains something. */
-  current?: string;
+  current?: string | undefined;
   /** A core vocabulary row: it outbids non-core rows for its English first consonant. */
-  core?: boolean;
+  core?: boolean | undefined;
 };
 
 /** A listed compound by member: a row index (five-letter, placed here) or a fixed three-letter root. */
@@ -77,7 +77,7 @@ export type TailPlaceInput = {
   /** Spellings no placed root may take (join-overlay sense forms, compound stems). */
   blocked?: ReadonlySet<string>;
   compounds: TailCompound[];
-  steps?: number;
+  steps?: number | undefined;
   seed?: number;
 };
 

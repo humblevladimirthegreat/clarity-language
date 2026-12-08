@@ -201,7 +201,7 @@ export function rowRules(row: number, when?: string, files: readonly GrammarFile
 }
 
 /** Row `row`'s rules for `when`, each filled as {@link fillRule} fills it. */
-export function filledRules(row: number, how: RuleFill & { when?: string } = {}, files: readonly GrammarFile[] = GRAMMAR_FILES): RowRule[] {
+export function filledRules(row: number, how: RuleFill & { when?: string | undefined } = {}, files: readonly GrammarFile[] = GRAMMAR_FILES): RowRule[] {
   return rowRules(row, how.when, files).map((r) => fillRule(r, how));
 }
 

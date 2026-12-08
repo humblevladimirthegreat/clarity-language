@@ -16,7 +16,7 @@ export type PeelInput = {
   band: Band;
   newPage: string;
   title: string;
-  h1Id?: string;
+  h1Id?: string | undefined;
 };
 
 export type PeelResult = {
@@ -236,7 +236,7 @@ export type UnitPlacement = {
   /** Link of the parent sitting (`/joins`); the row lands directly after it, in its unit. */
   parentLink?: string;
   /** Unit title; when given, the row lands at the end of that unit instead. */
-  unit?: string;
+  unit?: string | undefined;
 };
 
 /**

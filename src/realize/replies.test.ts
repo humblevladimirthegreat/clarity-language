@@ -13,7 +13,7 @@ import { project } from "./meaning.js";
 const tables = loadDefaultTables();
 
 /** A text's round trip: its verdict and the realized text's last sentence, the reply. */
-function trip(text: string): { verdict: string; realized?: string } {
+function trip(text: string): { verdict: string; realized?: string | undefined } {
   const readings = readTurn(text, tables);
   const out = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
   return { verdict: out.verdict, realized: out.realized && lastSentence(out.realized) };

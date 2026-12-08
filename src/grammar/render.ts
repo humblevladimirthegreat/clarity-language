@@ -57,7 +57,7 @@ export const BLOCK_START = "<!-- grammar-rows (generated: npm run grammar-rows -
 export const BLOCK_END = "-->";
 
 /** One inventory row as the renderer shows it: the member a slot names, the written form, its English and job. */
-export type InventoryEntry = { member: string; form: string; english: string; job?: string };
+export type InventoryEntry = { member: string; form: string; english: string; job?: string | undefined };
 /** Inventory rows by set name (`closed.discourseHook`, `overlay.joinRelation`). Parser sets come from GRAMMAR_SETS. */
 export type Inventory = Record<string, InventoryEntry[]>;
 
@@ -144,7 +144,7 @@ export function bodyString(body: NumberBody): string {
   return parts.length ? `body(${parts.join(", ")})` : "body";
 }
 
-function count(p: { min: number; max?: number }): string {
+function count(p: { min: number; max?: number | undefined }): string {
   const { min, max } = p;
   if (min === 1 && max === 1) return "";
   if (min === 0 && max === 1) return "?";
@@ -303,7 +303,7 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
 
 /** One line per form: forms sharing a member, English and job go on one line (`gan / han`). */
 function formLines(rows: ConstructionRow[], inventory: Inventory, english: readonly MemberEnglish[]): string[] {
-  const seen = new Map<string, { forms: string[]; english: string; job?: string; set: string }>();
+  const seen = new Map<string, { forms: string[]; english: string; job?: string | undefined; set: string }>();
   for (const row of rows)
     for (const slot of row.slots ?? [])
       for (const { set, entries } of slotForms(slot, inventory, english))

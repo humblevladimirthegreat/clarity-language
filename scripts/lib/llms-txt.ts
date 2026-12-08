@@ -283,7 +283,7 @@ export function llmsDevPlugin() {
 }
 
 type DevMiddleware = (
-  req: { url?: string; headers: Record<string, string | string[] | undefined> },
+  req: { url?: string | undefined; headers: Record<string, string | string[] | undefined> },
   res: { setHeader: (name: string, value: string) => void; end: (body: string) => void },
   next: () => void,
 ) => void

@@ -270,7 +270,7 @@ export function shortRootGuards(
 export function annealShortRoots(
   items: Indexed[],
   blocked: Set<string>,
-  options: { restarts?: number; steps?: number; fixed?: FixedRoot[]; guards?: ShortRootGuards } = {},
+  options: { restarts?: number | undefined; steps?: number | undefined; fixed?: FixedRoot[]; guards?: ShortRootGuards | undefined } = {},
 ): Map<Indexed, string> {
   if (items.length === 0) return new Map();
   const restarts = options.restarts ?? 6;
@@ -475,7 +475,7 @@ export async function placePublishedRoots(
     annealRestarts?: number;
     annealSteps?: number;
     /** Tails annealing steps (src/root-tails-place.ts). */
-    tailSteps?: number;
+    tailSteps?: number | undefined;
     /** English frequency ranks; by default the cached list, fetched when missing. Tests pass a fixture. */
     freqRank?: Map<string, number>;
     /** Label → CMU pronunciation; by default the pronunciation cache, rebuilt when it lacks a label. Tests pass a fixture. */

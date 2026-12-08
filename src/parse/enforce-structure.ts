@@ -54,7 +54,7 @@ function isRespectively(word: LexWord): boolean {
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
 export function enforceRespectively(units: Unit[]): void {
-  const lists: { length: number; marker?: string; raw: string }[] = [];
+  const lists: { length: number; marker?: string | undefined; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
     const joinModifiers = part.joinModifiers.filter((w) => w.overlay?.kind !== "unpicked" || !isUnpickedJoinHost(part.join));

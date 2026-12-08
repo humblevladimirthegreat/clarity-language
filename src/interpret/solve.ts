@@ -72,11 +72,11 @@ export type Clash = {
   english: string;
 };
 
-export type ClashResult = { clashes: Clash[]; left: LeftOut[]; refused?: string };
+export type ClashResult = { clashes: Clash[]; left: LeftOut[]; refused?: string | undefined };
 
 // ── Explaining ──────────────────────────────────────────────────────────────
 
-export type Context = { translation: Translation; options: SolveOptions; question?: string; open: Set<string> };
+export type Context = { translation: Translation; options: SolveOptions; question?: string | undefined; open: Set<string> };
 
 /** Reading ids with an open rule (row 9): an answer through one under `switch(defaults)` used the defaults. */
 export function openReadings(program: string): Set<string> {
@@ -193,7 +193,7 @@ export type FillAnswer = {
   because: string[];
   switches: SolveSwitch[];
   left: LeftOut[];
-  english?: string;
+  english?: string | undefined;
 };
 
 /** `possible`: brave, a filler that holds in some world; cautious (in every world) by default. */
@@ -585,9 +585,9 @@ export async function clashes(log: Pick<Log, "readings">, options: SolveOptions 
 export type GiveUpResult = {
   /** A smallest set of readings whose removal leaves a world with no clash, in log order; empty when nothing clashes. */
   giveUp: string[];
-  english?: string;
+  english?: string | undefined;
   left: LeftOut[];
-  refused?: string;
+  refused?: string | undefined;
 };
 
 /**
@@ -616,7 +616,7 @@ export type WhyNotResult = {
   left: LeftOut[];
   /** `beyond` when the claim has a frame with no row, as {@link follows} has it. */
   verdict?: "beyond";
-  refused?: string;
+  refused?: string | undefined;
 };
 
 /**
@@ -651,7 +651,7 @@ export async function whyNot(log: Pick<Log, "readings">, claim: Reading | Claim,
 /** R2-13: grounded by default; credulous and skeptical acceptance over stable or preferred extensions. */
 export type Semantics = "grounded" | "stable" | "preferred";
 
-export type StandsOptions = SolveOptions & { semantics?: Semantics };
+export type StandsOptions = SolveOptions & { semantics?: Semantics | undefined };
 
 /** `in`: accepted (grounded, or skeptically); `out`: attacked by a reading that is in; `undec`: neither. */
 export type Label = "in" | "out" | "undec";
@@ -673,7 +673,7 @@ export type StandsResult = {
   extensions: string[][];
   english?: string;
   left: LeftOut[];
-  refused?: string;
+  refused?: string | undefined;
 };
 
 /** The extensions `stands` lists under stable or preferred; acceptance comes from brave and cautious runs, not this list. */

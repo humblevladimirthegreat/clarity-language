@@ -67,7 +67,7 @@ export function wordShapeHit(text: string, options: { miss?: boolean } = {}): Wo
 }
 
 /** The hit's optional fields, each key absent when the row has no value. */
-function hitFields(fields: Omit<WordShapeHit, "id">): Omit<WordShapeHit, "id"> {
+function hitFields(fields: { [K in keyof Omit<WordShapeHit, "id">]?: WordShapeHit[K] | undefined }): Omit<WordShapeHit, "id"> {
   const { status, note, decision, advice, site } = fields;
   return { ...(status && { status }), ...(note && { note }), ...(decision && { decision }), ...(advice && { advice }), ...(site && { site }) };
 }

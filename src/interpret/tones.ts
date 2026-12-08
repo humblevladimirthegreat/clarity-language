@@ -58,7 +58,7 @@ function placeOnWord(readings: Reading[], tone: ToneRecord, target: LexWord | un
   let placed = 0;
   const seen = new Set<object>();
   const placedOn = new Set<object>();
-  const add = (into: { frames?: Frame[] }): void => {
+  const add = (into: { frames?: Frame[] | undefined }): void => {
     // One place: a term a frame hosts is the same object as the role it fills.
     if (placedOn.has(into)) return;
     placedOn.add(into);

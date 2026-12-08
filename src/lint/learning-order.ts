@@ -43,7 +43,7 @@ export type Section = {
   offset: number;
   /** End of the heading's subtree: the next heading at the same or a higher level. */
   end: number;
-  band?: Band;
+  band?: Band | undefined;
   /** In a `## See also` section: not checked. */
   ignored?: boolean;
   /** Index in the global learning order; undefined outside every band or off the reading order. */

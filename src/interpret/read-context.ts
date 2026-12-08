@@ -246,7 +246,7 @@ export type Here = {
   utterance: number;
   body: number;
   /** A hook detail waiting for the phrase right after it: its landmark, or the phrase it joins to (in-clause-hooks.md#in-clause). */
-  pendingHook?: Detail;
+  pendingHook?: Detail | undefined;
 };
 
 export function frameOf(key: string, word: LexWord | undefined, here: Here | undefined): Frame {

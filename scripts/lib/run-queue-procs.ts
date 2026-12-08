@@ -59,7 +59,7 @@ export type AgentLaunch = {
   /** The story's plan id; names the log, the result file and the launch-log line. */
   id: string;
   /** Distinguishes two launches of one role for one story (a revision, a trim). */
-  tag?: string;
+  tag?: string | undefined;
   model: string;
   effort: string;
   prompt: string;
@@ -69,7 +69,7 @@ export type AgentLaunch = {
    * A session of the same role, model and checkout to go on with (`--resume`), as the planner revising the plan it
    * wrote: the run keeps that session's id and its launch-log line, whose end and exit it then updates.
    */
-  resume?: string;
+  resume?: string | undefined;
 };
 
 /** Where an agent's result file goes in its checkout. */

@@ -152,6 +152,12 @@ type Obj = { [key: string]: Json | undefined };
 
 const isObj = (value: Json): value is Obj => value !== null && typeof value === "object" && !Array.isArray(value);
 
+/** A detail without its hosted term: `detail` reads `hosted` only when it is set. */
+const unhosted = (detail: MeaningDetail): MeaningDetail => {
+  const { hosted: _, ...rest } = detail;
+  return rest;
+};
+
 /** JSON with sorted keys and undefined fields left out. */
 function stringify(value: Json | undefined): string {
   if (value === undefined || value === null || typeof value !== "object") return JSON.stringify(value ?? null);
@@ -265,7 +271,7 @@ class Canon {
         verb: claim.verb ? this.term(claim.verb) : undefined,
         roles,
         predicate: multiset(claim.predicate.map((t) => this.term(t))),
-        details: this.details(claim.details.map((d) => (folded.has(d) ? { ...d, hosted: undefined } : d))),
+        details: this.details(claim.details.map((d) => (folded.has(d) ? unhosted(d) : d))),
         clauses: claim.clauses ? this.term(claim.clauses) : undefined,
       },
       links: multiset(this.links(view.links.filter((l) => l.kind !== "anaphor" && !carried.links.has(l) && !isOpeningHook(l)))),
@@ -361,7 +367,7 @@ class Canon {
     const range = detail.values.number !== undefined ? detail.details?.find((d) => isEvenRange(d) && !d.values.part && d.hosted?.kind === "number") : undefined;
     if (range) {
       const other = range.hosted as Extract<MeaningTerm, { kind: "number" }>;
-      const rest = detail.details!.map((d) => (d === range ? { ...d, hosted: undefined } : d));
+      const rest = detail.details!.map((d) => (d === range ? unhosted(d) : d));
       return { ...(this.detail({ ...detail, values: {}, details: rest }) as Obj), rangeEnds: multiset([{ ...detail.values }, { ...(other.values ?? {}) }]) };
     }
     return {

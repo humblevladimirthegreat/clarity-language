@@ -58,7 +58,7 @@ export interface HeavyHistoryOptions {
   /** Claude Code config folders to look for transcripts in; default `CLAUDE_CONFIG_DIR`, else `~/.claude`. */
   configDirs?: string[];
   /** Only phases that started at or after this time. */
-  since?: Date | string;
+  since?: Date | string | undefined;
 }
 
 /** What one phase's transcript shows. */

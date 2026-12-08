@@ -507,7 +507,7 @@ export function formatStands(result: StandsResult, log: Log): string[] {
 }
 
 /** Text for `clashes`: each clash's reply, atom, switches and readings; then the set to give up, when asked. */
-export function formatClashes(result: { clashes: Clash[]; left: LeftOut[]; refused?: string }, log: Log, give?: GiveUpResult): string[] {
+export function formatClashes(result: { clashes: Clash[]; left: LeftOut[]; refused?: string | undefined }, log: Log, give?: GiveUpResult): string[] {
   const out: string[] = [];
   if (result.refused) out.push(`refused ${result.refused}`);
   else if (result.clashes.length === 0) out.push("no clash");

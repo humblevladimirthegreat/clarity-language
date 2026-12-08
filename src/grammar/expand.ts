@@ -102,7 +102,7 @@ export function decisionAnchor(decision: string): string {
 }
 
 /** Where a row sits: its first cite's anchor, else its `site`, else its decision's; undefined for a row with only a note and no site. */
-export function rowSite(row: { cite?: AnchorCites; decision?: string; site?: string }): string | undefined {
+export function rowSite(row: { cite?: AnchorCites | undefined; decision?: string | undefined; site?: string | undefined }): string | undefined {
   return citesOf(row.cite)[0]?.anchor ?? row.site ?? (row.decision ? decisionAnchor(row.decision) : undefined);
 }
 

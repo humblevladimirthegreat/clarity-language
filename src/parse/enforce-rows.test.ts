@@ -390,7 +390,8 @@ describe("enforce-rows: the both-sides rows", () => {
     const after = { ...row, partner: { ...row.partner!, skipSide: "after" as const } };
     assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] })), undefined);
     assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo })), "stackedHookResume");
-    assert.throws(() => readSidesRow({ ...row, partner: { ...row.partner!, skip: undefined } }, { word: oer }, { before: [], after: [] }), /grammar row stackedHookResume: skipSide/);
+    const { skip: _skip, ...unskipped } = row.partner!;
+    assert.throws(() => readSidesRow({ ...row, partner: unskipped },{ word: oer }, { before: [], after: [] }), /grammar row stackedHookResume: skipSide/);
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
@@ -444,7 +445,8 @@ describe("enforce-rows: the rows on the word after", () => {
     assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blarl", "a") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: hook("al"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
     assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "e") }, tables)), "hookStandIn");
-    assert.equal(raised(() => readAfterRow({ ...row, partner: { ...row.partner!, except: undefined } }, { word: hook("ul"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
+    const { except: _except, ...noExcept } = row.partner!;
+    assert.equal(raised(() => readAfterRow({ ...row, partner: noExcept },{ word: hook("ul"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
     assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["w"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
@@ -805,7 +807,8 @@ describe("enforce-rows: a hosted partner's amount and grounds (Partner.amount, P
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("brul"), amount: word("gragel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow({ ...row, partner: { ...row.partner!, amount: undefined } }, { word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
+    const { amount: _amount, ...noAmount } = row.partner!;
+    assert.equal(raised(() => readAfterRow({ ...row, partner: noAmount },{ word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
   });
 
   it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {

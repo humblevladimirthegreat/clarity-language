@@ -132,7 +132,7 @@ const PARSER_INVENTORIES: Record<string, unknown> = {
 export type GrammarSet = { name: string; members: string[]; jobs: string[] };
 
 /** A row of a data inventory: its kind, the member it gives, and its job, if any. */
-export type KindRow = { kind: string; member: string; job?: string };
+export type KindRow = { kind: string; member: string; job?: string | undefined };
 
 const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const sortedUnique = (values: Iterable<string>): string[] => [...new Set(values)].sort(byCodePoint);

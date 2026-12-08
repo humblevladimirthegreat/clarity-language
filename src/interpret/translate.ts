@@ -411,7 +411,7 @@ export class Translator {
   }
 
   /** The rules translation row `row` states (for the key `how.when`), filled as `how` says and written by {@link rule}. */
-  fromRow(ctx: Ctx, row: number, how: RuleFill & { when?: string } = {}): void {
+  fromRow(ctx: Ctx, row: number, how: RuleFill & { when?: string | undefined } = {}): void {
     for (const r of filledRules(row, how)) this.rule(ctx, r.head, r.body, r.kind);
   }
 
@@ -431,7 +431,7 @@ export class Translator {
   // ── Readings ──
 
   /** Why a reading has no row, or undefined when every frame on it has one. */
-  unrowed(reading: Reading): { construction: string; key?: string; reason: string } | undefined {
+  unrowed(reading: Reading): { construction: string; key?: string | undefined; reason: string } | undefined {
     if (reading.unread.length) {
       const u = reading.unread[0]!;
       return { construction: u.construction, key: u.key, reason: u.reason };
@@ -487,7 +487,7 @@ export class Translator {
     return out;
   }
 
-  leave(reading: Reading, why: { construction: string; key?: string; reason: string; unused?: string[] }): void {
+  leave(reading: Reading, why: { construction: string; key?: string | undefined; reason: string; unused?: string[] }): void {
     this.left.push({ reading: reading.id, ...why });
   }
 
@@ -1420,7 +1420,7 @@ export function readingParts(reading: Reading, members = true): Part[] {
 }
 
 /** Translate a log's readings (top level; nested readings are reached through their frames) to a Clingo program. */
-export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogEntry[] }, options: TranslateOptions = {}): Translation {
+export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogEntry[] | undefined }, options: TranslateOptions = {}): Translation {
   const t = new Translator(options);
   // The turn's speaker (a say word's `-m` on `v`, `uwen` in a role), from the log's entries when given.
   (log.entries ?? []).forEach((entry, turn) => {

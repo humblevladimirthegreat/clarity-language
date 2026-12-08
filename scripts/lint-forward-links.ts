@@ -59,7 +59,7 @@ function flagValue(flag: string): string | undefined {
   return value;
 }
 
-function place(spec: string): { name: string; id?: string; section: Section } {
+function place(spec: string): { name: string; id?: string | undefined; section: Section } {
   const [name = "", id] = spec.split("#");
   const parsed = pages.get(name);
   if (!parsed) {

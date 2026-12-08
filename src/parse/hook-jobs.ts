@@ -201,7 +201,7 @@ export function assignHookJobs(result: ParseResult): void {
       // A clause join wins over a linker.
       const position = clauseAfterJoin ? "afterJoin" : clauseAfterLinker ? "afterLinker" : undefined;
       const opens = opensAt(units, index, position);
-      if (opens) unit.opening = position;
+      if (opens && position) unit.opening = position;
       else delete unit.opening;
       unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.

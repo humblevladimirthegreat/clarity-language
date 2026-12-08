@@ -140,7 +140,7 @@ export function settingKey(setting: string): string {
 export type SittingCheckpoints = {
   page: string;
   /** Front matter `band:`; undefined for an orientation page. */
-  band?: Band;
+  band?: Band | undefined;
   /** One entry per `### Practice` section: its setting, or undefined when it has none. */
   settings: (string | undefined)[];
 };

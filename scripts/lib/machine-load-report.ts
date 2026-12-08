@@ -12,7 +12,7 @@ export interface LoadSample {
   /** ISO time of the sample. */
   t: string;
   /** Seconds since the last sample; absent on the first. */
-  intervalS?: number;
+  intervalS?: number | undefined;
   memTotalKb?: number;
   memAvailableKb?: number;
   swapTotalKb?: number;
@@ -53,7 +53,7 @@ export interface HeavyRunRecord {
 /** Options for {@link machineLoadSummary}. */
 export interface MachineLoadSummaryOptions {
   /** Keep only samples taken, and runs that asked for a slot, at or after this time. */
-  since?: string | Date;
+  since?: string | Date | undefined;
 }
 
 /** The order signals are listed in; a signal not named here follows, alphabetically. */

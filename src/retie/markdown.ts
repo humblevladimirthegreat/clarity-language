@@ -67,7 +67,7 @@ export type RewriteOptions = {
   /** Leave names, quoted payloads and morph lines for the caller's `finishFollow` (after every page is read). */
   deferFollow?: boolean;
   /** Words never respelled or reviewed (the language's own name, renamed by hand). */
-  keep?: ReadonlySet<string>;
+  keep?: ReadonlySet<string> | undefined;
 };
 
 const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);

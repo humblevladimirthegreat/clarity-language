@@ -532,8 +532,9 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     const host = tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade ?? "m"}`))?.gloss ?? family.leftRoots[0]!;
     // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
     if (word.ending === "r") {
-      const resumed: LexWord = { ...word, overlay: undefined, family: { kind: "content", roots: family.rightRoots ?? [] } };
-      return [host, ...sensePieces(resumed, tables, { antecedent })];
+      const { overlay: _overlay, ...bare } = word;
+      const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
+      return [host,...sensePieces(resumed, tables, { antecedent })];
     }
     const holder = (family.rightRoots ?? []).map((root, i, all) =>
       rootSense(root, word.ending, tables, {
@@ -550,7 +551,8 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
     const dir = rootSense(family.leftRoots[0]!, "l", tables, { named: false, pos: word.pos });
     // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
     if (word.ending === "r" && !family.landmark) {
-      const resumed: LexWord = { ...word, overlay: undefined, family: { kind: "content", roots: family.rightRoots ?? [] } };
+      const { overlay: _overlay, ...bare } = word;
+      const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
       return [dir, ...sensePieces(resumed, tables, { antecedent })];
     }
     const anchors = (family.rightRoots ?? []).map((root, i, all) =>
@@ -651,7 +653,7 @@ export function roleStemPieces(
   roots: readonly string[],
   ending: Ending | undefined,
   tables: ClassifyTables,
-  opts: { named?: boolean; pos?: Pos } = {},
+  opts: { named?: boolean; pos?: Pos | undefined } = {},
 ): string[] {
   return roots.map((root, i) => {
     const row = i === roots.length - 1 ? tables.published.get(root) : undefined;
@@ -669,7 +671,7 @@ export function rootSense(
     nameLast?: boolean;
     sake?: boolean;
     citationEtymology?: boolean;
-    pos?: Pos;
+    pos?: Pos | undefined;
     /** A holder seam's name: a noun for that person, so a marked pronoun glosses as one. */
     holder?: boolean;
   } = {},

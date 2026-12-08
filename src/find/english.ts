@@ -28,7 +28,7 @@ export type EnglishEntry = {
   line: number;
   slug: string;
   title: string;
-  band?: Band;
+  band?: Band | undefined;
   /** Search tokens of `english`. */
   tokens: string[];
   /** Root entries only: the cue is a search-only `english_aliases` synonym, not a sense. */
@@ -170,7 +170,7 @@ function firstLink(cell: string): string | undefined {
   return cell.match(/\]\(([^)\s]+)\)/)?.[1];
 }
 
-type Heading = { level: number; text: string; id?: string };
+type Heading = { level: number; text: string; id?: string | undefined };
 
 function heading(line: string): Heading | undefined {
   const m = line.match(/^(#{1,6})\s+(.*?)\s*(?:\{#([^}]+)\})?\s*$/);
@@ -178,7 +178,7 @@ function heading(line: string): Heading | undefined {
 }
 
 /** One Markdown table with the headings it sits under. */
-export type RawTable = { header: string[]; body: string[][]; line: number; h2?: Heading; h3?: Heading };
+export type RawTable = { header: string[]; body: string[][]; line: number; h2?: Heading | undefined; h3?: Heading | undefined };
 
 /** Every table on a page, with its nearest `##` and `###` headings. Fenced code is skipped. */
 export function pageTables(lines: string[]): RawTable[] {
@@ -318,9 +318,9 @@ export function collectEnglishEntries(markdown: string, page: string, tables: Cl
   return entries;
 }
 
-export type EntryHit = { entry: EnglishEntry; score: number; via?: string };
-export type SectionHit = { page: string; slug: string; title: string; band?: Band; score: number; hits: EntryHit[] };
-export type SearchOptions = { stage?: Band; kind?: EntryKind; perSection?: number };
+export type EntryHit = { entry: EnglishEntry; score: number; via?: string | undefined };
+export type SectionHit = { page: string; slug: string; title: string; band?: Band | undefined; score: number; hits: EntryHit[] };
+export type SearchOptions = { stage?: Band | undefined; kind?: EntryKind | undefined; perSection?: number };
 
 function containsRun(haystack: string[], needle: string[]): boolean {
   outer: for (let i = 0; i + needle.length <= haystack.length; i++) {

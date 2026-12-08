@@ -190,7 +190,7 @@ export type BriefInput = {
   stubs: readonly string[];
   linked: readonly LinkedSection[];
   /** The epic or story sections the unit's paragraph cites, and which of the two; none when the plan has neither line. */
-  cited?: { kind: SourceKind; sections: readonly LinkedSection[] };
+  cited?: { kind: SourceKind; sections: readonly LinkedSection[] } | undefined;
   procedure: readonly string[];
   reserved: readonly string[];
   digest: string | null;

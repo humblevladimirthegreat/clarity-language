@@ -189,7 +189,7 @@ function forms(s: Suggestion): string[] {
 type RootResult = "top1" | "top3" | "lower" | "grammar" | "tagging" | "missed";
 
 /** The result, and the tier of the suggestion that found the root. */
-function rootResult(analysis: Analysis, root: string, sentenceWords: Set<string>): { result: RootResult; tier?: string } {
+function rootResult(analysis: Analysis, root: string, sentenceWords: Set<string>): { result: RootResult; tier?: string | undefined } {
   let best = Infinity;
   let bestTier: string | undefined;
   let other: string | undefined;

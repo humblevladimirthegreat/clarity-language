@@ -46,7 +46,7 @@ export type SavedRecords = {
   version: 1;
   head?: string;
   clean?: boolean;
-  inputs?: string;
+  inputs?: string | undefined;
   kinds: Partial<Record<RecordKind, Record<string, string>>>;
 };
 
@@ -169,7 +169,7 @@ export function differenceClass(kind: RecordKind, before: string | undefined, af
   return wasError ? `${kind}: error changed` : `${kind}: output changed`;
 }
 
-export type Difference = { cls: string; kind: RecordKind; key: string; text?: string; before?: string; after?: string };
+export type Difference = { cls: string; kind: RecordKind; key: string; text?: string | undefined; before?: string | undefined; after?: string | undefined };
 
 /**
  * Every difference between a saved run and a new one, over the kinds the new run has. `texts` maps
@@ -250,7 +250,7 @@ export type RecordOrigin = {
    * Outside a unit worktree, when the record names a commit other than `base`: the commits from it to
    * HEAD and those of them touching the grammar pages, src or data; null when it is not an ancestor of HEAD.
    */
-  since?: { behind: number; touching: number } | null;
+  since?: { behind: number; touching: number } | null | undefined;
   /** Inside a unit worktree with no record of its own, the parent checkout's record file it read (`unitRecord`). */
   file?: string;
 };

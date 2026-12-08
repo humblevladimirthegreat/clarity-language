@@ -70,7 +70,7 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
 }
 
 export type Prepared =
-  | { ok: true; translation: Translation; program: string; qid?: string; claim?: Claim; negated?: boolean; self?: Set<string>; ctx: Context }
+  | { ok: true; translation: Translation; program: string; qid?: string | undefined; claim?: Claim | undefined; negated?: boolean | undefined; self?: Set<string> | undefined; ctx: Context }
   | { ok: false; answer: Answer };
 
 /**
@@ -152,7 +152,10 @@ function positive(claim: Claim): { claim: Claim; negated: boolean } {
     if (t?.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:u") || t.members.length !== 1 || t.parts.length !== 1) continue;
     const s = swap(t, t.members[0]!);
     const roles: Claim["roles"] = {};
-    for (const r of ["z", "d", "b"] as const) if (claim.roles[r]) roles[r] = s(claim.roles[r]);
+    for (const r of ["z", "d", "b"] as const) {
+      const x = s(claim.roles[r]);
+      if (x) roles[r] = x;
+    }
     return { claim: { ...claim, verb: s(claim.verb), roles, predicate: claim.predicate.map((x) => s(x)!) }, negated: true };
   }
   return { claim, negated: false };

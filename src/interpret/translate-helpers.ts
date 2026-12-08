@@ -89,7 +89,7 @@ function stemInfinity(stem: NumberStem): 1 | -1 | undefined {
 
 /** A stated range on a counted noun (ranges.md#number-ranges, open-ranges.md#rays): its ends in the order said, and its hook. */
 export type Range = { first: End; second: End; hook: string };
-export type End = { value?: NumberValue; infinite?: 1 | -1 };
+export type End = { value?: NumberValue | undefined; infinite?: 1 | -1 | undefined };
 
 /** The range a number detail carries in its nested `range` detail (R1-7): the ends as said, the range, and its term. */
 export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: Range; text: string } | undefined {
@@ -346,7 +346,10 @@ export function placeOf(claim: Claim, term: Term): string {
 export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
   const swap = (t: Term | undefined): Term | undefined => (t === from ? to : t);
   const roles: Claim["roles"] = {};
-  for (const r of ["z", "d", "b"] as const) if (claim.roles[r]) roles[r] = swap(claim.roles[r]);
+  for (const r of ["z", "d", "b"] as const) {
+    const t = swap(claim.roles[r]);
+    if (t) roles[r] = t;
+  }
   return { ...claim, verb: swap(claim.verb), roles, predicate: claim.predicate.map((p) => swap(p)!) };
 }
 

@@ -64,7 +64,7 @@ type CliOptions = {
   lexicon: boolean;
   report: boolean;
   onsets: boolean;
-  steps?: number;
+  steps?: number | undefined;
   all: boolean;
   only: string[];
   input: string;

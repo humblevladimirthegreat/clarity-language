@@ -154,7 +154,7 @@ function clauseEnd(text: string, from: number): number {
 }
 
 /** `changes` applied to `text` that starts at document offset `base`, with the inserted form's span in the result. */
-export function applyChanges(text: string, changes: readonly PlacedChange[], base = 0): { text: string; form?: Span } {
+export function applyChanges(text: string, changes: readonly PlacedChange[], base = 0): { text: string; form?: Span | undefined } {
   let out = "";
   let cursor = 0;
   let form: Span | undefined;

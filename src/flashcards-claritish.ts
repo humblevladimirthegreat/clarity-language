@@ -143,7 +143,7 @@ function rowPlaces(cells: readonly ({ form: string; ending: string } & Claritish
   return [{ ...p, meaning: { ...p.meaning, also } }];
 }
 
-type Place = { form: string; section: string; meaning: ClaritishMeaning; link?: string };
+type Place = { form: string; section: string; meaning: ClaritishMeaning; link?: string | undefined };
 
 function table(sheet: Sheet, section: string, n: number) {
   const t = sheet.tables.get(section)?.[n];

@@ -254,15 +254,15 @@ export type LeftEdge = {
   interjectionMods?: TurnWordMods[];
   polars: LexWord[];
   /** The first opening discourse hook, before or right after the act word (`al yal …`, `yal al …`). */
-  hook?: LexWord;
+  hook?: LexWord | undefined;
   /** Later opening hooks, in text order: each hook covers the next and the rest of the sentence (`er al …`, discourse-hooks.md#discourse-placements). */
   moreHooks?: LexWord[];
   /** `/w/` immediately before a left-edge hook. */
-  hookModifiers?: LexWord[];
+  hookModifiers?: LexWord[] | undefined;
   /** Outer of two stacked act words: the real act, with `force` how the turn sounds, or a repeat for emphasis ([stackKind](./enforce-act.ts)). */
   leadForce?: LexWord;
   force?: LexWord;
-  impliedForce?: ImpliedForce;
+  impliedForce?: ImpliedForce | undefined;
 };
 
 /** The hosted `/b/` slot filled by a join: later members and the closing `/b/` join word. */
@@ -291,9 +291,9 @@ export type GPackage = {
   hosted?: Hosted;
   modifiers: LexWord[];
   /** `/w/` *as-of* pair immediately before this `/ɡ/` adjective. */
-  asOf?: { word: LexWord; bound?: LexWord };
+  asOf?: { word: LexWord; bound?: LexWord | undefined } | undefined;
   /** `/w/` likeness pair immediately before this `/ɡ/` adjective: *as … as* its `/b/` model (relations.md#likeness). */
-  likeness?: { word: LexWord; bound?: LexWord };
+  likeness?: { word: LexWord; bound?: LexWord | undefined } | undefined;
 };
 
 /** What describes one call or reaction: a `gl-` adjective before it, `/w/` words right before it, and the plain adjectives after it. */
@@ -302,7 +302,7 @@ export type TurnWordMods = { glAdj?: GPackage; w?: LexWord[]; adjs: GPackage[] }
 export type NpHead = LexWord;
 
 export type NpPackage = {
-  glAdj?: GPackage;
+  glAdj?: GPackage | undefined;
   head: NpHead;
   /** Every adjective on the head, flat (including those inside `adjCoord` islands). */
   adjs: GPackage[];
@@ -386,8 +386,8 @@ export type VpCoord = {
  * A repeated join word keeps one flat list; a new join word closes everything before it as one group.
  */
 export type ClauseCoord = {
-  first?: Clause;
-  links: { join: LexWord; clause?: Clause }[];
+  first?: Clause | undefined;
+  links: { join: LexWord; clause?: Clause | undefined }[];
 };
 
 export type IslandUnit = {
@@ -428,7 +428,7 @@ export type Unit =
 
 export type Clause = {
   units: Unit[];
-  dependent?: OdoDependent;
+  dependent?: OdoDependent | undefined;
   /**
    * A verbless clause whose first unit is a noun with one `/ɡ/` and whose other units are all `/h/` words (a hinge, a
    * stance): that `/ɡ/` says what the noun is, the clause's predicate, though the tree keeps it in the noun's package
@@ -441,7 +441,7 @@ export type Clause = {
 export type BodyClause = {
   /** The mention marker before a topic span (`glelel x[udozo]`, spans-as-words.md#mention). */
   topicMarker?: LexWord;
-  linker?: LexWord;
+  linker?: LexWord | undefined;
   clause: Clause;
   /**
    * A one-citation sentence (`azozon.`, `SELFn.`): its one unit is the citation phrase, which fills no slot, so its
@@ -453,7 +453,7 @@ export type BodyClause = {
    * its host (very-and-slightly.md). The clause is empty.
    */
   wReply?: LexWord[];
-  punct?: PunctKind;
+  punct?: PunctKind | undefined;
 };
 
 export type Utterance = {
@@ -510,7 +510,7 @@ export type AnaphorBind = {
   pronoun: LexWord;
   kind: AnaphorKind;
   /** Role compound or role pointer part (roles.md#role-compounds). */
-  part?: RolePart;
+  part?: RolePart | undefined;
   /** Role pointer: which event it reads (pronouns.md#role-pointers). */
   pointerVowel?: PointerVowel;
   /** A self pointer (`o`) that would name its own slot (`zwuzor` in `/z/`): never a sentence. */
@@ -526,7 +526,7 @@ export type AnaphorBind = {
   /** An assignment of a tag that is bound and still live: never a sentence (universals-domains.md#bound-tags). */
   boundRebind?: true;
   /** Absent when no prior match. */
-  antecedent?: LexWord;
+  antecedent?: LexWord | undefined;
   /** A tag pair (`zwaor`): each tag's antecedent, in written order; `antecedent` is the first. */
   antecedents?: LexWord[];
 };

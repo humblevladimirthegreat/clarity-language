@@ -26,9 +26,9 @@ export type StepCost = {
   step: string;
   points: number | null;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
-  shared?: true;
+  shared?: true | undefined;
   /** The step's exit code, when it matters later (the retro's: `optimize` runs only after a retro that exited 0). */
-  exit?: number;
+  exit?: number | undefined;
 };
 
 /** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
@@ -143,7 +143,7 @@ function totalText(steps: StepCost[]): string {
  * One story's usage: its total, then each step's points, `?` for an unmeasured one; when some steps ran beside another
  * slot's work, how many of the points those steps' readings hold.
  */
-export function storySpentLine(run: { id: string; spent?: StepCost[] }): string {
+export function storySpentLine(run: { id: string; spent?: StepCost[] | undefined }): string {
   const steps = run.spent ?? [];
   if (!steps.length) return `${run.id} has no usage measured`;
   const shared = steps.filter((s) => s.shared);
@@ -154,7 +154,7 @@ export function storySpentLine(run: { id: string; spent?: StepCost[] }): string 
 const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
 
 /** The usage over every story whose state file records steps, and how many stories those are. */
-export function backlogSpentLine(states: { spent?: StepCost[] }[]): string {
+export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): string {
   const used = states.filter((t) => t.spent?.length);
   return `${totalText(used.flatMap((t) => t.spent!))} over ${storiesWord(used.length)}`;
 }
@@ -164,7 +164,7 @@ export function backlogSpentLine(states: { spent?: StepCost[] }[]): string {
  * (the open stories the runner would take next), with the phases of those already planned. `limitNote` adds the plans
  * limit when it ends the run sooner.
  */
-export function remainingLine(after: { phases?: string[]; phase?: string }[], current: string, phasesLeft: number, limitNote = ""): string {
+export function remainingLine(after: { phases?: string[] | undefined; phase?: string | undefined }[], current: string, phasesLeft: number, limitNote = ""): string {
   const planned = after.filter((t) => t.phases?.length);
   const phases = planned.reduce((n, t) => n + t.phases!.length - Math.max(0, t.phases!.indexOf(t.phase ?? "")), 0);
   const unplanned = after.length - planned.length;

@@ -59,7 +59,10 @@ describe("realizer: a predicate whose degree word is the blank", () => {
 
 /** The grammar's prefer rows with the `preferSlot` of each row in `slots` changed. */
 function withSlots<T>(slots: Readonly<Record<string, PreferSlot>>, run: () => T): T {
-  const rows = preferRows().map((row) => (row.id in slots ? { ...row, prefer: { ...row.prefer, preferSlot: slots[row.id] } } : row));
+  const rows = preferRows().map((row) => {
+    const preferSlot = slots[row.id];
+    return preferSlot !== undefined ? { ...row, prefer: { ...row.prefer, preferSlot } } : row;
+  });
   return withPreferRows(rows, run);
 }
 

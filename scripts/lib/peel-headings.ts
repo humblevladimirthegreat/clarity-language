@@ -15,7 +15,7 @@ export type PeelHeadingsInput = {
   newPage: string;
   title: string;
   band: Band;
-  h1Id?: string;
+  h1Id?: string | undefined;
 };
 
 export function peelHeadings(input: PeelHeadingsInput): PeelResult {

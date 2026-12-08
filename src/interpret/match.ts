@@ -70,7 +70,7 @@ export type MatchOptions = {
   targetSite?: TermSite;
   switches?: Partial<Record<Switch, boolean>>;
   /** The parser's lexicon tables: `widen` reads dictionary compound heads from them. Required when `widen` is on. */
-  lexicon?: StepLexicon;
+  lexicon?: StepLexicon | undefined;
 };
 
 /** One blank in the query and the target term it binds to. `at` names the place: `verb`, `z`, `d`, `b`, `predicate.<i>`, nested with `/`. */

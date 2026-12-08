@@ -37,7 +37,7 @@ export function rejectionOf(error: unknown): string | undefined {
 }
 
 /** One line for a parse failure: which word, then the parser's message, with no stack, then the row a failed word's shape matches. */
-export function describeError(error: unknown, options: { rejections?: boolean } = {}): string {
+export function describeError(error: unknown, options: { rejections?: boolean | undefined } = {}): string {
   if (error instanceof WordParseError && error.word) return withShape(`ERROR word "${error.word}": ${error.message}`, errorShape(error));
   const message = error instanceof Error ? error.message : String(error);
   const id = options.rejections ? rejectionOf(error) : undefined;

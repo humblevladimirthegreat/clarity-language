@@ -22,7 +22,7 @@ export type RecastRule = {
 };
 
 /** `tier` 0: the whole input read another way (a typed gloss, the orthography fix); 1: a row for this error kind; 2: any other single edit. */
-export type NearMiss = { ageben: string; rule: string; tier: number; why?: string; source?: string };
+export type NearMiss = { ageben: string; rule: string; tier: number; why?: string | undefined; source?: string };
 
 /** Seed rows from the orthography and the word shape: swapped endings, `/b/` for `/d/`. */
 export const SEED_RULES: RecastRule[] = [

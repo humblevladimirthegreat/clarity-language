@@ -184,7 +184,7 @@ export function formatSettings(settings: RunnerSettings): string {
 }
 
 /** What a launch's flags set: the run keys' `--ceiling`, `--plans` and `--skip-retro`, and the standing keys' `--phase-price`, `--parallel`, `--planner` and `--checker`. */
-export type LaunchFlags = { ceiling?: number; plans?: number; skipRetro?: boolean; phasePrice?: number; parallel?: Parallel; planner?: AgentSetting; checker?: AgentSetting };
+export type LaunchFlags = { ceiling?: number | undefined; plans?: number | undefined; skipRetro?: boolean | undefined; phasePrice?: number | undefined; parallel?: Parallel | undefined; planner?: AgentSetting | undefined; checker?: AgentSetting | undefined };
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--plans`
@@ -257,7 +257,7 @@ export function writeSettings(root: string, settings: RunnerSettings): void {
  * value drops a `stopAfter`, whose `plans` it replaces. The settings the file then holds, or the message naming why
  * they are refused (nothing is written then).
  */
-export function setRunKeys(root: string, keys: { ceiling?: number | null; plans?: number | null; skipRetro?: boolean }): RunnerSettings | string {
+export function setRunKeys(root: string, keys: { ceiling?: number | null | undefined; plans?: number | null | undefined; skipRetro?: boolean | undefined }): RunnerSettings | string {
   const file = settingsPath(root);
   const existing = readSettings(file);
   if (typeof existing === "string") return existing;

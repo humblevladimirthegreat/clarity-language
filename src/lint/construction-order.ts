@@ -65,7 +65,7 @@ export type LearningOrderFindings = {
   /** Uses outside every band, counted per section. */
   unbandedUses: Map<string, number>;
   /** Constructions used in a section before their home, with those sections and each example (page, line, span). */
-  forward: Map<string, { home: Section; sections: Set<string>; examples: { page: string; line?: number; text?: string }[] }>;
+  forward: Map<string, { home: Section; sections: Set<string>; examples: { page: string; line?: number | undefined; text?: string | undefined }[] }>;
   /** `page:line  from  →  to` for links that point later in the reading order (report only). */
   links: string[];
   /** Everything except `links`: the findings that fail the run. */

@@ -47,11 +47,11 @@ export type StoryFront = StoryLinks & {
    */
   global?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
-  kind?: string;
+  kind?: string | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
   /** The optimization ledger's cause key the story acts on. */
-  opportunity?: string;
+  opportunity?: string | undefined;
   [extra: string]: unknown;
 };
 

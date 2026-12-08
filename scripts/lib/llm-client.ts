@@ -99,7 +99,7 @@ export type LlmHealthResult = {
   baseUrl: string;
   model: string;
   models: string[];
-  error?: string;
+  error?: string | undefined;
 };
 
 export async function checkLlmHealth(
@@ -111,7 +111,7 @@ export async function checkLlmHealth(
   try {
     const response = await fetch(`${resolved.baseUrl}/models`, {
       signal: AbortSignal.timeout(healthTimeoutMs),
-      headers: resolved.apiKey ? { Authorization: `Bearer ${resolved.apiKey}` } : undefined,
+      ...(resolved.apiKey ? { headers: { Authorization: `Bearer ${resolved.apiKey}` } } : {}),
     });
 
     if (!response.ok) {
@@ -163,7 +163,7 @@ export type ChatOptions = {
   /** OpenAI-style `response_format` (e.g. `json_schema`) for structured output. */
   responseFormat?: Record<string, unknown>;
   /** LM Studio reasoning control: "none" skips the thinking trace (about 6x faster); omit for the model default. */
-  reasoningEffort?: "none" | "low" | "medium" | "high";
+  reasoningEffort?: "none" | "low" | "medium" | "high" | undefined;
 };
 
 export async function chatCompletion(

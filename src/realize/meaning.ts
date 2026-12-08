@@ -76,15 +76,15 @@ export type MeaningFrame = {
   family: FrameFamily;
   key: string;
   values: Record<string, string>;
-  party?: MeaningTerm;
-  content?: MeaningReading[];
-  hosted?: MeaningTerm;
-  inner?: MeaningFrame[];
-  details?: MeaningDetail[];
+  party?: MeaningTerm | undefined;
+  content?: MeaningReading[] | undefined;
+  hosted?: MeaningTerm | undefined;
+  inner?: MeaningFrame[] | undefined;
+  details?: MeaningDetail[] | undefined;
   /** The claim details the restrictor covers: the same objects as in the claim's `details`. */
-  occasions?: MeaningDetail[];
-  member?: string;
-  holderHost?: true;
+  occasions?: MeaningDetail[] | undefined;
+  member?: string | undefined;
+  holderHost?: true | undefined;
 };
 
 /** A detail on the claim or a term (adjective, adverb, number, hook, relation …): its kind, its key and the reader's `values`. */
@@ -92,10 +92,10 @@ export type MeaningDetail = {
   kind: string;
   key: string;
   values: Record<string, string>;
-  content?: MeaningReading[];
-  hosted?: MeaningTerm;
-  details?: MeaningDetail[];
-  frames?: MeaningFrame[];
+  content?: MeaningReading[] | undefined;
+  hosted?: MeaningTerm | undefined;
+  details?: MeaningDetail[] | undefined;
+  frames?: MeaningFrame[] | undefined;
 };
 
 /** A list of stances joined by one join word: its key, the join's `values` and its members. */
@@ -104,8 +104,8 @@ export type MeaningStanceList = {
   values: Record<string, string>;
   /** Stance frames and earlier lists, the same objects as in the reading's `frames` and `stanceLists`. */
   members: (MeaningFrame | MeaningStanceList)[];
-  inner?: MeaningFrame[];
-  details?: MeaningDetail[];
+  inner?: MeaningFrame[] | undefined;
+  details?: MeaningDetail[] | undefined;
 };
 
 type Attached = { details?: MeaningDetail[]; frames?: MeaningFrame[] };
@@ -118,18 +118,18 @@ export type MeaningTerm =
       stem: MeaningRoot[][];
       named: boolean;
       /** A name is an identity: its root spelling, as written. */
-      name?: string;
+      name?: string | undefined;
       /** The reader's `values`: the head's `ending`, `plural` and `citation`. */
       values: Record<string, string>;
       details: MeaningDetail[];
       frames?: MeaningFrame[];
     }
-  | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> } & Attached)
-  | ({ kind: "blank"; values?: Record<string, string> } & Attached)
-  | ({ kind: "pronoun"; sort?: "generic" | "topic"; bind?: AnaphorKind; antecedent?: MeaningTerm; values?: Record<string, string> } & Attached)
+  | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> | undefined } & Attached)
+  | ({ kind: "blank"; values?: Record<string, string> | undefined } & Attached)
+  | ({ kind: "pronoun"; sort?: "generic" | "topic" | undefined; bind?: AnaphorKind | undefined; antecedent?: MeaningTerm | undefined; values?: Record<string, string> | undefined } & Attached)
   /** A mention's cite has `content`: its words' readings, as a quote's `readings` (spans-as-words.md#mention). */
-  | ({ kind: "literal"; payload: string; values?: Record<string, string>; content?: MeaningReading[] } & Attached)
-  | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> } & Attached)
+  | ({ kind: "literal"; payload: string; values?: Record<string, string> | undefined; content?: MeaningReading[] | undefined } & Attached)
+  | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> | undefined } & Attached)
   | {
       kind: "list";
       members: MeaningTerm[];
@@ -138,12 +138,12 @@ export type MeaningTerm =
        * words right after its join (the same objects as in `sharedDetails`); a part whose join has the unpicked marker
        * before it holds the marker in `details` and its ending in `values.unpicked` (knowing.md#when-unsure).
        */
-      parts: { members: MeaningTerm[]; values?: Record<string, string>; shared?: MeaningDetail[]; details?: MeaningDetail[] }[];
+      parts: { members: MeaningTerm[]; values?: Record<string, string> | undefined; shared?: MeaningDetail[] | undefined; details?: MeaningDetail[] | undefined }[];
       shared: { role: SharedRole }[];
       values: Record<string, string>;
-      frames?: MeaningFrame[];
-      bound?: MeaningDetail;
-      sharedDetails?: MeaningDetail[];
+      frames?: MeaningFrame[] | undefined;
+      bound?: MeaningDetail | undefined;
+      sharedDetails?: MeaningDetail[] | undefined;
     }
   | { kind: "clause"; reading: MeaningReading }
   | { kind: "quote"; readings: MeaningReading[]; frames?: MeaningFrame[] };
@@ -152,20 +152,20 @@ export type MeaningTerm =
 export type MeaningLink = {
   kind: LinkKind;
   key: string;
-  values?: Record<string, string>;
-  to?: ReadingId;
-  bind?: AnaphorKind;
-  shared?: { role: SharedRole };
+  values?: Record<string, string> | undefined;
+  to?: ReadingId | undefined;
+  bind?: AnaphorKind | undefined;
+  shared?: { role: SharedRole } | undefined;
   /** Which question the answer fills and how many blanks; the blank words are dropped. */
-  answer?: { utteranceIndex: number; askIndex: number; form: "citation" | "sameRole"; blanks: number };
-  frame?: MeaningFrame;
-  coveredBy?: MeaningFrame[];
-  partners?: MeaningTerm[];
-  list?: MeaningTerm;
-  tagged?: MeaningTerm;
-  resumed?: MeaningDetail;
+  answer?: { utteranceIndex: number; askIndex: number; form: "citation" | "sameRole"; blanks: number } | undefined;
+  frame?: MeaningFrame | undefined;
+  coveredBy?: MeaningFrame[] | undefined;
+  partners?: MeaningTerm[] | undefined;
+  list?: MeaningTerm | undefined;
+  tagged?: MeaningTerm | undefined;
+  resumed?: MeaningDetail | undefined;
   /** standIn: the `/ɡ/` unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in). */
-  details?: MeaningDetail[];
+  details?: MeaningDetail[] | undefined;
 };
 
 /** Every reading of a text, projected. One `Projector` per call, so an object met twice projects to one object. */
@@ -289,8 +289,8 @@ export class Projector {
   term(term: Term): MeaningTerm {
     return this.once(term, () => {
       const attached = (t: { details?: Detail[]; frames?: Frame[] }): Attached => ({
-        details: opt(t.details, (details) => this.details(details)),
-        frames: opt(t.frames, (frames) => this.frames(frames)),
+        ...(t.details !== undefined && { details: this.details(t.details) }),
+        ...(t.frames !== undefined && { frames: this.frames(t.frames) }),
       });
       switch (term.kind) {
         case "thing":
@@ -301,7 +301,7 @@ export class Projector {
             name: term.named ? term.root : undefined,
             values: { ...(term.values ?? {}) },
             details: this.details(term.details),
-            frames: opt(term.frames, (frames) => this.frames(frames)),
+            ...(term.frames !== undefined && { frames: this.frames(term.frames) }),
           };
         case "speaker":
         case "listener":
@@ -347,7 +347,7 @@ export class Projector {
         case "clause":
           return { kind: "clause", reading: this.reading(term.reading) };
         case "quote":
-          return { kind: "quote", readings: term.readings.map((reading) => this.reading(reading)), frames: opt(term.frames, (frames) => this.frames(frames)) };
+          return { kind: "quote", readings: term.readings.map((reading) => this.reading(reading)), ...(term.frames !== undefined && { frames: this.frames(term.frames) }) };
       }
     });
   }

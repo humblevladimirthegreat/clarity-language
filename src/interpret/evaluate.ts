@@ -155,7 +155,7 @@ export type ConditionResult = { path: string; condition: ReadingId; verdict: Ver
  */
 export type Evaluation<E = unknown> = {
   outcome: "ok" | "refused";
-  refused?: string;
+  refused?: string | undefined;
   steps: StepResult<E>[];
   conditions: ConditionResult[];
   effects: Effect[];

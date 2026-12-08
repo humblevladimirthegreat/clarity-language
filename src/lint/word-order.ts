@@ -223,7 +223,7 @@ function wordsKey(text: string): string {
   return text.replace(/[.?!;%&]/g, " ").split(/\s+/).filter(Boolean).sort().join(" ");
 }
 
-export type ParsedSentence = { text: string; index: number; result: ParseResult; moved?: boolean };
+export type ParsedSentence = { text: string; index: number; result: ParseResult; moved?: boolean | undefined };
 
 /**
  * A page's sentences that leave their act's default order. A moved sentence is not reported when the same page also

@@ -36,9 +36,9 @@ export type RunOptions = {
    * flag boundary. Clear scores keep a single pass; about a third of the calls of a full run.
    */
   adaptive?: boolean;
-  limit?: number;
+  limit?: number | undefined;
   /** Restrict to these subject keys or labels (roots / stems). */
-  only?: Set<string>;
+  only?: Set<string> | undefined;
   onProgress?: (info: { done: number; total: number; asked: number; etaMs: number }) => void;
   now?: () => Date;
 };

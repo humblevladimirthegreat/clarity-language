@@ -250,11 +250,11 @@ export type HookContext = {
   /** The preposition or cue run, lowercase (`in`, `instead of`). */
   word: string;
   /** The word right after it. */
-  next?: TaggedTerm;
+  next?: TaggedTerm | undefined;
   /** A noun right before it, with the role the analyzer gave it. */
-  before?: { text: string; role?: string };
+  before?: { text: string; role?: string | undefined };
   /** For a same-role hook: the phrase whose role the next word keeps. */
-  left?: { text: string; role?: string };
+  left?: { text: string; role?: string | undefined };
   /** A *from* earlier in the clause. */
   afterFrom: boolean;
   /** Last word of a question (*what does Azawan write with?*). */

@@ -119,7 +119,7 @@ describe("grammar block render", () => {
 
   it("writes a row's act-word condition: the act word, the word it is not, the inner one, and agreement", () => {
     const row: ConstructionRow = { id: "directiveMay", shape: "word", rejection: "directiveMay", slotsList: "rejected", slots: [{ letters: ["th"] }], status: "open", note: "n", cite: { anchor: "fixture.md#ends", quote: "q" }, accept: [], reject: [] };
-    const lines = (whenAct: ConstructionRow["whenAct"]) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines;
+    const lines = (whenAct: NonNullable<ConstructionRow["whenAct"]>) => renderBlocks({ file: "src/grammar/fixture.ts", constructions: [{ ...row, whenAct }] }, inventory)[0]!.lines;
     const act = { letters: ["y" as const], roots: ["a"] };
     assert.ok(lines({ act, notAct: { roots: ["e"] }, inner: { roots: ["o"] } }).includes(`  act: when act ${slotString(act)}, unless act ${slotString({ roots: ["e"] })}, inner ${slotString({ roots: ["o"] })}`));
     assert.ok(lines({ agree: "word" }).includes("  act: agree word"));

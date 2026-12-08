@@ -151,7 +151,7 @@ export type AnalyzedClause = { text: string; features: ClauseFeatures; detectors
 /** `stage` is the band the analysis was limited to, so the prompt built on it keeps to it too. */
 export type Analysis = { clauses: AnalyzedClause[]; gaps: Gap[]; stage?: Band };
 
-export type AnalyzeOptions = { stage?: Band };
+export type AnalyzeOptions = { stage?: Band | undefined };
 
 const CONTENT: ReadonlySet<WordClass> = new Set(["noun", "verb", "adjective", "adverb"]);
 const ARTICLES = new Set(["a", "an", "the"]);

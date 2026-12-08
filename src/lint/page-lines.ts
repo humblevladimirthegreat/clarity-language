@@ -34,7 +34,7 @@ export type PageLineCount = {
   seeAlso: number;
   /** Taught `###` headings, not counting Practice. */
   S: number;
-  band?: Band;
+  band?: Band | undefined;
   headings: HeadingLines[];
 };
 

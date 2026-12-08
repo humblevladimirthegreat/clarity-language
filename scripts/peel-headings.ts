@@ -35,8 +35,8 @@ type Options = {
   band: Band;
   to: string;
   title: string;
-  h1Id?: string;
-  unit?: string;
+  h1Id?: string | undefined;
+  unit?: string | undefined;
   write: boolean;
 };
 

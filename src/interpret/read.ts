@@ -1054,6 +1054,12 @@ export const CARRY_ANCHOR: Readonly<Record<CarryKind, string>> = {
   notional: "notional.md#notional-as-if-framing",
 };
 
+/** A left edge without its force words: `carriedFrames` reads them only through `actWord` (`leadForce ?? force`). */
+function unforced(left: LeftEdge): LeftEdge {
+  const { leadForce: _lead, force: _force, ...rest } = left;
+  return rest;
+}
+
 /**
  * A written `yal` that ends a carried frame (evidentiality.md#carry-forward: "A written `yal` ends the frame without
  * starting a new one"): its `edge:force` frame carries `values.endsCarry` = `yes`. The resolve stage records only the
@@ -1070,7 +1076,7 @@ function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]
   result.utterances.forEach((utterance, ui) => {
     const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values.series === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
     if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
-    const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: { ...u.left, leadForce: undefined, force: undefined } } : u));
+    const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: unforced(u.left) } : u));
     const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, info.speakers);
     if (carried.some((c) => c.utteranceIndex === ui)) force.values.endsCarry = "yes";
   });

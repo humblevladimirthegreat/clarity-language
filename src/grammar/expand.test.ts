@@ -93,12 +93,16 @@ describe("set rows", () => {
     const rows = expandRows([{ ...setRow, reads, idKey: "hookJob:{member}" }]);
     assert.equal(rows.find((r) => r.id === "hook.al")?.idKey, "hookJob:al");
     assert.ok(rows.every((r) => r.idKey === `hookJob:${r.id.slice("hook.".length)}`));
-    assert.equal(expandRows([{ ...setRow, eachMember: undefined, idKey: "unit:hook" }])[0]!.idKey, "unit:hook");
+    const unset: ConstructionRow = { ...setRow, idKey: "unit:hook" };
+    delete unset.eachMember;
+    assert.equal(expandRows([unset])[0]!.idKey, "unit:hook");
   });
 
   it("fails on a set row with no set to expand", () => {
     assert.throws(() => expandRows([{ ...setRow, slots: [{ set: "closed.discourseHook", root: "al" }] }]), /no slot names a set/);
-    assert.throws(() => expandRows([{ ...setRow, slots: undefined }]), /no slot names a set/);
+    const slotless: ConstructionRow = { ...setRow };
+    delete slotless.slots;
+    assert.throws(() => expandRows([slotless]), /no slot names a set/);
   });
 });
 

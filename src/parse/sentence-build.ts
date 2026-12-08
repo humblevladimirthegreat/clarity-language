@@ -190,7 +190,7 @@ function mergeIslandJoins(units: Unit[]): Unit[] {
           parts: [
             {
               items: [...leading, { kind: "island", island: island.island }, ...firstClose.items],
-              join: firstClose.join,
+              ...(firstClose.join ? { join: firstClose.join } : {}),
               shared: firstClose.shared,
             },
             ...closer.coord.parts.slice(1),
@@ -277,7 +277,7 @@ function splitUnits(resolved: Unit[]): Clause {
     if (host.stacked) {
       const lastPart = host.coord.parts.at(-1)!;
       lastPart.items.push(dependentWord);
-      lastPart.join = undefined;
+      delete lastPart.join;
     } else {
       const lastPart = host.coord.parts.at(-1)!;
       lastPart.items[lastPart.items.length - 1] = dependentWord;
@@ -317,7 +317,7 @@ function childTokens(parent: CstNode, key: string): IToken[] {
 }
 
 /** A `/w/` pair (as-of or likeness) and its `/b/`. */
-function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord } {
+function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord | undefined } {
   const wTok = childToken(cst, "W")!;
   const boundTok = childToken(cst, "B") ?? childToken(cst, "Odo");
   return {
@@ -423,7 +423,7 @@ function joinFromClose(close: CstNode | undefined): {
   const landmarkTok = childToken(close, "joinLandmark");
   const join = joinTok ? lexWordFromToken(joinTok) : undefined;
   return {
-    join,
+    ...(join ? { join } : {}),
     ...(landmarkTok ? { landmark: lexWordFromToken(landmarkTok) } : {}),
     shared: buildShared(sharedCst, join),
     ...(factorTok ? { factor: lexWordFromToken(factorTok) } : {}),
@@ -525,7 +525,7 @@ function buildNpCoord(cst: CstNode): NpCoord {
     const tag = childToken(part, "groupTag");
     return {
       items,
-      join,
+      ...(join ? { join } : {}),
       ...(landmark ? { landmark } : {}),
       shared,
       ...(joinModifiers ? { joinModifiers } : {}),
@@ -573,7 +573,7 @@ function buildVpCoord(cst: CstNode): VpCoord {
       const itemUnits = groupItemUnits(vpItemNodes(part), verbs, items);
       const built = {
         items,
-        join,
+        ...(join ? { join } : {}),
         shared,
         ...(joinModifiers ? { joinModifiers } : {}),
         ...(itemUnits.length > 0 ? { itemUnits } : {}),
@@ -659,7 +659,7 @@ function buildGCoord(cst: CstNode): GCoord {
     parts: coordParts(cst, "gCoord", "gCoordPart").map((part) => {
       const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"));
       const items: GItem[] = childNodes(part, "gPackage").map((g) => ({ kind: "adj", adj: buildGPackage(g) }));
-      return { items, join, shared, ...(joinModifiers ? { joinModifiers } : {}) };
+      return { items, ...(join ? { join } : {}), shared, ...(joinModifiers ? { joinModifiers } : {}) };
     }),
   };
 }
@@ -937,8 +937,8 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
     hook: hookToks[0] ? lexWordFromToken(hookToks[0]) : undefined,
     ...(hookToks.length > 1 ? { moreHooks: hookToks.slice(1).map(lexWordFromToken) } : {}),
     hookModifiers: hookModifiers.length > 0 ? hookModifiers : undefined,
-    leadForce: leadTok ? lexWordFromToken(leadTok) : undefined,
-    force,
+    ...(leadTok ? { leadForce: lexWordFromToken(leadTok) } : {}),
+    ...(force ? { force } : {}),
     impliedForce,
   };
 }

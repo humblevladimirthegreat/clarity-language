@@ -222,7 +222,8 @@ function readEntries(text: string, tables: ClassifyTables, stray: string[]): Act
     if (open.english !== undefined) entry.english = open.english;
     if (entry.text) {
       const readings = readText(entry.text, tables);
-      if (readings.length === 1) entry.reading = readings[0];
+      const [only] = readings;
+      if (readings.length === 1 && only) entry.reading = only;
     }
     entries.push(entry);
     open = undefined;

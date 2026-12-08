@@ -94,7 +94,7 @@ export type OpeningPosition = Extract<Position, "afterJoin" | "afterLinker">;
 const OPENING_ROW = "sentence.hookUnit.Hook";
 
 /** How the opening hooks stand at one position: at most `max` in a row (none: no bound), and only where `when` holds. */
-export type Opening = { max?: number; when?: Partner };
+export type Opening = { max?: number | undefined; when?: Partner | undefined };
 let openings: Map<OpeningPosition, Opening> | undefined;
 
 /**
@@ -195,23 +195,23 @@ export function rowPredicate(id: string): WordPredicate {
 export type Placed = {
   word: LexWord;
   /** The hook's job, when the word is a hook: the hook-job pass gives a unit hook's, and a left-edge hook's is `discourse`. */
-  job?: HookJob;
+  job?: HookJob | undefined;
   /** The clause word before it. An opening hook has none: it opens its clause. */
-  before?: LexWord;
+  before?: LexWord | undefined;
   /** The word right after it, where the site reads one (a channel's hosted `/b/`, the word after the unpicked marker). */
-  after?: LexWord;
+  after?: LexWord | undefined;
   /** The number word after the hosted `/b/` (`Hosted.amount`), where the site reads one: a partner's `amount` reads it. */
-  amount?: LexWord;
+  amount?: LexWord | undefined;
   /** The stand-in after an offset (`Hosted.grounds`), where the site reads one: a partner's `grounds` asks whether it is there. */
-  grounds?: LexWord;
+  grounds?: LexWord | undefined;
   /** The unit right after it, where the site reads a unit list: whether there is one, and its letter (a noun phrase's level). */
-  next?: { letter?: string };
+  next?: { letter?: string | undefined } | undefined;
   /** At a unit position, the unit at the position: a slot's `unit` and `hosts` read it, and its other fields its own word (`unitWord`). */
-  unit?: Unit;
+  unit?: Unit | undefined;
   /** At a unit position, the units after it in its unit list, nearest first (none: an empty list): `when`, `skip` and a partner after it read them. */
-  later?: readonly Unit[];
+  later?: readonly Unit[] | undefined;
   /** A partner row's error text, when it is more than the word (the word and its run). */
-  detail?: string;
+  detail?: string | undefined;
 };
 
 const afterRows = new Map<string, RejectionRow>();
@@ -331,7 +331,7 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
 type PlacedOnly = Pick<AtPosition, "when" | "skip">;
 
 /** A row the dispatcher runs, with its predicate looked up, and its `atOnly` at each position that gives one. */
-type PlacedRow = { row: RejectionRow; predicate?: WordPredicate; only?: Partial<Record<Position, PlacedOnly>> };
+type PlacedRow = { row: RejectionRow; predicate?: WordPredicate | undefined; only?: Partial<Record<Position, PlacedOnly>> | undefined };
 
 /**
  * A row's `atOnly` as the dispatcher by position reads it, at a sited position of its `at`: a `when`, required or
@@ -360,7 +360,8 @@ function placedOnly(row: RejectionRow, refuse: (what: string) => never): Partial
       }
       checkSlot(row.id, partner.slot);
     }
-    read[at] = { when: partner, skip: only!.skip };
+    const skip = only?.skip;
+    read[at] = { ...(partner && { when: partner }), ...(skip && { skip }) };
   }
   return read;
 }
