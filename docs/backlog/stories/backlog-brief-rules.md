@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "follow-ups.md",
-  "priority": 2,
+  "priority": 1,
   "after": [],
   "related": [],
   "size": 3,

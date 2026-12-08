@@ -7,7 +7,7 @@
     "runner-story-stage"
   ],
   "related": [],
-  "size": 5,
+  "size": 6,
   "defer_until": null,
   "cloud": true,
   "kind": "tooling",
@@ -16,7 +16,7 @@
 ---
 Fix the runner's small faults: how its locks judge their holder, the loop and merge, the cloud watcher and launch, and the runner UI.
 
-It runs in 4 parts, in this order (1. runner-locks; 2. run-queue-loop-fixes; 3. run-story-watcher-tidy; 4. runner-ui-tidy). Each part keeps its items, its change and its own Definition of Done; the story is done when every part's is met.
+It runs in 5 parts, in this order (1. runner-locks; 2. run-queue-loop-fixes; 3. run-story-watcher-tidy; 4. runner-ui-tidy; 5. stage-leftovers). Each part keeps its items, its change and its own Definition of Done; the story is done when every part's is met.
 
 ## Part 1: runner-locks
 
@@ -126,3 +126,24 @@ Tidy the runner UI and its tests: one `RUN_QUEUE_CHILD` constant, the API's body
 **Files:** `scripts/lib/runner-lock.ts`, `scripts/run-queue.ts`, `scripts/lib/runner-launch.ts`, `scripts/lib/runner-launch.test.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/style.css`, `scripts/run-queue.test.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/lib/run-queue-*.test.ts` (names only).
 
 **Definition of Done:** `grep -rn '"RUN_QUEUE_CHILD"' scripts --include='*.ts'` finds the one definition in `scripts/lib/runner-lock.ts`; `grep -rn "group-label" scripts/` finds nothing; `grep -rhoE "bug [A-Q]:" scripts --include='*.test.ts' | sort -u` lists every letter that has a test; `npm test -- scripts/lib/runner-launch.test.ts scripts/runner-ui.test.ts scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts` passes; `npm run verify -- --changed` passes.
+
+## Part 5: stage-leftovers
+
+Tidy what `runner-story-stage` left: drop the `merging` status alias, write a bare-number phase as `P<n>`, and show a local slot story's stop and hold in the runner UI's backlog status cell.
+
+**Items** (`docs/backlog/follow-ups.md`):
+
+- 2026-12-08 (`runner-story-stage.md` P1): "`storyFront` in `scripts/lib/backlog.ts` reads a story file's status `merging` as `finishing`, an alias kept only for that story's own file, which the old runner wrote; once `runner-story-stage` is `done` no story file says `merging`, so drop the alias and its test in `scripts/lib/backlog.test.ts`."
+- 2026-12-08 (`runner-story-stage.md` P2): "`storyStage` (`scripts/lib/story-stage.ts`) shows a `running` story's phase as stored, so a phase stored as a bare number (older plans, and the cloud tests' `seen.phase` `"2"`) reads `2` or `branch 2` where the stage table says `P2`; prefix `P` to a phase that is all digits."
+- 2026-12-08 (`runner-story-stage.md` P2): "the runner UI's backlog status cell for a local story under way ignores its slot's stop and hold, since `LiveStory` (`scripts/runner-ui/cloud-view.ts`) carries neither, so a stopped slot story reads `P2` in the backlog while its card reads `stopped at P2`; carry the slot's stop and hold on `LiveStory` and pass them to `storyStage`."
+
+**State at the merge (2026-12-08):** `runner-story-stage` is `done`, and no file under `docs/backlog/` says `"status": "merging"`. The alias is at `scripts/lib/backlog.ts` lines 195 to 197, its test at `scripts/lib/backlog.test.ts` line 501. `storyStage` writes a running story's phase as stored at `scripts/lib/story-stage.ts` line 82. `LiveStory` (`scripts/runner-ui/cloud-view.ts` line 126) has no stop or hold, and `liveStories` builds the local entries from the slots without them (line 135).
+
+**The change.**
+1. Delete the `merging` alias and its comment in `storyFront`, and the test that pins it.
+2. In `storyStage`, write a phase that is all digits as `P<n>` wherever it is shown (the `running` word and `goes on at`), with a test for `"2"`.
+3. Add the slot's stop and hold to `LiveStory`, fill them in `liveStories` for a local slot, and pass them to `storyStage` where the backlog status cell is built, so a stopped or held slot story reads as its card does; test it in the runner UI's view tests.
+
+**Files:** `scripts/lib/backlog.ts`, `scripts/lib/backlog.test.ts`, `scripts/lib/story-stage.ts` and its test, `scripts/runner-ui/cloud-view.ts` and the runner UI's view tests.
+
+**Definition of Done:** `grep -n merging scripts/lib/backlog.ts scripts/lib/backlog.test.ts` finds nothing; `npm test -- scripts/lib/backlog.test.ts scripts/lib/story-stage.test.ts` and the runner UI's view tests pass with the new cases; `npm run verify -- --changed` passes.
