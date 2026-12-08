@@ -1,6 +1,6 @@
 # Scope traits: the badge rollout
 
-**Status:** READY, 2026-12-08, planned by the run queue.
+**Status:** READY, 2026-12-08, planned by the run queue. *Decided by agent:* 2026-12-08, no badge under `evidentiality.md#carry-forward`, named in `BADGE_SKIP` with its reason; every other row and form anchor gets one (Open decisions 1; high, not flagged).
 
 **Epic:** `scope-traits.md` (the badges part, story `scope-traits-badges.md`: the plain-words badge under every heading that teaches a scope-taking word, as a fenced automated rewrite; the trial's wording notes from the epic's Status line; the check that reports a badge missing or stale; the rule in `docs/meta/grammar-docs.md` that badge blocks are generated).
 
@@ -102,6 +102,7 @@ The conductor commits each unit in its own worktree after its scoped check, then
    - `evidentiality.md#carry-forward` (*Carrying a channel forward*) is the anchor of three members of three families (`force.greeting`, `intention.aim`, `attitude.speaker-attitude`), cited for how they carry, while each word is taught elsewhere. Their traits share only order *text*, so a badge there would describe none of them and would sit under the channel's carry.
    - **Recommendation:** no badge there, named in `BADGE_SKIP` with its reason; every other row and form anchor gets one. A later change that adds a heading to `BADGE_SKIP` names its reason the same way.
    - Class: review later (it sets what the new check counts as missing; the stricter class, since the class is unclear).
+   - **Decided (agent, high):** the recommendation.
 2. **A heading with several words, and a form's own reach.**
    - Four headings hold words with different traits ([fixed for every unit](#fixed-for-every-unit)), and `/w/` and `/ɡ/` forms sit under families whose reach is `clause`, so the family's reach would be wrong under their headings.
    - **Recommendation:** a form takes its own reach (`operand` for adjective, noun and list, `span` for nested) and order `none`, as the epic's restatement 2 reads; a heading shows the traits all its words share, and none where they share nothing.
