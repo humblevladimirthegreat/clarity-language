@@ -34,6 +34,9 @@ row overlay.aram.h | word | allowed
   accept: zalazun haram vudurul.
   reject: zazozon vowurol uom haram. (zoneKind)
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *has left* can mean that someone is still gone. RESIDUE, written `haram`, says that part: the outcome of an event is still in effect now, as with an unpaid tab or a door that is still locked. As a plain noun, `zaram` is *debt*. (cue: same root as `aral` *money*: residue is an unpaid balance still on the books)
 
@@ -83,6 +86,9 @@ row overlay.elam.h | word | allowed
   accept: zazozon hual vozuyel helam.
   reject: zazozon vowurol uom helam. (zoneKind)
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 FORMER is `helam`. It says a usual pattern held, and that you aren't claiming it holds now: *Azozon always sings* as a past habit. As a plain noun, `zelam` is *emptiness*. (cue: same root as `elal` *empty-nest*: the nesting season is over, a former climate and not today's weather)
 

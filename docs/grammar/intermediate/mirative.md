@@ -36,6 +36,9 @@ pair mirative over force: no solver row
 pair mirative over attitude: no solver row
 pair mirative over sake: no solver row
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *it turns out*, *to my surprise*, and *so … after all* say the news ran against what you expected. Put the `/th/` word **`themem`**, called **MIRATIVE**, on the clause. Add it to the plain `zalazun vudurul.`, *Alazun left*, and you also say the leaving was news you didn't expect. (cue: same root as `emel` *surprise*: news you didn't expect surprises you)
 

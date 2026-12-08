@@ -165,6 +165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no rows unit (4 units: 3 on scripts, 1 on procedure pages)
   - exact-optional-property-types 2026-12-08: not exercised, no rows unit
   - scope-traits-row-fields 2026-12-08: not exercised, no `probe` warning on the planner's or conductors' brief lines; the rows units F1, F2 and F3 took 7 to 9 calls and 45k to 57k each
+  - scope-traits-badges 2026-12-08: not exercised, no rows unit and no `probe` warning on the planner's or the conductor's brief lines (3 units and a style tail)
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -321,6 +322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no conductor Bash call ran to its timeout (the longest were `unit-worktree add` at 57 s and the full verify at 72 s), and the P1 conductor's process exited under 1 s after it wrote its report
   - exact-optional-property-types 2026-12-08: not exercised, no conductor call ran to its timeout, and the conductor's process ended 1 s after its report
   - scope-traits-row-fields 2026-12-08: not exercised, no conductor Bash call ran to its timeout, and all three conductor processes exited within 1 s of their report
+  - scope-traits-badges 2026-12-08: not exercised, no conductor Bash call ran to its timeout (the longest, the full verify, took 72 s), the one background task (the 89 s baseline) had ended, and the process exited 4 s after the report
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -411,6 +413,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no continuation (4 units, one worker each), and no worker ran `engine-diff --save --reuse`
   - exact-optional-property-types 2026-12-08: not exercised, no continuation
   - scope-traits-row-fields 2026-12-08: not exercised, no unit needed a continuation
+  - scope-traits-badges 2026-12-08: not exercised, no continuation and no unit that runs `engine-diff`
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -441,6 +444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no unit corrected a move target or an anchor (E1 replaced a lock call its brief gave it, which is neither)
   - exact-optional-property-types 2026-12-08: not exercised, no unit moved a declaration or used a research table's anchors
   - scope-traits-row-fields 2026-12-08: not exercised, no unit corrected a move target or an anchor; B1 checked its three anchors in 1 call
+  - scope-traits-badges 2026-12-08: not exercised, no unit corrected a move target or an anchor (G1 spent 3 calls, 7 to 9, finding the epic's folder, under the trigger of 5)
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -470,6 +474,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the planner (21 calls) made no trial in the worktree, and no check went on a count from one
   - exact-optional-property-types 2026-12-08: not exercised, the planner set only the flag line to list the errors (call 7, 9k) and restored it; no worker or conductor call went on a wrong count
   - scope-traits-row-fields 2026-12-08: not exercised, the planner applied nothing in the worktree, and no count from a trial was wrong
+  - scope-traits-badges 2026-12-08: not exercised, the planner (36 calls) applied nothing in the worktree; its count of mixed headings (4, against the 11 G1 rendered) came from a research unit, and no conductor or worker check went on it
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -511,6 +516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no grammar page edited
   - exact-optional-property-types 2026-12-08: not exercised, no grammar page changed
   - scope-traits-row-fields 2026-12-08: no effect, the style tail S1 (a `style-editor`, told to run no verify) reworded a badge label to *takes no part* and ran no `grammar-rows --prose`; phase 3's full verify failed on it (76 s, then 3 conductor calls and 33k to find the line); B1, the one worker on judged pages, ran `--prose` after its scoped verify with 0 no verdict
+  - scope-traits-badges 2026-12-08: helped, the worker D1 ran `grammar-rows --prose clause.md` (call 17) before its scoped verify, saw *only gives* with no verdict, reworded once (call 18), and its one scoped verify passed. The style tail S1, a `style-editor`, whose agent file does not carry the rule, then made the same *only gives* edit with no `--prose` run: its scoped verify failed the `grammar rows` job (81 s, calls 23 to 28, about 31k weighted tokens and 1.6 critical-path minutes avoidable), as the style tail of `scope-traits-row-fields.md` did
 
 ### OPT-021 Planner waits for its research units' answers
 
@@ -566,6 +572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, `brief --phase P1` briefed 4 units for the planner and for the conductor
   - exact-optional-property-types 2026-12-08: not exercised, `brief --phase` briefed 8 units
   - scope-traits-row-fields 2026-12-08: not exercised, the planner's 6 `brief --phase` runs and the conductors' runs each printed brief lines, never *no units to brief*
+  - scope-traits-badges 2026-12-08: not exercised, `brief --phase 1` listed four briefs in each of its 3 runs and never printed *no units to brief*
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -586,6 +593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no file under `data/` edited
   - exact-optional-property-types 2026-12-08: not exercised, no unit edited a file under `data/`
   - scope-traits-row-fields 2026-12-08: not exercised, no worker edited a file under `data/`
+  - scope-traits-badges 2026-12-08: not exercised, no unit edited a file under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -606,6 +614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, no `grammar rows` job failed
   - exact-optional-property-types 2026-12-08: not exercised, no `grammar rows` job failed
   - scope-traits-row-fields 2026-12-08: not exercised, no worker met a `no verdict` line; the phase 3 conductor spent 3 calls (46 to 48) finding one under 129 `(judged)` lines of a full verify, which the entry's `--changed` change does not cover
+  - scope-traits-badges 2026-12-08: not exercised, S1's failed `grammar rows` job listed 129 new keys, and S1 found the cause in 1 call (27), under the trigger of 3
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -624,6 +633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, `run-queue` ran the plan, so there was no runner session
   - exact-optional-property-types 2026-12-08: not exercised, the queue ran with no runner session
   - scope-traits-row-fields 2026-12-08: not exercised, a queue run has no runner session
+  - scope-traits-badges 2026-12-08: not exercised, the queue ran the plan with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -642,6 +652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the P1 conductor exited 0
   - exact-optional-property-types 2026-12-08: not exercised, the conductor exited 0
   - scope-traits-row-fields 2026-12-08: not exercised, the planner and the three conductors exited 0
+  - scope-traits-badges 2026-12-08: not exercised, the planner and the conductor both exited 0
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -674,6 +685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the planner's `brief --phase` summary warned `split` on U1, V1 and E1 and `[large]` on none; each unit named 3 files at most
   - exact-optional-property-types 2026-12-08: not exercised, no `[large]` tag on the planner's 8 brief lines and no continuation
   - scope-traits-row-fields 2026-12-08: not exercised, the planner's first brief lines had `[split]` on T1 and B1, `[realize]` on F1 and no `[large]`; no unit needed a continuation
+  - scope-traits-badges 2026-12-08: no effect, `[large]` was on G1 in the planner's 2 `brief --phase` runs and the conductor's 1 (38 files on **May edit**, 35 of them pages that `grammar-rows --render --write` writes); the planner spent 0 calls on it and neither split nor resequenced, and one worker finished G1 in 48 calls and 5.2 minutes with no continuation
 
 ### OPT-030 Conductor notes say to read a long code file by its outline
 
@@ -690,6 +702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the longest code file a worker read whole was `scripts/unit-worktree.ts` at 562 lines (U1, one Read, before its 18 edits to that file and its test)
   - exact-optional-property-types 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole (largest worker result 6k tokens)
   - scope-traits-row-fields 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole; B1 read `render.ts` and `scripts/grammar-rows.ts` in ranges of about 1k tokens
+  - scope-traits-badges 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole (the longest, `src/grammar/types.ts` at 936 lines, was read in two slices)
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -703,6 +716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - scope-traits-row-fields 2026-12-08: helped, 3 of 3 conductors ran the start save after the baseline ended, with `git status --short` first; phase 1 restored `src/generated/word-parser.js` (1 call), phase 2's save reused its record, no unit ran the engines, and no launch waited (phase 1's workers started 58 s in)
+  - scope-traits-badges 2026-12-08: not exercised, the phase ran no `engine-diff` save; the baseline's build did leave `src/generated/word-parser.js` modified, and `unit-worktree add` refused once (1 call, 4 s), as `follow-ups.md` already lists
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -715,3 +729,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** units whose first draft packs more work into fewer items, so workers pass the 25-call checkpoint or need continuations more often
 - **Status:** deferred: a later retro finds another planner that spent 3 or more calls merging or renumbering a unit's items after a `split` warning
 - **Runs:**
+  - scope-traits-badges 2026-12-08: not exercised, the planner's brief lines had `[large]` and `[survey]` and no `split` warning

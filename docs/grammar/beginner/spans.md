@@ -61,6 +61,9 @@ row span.mark.@ | word | allowed
   also cites: spans.md#exact-approximate-proper, spans.md#loans
   accept: zahelan d@[onuren alazun] vozuyel.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [what its brackets hold](clause.md#which-covers-which) · Order: [takes no part](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 To quote wording (what someone said, a title, a proverb as words), write the role letter, then square brackets around the quoted words. That span is a **cite**, and the whole of it fills one role: *said “…”* is built like *said something*, with the quote where the object goes. (cue: `[…]` like quote marks)
 

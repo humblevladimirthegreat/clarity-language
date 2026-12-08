@@ -69,6 +69,13 @@
     "hash": "c04da32c2f64",
     "reads": []
   },
+  "scripts/grammar-rows.test.ts": {
+    "hash": "4402f57a45f1",
+    "reads": [
+      "docs/grammar/advanced/hook-compounds.md",
+      "docs/grammar/advanced/hooked-joins.md"
+    ]
+  },
   "scripts/grammar-sets.test.ts": {
     "hash": "6480f9f20c3f",
     "reads": []
@@ -147,7 +154,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "e3f89cb46d20",
+    "hash": "a7783d2337b4",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -1613,7 +1620,7 @@
     "reads": []
   },
   "src/grammar/trait-badge.test.ts": {
-    "hash": "6990ce17c09b",
+    "hash": "be383f020ef0",
     "reads": []
   },
   "src/grammar/traits.test.ts": {

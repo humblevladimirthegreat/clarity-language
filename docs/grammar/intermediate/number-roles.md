@@ -231,6 +231,9 @@ row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
   accept: zalazun vowurol throdol.
   reject: zalazun vowurol thruodol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how likely you think it is, or which numbered source it rests on. Spoken, it starts `thr…`, as in English *three*.
 

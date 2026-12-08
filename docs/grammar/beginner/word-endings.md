@@ -153,6 +153,9 @@ row word.reading.greeting | word | allowed
   also cites: conversation-length.md#conversation-length
   accept: azozon.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: the whole sentence · Order: the earlier covers the later · Makes the sentence a statement, a question or another act · Yours in any view · Carry: either speaker can take it up · Doubling: stronger*
+<!-- /trait-badge -->
 
 To say hello or a simple goodbye, say your own name: your named citation, followed by a period. When you arrive, it's a greeting, and when you leave, it's a goodbye. Write it exactly as the citation, with no first letter added.
 

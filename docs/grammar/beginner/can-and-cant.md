@@ -58,6 +58,9 @@ row reserved.abilitySlot | word | open | rejects abilitySlot
   accept: zazozon vozuyexal.
   reject: zodozexal vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *can* and *can't* usually sit in front of the verb (*can sing*, *can't sing*). In Ageben the meaning goes inside the verb or adjective itself: after the root, write **`x`**, then a vowel for *can* or for which kind of *can't*, then the same [ending](word-endings.md) the word would have without it. That vowel is the **ability vowel**. It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid.
 
@@ -205,6 +208,9 @@ row token.clauseAdverb | word | allowed
   also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence. With no single root to put `x` into, write the special word **`oda`** with the same `x`, vowel, and ending as a verb: on `/h/` when it is about the whole clause, or on `/w/` immediately before the adjective it grades. That lets you say *can* / *can't* without naming the activity in that word. (cue: same root as `odal` *bowl*: it holds what you can do)
 

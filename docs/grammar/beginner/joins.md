@@ -476,6 +476,9 @@ family polarity | seat body | order text | forms joinSeries:u/list, joinSeries:u
   in a short reply: carried
   boundary: outerFrames
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 To deny the items in a list, close it with vowel `u`. One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*. (cue: think of `u` as *undo*)
 

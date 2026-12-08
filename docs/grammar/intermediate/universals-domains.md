@@ -53,6 +53,9 @@ row scope.joinSeries.u.kind | partner | allowed
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
   accept: zul gogozel vehohel.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [from its place to the period](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`. You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out. The same `ua` join is in both *every cat* and *everything but the cat*, so watch which side of it the cat is on:
 

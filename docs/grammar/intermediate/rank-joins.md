@@ -85,6 +85,9 @@ row joinSeries.ue | word | allowed
   accept: zedudal zogudal zuel
   reject: zedudal zogudal zuer (stackedJoinResume)
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 You already know *everything but* (`ua`): a leading `u` inverts the add vowel `a`, which turns *these items* into *all but these items*. It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list. So one join word says *last first* or *anything but these*.
 

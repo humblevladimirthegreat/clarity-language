@@ -31,6 +31,9 @@ row overlay.want.th | word | allowed | each member of overlay.want
   also cites: review-intermediate.md#intermediate-pick-one
   accept: zuwen th{member} vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *I want to …* says what you wish would happen. Put **`thalo`** plus an ending on `/th/` before the ordinary verb; this stance word is called **WANT**. The sentence then says you want the act, not that the act happens. (cue: same root as `alol` *shooting star*: a shooting star is where you make a wish)
 
@@ -142,6 +145,9 @@ row overlay.decision.th | word | allowed | each member of overlay.decision
   also cites: review-intermediate.md#intermediate-what-changes
   accept: zuwen th{member} vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *I've decided to …* says you have made a choice. Put **`thoge`** plus an ending on `/th/` before the ordinary verb; this word is called **DECISION**. Like PLAN, it is yours when nothing else is marked, and it does not say the act happens. Its ending says whether the decision is final or only for now, or leaves that unstated, so you can say how open a choice is without changing the verb. (cue: same root as `ogel` *check*: a checkmark confirms a choice)
 

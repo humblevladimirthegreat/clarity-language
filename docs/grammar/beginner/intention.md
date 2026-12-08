@@ -40,6 +40,9 @@ row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   accept: zazozon thagom vowurol.
   reject: zazozon hagom vowurol. (retiredIntentionRoot)
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *will* and *going to* can state either an intention (what someone means to do) or a forecast (what someone expects to happen later). To say what you mean to do (*I plan to walk*), keep the ordinary verb and put a [stance](clause.md#stance-th) word before it, the `/th/` word that says how you stand toward the whole claim. For a plan, that word is **PLAN**: **`thago`** plus an ending, by default **`thagom`**. It's about a later act, and as with any `/th/` word with nothing else marked, the plan is yours, the speaker's. (cue: same root as `agol` *map*: a map charts a course you mean to take)
 

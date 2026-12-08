@@ -1,32 +1,94 @@
-// The plain-words badge (`scope-traits.md#badges`): one visible line under a heading that teaches a scope-taking word,
-// rendered from its row's effective traits (traits.ts), such as *Reach: the word after it · Order: takes no part ·
-// Yours, outside what a question asks*. A value links to its definition (the glossary, `clause.md#which-covers-which`,
-// or `word-reach.md` for *frame* and *intensify*) only when that page is not later than the badge's in the reading
-// order; otherwise it is plain words. The badge is a generated region of its own (BADGE_START, the line, BADGE_END)
-// after the heading's agent summary and its grammar-rows blocks; `npm run grammar-rows -- --render` places, writes and
-// checks it beside the row blocks. Only the headings of BADGE_HEADINGS carry one (a trial; the rollout widens the
-// list).
+// The plain-words badge (`scope-traits.md#badges`): one visible line under each heading that teaches a scope-taking
+// word, rendered from the rows' traits (traits.ts), such as *Reach: the word it attaches to · Order: takes no part · Your own
+// comment, outside what a question asks*. The headings are the anchors of every family row, member row and form
+// (badgeHeadings), but those BADGE_SKIP names. Each word at a heading has traits: a family row its own, a member row its
+// effective traits, a form those of the member it ties to (by the member's overlay kind or its `keys`), else its
+// family's; a form whose reach is not `clause` takes its own reach and order `none` (the epic's restatement 2). A
+// heading shows the traits all its words share, key by key, and no badge where they share none. A value links to its
+// definition (the glossary, `clause.md#which-covers-which`; `evidentiality.md#carry-forward` for *frame*;
+// `word-reach.md` for *intensify*) only when that page is not later than the badge's in the reading order, nor the
+// section later on the badge's own page; otherwise it is plain words. The badge is a generated region of its own (BADGE_START, the line, BADGE_END) after the heading's
+// agent summary and its grammar-rows blocks; `npm run grammar-rows -- --render` places, writes and checks it beside the
+// row blocks.
 import { lessonPages, pageRelPath } from "../../docs/grammar/.vitepress/lib/reading-order.js";
 import { ANCHOR_LINE, BLOCK_END, BLOCK_START, SUMMARY_LINE, blockSite, headingLines } from "./render.js";
-import { effectiveTraits, type Traits } from "./traits.js";
-import type { FrameFamily, GrammarFile } from "./types.js";
+import { effectiveTraits, type TraitReach, type Traits } from "./traits.js";
+import type { FamilyRow, FrameMember, FrameReach, GrammarFile, MemberRow } from "./types.js";
 
 export const BADGE_START = "<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->";
 export const BADGE_END = "<!-- /trait-badge -->";
 
-/** A heading that carries a badge, and the row it renders: a family, or one of its members over it. */
-export interface BadgeHeading {
-  anchor: string;
-  family: FrameFamily;
-  member?: string;
+/** The row anchors that carry no badge, each with its reason. A heading added here names its reason the same way. */
+export const BADGE_SKIP: readonly { anchor: string; why: string }[] = [
+  {
+    anchor: "evidentiality.md#carry-forward",
+    why: "force.greeting, intention.aim and attitude.speaker-attitude cite it for how they carry, while each word is taught elsewhere; their traits share only order text",
+  },
+];
+
+/** One word at a heading: the row or form it is, and its traits. */
+export interface BadgeWord {
+  /** `family`, `family.member`, or `family:form key`. */
+  name: string;
+  traits: Partial<Traits>;
 }
 
-/** The trial list: the headings that carry a badge. */
-export const BADGE_HEADINGS: readonly BadgeHeading[] = [
-  { anchor: "contrary-to.md#contrary-to-stance", family: "contrary" },
-  { anchor: "evidentiality.md#evidence-clause", family: "stance", member: "channel" },
-  { anchor: "joins.md#everything-ua", family: "binder" },
-];
+/** A heading that teaches scope-taking words: its words, and the traits they all share (empty: no badge). */
+export interface BadgeHeading {
+  anchor: string;
+  words: BadgeWord[];
+  traits: Partial<Traits>;
+}
+
+/** The member an overlay kind's forms are (the parser's `overlayFrame`, src/parse/scope.ts). */
+const OVERLAY_MEMBER: Readonly<Record<string, FrameMember>> = { may: "may", evidential: "channel", residue: "residue", former_climate: "former" };
+
+/** A form's own reach where it is not `clause` (restatement 2); such a form takes no part in the order. */
+const FORM_REACH: Readonly<Record<Exclude<FrameReach, "clause">, TraitReach>> = {
+  adjective: "operand",
+  noun: "operand",
+  list: "operand",
+  word: "word",
+  nested: "span",
+};
+
+/** The member row a form ties to: by the member's overlay kind, or by its `keys`. */
+function formMember(family: FamilyRow, key: string): MemberRow | undefined {
+  const kind = /^overlay:([^:]+):/.exec(key)?.[1];
+  const byKind = kind === undefined ? undefined : OVERLAY_MEMBER[kind];
+  return family.members?.find((m) => (byKind !== undefined && m.member === byKind) || m.keys?.includes(key));
+}
+
+/** The traits every word states with the same value, key by key. */
+function sharedTraits(words: readonly BadgeWord[]): Partial<Traits> {
+  const [first, ...rest] = words;
+  if (!first) return {};
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(first.traits)) {
+    if (value !== undefined && rest.every((w) => (w.traits as Record<string, unknown>)[key] === value)) out[key] = value;
+  }
+  return out as Partial<Traits>;
+}
+
+/** Every heading that carries a badge, in row order: each family, member and form anchor but BADGE_SKIP's. */
+export function badgeHeadings(files: readonly GrammarFile[]): BadgeHeading[] {
+  const skip = new Set(BADGE_SKIP.map((s) => s.anchor));
+  const words = new Map<string, BadgeWord[]>();
+  const add = (anchor: string, word: BadgeWord) => {
+    if (!anchor || skip.has(anchor)) return;
+    words.set(anchor, [...(words.get(anchor) ?? []), word]);
+  };
+  for (const family of files.flatMap((f) => f.families ?? [])) {
+    add(family.anchor, { name: family.family, traits: effectiveTraits(family) });
+    for (const member of family.members ?? []) add(member.anchor, { name: `${family.family}.${member.id}`, traits: effectiveTraits(family, member) });
+    for (const form of family.forms) {
+      const traits = effectiveTraits(family, formMember(family, form.key));
+      const own: Partial<Traits> = form.reach === "clause" ? traits : { ...traits, reach: FORM_REACH[form.reach], order: "none" };
+      add(form.anchor, { name: `${family.family}:${form.key}`, traits: own });
+    }
+  }
+  return [...words].map(([anchor, ws]) => ({ anchor, words: ws, traits: sharedTraits(ws) }));
+}
 
 const GLOSSARY = "clause.md#which-covers-which";
 
@@ -44,7 +106,7 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     name: "Reach",
     values: {
       word: label("the one word it's on"),
-      operand: label("the word after it"),
+      operand: label("the word it attaches to"),
       span: label("what its brackets hold"),
       clause: label("the whole claim"),
       onward: label("from its place to the period"),
@@ -57,15 +119,15 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     values: {
       text: label("the earlier covers the later"),
       covers: label("covers all it owns, wherever it sits"),
-      free: label("either order"),
+      free: label("either order says the same"),
       none: label("takes no part"),
     },
   },
   layer: {
     values: {
-      act: label("Makes the act"),
-      remark: label("Yours, outside what a question asks"),
-      ground: label("Backs the claim"),
+      act: label("Makes the sentence a statement, a question or another act"),
+      remark: label("Your own comment, outside what a question asks"),
+      ground: label("Backs or frames the claim"),
       claim: label("Part of the claim"),
     },
   },
@@ -74,9 +136,9 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
   carry: {
     name: "Carry",
     values: {
-      frame: label("your later statements, until a written statement word", "word-reach.md#past-the-period"),
-      thread: label("either speaker takes it up"),
-      pointer: label("either speaker points back to it"),
+      frame: label("your later statements, until you write out the statement word", "evidentiality.md#carry-forward"),
+      thread: label("either speaker can take it up"),
+      pointer: label("either speaker can point back to it"),
       address: label("each speaker's own"),
     },
   },
@@ -106,8 +168,8 @@ export function definitionLink(def: string, page: string): string | undefined {
   return band(target) === band(page) ? def : `/${target.replace(/\.md$/, "")}#${id}`;
 }
 
-/** The badge line for traits shown on `page`: each trait's words, linked where the definition is not later. */
-export function badgeLine(traits: Partial<Traits>, page: string): string {
+/** The badge's parts for traits shown on `page`: each trait's words, linked where the definition is not later. */
+function badgeParts(traits: Partial<Traits>, page: string): string[] {
   const parts: string[] = [];
   for (const key of TRAIT_KEYS) {
     const value = traits[key];
@@ -119,7 +181,12 @@ export function badgeLine(traits: Partial<Traits>, page: string): string {
     const words = href ? `[${found.words}](${href})` : found.words;
     parts.push(name ? `${name}: ${words}` : words);
   }
-  return `*${parts.join(" · ")}*`;
+  return parts;
+}
+
+/** The badge line for traits shown on `page`. */
+export function badgeLine(traits: Partial<Traits>, page: string): string {
+  return `*${badgeParts(traits, page).join(" · ")}*`;
 }
 
 /** One heading's badge: its anchor and its region's lines. */
@@ -128,16 +195,14 @@ export interface Badge {
   lines: string[];
 }
 
-/** Each trial heading's badge, by the page its anchor names. */
-export function pageBadges(files: readonly GrammarFile[], headings: readonly BadgeHeading[] = BADGE_HEADINGS): Map<string, Badge[]> {
+/** Each badge heading's badge, by the page its anchor names; a heading whose words share no shown trait has none. */
+export function pageBadges(files: readonly GrammarFile[]): Map<string, Badge[]> {
   const out = new Map<string, Badge[]>();
-  for (const h of headings) {
-    const family = files.flatMap((f) => f.families ?? []).find((f) => f.family === h.family);
-    if (!family) throw new Error(`badge ${h.anchor}: no family row ${h.family}`);
-    const member = h.member === undefined ? undefined : family.members?.find((m) => m.id === h.member);
-    if (h.member !== undefined && !member) throw new Error(`badge ${h.anchor}: no member ${h.member} in family ${h.family}`);
+  for (const h of badgeHeadings(files)) {
     const { page } = blockSite(h.anchor);
-    const line = badgeLine(effectiveTraits(family, member), page);
+    const parts = badgeParts(h.traits, page);
+    if (!parts.length) continue;
+    const line = `*${parts.join(" · ")}*`;
     if (line.includes("<!--") || line.includes("-->")) throw new Error(`badge ${h.anchor}: the line would open or end an HTML comment`);
     out.set(page, [...(out.get(page) ?? []), { anchor: h.anchor, lines: [BADGE_START, line, BADGE_END] }]);
   }
@@ -156,9 +221,18 @@ export function stripBadges(markdown: string): string {
   return out.join("\n");
 }
 
+/** A badge line with each link to a section of `page` below `line` made plain words. */
+function unlinkLater(text: string, page: string, line: number, headingLine: ReadonlyMap<string, number>): string {
+  return text.replace(/\[([^\]]+)\]\(([^)#]+)#([^)]+)\)/g, (link, words: string, target: string, id: string) =>
+    target === page && (headingLine.get(id) ?? -1) > line ? words : link,
+  );
+}
+
 /**
  * A page's Markdown with its badges in place: the old regions taken out, then each badge under its heading, after the
- * heading's `<a id>` lines, its agent summary and its grammar-rows blocks. `unplaced`: the anchors no heading holds.
+ * heading's `<a id>` lines, its agent summary and its grammar-rows blocks. A link to a section later on the same page
+ * becomes plain words, as a forward link would (the carry under `evidentiality.md#evidence-clause`). `unplaced`: the
+ * anchors no heading holds.
  */
 export function placeBadges(markdown: string, badges: readonly Badge[]): { markdown: string; unplaced: string[] } {
   const lines = stripBadges(markdown).split("\n");
@@ -179,7 +253,7 @@ export function placeBadges(markdown: string, badges: readonly Badge[]): { markd
         i++;
       } else break;
     }
-    at.set(i, [...(at.get(i) ?? []), ...b.lines]);
+    at.set(i, [...(at.get(i) ?? []), ...b.lines.map((l) => unlinkLater(l, blockSite(b.anchor).page, line, headingLine))]);
   }
   for (const i of [...at.keys()].sort((x, y) => y - x)) lines.splice(i, 0, ...at.get(i)!);
   return { markdown: lines.join("\n"), unplaced };

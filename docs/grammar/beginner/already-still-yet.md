@@ -107,6 +107,9 @@ row retiredNotYet | word | closed | rejects retiredNotYet
   accept: zazozon thelom vowurol.
   reject: zazozon helom vowurol.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*[Part of the claim](clause.md#which-covers-which)*
+<!-- /trait-badge -->
 
 English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come. Ageben uses four words for them, not a tense, so you can say how things stand now without saying when anything happened. Three are `/h/` words, because a change that has come, a state that goes on, and a state that has stopped can all be watched. *Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind. (cue: each root pictures the stage the change is at)
 

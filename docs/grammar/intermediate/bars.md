@@ -66,6 +66,9 @@ row reserved.barCount | predicate | open | rejects barCount
   accept: zazozon theyomalazun thagom zol bral vavurol.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Order: [takes no part](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison. In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**. A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence.
 

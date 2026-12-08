@@ -45,6 +45,9 @@ row reserved.sayN | word | open
   note: `-n` on a say word has no reading yet, as on other closed families.
   reject: zazozon vowurol hwuvan.
 -->
+<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
+*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+<!-- /trait-badge -->
 
 English *may*, *must*, *may not*, and *they agreed* each say that someone has a say over an act. Ageben puts that in one **say word** on `/h/`, and the word says whose say it is as well as what they said. You can then say who allows or demands an act, not only that it is allowed.
 

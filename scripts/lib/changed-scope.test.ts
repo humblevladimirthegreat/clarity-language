@@ -186,12 +186,19 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
   const head = "grammar rows | Grammar row blocks (N)";
   const foot = "grammar rows | Run `npm run grammar-rows -- --render --write` to refresh";
   const summary = "grammar rows | grammar-rows --check";
-  const stale = (page: string) => `${head} | ${page}: grammar-rows blocks are stale`;
+  const stale = (page: string) => `${head} | ${page}: grammar-rows blocks or trait badges are stale`;
   const holder = stale("docs/grammar/intermediate/holder.md");
+  const missing = `${head} | docs/grammar/beginner/joins.md: N trait badge(s) missing`;
 
   it("explains a stale block when a row file changed and its page did not, with the header, footer and summary", () => {
     const keys = [summary, head, holder, foot, "lint anchors | x"];
     assert.deepEqual([...regeneratedBlockKeys(keys, ["src/grammar/knowing/holder.ts"])].sort(), [foot, head, holder, summary].sort());
+  });
+
+  it("explains a missing badge as it does a stale page, but not on a page the change edited", () => {
+    const keys = [summary, head, holder, missing, foot];
+    assert.deepEqual([...regeneratedBlockKeys(keys, ["src/grammar/hooks/joined.ts"])].sort(), [...keys].sort());
+    assert.ok(!regeneratedBlockKeys(keys, ["src/grammar/hooks/joined.ts", "docs/grammar/beginner/joins.md"]).has(missing));
   });
 
   it("does not explain a block on a page the change edited, nor one with no row or inventory change", () => {
@@ -221,7 +228,7 @@ describe("regeneratedBlockKeys: read-by blocks and --prose lines, keyed as verif
       ok: false,
       lines: [
         `Grammar row blocks (${pages.length}):`,
-        ...pages.map((p) => `  ${p}: grammar-rows blocks are stale`),
+        ...pages.map((p) => `  ${p}: grammar-rows blocks or trait badges are stale`),
         "Run `npm run grammar-rows -- --render --write` to refresh.",
         ...proseLines(45),
         ...extra,
