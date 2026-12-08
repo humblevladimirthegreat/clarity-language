@@ -1282,6 +1282,87 @@ describe("run-queue and the optimize launcher", () => {
     assert.ok(!w.story("alpha").spent!.some((e) => e.skipped !== undefined));
   });
 
+  it("skips the retro and the optimize of a story with skipRetro over retroMinUsd, naming the gate's reason, and merges", async () => {
+    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+    w.usage = [10];
+    smallRun(w);
+    writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(!w.agents.some((a) => a.role === "retro"));
+    assert.deepEqual(w.detached, [], "no optimize");
+    assert.deepEqual(w.captured, [], "no retro pack");
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "done");
+    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: $3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+  });
+
+  it("logs the short skip line for a story with skipRetro that the gate would skip too", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    smallRun(w);
+    writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story)"), w.lines.join("\n"));
+  });
+
+  it("gates a story without skipRetro as before while another story carries it", async () => {
+    const w = world(["alpha", "beta"], { settings: { retroMinUsd: 3 } });
+    w.usage = [10];
+    smallRun(w);
+    writeStory(w.root, { ...readStory(w.root, "beta"), skipRetro: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(
+      w.agents.filter((a) => a.role === "retro").map((a) => a.id),
+      ["alpha"],
+    );
+    assert.ok(w.lines.includes("run-queue: retro for alpha runs ($3.10 ≥ $3)"), w.lines.join("\n"));
+    assert.equal(w.story("beta").spent!.find((e) => e.step === "retro")!.skipped, "skipRetro on the story");
+    assert.deepEqual(w.merges, ["alpha", "beta"]);
+  });
+
+  it("counts skipRetro set on the main checkout's story file after the last phase and before the retro", async () => {
+    const w = world(["alpha"], { settings: { retroMinUsd: 3 } });
+    w.usage = [10];
+    smallRun(w);
+    w.afterPhase = (count) => {
+      if (count === 2) writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(!w.agents.some((a) => a.role === "retro"));
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+  });
+
+  it("writes the retro pack from the two commands, in order, and names it in the retro's prompt", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    const cwd = join(w.root, "wt", "alpha");
+    assert.deepEqual(w.captured, [`${cwd} npm run -s token-report -- --story alpha --retro`, `${cwd} npm run -s optimization-ledger -- --triage alpha`]);
+    assert.equal(
+      readFileSync(join(cwd, "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8"),
+      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n",
+    );
+    const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
+    assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
+    assert.ok(!prompt.includes("Session ids"), prompt);
+  });
+
+  it("logs a failing retro pack command and lists the sessions in the retro's prompt", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.captureHook = (_cwd, _command, args) => (args.includes("token-report") ? { code: 1, stdout: "partial", stderr: "\ntoken-report: no story alpha\nat line 2\n" } : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(w.lines.includes("run-queue: retro pack for alpha failed (npm run -s token-report -- --story alpha --retro: token-report: no story alpha); the retro measures on its own"), w.lines.join("\n"));
+    assert.equal(w.captured.length, 1, "the triage does not run after a failure");
+    const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
+    assert.match(prompt, /Session ids \(planners, conductors, merger\): \S/);
+    assert.ok(!prompt.includes("retro-pack"), prompt);
+  });
+
   it("runs the retro of a small story that had a stop recorded and resumed", async () => {
     const w = world(["alpha"]);
     w.usage = [97.5];

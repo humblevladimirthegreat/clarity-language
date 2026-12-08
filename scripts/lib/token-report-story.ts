@@ -1,0 +1,470 @@
+// One story's run for `token-report --story`: its state, its session records and transcripts across every project
+// folder of this repo, which step each session belongs to, and the Steps and Phases sections priced in dollars.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import type { StoryState } from "./backlog.ts";
+import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
+import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
+
+/** One line of `full-runs.jsonl`: a `claude -p` session the runner launched, the fields read here. */
+export type FullRunLine = {
+  proposal: string;
+  session: string;
+  role?: string;
+  phase?: string;
+  tag?: string;
+  start?: string;
+  end?: string;
+  exit?: number;
+  cost_usd?: number;
+  report?: string;
+  [key: string]: unknown;
+};
+
+/** One session of a story's run, from its state file or its session records; `file` is its transcript, or null. */
+export type StorySession = {
+  id: string;
+  file: string | null;
+  role: string;
+  phase: string | null;
+  tag: string | null;
+  start: string | null;
+  end: string | null;
+  costUsd: number | null;
+  exit: number | null;
+};
+
+/** A story's run, as `resolveStory` reads it from the main checkout and the project folders. */
+export type StoryRun = {
+  id: string;
+  state: StoryState;
+  storyFile: string;
+  /** The epic's file name, or null for a lone story. */
+  epic: string | null;
+  fullRuns: FullRunLine[];
+  sessions: StorySession[];
+  /** The sessions whose transcript is in no project folder of this repo. */
+  missing: string[];
+  /** The story's phase reports, absolute paths. */
+  reports: string[];
+};
+
+/** One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock. */
+export type HeavyRun = { checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number };
+
+/** A transcript's model (its first API call's), its last timestamp, and its dollars (null when a model has no price). */
+export type Priced = { model: string; lastAt: string; usd: number | null };
+
+/** A transcript analysed and priced: what the Steps and Phases sections read. */
+export type StoryAnalysis = Analysis & Priced;
+
+/** A step's name for the sessions in no step of the story's `spent`. */
+const NO_STEP = "not in a spent step";
+
+// ── Finding the run ──
+
+/** The main checkout's root, from the checkout `cwd` (a run or unit worktree finds the main one). */
+export function mainCheckoutRoot(cwd = process.cwd()): string {
+  const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd, encoding: "utf8" }).trim();
+  return path.dirname(common);
+}
+
+/**
+ * Every folder under `projects` (default `TOKEN_REPORT_PROJECTS`, else `~/.claude/projects`) that holds this repo's
+ * transcripts: the main checkout's slug and every folder whose name starts with it (run and unit worktrees). Main first.
+ */
+export function repoProjectDirs(mainRoot: string, projects?: string): string[] {
+  const root = projects ?? process.env.TOKEN_REPORT_PROJECTS ?? path.join(os.homedir(), ".claude", "projects");
+  const slug = mainRoot.replace(/[^A-Za-z0-9]/g, "-");
+  let names: string[];
+  try {
+    names = fs.readdirSync(root);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((name) => name.startsWith(slug) && fs.statSync(path.join(root, name)).isDirectory())
+    .sort((a, b) => (a === slug ? -1 : b === slug ? 1 : a.localeCompare(b)))
+    .map((name) => path.join(root, name));
+}
+
+/** The lines of the JSONL file `file` whose `proposal` is one of `proposals`; [] when it is missing. */
+function runLines(file: string, proposals: string[]): FullRunLine[] {
+  if (!fs.existsSync(file)) return [];
+  return fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .flatMap((l) => {
+      try {
+        const o = JSON.parse(l) as FullRunLine;
+        return o && typeof o.session === "string" && proposals.includes(o.proposal) ? [o] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
+/**
+ * Story `id`'s run: its state (`stories/` or `done/`), its session records (`<id>.md` lines, and its optimization
+ * applier's `opt-<id>.md` lines, of the main checkout's `tmp/state/full-runs.jsonl` and the run state's copy), each
+ * session with its transcript found across `repoProjectDirs`, and its phase reports. A session with no transcript is
+ * listed in `missing`. Throws when the story does not exist.
+ */
+export function resolveStory(mainRoot: string, id: string, projects?: string): StoryRun {
+  const file = storyFile(mainRoot, id);
+  if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
+  // Read here, not with backlog.ts's readers, whose imports plain node cannot load (token-report.mjs runs under it).
+  const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(file, "utf8"))?.[1];
+  const epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
+  const stateFile = storyStateFile(mainRoot, id);
+  const state = fs.existsSync(stateFile) ? (JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState) : {};
+  const proposals = [`${id}.md`, `opt-${id}.md`];
+  const seen = new Set<string>();
+  const fullRuns = [path.join(mainRoot, "tmp", "state", "full-runs.jsonl"), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]
+    .flatMap((f) => runLines(f, proposals))
+    .filter((l) => {
+      const key = `${l.session}|${l.start ?? ""}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  const ids = [...new Set([...(state.sessions ?? []), ...fullRuns.map((l) => l.session)])];
+  const dirs = repoProjectDirs(mainRoot, projects);
+  const sessions = ids.map((sid): StorySession => {
+    const lines = fullRuns.filter((l) => l.session === sid);
+    const line = lines.find((l) => l.end) ?? lines[0];
+    const dir = dirs.find((d) => fs.existsSync(path.join(d, `${sid}.jsonl`)));
+    return {
+      id: sid,
+      file: dir ? path.join(dir, `${sid}.jsonl`) : null,
+      role: line?.role ?? (line?.phase ? "conductor" : "unknown"),
+      phase: line?.phase ?? null,
+      tag: line?.tag ?? null,
+      start: line?.start ?? null,
+      end: line?.end ?? null,
+      costUsd: typeof line?.cost_usd === "number" ? line.cost_usd : null,
+      exit: typeof line?.exit === "number" ? line.exit : null,
+    };
+  });
+  const reportDir = path.join(mainRoot, "tmp", "state", "full-runs");
+  const named = fullRuns.flatMap((l) => (typeof l.report === "string" ? [path.join(mainRoot, l.report)] : []));
+  const listed = fs.existsSync(reportDir)
+    ? fs
+        .readdirSync(reportDir)
+        .filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"))
+        .map((f) => path.join(reportDir, f))
+    : [];
+  const reports = [...new Set([...listed, ...named])].filter((f) => fs.existsSync(f)).sort();
+  return { id, state, storyFile: file, epic: typeof epic === "string" ? epic : null, fullRuns, sessions, missing: sessions.filter((s) => !s.file).map((s) => s.id), reports };
+}
+
+/** The transcripts of the run's sessions (each main transcript followed by its subagents), read with `listTranscripts`. */
+export function storyTranscripts(run: StoryRun): Transcript[] {
+  return run.sessions.flatMap((s) => {
+    if (!s.file) return [];
+    const dir = path.dirname(s.file);
+    const skip = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".jsonl") && f !== `${s.id}.jsonl`)
+      .map((f) => f.slice(0, -6));
+    return listTranscripts(dir, { since: null, until: null, skip });
+  });
+}
+
+/** The heavy-lock rows of the main checkout's `tmp/state/heavy-runs.jsonl`; [] when it is missing. */
+export function readHeavyRuns(mainRoot: string): HeavyRun[] {
+  const file = path.join(mainRoot, "tmp", "state", "heavy-runs.jsonl");
+  if (!fs.existsSync(file)) return [];
+  return fs
+    .readFileSync(file, "utf8")
+    .split("\n")
+    .flatMap((l) => {
+      try {
+        const o = JSON.parse(l) as HeavyRun;
+        return o && typeof o.checkout === "string" && typeof o.asked === "string" ? [o] : [];
+      } catch {
+        return [];
+      }
+    });
+}
+
+/** The usage-window readings of the main checkout (`tmp/state/rate-limits.jsonl`), for the Steps section's window shares. */
+export function storyReadings(mainRoot: string): Reading[] {
+  return history(path.join(mainRoot, "tmp", "state", "rate-limits.jsonl"));
+}
+
+// ── Dollars ──
+
+/**
+ * Each model family's price per input token, fitted to `full-runs.jsonl`'s recorded `cost_usd` (opus and sonnet
+ * exact on runner-one-stop and two sonnet subagents, fable within 2% on runner-one-stop's retro). A family not here
+ * leaves its transcript unpriced.
+ */
+export const INPUT_USD_PER_TOKEN: Record<string, number> = {
+  opus: 4 / 1e6,
+  sonnet: 2 / 1e6,
+  fable: 7.5 / 1e6,
+};
+
+/**
+ * The input tokens' worth one API call is billed as: `weight` with a cache read at 0.05 of an input token, as the
+ * API bills it, where `weight` counts 0.1 (pricing cache reads at 0.1 puts the planner 15% over its recorded cost).
+ */
+export const billedTokens = (u: Usage): number => weight(u) - 0.05 * (u.cache_read_input_tokens ?? 0);
+
+/** A model's family, the key of `INPUT_USD_PER_TOKEN` its name holds, or the name itself. */
+export function modelFamily(model: string): string {
+  return Object.keys(INPUT_USD_PER_TOKEN).find((f) => model.includes(f)) ?? model;
+}
+
+/** A transcript's model, last timestamp and dollars: each API call's billed tokens at its model's input price. */
+export function priceTranscript(t: Transcript): Priced {
+  const calls = new Map<string, { usage: Usage; model: string }>();
+  let model = "";
+  let lastAt = t.start;
+  for (const l of t.lines) {
+    let o;
+    try {
+      o = JSON.parse(l);
+    } catch {
+      continue;
+    }
+    if (typeof o.timestamp === "string" && o.timestamp > lastAt) lastAt = o.timestamp;
+    if (o.type !== "assistant" || !o.message?.id) continue;
+    const m = typeof o.message.model === "string" ? o.message.model : "";
+    if (!model && m && m !== "<synthetic>") model = m;
+    calls.set(o.message.id, { usage: o.message.usage ?? {}, model: m });
+  }
+  let usd: number | null = 0;
+  for (const c of calls.values()) {
+    const w = billedTokens(c.usage);
+    if (!w) continue;
+    const price = INPUT_USD_PER_TOKEN[modelFamily(c.model)];
+    usd = price === undefined || usd === null ? null : usd + w * price;
+  }
+  return { model, lastAt, usd };
+}
+
+/** The run's transcripts analysed and priced. */
+export function storyAnalyses(run: StoryRun): StoryAnalysis[] {
+  return storyTranscripts(run).map((t) => ({ ...analyse(t), ...priceTranscript(t) }));
+}
+
+// ── Steps ──
+
+/** A step of `spent` with the sessions it holds; `nth` counts earlier steps of the same name. */
+type Step = { entry: NonNullable<StoryState["spent"]>[number]; nth: number; sessions: StorySession[] };
+
+const ms = (iso: string | null | undefined): number | null => (iso ? Date.parse(iso) : null);
+
+/**
+ * Each session's step, by index into the story's `spent` (-1 when none fits): `planner` → `planning` (tag `trim` →
+ * `trim`), `plan-checker` → `plan check`, `auditor` → `audit`, a conductor with phase P → `phase P`, `retro` →
+ * `retro`, `optimization-applier` → `optimize`, `run-merger` → the `rebase…` step nearest after its start: the
+ * first one from the last step known to have started by then (by its sessions' starts and its `before <id>.md
+ * <step>` window reading).
+ */
+export function sessionSteps(run: StoryRun, readings: Reading[] = []): Map<string, number> {
+  const spent = run.state.spent ?? [];
+  const named = (s: StorySession): string | null => {
+    if (s.role === "planner") return s.tag === "trim" ? "trim" : "planning";
+    if (s.role === "conductor" && s.phase) return `phase ${s.phase}`;
+    return ({ "plan-checker": "plan check", auditor: "audit", retro: "retro", "optimization-applier": "optimize" } as Record<string, string>)[s.role] ?? null;
+  };
+  const out = new Map<string, number>();
+  const starts: (number | null)[] = spent.map(() => null);
+  const used = new Map<string, number>();
+  for (const r of readings) {
+    const name = r.label?.startsWith(`before ${run.id}.md `) ? r.label.slice(`before ${run.id}.md `.length) : null;
+    if (!name) continue;
+    const n = used.get(name) ?? 0;
+    used.set(name, n + 1);
+    const at = spent.map((e, i) => (e.step === name ? i : -1)).filter((i) => i >= 0)[n];
+    if (at !== undefined) starts[at] = r.captured_at * 1000;
+  }
+  for (const s of run.sessions) {
+    const name = named(s);
+    if (name === null) continue;
+    const at = spent.findIndex((e) => e.step === name);
+    out.set(s.id, at);
+    const t = ms(s.start);
+    if (at >= 0 && t !== null) starts[at] = Math.min(starts[at] ?? t, t);
+  }
+  for (const s of run.sessions) {
+    if (s.role !== "run-merger") continue;
+    const t = ms(s.start);
+    let after = -1;
+    if (t !== null) starts.forEach((st, i) => (st !== null && st <= t ? (after = i) : undefined));
+    // The merger runs inside its rebase step, which may have started (its `before` reading) just before it.
+    out.set(s.id, spent.findIndex((e, i) => i >= Math.max(after, 0) && e.step.startsWith("rebase")));
+  }
+  return out;
+}
+
+/** `1.56M`, `312k`, `840`: a token count short. */
+const short = (n: number): string => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : `${Math.round(n)}`);
+const dollars = (n: number | null): string => (n === null ? "$?" : `$${n.toFixed(2)}`);
+const minutes = (from: number | null, to: number | null): number | null => (from !== null && to !== null ? (to - from) / 60000 : null);
+const mins = (n: number | null): string => (n === null ? "? min" : `${Math.round(n)} min`);
+
+/**
+ * A session's span in ms: its recorded start and end, else its main transcript's start and the last call of any of
+ * its transcripts (a launch killed with its workers running has no recorded end, and its subagents outlast its own calls).
+ */
+function sessionSpan(s: StorySession, analyses: StoryAnalysis[]): { start: number | null; end: number | null } {
+  const own = analyses.filter((a) => a.session === s.id);
+  const lasts = own.map((a) => ms(a.lastAt)).filter((t): t is number => t !== null);
+  return { start: ms(s.start) ?? ms(own.find((a) => !a.sub)?.start), end: ms(s.end) ?? (lasts.length ? Math.max(...lasts) : null) };
+}
+
+/** A session's transcripts' weighted tokens, dollars (null when one is unpriced), models, and span from its transcripts. */
+function sessionSpend(s: StorySession, analyses: StoryAnalysis[]) {
+  const own = analyses.filter((a) => a.session === s.id);
+  const usd = own.some((a) => a.usd === null) ? null : own.reduce((n, a) => n + (a.usd ?? 0), 0);
+  const models = [...new Set(own.map((a) => a.model).filter(Boolean))];
+  const { start, end } = sessionSpan(s, analyses);
+  return { weighted: own.reduce((n, a) => n + a.cost, 0), usd, models, minutes: minutes(start, end), found: own.length > 0 };
+}
+
+/**
+ * **Steps:** each `spent` step, in order, with its points (and its dollars when recorded), its share of the 7-day
+ * window where a `before`/`after <id>.md <step>` reading pair brackets it (`windowDeltas`), and each session in it:
+ * dollars beside the recorded `cost_usd`, weighted tokens, minutes, exit, model and tag. Sessions in no step close it.
+ */
+export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Reading[] = []): string[] {
+  const spent = run.state.spent ?? [];
+  const where = sessionSteps(run, readings);
+  const steps: Step[] = spent.map((entry, i) => ({ entry, nth: spent.slice(0, i).filter((e) => e.step === entry.step).length, sessions: [] }));
+  const loose: StorySession[] = [];
+  for (const s of run.sessions) {
+    const at = where.get(s.id) ?? -1;
+    if (at >= 0) steps[at]!.sessions.push(s);
+    else loose.push(s);
+  }
+  const deltas = windowDeltas(readings).filter((d) => d.name.startsWith(`${run.id}.md `));
+  const share = (step: Step): WindowDelta | undefined => deltas.filter((d) => d.name === `${run.id}.md ${step.entry.step}`)[step.nth];
+  const sessionLine = (s: StorySession): string => {
+    const sp = sessionSpend(s, analyses);
+    const parts = [
+      `${dollars(sp.found ? sp.usd : null)}${s.costUsd !== null ? ` (recorded ${dollars(s.costUsd)})` : ""}`,
+      sp.found ? `${short(sp.weighted)} weighted` : "no transcript",
+      mins(sp.minutes),
+      `exit ${s.exit ?? "?"}`,
+      ...(sp.models.length ? [sp.models.join("+")] : []),
+      ...(s.tag ? [`tag ${s.tag}`] : []),
+    ];
+    return `  ${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}: ${parts.join(" · ")}`;
+  };
+  const out = ["## Steps", ""];
+  for (const step of steps) {
+    const e = step.entry;
+    const d = share(step);
+    const head = [
+      e.points === null ? "– pts" : `${e.points} pts`,
+      ...(e.usd !== undefined ? [`${dollars(e.usd)} recorded`] : []),
+      ...(d ? [`window 7d ${d.sevenDay}, 5h ${d.fiveHour}, ${d.minutes} min`] : []),
+      ...(e.exit !== undefined ? [`exit ${e.exit}`] : []),
+      ...(e.skipped ? [`skipped: ${e.skipped}`] : []),
+    ];
+    out.push(`${e.step}: ${head.join(" · ")}`, ...step.sessions.map(sessionLine));
+  }
+  if (loose.length) out.push(`${NO_STEP}:`, ...loose.map(sessionLine));
+  if (run.missing.length) out.push("", `No transcript: ${run.missing.join(", ")}`);
+  return out;
+}
+
+// ── Gaps between sessions ──
+
+/**
+ * The `--gaps` lines of a story's run that no transcript holds: each stretch over `minutes` in which none of its
+ * sessions ran (a hold, the queue, a relaunch), from the end of the latest session before it to the start of the next.
+ * A session's span is its recorded start and end, else its main transcript's start and its transcripts' last call.
+ */
+export function sessionGapLines(run: StoryRun, analyses: StoryAnalysis[], minutes: number): string[] {
+  const spans = run.sessions.flatMap((s) => {
+    const { start, end } = sessionSpan(s, analyses);
+    return start !== null && end !== null ? [{ s, start, end }] : [];
+  });
+  spans.sort((a, b) => a.start - b.start);
+  const name = (s: StorySession): string => `${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}`;
+  const rows: string[] = [];
+  let last: (typeof spans)[number] | null = null;
+  for (const span of spans) {
+    if (last && span.start - last.end > minutes * 60_000) {
+      const from = new Date(last.end).toISOString().slice(0, 16).replace("T", " ");
+      rows.push(`  ${((span.start - last.end) / 60_000).toFixed(1)} min  ${from}  after ${name(last.s)}, before ${name(span.s)}`);
+    }
+    if (!last || span.end > last.end) last = span;
+  }
+  return [`  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over ${minutes} min (${rows.length}): length, from, the sessions before and after`, ...(rows.length ? rows : ["  none"])];
+}
+
+// ── Phases ──
+
+/** The total of the spans' union, in minutes. */
+function unionMinutes(spans: [number, number][]): number {
+  let total = 0;
+  let end = -Infinity;
+  for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) {
+    if (b <= end) continue;
+    total += b - Math.max(a, end);
+    end = b;
+  }
+  return total / 60000;
+}
+
+/** Whether `checkout` is story `id`'s run worktree (`.claude/worktrees/<id>`) or one of its unit worktrees (`tmp/worktrees/<id>.<unit>`). */
+const runCheckout = (checkout: string, id: string): boolean => {
+  const parts = checkout.split(/[\\/]/);
+  const name = parts.at(-1) ?? "";
+  const parent = parts.slice(-3, -1).join("/");
+  return (parent === ".claude/worktrees" && name === id) || (parent === "tmp/worktrees" && name.startsWith(`${id}.`));
+};
+
+/**
+ * **Phases:** each phase's minutes (over all its conductor launches), its critical path (the conductor's own minutes,
+ * when none of its direct subagents ran, plus its slowest subagent's), and the minutes its checkouts waited on the
+ * heavy lock: the `heavyRuns` rows of the run worktree or its unit worktrees asked within the phase's launches.
+ */
+export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[]): string[] {
+  const out = ["## Phases", ""];
+  const phases = [...new Set(run.sessions.filter((s) => s.role === "conductor" && s.phase).map((s) => s.phase!))];
+  for (const phase of phases) {
+    const launches = run.sessions.filter((s) => s.role === "conductor" && s.phase === phase);
+    let total = 0;
+    let own = 0;
+    let slowest: { minutes: number; label: string } | null = null;
+    const spans: [number, number][] = [];
+    for (const s of launches) {
+      const { start, end } = sessionSpan(s, analyses);
+      if (start === null || end === null) continue;
+      spans.push([start, end]);
+      total += (end - start) / 60000;
+      const units = analyses
+        .filter((a) => a.session === s.id && a.sub && a.depth <= 1)
+        .flatMap((a): [number, number, string][] => {
+          const a0 = ms(a.start);
+          const a1 = ms(a.lastAt);
+          return a0 !== null && a1 !== null ? [[a0, a1, `${a.type || "agent"} "${a.desc}"`]] : [];
+        });
+      own += (end - start) / 60000 - unionMinutes(units.map(([a, b]) => [a, b]));
+      for (const [a, b, label] of units) if (!slowest || (b - a) / 60000 > slowest.minutes) slowest = { minutes: (b - a) / 60000, label };
+    }
+    const heavy = heavyRuns.filter((h) => {
+      const t = Date.parse(h.asked);
+      return runCheckout(h.checkout, run.id) && spans.some(([a, b]) => t >= a && t <= b);
+    });
+    const waited = heavy.reduce((n, h) => n + h.waitedMs, 0) / 60000;
+    const ran = heavy.reduce((n, h) => n + h.ranMs, 0) / 60000;
+    const path_ = slowest ? `critical path ${mins(own + slowest.minutes)} (conductor ${mins(own)} + slowest unit ${mins(slowest.minutes)}, ${slowest.label})` : `critical path ${mins(own)} (conductor alone)`;
+    const lock = heavy.length ? `heavy lock: waited ${waited.toFixed(1)} min over ${heavy.length} runs (ran ${mins(ran)})` : "heavy lock: no runs";
+    const tries = launches.length > 1 ? ` · ${launches.length} launches` : "";
+    out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock}`);
+  }
+  if (!phases.length) out.push("No phase sessions.");
+  return out;
+}

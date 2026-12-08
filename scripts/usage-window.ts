@@ -13,24 +13,14 @@
  * account-wide: every session, subagent and claude.ai chat counts toward them. Exits 1 when the
  * probe fails or the login has no subscription windows, and then writes nothing.
  */
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { tmpPath } from "../src/tmp-paths.js";
 import { usageWindows, type UsageWindow } from "./lib/claude-cli.js";
-
-type Reading = {
-  captured_at: number;
-  source: "probe" | "statusline";
-  session_id: string | null;
-  label?: string;
-  cost_usd?: number;
-  rate_limits: { five_hour?: UsageWindow | undefined; seven_day?: UsageWindow | undefined } | null;
-};
+import { type Reading, HISTORY, deltas } from "./lib/usage-window-deltas.js";
 
 const SNAPSHOT = tmpPath("state", "rate-limits.json");
-const HISTORY = tmpPath("state", "rate-limits.jsonl");
-
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(name);
 const labelAt = argv.indexOf("--label");
@@ -43,45 +33,6 @@ if (labelAt >= 0 && !label) {
 const when = (epoch: number) =>
   new Date(epoch * 1000).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
 const show = (name: string, w?: UsageWindow) => (w ? `${name} ${w.used_percentage}% (resets ${when(w.resets_at)})` : `${name} –`);
-
-function history(): Reading[] {
-  if (!existsSync(HISTORY)) return [];
-  return readFileSync(HISTORY, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .flatMap((line) => {
-      try {
-        return [JSON.parse(line) as Reading];
-      } catch {
-        return [];
-      }
-    });
-}
-
-function deltas(): void {
-  const rows = history();
-  let printed = 0;
-  rows.forEach((after, i) => {
-    if (!after.label?.startsWith("after ")) return;
-    const name = after.label.slice("after ".length);
-    const before = rows
-      .slice(0, i)
-      .reverse()
-      .find((r) => r.label === `before ${name}`);
-    if (!before) return;
-    const delta = (key: "five_hour" | "seven_day") => {
-      const a = after.rate_limits?.[key];
-      const b = before.rate_limits?.[key];
-      if (!a || !b) return "–";
-      if (a.resets_at !== b.resets_at) return "window reset";
-      return `+${Math.round((a.used_percentage - b.used_percentage) * 10) / 10}`;
-    };
-    const minutes = Math.round((after.captured_at - before.captured_at) / 60);
-    console.log(`${name}: 5h ${delta("five_hour")}, 7d ${delta("seven_day")}, ${minutes} min`);
-    printed++;
-  });
-  if (!printed) console.log(`No "before X" / "after X" reading pairs in ${HISTORY}.`);
-}
 
 async function probe(): Promise<void> {
   const cwd = mkdtempSync(join(tmpdir(), "usage-probe-"));

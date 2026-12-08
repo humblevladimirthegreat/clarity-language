@@ -1,0 +1,186 @@
+// The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
+// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, the phase reports' Outcome and
+// Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
+// costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
+// token-report.mjs loads this module through tsx's `tsImport`.
+import fs from "node:fs";
+import path from "node:path";
+
+import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
+import type { Analysis, HookFire } from "./token-report-parse.ts";
+import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
+import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
+import type { Reading } from "./usage-window-deltas.ts";
+
+/** Each section's cap: rows kept, the costliest first. */
+export const RETRO_CAPS = { gapMinutes: 2, gaps: 30, transcripts: 5, calls: 10, flags: 40, shapes: 15, hooks: 20 } as const;
+
+/** The line a capped section ends with when it left rows out. */
+export const leftOut = (n: number): string => `  … ${n} more left out`;
+
+/** The `cap` rows of `rows` that rank highest, in their own order, and how many were left out. */
+export function keepCostliest<T>(rows: T[], cap: number, rank: (row: T) => number): { kept: T[]; left: number } {
+  if (rows.length <= cap) return { kept: rows, left: 0 };
+  const keep = new Set([...rows].sort((a, b) => rank(b) - rank(a)).slice(0, cap));
+  return { kept: rows.filter((r) => keep.has(r)), left: rows.length - cap };
+}
+
+/** The gaps over `RETRO_CAPS.gapMinutes` minutes, the `cap` longest. */
+export function retroGapLines(all: Analysis[], cap: number = RETRO_CAPS.gaps): string[] {
+  const minutes = RETRO_CAPS.gapMinutes;
+  const rows = all.flatMap((x) => x.gaps.filter((g) => g.ms > minutes * 60_000).map((g) => ({ x, g })));
+  const { kept, left } = keepCostliest(rows, cap, (r) => r.g.ms);
+  const pruned = all.map((x) => ({ ...x, gaps: kept.filter((r) => r.x === x).map((r) => r.g) }));
+  return [...gapLines(pruned, minutes), ...(left ? [leftOut(left)] : [])];
+}
+
+/** The `transcripts` costliest transcripts, each with its `calls` costliest tool calls, in `--calls` row format. */
+export function retroCallLines(all: Analysis[], root: string, transcripts: number = RETRO_CAPS.transcripts, calls: number = RETRO_CAPS.calls): string[] {
+  const { kept, left } = keepCostliest(all, transcripts, (x) => x.cost);
+  const top = [...kept].sort((a, b) => b.cost - a.cost);
+  const [, ...rows] = callLines(top, { top: calls, root });
+  const heading = `\n## The ${top.length} costliest transcripts, each with its ${calls} costliest tool calls: number, kind, result tokens, context at the call, cost of the API call, carry (weighted, share of that transcript's spend), label`;
+  return [heading, ...rows, ...(left ? [`  … ${left} more transcripts left out`] : [])];
+}
+
+/** The Flags section, its `cap` costliest candidates. */
+export function retroFlagLines(all: Analysis[], cap: number = RETRO_CAPS.flags): string[] {
+  const rows = all.flatMap((x) => x.flags.map((f) => ({ x, f })));
+  const { kept, left } = keepCostliest(rows, cap, (r) => r.f.cost);
+  const pruned = all.map((x) => ({ ...x, flags: kept.filter((r) => r.x === x).map((r) => r.f) }));
+  return [...flagLines(pruned), ...(left ? [leftOut(left)] : [])];
+}
+
+/** The Recurring shapes section over the story's subagents, its `cap` most common shapes. */
+export function retroShapeLines(all: Analysis[], cap: number = RETRO_CAPS.shapes): string[] {
+  return shapeLines(all, all, { narrowed: false, cap });
+}
+
+/** The Hook fires section, its `cap` most frequent hook and kind rows (its agents' list keeps its own 20). */
+export function retroHookLines(fires: HookFire[], all: Analysis[], cap: number = RETRO_CAPS.hooks): string[] {
+  const lines = hookLines(fires, all);
+  if (!lines.length) return ["\n## Hook fires", "  none"];
+  const agents = lines.findIndex((l) => l.startsWith("\n  agents with the most fires"));
+  const end = agents < 0 ? lines.length : agents;
+  const rows = lines.slice(1, end);
+  if (rows.length <= cap) return lines;
+  return [lines[0]!, ...rows.slice(0, cap), leftOut(rows.length - cap), ...lines.slice(end)];
+}
+
+/** Each phase report's **Outcome** and *Inefficient* line. */
+export function reportLines(reports: string[]): string[] {
+  const out = ["\n## Phase reports: outcome, inefficient"];
+  for (const file of reports) {
+    const text = fs.readFileSync(file, "utf8");
+    out.push(`  ${path.basename(file, ".md")}: ${reportOutcome(text) ?? "no outcome"} · Inefficient: ${reportInefficient(text)}`);
+  }
+  if (!reports.length) out.push("  none");
+  return out;
+}
+
+/** A done story of the epic whose retro was skipped: what its skipped line prints. */
+export type SkippedStory = { id: string; reason: string; finished: string | null; usd: number | null; unpriced: boolean; minutes: number | null; phases: number; flags: number };
+
+/** When a story's run finished: its sessions' latest end (or start), else when the runner took it up. */
+export function runFinished(run: StoryRun): string | null {
+  const times = run.fullRuns.flatMap((l) => [l.end, l.start]).filter((t): t is string => typeof t === "string");
+  return times.sort().at(-1) ?? run.state.takenUp ?? null;
+}
+
+/** The story's dollars: each session's recorded `cost_usd`, else its transcripts' priced dollars; `unpriced` when some have neither. */
+function storyDollars(run: StoryRun, analyses: StoryAnalysis[]): { usd: number | null; unpriced: boolean } {
+  let usd: number | null = null;
+  let unpriced = false;
+  for (const s of run.sessions) {
+    const mine = analyses.filter((a) => a.session === s.id);
+    const priced = mine.length && mine.every((a) => a.usd !== null) ? sum(mine, (a) => a.usd!) : null;
+    const v = s.costUsd ?? priced;
+    if (v === null) unpriced = true;
+    else usd = (usd ?? 0) + v;
+  }
+  return { usd, unpriced };
+}
+
+/** The story's wall-clock minutes, from its first session's start to its last one's end. */
+function storyMinutes(run: StoryRun): number | null {
+  const starts = run.sessions.flatMap((s) => (s.start ? [Date.parse(s.start)] : []));
+  const ends = run.sessions.flatMap((s) => (s.end ? [Date.parse(s.end)] : []));
+  return starts.length && ends.length ? (Math.max(...ends) - Math.min(...starts)) / 60000 : null;
+}
+
+/**
+ * The done stories of `run`'s epic (not `run` itself) whose `spent` has a `retro` entry with `skipped`, finished
+ * after the epic's last done story whose `retro` entry has no `skipped`, by `runFinished`, oldest first. [] for a
+ * lone story.
+ */
+export function skippedStories(mainRoot: string, run: StoryRun, projects?: string): SkippedStory[] {
+  if (!run.epic) return [];
+  const doneDir = path.join(mainRoot, "docs", "backlog", "done");
+  const ids = fs.existsSync(doneDir)
+    ? fs
+        .readdirSync(doneDir)
+        .filter((f) => f.endsWith(".md"))
+        .map((f) => f.slice(0, -3))
+        .filter((id) => id !== run.id)
+    : [];
+  const runs = ids.flatMap((id) => {
+    const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(path.join(doneDir, `${id}.md`), "utf8"))?.[1];
+    let epic: unknown = null;
+    try {
+      epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
+    } catch {
+      return [];
+    }
+    if (epic !== run.epic) return [];
+    const r = resolveStory(mainRoot, id, projects);
+    const retro = (r.state.spent ?? []).filter((e) => e.step === "retro").at(-1);
+    return retro ? [{ r, retro, finished: runFinished(r) }] : [];
+  });
+  const lastRetro = runs
+    .filter((x) => !x.retro.skipped && x.finished)
+    .map((x) => x.finished!)
+    .sort()
+    .at(-1);
+  return runs
+    .filter((x) => x.retro.skipped && (!lastRetro || (x.finished !== null && x.finished > lastRetro)))
+    .sort((a, b) => (a.finished ?? "").localeCompare(b.finished ?? ""))
+    .map(({ r, retro, finished }) => {
+      const analyses = storyAnalyses(r);
+      const phases = new Set(r.sessions.filter((s) => s.role === "conductor" && s.phase).map((s) => s.phase));
+      return { id: r.id, reason: retro.skipped!, finished, ...storyDollars(r, analyses), minutes: storyMinutes(r), phases: r.state.phases?.length ?? phases.size, flags: sum(analyses, (a) => a.flags.length) };
+    });
+}
+
+/** The *Skipped since the epic's last retro* section; [] for a lone story. */
+export function skippedLines(run: StoryRun, skipped: SkippedStory[]): string[] {
+  if (!run.epic) return [];
+  const out = [`\n## Skipped since the epic's last retro (${run.epic}): story, dollars, minutes, phases, flags, why skipped`];
+  for (const s of skipped) {
+    const usd = `${s.usd === null ? "$?" : `$${s.usd.toFixed(2)}`}${s.unpriced && s.usd !== null ? " + ?" : ""}`;
+    out.push(`  ${s.id}: ${usd} · ${s.minutes === null ? "?" : Math.round(s.minutes)} min · ${s.phases} phases · ${s.flags} flags · skipped: ${s.reason}`);
+  }
+  if (!skipped.length) out.push("  none");
+  return out;
+}
+
+/** What `retroLines` prints from. */
+export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string };
+
+/** The whole `--retro` view, in its order. */
+export function retroLines(input: RetroInput): string[] {
+  const { run, analyses: all } = input;
+  return [
+    "",
+    ...stepLines(run, all, input.readings),
+    "",
+    ...phaseLines(run, all, input.heavyRuns),
+    ...retroGapLines(all),
+    ...sessionGapLines(run, all, RETRO_CAPS.gapMinutes),
+    ...retroCallLines(all, input.root),
+    ...retroFlagLines(all),
+    ...retroShapeLines(all),
+    ...retroHookLines(input.fires, all),
+    ...reportLines(run.reports),
+    ...skippedLines(run, input.skipped),
+  ];
+}

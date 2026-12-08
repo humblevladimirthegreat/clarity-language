@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, storyText } from "./lib/backlog.ts";
-import { EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { EPICS_READY_DIR, STORIES_DIR, storyStateFile } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
 import { createRunnerUi } from "./runner-ui.ts";
@@ -25,7 +25,7 @@ import {
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
-import { reloadMark } from "./runner-ui/story-marks.ts";
+import { noRetroMark, reloadMark } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -39,6 +39,8 @@ let cloudCancels: string[] = [];
 /** What the stub cancel answers next. */
 let cancelAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
+/** Each commit the stub `commitStory` was asked for. */
+let commits: { rel: string; message: string }[] = [];
 /** The server's terminal log lines. */
 let logged: string[] = [];
 
@@ -50,6 +52,7 @@ async function setUp(): Promise<void> {
   cloudCancels = [];
   cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud record is removed" };
   watchers = [];
+  commits = [];
   logged = [];
   ui = await createRunnerUi({
     root,
@@ -72,6 +75,9 @@ async function setUp(): Promise<void> {
       const record = readCloudRecord(r, id);
       if (record) writeCloudRecord(r, id, { ...record, watcher: process.pid });
       return process.pid;
+    },
+    commitStory: (_root, rel, message) => {
+      commits.push({ rel, message });
     },
   });
 }
@@ -316,6 +322,36 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
   });
 
+  it("sets and clears a story's skipRetro, committing its file alone, and refuses once its retro is recorded", async () => {
+    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    const file = join(root, STORIES_DIR, "lone.md");
+    const rel = `${STORIES_DIR}/lone.md`;
+    writeFileSync(file, storyText(lone));
+    const skip = (body: unknown): Promise<Got> => send("POST", "/api/control/skip-retro", JSON.stringify(body));
+    const on = await skip({ name: "lone", on: true });
+    assert.equal(on.status, 200);
+    assert.match(JSON.parse(on.text).message, /skipRetro on \(was off\)/);
+    assert.equal(readFileSync(file, "utf8"), storyText({ ...lone, skipRetro: true }));
+    assert.deepEqual(commits, [{ rel, message: "lone.md: skipRetro on (runner UI)" }]);
+    const off = await skip({ name: "lone", on: false });
+    assert.equal(off.status, 200);
+    assert.equal(readFileSync(file, "utf8"), storyText(lone));
+    assert.deepEqual(commits[1], { rel, message: "lone.md: skipRetro off (runner UI)" });
+    // A retro entry, recorded or skipped, ends the field's say: the write is refused and the file left as it is.
+    mkdirSync(dirname(storyStateFile(root, "lone")), { recursive: true });
+    writeFileSync(storyStateFile(root, "lone"), JSON.stringify({ spent: [{ step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] }));
+    const late = await skip({ name: "lone", on: true });
+    assert.equal(late.status, 409);
+    assert.deepEqual(JSON.parse(late.text), { ok: false, message: "runner-ui: lone's retro is already recorded, so skipRetro no longer changes it" });
+    assert.equal(readFileSync(file, "utf8"), storyText(lone));
+    assert.equal(commits.length, 2);
+    assert.equal((await skip({ name: "missing", on: true })).status, 404);
+    assert.equal((await skip({ name: "../x", on: true })).status, 400);
+    assert.equal((await skip({ name: "lone", on: "yes" })).status, 400);
+    assert.equal(commits.length, 2);
+  });
+
   it("sets an epic's priority on its Priority line, adding or removing the line", async () => {
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     const file = join(root, EPICS_READY_DIR, "e.md");
@@ -512,6 +548,16 @@ describe("runner-ui page", () => {
     assert.deepEqual(reloadMark({ reload: true, status: null }), { text: "reload", title: "Reloads the runner after it merges" });
     assert.equal(reloadMark({ reload: false, status: "todo" }), null);
     assert.equal(reloadMark({ reload: true, status: "done" }), null);
+  });
+
+  it("marks an open story flagged to skip its retro, and no unflagged or done one", () => {
+    const mark = { text: "no retro", title: "Skips its retro and optimize" };
+    assert.deepEqual(noRetroMark({ skipRetro: true, status: "todo" }), mark);
+    assert.deepEqual(noRetroMark({ skipRetro: true, status: "finishing" }), mark);
+    assert.deepEqual(noRetroMark({ skipRetro: true, status: null }), mark);
+    assert.equal(noRetroMark({ skipRetro: false, status: "todo" }), null);
+    assert.equal(noRetroMark({ status: "todo" }), null);
+    assert.equal(noRetroMark({ skipRetro: true, status: "done" }), null);
   });
 
   it("marks a slot's story flagged to reload the runner while it is under way", () => {

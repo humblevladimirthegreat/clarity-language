@@ -106,6 +106,19 @@ describe("backlog-refine: the report", () => {
     assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md in refining/", "d: epic x.md in rejected/"]);
   });
 
+  it("lists each story not done that carries skipRetro, with its epic or lone", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    const stories = [story("a", { skipRetro: true }), story("b", { epic: null, skipRetro: true }), story("c", { status: "done", skipRetro: true }), story("d")];
+    for (const s of stories) writeStory(root, s);
+    commit("2026-11-10");
+    assert.deepEqual(sectionOf(report(), "no retro (skipRetro):"), ["a (e.md)", "b (lone)"]);
+    writeStory(root, story("a"));
+    writeStory(root, story("b", { epic: null }));
+    commit("2026-11-11");
+    assert.deepEqual(sectionOf(report(), "no retro (skipRetro):"), ["none"]);
+  });
+
   it("lists items with no priority, ready epics with no story, and old ideas with no epic", () => {
     repo();
     write(`${EPICS_READY_DIR}/n.md`, "# n\n");

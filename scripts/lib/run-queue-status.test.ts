@@ -85,6 +85,7 @@ describe("run-queue status", () => {
       spent: { points: 1.75, unmeasured: 1 },
       cloudSafe: false,
       reload: false,
+      skipRetro: false,
       cloudReady: true,
       cloud: null,
       cloudBlock: null,
@@ -116,6 +117,19 @@ describe("run-queue status", () => {
     backlog.today = "2026-12-05";
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     assert.deepEqual([stories.get("c")!.reload, stories.get("a")!.reload], [true, false]);
+  });
+
+  it("marks a story whose front matter sets `skipRetro`, in the view and on its `--status` line, and no other", () => {
+    checkout();
+    writeStory(root, story("c", { skipRetro: true }));
+    const backlog = loadBacklog(root);
+    backlog.today = "2026-12-05";
+    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    assert.deepEqual([stories.get("c")!.skipRetro, stories.get("a")!.skipRetro], [true, false]);
+    const lines = statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l));
+    assert.equal(lines.length, 2);
+    assert.match(lines.find((l) => l.startsWith("  c:"))!, /^ {2}c: todo; .* \(no retro\)$/);
+    assert.doesNotMatch(lines.find((l) => l.startsWith("  a:"))!, /no retro/);
   });
 
   it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run", () => {

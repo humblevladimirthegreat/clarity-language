@@ -18,6 +18,7 @@ import {
   readiness,
   readStory,
   readStoryState,
+  setStorySkipRetro,
   setStoryStatus,
   type Story,
   storyDecisionSettled,
@@ -182,6 +183,28 @@ describe("backlog: story files", () => {
     assert.equal(storyText(a), text);
   });
 
+  it("writes a skipRetro flag back in place, after global", () => {
+    const b = checkout([story("a", { global: true, skipRetro: true, kind: "move" })]);
+    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    assert.match(text, /"global": true,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
+    const a = readStory(b.root, "a");
+    assert.equal(a.skipRetro, true);
+    assert.equal(storyText(a), text);
+  });
+
+  it("sets and clears skipRetro, returning the old value", () => {
+    const b = checkout([story("a", { kind: "move" })]);
+    const before = readFileSync(storyFile(b.root, "a"), "utf8");
+    assert.equal(setStorySkipRetro(b.root, "a", true), false);
+    assert.match(readFileSync(storyFile(b.root, "a"), "utf8"), /"defer_until": null,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
+    assert.equal(readStory(b.root, "a").skipRetro, true);
+    assert.equal(setStorySkipRetro(b.root, "a", true), true);
+    assert.equal(setStorySkipRetro(b.root, "a", false), true);
+    assert.equal(readFileSync(storyFile(b.root, "a"), "utf8"), before);
+    assert.equal(setStorySkipRetro(b.root, "a", false), false);
+    assert.equal(readFileSync(storyFile(b.root, "a"), "utf8"), before);
+  });
+
   it("rejects a bad kind, audit or opportunity", () => {
     const b = checkout([]);
     mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
@@ -191,6 +214,7 @@ describe("backlog: story files", () => {
       ['"audit": "later"', /`audit` must be one of auto, review/],
       ['"opportunity": "Not A Key"', /`opportunity` must be a ledger cause key/],
       ['"reload": "yes"', /`reload` must be true or false/],
+      ['"skipRetro": "yes"', /`skipRetro` must be true or false, or left out/],
     ];
     for (const [field, re] of bad) {
       writeFileSync(storyFile(b.root, "x"), `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`);

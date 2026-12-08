@@ -167,6 +167,8 @@ export type Deps = {
   npmCi(checkout: string, log: string): Promise<boolean>;
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
+  /** Runs a process in `cwd` and waits for it: its exit code (null when it did not start), its stdout and its stderr. */
+  capture(cwd: string, command: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }>;
   /** Waits `ms` before a retry. */
   pause(ms: number): void;
   /** True once a graceful stop was asked for by a signal. */

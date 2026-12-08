@@ -7,7 +7,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
 
 1. **The retro** measures the run as [runs.md](runs.md#after-each-phase) says, and also:
    - labels each sketch with a **Tier:** ([tiers](#tiers))
-   - reads the open ledger entries (`npm run -s optimization-ledger -- --open`) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
+   - reads the open ledger entries (`npm run -s optimization-ledger -- --open`, or in a queue the triage in its [retro pack](queues.md#the-loop)) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
 
    It writes only the tips file. It writes one when it has a finding, or a watch line other than `not exercised`.
 2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher)). The run queue passes `--in-place` and starts it in the run's own worktree: the applier commits on the run's branch, and the run's merge lands them.
@@ -95,6 +95,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 - Three exercised runs in a row with `no effect` revert an `unattended` entry as ineffective.
 - A refinement is a new entry whose **Cause:** names the entry it replaces; the old entry becomes `superseded by OPT-NNN`.
 - A reverted entry is never applied unattended again.
+- A `trial` or `deferred` entry with a probe whose last 10 **Runs:** sub-items are all `not exercised` becomes `dormant (was <its status>)`. A dormant entry whose last **Runs:** sub-item has another verdict goes back to its earlier status. An entry with no probe never becomes dormant. `npm run -s optimization-ledger -- --dormant` makes these changes; nobody edits them by hand.
 
 ## The ledger
 <a id="ledger"></a>
@@ -131,8 +132,23 @@ Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never r
 | **Expected:** | The saving, in weighted tokens or critical-path minutes per run |
 | **Watch:** | The check a retro runs |
 | **Harm:** | What would show harm |
+| **Probe:** | Optional: what in a run could exercise the entry, in the [probe grammar](#probe) |
 | **Status:** | One of the statuses below |
 | **Runs:** | Empty before the first run, then one sub-item per observed run: `<plan> <YYYY-MM-DD>: <verdict>, <evidence>` |
+
+<a id="probe"></a>
+A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /engine-diff/` or `hook deny-prettier` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
+
+| Clause | Matches |
+|--------|---------|
+| `agent <type>` | A transcript of that agent type ran |
+| `hook <name>` | That hook fired |
+| `bash /<regex>/` or `bash /<regex>/i` | A Bash call's command |
+| `read <glob>` | A Read, `cat` or `sed -n` of a repo-relative path |
+| `edit <glob>` | An Edit or Write of a repo-relative path |
+| `report /<regex>/` or `report /<regex>/i` | A line of a phase report |
+
+An agent type before the kind limits the clause to that agent's calls; an `agent` clause takes none. Globs match with `path.matchesGlob`. A probe is malformed when a clause has an unknown kind, a regex that does not compile, an empty glob, or an agent limit on `agent`, or when text other than ` or ` stands outside the backticks; `--check` names it. Make a probe as narrow as the **Watch:** allows. An entry with no probe goes to every retro to judge, and never becomes dormant.
 
 | Status | Means |
 |--------|-------|
@@ -142,6 +158,7 @@ Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never r
 | `reverted <commit> <YYYY-MM-DD>: <reason>` | Reverted by that commit |
 | `regressed` | Showed harm and was not reverted; for the user |
 | `superseded by OPT-NNN` | Replaced by that entry |
+| `dormant (was <earlier status>)` | A `trial` or `deferred` entry whose probe has matched no recent run ([lifecycle](#lifecycle)); `<earlier status>` is its status as it was written |
 
 A `deferred` entry's **Applied:** names the commit that added its tips file to `main`, until a `promote` applies it; then the fix's commit replaces it.
 
@@ -152,10 +169,12 @@ The user may add `user-applied` entries for fixes they make by hand, so retros w
 
 `npm run -s optimization-ledger -- <flag>` reads the page:
 
-- `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these.
+- `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these. It leaves `dormant` entries out.
 - `--opportunities` prints one line per `open` opportunity.
-- `--check` checks the format: unique ids and keys, every field present, a known tier and status (`queued: <story id>` included), and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
+- `--check` checks the format: unique ids and keys, every field present, a known tier and status (`queued: <story id>` included), a well-formed **Probe:**, and that each commit exists. It prints one line per problem and exits 1 when there is any. Run it after every edit to the ledger.
 - `--set <key> <status>` sets that opportunity's **Status:** and touches no other line; the words after the key are the status. It refuses an unknown key or status.
+- `--triage <story id>` runs the probe of each `trial`, `deferred`, `regressed` and `dormant` entry over the story's runs: the agent types of its sessions and subagents, its hook fires, its Bash commands, the paths it read and edited, and the lines of its phase reports, which count as the conductor's, so an agent-limited `report` clause matches only as `conductor: report /…/`. It prints `## Ledger triage`: first each entry to judge, one whose probe matched or that has no probe, with its title, status, **Watch:** and **Harm:**, and up to 5 matched lines or `no probe` (`no probe (malformed: …)` for a probe `--check` would refuse); then one line per entry its probe ruled out, `OPT-NNN: not exercised, probe matched nothing`. It gives no other verdict; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
+- `--dormant` applies the dormant rule of the [lifecycle](#lifecycle) to the page, rewriting only those entries' **Status:** lines, and prints one line per change.
 
 ## Opportunities
 <a id="opportunities"></a>
@@ -203,11 +222,13 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
    - commits the fix alone: `optimization OPT-NNN: <title>`
    - adds the ledger entry, with status `trial` and that commit's hash, in a commit of its own
 
-   A sketch that fails its check and cannot be fixed within the envelope is reset with `git reset --hard` to the commit before it, and relabeled `needs-user: <the failure>`. A `deferred` sketch gets its ledger entry and is not applied.
+   A sketch that fails its check and cannot be fixed within the envelope is reset with `git reset --hard` to the commit before it, and relabeled `needs-user: <the failure>`. A `deferred` sketch gets its ledger entry and is not applied. Each entry it adds gets a **Probe:**: the retro's suggested probe, or one written from the **Watch:** wording ([probe](#probe)), checked with `npm run -s optimization-ledger -- --check`.
 3. **Watch lines.** For each line under `## Ledger watch`, it adds the run to the entry's **Runs:**, then:
    - applies the [lifecycle](#lifecycle)
    - for a revert, runs `git revert --no-edit <commit>` and `npm run verify -- --changed`, and sets the status to `reverted <revert commit> <YYYY-MM-DD>: <reason>`. When the revert conflicts or fails its check, it aborts the revert and marks the entry `regressed`, for the user.
    - for `promote`, applies the deferred entry as in step 2, and sets it to `trial`
+
+   After the last watch line, it runs `npm run -s optimization-ledger -- --dormant`, which marks and wakes [dormant](#lifecycle) entries. It never marks an entry dormant by hand.
 4. **Opportunities.** For each `opportunity` sketch, it adds or updates the opportunity by its key: it adds the retro to **Estimate:** and **Source:**, updates the total, and marks whether to [notify](#opportunities). When it notifies, it sets **Notified:** to the date and the total.
 5. **Tips file.** It removes from the tips file each sketch it applied, and the `## Ledger watch` section. It deletes the file once nothing is left in it, and commits.
 6. **Result.** It writes the result file its prompt names: `{ "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key": "<cause key>", "line": "<estimate> <idea file>", "notify": <bool> }] }`. The idea file is the tips file that holds the opportunity's sketch.

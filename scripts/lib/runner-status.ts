@@ -29,9 +29,9 @@ export type StoryHeld = { by: string; paths: string[] };
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
  * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
- * matter sets `"reload": true`. For an idle story (`RunnerStatus.idle`) `step` is the end step it goes on at
- * (`nextEndStep` over its `spent`), null while it still has phases. `--status` and the page show each slot by its
- * stage (`storyStage`), built from these fields.
+ * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`. For an idle story
+ * (`RunnerStatus.idle`) `step` is the end step it goes on at (`nextEndStep` over its `spent`), null while it still has
+ * phases. `--status` and the page show each slot by its stage (`storyStage`), built from these fields.
  */
 export type RunnerSlot = {
   id: string;
@@ -44,6 +44,7 @@ export type RunnerSlot = {
   stop: StoryStop | null;
   held: StoryHeld | null;
   reload: boolean;
+  skipRetro: boolean;
 };
 
 /**
@@ -107,7 +108,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     const state = readStoryState(root, id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true };
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -117,7 +118,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .map((spec) => {
       const state = readStoryState(root, spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true };
+      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true, skipRetro: spec.skipRetro === true };
     });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
@@ -138,7 +139,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
       if (state.stop) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true }];
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true }];
     });
   return {
     running,

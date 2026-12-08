@@ -260,6 +260,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...section("standing epics:", standingLines(backlog)),
     ...section("awaiting review, a priority or a turn-down:", awaitingLines(backlog, open)),
     ...section("agent-set priorities:", agentSetLines(backlog, open)),
+    ...section("no retro (skipRetro):", open.filter((s) => s.skipRetro === true).map((s) => `${s.id} (${s.epic === null ? "lone" : md(s.epic)})`)),
     ...opportunitySummary(ledgerFile),
   ];
 }

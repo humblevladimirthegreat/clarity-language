@@ -111,6 +111,8 @@ export type BacklogStoryView = {
   cloudSafe: boolean;
   /** Whether it is marked to reload the runner after it merges (`"reload": true`). */
   reload: boolean;
+  /** Whether it is marked to skip its retro and optimize (`"skipRetro": true`). */
+  skipRetro: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
   /**
@@ -162,6 +164,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     spent: spentTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
     reload: story.reload === true,
+    skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
     cloudBlock: story.cloud === true && record === null ? holdWhy(backlog, story.id) : null,
@@ -210,10 +213,12 @@ function endStep(backlog: Backlog, story: Story, skipRetro: boolean): EndStep | 
 
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
- * `step`) and any stop's reason; any other by its status, phase and any stop.
+ * `step`) and any stop's reason; any other by its status, phase and any stop. A story not done that carries
+ * `skipRetro` ends with ` (no retro)`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null): string {
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}`;
+  const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
   if (underWay(s.status)) {
     const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: false, running: false, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${ready}`;
