@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { type Deps, QueueRun } from "../run-queue.ts";
 import { cloneCheckouts } from "./checkouts.ts";
 import { readStory } from "./backlog.ts";
+import { lockDrift } from "./node-modules-sync.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { GitResult } from "./run-queue-procs.ts";
@@ -70,9 +71,9 @@ export function cloudLimits(ceiling: number): string {
   return formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, ceiling, plans: 1 });
 }
 
-/** True when the clone `root` has no `node_modules`, so `npm ci` runs first. */
+/** True when the clone `root` has no `node_modules` or one out of step with its lockfile (`lockDrift`), so `npm ci` runs first. */
 export function needsInstall(root: string): boolean {
-  return !existsSync(join(root, "node_modules"));
+  return !existsSync(join(root, "node_modules")) || lockDrift(root).stale;
 }
 
 /** True when story `id` is in the backlog of `root` (`docs/backlog/stories/<id>.md`). */
@@ -104,7 +105,7 @@ export type CloudRunDeps = {
  * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (run-story-in-cloud.md, section 3). The
  * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
  * backlog, else it is refused with `payload rejected` and exit 2; a story not marked cloud-safe (`"cloud": true`) is
- * refused with exit 2 too. Then `npm ci` when `node_modules` is missing, and
+ * refused with exit 2 too. Then `npm ci` when `node_modules` is missing or out of step with the lockfile, and
  * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
  * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
  * after a lost session clears and logs a recorded stop and carries on from the branch.
@@ -122,7 +123,7 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
     return 2;
   }
   if (needsInstall(root)) {
-    deps.log("run-story: no node_modules, running npm ci");
+    deps.log("run-story: node_modules missing or out of step with package-lock.json, running npm ci");
     if (!deps.install(root)) {
       deps.log("run-story: npm ci failed");
       return 1;

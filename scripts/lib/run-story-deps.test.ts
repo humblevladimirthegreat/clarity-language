@@ -134,6 +134,15 @@ describe("run-story cloud deps", () => {
     assert.equal(storyExists(clone, "s"), true);
   });
 
+  it("finds a node_modules out of step with the lockfile", () => {
+    const pkg = { version: "1.0.0", resolved: "https://registry.npmjs.org/a/-/a-1.0.0.tgz", integrity: "sha512-a" };
+    writeFileSync(join(clone, "package-lock.json"), JSON.stringify({ packages: { "": {}, "node_modules/a": pkg } }));
+    mkdirSync(join(clone, "node_modules"));
+    assert.equal(needsInstall(clone), true);
+    writeFileSync(join(clone, "node_modules", ".package-lock.json"), JSON.stringify({ packages: { "node_modules/a": pkg } }));
+    assert.equal(needsInstall(clone), false);
+  });
+
   it("refuses a payload off the pattern or naming no story, with no git call", async () => {
     addStory(clone, "S");
     for (const args of [{ id: "S", ceiling: null }, { id: "s", ceiling: null }, { id: "s", ceiling: 100 }]) {
