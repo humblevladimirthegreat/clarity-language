@@ -149,22 +149,34 @@ A remark is your comment, so a question leaves it out. In `yel zazozon vowurol t
 
 A channel backs the whole claim instead of being part of it. So it's not under your attitude or your surprise, wherever it sits: the two commute. It starts a frame your later statements carry, as in [Reach](#reach-sizes) above. In a question it's turned to the listener: `yel zazozon thugem vowurol.` asks whether you can see Azozon walking.
 
-### What gets into a box {#boxes}
-<!-- Agent summary: box = a stretch that keeps words apart from the sentence around it; each kind sets which outside words reach in and whether inside words reach out. Clause in a join (`… xam …`): in = the act word, an *every* phrase or bound tag from earlier in the sentence, a channel carried from an earlier sentence; out = a stance word, a channel or a holder in another clause. Dependent (after `darl`, `blarl` and the other stand-ins): in = the holder of the clause around it, an *every* phrase or bound tag, a carried channel; out = the speaker's act word and main-sentence stance words (`thevemem zazozon vezuyol balazun darl zodozel veruvol.` = the telling is doubted, nothing is said about the dog); a channel is different: it backs everything the sentence claims, so it reaches the clause after a hinge's `blarl`; a stance word inside the dependent belongs to the inner sentence, so under a saying verb it is part of what was said (`zazozon vezuyol balazun darl zodozel thevemem veruvol.` = Azozon tells Alazun he doubts the dog runs); the speaker's own doubt of the inner claim goes in a sentence of its own. Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island. Quote (`d[…]`): closed both ways, keeps its own act word, tone mark and frame (`thevemem zazozon d[zalazun vowurol] vezuyol.` = the saying is doubted, not the walking). Aside (`th(…)`): in = only a pronoun or other pointer back; nothing reaches out; it takes its own act word, a question in it is wondered aloud, a reply answers the outer sentence (`zazozon vowurol th(yel zalazun vezuvel).`). A carried channel covers everything the later statement claims: every clause of a join, the dependents and islands inside it, never a quote. -->
+### Box: what gets in and out {#boxes}
+<!-- Agent summary: box = a stretch that keeps words apart from the sentence around it: a clause in a join, a dependent, an island, a quote, an aside; three kinds, each setting which outside words reach in and whether inside words reach out. **part**: open inward, what reaches the sentence around it reaches in. Clause in a join (`… xam …`): in = the act word, an *every* phrase or bound tag from earlier in the sentence, a channel carried from an earlier sentence; out = a stance word, a channel or a holder in another clause (a word that reaches one clause stays in it). Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island (`zazozon { hogugem zodozel gerulol } vayebel.`). **argument**: fills a role in the main sentence: a dependent (after `darl`, `blarl` and the other stand-ins); in = the holder of the clause around it, an *every* phrase or bound tag, a carried channel; out = the speaker's act word and main-sentence stance words (`thevemem zazozon vezuyol balazun darl zodozel veruvol.` = the telling is doubted, nothing is said about the dog); a channel is different: it backs everything the sentence claims, so it reaches the clause after a hinge's `blarl`; a stance word inside the dependent belongs to the inner sentence, so under a saying verb it is part of what was said (`zazozon vezuyol balazun darl zodozel thevemem veruvol.` = Azozon tells Alazun he doubts the dog runs); the speaker's own doubt of the inner claim goes in a sentence of its own. **speech**: a speech act of its own, with its own act word; nothing inside reaches out. Quote (`d[…]`): closed both ways, keeps its own act word, tone mark and frame (`thevemem zazozon d[zalazun vowurol] vezuyol.` = the saying is doubted, not the walking). Aside (`th(…)`): in = only a pronoun or other pointer back; a question in it is wondered aloud, a reply answers the outer sentence (`zazozon vowurol th(yel zalazun vezuvel).`). A carried channel covers everything the later statement claims: every clause of a join, the dependents and islands inside it, never a quote. -->
 
 Some stretches of a sentence keep words apart from the sentence around them: a clause in a join, a dependent after a stand-in, an island in braces, a quote, and an aside. Call each of these a **box**. Each kind of box sets two things: which outside words reach in, and whether words inside reach out. Knowing the kind tells you, for example, that your doubt about a report is never a doubt about the reported words.
 
+The five boxes come in three kinds:
+
+| Box | Its rule | Boxes |
+|-----|----------|-------|
+| **part** | Open inward: what reaches the sentence around it reaches in too | A clause in a join, an island |
+| **argument** | Fills a role in the main sentence, so your act word and your stance words there stay out | A dependent |
+| **speech** | A speech act of its own, with its own act word, and nothing inside it reaches out | A quote, an aside |
+
+Here is what gets into each box, and what stays out:
+
 | Box | Written | Reaches in | Stays out |
 |-----|---------|------------|-----------|
-| A clause in a join | `… xam …` | The act word; an *every* phrase or bound tag from earlier in the sentence; a channel carried from an earlier sentence | A stance word, a channel, or a holder in another clause |
-| A dependent | after `darl`, `blarl`, and the other stand-ins | The holder of the clause around it; an *every* phrase or bound tag; a carried channel | Your act word and your stance words in the main sentence |
-| An island | `{ … }` | Everything that reaches the clause | Nothing; the island's binder reaches only the island |
-| A quote | `d[…]` | Nothing | Everything in your sentence: the quote keeps its own act word, tone mark, and frame |
-| An aside | `th(…)` | Only a pronoun or other pointer back to earlier words | Everything else, and nothing in the aside reaches out |
+| A clause in a join, a *part* | `… xam …` | The act word; an *every* phrase or bound tag from earlier in the sentence; a channel carried from an earlier sentence | A stance word, a channel, or a holder in another clause |
+| An island, a *part* | `{ … }` | Everything that reaches the clause | Nothing; the island's binder reaches only the island |
+| A dependent, an *argument* | after `darl`, `blarl`, and the other stand-ins | The holder of the clause around it; an *every* phrase or bound tag; a carried channel | Your act word and your stance words in the main sentence |
+| A quote, a *speech* box | `d[…]` | Nothing | Everything in your sentence: the quote keeps its own act word, tone mark, and frame |
+| An aside, a *speech* box | `th(…)` | Only a pronoun or other pointer back to earlier words | Everything else, and nothing in the aside reaches out |
 
-You saw this in [Reach: from one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
+A clause in a join is a *part* of the sentence, so a word that reaches the whole sentence gets in, while a word that reaches one clause stays in its own. You saw this in [Reach: from one word to past the period](#reach-sizes): in a join, `yel` reaches both clauses, and `thevemem` stays in the clause it's in.
 
-A dependent only fills a role in the main sentence. So your act word and your stance words in the main sentence are about the main claim, and they say nothing about the inner sentence ([dependent clauses](/dependents#dependent-clauses)):
+An island is open to the words around it, so everything that reaches the clause reaches the words in the braces too. What stops at the braces is the binder inside them: in `zazozon { hogugem zodozel gerulol } vayebel.`, `hogugem` reaches only the red dog.
+
+A dependent is the *argument* box. A dependent only fills a role in the main sentence. So your act word and your stance words in the main sentence are about the main claim, and they say nothing about the inner sentence ([dependent clauses](/dependents#dependent-clauses)):
 
 > `thevemem zazozon vezuyol balazun darl zodozel veruvol.`
 >
@@ -186,9 +198,7 @@ To doubt the inner claim yourself, say so in a sentence of your own, after the r
 
 A holder does reach a dependent: it covers its clause and any dependent sentence inside it ([what belongs to the holder](holder.md#what-the-holder-covers)). An *every* phrase and a bound tag reach into the sentence a stand-in points to as well ([bound tags](universals-domains.md#bound-tags)).
 
-An island is open to the words around it, so everything that reaches the clause reaches the words in the braces too. What stops at the braces is the binder inside them: in `zazozon { hogugem zodozel gerulol } vayebel.`, `hogugem` reaches only the red dog.
-
-A quote is closed both ways. Your act word and stance words are about your claim that the words were said, and a quoted question keeps its own `yel` ([act words in a quote](quote-contents.md#quote-acts)):
+A quote and an aside are *speech* boxes: each is a speech act of its own, with its own act word. A quote is closed both ways. Your act word and stance words are about your claim that the words were said, and a quoted question keeps its own `yel` ([act words in a quote](quote-contents.md#quote-acts)):
 
 > `thevemem zazozon d[zalazun vowurol] vezuyol.`
 >
@@ -206,16 +216,17 @@ An aside lets in only a pronoun or another pointer back to earlier words. It tak
 
 A channel you carry from an earlier sentence covers everything your later statement claims. That includes every clause of a join and the dependents and islands inside it, but never a quote ([carrying a channel forward](evidentiality.md#carry-forward)).
 
-### Whose it is {#whose-it-is}
-<!-- Agent summary: each word has an owner: the speaker, the holder whose view the clause gives, or in a question the one asked; the owner decides what the listener can agree or disagree with. Speaker: the act word, pronouns, attitudes and remarks, a sake word with no holder, the seam word itself (it says how the speaker knows the holder's view). Holder: the rest of the clause (the event, MAY, CAUSE hinges and *so that*, plans, another channel, sake and feeling words wherever they sit) and a dependent inside the clause; the seam word covers these whether they come before or after it (`zazozon vezuyol thawethom theyomazozon.` = the motive is Azozon's). A dependent with a seam word of its own switches the holder for that sentence only (`wawethum goyom zarl zalazun wawethum goyom theyomazozon.`: the first sake word is the speaker's, the second the holder's). In a question only the claim is asked; remarks stay the speaker's (`yel zazozon vowurol uom thagom.` asks whether Azozon walks, nothing about the plan; `yel themem vowurol zazozon.`); a channel in a question asks about the listener's grounds (`yel zazozon thugem vowurol.` = can you see Azozon walking?). -->
+### Owner: whose the word is {#whose-it-is}
+<!-- Agent summary: owner = whose a word is; it decides what the listener can agree or disagree with; two values. **speaker**: yours, under a holder too: the act word, pronouns, attitudes and remarks, the seam word itself (it says how the speaker knows the holder's view). **view**: whoever's view the clause gives, the speaker's or, when a seam word names one, the holder's: the rest of the clause (the event, MAY, CAUSE hinges and *so that*, plans, another channel, sake and feeling words wherever they sit) and a dependent inside the clause; the seam word covers these whether they come before or after it (`zazozon vezuyol thawethom theyomazozon.` = the motive is Azozon's). A dependent with a seam word of its own switches the holder for that sentence only (`wawethum goyom zarl zalazun wawethum goyom theyomazozon.`: the first sake word is the speaker's, the second the holder's). In a question only the claim is asked; remarks stay the speaker's (`yel zazozon vowurol uom thagom.` asks whether Azozon walks, nothing about the plan; `yel themem vowurol zazozon.`); a channel in a question asks about the listener's grounds (`yel zazozon thugem vowurol.` = can you see Azozon walking?). -->
 
-Besides how far it reaches, each word has an owner: you, the holder whose view the clause gives, or, in a question, the listener you ask. The owner decides what the listener can agree or disagree with. A word that is yours stays yours wherever it sits; only the words of the claim go to a holder or into the question.
+Besides how far it reaches, each word has an **owner**: whose word it is. The owner decides what the listener can agree or disagree with, and it has one of two values:
 
-| Owner | Words | Taught in |
-|-------|-------|-----------|
-| You | The act word, pronouns, your attitudes and remarks, a sake word with no holder, and the seam word itself, which says how you know the holder's view | [What belongs to the holder](holder.md#what-the-holder-covers), [attitudes](feelings.md#speaker-attitude) |
-| The holder | The rest of the clause: the event, MAY, CAUSE hinges and *so that*, plans, another channel, and sake and feeling words wherever they sit; a dependent inside the clause | [What belongs to the holder](holder.md#what-the-holder-covers), [someone else's plan, aim, or motive](holder.md#holder-plans-and-motives) |
-| The one asked | In a question, only the claim; a channel in a question asks about the listener's grounds | [Whose stake](for-a-sake.md#whose-stake), [carrying a channel forward](evidentiality.md#carry-forward) |
+| Owner | Its rule | Words | Taught in |
+|-------|----------|-------|-----------|
+| **speaker** | Yours, under a holder too | The act word, pronouns, your attitudes and remarks, and the seam word itself, which says how you know the holder's view | [What belongs to the holder](holder.md#what-the-holder-covers), [attitudes](feelings.md#speaker-attitude) |
+| **view** | Whoever's view the clause gives: yours, or the holder's when a seam word names one | The rest of the clause: the event, MAY, CAUSE hinges and *so that*, plans, another channel, and sake and feeling words wherever they sit; a dependent inside the clause | [What belongs to the holder](holder.md#what-the-holder-covers), [someone else's plan, aim, or motive](holder.md#holder-plans-and-motives), [whose stake](for-a-sake.md#whose-stake) |
+
+A word that is yours stays yours wherever it sits; only the words of the claim go to a holder or into the question.
 
 The seam word is the word that carries the holder's name. It covers every word the holder owns, whether that word comes before it or after it. Here the motive comes first and is still Azozon's, and the seam word says how you know Azozon's reason:
 
@@ -247,7 +258,7 @@ In a question, your remarks stay outside what is asked, so the listener answers 
 >
 > "Is Azozon walking, of all things?"
 
-A channel in a question isn't about your own grounds: it asks about the listener's. With LIVE, you ask whether the listener sees it:
+A channel in a question isn't about your own grounds: it asks about the listener's ([carrying a channel forward](evidentiality.md#carry-forward)). With LIVE, you ask whether the listener sees it:
 
 > `yel zazozon thugem vowurol.`
 >
@@ -255,24 +266,37 @@ A channel in a question isn't about your own grounds: it asks about the listener
 >
 > "Can you see Azozon walking?"
 
-### What carries past a period {#past-the-period}
-<!-- Agent summary: most words stop at the period: an *every* phrase and a bound tag end with their sentence (they still reach into the sentences a stand-in in that stretch points to); a call closed by a period reaches only its own turn (`yalazun. zazozon veruvol.`). Seven things carry on, each until a set event; a goodbye ends all seven. A word reads an earlier sentence = what it says depends on that sentence. Frame (a channel, a holder or NOTIONAL) → the speaker's later statements with no channel of their own, never someone else's; ends with a new frame, a written `yal` / `yam` / `yar`, `xavedam`; a question neither takes nor ends it (`zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.` = the singing is hearsay too; `zalazun thebam vudurul. yal zalazun vezuvel.` = the sleeping no longer rests on the report). Topic → a topic pronoun, either speaker; ends with a new topic or a return, *next* or *by the way*. Latest content of each kind → a stand-in on `-rth`, either speaker; ends with newer content of that kind. Latest landmark → a hook on `-r`, either speaker; ends with a new landmark. The sentence before → a sentence linker, a discourse hook, a polar word or a short reply, whoever said it; ends with the next sentence (`yel zahelan vowurol. har.`); a short reply skips a sentence with no clause (`yel zahelan vowurol. yuol. hur.`). A question's blank → the sentence right after the question; ends with any other sentence or a reply that opens with *by the way*. Who *you* is → `zawan` in a turn with no call; ends with the next call or a goodbye (`yalazun. zawan vowurol.` = *you* is Alazun). A written statement word ends only the frame; a reply that opens with one still fills the blank (`yel zar vowurol. yam azozon.`). After a goodbye none of the seven carries to later sentences; the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r` (`alazuxan. yel zazozon vowurol. yaol alazuxun.`). A quote begins with nothing carried in. -->
+### Carry: what lasts past a period {#past-the-period}
+<!-- Agent summary: most words stop at the period: an *every* phrase and a bound tag end with their sentence (they still reach into the sentences a stand-in in that stretch points to); a call closed by a period reaches only its own turn (`yalazun. zazozon veruvol.`). A word reads an earlier sentence = what it says depends on that sentence. Carry = who reads a thing in later sentences and what ends it; four values. **frame**: the speaker's later statements with no channel of their own read it, never someone else's; a question neither takes nor ends it (`zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel.` = the singing is hearsay too): a channel, a holder, or NOTIONAL (a supposition: either speaker can ask inside it with NOTIONAL on the question); ends with a new frame or *by the way* (`xavedam`). **thread**: either speaker reads it, until the talk moves on: the topic (a topic pronoun; ends with a new topic or a return, *next*, *by the way*, a sentence that starts with `xan`), a question's blank (the sentence right after; ends with any other sentence or a reply that opens with *by the way*). **pointer**: either speaker reads it, until something newer of its kind: the latest content of each kind (a stand-in on `-rth`), the latest landmark (a hook on `-r`), the latest word with each stem (a resume: `zazozon vowurol. zazozor vehohel.`), the latest sentence with someone in each part (a role pointer, also ended by a topic change: `zazozon dalazun vayebel. zwuder veruvol.`), who each tag names (a tag on `-r`, until the tag is given again: `zodozel zwal vowurol. zwar vehohel.`), the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`). **address**: set by calls: who *you* is (`zawan` in a turn with no call; ends with the next call: `yalazun. zawan vowurol.` = *you* is Alazun), who *you all* is (`zawanx`; a later call adds to it, so it lasts until a goodbye). Shared rules, once: a goodbye ends all four (the goodbye sentence itself still reads the sentence before, `-rth` and a hook on `-r`: `alazuxan. yel zazozon vowurol. yaol alazuxun.`); a quote begins with nothing carried in; a written statement word (`yal`, `yam`, `yar`) ends a *frame* and nothing else (`zalazun thebam vudurul. yal zalazun vezuvel.` = the sleeping no longer rests on the report), and a reply that opens with one still fills the blank (`yel zar vowurol. yam azozon.`). -->
 
 Most words stop at the period. An *every* phrase and a bound tag end with their sentence, though they reach on into the sentences a stand-in in that stretch points to. A call closed by a period reaches only its own turn, so in `yalazun. zazozon veruvol.` the call doesn't make the statement one that's said to Alazun ([what carries past a period](sentence-linkers.md#past-a-period)). A few things do carry on, each until a set event ends it. Knowing those events tells you when a later sentence still depends on an earlier one.
 
-A word **reads** an earlier sentence when what it says depends on that sentence. For each thing that carries, the table names the words that read it.
+A word **reads** an earlier sentence when what it says depends on that sentence. Who can read a thing in later sentences, and what ends it, is its **carry**, and it has one of four values:
 
-| What carries | Read by | Ends with | Taught in |
-|--------------|---------|-----------|-----------|
-| Your frame: a channel, a holder, or NOTIONAL | Your later statements with no channel of their own; never someone else's | A new frame, a written statement word (`yal`, `yam`, `yar`), *by the way* (`xavedam`), a goodbye | [Carrying a channel forward](evidentiality.md#carry-forward), [naming a holder](holder.md#naming-a-holder), [as if](notional.md#notional-as-if-framing) |
-| The topic | A topic pronoun, by either speaker | A new topic or a return, *next* or *by the way*, a goodbye | [Topic](topic.md#topic) |
-| The latest content of each kind | A stand-in on `-rth`, by either speaker | Newer content of that kind, a goodbye | [Pointing back](stand-in-vowels.md#stand-in-back) |
-| The latest landmark | A hook on `-r`, by either speaker | A new landmark, a goodbye | [Point back](in-clause-hooks.md#hook-resume) |
-| The sentence before | A sentence linker, a discourse hook, a polar word, or a short reply, whoever said that sentence | The next sentence, a goodbye | [What carries past a period](sentence-linkers.md#past-a-period), [short replies](/fill-ask-jobs#short-replies) |
-| A question's blank | The sentence right after the question | Any other sentence, a reply that opens with *by the way*, a goodbye | [Fill-ask](/questions#fill-ask) |
-| Who *you* is | `zawan` (*you*) in a turn with no call | The next call, a goodbye | [Call someone](/speech-moves#vocative) |
+| Carry | Its rule |
+|-------|----------|
+| **frame** | Your own later statements read it, not someone else's; a question neither takes it nor ends it |
+| **thread** | Either speaker reads it, until the talk moves on |
+| **pointer** | Either speaker reads it, until something newer of its kind takes its place |
+| **address** | Your calls set it: who *you* and *you all* are |
 
-Two columns give you a way to learn the table. Under *Read by*, only your own later statements read your frame, never someone else's. The topic, `-rth`, and a hook on `-r` are shared, so either speaker can point back to what the other one set. Under *Ends with*, every row ends at a goodbye.
+For each thing that carries, the table names its carry, the words that read it, and what ends it.
+
+| What carries | Carry | Read by | Ends with | Taught in |
+|--------------|-------|---------|-----------|-----------|
+| Your frame: a channel, a holder, or NOTIONAL, which keeps a supposition going | *frame* | Your later statements with no channel of their own | A new frame, a written statement word (`yal`, `yam`, `yar`), *by the way* (`xavedam`) | [Carrying a channel forward](evidentiality.md#carry-forward), [naming a holder](holder.md#naming-a-holder), [as if](notional.md#notional-as-if-framing) |
+| The topic | *thread* | A topic pronoun | A new topic or a return, *next* or *by the way*, a sentence that starts with `xan` | [Topic](topic.md#topic), [sentence linkers](sentence-linkers.md#sentence-linkers) |
+| A question's blank | *thread* | The sentence right after the question | Any other sentence, a reply that opens with *by the way* | [Fill-ask](/questions#fill-ask) |
+| The latest content of each kind | *pointer* | A stand-in on `-rth` | Newer content of that kind | [Pointing back](stand-in-vowels.md#stand-in-back) |
+| The latest landmark | *pointer* | A hook on `-r` | A new landmark | [Point back](in-clause-hooks.md#hook-resume) |
+| The latest word with each stem | *pointer* | A resume on `-r` | A newer word with that stem | [Resume with -r](/pronouns#resume-r) |
+| The latest sentence with someone in each part | *pointer* | A role pointer | A newer sentence with someone in that part, a topic change | [Role pointers](/pronouns#role-pointers) |
+| Who each tag names | *pointer* | A tag on `-r` | The tag given to someone new | [Naming with a tag](tag-pronouns.md#naming-with-a-tag) |
+| The sentence before | *pointer* | A sentence linker, a discourse hook, a polar word, or a short reply, whoever said that sentence | The next sentence | [What carries past a period](sentence-linkers.md#past-a-period), [short replies](/fill-ask-jobs#short-replies) |
+| Who *you* is | *address* | `zawan` (*you*) in a turn with no call | The next call | [Call someone](/speech-moves#vocative) |
+| Who *you all* is | *address* | `zawanx` (*you all*) | A goodbye; a later call adds to it | [Addressing several people](collectives.md#addressing-several-people) |
+
+Three rules hold for all four values, so the table leaves them out: a goodbye ends them all, a quote begins with nothing carried in, and a written statement word ends a *frame* and nothing else. The paragraphs below show each.
 
 Your frame is the channel, the holder, or NOTIONAL that you put on a claim and that your later statements keep. It applies only to statements. A question neither takes it nor ends it, so it applies again to your next statement:
 
@@ -282,13 +306,18 @@ Your frame is the channel, the holder, or NOTIONAL that you put on a claim and t
 >
 > "Alazun left, so they say. Did Alazun run? Alazun sang." (the singing is hearsay too)
 
+With NOTIONAL, your frame is a supposition, so a made-up story runs on over several sentences, and either speaker can ask inside it by putting NOTIONAL on the question ([as if](notional.md#notional-as-if-framing)).
+
 A written statement word does end the frame. After the `yal` in `zalazun thebam vudurul. yal zalazun vezuvel.`, Alazun sleeping no longer rests on the report.
 
-The three middle rows are the pointers you know from their own pages:
+The *thread* and *pointer* rows hold words you know from their own pages:
 
-- Once `xodozel` sets a dog as the topic, a topic pronoun in a later sentence is still the dog: `xodozel zazozon dalen vayebel. zalen veruvol.` *Now, about a dog: Azozon sees it. It runs.*
+- Once `xodozel` sets a dog as the topic, a topic pronoun in a later sentence is still the dog: `xodozel zazozon dalen vayebel. zalen veruvol.` *Now, about a dog: Azozon sees it. It runs.* A sentence that starts with `xan` clears the topic, as *next* does ([sentence linkers](sentence-linkers.md#sentence-linkers)).
 - A stand-in on `-rth` points back to the latest content of its kind, as `darth` does to the claim in `zalazun vehohel. zazozon vezuyol darth.` *Alazun sits. Azozon says so.*
 - A hook on `-r` points back to the latest landmark, which is the house in `zazozon vehohel el bohahal. zalazun vehohel er.` *Azozon sits at the house. Alazun sits there too.*
+- A resume points back to the latest word with its stem: `zazozon vowurol. zazozor vehohel.` *Azozon walks. Azozon sits.*
+- A role pointer points back to the latest sentence with someone in its part, so in `zazozon dalazun vayebel. zwuder veruvol.` *Azozon sees Alazun. Alazun runs.* the runner is the one who was seen.
+- A tag on `-r` points back to whoever the tag was given to, until it's given to someone new: `zodozel zwal vowurol. zwar vehohel.` *A dog walks. It sits.*
 
 Four kinds of word read the sentence right before them, whoever said it: a sentence linker, a discourse hook, a polar word such as `yaol` *yes*, and a short reply. A short reply is a piece of a sentence with no verb, such as *sometimes*, and it adds its words to the sentence before ([short replies](/fill-ask-jobs#short-replies)). Here `har` *sometimes* reads the question before it:
 
@@ -308,7 +337,9 @@ A written statement word ends nothing else in the table: the topic, `-rth`, a ho
 >
 > "Who walks?" "Azozon, I think."
 
-The last row is what a call leaves behind. A call closed by a period reaches only its own turn, but it still settles who *you* is. In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second sentence has no call of its own, and its `zawan` is Alazun. That lasts until you call someone else or someone says goodbye ([call someone](/speech-moves#vocative)).
+The *address* rows are what a call leaves behind. A call closed by a period reaches only its own turn, but it still settles who *you* is. In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second sentence has no call of its own, and its `zawan` is Alazun. That lasts until you call someone else or someone says goodbye ([call someone](/speech-moves#vocative)).
+
+Who *you all* is lasts longer: a later call adds to it instead of replacing it, so `zawanx` keeps everyone you've called until a goodbye ([addressing several people](collectives.md#addressing-several-people)).
 
 A goodbye ends the conversation, so every row of the table ends there for the sentences after it, whoever says it and whatever was set before. The goodbye sentence itself still reads the sentence before, `-rth`, and a hook on `-r`, so you can answer and leave at once:
 
