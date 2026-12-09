@@ -58,6 +58,26 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 }
 
 /**
+ * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
+ * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's stimulus (feelings.md#how-strong: "right
+ * before the feeling word"); any other detail no frame holds is unread, not dropped.
+ */
+function frameDetails(frame: Frame, details: Detail[], here: Here): void {
+  for (const d of details) {
+    if (frame.family === "sake" && d.key === "slot:w" && d.kind === "degree") frame.details = [...(frame.details ?? []), d];
+    else unread(here, "unplaced", d.key, d.words[0]);
+  }
+}
+
+/**
+ * A sentence's act frame: its act word's `edge:force`, or a bare question's `reading:bareQuestion` (a turn with no body,
+ * `yel.`; src/parse/scope.ts), which carries the question's type and point-back vowel as an act word does.
+ */
+function isActFrame(f: Frame): boolean {
+  return f.key === "edge:force" || f.key === "reading:bareQuestion";
+}
+
+/**
  * A `/th/` join that closes stance words (`thahum blerulal thohem blalazun thul`, `thomam thul`, `thahum thul blarl`):
  * the stance words it closes are one list, whatever the series, and the join's frame, where its row is a frame, reaches
  * that list only, so it nests in the list (rule 2; verb-and-stance-joins.md#stance-joins,
@@ -132,6 +152,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       modifier(w, here, holder);
       unpick(holder, [frame]);
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
+      frameDetails(frame, holder.details ?? [], here);
     }
     const hosted = hostedTerm(unit.hosted, here, clause, frame);
     // A holder seam word's `bl-` word is its host channel's source, not the holder (holder.md#naming-a-holder: "The
@@ -882,7 +903,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     // Every question has an act word (R6b), so its force frame carries the type; a later sentence of the utterance,
     // after a linker, keeps that act and its type (sentence-linkers.md#past-a-period).
     for (const reading of out.filter((r) => r.source.utterance === ask.utteranceIndex)) {
-      const act = reading.frames.find((f) => f.key === "edge:force");
+      const act = reading.frames.find(isActFrame);
       if (act) act.values.ask = ask.kind;
     }
   }
@@ -958,7 +979,7 @@ function hookVowels(word: LexWord | undefined): string {
 function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
   const contents = (sentence: Reading): { vowel: string; id: ReadingId }[] => {
-    const act = sentence.frames.find((f) => f.key === "edge:force");
+    const act = sentence.frames.find(isActFrame);
     const dependents = sentence.links
       .filter((l) => l.kind === "standIn" && l.to && byId.has(l.to))
       .sort((a, b) => (b.words[0]?.at ?? 0) - (a.words[0]?.at ?? 0))

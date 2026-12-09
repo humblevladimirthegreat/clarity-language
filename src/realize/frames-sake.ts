@@ -31,12 +31,14 @@ export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
 }
 
 /**
- * True when the frame is a sake word with nothing on it but its own values and one `bl-` word: a stake holder (`party`),
- * or a feeling word's urge landmark (`hosted`), each only where the reader puts that `bl-` word ({@link sakeTakesParty}).
+ * True when the frame is a sake word with nothing on it but its own values, one `bl-` word and, on `/th/`, the degree
+ * words before it ({@link sakeDegrees}): a stake holder (`party`), or a feeling word's urge landmark (`hosted`), each only
+ * where the reader puts that `bl-` word ({@link sakeTakesParty}).
  */
 export function isSakeWord(frame: MeaningFrame): boolean {
   if (frame.family !== "sake") return false;
-  if (frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
+  if (frame.content || frame.inner?.length || frame.occasions || frame.holderHost) return false;
+  if (frame.details?.length && (frame.values.pos !== "th" || !frame.details.every(plainDegree))) return false;
   if (frame.party && !sakeTakesParty(frame)) return false;
   if (frame.hosted && (frame.party || sakeTakesParty(frame))) return false;
   return Object.keys(frame.values).every((key) => SAKE_VALUES.has(key));
@@ -51,7 +53,24 @@ export function isSakeWord(frame: MeaningFrame): boolean {
 export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const gloss = sakeWordAlone(frame, tables);
   const bl = frame.party ?? frame.hosted;
-  return bl ? unit([gloss, landmarkOf(bl, tables)]) : gloss;
+  const degrees = sakeDegrees(frame, tables);
+  return bl || degrees.length ? unit([...degrees, gloss, ...(bl ? [landmarkOf(bl, tables)] : [])]) : gloss;
+}
+
+/** A plain degree word (a `slot:w` degree detail with nothing on it), as the reader puts one on a sake frame (read.ts `frameDetails`). */
+function plainDegree(d: MeaningDetail): boolean {
+  return d.key === "slot:w" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;
+}
+
+/**
+ * The degree words on a `/th/` sake word (feelings.md#how-strong: `wamezem thawethumem`, "right before the feeling
+ * word"), written right before it as a feeling stimulus's are ({@link stimulusAdjective}).
+ */
+function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
+  return (frame.details ?? []).map((d) => {
+    if (frame.values.pos !== "th" || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
+    return plainWord(d, "w", d.values.root, tables);
+  });
 }
 
 /**
