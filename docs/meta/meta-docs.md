@@ -110,7 +110,7 @@ A reader that matches no key may skip the section. A subsection takes its parent
 
 ## What the build checks
 
-`npm run lint:meta-docs` runs three groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references or shape finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
+`npm run lint:meta-docs` runs four groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
 
 | Rule | Group | Finds |
 |------|-------|-------|
@@ -122,6 +122,10 @@ A reader that matches no key may skip the section. A subsection takes its parent
 | `anchor-on-heading` | shape | An `<a id>` that is not on its own line right under its heading |
 | `section-size` | shape | A stretch between two headings over `SECTION_TOKEN_CAP` tokens (`scripts/lib/meta-docs-shape.ts`). One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
 | `file-size` | shape | A page over its record in `scripts/lib/meta-docs-sizes.json`. A page grows past it only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
+| `task-names` | tasks | A `task` value that the page's task table does not declare, a declared task that no section carries, or a tag on a page with no task table |
+| `tag-targets` | tasks | A `runs` value that is no script in `package.json`, or an `edits` glob that matches no tracked file |
+| `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
+| `task-size` | tasks | A core, or a task's load, over its record in `scripts/lib/meta-docs-task-sizes.json`, or one with no record. It grows only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
 | `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |
@@ -131,3 +135,5 @@ To fix a failure, correct the reference, trim the page, or delete or reword the 
 An exception is for a false positive only: an entry with its reason in the rule's own file. The content allowlist, `CONTENT_ALLOW` in `scripts/lib/meta-docs-content.ts`, holds the thresholds and timeouts a rule states. A real finding gets none.
 
 `npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.
+
+The `tasks` group checks the tags that [sections by task](#sections-by-task) describes. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.
