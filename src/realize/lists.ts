@@ -123,6 +123,12 @@ export type ListStyle = {
    * *everything* join brings one in (`zual ul banaham`, of-relations.md), and the list writes it on that ending.
    */
   hostedEndings?: ReadonlyMap<MeaningTerm, Ending>;
+  /**
+   * The turn's stand-in word for a hosted clause (body-stand-in.ts), its clause kept for after the body: a CLUES bar's
+   * grounds (stance-bars.md: `zanal theyom blarl zol garolem zanal gamezem.`) is `bl-that-clause`, as a channel's is.
+   * Undefined for a clause no stand-in word hosts.
+   */
+  clause?: (term: Extract<MeaningTerm, { kind: "clause" }>) => string | undefined;
 };
 
 /**

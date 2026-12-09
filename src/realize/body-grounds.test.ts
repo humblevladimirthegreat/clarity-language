@@ -26,4 +26,9 @@ describe("realizer: a channel's grounds", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("writes a CLUES bar's grounds as its blarl, the clause after the body", () => {
+    const text = "zanal theyom blarl zol garolem zanal gamezem.";
+    assert.deepEqual(realized(text), [text], text);
+  });
 });

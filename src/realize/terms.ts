@@ -448,7 +448,7 @@ export function termHook(detail: MeaningDetail, tables: ClassifyTables): string 
  * two letters the gloss index has a form of that gloss for. A bar that holds one holder frame with one stance on its seam
  * is that stance word, then the bar's own word. A bar that hosts a `/b/` party or holds any other frame is a gap.
  */
-export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
+export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables, style: ListStyle = STANDALONE): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
@@ -467,8 +467,9 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
     throw noRule("a bar with a party or its own detail");
   }
   const word = barWord(frame, term, tables);
-  // A bar that hosts a party (stance-bars.md: `thobatham blalazun`) has its `bl-` word right after it.
-  return frame.hosted ? unit([word, landmarkOf(frame.hosted, tables)]) : word;
+  // A bar that hosts a party (stance-bars.md: `thobatham blalazun`) has its `bl-` word right after it; a CLUES bar's
+  // grounds (`theyom blarl`) is the turn's stand-in word, its clause after the body.
+  return frame.hosted ? unit([word, landmarkOf(frame.hosted, tables, { standalone: true, ...(style.clause ? { clause: style.clause } : {}) })]) : word;
 }
 
 /**
@@ -518,7 +519,7 @@ function roleUnit(term: MeaningTerm, pos: "z" | "d" | "b", ending: Ending | unde
 
 /** A role term's words, its word-scope tone mark aside. */
 function roleWord(term: MeaningTerm, pos: "z" | "d" | "b", ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
-  const bar = term.kind === "thing" ? barLeaf(term, tables) : undefined;
+  const bar = term.kind === "thing" ? barLeaf(term, tables, style) : undefined;
   if (bar) return bar;
   if (term.kind !== "list" && "frames" in term) for (const frame of ownFrames(term.frames)) skip(frame.key, noRule(`a ${term.kind} term with its own frame`));
   const realize = termRealizers()[term.kind];

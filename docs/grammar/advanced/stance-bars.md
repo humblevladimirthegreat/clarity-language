@@ -204,7 +204,13 @@ To rank one kind against another, keep one kind as the item and put the other in
 >
 > "Rested people work more successfully than exhausted people."
 
-A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from. Write `blarl` right after the bar; the grounds sentence starts after the scale word and runs to the end, so use this when the comparison is the whole claim: `zanal theyom blarl zol garolem zanal gamezem.` is *The book is heavier than I worked out from its being small.*
+A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from. Write `blarl` right after the bar; the grounds sentence starts after the scale word and runs to the end, so use this when the comparison is the whole claim:
+
+> `zanal theyom blarl zol garolem zanal gamezem.`
+>
+> [z-book | [th-CLUES | bl-that-clause] | z-rank/more | g-heavy] | z-book | g-small
+>
+> "The book is heavier than I worked out from its being small."
 
 ### Ability, rules, and hopes as the bar {#limits-and-hopes}
 <!-- Agent summary: ABIL: `oda` as the bar = the limit of what can be done; a tie against `hodaxal` = *as … as possible* (`zalazun hodaxal zoel hadurom vowurol.`); the ability vowel = how fixed the limit is: `zubobal hodaxol zol gral.` = the job is more than can be done for now, `zubobal hodaxul zol gral.` = more than could ever be done. Requirement as the bar = the demand, a tie meets it (`zohahal hwuvol zoel gabobem.`); permission = the limit, `zol` goes over it (`zedudal hwuval zol gral.`). The say word's ending says whose say, as on a sentence: `-l` a rule, `-m` a person said so, `-r` custom or what is tolerated (`zohahal hwuvor zoel gabobem.` = as strong as is customary; `hwuvar` = than tolerated). Consent `hwudam` = the agreed terms (`zedudal hwudam zol gral.` = more tea than agreed). Speaker attitude as the bar = the case hoped for or feared (`zanal theguyom zol gagebem.`, `zanal thewemum zuol gagebem.`). Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars; *more than decided* = the plan bar `thagom`. -->

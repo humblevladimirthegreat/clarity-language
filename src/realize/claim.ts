@@ -196,7 +196,11 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  */
 export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
-  const { style, tags } = said;
+  const { tags } = said;
+  // A CLUES bar's grounds (stance-bars.md: `theyom blarl`) is the turn's stand-in word on `bl-`, as a channel's is
+  // (evidentiality.md#evidence-clause), its clause after the body.
+  const hostsStandIn = (term: ClauseTerm): boolean => view.links.some((link) => link.kind === "standIn" && link.to === term.reading.id);
+  const style: ListStyle = { ...said.style, clause: (term) => (hostsStandIn(term) ? standIns.clause(term, "b") : undefined) };
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
   for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));

@@ -130,10 +130,14 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       for (const link of links) if (!written.has(link.to!)) skip(link.key, new Unrealized("noRule", `a ${link.kind} link`));
     },
     // The stand-in word's clause follows the body, so the stand-in must end it (the word right before the clause); a
-    // landmark writes its `b-` word on `bl-` (relations.md).
+    // landmark writes its `b-` word on `bl-` (relations.md). A CLUES bar's grounds (stance-bars.md: `zanal theyom blarl zol
+    // garolem zanal gamezem.`) ends the bar's own unit, inside the last piece, the piece's other words after it.
     check: (body) => {
-      const last = body.at(-1)?.replace(/\]+$/, "") ?? "";
-      if (trailing.length && !own && !last.endsWith(word) && !last.endsWith(word.replace(/^(\[?)b-/, "$1bl-"))) throw new Unrealized("noRule", "a stand-in word that does not end the body");
+      const whole = body.at(-1) ?? "";
+      const last = whole.replace(/\]+$/, "");
+      const landmark = word.replace(/^(\[?)b-/, "$1bl-");
+      const inBar = new RegExp(`\\[(th|h)-[^|[\\]]* \\| ${landmark.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\]`).test(whole);
+      if (trailing.length && !own && !last.endsWith(word) && !last.endsWith(landmark) && !inBar) throw new Unrealized("noRule", "a stand-in word that does not end the body");
     },
   };
 }
