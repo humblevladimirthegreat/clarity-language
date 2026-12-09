@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "meta-docs-trim.md",
   "priority": 2.2,
   "after": [
