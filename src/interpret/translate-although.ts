@@ -1,5 +1,5 @@
 /**
- * Row 59 (docs/meta/solver.md, dependents.md#hinges): *although*, the hinge `thezem`. The event and the obstacle are
+ * Row 59 (dependents.md#hinges): *although*, the hinge `thezem`. The event and the obstacle are
  * both claimed, and the marker `although(Cond, Out)` is your expectation that the obstacle would normally have stopped
  * the event; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem`
  * (its frame marked `values.reach: "expectation"` when the reading copies its scope) takes only the marker,
