@@ -4,7 +4,7 @@
  * A row names its page through its cite: `page.md#id`, the first cite being where the row sits. A page name below
  * selects the files with a row that cites that page.
  *
- * Run:
+ * Run (with no flag, it runs `--check` on every file):
  *   npm run grammar-rows -- --check [FILE…]   check every row of the files src/grammar/index.ts lists (or only those
  *                                             named, by file or by a page their rows cite; a file from the repo root
  *                                             or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ
@@ -41,7 +41,7 @@
  * A name after a flag that takes none (`--render --write PAGE…`) is one more name of the last flag that takes names,
  * and a flag given twice adds to its names. A page given as a path must be the stage page its name finds
  * (`docs/grammar/intermediate/word-reach.md` or `intermediate/word-reach.md`); a cheat sheet's path is refused.
- * `--help` prints the usage.
+ * `--help` (or `-h`) prints this comment and exits 0, before any other argument is read.
  *
  * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
  * unnamed coverage id, 2 on a bad argument.
@@ -80,8 +80,7 @@ const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 
 export const USAGE = [
   "usage: npm run grammar-rows -- [--check [FILE…]] [--page PAGE] [--lint [FILE…]] [--statuses] [--rulings] [--prose [PAGE…]] [--render [PAGE…|FILE…] [--write]]",
-  "  with no flag, --check every file; a name after a flag that takes none (--write) is one more name of the last flag that takes names;",
-  "  a flag given twice adds to its names; each flag is described at the head of scripts/grammar-rows.ts",
+  "  each flag's meaning: npm run grammar-rows -- --help",
 ].join("\n");
 
 /** A bad argument: `main` prints its message (and the usage, when `usage`) to stderr and exits 2, with no stack. */
@@ -98,16 +97,13 @@ export type Args = { check?: string[]; page?: string; lint?: string[]; render?: 
 
 type ListFlag = "check" | "render" | "prose" | "lint";
 
-/**
- * The flags and their names. A list flag takes the names after it; a bare name anywhere later (after `--write`, say)
- * is one more name of the list flag that came last, and a list flag given twice adds to its names.
- */
+/** The flags and their names, by the rules in this file's header comment. */
 export function parseArgs(argv: string[]): Args {
+  if (argv.includes("--help") || argv.includes("-h")) return { help: true };
   const args: Args = {};
   let last: ListFlag | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
-    if (a === "--help" || a === "-h") return { help: true };
     if (a === "--check" || a === "--render" || a === "--prose" || a === "--lint") {
       last = a.slice(2) as ListFlag;
       args[last] ??= [];
@@ -449,6 +445,11 @@ function printFileBlocks(file: GrammarFile, inventory: Inventory): void {
   console.log(out.join("\n"));
 }
 
+/** The help: this file's header comment, without its comment marks. */
+export function helpText(): string {
+  return readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd();
+}
+
 function main(): void {
   try {
     run(process.argv.slice(2));
@@ -463,7 +464,7 @@ function main(): void {
 function run(argv: string[]): void {
   const args = parseArgs(argv);
   if (args.help) {
-    console.log(USAGE);
+    console.log(helpText());
     return;
   }
   let ok = true;

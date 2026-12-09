@@ -4,12 +4,15 @@
  * reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not the reader
  * coverage sweep (`src/interpret/sweep.test.ts`).
  *
+ * With no option it prints the counts.
+ *
  * Options: --save  write the counts to tmp/state/sweep-accounting.json
  *          --diff  print only the keys whose count changed since the save (with --save, then save the new counts)
  *          --texts KEY …  instead of counts, the example texts behind each key: a left reason (`fragment`), a frame or
  *                  part key (`lexReading:standIn`), or a type that heads keys (`edge`); each text with its count and file
  *          --wait  block until a `--diff` under way ends (at once when none is), print `sweep exit <code> (<args>, ended
  *                  <time>): <last line>` from its run file, and exit 0
+ *          --help, -h  print this comment and exit 0
  *
  * A `--diff` holds this checkout's harness lock `sweep` (scripts/lib/heavy-lock.mjs), which `--wait` waits on, and
  * records itself in tmp/state/sweep-run.json (SWEEP_RUN_PATH overrides it): its args and start, and on exit its code
@@ -21,6 +24,7 @@
  *      npm run sweep -- --texts edge:hook fragment
  *      npm run sweep -- --wait
  */
+import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { readSnapshot, walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
@@ -36,6 +40,11 @@ const ROOT = dirname(TMP_ROOT);
 const RUN_FILE = process.env.SWEEP_RUN_PATH || tmpPath("state", "sweep-run.json");
 
 const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  // The help is this file's header comment, without its comment marks.
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
+  process.exit(0);
+}
 if (argv.includes("--wait")) {
   if (argv.length > 1) {
     console.error(`--wait takes no other argument. ${USAGE}`);

@@ -42,6 +42,7 @@
  *                  examples: its ratchet is src/round-trip/variant-ratchet.json, its save and logs are named
  *                  round-trip-variants*; the default run also counts the variants that read the same as their original
  *                  (a lost distinction or an unstated equivalence) and lists them in tmp/logs/round-trip-variants-same.txt
+ *          --help, -h  print this comment and exit 0, before any other flag is read
  *
  * Run: npm run round-trip
  *      npm run round-trip -- --save
@@ -59,7 +60,7 @@
  *      npm run round-trip -- --prefer joins/relations.ts
  * One text or one gloss: npm run realize -- view TEXT … | view --key KEY [--has TEXT] | spell GLOSS …
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { readSnapshot, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
@@ -94,6 +95,11 @@ const fail = (message: string): never => {
   process.exit(1);
 };
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  // The help is this file's header comment, without its comment marks.
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
+  process.exit(0);
+}
 if (process.argv[2] === "--prefer") printPrefer(process.argv.slice(3));
 
 /** `--variants` (anywhere before a key list): the variant corpus, with its own ratchet, save and log names. */

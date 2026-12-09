@@ -226,6 +226,17 @@ describe("engine-diff run", () => {
   });
 });
 
+describe("engine-diff --help", () => {
+  it("prints the header, which names every flag, and exits 0 before any run", () => {
+    for (const flag of ["--help", "-h"]) {
+      const out = spawnSync("npx", ["--no-install", "tsx", join(HERE, "engine-diff.ts"), flag], { cwd: dirname(HERE), encoding: "utf8" });
+      assert.equal(out.status, 0, out.stderr);
+      for (const name of ["--save", "--reuse", "--diff", "--only", "--jobs", "--wait", "--help"]) assert.ok(out.stdout.includes(name), name);
+      assert.doesNotMatch(out.stdout, /^\s*\*|\/\*\*/m);
+    }
+  });
+});
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 

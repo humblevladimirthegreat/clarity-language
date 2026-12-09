@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
-import { badgeDrift, driftLines, parseArgs, USAGE } from "./grammar-rows.ts";
+import { badgeDrift, driftLines, helpText, parseArgs, USAGE } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -95,11 +95,13 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--check", "a", "--check", "b"]), { check: ["a", "b"] });
   });
 
-  it("prints the usage on --help and -h, and exits 0", () => {
+  it("prints the header comment on --help and -h, even after a bad argument, and exits 0", () => {
     for (const flag of ["--help", "-h"]) {
-      const run = rows(flag);
+      const run = rows("--bogus", flag);
       assert.equal(run.status, 0, run.err);
-      assert.equal(run.out.trim(), USAGE);
+      assert.equal(run.out.trim(), helpText());
+      for (const name of ["--check", "--page", "--lint", "--statuses", "--rulings", "--prose", "--render", "--write", "--help"]) assert.ok(run.out.includes(name), name);
+      assert.match(run.out, /--rulings +the agent rulings ledger/);
     }
   });
 
