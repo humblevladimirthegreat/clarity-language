@@ -1,5 +1,5 @@
 /**
- * The realizer on short replies and blank answers (docs/meta/realizer.md#canonical-choices): a reply is written as the
+ * The realizer on short replies and blank answers: a reply is written as the
  * parts it said, never as the clause the reader rebuilds (fill-ask-jobs.md#short-replies, questions.md#fill-ask).
  */
 import assert from "node:assert/strict";

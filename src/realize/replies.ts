@@ -1,5 +1,5 @@
 /**
- * Short replies and blank answers (docs/meta/realizer.md#canonical-choices): a reading that carries parts of the
+ * Short replies and blank answers: a reading that carries parts of the
  * sentence before it (fill-ask-jobs.md#short-replies, questions.md#fill-ask) is written as the parts it said, which the
  * reader carries back in again when it reads the reply after the sentence before.
  */

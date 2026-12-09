@@ -1,5 +1,5 @@
 /**
- * Lists for the realizer (docs/meta/realizer.md#canonical-choices): a `list` term as its members, then one join word
+ * Lists for the realizer: a `list` term as its members, then one join word
  * that closes the fence (joins.md#right-close), then the words every member shares (list-structure.md#a-word-for-the-whole-list).
  * The join's word is written from the list's `values.series` and `values.ending`; a list with no members is the
  * standalone join (joins.md#standalone-phrase).

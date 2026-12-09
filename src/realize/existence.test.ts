@@ -1,5 +1,5 @@
 /**
- * The realizer on verbless bodies (docs/meta/realizer.md#canonical-choices): existence is spelled with `vuzuvem`
+ * The realizer on verbless bodies: existence is spelled with `vuzuvem`
  * (predication.md#existence), a verbless claim keeps its subject and predicate, and a phrase (a source with no end
  * mark) is spelled with none, since with a period a verbless phrase is a short reply (fill-ask-jobs.md#short-replies).
  */

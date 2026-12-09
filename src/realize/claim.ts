@@ -1,5 +1,5 @@
 /**
- * The bare clause (docs/meta/realizer.md#canonical-choices): roles, verb, predicate and plain adverbs in the default
+ * The bare clause: roles, verb, predicate and plain adverbs in the default
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
 import type { ClassifyTables } from "../parse/classify.js";
@@ -87,7 +87,7 @@ function withRestMarks(pieces: readonly string[], marks: ReadonlyMap<string, str
 }
 
 /**
- * The position the grammar rows `ids` place their piece in (`prefer.preferSlot`, realizer.md#code), one of `positions`.
+ * The position the grammar rows `ids` place their piece in (`prefer.preferSlot`), one of `positions`.
  * The rows of one piece name one position; throws, naming the rows, when they name two or one outside `positions`.
  */
 function rowsPosition<P extends string>(ids: readonly string[], positions: Readonly<Record<P, unknown>>): P {

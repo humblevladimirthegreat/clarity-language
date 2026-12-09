@@ -1,5 +1,5 @@
 /**
- * Hooks and relations for the realizer (docs/meta/realizer.md#canonical-choices): a claim detail that hosts a phrase.
+ * Hooks and relations for the realizer: a claim detail that hosts a phrase.
  * A range (ranges.md#ranges) and an in-clause hook (in-clause-hooks.md#in-clause) sit between two phrases of one kind,
  * right after the first; an extra-noun hook (extra-noun-hooks.md) is its hook and a `/b/` landmark, an extra noun after
  * the verb; a hosted relation (relations.md, locative-relations.md) is its `/h/` word and a `bl-` landmark, an adverb
@@ -143,8 +143,8 @@ const DETAIL_LISTS: Readonly<Record<string, "lead" | "before" | "after" | "hinge
 };
 
 /**
- * The list of `out` a detail goes into: the one that fills the body position its row's `preferSlot` names (row `id`,
- * realizer.md#code), or with `afterFirstPhrase` the words attached right after `part`.
+ * The list of `out` a detail goes into: the one that fills the body position its row's `preferSlot` names (row `id`),
+ * or with `afterFirstPhrase` the words attached right after `part`.
  */
 export function detailsAt(out: PlacedDetails, id: string, part?: string): string[] {
   const slot = preferOf(id).preferSlot;
