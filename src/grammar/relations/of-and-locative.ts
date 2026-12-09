@@ -31,6 +31,7 @@ export const grammar = {
         "zazozon danal gehugom blalazun vayebel.",
         "zual gobom bluvayal vezuvel.",
         "zual gaham blanaham vowurol.",
+        "zazozon dobodel gozowum vayebel.",
       ],
       reject: [],
     },
@@ -147,7 +148,7 @@ export const grammar = {
   prose: {
     judged: ["of-relations.md", "locative-relations.md"],
     noise: [
-      { anchor: "of-relations.md#of-relations", quote: "With no `/b/`, the whole it was cut from is left open.", why: "what `gozowum` leaves unsaid; `gozowum` is no overlay id, and the sentence is its meaning" },
+      { anchor: "of-relations.md#of-relations", quote: "With no `/b/`, the whole it was cut from is left open.", why: "what `gozowum` leaves unsaid with no landmark: the sentence is its meaning, not a rule of form" },
       { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
       { anchor: "locative-relations.md#locative-relations", quote: "`oel` *toward* gives only the heading.", why: "the meaning of a hook, by contrast with the relation words" },
       { anchor: "locative-relations.md#locative-relations", quote: "The hook `em` *near* says only that the person or thing is close.", why: "the meaning of a hook, by contrast with `hevam`" },

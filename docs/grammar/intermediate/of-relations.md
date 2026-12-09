@@ -129,7 +129,7 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 > `zazozon dobodel gozowum vayebel.`
 >
-> z-Azozon | [d-bread | g-division] | v-see
+> z-Azozon | [d-bread | g-piece-of] | v-see
 >
 > "Azozon sees a piece of bread."
 
@@ -290,7 +290,7 @@ z-Azozon | [d-hand | [g-part-of | bl-Alazun]] | v-see
 **2.** `zalazun dobodel gozowum vonebel.`
 
 ::: details Show answer
-z-Alazun | [d-bread | g-division] | v-smell
+z-Alazun | [d-bread | g-piece-of] | v-smell
 
 *Alazun smells a piece of bread.*
 :::
