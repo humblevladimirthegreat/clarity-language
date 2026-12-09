@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": null,
-  "priority": 1,
+  "priority": 0,
   "after": [],
   "related": [
     "backlog-state-ref"
