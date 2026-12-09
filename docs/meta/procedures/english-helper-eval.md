@@ -2,7 +2,12 @@
 
 For whoever runs a paid eval of the English helper. The free metrics, the worklist and the loop are on [English helper quality](english-helper.md); the script's `--help` gives its flags and the ablation variants.
 
+| Task | Load it with `npm run -s procedure -- english-helper-eval <task>` when you |
+|------|------|
+| `run-eval` | run the paid model eval or an oracle ablation, or compare two batches |
+
 ## Model eval (paid)
+<!-- when: task=run-eval; runs=english-helper-eval -->
 
 `npm run english-helper-eval -- --n 40 --seed 1` has a small model write the Ageben for a sample of checkpoint items from the helper prompt, with each item's own answers held out of the examples, and has a stronger model judge each draft that is neither an accepted answer nor a no-parse. The report gives the miss rate by level, compares self-contained and not-self-contained items, and lists the closest answer's unused words with their coverage label. Drafts and verdicts are cached by prompt, so a scoring fix reruns for free. It costs money: run it only when asked.
 

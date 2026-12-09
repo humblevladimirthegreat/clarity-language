@@ -4,9 +4,22 @@ Editors only. Not linked from grammar pages. This note explains how the English 
 
 **Design authority:** none. Every fix is either tool code or a doc row that restates a form a grammar page already teaches. A missing form is a grammar gap: log it with the `find-english.mjs` phrases you tried, and leave the decision to the editor. Never invent the form here.
 
+| Task | Load it with `npm run -s procedure -- english-helper <task>` when you |
+|------|------|
+| `suggest` | want root and grammar-section suggestions for an English sentence, or a prompt for writing its Ageben |
+| `score-helper` | score the helper, or read what a failed recall check lists |
+| `fix-helper` | fix a miss from the worklist, or change `src/english-helper/` or a cue on a recipe row |
+| `plan-round` | choose what a round fixes, or update the list of next work after one |
+| `revisit-decision` | change something a standing decision covers: a tolerance, the wild set, the example budget or selection, the order rule, the stance filter |
+
 ## Running the helper {#running}
+<!-- when: task=suggest; runs=english-helper -->
 
 Run **`node scripts/english-helper.mjs '<english>'`** for per-clause root and grammar-section suggestions; `--help` gives its flags, among them `--llm-prompt` (a prompt for an LLM to write the sentence) and `--verify` (a draft parsed beside its English). It only suggests and never writes the sentence. Force a word's reading with `saw/n` (`/v`, `/adj`, `/adv`).
+
+### Changing the helper
+<a id="changing-the-helper"></a>
+<!-- when: task=score-helper, fix-helper; edits=src/english-helper/**; runs=english-helper-recall, english-helper-wordnet -->
 
 When changing the helper:
 
@@ -19,6 +32,7 @@ When changing the helper:
 `--llm-prompt` should give a translator everything needed to write the Ageben without opening the grammar. The headline question is: **could the translator copy every word of a right answer from the prompt?** The helper only suggests. It never writes the sentence.
 
 ## Test sets
+<!-- when: task=score-helper, fix-helper -->
 
 | Set | Source | Role |
 |-----|--------|------|
@@ -26,9 +40,10 @@ When changing the helper:
 | **checkpoint** | English → Ageben practice items with their **Also correct** answers ([`src/lint/practice-items.ts`](../../../src/lint/practice-items.ts)) | Held out from the example pool, with several right answers each. The main quality set. |
 | **wild** | [`src/english-helper/wild.tsv`](../../../src/english-helper/wild.tsv): plain English grouped by phenomenon and stage | No reference Ageben. Scored on gaps, noise and size. |
 
-The wild set grows only through the loop below, and new items are drafted from the phenomenon alone. Never copy a wild or checkpoint sentence into a cue row, an example, or `cases.tsv`. A fix has to work for the class of word, not for one sentence.
+The wild set grows only through [the loop](#the-loop), and new items are drafted from the phenomenon alone. Never copy a wild or checkpoint sentence into a cue row, an example, or `cases.tsv`. A fix has to work for the class of word, not for one sentence.
 
 ## Free metrics
+<!-- when: task=score-helper -->
 
 `npm run english-helper-recall` writes `tmp/out/english-helper-report.md`, `tmp/out/english-helper-recall.csv` and `tmp/out/english-helper-worklist.csv`.
 
@@ -52,8 +67,9 @@ The wild set grows only through the loop below, and new items are drafted from t
 When an item has *Also correct* answers, a word counts as found if it matches any of them.
 
 ## The worklist and where each fix goes
+<!-- when: task=fix-helper -->
 
-The worklist has one row per miss: `set, english, word, kind, lemma, frequency, sentences, owner, suggested_fix`. `frequency` is the lemma's NGSL rank, so *me* outranks *aardvark*. Rows are sorted by frequency, then by how many sentences share the miss.
+The worklist (`tmp/out/english-helper-worklist.csv`) has one row per miss: `set, english, word, kind, lemma, frequency, sentences, owner, suggested_fix`. `frequency` is the lemma's NGSL rank, so *me* outranks *aardvark*. Rows are sorted by frequency, then by how many sentences share the miss.
 
 | Class | Symptom | Fix goes in | Sorted mechanically |
 |-------|---------|-------------|---|
@@ -85,6 +101,7 @@ The harvester ([`src/find/english.ts`](../../../src/find/english.ts)) reads cues
 This is the first thing to check when a doc edit drops the scores.
 
 ## Regression net
+<!-- when: task=score-helper, fix-helper -->
 
 - **[`src/english-helper/cases.tsv`](../../../src/english-helper/cases.tsv)** has one line per pinned behavior: English, the slot word, an expectation, and why. `analyze.test.ts` runs it, and [`cases.ts`](../../../src/english-helper/cases.ts) lists the expectation kinds. An empty slot names the sentence's clause detectors. Expectations name senses, sections and closed words, never root spellings, so a retie never breaks them. Each fixed behavior adds a line.
 - **Baseline.** [`src/generated/english-helper-baseline.json`](../../../src/generated/english-helper-baseline.json) holds the headline metrics per set, and [`english-helper-baseline-items.json`](../../../src/generated/english-helper-baseline-items.json) holds each sentence's share of them, keyed by its English. `english-helper-recall -- --check` fails when a metric drops past its tolerance on the sentences both runs have, and `-- --write-baseline` updates both files for the sets it ran; `--help` says what the check prints and where. Each metric's tolerance and the sets it guards are in the metric table of `scripts/english-helper-recall.ts`:
@@ -97,25 +114,28 @@ This is the first thing to check when a doc edit drops the scores.
   The check is not part of `npm test`, because docs change the numbers. Run it by hand before a commit that touches `src/english-helper/` or a recipe table.
 
 ## Model eval (paid)
+<!-- when: task=score-helper -->
 
 The paid eval, which checks that *self-contained* still tracks real translation quality, has its own page: [English helper model eval](english-helper-eval.md).
 
 ## The loop
+<!-- when: task=fix-helper, plan-round -->
 
 Each round:
 
-1. `npm run english-helper-recall -- --check`. Read the report's headline and the top 30 worklist rows.
+1. `npm run english-helper-recall -- --check`. Read the headline of the report (`tmp/out/english-helper-report.md`) and the top 30 worklist rows.
 2. Group the rows by class. Take the largest group whose fix belongs in the tool or in an existing doc row.
-3. Fix it where the routing table says, and add a `cases.tsv` line per behavior.
+3. Fix it where the [routing table](#the-worklist-and-where-each-fix-goes) says, and add a `cases.tsv` line per behavior.
 4. Rerun. Confirm the headline went up on **checkpoint** (and wild's gap rate didn't rise), not just on doc, and that nothing else fell past tolerance. Then `--write-baseline`.
 5. Log grammar gaps from the worklist with the phrases you tried. Don't resolve them.
 6. `npm run build` (if docs changed), then `npm test`.
-7. Update [Next round](#next-round) below.
+7. Update [Next round](#next-round).
 
 ## Decisions
+<!-- when: task=revisit-decision -->
 
 - **Tolerance.** Each baseline metric names the sets it guards. Checkpoint and wild carry the quality guards, and doc guards only breakage.
-- **Wild set.** It is drafted from the phenomenon list alone, never from cue rows, and grows only through the loop. A bare *Who claps?* stays out of the rhetorical group: its English is a real question until context says otherwise.
+- **Wild set.** It is drafted from the phenomenon list alone, never from cue rows, and grows only through [the loop](#the-loop). A bare *Who claps?* stays out of the rhetorical group: its English is a real question until context says otherwise.
 - **Stage.** Checkpoint items are scored on the full prompt and on their own band's prompt, and both are guarded. The full-prompt score is the headline for the analyzer itself.
 - **Example budget.** Prompt growth is worth it only when characters per self-contained sentence hold or fall on checkpoint. The raw median stays the guarded ceiling. The closed-forms section is the exception: its cap (`PARADIGM_CAP` in `llm-prompt.ts`) bounds it instead, since no reach of the cheat sheet tables holds characters per self-contained sentence.
 - **Example selection.** `selectHelperExamples` in `llm-prompt.ts` picks doc examples greedily by the roots, grammar words and English words they share with the analysis, and by the constructions homed in a section it links. It also wants each construction that a doc example uses in a linked section or, at a lower weight, in the section of a shown closed-forms row, compared in canonical form. Those two choose which examples are shown, but never how many: the count is what the other features pick, since each example brings reader notes, and the notes are what grew the prompt when they could add examples. The length cost counts the notes an example brings that are not shown yet. The weights were tuned on *frame shown* against characters per self-contained sentence; higher weights raise *frame shown* but pass the ceiling.
@@ -123,6 +143,7 @@ Each round:
 - **Whose stance.** A stance or feeling row is filtered by its owner, the word before the cue past adverbs, auxiliaries, *not* and copulas (`ownerAt` in `analyze.ts`). The speaker drops holder rows (links in `HOLDER_LINKS`). Someone else drops the bare twin (a word the holder row repeats, or the host of a holder alone, `holderHost`) and speaker-only attitudes (`SPEAKER_ONLY_LINKS`), and a feeling row adds the holder hit (`FEELING_LINKS`). In a question, *you* counts as the speaker. *we* keeps both, its own stance first. Holder rows are spelled with the owner and led by the way of knowing the English names (`HOLDER_CHANNELS`, CLUES by default), and `--verify` flags a bare stance when someone else owns it. A subject beyond the word before the stance (a relative clause) stays unknown, so both rows stay.
 
 ## Next round
+<!-- when: task=plan-round -->
 
 The [oracle ablations](english-helper-eval.md#oracle-ablations) found two faults: closed forms the prompt never spelled, and order inside a construction. The prompt now answers both: its `## Closed forms` section shows the cheat sheet tables of the sections the analysis links (`closedFormLines` in `llm-prompt.ts`, capped at `PARADIGM_CAP`), and its writing rules state each fixed [order](#decisions) and want each construction a linked section's examples use. The first six items are what that work left, and they outrank the worklist rows below them.
 
