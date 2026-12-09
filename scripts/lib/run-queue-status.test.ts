@@ -38,9 +38,9 @@ function checkout(): Backlog {
     phase: "P1",
     rest: true,
     spent: [
-      { step: "plan", points: 1.5 },
+      { step: "plan", points: 1.5, usd: 2.5 },
       { step: "P1", points: null },
-      { step: "check", points: 0.25 },
+      { step: "check", points: 0.25, usd: 0.75 },
     ],
   });
   const backlog = loadBacklog(root);
@@ -113,7 +113,7 @@ describe("run-queue status", () => {
       settled: false,
       ready: true,
       blocks: [],
-      spent: { points: 1.75, unmeasured: 1 },
+      spent: { usd: 3.25, unpriced: 1 },
       cloudSafe: false,
       reload: false,
       skipRetro: false,
@@ -122,7 +122,7 @@ describe("run-queue status", () => {
       cloudError: null,
       cloudBlock: null,
     });
-    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { points: 0, unmeasured: 0 }, null]);
+    assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null]);
     assert.equal(b.cloudReady, false);
   });
 

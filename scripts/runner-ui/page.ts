@@ -26,7 +26,7 @@ import {
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, itemReadiness, shownBlocks, spend, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
+import { epicSummary, itemReadiness, shownBlocks, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { EndStep, Stage } from "../lib/story-stage.ts";
 
@@ -83,7 +83,7 @@ type BacklogStoryView = {
   stop: Stop | null;
   ready: boolean;
   blocks: string[];
-  spent: { points: number; unmeasured: number };
+  spent: { usd: number; unpriced: number };
   /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
   cloudSafe: boolean;
   /** Whether the story is marked to reload the runner after it merges. */
@@ -726,7 +726,7 @@ function renderBacklog(view: BacklogView): void {
     }
     const table = el("table");
     // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.
-    const heads = ["", ...(epic ? ["priority"] : []), "size", "spend"];
+    const heads = ["", ...(epic ? ["priority"] : []), "size"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
@@ -762,7 +762,6 @@ function renderBacklog(view: BacklogView): void {
           el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
-          el("td", undefined, spend(story.spent)),
         ),
       );
       // A third line, when there is one: a stopped story's stop, in amber, in the place of the block line; else the

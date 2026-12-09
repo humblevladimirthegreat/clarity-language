@@ -25,14 +25,14 @@ export type CardSlot = {
 };
 
 /** What a backlog status cell and an epic summary read of a backlog story (the API's `BacklogStoryView`). */
-export type SummaryStory = { id: string; status: string; size: number | null; spent: { points: number; unmeasured: number } };
+export type SummaryStory = { id: string; status: string; size: number | null; spent: { usd: number; unpriced: number } };
 
 // ---- Words ----
 
-/** A spend in points, with the stories it could not measure. */
-export function spend(spent: { points: number; unmeasured: number }): string {
-  const points = Number.isInteger(spent.points) ? String(spent.points) : spent.points.toFixed(1);
-  return spent.unmeasured > 0 ? `${points} (+${spent.unmeasured} unmeasured)` : points;
+/** A spend in dollars, `$1.23`, with how many steps were recorded with no cost, since the total then falls short. */
+function spend(spent: { usd: number; unpriced: number }): string {
+  const usd = `$${spent.usd.toFixed(2)}`;
+  return spent.unpriced > 0 ? `${usd} (+${spent.unpriced} unpriced)` : usd;
 }
 
 /** A stop's reason, with `(parked)` after a parked one. */
@@ -126,7 +126,7 @@ export function itemReadiness(item: ReadinessItem): "no priority" | "not ready" 
 /**
  * One line for an epic's head: its story count, its stories by status (any story in progress, under way or with a
  * file's status past `todo`, counts as `running`: `1 running, 2 todo`), its total forecast phases, `~` before them as an
- * estimate, and its spend.
+ * estimate, and its spend: the dollars its stories' steps have cost so far.
  */
 export function epicSummary(stories: readonly SummaryStory[], live: readonly LiveStory[]): string {
   if (stories.length === 0) return "no open stories";
@@ -136,13 +136,13 @@ export function epicSummary(stories: readonly SummaryStory[], live: readonly Liv
     byStage.set(word, (byStage.get(word) ?? 0) + 1);
   }
   const stages = [...byStage].map(([word, n]) => `${n} ${word}`).join(", ");
-  const points = stories.reduce((sum, story) => sum + story.spent.points, 0);
-  const unmeasured = stories.reduce((sum, story) => sum + story.spent.unmeasured, 0);
+  const usd = stories.reduce((sum, story) => sum + story.spent.usd, 0);
+  const unpriced = stories.reduce((sum, story) => sum + story.spent.unpriced, 0);
   const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
   // Each story's size is its forecast in phases; a story with none is counted apart, not as zero.
   const sized = stories.filter((story) => story.size !== null);
   const total = sized.reduce((sum, story) => sum + (story.size ?? 0), 0);
   const unsized = stories.length - sized.length;
   const phases = `~${total} phase${total === 1 ? "" : "s"}${unsized ? ` (${unsized} unsized)` : ""}`;
-  return `${count} · ${stages} · ${phases} · spend ${spend({ points, unmeasured })}`;
+  return `${count} · ${stages} · ${phases} · spend ${spend({ usd, unpriced })}`;
 }

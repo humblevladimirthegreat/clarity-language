@@ -160,19 +160,8 @@ export function stepCost(before: Map<string, number>, after: Map<string, number>
   return Math.round(sum * 100) / 100;
 }
 
-/** The points a list of steps used in all, and how many of them went unmeasured. */
-export function spentTotal(steps: StepCost[]): { points: number; unmeasured: number } {
-  let sum = 0;
-  let unmeasured = 0;
-  for (const s of steps) {
-    if (s.points === null) unmeasured++;
-    else sum += s.points;
-  }
-  return { points: sum, unmeasured };
-}
-
 /** The dollars a list of steps cost in all, and how many of them were recorded before the runner kept costs. */
-function costTotal(steps: StepCost[]): { usd: number; unpriced: number } {
+export function costTotal(steps: StepCost[]): { usd: number; unpriced: number } {
   let usd = 0;
   let unpriced = 0;
   for (const s of steps) {

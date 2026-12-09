@@ -9,7 +9,7 @@ import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-st
 import { launchBlock } from "./run-story-launch.ts";
 import { isHeld, readCloudRecordChecked } from "./run-story-record.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
-import { spentTotal } from "./run-queue-state.ts";
+import { costTotal } from "./run-queue-state.ts";
 import { epicFile, storyFile } from "./plan-paths.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
@@ -110,8 +110,8 @@ export type BacklogStoryView = {
   /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
   ready: boolean;
   blocks: string[];
-  /** The points its steps used, and how many steps went unmeasured. */
-  spent: { points: number; unmeasured: number };
+  /** The dollars its steps cost (their `total_cost_usd`), and how many steps were recorded with no cost. */
+  spent: { usd: number; unpriced: number };
   /** Whether it is marked cloud-safe (`"cloud": true`), so the cloud launch may take it. */
   cloudSafe: boolean;
   /** Whether it is marked to reload the runner after it merges (`"reload": true`). */
@@ -171,7 +171,7 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
     settled: !!state.stop?.parked && stop === null,
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
-    spent: spentTotal(state.spent ?? []),
+    spent: costTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
     reload: story.reload === true,
     skipRetro: story.skipRetro === true,
