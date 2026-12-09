@@ -4,8 +4,8 @@
  * a release is the user's to do. Wired in .claude/settings.json.
  *
  * Denied: running the release script (`npm run release`, or `scripts/release.ts` run by `tsx`, `node` or a runner)
- * other than with `--dry-run`; `git tag` other than listing or verifying (`git tag`, `-l`, `--list`, `-n`, `-v`,
- * `--contains`, `--points-at`, `--merged` and the like); `git push` of a tag or to the `release` branch (`--tags`,
+ * other than with `--dry-run`, `--help` or `-h`; `git tag` other than listing or verifying (`git tag`, `-l`,
+ * `--list`, `-n`, `-v`, `--contains`, `--points-at`, `--merged` and the like); `git push` of a tag or to the `release` branch (`--tags`,
  * `--follow-tags`, `--mirror`, `tag <name>`, a `refs/tags/` refspec, a `v<digit>` refspec, or `release` as the
  * destination); and `gh release` other than `list` and `view`. A mention as an argument (`grep "git tag"`, a commit
  * message) passes: the command is split as the shell splits it, by the run-queue hook's `segments`.
@@ -24,6 +24,9 @@ const GIT_VALUE_OPTIONS = new Set(["-C", "-c", "--git-dir", "--work-tree", "--na
 
 /** `git tag` options that make it list or verify, never create or delete. */
 const TAG_READ_OPTION = /^(?:-l|--list|-v|--verify|-n\d*|--contains|--no-contains|--points-at|--merged|--no-merged|--column|--no-column)(?:=|$)/;
+
+/** Release-script arguments that make a run change nothing: a dry run, or the help, which prints and exits first. */
+const SAFE_RELEASE_ARGS = new Set(["--dry-run", "--help", "-h"]);
 
 /** A `git push` word that pushes a tag or to the `release` branch. */
 const RELEASE_PUSH_WORD = (word) =>
@@ -53,7 +56,7 @@ function gitCall(words) {
 /** True when one command segment releases, tags, or pushes a release. */
 function segmentReleases(words) {
   const at = scriptWordIndex(words, "release");
-  if (at >= 0) return !words.slice(at + 1).some((w) => unquote(w) === "--dry-run");
+  if (at >= 0) return !words.slice(at + 1).some((w) => SAFE_RELEASE_ARGS.has(unquote(w)));
   const git = gitCall(words);
   if (git?.sub === "tag") return git.args.length > 0 && !git.args.some((a) => TAG_READ_OPTION.test(a));
   if (git?.sub === "push") return git.args.some(RELEASE_PUSH_WORD);
@@ -69,7 +72,7 @@ export const REASON =
   "Releasing the site is the user's to do: a pushed v* tag deploys it (docs/meta/releases.md). Do not make, delete " +
   "or push a tag, push to the release branch, or run `npm run release`; tell the user the release is ready and let " +
   "them run `npm run release` (or `npm run release -- --at <commit>`). Listing tags (`git tag -l`) and " +
-  "`npm run release -- --dry-run` are allowed.";
+  "`npm run release -- --dry-run` (or `-- --help`) are allowed.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {

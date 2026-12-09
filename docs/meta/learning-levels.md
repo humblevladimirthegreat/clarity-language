@@ -84,9 +84,9 @@ Soft dependency (“easier after fluent X”) may swap two sittings that are alr
 - a home anchor resolves to no heading, or to one outside every band. Point it at the teaching heading.
 - a use sits outside every band. Give the page a `band:` or mark the section ignored.
 
-Given page paths (as `npm run verify -- --changed` gives it), `lint:ageben` checks those pages only, against every page's headings: their uses, the home anchors on them, and their links. The home-section check needs every page's examples, so it runs only over the whole corpus.
+With page paths, `lint:ageben` checks those pages only, against every page's headings; the home-section check runs only over the whole corpus.
 
-`## See also` sections and pages off the sidebar are not checked. Links to later sections are reported only with `--order-report`; prose rules for them are under [teach now](grammar-docs.md#teach-now-dont-preview-later).
+`## See also` sections and pages off the sidebar are not checked. Links to later sections are reported only on request (`--order-report`); their prose rules are under [teach now](grammar-docs.md#teach-now-dont-preview-later).
 
 ## Units
 <a id="units"></a>
@@ -95,17 +95,16 @@ A **unit** is a named run of consecutive sittings inside one band. The sidebar s
 
 1. **Within one band, consecutive** — a unit never crosses a band boundary, and its sittings are adjacent in the reading order. The level review stays last in its band, outside every unit.
 2. **Named for what the learner can do** — the title is a plain-English capability or theme (*Asking*, *Where and when*), not a subsystem name and not a term from `docs/grammar/terminology.md`.
-3. **Comparable size** — measured by combined file size, a unit holds about 20k to 50k of Markdown, normally 3 to 6 sittings. A unit far above its neighbours is two units; one far below joins a neighbour. Avoid two-sitting units.
+3. **Comparable size** — measured by combined file size, a unit stays in the range `plan-units` prints, normally 3 to 6 sittings. A unit far above its neighbours is two units; one far below joins a neighbour. Avoid two-sitting units.
 4. **Dependency first** — the rules for [order inside a band](#order-inside-a-band) still decide order. Units are the tie-break after the spine: the sittings of one unit sit together, and units are ordered by the dependencies between their sittings.
 5. **Adds no forms** — a unit is an organizing layer. Everything taught stays on the sittings.
 
-Check a reorder or a new unit table with `npm run plan-units -- --units <table> --suggest`. It tests the table against page-to-page dependencies and Review words, orders the units, and suggests single moves. It does not choose the units, because theme is not in the data.
+Check a reorder or a new unit table with `npm run plan-units` (`--help`). It does not choose the units, because theme is not in the data.
 
 ## How to apply
 <a id="how-to-apply"></a>
 
 - One sitting per file, marked with front matter `band: beginner | intermediate | advanced`. The sidebar groups sittings by band, and the files live on disk as `docs/grammar/{beginner,intermediate,advanced}/`. Public URLs stay flat (`/grammar/clause.html`). Peel a later band off a parent with `npm run peel-band`, or named H3s onto a job-named file with `npm run peel-headings`, rather than tagging several bands with H2s on a new page. Omit a later sitting when it would only recap or list unused slots ([empty or pointless stages](grammar-docs.md#empty-stages)).
-- Dispatch: whole-sitting `band:` flip (move the sidebar row and that sitting’s review item; do not demote a Beginner parent slug — peel instead); heading peel onto a job-named file; in-band reorder of the unit arrays in [reading-order.ts](../grammar/.vitepress/lib/reading-order.ts) (`beginnerUnits`, `intermediateUnits`, `advancedUnits`), by moving a sitting inside its unit or to another, or moving a whole unit. `npm run plan-units` checks a unit table; it does not choose the units ([units](#units)).
 - Sibling splits by **job** when *S* > 10 still apply ([drill-generation](procedures/drill-generation.md#sitting-length)), and when a heading fails [what one sitting holds](grammar-docs.md#one-sitting); this split is by **sitting**. Later sittings of the same topic use a job title, not the topic name again.
 - Do **not** score every morph. For each sitting, run the [gates](#gates), pick a band, then place it with gate 4 and the [within-band order](#order-inside-a-band). Do not teach a new form while moving bands; do not refill a checkpoint except to drop a leak.
 - Stacked → later **in the same band**, unless it fails corpus or usable. Dense but freestanding stays Beginner when it is usable and first-corpus. Easy + not first-corpus is Intermediate, not Advanced.
@@ -113,15 +112,12 @@ Check a reorder or a new unit table with `npm run plan-units -- --units <table> 
 - Do **not** empty a Beginner parent URL. Demote ineligible H3s by peeling them onto a new Intermediate sitting. Promote a whole Intermediate sitting by changing `band:` and the sidebar row only (URL and content stay). To add a Beginner slice of an Intermediate-only topic, make a **new** Beginner file named by job.
 - A split keeps `{#id}`s. Rewrite `parent.md#id` in docs, the grammar rows (cites, `taughtAt`, `messageAt`), overlay CSV, lexicon `core`, game `source`, cheat sheets, and Claritish `<!-- Source -->`. `AGENTS.md` stays a routing table of topic nouns: edit the parent’s Owns line when a job leaves; add a row only for a new topic.
 - A band move moves that sitting’s review item. A split gives the new sitting its own item at the end of its group (or in that group’s review).
-- Grammar prose: [teach now; don’t preview later](grammar-docs.md#teach-now-dont-preview-later) — no teaser links to peers the path has not reached yet. Later-stage H3s: [Intermediate and Advanced stage shape](grammar-docs.md#later-stage-shape).
 - A thin Beginner that only says “see Intermediate” does **not** earn a Beginner sitting. Give one usable pattern, or drop the page from the Beginner path.
 
 ## Cross-doc path
 <a id="cross-doc-path"></a>
 
 Read **`docs/grammar/`** only, in the three sidebar groups: every Beginner sitting, then Intermediate, then Advanced. Each group ends with its review. [purpose.md](../grammar/purpose.md) and [introduction.md](../grammar/introduction.md) are orientation (not sittings); they sit above the Beginner group. Learner-facing [How to learn](../grammar/introduction.md#how-to-learn) matches this.
-
-[causation.md](/causation), [intention.md](/intention), [pronouns.md](/pronouns), [questions.md](/questions) and [roles.md](/roles) have no Advanced sitting: their former Advanced sections were applications and live on the recipe track.
 
 ### Recipe track (outside the stages) {#recipe-track}
 

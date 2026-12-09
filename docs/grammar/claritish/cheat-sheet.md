@@ -124,4 +124,4 @@ A cost or payoff that may come: `thomam` right before the feeling word.
 | `-the` | this pair: one relationship | `-xe` | can't yet (the default) |
 | `-tha` | a type across scenes | `-xu` | can never |
 
-<!-- Claritish track, cheat sheet: every drop-in from the lessons, condensed. Adds no forms and links only to lessons (docs/meta/grammar-docs.md#claritish-track). scripts/lint-cheat-sheets.ts checks it against the lessons' tables, and the journal editor (editor.md) reads its forms from these tables. -->
+<!-- Claritish track, cheat sheet: every drop-in from the lessons, condensed. Adds no forms and links only to lessons (docs/meta/claritish-style.md#claritish-track). scripts/lint-cheat-sheets.ts checks it against the lessons' tables, and the journal editor (editor.md) reads its forms from these tables. -->

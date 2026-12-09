@@ -215,7 +215,7 @@
     "reads": []
   },
   "scripts/hooks/deny-release.test.ts": {
-    "hash": "9eded9b491f9",
+    "hash": "7acebb65bbe3",
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
@@ -1335,7 +1335,7 @@
     "reads": []
   },
   "scripts/release.test.ts": {
-    "hash": "6313b5624543",
+    "hash": "72b1c6adbde4",
     "reads": []
   },
   "scripts/run-queue-cloud.test.ts": {

@@ -1,16 +1,26 @@
 /**
  * `npm run release`: deploy the site by pushing a release tag (docs/meta/releases.md).
- *
- * Pushes `main` when it is ahead of `origin/main`, then tags a commit of `origin/main` (HEAD by default, `--at REF`
- * for another, such as an older one to roll back to) with the next free date tag, `vYYYY.MM.DD` or `vYYYY.MM.DD.N`,
- * and pushes the tag. The release workflow (.github/workflows/release.yml) then moves the `release` branch to it, and
- * Amplify builds that branch. `--dry-run` prints what it would do and changes nothing.
+ * What a run does and its flags: USAGE below, which `--help` prints.
  *
  * The user's to run: a hook (scripts/hooks/deny-release.mjs) denies it to AI sessions.
  */
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const USAGE = `Deploy the site by pushing a release tag (docs/meta/releases.md).
+
+Usage: npm run release -- [--dry-run] [--at REF]
+  --at REF    tag REF, a commit of origin/main, such as an older one to roll back to
+              (default: HEAD, which must be main and not behind origin/main)
+  --dry-run   print what it would do, and the tag message, and change nothing
+  --help, -h  print this help and exit
+
+A run fetches origin, pushes main when it is ahead of origin/main (not with --at), then tags the
+commit with the next free date tag, vYYYY.MM.DD or vYYYY.MM.DD.N, annotated with the commits since
+the last release, and pushes the tag. It refuses a commit not on origin/main, one whose message
+holds a skip marker such as [skip-cd] or [skip ci], and one without .github/workflows/release.yml.
+The release workflow then moves the release branch to the tag, and Amplify builds that branch.`;
 
 /** Commit-message markers that would keep the deploy from happening: Amplify's skip, and GitHub's skip of the workflow. */
 const SKIP_MARKERS = ["[skip-cd]", "[skip ci]", "[ci skip]", "[no ci]", "[skip actions]", "[actions skip]"];
@@ -48,6 +58,10 @@ const tryGit = (...args: string[]): string | null => {
 };
 
 function main(argv: string[]): number {
+  if (argv.some((a) => a === "--help" || a === "-h")) {
+    console.log(USAGE);
+    return 0;
+  }
   const dryRun = argv.includes("--dry-run");
   const atIndex = argv.indexOf("--at");
   const at = atIndex >= 0 ? argv[atIndex + 1] : undefined;

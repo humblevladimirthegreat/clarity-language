@@ -52,8 +52,8 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `numeric-derivation.md` | Numeric prefixes: number + `x` + root (advanced only); one rule, any free number body before `x`; tables for the limit bodies, quasi, the privative and `#0e`. |
 | `review.md` | **Level reviews**: one `### Practice` per band (`review.md`, `review-intermediate.md`, `review-advanced.md`), last in each sidebar group; adds no forms and no words, [level reviews](docs/meta/translation-exercises.md#level-reviews). |
 | `english.md` + `say-*.md` | **Saying it in Ageben** recipe track, keyed by English job. Outside stage order; stage pages never link to it, [recipe track](docs/meta/grammar-docs.md#recipe-track). New gap resolutions that add no form go here. |
-| `claritish/` | **Claritish** on-ramp: closed Ageben words dropped into English, an intro page, eleven lessons, a bonus tone-marks lesson, a closing plug, a printable cheat sheet, an Anki flashcards download page, and a journal editor. Adds no forms; never links into the grammar except the closing page, [Claritish track](docs/meta/grammar-docs.md#claritish-track). |
-| `cheat-sheets/` | **Cheat Sheets** sidebar: one printable lookup page per subsystem, plus letter meanings (vowels, consonants) and Ageben → English; each row links to its owning section. Tables between `<!-- generated -->` markers come from the data via `npm run cheat-sheet-blocks -- --write`; never edit them by hand. Adds no forms, [cheat sheets](docs/meta/grammar-docs.md#cheat-sheets). |
+| `claritish/` | **Claritish** on-ramp: closed Ageben words dropped into English, an intro page, eleven lessons, a bonus tone-marks lesson, a closing plug, a printable cheat sheet, an Anki flashcards download page, and a journal editor. Adds no forms; never links into the grammar except the closing page, [Claritish track](docs/meta/claritish-style.md#claritish-track). |
+| `cheat-sheets/` | **Cheat Sheets** sidebar: one printable lookup page per subsystem, plus letter meanings (vowels, consonants) and Ageben → English; each row links to its owning section. Tables between `<!-- generated -->` markers come from the data via `npm run cheat-sheet-blocks -- --write`; never edit them by hand. Adds no forms, [cheat sheets](docs/meta/procedures/cheat-sheets.md#cheat-sheets). |
 | `terminology.md` | English names for grammatical features. Teaching pages do not link into it except [How to learn](docs/grammar/introduction.md#how-to-learn). |
 
 ### Data
@@ -63,7 +63,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `data/lexicon-published.csv` | Published roots: each has a concrete sense and usually an emoji or pictograph seed, [seeds](docs/meta/procedures/lexicon.md#seeds-concrete-senses-and-pictographs). PoS and ending applied at use time. The `core` column is the core vocabulary order, [core vocabulary](docs/meta/procedures/lexicon.md#core-vocabulary-column). `kind` and `shape` spell a root's tail, and `size` steers a five-letter root's middle vowel, [root tails](docs/meta/procedures/lexicon.md#root-tails). |
 | `data/lexicon-compounds.csv` | Dictionary compounds without mid-word `x`, with the same `core` column. |
 | `data/lexicon-overlays.csv` | Closed overlay inventory and the anchor that teaches each row, [overlay kinds](docs/meta/parser-pipeline.md#overlay-kinds). New overlays attach to an existing published row. |
-| `data/closed-words.csv` | Closed function words with a fixed English reading (pronouns, sentence linkers, polar and stance words, act words), each with the anchor section that teaches it; the closed-words cheat sheet reads it, [cheat sheets](docs/meta/grammar-docs.md#cheat-sheets). |
+| `data/closed-words.csv` | Closed function words with a fixed English reading (pronouns, sentence linkers, polar and stance words, act words), each with the anchor section that teaches it; the closed-words cheat sheet reads it, [cheat sheets](docs/meta/procedures/cheat-sheets.md#cheat-sheets). |
 | `data/sound-names.csv` | Digit syllables and letter names for the flashcard set notes, with the checkpoint that unlocks each group; `npm test` checks it against the tables in `numbers.md` and `letter-names.md`, [digit and letter names](docs/meta/flashcards.md#sound-names). |
 | `data/claritish-triggers.csv` | Journal editor cues: the English patterns each Claritish lesson's gap names, their exclusions, flow, placement, and mirror wording, [cues](docs/meta/claritish-editor-data.md#cues). |
 | `data/claritish-flows.json` | Journal editor question flows and slash commands: each answer names a Claritish cheat sheet cell, never a spelling, [flows](docs/meta/claritish-editor-data.md#flows). |
@@ -74,10 +74,10 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 | Source | Owns |
 |--------|------|
-| `grammar-docs.md` | Content and teaching policy for grammar pages, house cast, retie-safe writing, marking Ageben, cheat sheets. |
+| `grammar-docs.md` | Content and teaching policy for grammar pages, house cast, retie-safe writing, marking Ageben. |
 | `doc-style.md` | Wording and voice. |
 | `orientation-style.md` | Wording and voice for the two orientation pages, `purpose.md` and `introduction.md`. |
-| `claritish-style.md` | Wording and voice for the Claritish track, the hyphenated English host, and what counts as a journal editor cue. |
+| `claritish-style.md` | The Claritish track (what it is, lesson shape, drop-ins, links, its cheat sheet, flashcards and journal editor), its wording and voice, the hyphenated English host, and what counts as a journal editor cue. |
 | `claritish-editor-data.md` | File formats of the journal editor data: cue columns and pattern syntax, word lists, flow keys. |
 | `flashcards.md` | Anki flashcard generator: packs and decks, unlocking and order, note types, overlay, ending, set and closed-word notes, keys and release tags, Claritish note rules, regenerating, the import check, publishing and data loaders. |
 | `glosses.md` | Morph and free gloss rules. |

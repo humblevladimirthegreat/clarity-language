@@ -48,4 +48,4 @@ Five pages follow the lessons:
 | [Flashcards](flashcards.md) | every drop-in as an Anki flashcard, one deck per lesson |
 | [Journal editor](editor.md) | dotted lines under the English habits in your own writing, as you type |
 
-<!-- Entry page of the Claritish track; adds no forms and teaches no drop-in beyond the one example. Keep the lesson list in step with the sidebar in .vitepress/config.ts (docs/meta/grammar-docs.md#claritish-track). -->
+<!-- Entry page of the Claritish track; adds no forms and teaches no drop-in beyond the one example. Keep the lesson list in step with the sidebar in .vitepress/config.ts (docs/meta/claritish-style.md#claritish-track). -->

@@ -142,4 +142,4 @@ She's moving to ?Iceland.
 !! We won.
 :::
 
-<!-- Source (editors): tone-marks.md#showing-your-tone, tone-marks.md#emphasis-and-clefts. Lesson pages never link into the grammar; see docs/meta/grammar-docs.md#claritish-track. -->
+<!-- Source (editors): tone-marks.md#showing-your-tone, tone-marks.md#emphasis-and-clefts. Lesson pages never link into the grammar; see docs/meta/claritish-style.md#claritish-track. -->

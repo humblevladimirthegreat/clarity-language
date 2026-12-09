@@ -1,4 +1,4 @@
-// Claritish editor data (docs/meta/grammar-docs.md#claritish-track, journal editor): every flow choice resolves to a
+// Claritish editor data (docs/meta/claritish-style.md#claritish-track, journal editor): every flow choice resolves to a
 // cheat sheet cell, every trigger is well formed, and each cued lesson's gap is covered.
 // The checks live in src/claritish-editor/data.ts, which the editor page loads too.
 import { buildEditorData } from "../src/claritish-editor/data.js";

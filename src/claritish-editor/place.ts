@@ -1,5 +1,5 @@
 // Where *Use this* puts a drop-in, as text changes against the document
-// (docs/meta/grammar-docs.md#claritish-track, placement). Pure and browser-safe.
+// (docs/meta/claritish-style.md#claritish-track, placement). Pure and browser-safe.
 import type { Cue, Span, Token } from "./match.js";
 
 /**

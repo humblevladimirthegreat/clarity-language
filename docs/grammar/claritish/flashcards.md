@@ -46,4 +46,4 @@ A drop-in the lessons no longer teach stays in Anki after an import. To find tho
 
 It finds the Claritish flashcards that the newest file does not have. Select them all and delete them.
 
-<!-- Claritish track, not a lesson: the Anki flashcard pack built from the cheat sheet (src/flashcards-claritish.ts; npm run docs:publish puts it in dist/grammar/flashcards/). Counts and the release tag come from .vitepress/lib/claritish-flashcards.data.ts. Adds no forms; links only to lessons, the download, and the Anki apps (docs/meta/grammar-docs.md#claritish-track). -->
+<!-- Claritish track, not a lesson: the Anki flashcard pack built from the cheat sheet (src/flashcards-claritish.ts; npm run docs:publish puts it in dist/grammar/flashcards/). Counts and the release tag come from .vitepress/lib/claritish-flashcards.data.ts. Adds no forms; links only to lessons, the download, and the Anki apps (docs/meta/claritish-style.md#claritish-track). -->

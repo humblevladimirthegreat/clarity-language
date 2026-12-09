@@ -2,10 +2,9 @@
  * Read-by blocks on grammar pages: one generated comment per page under docs/grammar/ (not
  * .vitepress/), after the frontmatter and before the H1, saying what reads the page.
  *
- * Run: npm run page-readers [-- --write | --strip]
+ * Run and flags: USAGE below (`--help` prints it).
  *
- * Without flags it is a check that fails on a missing, stale or misplaced block; `--write` refreshes
- * every block; `--strip` removes every block. Each registry in REGISTRIES is turned around, from row →
+ * Each registry in REGISTRIES is turned around, from row →
  * section to section → rows, and written as one line per section with a count per registry
  * (Claritish lessons get a `Named by data:` line). A registry anchor that resolves to no id fails, and
  * so does a registry this script does not read: a data CSV with an `anchor` column, a docs/meta table
@@ -405,11 +404,25 @@ function idOrder(markdown: string): string[] {
     .map((x) => x.id);
 }
 
+const USAGE_LINE = "Usage: npm run page-readers [-- --write | --strip]";
+const USAGE = `${USAGE_LINE}
+
+Read-by blocks: the generated comment on each page under docs/grammar/ that says what reads it.
+
+  (no flag)   check: fail on a missing, stale or misplaced block, and on a registry or anchor problem
+  --write     refresh every block and grammar-docs.md's whole-site block (registry and anchor problems still fail)
+  --strip     remove every block
+  --help, -h  print this help`;
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 const write = process.argv.includes("--write");
 const strip = process.argv.includes("--strip");
 const unknownFlag = process.argv.slice(2).find((a) => a !== "--write" && a !== "--strip");
 if (unknownFlag || (write && strip)) {
-  console.error(`Usage: npm run page-readers [-- --write | --strip]${unknownFlag ? ` (unknown argument ${unknownFlag})` : ""}`);
+  console.error(`${USAGE_LINE}${unknownFlag ? ` (unknown argument ${unknownFlag})` : ""}`);
   process.exit(2);
 }
 

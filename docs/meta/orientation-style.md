@@ -2,7 +2,7 @@
 
 Wording rules for editors who write the two orientation pages: [Why Ageben](../grammar/purpose.md) (`purpose.md`) and [Ageben Introduction](../grammar/introduction.md) (`introduction.md`). What each page owns is in [what belongs where](grammar-docs.md#what-belongs-where).
 
-[doc-style.md](doc-style.md) applies here, and its build checks run on both pages. One group of its rules is replaced. The lead rules under [explain before you slogan](doc-style.md#explain-before-you-slogan) were written for a section that teaches a form, and an orientation page teaches none: [the feature entry](#feature-entry) does that job on the tour. [Which rules carry over](#carry-over) lists the rest.
+[doc-style.md](doc-style.md) and its build checks apply to both pages, less the lead rules, which [the feature entry](#feature-entry) replaces ([which rules apply to which page](doc-style.md#which-page)); [which rules carry over](#carry-over) lists the rest.
 
 This page adds only what is different. It is private editor guidance, and grammar pages never link to it or mention it.
 
@@ -43,9 +43,7 @@ Two things follow:
 
 | From doc-style.md | Here |
 |-------------------|------|
-| [Punctuation](doc-style.md#punctuation), [link text](doc-style.md#link-text), [plain language](doc-style.md#plain-language-no-assumed-linguistics) | Unchanged |
-| [Warmth](doc-style.md#warmth) | Unchanged |
-| Paragraph length, one idea per heading, no throat-clearing ([voice and length](doc-style.md#voice-and-length)) | Unchanged |
+| [Punctuation](doc-style.md#punctuation), [link text](doc-style.md#link-text), [plain language](doc-style.md#plain-language-no-assumed-linguistics), [warmth](doc-style.md#warmth); paragraph length, one idea per heading, no throat-clearing ([voice and length](doc-style.md#voice-and-length)) | Unchanged |
 | Parallel items go in a table ([voice and length](doc-style.md#voice-and-length)) | Unchanged. It applies to the lists of sidebar groups and tools |
 | [Tone](doc-style.md#tone) | Unchanged: literal words, literal verbs on features, effects stated directly, no conversational filler. Criticisms may argue, but in literal words. A figurative verb for what Ageben does to a person (*nudges*, *steers*) also overstates it, so [calibrated claims](#calibrated-claims) catch it too |
 | [Unpack English pictures](doc-style.md#unpack-english-pictures) | Unchanged. The conceptual metaphors list is the one place a picture is the subject, and each line there still names the plain claim |
@@ -164,7 +162,7 @@ Order follows dependence: a section that states the premise of another comes bef
 ## Bold
 <a id="bold"></a>
 
-The stage-page rule holds: bold a term at the point it is defined and a control's label, and nothing for emphasis. Stress on an ordinary word (*when*, *not*, *only*) is carried by word order or by italics for a quoted English word.
+The [stage-page rule](doc-style.md#voice-and-length) holds. Stress on an ordinary word (*when*, *not*, *only*) is carried by word order or by italics for a quoted English word.
 
 One exception: the sentence in Limits that says Ageben is not therapy, counseling, or medical advice may be bold, because a reader skimming for exactly that must find it. It is the only bold disclaimer on the page.
 
