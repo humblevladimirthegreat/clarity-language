@@ -1,0 +1,156 @@
+/**
+ * The backlog as its files and git history hold it, read into plain values: every story with its run, its priority and
+ * who set it and when, its `skipRetro` and its first commit; every epic with its **Priority:** and its first commit;
+ * and what stands in the way of moving the backlog out of the files (a cloud record, a run branch on the remote).
+ * `readLegacy` reads files and runs read-only git commands; it writes nothing. No CLI.
+ */
+import { existsSync, readdirSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
+
+import { epicPriority, firstCommit, loadBacklog } from "./backlog.ts";
+import { aiCommit } from "./backlog-refine.ts";
+import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { loadRun, type RunResult } from "./run-queue-life.ts";
+import { git } from "./run-queue-procs.ts";
+import { cloudRecords } from "./run-story-record.ts";
+
+/** Who set a priority, as the commit that last changed it tells. */
+export type LegacyBy = "user" | "ui" | "agent" | "runner-carryover" | "auditor";
+
+/** A priority, who set it, and when (an ISO time); `at` is null only for a file git has no commit of. */
+export type LegacyPriority = { value: number; by: LegacyBy; at: string | null };
+
+/** A story by its id, or an epic by its file name with `.md`. */
+export type LegacySubject = { kind: "story" | "epic"; id: string };
+
+/** One story file: its folder (repo-relative), its run or why it did not parse, its priority, and its first commit's time. */
+export type LegacyStory = { id: string; folder: string; run: RunResult; priority: LegacyPriority | null; skipRetro: boolean; created: string | null };
+
+/** One epic file: its name with `.md`, its folder (repo-relative), its priority, and its first commit's time. */
+export type LegacyEpic = { file: string; folder: string; priority: LegacyPriority | null; created: string | null };
+
+/** What `readLegacy` returns. */
+export type Legacy = {
+  /** Every story that parsed, in `loadBacklog`'s order. */
+  stories: LegacyStory[];
+  /** Every `.md` file of the epic folders, by folder and then by name. */
+  epics: LegacyEpic[];
+  /** Ids of story files that did not parse. */
+  unparsed: string[];
+  /** `loadBacklog`'s problems, then each epic file found in two folders. */
+  problems: string[];
+  /** Each priority no commit was found for: it reads as the user's, dated by the file's first commit. */
+  undated: LegacySubject[];
+  /** What a move out of the files must wait for: the ids with a cloud record, and the `origin/run/*` branches. */
+  blocking: { cloud: string[]; branches: string[] };
+};
+
+const posix = (path: string): string => path.replace(/\\/g, "/");
+const iso = (seconds: number | null): string | null => (seconds === null ? null : new Date(seconds * 1000).toISOString());
+
+/** How the runner UI's commit of a priority reads: `<file>: priority <value> (runner UI)`. */
+const UI_PRIORITY_SUBJECT = /: priority \S+ \(runner UI\)$/;
+
+/**
+ * Who set the priority a commit changed. The auditor's and the runner's carryover commits are known by their subjects;
+ * any other commit with an AI's mark is an agent's. The runner UI commits with no such mark, so its subject is read
+ * only after that test, and a commit with none of these is the user's.
+ */
+function priorityBy(subject: string, coAuthors: string): LegacyBy {
+  if (setsPriorityByRule(subject)) return subject.startsWith(PRIORITY_COMMIT_PREFIX.audit) ? "auditor" : "runner-carryover";
+  if (aiCommit(subject, coAuthors)) return "agent";
+  return UI_PRIORITY_SUBJECT.test(subject.trimEnd()) ? "ui" : "user";
+}
+
+type PriorityCommit = { by: LegacyBy; at: string };
+
+/**
+ * The last commit that changed a line matching `pattern` in each of the files `rels` (repo-relative), from one
+ * `git log -G`. With `moves` false the result is keyed by the path, and a file is read at its own path only. With
+ * `moves` true a commit that only moved a file between the paths given is not one that changed the line, and the
+ * result is keyed by file name, which a move keeps. A file with no such commit is left out. Throws when git fails.
+ */
+function priorityCommits(root: string, pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> {
+  const out = new Map<string, PriorityCommit>();
+  if (!rels.length) return out;
+  const format = "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
+  const log = git(root, "log", "--relative", ...(moves ? ["-M"] : []), `-G${pattern}`, format, "--name-only", "--", ...rels);
+  if (!log.ok) throw new Error(`git log -G${pattern} failed in ${root} (${log.reason}): ${log.out}`);
+  for (const chunk of log.out.split("\0").slice(1)) {
+    const [head, ...files] = chunk.split("\n");
+    const [time, coAuthors, subject] = head!.split("\x01") as [string, string, string];
+    const commit = { by: priorityBy(subject, coAuthors), at: iso(Number(time))! };
+    for (const file of files) {
+      const key = moves ? basename(file) : file;
+      if (key && !out.has(key)) out.set(key, commit);
+    }
+  }
+  return out;
+}
+
+/** The `origin/run/*` branches `git branch -r` lists, sorted. Throws when git fails. */
+function remoteRunBranches(root: string): string[] {
+  const branches = git(root, "branch", "-r");
+  if (!branches.ok) throw new Error(`git branch -r failed in ${root} (${branches.reason}): ${branches.out}`);
+  return branches.out
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("origin/run/") && !line.includes(" -> "))
+    .sort();
+}
+
+/**
+ * The backlog of the checkout at `root` as its files and its history hold it. A story in the open folder is dated and
+ * its priority traced at its own path, as `next` and `refine` do; a done story and an epic are followed across the
+ * folders they moved between. Never throws on a file's content; throws when a git command fails (no repository, or no
+ * commit yet).
+ */
+export function readLegacy(root: string): Legacy {
+  const backlog = loadBacklog(root);
+  const problems = [...backlog.problems];
+  const undated: LegacySubject[] = [];
+
+  const placed = backlog.stories.map((story) => {
+    const file = storyFile(root, story.id);
+    return { story, file, folder: posix(relative(root, dirname(file))) };
+  });
+  const open = placed.filter((s) => s.folder === STORIES_DIR);
+  const moved = placed.filter((s) => s.folder !== STORIES_DIR);
+  const storyPattern = '"priority":';
+  const atPath = priorityCommits(root, storyPattern, open.map((s) => posix(relative(root, s.file))), false);
+  const byName = priorityCommits(root, storyPattern, moved.flatMap((s) => [STORIES_DIR, DONE_STORIES_DIR].map((dir) => `${dir}/${s.story.id}.md`)), true);
+
+  const priority = (subject: LegacySubject, value: number | null, commit: PriorityCommit | undefined, created: string | null): LegacyPriority | null => {
+    if (value === null) return null;
+    if (commit) return { value, ...commit };
+    undated.push(subject);
+    return { value, by: "user", at: created };
+  };
+
+  const stories = placed.map(({ story, file, folder }): LegacyStory => {
+    const isOpen = folder === STORIES_DIR;
+    const created = iso(firstCommit(root, file, !isOpen));
+    const commit = isOpen ? atPath.get(posix(relative(root, file))) : byName.get(`${story.id}.md`);
+    return { id: story.id, folder, run: loadRun(root, story.id), priority: priority({ kind: "story", id: story.id }, story.priority, commit, created), skipRetro: story.skipRetro === true, created };
+  });
+
+  // An epic's name once, in the folder `epicPriority` reads it from: the first of the epic folders that has it.
+  const epicFolders = new Map<string, string>();
+  for (const dir of EPIC_DIRS) {
+    const folder = join(root, dir);
+    for (const name of existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".md")).sort() : []) {
+      const twin = epicFolders.get(name);
+      if (twin === undefined) epicFolders.set(name, dir);
+      else problems.push(`epic \`${name}\`: a file in both \`${twin}/\` and \`${dir}/\``);
+    }
+  }
+  const epicCommits = priorityCommits(root, "^\\*\\*Priority:\\*\\*", [...epicFolders.keys()].flatMap((name) => EPIC_DIRS.map((dir) => `${dir}/${name}`)), true);
+  const epics = [...epicFolders].map(([file, folder]): LegacyEpic => {
+    const created = iso(firstCommit(root, join(root, folder, file), true));
+    return { file, folder, priority: priority({ kind: "epic", id: file }, epicPriority(root, file), epicCommits.get(file), created), created };
+  });
+
+  const blocking = { cloud: cloudRecords(root).map((r) => r.id), branches: remoteRunBranches(root) };
+  return { stories, epics, unparsed: [...backlog.unparsed], problems, undated, blocking };
+}
