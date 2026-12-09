@@ -8,7 +8,7 @@
  * `host.ts`; no host widens it. A frame no row holds is `unclassified`, and never asserted. Browser-safe: no Node APIs.
  */
 import { crosses, type BoundaryColumn } from "../parse/boundaries.js";
-import { FRAME_KEYS, type FrameFamily } from "../parse/scope.js";
+import { FRAME_KEYS, isActFrameKey, type FrameFamily } from "../parse/scope.js";
 import type { Match } from "./ask.js";
 import type { FramePath } from "./match.js";
 import { nestedKinds } from "./read-context.js";
@@ -71,7 +71,7 @@ const glossBase = (frame: Frame): string => (frame.values.gloss ?? "").split("."
 const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.key === "xFamily:numeric" || d.hosted?.kind === "number";
 
 /** The first act word of its reading: the act you do; a later one only says how it sounds (more-turn-words.md#stacked-acts). */
-const firstForce = (frame: Frame, reading: Reading): boolean => reading.frames.find((f) => f.key === "edge:force") === frame;
+const firstForce = (frame: Frame, reading: Reading): boolean => reading.frames.find((f) => isActFrameKey(f.key)) === frame;
 
 /** Another hinge of the reading sharing this one's `/b/`, with the given gloss base: a stacked hinge (because-and-iff.md). */
 const stackedWith = (frame: Frame, reading: Reading, base: string): boolean =>

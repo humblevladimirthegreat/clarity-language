@@ -15,7 +15,7 @@ import { fillsStandIn, isAsOfOverlay, overlayKey, type ClassifyTables } from "./
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { BINDER_SERIES } from "./series.js";
+import { actWord, BINDER_SERIES } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
@@ -125,6 +125,13 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
 };
 
 export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = fillFromRows(FRAME_KEY_TABLE, frameKeyRows(), "FRAME_KEYS");
+
+/**
+ * The keys of an act word's frame: `edge:force`, and `reading:bareQuestion`, a `yel` or `yem` act with no body
+ * (questions.md#question), which is still the turn's act.
+ */
+const ACT_FRAME_KEYS: ReadonlySet<string> = new Set(["edge:force", "reading:bareQuestion"]);
+export const isActFrameKey = (key: string): boolean => ACT_FRAME_KEYS.has(key);
 
 /** Which member of a family a frame is, where a pair row tells members apart. */
 /** `repeat`: either word of a doubled act word (more-turn-words.md#doubled-act). */
@@ -506,7 +513,8 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   return frames;
 }
 
-function edgeFrames(left: LeftEdge): ScopeFrame[] {
+/** `bodiless`: the turn has no body, so a `yel` or `yem` act is a bare question (questions.md#question). */
+function edgeFrames(left: LeftEdge, bodiless: boolean): ScopeFrame[] {
   const frames: ScopeFrame[] = [];
   for (const word of left.vocatives) {
     // A bid on the speaker's own named citation, with no `/y/`, is a greeting; under `/y/` it is a call
@@ -517,9 +525,13 @@ function edgeFrames(left: LeftEdge): ScopeFrame[] {
   }
   // Each act word is a frame of its own: a stack's first word is the act, the second how it sounds
   // (more-turn-words.md#stacked-acts); a doubled word repeats the act (more-turn-words.md#doubled-act).
+  // With no body, `yel` / `yem` as the act is a bare question, *Huh?* / *Hm?* (questions.md#question): the same test
+  // as `addReadingConstructions` (construction-trace.ts).
   const repeat = stackKind(left.leadForce, left.force) === "emphatic" ? "repeat" : undefined;
-  for (const act of [left.leadForce, left.force]) {
-    const found = act ? frame("edge:force", act, repeat) : undefined;
+  const act = actWord(left);
+  const bare = bodiless && (act?.raw === "yel" || act?.raw === "yem") ? act : undefined;
+  for (const word of [left.leadForce, left.force]) {
+    const found = word ? frame(word === bare ? "reading:bareQuestion" : "edge:force", word, repeat) : undefined;
     if (found) frames.push(found);
   }
   for (const word of left.interjections) {
@@ -723,7 +735,7 @@ export function clauseScopes(
   const out: ClauseScope[] = [];
   utterances.forEach((utterance, utteranceIndex) => {
     const toned = turnTones(utterance, tones);
-    const edge = [...toned.edge, ...edgeFrames(utterance.left)];
+    const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0)];
     // A turn with no body (a bare question, a call): one record for its edge frames, matched by utterance.
     if (utterance.bodies.length === 0) out.push({ ...scopeOf({ units: [] }, utteranceIndex, edge, tables, blanks), bodiless: true });
     utterance.bodies.forEach((body: BodyClause) => {

@@ -84,6 +84,7 @@ describe("standing: one case per row", () => {
   const CASES: [string, string, number, string[], "yes" | "denial" | "no"][] = [
     ["force.statement", "yal zazozon vowurol.", 0, [], "yes"],
     ["force.question", "yel zazozon vowurol.", 0, ["asked"], "no"],
+    ["force.bare-question", "yel.", 0, ["asked"], "no"],
     ["force.command", "yol vowurol.", 0, ["directed"], "no"],
     ["force.command", "yul vowurol.", 0, ["directed"], "no"],
     ["force.later", "yol yal vowurol.", 0, ["directed"], "no"],
@@ -156,10 +157,9 @@ describe("standing: one case per row", () => {
     });
   }
 
-  // No sentence reads these two keys today: the bare question and the ability fallback read as `edge:force` and
-  // `lexReading:ability`. The rows stand for the grammar rows that name the keys.
+  // No sentence reads this key today: the ability fallback reads as `lexReading:ability`. The row stands for the
+  // grammar row that names the key.
   const SYNTHETIC: [string, FrameFamily, string][] = [
-    ["force.bare-question", "force", "reading:bareQuestion"],
     ["ability.fallback", "ability", "overlay:ability:h"],
   ];
   for (const [name, family, key] of SYNTHETIC) {

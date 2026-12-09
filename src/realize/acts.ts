@@ -144,6 +144,12 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
   return described(marked(frame.inner, leafOf("y", root, ending, tables)), frame.details, tables);
 }
 
+/**
+ * Whether a frame key is an act word's: `edge:force`, or `reading:bareQuestion`, a `yel` or `yem` with no body
+ * (questions.md#question), which the reader keys apart but is still the turn's act.
+ */
+export const isActKey = (key: string): boolean => key === "edge:force" || key === "reading:bareQuestion";
+
 /** The statement act `yal`, which an omitted act word stands for (speech-moves.md#speech-act-statement-question-command). */
 export const isStatementAct = (frame: MeaningFrame): boolean =>
   frame.key === "edge:force" && frame.values.series === "a" && frame.values.ending === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
@@ -178,7 +184,7 @@ function actWordsOf(slots: FrameSlots): string[] {
  */
 export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
   if (frame.key === "reading:greeting") return isGreeting(frame, slots) || talkLengthGreeting(frame, slots);
-  if (frame.key !== "edge:force") return false;
+  if (!isActKey(frame.key)) return false;
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
   if (frame.values.carried === "linker") return true;

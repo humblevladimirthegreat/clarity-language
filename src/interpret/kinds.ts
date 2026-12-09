@@ -3,12 +3,13 @@
  * requirements, tasks and facts). Reads only the reading's own frames, their keys and values, never the parse tree
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
+import { isActFrameKey } from "../parse/scope.js";
 import type { Frame, Reading } from "./types.js";
 
 /** The kinds `statementKind` gives, `other` when no row fits. */
 export type StatementKind = "question" | "norm" | "task" | "requirement" | "decision" | "wish" | "scenario" | "fact" | "other";
 
-/** What a row looks at: the reading's act words (`edge:force`) in text order, and every frame on the clause. */
+/** What a row looks at: the reading's act words (`edge:force`, `reading:bareQuestion`) in text order, and every frame on the clause. */
 export type KindInput = { forces: readonly Frame[]; frames: readonly Frame[] };
 
 export type KindRow = {
@@ -22,7 +23,6 @@ export type KindRow = {
 /** A frame that makes a plain statement no fact: the act may, is planned, is tried, or is only supposed. */
 export type NotStatedRow = { key: string; when?: (frame: Frame) => boolean; anchors: readonly string[]; why: string };
 
-const FORCE = "edge:force";
 const SAY = "wordFamily:say";
 const CHANNEL = "overlay:evidential:th";
 const NOTIONAL = "overlay:notional:th";
@@ -130,7 +130,7 @@ export const KIND_ROWS: readonly KindRow[] = [
  * act give two kinds (`yol yal … hwovol`: norm, then requirement).
  */
 export function statementKind(reading: Reading): StatementKind[] {
-  const input: KindInput = { forces: reading.frames.filter((frame) => frame.key === FORCE), frames: reading.frames };
+  const input: KindInput = { forces: reading.frames.filter((frame) => isActFrameKey(frame.key)), frames: reading.frames };
   const kinds: StatementKind[] = [];
   for (const row of KIND_ROWS) if (row.fits(input, kinds)) kinds.push(row.kind);
   return kinds.length > 0 ? kinds : ["other"];
