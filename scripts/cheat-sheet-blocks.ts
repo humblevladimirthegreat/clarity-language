@@ -6,9 +6,16 @@
 //   …table…
 //   <!-- /generated -->
 //
-// and this script rebuilds the table from the data. Without flags it is a check
-// (the build runs it) and fails when a block is stale; `--write` refreshes every
-// block in place.
+// and this script rebuilds the table from the data.
+//
+// Run: npm run cheat-sheet-blocks
+//        a check (the build runs it): exits 1 when a block is stale, names an
+//        unknown source, or its source fails; writes nothing
+//      npm run cheat-sheet-blocks -- --write
+//        rewrites every stale block in place on each sheet that has one; still
+//        exits 1 on an unknown source or a failing source
+//      npm run cheat-sheet-blocks -- --help
+//        prints this text
 //
 // Sources:
 // - `overlays` — rows of data/lexicon-overlays.csv, filtered by `pos=` and
@@ -441,5 +448,8 @@ function refreshSheets(): void {
 }
 
 const printAt = process.argv.indexOf("--print");
-if (printAt >= 0) printSource(process.argv[printAt + 1], process.argv.slice(printAt + 2).join(" "));
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  const header = readFileSync(new URL(import.meta.url), "utf8").split("\n");
+  console.log(header.slice(0, header.findIndex((line) => !line.startsWith("//"))).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
+} else if (printAt >= 0) printSource(process.argv[printAt + 1], process.argv.slice(printAt + 2).join(" "));
 else refreshSheets();

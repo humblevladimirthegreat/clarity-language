@@ -8,10 +8,15 @@
  *      npm run compound-fill -- candidates herb.n.02 spice.n.02 [--depth N] [--max-rank N] [--all]
  *      npm run compound-fill -- check basil mint parsley     (or `-` for one word per line on stdin)
  *      npm run compound-fill -- draft path/to/draft.csv [--write]
+ *      npm run compound-fill -- --help                       (print this text)
  *
  * candidates: hyponyms ranked by word frequency (a multiword lemma counts as unranked); covered
- * senses are hidden unless --all. For a broad head (bird.n.01) walk deep with a rank cap:
- * --depth 8 --max-rank 15000.
+ * senses are hidden unless --all. --depth N: how many hyponym levels below each synset to walk
+ * (default 1, direct hyponyms only). --max-rank N: drop candidates ranked past N (default: no cap).
+ * For a broad head (bird.n.01) walk deep with a rank cap: --depth 8 --max-rank 15000.
+ *
+ * draft: checks each row and prints the compounds it would make; exits 1 when a row has an error.
+ * With --write it appends the rows to data/lexicon-compounds.csv, only when no row has an error.
  *
  * Add --json to any command. The draft CSV has the header
  *   english,left,join,head,abstract,mnemonic
@@ -43,9 +48,11 @@ const compoundsPath = dataPath("lexicon-compounds.csv");
 /** Rank for a lemma outside the 50k frequency list, multiword lemmas included. */
 const UNRANKED = 50001;
 
-function usage(): never {
-  console.error(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, ""));
-  process.exit(2);
+function usage(help = false): never {
+  const text = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, "");
+  if (help) console.log(text);
+  else console.error(text);
+  process.exit(help ? 0 : 2);
 }
 
 function loadLexicon(): Lexicon {
@@ -269,7 +276,7 @@ async function main(): Promise<number> {
     const [, v] = args.splice(at, 2);
     return v;
   };
-  if (flag("--help") || flag("-h")) usage();
+  if (flag("--help") || flag("-h")) usage(true);
   const json = flag("--json");
   const all = flag("--all");
   const write = flag("--write");
