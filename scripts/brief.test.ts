@@ -9,6 +9,7 @@ import { join } from "node:path";
 import {
   BriefError,
   briefText,
+  checksWarnings,
   citedSections,
   DEFAULT_RESERVED,
   jobsFor,
@@ -392,6 +393,31 @@ describe("warnings", () => {
     assert.deepEqual(unitWarnings(unit("K3", { paragraph: "**K3 Save.**\n(1) Write the file; the conductor commits it." }), []), []);
     assert.deepEqual(unitWarnings(unit("K4", { paragraph: "**K4 Save.**\n(1) List the files. Commits name them." }), []), []);
     assert.deepEqual(unitWarnings({ ...tells, conductor: true }, []), []);
+  });
+  it("checks: round-trip --check after --lower, or npm test -- before the full verify, in one Checks step", () => {
+    const withChecks = (steps: string): string => `# A plan\n\n## Implementation plan\n\n### Checks\n\n${steps}\n\n### Commits\n\nOne per unit.\n`;
+    const repeats = withChecks(
+      [
+        "- **Each unit:** its tests, `npm run round-trip -- --check`, `npm run round-trip -- --variants --check` and `npm run verify -- --changed`, per its items.",
+        "- **After each phase's merge** (the conductor):",
+        "  2. `npm run round-trip -- --lower`, then `npm run round-trip -- --variants --lower`, then `npm run round-trip -- --check` and `npm run round-trip -- --variants --check`: both pass. Commit the ratchet files alone.",
+        "  3. `npm test -- src/realize` (the story's proof: it holds the phase's realizer cases).",
+        "  4. One full `npm run verify -- --allow-generate` against the phase's baseline; it runs the build (the `docs/grammar/` edits) and the tests.",
+      ].join("\n"),
+    );
+    assert.deepEqual(checksWarnings(repeats), [
+      "checks: round-trip --check after --lower, which makes the same comparison (conducting.md#commits, step 3)",
+      "checks: round-trip --variants --check after --variants --lower, which makes the same comparison (conducting.md#commits, step 3)",
+      "checks: npm test -- before the full verify, whose test job runs it (conducting.md#commits, step 6)",
+    ]);
+    const clean = withChecks(
+      [
+        "- **Each unit:** `npm test -- src/realize`, `npm run round-trip -- --check` and `npm run verify -- --changed`.",
+        "- **After each phase's merge:** `npm run round-trip -- --lower`, then `npm run verify -- --allow-generate`, and `npm test -- src/realize` only to rerun a failure.",
+      ].join("\n"),
+    );
+    assert.deepEqual(checksWarnings(clean), []);
+    assert.deepEqual(checksWarnings(PHASED), []);
   });
 });
 
