@@ -80,6 +80,11 @@ export type Action<E> = {
   /** True for a prohibition: the handler is asked to keep from the act. */
   prohibition: boolean;
   roles: Partial<Record<RoleLetter, E>>;
+  /**
+   * The landmark of the command's first place detail, when the evaluator gives it: a member of an *every* or an
+   * and-list there, or a referent the landmark points back to. Unset, the host resolves the landmark itself.
+   */
+  place?: E;
   session: Session<E>;
 };
 
@@ -290,9 +295,15 @@ export function isAndList(term: Term | undefined): term is ListTerm {
   return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
 }
 
-/** Whether a term fills one of the claim's roles (the same object). */
+/**
+ * A claim's first place detail with a landmark (`el bual ganal`, *at every book*): the one a command's step takes as
+ * its place.
+ */
+export const firstPlace = (claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
+
+/** Whether a term fills one of the claim's roles, or is its first place detail's landmark (the same object). */
 const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolean =>
-  !!reading && !!term && Object.values(reading.claim.roles).includes(term);
+  !!reading && !!term && (Object.values(reading.claim.roles).includes(term) || firstPlace(reading.claim)?.hosted === term);
 
 /**
  * The later member of a `xun` join (*and then not*, joins.md#clause-joins): the reader gives it a verb that is a `u`
@@ -362,14 +373,14 @@ export const COMPOSES: readonly ComposeRow[] = [
     key: "joinSeries:ua",
     when: (frame, _all, reading) => isEvery(frame.hosted) && fillsRole(reading, frame.hosted),
     anchors: ["joins.md#everything-ua"],
-    why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
+    why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it, in a role or as its first place detail's landmark, asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
   },
   {
     family: "binder",
     key: "slot:newMember",
     when: (frame, _all, reading) => isAndList(frame.hosted) && fillsRole(reading, frame.hosted),
     anchors: ["joins.md#and-lists-a"],
-    why: "An and-list fills one role with every item; a command with it asks for the act on each item. The reader marks acting together only by the verb's `-x`, which keeps the command beyond.",
+    why: "An and-list fills one role, or a command's first place detail, with every item; a command with it asks for the act on each item. The reader marks acting together only by the verb's `-x`, which keeps the command beyond.",
   },
   {
     family: "polarity",

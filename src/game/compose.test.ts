@@ -130,6 +130,16 @@ describe("every and pointing back", () => {
     assert.ok(!narrated(result).some((line) => /the condition does not hold/.test(line)), JSON.stringify(narrated(result)));
   });
 
+  it("runs *go to every book* once per book, each as the place", async () => {
+    const engine = await called();
+    const books = booksInHall(engine);
+    const result = await engine.turn(spell("y-command | v-go | [at | [b-everything | g-book]]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    const landmarks = engine.world.events.filter((e) => e.agent === "guard" && e.place).map((e) => e.place!.landmark);
+    assert.deepEqual(landmarks, books);
+    assert.equal(narrated(result).filter((line) => /goes to the book/.test(line)).length, 3);
+  });
+
   it("leaves out the leftover of *every book but the red book*", async () => {
     const engine = await called();
     booksInHall(engine);

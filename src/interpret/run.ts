@@ -199,7 +199,7 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.plural === "x") {
-    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.role}` });
+    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
   }
   if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;

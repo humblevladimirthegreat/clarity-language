@@ -177,7 +177,7 @@ describe("plan: the dry run calls only refer", () => {
 });
 
 describe("evaluate: every, and-lists, other joins, pointing back (bounded-evaluator E2)", () => {
-  type Call = { root: string; prohibition: boolean; roles: Record<string, string> };
+  type Call = { root: string; prohibition: boolean; roles: Record<string, string>; place?: string };
   /** A world of boxes (`gubogal`), a door (`dohel`) and the house cast; `fresh` gives a new box on each `refer` of a lone box. */
   function world(boxes: string[], opts: { refuse?: number[]; fresh?: boolean; overrides?: Partial<Host> } = {}) {
     const calls: Call[] = [];
@@ -198,7 +198,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const host: Host = {
       refer,
       handler: (root) => (a) => {
-        calls.push({ root, prohibition: a.prohibition, roles: a.roles as Record<string, string> });
+        calls.push({ root, prohibition: a.prohibition, roles: a.roles as Record<string, string>, ...(a.place !== undefined ? { place: a.place } : {}) });
         return opts.refuse?.includes(calls.length) ? { ok: false, reason: "no" } : { ok: true };
       },
       told: () => [],
@@ -324,6 +324,37 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     assert.deepEqual(r.beyond.map((p) => p.kind), ["verb"]);
     assert.match(r.beyond[0]!.name, /-x with the and-list in d/);
     assert.equal(w.calls.length, 0);
+  });
+
+  // vowurol walk, el at: *walk to every box*, *walk to the door and the box*.
+  it("every as a place detail's landmark: once per member, each the step's place", async () => {
+    const w = world(["box1", "box2", "box3"]);
+    const r = await go(w.host, "yol vowurol el bual gubogal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.place), ["box1", "box2", "box3"]);
+    assert.deepEqual(r.steps.map((s) => [s.path, s.place]), [["e0", "box1"], ["e1", "box2"], ["e2", "box3"]]);
+  });
+
+  it("an and-list as a place detail's landmark: once per item, in text order", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vowurol el bohel bubogal bal.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.place), ["door", "box2"]);
+  });
+
+  it("a plain place landmark is left to the host: no place on the call", async () => {
+    const w = world([]);
+    const r = await go(w.host, "yol vowurol el bohel.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.place), [undefined]);
+  });
+
+  it("plan lists a place detail's every member as each step's place", () => {
+    const w = world(["box1", "box2"]);
+    const node = plan(readQuestion(emptyLog(), "yol vowurol el bual gubogal.", tables)[0]!, createSession(w.host, tables));
+    assert.equal(node.kind === "each" && !!node.place, true);
+    if (node.kind !== "each") return;
+    assert.deepEqual(node.members.map((m) => (m.kind === "step" ? m.place : m.kind)), [{ kind: "one", entity: "box1" }, { kind: "one", entity: "box2" }]);
   });
 
   it("plan lists one call per member, with no handler call", () => {
