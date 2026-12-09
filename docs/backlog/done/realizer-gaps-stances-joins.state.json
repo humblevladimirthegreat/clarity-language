@@ -4,8 +4,6 @@
     "P2",
     "P3"
   ],
-  "phase": "P3",
-  "rest": false,
   "costs": [
     {
       "phase": "P1",
@@ -69,6 +67,22 @@
       "points": 0,
       "usd": 3.05,
       "model": "opus"
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "usd": 1.98,
+      "exit": 0
+    },
+    {
+      "step": "optimize",
+      "points": 1,
+      "usd": 0
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
