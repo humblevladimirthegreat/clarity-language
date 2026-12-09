@@ -63,32 +63,32 @@ A story's proof commands are its Definition of Done: the planner copies them int
 ### Units
 
 **W1 Grammar pages writer.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+Agent `worker`, `model: opus`, effort `high`. Procedure: `backlog#stories backlog#commands-and-checks`; for an item too big for a story, `npm run -s procedure -- ideas write-idea`.
 (1) Take the items of area 1, grammar pages and data (the area rule in the rule digest): pages under `docs/grammar/` other than `.vitepress/`, their cheat sheets and their agent summaries, and `data/`. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A sentence a page shares with a quote in a `src/grammar/` row changes with that row: name the row file in the story.
 **May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W1.md`.
 
 **W2 Language engine writer.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+Agent `worker`, `model: opus`, effort `high`. Procedure: `backlog#stories backlog#commands-and-checks`; for an item too big for a story, `npm run -s procedure -- ideas write-idea`.
 (1) Take the items of area 2, the language engine: `src/` (the parser, glosses, reader, interpreter, solver, realizer and round trip, grammar rows, wizard, spec, mind map) and `docs/grammar/.vitepress/`. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A realizer or reader gap still stands only when the tool the item names still shows it: check them all in one batched call.
 **May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W2.md`.
 
 **W3 Runner writer.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+Agent `worker`, `model: opus`, effort `high`. Procedure: `backlog#stories backlog#commands-and-checks`; for an item too big for a story, `npm run -s procedure -- ideas write-idea`.
 (1) Take the items of area 3, the runner: the always-review list's runner files in `docs/meta/procedures/standing-epics.md` (*Kinds*), `scripts/lib/run-story*.ts`, `scripts/run-story.ts` and their tests. Runner files change often: check each item against `git log --oneline -5 -- <file>` and the code as it stands. (2) Follow the writer steps of the rule digest, writing at most 8 stories. Every runner story is `review`; give it `--after` each open story of any epic that is `global` or edits the same files.
 **May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W3.md`.
 
 **W4 Tooling writer.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+Agent `worker`, `model: opus`, effort `high`. Procedure: `backlog#stories backlog#commands-and-checks`; for an item too big for a story, `npm run -s procedure -- ideas write-idea`.
 (1) Take the items of area 4, tooling: every other file under `scripts/` (verify, unit worktrees, briefs and plan checks, the heavy lock, engine-diff, lints, tests, deps, outline, the token report and the ledger), `package.json`, `.devcontainer/` and the dev environment. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A check that needs a browser or a local transcript makes its story not cloud-safe.
 **May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W4.md`.
 
 **W5 Notes writer.**
-Agent `worker`, `model: opus`, effort `high`. `docs/meta/procedures/backlog.md` (*Stories*, *Commands and checks*); `docs/meta/procedures/ideas.md` for an item too big for a story.
+Agent `worker`, `model: opus`, effort `high`. Procedure: `backlog#stories backlog#commands-and-checks`; for an item too big for a story, `npm run -s procedure -- ideas write-idea`.
 (1) Take the items of area 5, notes and the rest: `docs/meta/` (the procedure pages among them), `docs/backlog/`, `docs/plans/`, `.claude/`, `AGENTS.md`, `.gitattributes`, and every item the area rule gives no other area. (2) Follow the writer steps of the rule digest, writing at most 8 stories. A story that only makes a sentence, link or name agree is `meta-doc`; one that changes a procedure step, `AGENTS.md` or `.claude/` is `other` and `review`.
 **May edit:** `docs/backlog/stories/` (the files `backlog new` creates), `docs/backlog/ideas/` (new idea files only), `docs/plans/run-state/{story}/W5.md`.
 
 **Y The clean-up (tail).**
-Agent `worker`, `model: opus`, effort `medium`. `docs/meta/procedures/backlog.md` (*Follow-ups*).
+Agent `worker`, `model: opus`, effort `medium`. Procedure: `backlog#follow-ups`.
 (1) Read `docs/plans/run-state/{story}/W1.md` to `W5.md`. (2) When two writers quote the same item, keep it in the story of the lower-numbered writer and remove its quote from the other story; when that story is left with no item, delete its file with `git rm`. (3) Remove from `## Items` of `docs/backlog/follow-ups.md` every item a writer's file lists under *Written*, *Dropped* or *Ideas*, matching each line exactly. Leave the items listed under *Left*, and any item no writer's file names; report the second kind, since the area rule should have given it a writer. (4) Run `npm test -- scripts/backlog.test.ts`. End your report with the line `refill: written N, auto N`, counting the stories the writers wrote less any you deleted.
 **May edit:** `docs/backlog/follow-ups.md`, `docs/backlog/stories/` (only to remove a duplicated item from a story the writers wrote this phase).
 
