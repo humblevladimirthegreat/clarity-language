@@ -1,12 +1,25 @@
 // Resolves a synthetic story run (a main checkout and project folders built here, no real transcripts) and prints
 // its Steps and Phases sections.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { phaseLines, repoProjectDirs, resolveStory, sessionGapLines, sessionSteps, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
+import {
+  phaseLines,
+  repoProjectDirs,
+  resolveStory,
+  sessionGapLines,
+  sessionRoles,
+  sessionSteps,
+  stepLines,
+  storyAnalyses,
+  windowTranscripts,
+  type HeavyRun,
+  type StoryAnalysis,
+  type StoryRun,
+} from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 const ID = "demo";
@@ -140,12 +153,69 @@ describe("resolveStory", () => {
       const two = resolveStory(root2, "two", projects);
       const roles = Object.fromEntries(two.sessions.map((s) => [s.id, s.role]));
       assert.deepEqual(roles, { "a0000000-2": "conductor", "b0000000-2": "conductor", "c0000000-2": "conductor", "d0000000-2": "conductor", "e0000000-2": "optimization-applier" });
+      // sessionRoles reads the same lines for every story: a schema 2 `phase` line is the conductor there too.
+      assert.equal(sessionRoles(root2).get("c0000000-2"), "conductor");
+      assert.equal(sessionRoles(root2).get("f0000000-2"), "planner");
       const phases = phaseLines(two, [], []).filter((l) => l.startsWith("phase "));
       assert.equal(phases.length, 2);
       assert.match(phases[0]!, /^phase 1: 30 min · 3 launches · /);
       assert.match(phases[1]!, /^phase P2: 10 min · /);
     } finally {
       rmSync(root2, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("sessionRoles", () => {
+  it("gives each session of a run line its role, of any story, and a phase line as the conductor", () => {
+    const roles = sessionRoles(root);
+    assert.equal(roles.get(S.plan), "planner");
+    assert.equal(roles.get(S.merger), "run-merger");
+    assert.equal(roles.get(S.applier), "optimization-applier");
+    assert.equal(roles.get("o0000000-1"), "planner");
+    assert.equal(roles.get(S.c1), "conductor");
+    assert.equal(roles.get(S.crashed), "conductor");
+    assert.equal(roles.size, 8);
+  });
+
+  it("names no session that no run line names, and none when the file is missing", () => {
+    assert.equal(sessionRoles(root).get("u0000000-1"), undefined);
+    assert.equal(sessionRoles(join(root, "nowhere")).size, 0);
+  });
+});
+
+describe("windowTranscripts", () => {
+  const all = { since: new Date("2026-01-01T00:00:00Z"), until: null, skip: [] };
+
+  it("returns the sessions of the main folder and of a worktree folder, each with its subagents, and no other repo's", () => {
+    const found = windowTranscripts(root, all, projects);
+    const mains = found.filter((x) => !x.sub).map((x) => x.session);
+    assert.deepEqual([...mains].sort(), [S.applier, S.c1, S.merger, S.plan, S.retro, S.trim].sort());
+    assert.equal(mains[0], S.plan);
+    assert.deepEqual(found.filter((x) => x.sub).map((x) => `${x.session} ${x.type} ${x.id}`).sort(), [`${S.c1} worker u1`, `${S.c1} worker u2`]);
+  });
+
+  it("reads TOKEN_REPORT_PROJECTS when no projects folder is given, and keeps the window and the skip list", () => {
+    assert.equal(windowTranscripts(root, all).length, 8);
+    assert.deepEqual(windowTranscripts(root, { ...all, since: new Date(at("10:52")) }).map((x) => x.session).sort(), [S.retro, S.applier].sort());
+    assert.equal(windowTranscripts(root, { ...all, until: new Date(at("10:05")) }).length, 1);
+    assert.ok(!windowTranscripts(root, { ...all, skip: [S.c1] }).some((x) => x.session === S.c1));
+  });
+
+  it("skips unread a session whose file was last written before since", () => {
+    const slug = root.replace(/[^A-Za-z0-9]/g, "-");
+    const old = join(projects, slug, "old00000-1.jsonl");
+    // Its first timestamp is inside the window, so a read would return it: only its file's date leaves it out.
+    writeFileSync(old, transcript("10:00", "10:10"));
+    utimesSync(old, new Date("2025-12-01T00:00:00Z"), new Date("2025-12-01T00:00:00Z"));
+    try {
+      const sessions = (since: Date | null) => windowTranscripts(root, { since, until: null, skip: [] }, projects).map((x) => x.session);
+      assert.ok(!sessions(new Date("2025-12-31T00:00:00Z")).includes("old00000-1"));
+      assert.ok(sessions(new Date("2025-12-31T00:00:00Z")).includes(S.plan));
+      assert.ok(sessions(new Date("2025-11-30T00:00:00Z")).includes("old00000-1"));
+      assert.ok(sessions(null).includes("old00000-1"));
+    } finally {
+      rmSync(old);
     }
   });
 });
