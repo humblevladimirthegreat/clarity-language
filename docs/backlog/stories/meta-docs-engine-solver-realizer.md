@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "finishing",
   "epic": "meta-docs-trim.md",
   "priority": 2.1,
   "after": [
