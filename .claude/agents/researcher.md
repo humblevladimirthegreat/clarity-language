@@ -9,7 +9,7 @@ You answer one research question for the session that launched you. Your prompt 
 
 ## Read first
 
-- Read the procedure files your brief names before you start.
+- When your brief has a *Procedure* part, your procedure sections are in it: open no procedure page, and run `npm run -s procedure -- PAGE#ID` for a section its left-out lists name, once you need it. Otherwise, read the procedure files your brief names before you start.
 - When you need a route the brief does not give (which page owns a subject), grep for the subject in `AGENTS.md`'s *Sources of truth* tables; never read the whole file.
 
 ## Research tools

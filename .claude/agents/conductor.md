@@ -39,7 +39,7 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 - Move a tracked file with `git mv`, and fix every link to it in the same change.
 - Commit before and after any tool's large `--write`, so its diff stands alone.
 - Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
-- Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first; when the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` and take the file the unit's task names.
+- A brief from `npm run brief` carries, under *Procedure*, the procedure sections its unit cites or matches, so your notes name no procedure page for the worker to open; a `procedure` warning on a brief's summary line goes into the phase report.
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
