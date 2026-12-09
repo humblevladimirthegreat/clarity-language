@@ -26,6 +26,7 @@ import {
   isEvery,
   thenNotVerb,
   type Effect,
+  type Host,
   type Referent,
   type RoleLetter,
   type Session,
@@ -312,11 +313,23 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     return { outcome: "refused", refused: result.reason };
   };
 
-  /** The session a condition is asked in: its terms that point back take the turn's referents, through `refer`. */
+  /**
+   * The session a condition is asked in: its terms that point back take the turn's referents, through `refer`, and
+   * through the host's own `referent` when it has one (one string or number entity is its own referent, as in
+   * `referentOf`).
+   */
   const asking = (): Session<E> => {
-    const refer = host.refer;
-    if (!refer || !referred.size) return session;
-    return { ...session, host: { ...host, refer: (term, ctx) => linkedReferent<E>(term, referred) ?? refer(term, ctx) } };
+    const { refer, referent } = host;
+    if ((!refer && !referent) || !referred.size) return session;
+    const wrapped: Host<E> = { ...host };
+    if (refer) wrapped.refer = (term, ctx) => linkedReferent<E>(term, referred) ?? refer(term, ctx);
+    if (referent)
+      wrapped.referent = (term, side, site) => {
+        const linked = linkedReferent<E>(term, referred);
+        if (linked?.kind === "one" && (typeof linked.entity === "string" || typeof linked.entity === "number")) return String(linked.entity);
+        return referent(term, side, site);
+      };
+    return { ...session, host: wrapped };
   };
 
   const walk = async (s: Shape, path: string): Promise<NodeOutcome> => {

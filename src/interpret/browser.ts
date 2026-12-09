@@ -35,3 +35,7 @@ export { ACTION_PARTS, readActions } from "./actions.js";
 export type { ActionCall, ActionEntry, ActionGap, ActionGive, ActionNeed, ActionPart, ActionPartRow, ActionRecord, ActionRole, ActionTag, ActionYield, RolePlace } from "./actions.js";
 export { topicStretches } from "./topic-stretches.js";
 export type { StretchTopic, TopicStretch } from "./topic-stretches.js";
+export { evaluate, plan, stepVerb, eachRoles, joinMembers, conditionHinges } from "./evaluate.js";
+export type { Referred, Evaluation, EvaluateOptions, PlanNode, StepResult, ConditionResult, Each, JoinGroup } from "./evaluate.js";
+export { standingOrders, checkStanding, triggerOf, isStanding, withdraws, emptyStanding, MAX_FIRINGS } from "./standing-orders.js";
+export type { StandingOrder, Firing, Trigger } from "./standing-orders.js";

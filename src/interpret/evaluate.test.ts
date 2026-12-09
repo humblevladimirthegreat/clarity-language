@@ -269,6 +269,18 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
   });
 
+  it("a bound tag in a condition, with the host's own referent: the logged turn matches only the member it names", async () => {
+    const referent: Host["referent"] = (term) => {
+      const end = throughAntecedent(term);
+      return end.kind === "thing" && end.root === "uboga" ? "box2" : undefined;
+    };
+    const w = world(["box1", "box2", "box3"], { overrides: { referent } });
+    const r = await go(w.host, "vehohel dubogal.", "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
+    assert.equal(r.outcome, "ok", why(r));
+    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box2"]);
+    assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
+  });
+
   it("xam: each member in text order", async () => {
     const w = world([]);
     const r = await go(w.host, "yol vowurol xam varal.");
