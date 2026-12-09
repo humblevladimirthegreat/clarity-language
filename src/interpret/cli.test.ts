@@ -88,6 +88,14 @@ describe("reading CLI: log and ask", () => {
     assert.equal(parseConversation("q").turns[0]!.speaker, "speaker");
   });
 
+  it("parseConversation: a spec file's @ id and = English lines are skipped; each turn keeps its file line", () => {
+    const { turns } = parseConversation("@ first\nA: x y\n= Ex why.\n\n@ second\nB: w\n= Double-u.\n");
+    assert.deepEqual(
+      turns.map((t) => `${t.speaker}/${t.line}/${t.text}`),
+      ["A/2/x y", "B/6/w"],
+    );
+  });
+
   it("log prints each turn with its speaker, gloss, and readings", () => {
     const text = formatLog(conversationLog(file, tables), tables).join("\n");
     assert.match(text, /^\[0\] Sam: /m);
