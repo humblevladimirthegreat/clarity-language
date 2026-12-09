@@ -10,7 +10,7 @@ Sections named by data:
 - #motive-tho-time-horizon: 4 construction homes, 7 grammar row cites (src/grammar/)
 - #which-ending-table: 4 grammar row cites (src/grammar/)
 - #attachment-sites: 2 grammar row cites (src/grammar/)
-- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 5 grammar row cites (src/grammar/)
+- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->
 
