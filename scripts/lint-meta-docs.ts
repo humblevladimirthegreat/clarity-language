@@ -13,7 +13,13 @@ import { fileURLToPath } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
+import { codeCites, loadCodeCites } from "./lib/meta-docs-code-cites.ts";
+import { commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
+import { history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
+import { identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
+import { loadPaths, pathFindings } from "./lib/meta-docs-paths.ts";
+import { anchorOnHeading, fileSize, sectionSize } from "./lib/meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
 
 export const RULE_GROUPS = ["references", "shape", "content"] as const;
@@ -31,10 +37,43 @@ export interface MetaRule {
   run(ctx: LintContext): MetaFinding[];
 }
 
+/** `load(root)`, run once per root and only when a rule asks: two rules of one module share what it loads. */
+function once<T>(load: (root: string) => T): (root: string) => T {
+  const loaded = new Map<string, T>();
+  return (root) => {
+    if (!loaded.has(root)) loaded.set(root, load(root));
+    return loaded.get(root)!;
+  };
+}
+
+const pathsEnv = once(loadPaths);
+const commandInputs = once(loadCommandInputs);
+const declared = once((root) => loadDeclared(root));
+const citeInputs = once(loadCodeCites);
+const scriptNames = once(loadScriptNames);
+
 /** The rules of the references group: a finding of one fails the lint. */
-export const REFERENCE_RULES: MetaRule[] = [];
+export const REFERENCE_RULES: MetaRule[] = [
+  { rule: "paths", group: "references", run: (ctx) => pathFindings(ctx.pages, pathsEnv(ctx.root)) },
+  { rule: "commands", group: "references", run: (ctx) => commandFindings(ctx.pages, commandInputs(ctx.root).scripts) },
+  {
+    rule: "flags",
+    group: "references",
+    run: (ctx) => flagFindings(ctx.pages, commandInputs(ctx.root).scripts, commandInputs(ctx.root).read),
+  },
+  { rule: "identifiers", group: "references", run: (ctx) => identifierFindings(ctx.pages, declared(ctx.root)) },
+  // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
+  { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
+];
 /** The rules of the shape and content groups: run by `--report` only, and never a failure. */
-export const REPORT_RULES: MetaRule[] = [];
+export const REPORT_RULES: MetaRule[] = [
+  { rule: "anchor-on-heading", group: "shape", run: (ctx) => anchorOnHeading(ctx.pages) },
+  { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages) },
+  { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages) },
+  { rule: "history", group: "content", run: (ctx) => history(ctx.pages) },
+  { rule: "tool-output", group: "content", run: (ctx) => toolOutput(ctx.pages, scriptNames(ctx.root)) },
+  { rule: "restated", group: "content", run: (ctx) => restated(ctx.pages) },
+];
 
 export const FIX_LINE = "Fix: correct the reference, or delete its sentence (docs/meta/meta-docs.md#what-the-build-checks)";
 const REPORT_NAME = "meta-docs-report.txt";

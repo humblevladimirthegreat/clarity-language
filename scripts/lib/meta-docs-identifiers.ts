@@ -5,18 +5,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 import { codeSpans } from "../../src/lint/sections.ts";
-
-interface MetaPage {
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What the code declares, read from declaration sites and not from every word, so that a rename leaves the old name out. */
 export interface Declared {

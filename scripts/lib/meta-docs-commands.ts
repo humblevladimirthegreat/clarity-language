@@ -3,19 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 
 import { codeSpans } from "../../src/lint/sections.ts";
-
-// The two shapes of the lint's contract, declared locally until `meta-docs-types.ts` is wired in.
-interface MetaPage {
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A false positive no skip rule fits: `span` is the finding's span, `file` limits the entry to one page. */
 export interface CommandsAllow {

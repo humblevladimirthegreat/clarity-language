@@ -7,18 +7,7 @@ import ts from "typescript";
 
 import { githubSlug, pageIds } from "../lint-anchors.ts";
 import { grammarHeadings } from "../../src/lint/grammar-anchors.ts";
-
-interface MetaPage {
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What a cite resolves against. */
 export interface CodeCiteTargets {

@@ -162,6 +162,20 @@ describe("the command", () => {
     assert.ok(REFERENCE_RULES.every((rule) => rule.group === "references"));
     assert.ok(REPORT_RULES.every((rule) => rule.group !== "references"));
   });
+  it("registers every rule name of the contract once, each in its group's list", () => {
+    const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
+    assert.deepEqual(named(REFERENCE_RULES, "references"), ["paths", "commands", "flags", "identifiers", "code-cites"]);
+    assert.deepEqual(named(REPORT_RULES, "shape"), ["anchor-on-heading", "section-size", "file-size"]);
+    assert.deepEqual(named(REPORT_RULES, "content"), ["history", "tool-output", "restated"]);
+    assert.equal(REFERENCE_RULES.length + REPORT_RULES.length, 11);
+  });
+  it("stamps each registered rule's findings with the rule's own name", () => {
+    const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };
+    for (const rule of [...REFERENCE_RULES, ...REPORT_RULES]) {
+      const other = rule.run(ctx).find((finding) => finding.rule !== rule.rule);
+      assert.equal(other, undefined, `${rule.rule} gave a finding of ${other?.rule}`);
+    }
+  });
   it("prints OK and exits 0 with no finding", () => {
     assert.deepEqual(lint(options(), CTX, { reference: [], report: [HISTORY] }), { exitCode: 0, out: ["OK: 2 pages, 0 rules"], err: [] });
     const clean: LintContext = { root: "/repo", pages: [{ file: "AGENTS.md", text: "nothing\n" }] };

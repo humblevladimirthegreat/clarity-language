@@ -2,20 +2,7 @@
 import { blankCode } from "../lint-anchors.ts";
 import { tokensOf } from "../outline.ts";
 import { clip } from "./build-output.ts";
-
-interface MetaPage {
-  /** From the repo root, forward slashes. */
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  /** 1-based. */
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A stretch between headings over this many tokens is a `section-size` finding. */
 export const SECTION_TOKEN_CAP = 1500;

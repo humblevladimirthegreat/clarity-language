@@ -6,21 +6,7 @@ import { codeSpans } from "../../src/lint/sections.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { TMP_TIERS } from "../../src/tmp-paths.ts";
 import { blankCode, deadAnchors } from "../lint-anchors.ts";
-
-// The two shapes of the lint's contract, declared here until scripts/lib/meta-docs-types.ts is wired in.
-interface MetaPage {
-  /** From the repo root, forward slashes. */
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  /** 1-based. */
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What the rule resolves against; every path is from the repo root, with forward slashes. */
 export interface PathsEnv {

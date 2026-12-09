@@ -5,20 +5,7 @@ import { join } from "node:path";
 import { codeSpans } from "../../src/lint/sections.ts";
 import { blankCode } from "../lint-anchors.ts";
 import { clip } from "./build-output.ts";
-
-interface MetaPage {
-  /** From the repo root, forward slashes. */
-  file: string;
-  text: string;
-}
-interface MetaFinding {
-  file: string;
-  /** 1-based. */
-  line: number;
-  rule: string;
-  span: string;
-  note?: string;
-}
+import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A run of this many words on two pages is a `restated` finding. */
 export const RESTATED_MIN_WORDS = 12;
