@@ -13,7 +13,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn } from "./corpus.js";
 import { formatKeys, readRatchet } from "./ratchet-files.js";
-import { checkRatchet, compareRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, roundTrip, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { checkRatchet, compareRatchet, firstDifference, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, roundTrip, tripEntry, tripId, type Ratchet } from "./round-trip.js";
 
 const tables = loadDefaultTables();
 
@@ -651,6 +651,23 @@ describe("round trip", () => {
       const lowered = lowerRatchet(stored, now);
       assert.ok(!("error" in lowered));
       assert.equal(checkRatchet(stored, now).failed, lowered.rose.length > 0, "--check fails exactly when --lower names a rise");
+    }
+  });
+
+  it("realizes a text to the same gloss whatever the prefix of its sentence ids, across sentence links, stand-ins and join members", () => {
+    // What the idempotence step checked on a trip whose realized text is its source text.
+    const texts = [
+      "zual gogozel vezuvel thahum blarl. zogozer guzemel.",
+      "zalazun vezuvel. thahum blarth thomam zazozon vowurol.",
+      "zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.",
+      "zazozon vayebel derl zalazun vowurol xel zahelan veruvol.",
+      "yel zar vowurol. zazozon zahelan zal.",
+    ];
+    for (const text of texts) {
+      const prefixed = realizeViews(project(readTurn(text, tables, "x"), tables), tables, isPhrase(text));
+      const plain = realizeViews(project(readTurn(text, tables), tables), tables, isPhrase(text));
+      assert.ok(!("gap" in prefixed) && !("gap" in plain), `${text}: a gap`);
+      assert.equal(prefixed.gloss, plain.gloss, `${text}: the gloss changes with the prefix of its sentence ids`);
     }
   });
 
