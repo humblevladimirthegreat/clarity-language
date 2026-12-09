@@ -1,6 +1,6 @@
 # Grammar doc wording and voice
 
-Wording rules for editors who write the learner-facing Ageben grammar pages under `docs/grammar/`. What those pages teach, and how the material is organized, is in [grammar-docs.md](grammar-docs.md). The [Claritish track](grammar-docs.md#claritish-track) follows this page too, and [claritish-style.md](claritish-style.md) says what differs there. The two orientation pages, `purpose.md` and `introduction.md`, follow it as well, and [orientation-style.md](orientation-style.md) says what differs for them.
+Wording rules for editors who write the learner-facing Ageben grammar pages under `docs/grammar/`. What those pages teach, and how the material is organized, is in [grammar-docs.md](grammar-docs.md). The [Claritish track](claritish-style.md#claritish-track) follows this page too, and [claritish-style.md](claritish-style.md) says what differs there. The two orientation pages, `purpose.md` and `introduction.md`, follow it as well, and [orientation-style.md](orientation-style.md) says what differs for them.
 
 This page is private editor guidance. Grammar pages never link to it or mention it.
 
