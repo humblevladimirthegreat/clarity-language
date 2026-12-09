@@ -244,7 +244,13 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 
 For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts. Spoken, the body is `ru` + `wu` + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom). The word says the kind is as if it had that many parts, without claiming it really has them.
 
-With `do`, the digit two, after `ruwu`, the commitment is only as if mutual: `zazozon druwudoxabewom vayebel.` is *Azozon sees quasi-mutual commitment*.
+With `do`, the digit two, after `ruwu`, the commitment is only as if mutual:
+
+> `zazozon druwudoxabewom vayebel.`
+>
+> z-Azozon | d-quasi-two-x-commitment | v-see
+>
+> "Azozon sees quasi-mutual commitment."
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
@@ -521,9 +527,21 @@ row numeric.body.zeroExponent | word | allowed
 
 English can say a kind is wiped out entirely (*annihilate the score*) or leaves only a trace (*sterile hope*). In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount. Free `vramowal` is *annihilate* with no kind attached, and `vramowaxodoram` is *annihilate the score*.
 
-Start from `dramoxaram`, the wiped debt of the last section, and add the exponent `wa` after the zero. The wipe is now total: `zazozon dramowaxaram vayebel.` is *Azozon sees a totally wiped debt-kind*.
+Start from `dramoxaram`, the wiped debt of the last section, and add the exponent `wa` after the zero. The wipe is now total:
 
-With the marker `ru` in place of `ra`, the same body is a residue that will not go: `zazozon drumowaxaram vayebel.` is *Azozon sees debt as absolute residue*.
+> `zazozon dramowaxaram vayebel.`
+>
+> z-Azozon | d-total-null-x-debt | v-see
+>
+> "Azozon sees a totally wiped debt-kind."
+
+With the marker `ru` in place of `ra`, the same body is a residue that will not go:
+
+> `zazozon drumowaxaram vayebel.`
+>
+> z-Azozon | d-absolute-residue-x-debt | v-see
+>
+> "Azozon sees debt as absolute residue."
 
 There are six such bodies: two markers, each at three scales. The marker is `+0` for a wipe or `-0` for a residue. The scale is `e` for total or absolute, `e-` for the tiny end, where a seed or a grain would be, and `e-1` for the tenths band, 10⁻¹:
 
@@ -790,7 +808,13 @@ The mantissa is what tells a comic body from a limit body. `rawa` alone, with no
 >
 > "Azozon sees an essence of mess."
 
-With `ba`, the digit one, before the `wa`, the body is the comic huge amount: `zazozon drabawaxazulam vayebel.` is *Azozon sees a gazillion-mess*.
+With `ba`, the digit one, before the `wa`, the body is the comic huge amount:
+
+> `zazozon drabawaxazulam vayebel.`
+>
+> z-Azozon | d-gazillion-x-disorder | v-see
+>
+> "Azozon sees a gazillion-mess."
 
 Each body reads as it does in free [hyperbole](special-values.md#hyperbole), with the kind in the place of the amount:
 
