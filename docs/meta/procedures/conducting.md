@@ -243,7 +243,8 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    - `shared`: a file on the lists of two units of the phase, so the phase must cut
    - `shape`: no **May edit** line, an agent line without `model` or effort, or an item that tells the worker to commit
    - `link`: a same-page link in the unit's paragraph to a section the plan does not have
-   - `cite`: a cite that names no epic file or no section of it
+   - `cite`: a cite that names no epic file or no section of it, or a procedure cite on the agent line whose page, task or id does not resolve ([cites](planning.md#cites))
+   - `procedure`: a *Procedure* part over the size the brief generator allows; the planner cites by id where a task is too much
    - `checks`: a step of the plan's *Checks* that runs `round-trip -- --check` after `--lower` of the same kind, or `npm test --` before the full `verify`: both repeat a check of the [commit order](#commits)
 
 #### Step 2, what the brief carries: the item and its files
@@ -261,7 +262,7 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
 
    - the turn cap as a call count and a context size ([step 1](#running-with-subagents))
    - for a unit that runs in a worktree, its worktree's absolute path as `npm run -s unit-worktree -- path <ID>` prints it, never a path built by hand, and the path rules of [step 9](#running-with-subagents)
-   - the procedure file and headings the unit's agent line names ([the plan section](planning.md#the-plan-section)), each section read when the item that needs it starts. For a plan written without them, take the file from `AGENTS.md`'s *Procedures* table, printed by `sed -n '/^### Procedures/,/^## /p' AGENTS.md`. A hook refuses a worker's Read of a Markdown page over 150 lines with no `limit`
+   - a *Procedure* part: the procedure sections the unit's agent line cites ([cites](planning.md#cites)) and those whose `edits` or `runs` key the unit matches, one block per page, each closed by the page's left-out list. The worker opens no procedure page; it pulls a section a left-out list names with `npm run -s procedure -- PAGE#ID` when an item needs it. With no cite and no match, the part is one line that says so and names `AGENTS.md`'s *Procedures* table. A hook refuses a worker's Read of a Markdown page over 150 lines with no `limit`
    - the plan's rule digest (at most about 40 lines), with its report format
    - notes on what earlier units built, which also list the library helpers each used (a walker, a parse entry point, a constant), so the next worker calls them instead of searching `src/` for them; for a continuation, the **left:** and **read:** of the worker it continues
    - for a unit that writes about forms taught on other pages (a role letter, a marker, a code), the page and anchor where each is taught, one line each, so the worker does not search the grammar for them. Take them from the cite of the row that rules each form in `src/grammar/`, or from one `node scripts/find.mjs --batch` run with one query per form
