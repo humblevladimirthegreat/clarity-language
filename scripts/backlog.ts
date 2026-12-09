@@ -15,6 +15,8 @@
  *                                         `--global` has it run only with parallel 1, alone; `--skip-retro` skips its retro and optimize
  *   turn-down <id> "<reason>" [--reverted]
  *                                         turns a standing epic's story down, or records a reverted one
+ *   refill <epic>                         writes a standing epic's refill story, a lone story with no priority, and
+ *                                         commits it alone (`scripts/lib/backlog-refill.ts`, `backlog.md#refill`)
  *   close-epic <name>                     closes a finished epic: moves its Decided by agent entries to the audit log
  *                                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
  *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
@@ -45,6 +47,7 @@ import {
   writeStory,
 } from "./lib/backlog.ts";
 import { fillSlots, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { writeRefill } from "./lib/backlog-refill.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
@@ -60,6 +63,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- graph [--epic E] [--mermaid]
        npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
+       npm run backlog -- refill <epic>
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
        npm run backlog -- follow-ups-prune [--write]`;
@@ -85,6 +89,7 @@ export type BacklogArgs =
       skipRetro: boolean;
     }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
+  | { command: "refill"; epic: string }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
   | { command: "follow-ups-prune"; write: boolean };
@@ -176,6 +181,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow("--reverted");
       if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
       return { command, id: positional[0]!, reason: positional[1]!.trim(), reverted: flags.has("--reverted") };
+    case "refill":
+      allow();
+      if (positional.length !== 1) throw new Error("`refill` takes one epic name: refill <epic>");
+      return { command, epic: md(positional[0]!) };
     case "close-epic":
       allow();
       if (positional.length !== 1) throw new Error('`close-epic` takes one epic name: close-epic <name>');
@@ -560,6 +569,10 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
         return { lines: newStory(root, backlog, args), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
+      case "refill": {
+        const r = writeRefill(root, args.epic);
+        return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
+      }
       case "close-epic":
         return { lines: closeEpic(root, backlog, args.epic), code: 0 };
       case "refine":

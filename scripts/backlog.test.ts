@@ -88,6 +88,10 @@ describe("backlog: parseArgs", () => {
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
     assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
     assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
+    assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
+    assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
+    assert.throws(() => parseArgs(["refill"]), /`refill` takes one epic name/);
+    assert.throws(() => parseArgs(["refill", "e", "--epic", "f"]), /takes no `--epic`/);
   });
 
   it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
@@ -107,6 +111,15 @@ describe("backlog: parseArgs", () => {
     const { lines, code } = run(["bogus"], "/nonexistent");
     assert.equal(code, 2);
     assert.match(lines.join("\n"), /Usage: npm run backlog -- next/);
+  });
+
+  it("exits 1 with the refusal when `refill` names no standing epic", () => {
+    try {
+      checkout([]);
+      assert.deepEqual(cli("refill", "e"), { lines: ["backlog: not a standing epic"], code: 1 });
+    } finally {
+      cleanup();
+    }
   });
 });
 
