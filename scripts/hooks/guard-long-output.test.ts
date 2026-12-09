@@ -63,6 +63,41 @@ describe("guard-long-output: long Markdown", () => {
   });
 });
 
+describe("guard-long-output: the long-Markdown message", () => {
+  /** The hook's stderr for `cat` of a long procedure page named `demo` with this lead, in a temporary checkout. */
+  const page = ["docs", "meta", "procedures", "demo.md"].join("/");
+  const stderrFor = (lead: string): string => {
+    const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
+    try {
+      writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
+      mkdirSync(join(wt, "docs", "meta", "procedures"), { recursive: true });
+      writeFileSync(join(wt, "docs", "meta", "procedures", "demo.md"), lead + "## Section\n\n" + "line\n".repeat(200));
+      const input = JSON.stringify({ tool_input: { command: `cat ${page}` }, cwd: wt });
+      const result = spawnSync("node", [hook], { input, encoding: "utf8" });
+      assert.equal(result.status, 2);
+      return result.stderr;
+    } finally {
+      rmSync(wt, { recursive: true, force: true });
+    }
+  };
+
+  it("names the resolver for a first file that has a task table", () => {
+    const text = stderrFor("# Page\n\n| Task | Load it when you |\n| --- | --- |\n| `write` | write one |\n\n");
+    assert.match(text, /^Blocked: this prints docs\/meta\/procedures\/demo\.md \(\d+ lines\) whole/);
+    assert.match(text, /npm run -s procedure -- demo\n/);
+    assert.match(text, /npm run -s procedure -- demo TASK…/);
+    assert.match(text, /npm run -s procedure -- demo#ID/);
+    assert.doesNotMatch(text, /outline|read in full/);
+  });
+
+  it("names the outline for any other file, with no read-in-full sentence", () => {
+    const text = stderrFor("# Page\n\n");
+    assert.match(text, /npm run -s outline -- docs\/meta\/procedures\/demo\.md\n/);
+    assert.match(text, /sed -n 'A,Bp' docs\/meta\/procedures\/demo\.md \(or the Read tool with offset and limit\)\.\n$/);
+    assert.doesNotMatch(text, /procedure --|read in full/);
+  });
+});
+
 describe("guard-long-output: a worktree is judged by its own checkout", () => {
   it("catches cat, cd && cat and ( cd && cat ) in a fake worktree, and lets sed -n through", () => {
     const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
