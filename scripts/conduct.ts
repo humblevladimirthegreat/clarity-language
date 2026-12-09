@@ -113,7 +113,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
     ? ` A decision the user settled is recorded under Open decisions in the story's body, \`docs/backlog/stories/${args.name}.md\`, beside the epic.`
     : "";
   const lands = last
-    ? " This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`conducting.md`, *When a plan lands*)."
+    ? " This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`npm run -s procedure -- conducting#a-plan-that-lands` prints the rule)."
     : "";
   return `Carry out ${what} of \`${args.name}.md\` as a run's conductor.${settled} Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.${lands}`;
 }
