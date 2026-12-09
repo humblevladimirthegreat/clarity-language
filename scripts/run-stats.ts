@@ -1,0 +1,170 @@
+/**
+ * What the runs cost: dollars, 7-day points, dollars per phase and per line, overhead and outcomes, from
+ * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`.
+ *
+ *   npm run run-stats                                  every line
+ *   npm run run-stats -- --since 2026-12-01 --until 2026-12-07   lines that started in those days
+ *   npm run run-stats -- --story a,b                   those stories' lines
+ *   npm run run-stats -- --exclusive                   only runs whose every line ran alone
+ *   npm run run-stats -- --json                        the figures as JSON
+ *   npm run run-stats -- --root DIR                    read DIR's logs (default this checkout's)
+ *   npm run run-stats -- --backfill [--write]          count (or, with --write, write) the schema 2 fields the
+ *                                                      older lines can still give; --write keeps full-runs.jsonl.bak
+ *
+ * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
+ * only reads the logs, the story files and the plans in git, and formats.
+ */
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { REPO_ROOT } from "../src/repo-paths.ts";
+import { parseStoryText } from "./lib/backlog.ts";
+import { readRunLines, type RunLine } from "./lib/full-runs-line.ts";
+import { planPhases } from "./lib/run-queue-state.ts";
+import { backfill } from "./lib/run-stats-backfill.ts";
+import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
+import { readHeavyRuns } from "./lib/token-report-story.ts";
+import { history } from "./lib/usage-window-deltas.ts";
+
+const argv = process.argv.slice(2);
+const value = (name: string): string | undefined => {
+  const at = argv.indexOf(name);
+  if (at < 0) return undefined;
+  const v = argv[at + 1];
+  if (v === undefined || v.startsWith("--")) throw new Error(`${name} needs a value`);
+  return v;
+};
+
+const dollars = (n: number | null): string => (n === null ? "none" : `$${n.toFixed(2)}`);
+const points = (n: number | null): string => (n === null ? "none" : n.toFixed(1));
+const share = (n: number | null): string => (n === null ? "none" : `${(n * 100).toFixed(1)}%`);
+const rate = (n: number | null): string => (n === null ? "none" : n.toFixed(1));
+const kind = (r: KindRate): string =>
+  `${rate(r.perDollar)} per $ (${r.added} added), ${rate(r.perDollarExMoved)} per $ without moved (${r.addedExMoved})`;
+const when = (epochS: number): string => new Date(epochS * 1000).toISOString().replace(/\.\d+Z$/, "Z");
+
+function format(s: RunStats): string[] {
+  const out = [
+    `lines: ${s.lines} in ${s.runs} run(s)`,
+    `dollars: ${dollars(s.dollars)}${s.unpriced ? ` (${s.unpriced} unpriced line(s) as $0)` : ""}`,
+    `7-day points: ${points(s.points)} (${s.stepsWithPoints} step(s) with points, ${s.stepsWithoutPoints} without)`,
+    `dollars per point, summed: ${dollars(s.dollarsPerPoint)}`,
+    s.tickToTick
+      ? `dollars per point, tick to tick: ${dollars(s.tickToTick.dollarsPerPoint)} (${dollars(s.tickToTick.dollars)} over ${points(s.tickToTick.points)} points, ${when(s.tickToTick.from)} to ${when(s.tickToTick.to)})`
+      : "dollars per point, tick to tick: none (fewer than two ticks)",
+    `phases: ${s.phases} (${dollars(s.phaseDollars)})`,
+    `dollars per phase, phases only: ${dollars(s.dollarsPerPhase)}`,
+    `dollars per phase, all in: ${dollars(s.dollarsPerPhaseAllIn)}`,
+    `overhead share: ${share(s.overheadShare)}`,
+  ];
+  const ld = s.linesPerDollar;
+  if (Object.keys(ld.byKind).length) {
+    out.push(`lines added, all kinds: ${kind(ld.total)} over ${dollars(ld.dollars)}`);
+    for (const [k, r] of Object.entries(ld.byKind)) out.push(`lines added, ${k}: ${kind(r)}`);
+  } else out.push("lines added: none");
+  if (ld.missing) out.push(`lines with no line counts: ${ld.missing}`);
+  for (const f of s.forecasts) out.push(`forecast ${f.run} ${f.phase ?? f.step}: ${points(f.budget)} planned, ${points(f.actual)} actual`);
+  for (const [role, counts] of Object.entries(s.outcomes).sort(([a], [b]) => a.localeCompare(b))) {
+    const parts = Object.entries(counts)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([o, n]) => `${o} ${n}`);
+    out.push(`outcomes, ${role}: ${parts.join(", ")}`);
+  }
+  return out;
+}
+
+/** The fields `--backfill` reports, in the order of the schema. */
+const BACKFILL_FIELDS = ["schema", "role", "phase", "phase_index", "story", "epic", "run_id", "step", "usage", "points_7d", "points_5h", "concurrent", "exclusive", "wall_ms", "lines", "commits"];
+/** The day from which every line should carry `role`, `story` and `usage`: the backfill reports those still without. */
+const SCHEMA_2_SINCE = "2026-12-08";
+
+/** The story's `epic` from its file under `docs/backlog/stories/` or `docs/backlog/done/` of `root`; undefined when neither holds it. */
+function storyEpic(root: string, story: string): string | null | undefined {
+  for (const dir of ["stories", "done"]) {
+    const file = join(root, "docs", "backlog", dir, `${story}.md`);
+    if (!existsSync(file)) continue;
+    try {
+      const epic = parseStoryText(readFileSync(file, "utf8")).front.epic;
+      return typeof epic === "string" || epic === null ? epic : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+/** The phase names of the story's plan as its `<id>.md: planned` commit holds it; undefined when git has none. */
+function gitPlanPhases(root: string, story: string): string[] | undefined {
+  const git = (args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+  const pattern = `^${story.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.md: planned`;
+  const log = git(["log", "--all", "--format=%h", "-1", `--grep=${pattern}`]);
+  const hash = log.status === 0 ? log.stdout.trim() : "";
+  if (!hash) return undefined;
+  const show = git(["show", `${hash}:docs/plans/ready/${story}.md`]);
+  if (show.status !== 0) return undefined;
+  try {
+    const names = planPhases(show.stdout).map((p) => p.name);
+    return names.length ? names : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** `--backfill [--write]`: the counts per field, and with `--write` the file rewritten (its old copy kept as `.bak`). */
+function runBackfill(root: string): void {
+  const state = join(root, "tmp", "state");
+  const file = join(state, "full-runs.jsonl");
+  // Every line is kept, in its place: one that `readRunLines` would skip is written back as it was.
+  const raw = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.trim()) : [];
+  const parsed = raw.map((l) => {
+    try {
+      const o = JSON.parse(l) as RunLine;
+      return o && typeof o === "object" && typeof o.session === "string" ? o : null;
+    } catch {
+      return null;
+    }
+  });
+  const lines = parsed.filter((o): o is RunLine => o !== null);
+  if (!lines.length) {
+    console.log(`no lines in ${file}`);
+    return;
+  }
+  const { lines: out, filled } = backfill(lines, {
+    readings: history(join(state, "rate-limits.jsonl")),
+    heavyRuns: readHeavyRuns(root),
+    repo: root,
+    storyEpic: (s) => storyEpic(root, s),
+    planPhases: (s) => gitPlanPhases(root, s),
+  });
+  for (const f of BACKFILL_FIELDS) console.log(`${f}: ${filled[f] ?? 0} of ${lines.length} lines`);
+  const recent = out.filter((l) => typeof l.start === "string" && l.start >= SCHEMA_2_SINCE);
+  const lacking = recent.filter((l) => l.role === undefined || l.story === undefined || l.usage === undefined).length;
+  console.log(`lines from ${SCHEMA_2_SINCE} on still without role, story or usage: ${lacking} of ${recent.length}`);
+  if (!argv.includes("--write")) return;
+  copyFileSync(file, `${file}.bak`);
+  let next = 0;
+  const text = raw.map((l, i) => (parsed[i] === null ? l : JSON.stringify(out[next++])));
+  writeFileSync(file, `${text.join("\n")}\n`);
+  console.log(`wrote ${file} (the old file is ${file}.bak)`);
+}
+
+function main(): void {
+  const root = value("--root") ?? REPO_ROOT;
+  if (argv.includes("--backfill")) {
+    runBackfill(root);
+    return;
+  }
+  const story = value("--story");
+  const sel: Selection = {
+    since: value("--since"),
+    until: value("--until"),
+    stories: story ? story.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
+    exclusive: argv.includes("--exclusive"),
+  };
+  const lines = selectLines(readRunLines(join(root, "tmp", "state", "full-runs.jsonl")), sel);
+  const stats = runStats(lines, history(join(root, "tmp", "state", "rate-limits.jsonl")));
+  if (argv.includes("--json")) console.log(JSON.stringify(stats, null, 2));
+  else for (const line of format(stats)) console.log(line);
+}
+
+main();

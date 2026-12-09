@@ -91,6 +91,7 @@ import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile,
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
+import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
   agentLogPath,
   killActive,
@@ -462,7 +463,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean; budget?: number | undefined }>();
   /** The forecast, in points, of each story's phase while it runs, by story id: each other slot's phase budget check adds it. */
   readonly running = new Map<string, number>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
@@ -1003,10 +1004,11 @@ export class QueueRun {
 
   /**
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
-   * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
+   * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too. A phase
+   * passes its forecast as `budget`, which `spend` writes onto its lines.
    */
-  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
-    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0 });
+  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now(), budget?: number): void {
+    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0, budget });
   }
 
   /** Every slot busy with a story other than story `id`, in the order they started; empty when none is. */
@@ -1117,6 +1119,12 @@ export class QueueRun {
     if (!o) return { after: null, points: null };
     this.open.delete(id);
     const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
+    try {
+      const runId = `${o.id}@${this.get(o.id).life.takenUp ?? o.since.toISOString()}`;
+      annotateStep({ ...o, after, runId, otherCwds: [...this.open.values()].map((e) => e.cwd), mainRoot: this.deps.root, now: this.deps.now() });
+    } catch (e) {
+      this.deps.log(`run-queue: ${o.id} ${o.step}: its lines were not annotated: ${e instanceof Error ? e.message : String(e)}`);
+    }
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
     const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
     const entry = { step: o.step, points: used, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };

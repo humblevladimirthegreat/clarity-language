@@ -75,7 +75,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.life.phases.length, phases.length);
     tr.deps.log(`run-queue: ${id} phase ${phase.name} of ${total}${story.life.rest ? " (rest)" : ""} starts: ${phaseUnits(phase)} unit(s), conductor ${model}, forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
-    tr.begin(id, cwd, `phase ${phase.name}`, before);
+    tr.begin(id, cwd, `phase ${phase.name}`, before, undefined, forecast);
     tr.running.set(id, forecast);
     const run = await tr.deps.phase(cwd, id, phase.name, story.life.rest, model, fableOverride).finally(() => tr.running.delete(id));
     queueRunSession(tr, id, run.session);

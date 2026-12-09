@@ -7,6 +7,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { lineRole, lineStory, phaseLabel, readRunLines } from "./full-runs-line.ts";
+
 /** Flags that make `npm run verify` a scoped or cached check rather than a full one. */
 const SCOPED_VERIFY = new Set(["--changed", "--since", "--last"]);
 
@@ -149,21 +151,11 @@ const percent = (part: number, whole: number) => (whole > 0 ? `${((100 * part) /
 export function heavyHistory(opts: HeavyHistoryOptions): { lines: string[]; listing: string[] } {
   const configDirs = opts.configDirs ?? defaultConfigDirs();
   const since = opts.since === undefined ? -Infinity : new Date(opts.since).getTime();
-  const entries: Record<string, unknown>[] = [];
-  if (existsSync(opts.fullRunsFile)) {
-    for (const line of readFileSync(opts.fullRunsFile, "utf8").split("\n")) {
-      if (!line.trim()) continue;
-      try {
-        entries.push(JSON.parse(line) as Record<string, unknown>);
-      } catch {
-        /* a line that is not JSON is skipped */
-      }
-    }
-  }
   const phases: PhaseHeavy[] = [];
   let missing = 0;
-  for (const e of entries) {
-    if (e.role !== undefined || typeof e.end !== "string" || typeof e.start !== "string" || typeof e.session !== "string") continue;
+  for (const e of readRunLines(opts.fullRunsFile)) {
+    // A phase line: schema 2's `role: "phase"`, or a schema 1 line with a phase and no role.
+    if (lineRole(e) !== "phase" || typeof e.end !== "string" || typeof e.start !== "string") continue;
     const start = Date.parse(e.start);
     const end = Date.parse(e.end);
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < since) continue;
@@ -172,8 +164,8 @@ export function heavyHistory(opts: HeavyHistoryOptions): { lines: string[]; list
       missing++;
       continue;
     }
-    const story = String(e.proposal ?? "?").replace(/\.md$/, "");
-    phases.push({ story, phase: String(e.phase ?? "?"), start: e.start, wallMs: Math.max(0, end - start), ...scanTranscript(readFileSync(file, "utf8")) });
+    const story = lineStory(e) || "?";
+    phases.push({ story, phase: phaseLabel(e.phase) ?? "?", start: e.start, wallMs: Math.max(0, end - start), ...scanTranscript(readFileSync(file, "utf8")) });
   }
   const sum = (key: "wallMs" | "builds" | "heavyMs" | "background" | "unanswered", list = phases) => list.reduce((n, p) => n + p[key], 0);
   const builds = sum("builds");

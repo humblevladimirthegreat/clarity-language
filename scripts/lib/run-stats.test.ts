@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { RunLine } from "./full-runs-line.ts";
+import { runStats, selectLines, tickToTick } from "./run-stats.ts";
+import type { Reading } from "./usage-window-deltas.ts";
+
+describe("run stats", () => {
+  const T = Date.parse("2026-12-01T00:00:00Z") / 1000;
+  const at = (s: number) => new Date((T + s) * 1000).toISOString();
+  const R = T + 500_000;
+  const line = (from: number, to: number, fields: Partial<RunLine>): RunLine => ({
+    proposal: "alpha.md",
+    session: `s${from}-${fields.role ?? "p"}`,
+    start: at(from),
+    end: at(to),
+    ...fields,
+  });
+  const A = { run_id: "alpha@x", story: "alpha", exclusive: true };
+  const B = { run_id: "beta@y", story: "beta", proposal: "beta.md" };
+  const lines: RunLine[] = [
+    line(0, 1000, { ...A, role: "planner", step: "planning", cost_usd: 2, points_7d: 1, outcome: "done", lines: { docs: { added: 10, removed: 0, moved: 0 } } }),
+    // A schema 1 phase spelling with no role: `lineRole` makes it a phase.
+    line(1000, 3000, {
+      ...A,
+      phase: "1",
+      step: "phase P1",
+      cost_usd: 10,
+      points_7d: 3,
+      budget_points: 4,
+      outcome: "done",
+      lines: { code: { added: 100, removed: 5, moved: 20 }, tests: { added: 50, removed: 0, moved: 0 } },
+    }),
+    line(3000, 5000, { ...A, role: "phase", phase: "P2", step: "phase P2", cost_usd: 6, points_7d: 2, budget_points: 1.5, outcome: "partial" }),
+    // No cost_usd: $0, counted as unpriced; no points_7d.
+    line(5000, 5500, { ...A, role: "retro", step: "retro" }),
+    line(5500, 6000, { run_id: "alpha@x", exclusive: true, proposal: "opt-alpha.md", role:"optimization-applier", step: "optimize", cost_usd: 1, points_7d: 0.5 }),
+    // A phase sharing its step (and so its points) with a plan-checker; the phase did not run alone.
+    line(7000, 8000, { ...B, role: "phase", phase: "P1", step: "phase P1", cost_usd: 4, points_7d: 2, exclusive: false }),
+    line(7000, 7500, { ...B, role: "plan-checker", step: "phase P1", cost_usd: 1, points_7d: 2, exclusive: true }),
+  ];
+  const w = (used_percentage: number, resets_at: number | null = R) => ({ used_percentage, resets_at }) as { used_percentage: number; resets_at: number };
+  const reading = (s: number, rate_limits: Reading["rate_limits"]): Reading => ({ captured_at: T + s, source: "probe", session_id: null, rate_limits });
+  const readings: Reading[] = [
+    reading(-100, { five_hour: w(5, T + 9000), seven_day: w(10) }),
+    reading(500, { seven_day: w(10.5) }), // no five_hour
+    reading(1000, { seven_day: w(11) }), // tick
+    reading(2000, { seven_day: w(12, null) }), // resets_at null: skipped
+    reading(3000, { seven_day: w(12.4) }),
+    reading(4000, { seven_day: w(13) }), // tick
+    reading(6000, null),
+    reading(7000, { seven_day: w(14.2) }), // tick
+    reading(9000, { seven_day: w(16) }), // a tick past the span
+  ];
+  const close = (actual: number | null, expected: number) => {
+    assert.ok(actual !== null && Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`);
+  };
+
+  it("sums dollars, and points once per run and step", () => {
+    const s = runStats(lines, readings);
+    assert.equal(s.lines, 7);
+    assert.equal(s.runs, 2);
+    close(s.dollars, 24);
+    assert.equal(s.unpriced, 1);
+    close(s.points, 8.5);
+    assert.equal(s.stepsWithPoints, 5);
+    assert.equal(s.stepsWithoutPoints, 1);
+    close(s.dollarsPerPoint, 24 / 8.5);
+  });
+
+  it("gives dollars per point tick to tick, pro-rating lines to the ticks' span", () => {
+    const s = runStats(lines, readings);
+    assert.deepEqual(s.tickToTick && { ...s.tickToTick, dollarsPerPoint: null }, { from: T + 1000, to: T + 7000, points: 3.2, dollars: 17, dollarsPerPoint: null });
+    close(s.tickToTick!.dollarsPerPoint, 17 / 3.2);
+    // One tick only: none.
+    assert.equal(tickToTick(lines.slice(0, 1), readings), null);
+    assert.equal(tickToTick(lines, []), null);
+  });
+
+  it("averages dollars per phase over phases only and all in, and the overhead share", () => {
+    const s = runStats(lines, readings);
+    assert.equal(s.phases, 3);
+    close(s.phaseDollars, 20);
+    close(s.dollarsPerPhase, 20 / 3);
+    close(s.dollarsPerPhaseAllIn, 8);
+    close(s.overheadShare, 4 / 24);
+  });
+
+  it("counts lines added per dollar by kind, all and without moved", () => {
+    const { linesPerDollar: l } = runStats(lines, readings);
+    assert.equal(l.missing, 5);
+    close(l.dollars, 12);
+    assert.deepEqual(Object.keys(l.byKind), ["code", "docs", "tests"]);
+    assert.equal(l.byKind.code!.addedExMoved, 80);
+    close(l.byKind.code!.perDollar, 100 / 12);
+    close(l.byKind.code!.perDollarExMoved, 80 / 12);
+    assert.equal(l.total.added, 160);
+    close(l.total.perDollar, 160 / 12);
+    close(l.total.perDollarExMoved, 140 / 12);
+  });
+
+  it("sets forecasts against actual points and counts outcomes per role", () => {
+    const s = runStats(lines, readings);
+    assert.deepEqual(s.forecasts, [
+      { run: "alpha@x", step: "phase P1", phase: "P1", budget: 4, actual: 3 },
+      { run: "alpha@x", step: "phase P2", phase: "P2", budget: 1.5, actual: 2 },
+    ]);
+    assert.deepEqual(s.outcomes, {
+      planner: { done: 1 },
+      phase: { done: 1, partial: 1, none: 1 },
+      retro: { none: 1 },
+      "optimization-applier": { none: 1 },
+      "plan-checker": { none: 1 },
+    });
+  });
+
+  it("selects by date, story and exclusive runs", () => {
+    const exclusive = selectLines(lines, { exclusive: true });
+    assert.equal(exclusive.length, 5);
+    assert.ok(exclusive.every((l) => l.run_id === "alpha@x"));
+    // The optimizer's story drops `opt-`.
+    assert.equal(selectLines(lines, { stories: ["alpha"] }).length, 5);
+    assert.equal(selectLines(lines, { since: "2026-12-01T01:00:00Z" }).length, 4);
+    assert.equal(selectLines(lines, { until: "2026-12-01" }).length, 7);
+    assert.equal(selectLines(lines, { until: "2026-11-30" }).length, 0);
+    // The exclusive run's span holds two ticks: 11 → 13, with half the P2 phase inside.
+    const s = runStats(exclusive, readings);
+    assert.equal(s.tickToTick?.points, 2);
+    close(s.tickToTick!.dollars, 13);
+  });
+
+  it("takes readings with no window, a null window or a null reset, and lines with no fields", () => {
+    const bare: Reading[] = [reading(0, { five_hour: undefined, seven_day: undefined }), reading(10, null), reading(20, { seven_day: w(3, null) })];
+    const s = runStats([{ proposal: "x.md", session: "a" }], bare);
+    assert.equal(s.tickToTick, null);
+    assert.equal(s.points, null);
+    assert.equal(s.dollarsPerPoint, null);
+    assert.equal(s.dollarsPerPhase, null);
+    assert.equal(s.overheadShare, null);
+    assert.equal(s.unpriced, 1);
+  });
+});

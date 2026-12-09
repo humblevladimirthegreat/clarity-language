@@ -14,7 +14,12 @@ import { z } from "zod";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
+import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
+import { planFile } from "./plan-paths.ts";
+import { endFields, startFields } from "./run-line.ts";
+import { planPhases } from "./run-queue-state.ts";
+import { mainCheckoutRoot } from "./token-report-story.ts";
 
 export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -122,7 +127,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
   const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd);
-  if (!launch.resume) recordStart(runs, { proposal: `${launch.id}.md`, role: launch.role, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
+  if (!launch.resume) recordStart(runs, { ...startFields(launch.cwd, launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
   const json = resultJsonPath(log);
@@ -136,8 +141,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   });
   closeSync(fd);
   closeSync(jsonFd);
-  // A resumed session's result reports the whole session's cost, so its fields replace the first launch's.
-  recordEnd(runs, session, { end: new Date().toISOString(), exit, ...finishOutput(json, log), ...sessionLineStats(launch.cwd, headStart) });
+  const end = new Date();
   let parsed: unknown | null = null;
   if (existsSync(result) && statSync(result).mtimeMs >= start.getTime()) {
     try {
@@ -146,7 +150,43 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
       parsed = null;
     }
   }
+  const lineStats = sessionLineStats(launch.cwd, headStart);
+  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  // A resumed session's `wall_ms` runs from its first launch's start, as its cost covers the whole session.
+  const first = launch.resume ? Date.parse(sessionField(runs, session, "start") ?? "") : NaN;
+  const since = Number.isNaN(first) ? start : new Date(first);
+  // A resumed session's result reports the whole session's cost, so its fields replace the first launch's.
+  recordEnd(runs, session, {
+    end: end.toISOString(),
+    exit,
+    ...finishOutput(json, log),
+    ...lineStats,
+    ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainRootOf(launch.cwd) }),
+    ...(launch.role === "planner" ? plannerFields(launch.cwd, launch.id, parsed) : {}),
+  });
   return { session, exit, result: parsed, log };
+}
+
+/** The main checkout of `cwd`; `cwd` itself when git cannot say. */
+function mainRootOf(cwd: string): string {
+  try {
+    return mainCheckoutRoot(cwd);
+  } catch {
+    return cwd;
+  }
+}
+
+/**
+ * The planner's line's own fields, from what it leaves in `cwd`: `phases_planned`, the phases of its plan of `id`
+ * (`planPhases`), absent when it wrote none (a blocked planner); and `small`, its result file's, absent when that
+ * file was not read.
+ */
+export function plannerFields(cwd: string, id: string, result: unknown): Record<string, unknown> {
+  const fields: Record<string, unknown> = {};
+  const file = planFile(cwd, id);
+  if (file !== null) fields.phases_planned = planPhases(readFileSync(file, "utf8")).length;
+  if (result !== null && typeof result === "object") fields.small = (result as { small?: unknown }).small === true;
+  return fields;
 }
 
 /** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
@@ -230,10 +270,21 @@ export function readCosts(cwd: string, id: string): Map<string, number> {
   return sessionCosts(runsPath(cwd), `${id}.md`);
 }
 
-export type Reading = { used: number; resetsAt: number };
+/**
+ * One usage reading: the 7-day window's used percentage and reset time, and the probe's raw windows (`windows`; a
+ * fake's reading may lack them, read then as `readingWindows` says).
+ */
+export type Reading = { used: number; resetsAt: number; windows?: UsageReading };
 
-/** The usage script's `--json` output, the fields read here. */
-const UsageJson = z.object({ rate_limits: z.object({ seven_day: z.object({ used_percentage: z.number(), resets_at: z.number() }).optional() }).optional() });
+/** A reading's two windows: its `windows`, else its 7-day fields as the 7-day window and no 5-hour one. */
+export function readingWindows(r: Reading): UsageReading {
+  return r.windows ?? { five_hour: null, seven_day: { used_percentage: r.used, resets_at: r.resetsAt } };
+}
+
+const UsageWindowJson = z.object({ used_percentage: z.number(), resets_at: z.number() });
+
+/** The usage script's `--json` output, the fields read here. A 5-hour window that is null or malformed reads as null. */
+const UsageJson = z.object({ rate_limits: z.object({ seven_day: UsageWindowJson.optional(), five_hour: UsageWindowJson.nullish().catch(null) }).optional() });
 
 /** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when it fails. */
 export function readUsage(cwd: string, label: string): Reading | null {
@@ -243,7 +294,10 @@ export function readUsage(cwd: string, label: string): Reading | null {
     const json = UsageJson.safeParse(JSON.parse(r.stdout));
     if (!json.success) return null;
     const w = json.data.rate_limits?.seven_day;
-    return w ? { used: w.used_percentage, resetsAt: w.resets_at } : null;
+    if (!w) return null;
+    const seven_day = { used_percentage: w.used_percentage, resets_at: w.resets_at };
+    const five = json.data.rate_limits?.five_hour;
+    return { used: w.used_percentage, resetsAt: w.resets_at, windows: { five_hour: five ? { used_percentage: five.used_percentage, resets_at: five.resets_at } : null, seven_day } };
   } catch {
     return null;
   }

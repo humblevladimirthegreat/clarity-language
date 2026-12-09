@@ -6,24 +6,13 @@ import os from "node:os";
 import path from "node:path";
 
 import type { StoryState } from "./backlog.ts";
+import { lineRole, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
 
-/** One line of `full-runs.jsonl`: a `claude -p` session the runner launched, the fields read here. */
-export type FullRunLine = {
-  proposal: string;
-  session: string;
-  role?: string;
-  phase?: string;
-  tag?: string;
-  start?: string;
-  end?: string;
-  exit?: number;
-  cost_usd?: number;
-  report?: string;
-  [key: string]: unknown;
-};
+/** One line of `full-runs.jsonl`, the old name of `RunLine`. */
+export type FullRunLine = RunLine;
 
 /** One session of a story's run, from its state file or its session records; `file` is its transcript, or null. */
 export type StorySession = {
@@ -45,7 +34,7 @@ export type StoryRun = {
   storyFile: string;
   /** The epic's file name, or null for a lone story. */
   epic: string | null;
-  fullRuns: FullRunLine[];
+  fullRuns: RunLine[];
   sessions: StorySession[];
   /** The sessions whose transcript is in no project folder of this repo. */
   missing: string[];
@@ -92,20 +81,13 @@ export function repoProjectDirs(mainRoot: string, projects?: string): string[] {
     .map((name) => path.join(root, name));
 }
 
-/** The lines of the JSONL file `file` whose `proposal` is one of `proposals`; [] when it is missing. */
-function runLines(file: string, proposals: string[]): FullRunLine[] {
-  if (!fs.existsSync(file)) return [];
-  return fs
-    .readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((l) => {
-      try {
-        const o = JSON.parse(l) as FullRunLine;
-        return o && typeof o.session === "string" && proposals.includes(o.proposal) ? [o] : [];
-      } catch {
-        return [];
-      }
-    });
+/**
+ * The lines of the JSONL file `file` of story `id`: its `story` when the line has one, else its `proposal` `<id>.md` or
+ * `opt-<id>.md`; [] when the file is missing.
+ */
+function runLines(file: string, id: string): RunLine[] {
+  const proposals = [`${id}.md`, `opt-${id}.md`];
+  return readRunLines(file).filter((o) => (typeof o.story === "string" ? o.story === id : proposals.includes(o.proposal)));
 }
 
 /**
@@ -122,10 +104,9 @@ export function resolveStory(mainRoot: string, id: string, projects?: string): S
   const epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
   const stateFile = storyStateFile(mainRoot, id);
   const state = fs.existsSync(stateFile) ? (JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState) : {};
-  const proposals = [`${id}.md`, `opt-${id}.md`];
   const seen = new Set<string>();
   const fullRuns = [path.join(mainRoot, "tmp", "state", "full-runs.jsonl"), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]
-    .flatMap((f) => runLines(f, proposals))
+    .flatMap((f) => runLines(f, id))
     .filter((l) => {
       const key = `${l.session}|${l.start ?? ""}`;
       if (seen.has(key)) return false;
@@ -141,8 +122,9 @@ export function resolveStory(mainRoot: string, id: string, projects?: string): S
     return {
       id: sid,
       file: dir ? path.join(dir, `${sid}.jsonl`) : null,
-      role: line?.role ?? (line?.phase ? "conductor" : "unknown"),
-      phase: line?.phase ?? null,
+      // A phase line (schema 2's `phase`, or a schema 1 line with a phase and no role) shows as the conductor.
+      role: !line ? "unknown" : lineRole(line) === "phase" ? "conductor" : lineRole(line),
+      phase: line?.phase === undefined || line.phase === null ? null : String(line.phase),
       tag: line?.tag ?? null,
       start: line?.start ?? null,
       end: line?.end ?? null,
@@ -432,9 +414,12 @@ const runCheckout = (checkout: string, id: string): boolean => {
  */
 export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[]): string[] {
   const out = ["## Phases", ""];
-  const phases = [...new Set(run.sessions.filter((s) => s.role === "conductor" && s.phase).map((s) => s.phase!))];
-  for (const phase of phases) {
-    const launches = run.sessions.filter((s) => s.role === "conductor" && s.phase === phase);
+  // Grouped by label, so a story's `"1"` and `"P1"` launches are one phase, named as its first launch spells it.
+  const label = (s: StorySession): string | undefined => (s.role === "conductor" ? phaseLabel(s.phase) : undefined);
+  const groups = [...new Set(run.sessions.flatMap((s) => label(s) ?? []))];
+  for (const group of groups) {
+    const launches = run.sessions.filter((s) => label(s) === group);
+    const phase = launches[0]!.phase;
     let total = 0;
     let own = 0;
     let slowest: { minutes: number; label: string } | null = null;
@@ -465,6 +450,6 @@ export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: 
     const tries = launches.length > 1 ? ` · ${launches.length} launches` : "";
     out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock}`);
   }
-  if (!phases.length) out.push("No phase sessions.");
+  if (!groups.length) out.push("No phase sessions.");
   return out;
 }

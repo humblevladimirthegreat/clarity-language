@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
-import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, recordEnd, recordStart, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -183,6 +183,24 @@ describe("conduct run record", () => {
     assert.equal(line.cache_read_tokens, 5005);
     assert.equal(line.end, "t3");
     assert.deepEqual(finishOutput(join(dir, "missing.json"), log), {});
+  });
+
+  it("maps the report's outcome, units and verify line, and a missing report to failed", () => {
+    const report = (outcome: string, checks: string) => `# Phase 1\n\n**Outcome:** ${outcome}\n**Units:** 3\n**Checks:** ${checks}\n**Incidents:** none\n`;
+    assert.deepEqual(reportFields(report("DONE", "npm test passed; `verify: PASS`")), { outcome: "done", units_done: 3, verify: "pass" });
+    assert.deepEqual(reportFields(report("BLOCKED", "Verify: fail (grammar rows)")), { outcome: "stopped", units_done: 3, verify: "fail" });
+    assert.deepEqual(reportFields(report("PARTIAL", "verify: FAIL, then verify: PASS after the fix")), { outcome: "partial", units_done: 3, verify: "pass" });
+    assert.deepEqual(reportFields(report("DONE", "npm test only")), { outcome: "done", units_done: 3, verify: null });
+    assert.deepEqual(reportFields("no outcome here"), { outcome: "failed", units_done: 0, verify: null });
+    assert.deepEqual(reportFields(null), { outcome: "failed" });
+  });
+
+  it("gives the phase's place and planned units, and nothing for a phase the plan does not list", () => {
+    assert.deepEqual(planFields(TWO, "P2"), { phase_index: 2, units_planned: 1 });
+    assert.deepEqual(planFields(TWO, "1"), { phase_index: 1, units_planned: 2 });
+    assert.deepEqual(planFields(TWO, "P9"), {});
+    const consolidated = TWO.replace(/^- \*\*P1[^\n]*\n(?: [^\n]*\n)*/m, "");
+    assert.deepEqual(planFields(consolidated, "P2"), { phase_index: 2, units_planned: 1 });
   });
 });
 

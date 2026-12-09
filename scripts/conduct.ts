@@ -12,13 +12,16 @@
 // AGENTS.md (`claude -p --agent` ignores the agent file's `omitClaudeMd`), and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 // so `claude -p` waits for a running worker instead of terminating after 600s. The conductor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
 // the process runs with `--output-format json`: its result object goes to tmp/logs/conduct-<name>-phase-<N>.json, and its
-// stderr and, at exit, its final text to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one
-// line is appended to tmp/state/full-runs.jsonl (the plan's file name under the key `proposal`, phase, rest, session, start); at exit that line is
-// rewritten in place with end and exit added, and the cost fields of the result (`parseResult`: cost_usd from
-// `total_cost_usd`, turns, api_ms, token counts, cost per model; a launcher that died keeps the start fields only), and
-// the git line counts of what the session committed (`head_start` on the start line; `head_end`, files_changed,
-// lines_added, lines_removed, lines_modified at exit; scripts/lib/git-line-stats.ts). One
-// result line is printed at exit:
+// stderr and, at exit, its final text to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one schema 2
+// line (scripts/lib/full-runs-line.ts) is appended to tmp/state/full-runs.jsonl: schema, role `phase`, story, epic
+// (`startFields`, scripts/lib/run-line.ts), the plan's file name under the key `proposal`, phase (as `phaseLabel`
+// spells it), phase_index and units_planned (the phase's place and unit count in the plan; absent when the plan does
+// not list it), rest, session, start and head_start. At exit that line is rewritten in place with: end, exit and
+// report (the report's path); the cost fields of the result (`parseResult`: cost_usd from `total_cost_usd`, turns,
+// api_ms, token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what
+// the session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
+// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); and the
+// report's outcome, units_done and verify (`reportFields`). One result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
 // It exits 2 when the phase's wave holds more units than this machine's unit cap (`MAX_WORKERS`;
@@ -36,9 +39,12 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { phaseLabel } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
-import { nextPhase, planPhases } from "./lib/run-queue-state.js";
+import { endFields, startFields } from "./lib/run-line.js";
+import { nextPhase, phaseUnits, planPhases, reportOutcome, reportUnits, type RunPhase } from "./lib/run-queue-state.js";
+import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
@@ -115,10 +121,45 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
  */
 export function isLastPhase(text: string, phase: string): boolean {
   const phases = planPhases(text);
-  const bare = (name: string): string => name.trim().replace(/^(phase\s*|p)/i, "").toLowerCase();
-  const found = phases.find((p) => bare(p.name) === bare(phase));
+  const found = phases[phaseIndex(phases, phase)];
   if (!found) return false;
   return nextPhase(phases, [], found.name) === undefined;
+}
+
+/** The index in `phases` of the phase `phase` names, matched as `findPhase` does (`P2`, `p2` and `2` all name `P2`); -1 when none. */
+function phaseIndex(phases: RunPhase[], phase: string): number {
+  const bare = (name: string): string => name.trim().replace(/^(phase\s*|p)/i, "").toLowerCase();
+  return phases.findIndex((p) => bare(p.name) === bare(phase));
+}
+
+/**
+ * The plan fields of a conductor's start line: `phase_index`, the phase's 1-based place in the plan, and
+ * `units_planned`, its units (wave and tail); empty when the plan does not list the phase. Consolidation deletes each
+ * finished phase from the plan's list, so a numbered phase (`P<n>`, or a bare number) takes its place from its number,
+ * and only another label takes its place in the list.
+ */
+export function planFields(text: string, phase: string): Record<string, unknown> {
+  const phases = planPhases(text);
+  const i = phaseIndex(phases, phase);
+  if (i < 0) return {};
+  const numbered = /^\s*(?:phase\s*|p)?(\d+)\s*$/i.exec(phase);
+  return { phase_index: numbered ? Number(numbered[1]) : i + 1, units_planned: phaseUnits(phases[i]!) };
+}
+
+/**
+ * The report fields of a conductor's exit line, from the report's text (null when the report is missing or was not
+ * written during this run): `outcome` (`DONE` → `done`, `PARTIAL` → `partial`, `BLOCKED` → `stopped`, else `failed`),
+ * `units_done` (its **Units:**) and `verify` (`pass` or `fail`, the last `verify: PASS` or `verify: FAIL` on its
+ * **Checks** line, any case; null when that line names none). Only `outcome` when there is no report.
+ */
+export function reportFields(text: string | null): Record<string, unknown> {
+  if (text === null) return { outcome: "failed" };
+  const outcomes = { DONE: "done", PARTIAL: "partial", BLOCKED: "stopped" } as const;
+  const found = reportOutcome(text);
+  const checks = /^.*Checks:?\**:?(.*)$/m.exec(text)?.[1] ?? "";
+  const verdicts = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
+  const last = verdicts.at(-1)?.[1]?.toLowerCase();
+  return { outcome: found ? outcomes[found] : "failed", units_done: reportUnits(text), verify: last === "pass" || last === "fail" ? last : null };
 }
 
 /** The `claude` arguments for one conductor process; `last` says the phase is the plan's last. */
@@ -301,8 +342,9 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   let last = false;
+  let text: string | null = null;
   try {
-    const text = readFileSync(plan, "utf8");
+    text = readFileSync(plan, "utf8");
     const capped = phaseOverCap(text, args.phase, unitCap());
     last = isLastPhase(text, args.phase);
     if (capped) throw new Error(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
@@ -327,7 +369,16 @@ async function main(): Promise<void> {
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
-  recordStart(runs, { proposal: `${args.name}.md`, phase: args.phase, rest: args.rest, session, start: start.toISOString(), head_start: headStart });
+  recordStart(runs, {
+    ...startFields(REPO_ROOT, args.name, "phase"),
+    proposal: `${args.name}.md`,
+    phase: phaseLabel(args.phase),
+    ...(text === null ? {} : planFields(text, args.phase)),
+    rest: args.rest,
+    session,
+    start: start.toISOString(),
+    head_start: headStart,
+  });
   const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
@@ -341,7 +392,17 @@ async function main(): Promise<void> {
   closeSync(jsonFd);
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
-  recordEnd(runs, session, { end: end.toISOString(), exit, report: reportRel(args.name, args.phase), ...finishOutput(json, log), ...sessionLineStats(REPO_ROOT, headStart) });
+  const lineStats = sessionLineStats(REPO_ROOT, headStart);
+  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  recordEnd(runs, session, {
+    end: end.toISOString(),
+    exit,
+    report: reportRel(args.name, args.phase),
+    ...finishOutput(json, log),
+    ...lineStats,
+    ...endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) }),
+    ...reportFields(ok ? readFileSync(report, "utf8") : null),
+  });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));
   process.exit(ok ? exit : exit || 1);
 }

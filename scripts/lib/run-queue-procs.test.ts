@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
-import { changedFiles, classifyGit, git, makeWorktree, remoteTip, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { resultJsonPath } from "../conduct.ts";
+import { type AgentLaunch, changedFiles, classifyGit, git, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -235,5 +236,97 @@ describe("run-queue procs: subagent spans", () => {
       else process.env.CLAUDE_CONFIG_DIR = saved;
       rmSync(config, { recursive: true, force: true });
     }
+  });
+});
+
+describe("run-queue procs: agent lines", () => {
+  let dir = "";
+  let root = "";
+  const saved: Record<string, string | undefined> = {};
+  const logs: string[] = [];
+
+  before(() => {
+    for (const key of [...Object.keys(process.env).filter((k) => k.startsWith("GIT_")), "PATH", "TOKEN_REPORT_PROJECTS", "STUB_RESULT", "STUB_RESULT_PATH"]) saved[key] = process.env[key];
+    for (const key of Object.keys(saved).filter((k) => k.startsWith("GIT_"))) delete process.env[key];
+    dir = mkdtempSync(join(tmpdir(), "run-queue-procs-agent-"));
+    root = join(dir, "repo");
+    mkdirSync(root);
+    must(root, "init", "-q", "-b", "main");
+    must(root, "config", "user.name", "t");
+    must(root, "config", "user.email", "t@example.com");
+    must(root, "config", "commit.gpgsign", "false");
+    writeFileSync(join(root, "f.txt"), "one\n");
+    must(root, "add", "-A");
+    must(root, "commit", "-q", "-m", "base");
+    // A stub `claude`: it writes the result file the test names, then prints a result object. It waits first, as a
+    // file's mtime comes from a coarse clock that can lag the launch's start by a few milliseconds.
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    const stub = ["#!/bin/sh", 'if [ -n "$STUB_RESULT_PATH" ]; then sleep 0.05; printf \'%s\' "$STUB_RESULT" > "$STUB_RESULT_PATH"; fi', "printf '%s' '{\"type\":\"result\",\"result\":\"done\",\"total_cost_usd\":0.5}'", ""];
+    writeFileSync(join(bin, "claude"), stub.join("\n"), { mode: 0o755 });
+    mkdirSync(join(dir, "projects"));
+    process.env.PATH = `${bin}:${saved.PATH ?? ""}`;
+    process.env.TOKEN_REPORT_PROJECTS = join(dir, "projects");
+  });
+
+  afterEach(() => {
+    delete process.env.STUB_RESULT;
+    delete process.env.STUB_RESULT_PATH;
+  });
+
+  after(() => {
+    for (const log of logs) for (const file of [log, resultJsonPath(log)]) rmSync(file, { force: true });
+    rmSync(dir, { recursive: true, force: true });
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  /** Runs one agent through `runAgent` in the temp repo and returns its line of full-runs.jsonl. */
+  async function lineOf(launch: Omit<AgentLaunch, "model" | "effort" | "prompt" | "cwd">): Promise<Record<string, unknown>> {
+    const run = await runAgent({ model: "opus", effort: "high", prompt: "go", cwd: root, ...launch });
+    logs.push(run.log);
+    assert.equal(run.exit, 0);
+    const lines = readFileSync(join(root, "tmp", "state", "full-runs.jsonl"), "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    const mine = lines.filter((l) => l.session === run.session);
+    assert.equal(mine.length, 1);
+    return mine[0]!;
+  }
+
+  it("writes a schema 2 line: role, story and wall_ms beside the cost", async () => {
+    const line = await lineOf({ role: "retro", id: `rqp-one-${process.pid}` });
+    assert.equal(line.schema, 2);
+    assert.equal(line.role, "retro");
+    assert.equal(line.story, `rqp-one-${process.pid}`);
+    assert.equal(line.proposal, `rqp-one-${process.pid}.md`);
+    assert.equal(typeof line.wall_ms, "number");
+    assert.equal(line.cost_usd, 0.5);
+    assert.ok(!("phases_planned" in line) && !("small" in line));
+  });
+
+  it("names an opt- id's story without the prefix, its proposal with it", async () => {
+    const line = await lineOf({ role: "optimization-applier", id: `opt-rqp-two-${process.pid}` });
+    assert.equal(line.story, `rqp-two-${process.pid}`);
+    assert.equal(line.proposal, `opt-rqp-two-${process.pid}.md`);
+  });
+
+  it("gives a planner's line its plan's phase count and its result's small; a resume keeps the line's start", async () => {
+    const id = `rqp-three-${process.pid}`;
+    mkdirSync(join(root, "docs", "plans", "ready"), { recursive: true });
+    writeFileSync(join(root, "docs", "plans", "ready", `${id}.md`), ["### Phases", "", "- **P1 One.** No wave; Tail: S1.", "- **P2 Two.** No wave; Tail: S2.", ""].join("\n"));
+    process.env.STUB_RESULT_PATH = resultPath(root, { id, role: "planner" });
+    process.env.STUB_RESULT = JSON.stringify({ outcome: "planned", small: true });
+    const line = await lineOf({ role: "planner", id });
+    assert.equal(line.phases_planned, 2);
+    assert.equal(line.small, true);
+    const resumed = await lineOf({ role: "planner", id, tag: "revise", resume: line.session as string });
+    assert.equal(resumed.start, line.start);
+    assert.equal(resumed.wall_ms, Date.parse(resumed.end as string) - Date.parse(line.start as string));
+    // The revision wrote no result file of its own: its `small` is unread, so the first launch's stays.
+    assert.equal(resumed.small, true);
   });
 });
