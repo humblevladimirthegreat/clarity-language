@@ -184,7 +184,7 @@ export type ClauseScope = {
  */
 export const PAIR_ROWS: readonly PairRow[] = derivePairRows();
 
-/** Families that never pair (interpreter.md#pair-table, "Never in a pair"). */
+/** Families that never pair (interpreter.md#pair-table). */
 const NEVER_PAIRS = new Set<FrameFamily>(["bar", "quote", "unknown"]);
 
 function pairKey(a: FrameFamily, b: FrameFamily): string {
@@ -509,7 +509,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {
-          // *No K* (`zul` + kind) binds as *every K* does; its denial rides in the binder (interpreter.md `joinSeries:u:kind`).
+          // *No K* (`zul` + kind) binds as *every K* does; its denial rides in the binder.
           const binder = frame("joinSeries:u:kind", join);
           if (binder) frames.push(binder);
         }
