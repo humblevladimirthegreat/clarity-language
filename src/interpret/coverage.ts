@@ -106,7 +106,10 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
   };
 
   const frame = (f: Frame, r: Reading, held: Set<LexWord>): void => {
-    for (const w of f.words) hit(w, r, `frame:${f.key}`, held, false, f);
+    // A new member's frame word is its hosted term's head. When another host met that term first (a join's shared
+    // hook, as in `zual ul banaham`), the word already has its place there.
+    const placed = f.hosted?.kind === "thing" && hostedSeen.has(f.hosted) ? f.hosted.head : undefined;
+    for (const w of f.words) if (w !== placed) hit(w, r, `frame:${f.key}`, held, false, f);
     const inside = within(held, f.words);
     term(f.party, r, inside);
     term(f.hosted, r, inside, true);
