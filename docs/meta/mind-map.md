@@ -35,14 +35,14 @@ Each part of a reading is drawn by the slot the reader put it in, which is its r
 
 | Reader class | Where the reading holds it | On the map |
 |--------------|----------------------------|------------|
-| frame | A reading's, term's, detail's or list's `frames`, and each frame's `inner` | A badge on the node it sits on, always visible, with `frameLabel(frame)` as its text. The frame's `content`, hosted term (role `b`), party and details are children of that node, and fold |
+| frame | A reading's, term's, detail's or list's `frames`, and each frame's `inner` | A badge on the node it sits on, always visible, with `frameLabel(frame)` as its text; a frame in another's `inner` is a badge inside its outer frame's badge (`inner`). The frame's `content`, hosted term (role `b`), party and details are children of that node, and fold |
 | detail | A claim's, term's, frame's or list's `details` | A child node with its own badges, folded below depth 2 |
 | label | The claim's verb, or its predicate when there is no verb; a term's head | The node's own wording; the label term's frames and details go to that node |
 | link | A reading's `links` with a `link` row | A cross-link marker, a shared item or a pair marker ([links](#links)) |
 
 - **Lift the kind, fold the content.** A clause with an *although* dependent carries the `although` badge at depth 1; what the dependent says folds below it.
 - **An `unknown` frame is a badge**, like every other frame, never folded. `frameLabel` names it, so a construction with no table row and a new frame family both get a badge with no change here.
-- **An unsettled pair is shown, never resolved.** When a reading's `unordered` holds two frames, both badges stay, and the node records the pair (`unordered`, indexes into its badges). The card marks it *order not settled*; neither badge is put inside the other.
+- **An unsettled pair is shown, never resolved.** When a reading's `unordered` holds two frames, both badges stay, and the node records the pair (`unordered`, indexes into its top-level badges; a pair naming a nested frame is dropped). The card marks it *order not settled*; neither badge is put inside the other.
 - **A carried frame is a badge on the clause that receives it.** A stance or holder carried to the next sentence reaches that sentence as a `carriedFrame` link holding the frame. The map draws the link's frame as a badge, by `frameLabel`, on the receiving clause, keyed on the link's kind, since the receiving sentence's claim is no longer the speaker's plain claim. Once the reader gives `carry:*` keys the class `link`, the same link also draws as a cross-link to the sentence that carried it.
 
 ### Brackets
@@ -63,7 +63,7 @@ The link layer (`linkLayer`) keeps a reading's link only when `classOf(link.key)
 | `verbShared` | A shared item on the bracket of the joined verbs, with no badge |
 | `pairing` | Pair markers (①, ②, … then *(n)*) on the n-th members of each list, numbered from 1 over the whole passage. On joined verbs they sit on the verbs, not on the clause. Each list keeps its place and its text order |
 
-- **Ends with no node.** A link that starts at a word with no node (a linker, a frame word, a stand-in) starts at the deepest node whose words span it. A target that is a list's join word points at the node that holds the list's bracket, worded as the whole list. Any other end with no node drops the link, and so does a link from a node to itself.
+- **Ends with no node.** A link that starts at a word with no node (a linker, a frame word, a stand-in) starts at the deepest node whose words span it. A target that is a list's join word points at the node that holds the list's bracket, worded as the whole list, and the link names that bracket (its index among the node's brackets). Any other end with no node drops the link, and so does a link from a node to itself.
 - **A marker names its target** by id, label and path from the root. When the target sits in a folded branch, the marker reads *also in: …*, and activating it unfolds the path.
 - **Kinds with no rule yet:** `listener`, `addressees`, `covarying`, `discourse`, `polar` and `topic` are links in the reader's table but draw nothing. A linking construction the map should show gets its row in the [classification table](interpreter.md#classification-table) first, then a rule here.
 
@@ -96,7 +96,7 @@ The Vue components under `docs/grammar/.vitepress/` read only `MapNode` and hold
 | `MindMap.vue` | Prop `tree: MapNode`. Holds the view state: the folded ids, the depth (1 to 3, kept in `localStorage` under `mind-map-depth`, falling back to 2), the English toggle and the outlined ids. At 640px and wider it lays out the visible nodes with `layoutMap` and draws each in a `treeitem` over one SVG layer of parent links, brackets and cross-link lines; narrower, it renders `MindMapOutline.vue` with the same state |
 | `MindMapNode.vue` | One node's card: props `node`, `english`, `folded`, `outlined`; emits `toggle()`, `point(target)` on hover and focus of a marker, and `reveal(path)` when a marker is activated. With `english`, the gloss shows and the Ageben word goes in the title. The optional prop `linkView`, which both views pass, words each marker: a marker whose target is folded reads *also in: A > B*, as the CLI prints it |
 | `MindMapOutline.vue` | The phone view: an indented outline of the same tree, with the same folds, badges and markers, each row a `MindMapNode.vue` |
-| `lib/mind-map-layout.ts` | `layoutMap(root, folded, sizes, options?)`: places the visible nodes with `d3-hierarchy`'s tidy tree, left to right, from measured sizes; returns the nodes, parent links, bracket boxes and cross-link lines. A cross-link to a folded node ends on its nearest visible ancestor, drawn faded. Also `visibleNodes`, `bracketLabel`, and `alsoIn` and `linkView`, which word a marker whose target is folded |
+| `lib/mind-map-layout.ts` | `layoutMap(root, folded, sizes, options?)`: places the visible nodes with `d3-hierarchy`'s tidy tree, left to right, from measured sizes; returns the nodes, parent links, bracket boxes and cross-link lines. A cross-link to a folded node ends on its nearest visible ancestor, drawn faded. A cross-link that names a bracket (`CrossLink.bracket`, a link to a list) ends at the midpoint of that bracket's line while its owner is unfolded. Also `visibleNodes`, `bracketLabel`, and `alsoIn` and `linkView`, which word a marker whose target is folded |
 | `composables/useMapKeys.ts` | The keys both views share: Up and Down by text order, Home and End, Right unfolds or enters, Left folds or goes to the parent, Enter and Space toggle. One tab stop per tree; a fold that hides the focused node moves focus to its nearest visible ancestor |
 
 On Inspect, `GlossViewer.vue` shows a Gloss / Map switch once the tables load (Gloss by default, not stored). The Map view renders `MindMap.vue` inside `<ClientOnly>`, from `mindMap(text, result.parsed, { tables })`.
@@ -106,7 +106,7 @@ On Inspect, `GlossViewer.vue` shows a Gloss / Map switch once the tables load (G
 `npm run -s mind-map -- [--depth N | --all] [--file F] '<text>' …` prints each passage as a `---` line, the text, then its outline, one node per line:
 
 ```text
-[①] kind [role] [emoji] label (gloss) [badge]… {order not settled: a / b} -> <linkKind> <label> (also in: A > B) +N
+[①] kind [role] [emoji] label (gloss) [badge [inner]…]… {order not settled: a / b} -> <linkKind> <label> (also in: A > B) +N
 ```
 
 A bracket prints as `bracket <join> [badges]: m1, m2` before its first member, with a `shared <node>` line per shared item. `--depth N` (1 to 3, default 2) prints what the view at that depth shows, `--all` prints every node, and `--file F` reads passages separated by `---` lines. Past 80 lines the outlines go to `tmp/logs/mind-map-last.txt`, with one summary line per passage on stdout.
