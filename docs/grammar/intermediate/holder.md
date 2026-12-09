@@ -20,7 +20,7 @@ To report what someone else thinks or feels, you join their name onto the word t
 ### Naming whose view a sentence gives {#naming-a-holder}
 <!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l` / `-m` / `-r`): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m` when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`, never a seam. A holder carries forward like a channel until a new frame; on MAY the holder carries, the MAY covers only its own sentence. Holder word ending: `-n` a name; `-r` someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x` after the ending = the person and their associates (`theyomazozonx`); `-lx` on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`) can be the holder. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 5 (src/grammar/knowing/holder.ts)
+rows: 6 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 family holder | seat body | order covers | forms xFamily:holder/clause
   covers: view (premises wrapped)
@@ -40,6 +40,11 @@ row word.xFamily.holder | word | allowed
   also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   reject: theyomeyenx zalazun vudurul.
+row resolve.carry.holder | reach | allowed
+  slot: th {parser.HOLDER_HOST_KINDS} -l|m|r +x
+  reach: priorSentence
+  reads: link | key carry:holder
+  accept: zalazun theyomazozon vudurul. zalazun vehohel.
 row holderSeamW | word | allowed | rejects holderSeamW
   slot: th {parser.HOLDER_HOST_KINDS} -l|m|r
   predicate: isHolderSeamW (kept as code)
