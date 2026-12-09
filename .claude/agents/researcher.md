@@ -28,6 +28,22 @@ Beyond the generated rule: there are no speakers, so a changed grammar costs no 
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
+- Grammar pages are the authority on the language; parser code is not design authority until it matches them.
+- **Agent summaries first:** for a grammar section's rules, read its summary (`npm run -s outline -- --summaries PAGE`) before its prose, and read the prose only where the summary leaves a question open.
+- List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
+- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.
+- Run a repo-wide grep with `-l` or `-c` first.
+- When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
+- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
+- Write scripts as files and run them, never inline heredocs, `node -e` or `python -c`.
+- Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.
+- Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
+- Batch Ageben probes: gather every form a task will cite, test or propose, then check them in one `parse.mjs` call (and one `find.mjs --batch` or `reading.mjs` file), never one call per question.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report

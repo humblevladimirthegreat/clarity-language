@@ -35,6 +35,12 @@ When your prompt names a brief file, read that file first, in full: it is your b
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
+- Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
+- When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
+- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report

@@ -27,6 +27,23 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- To find the page that owns a subject, grep for it in `AGENTS.md`'s *Sources of truth* tables; never read the whole file.
+- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
+- List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
+- When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
+- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
+- `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.
+- `npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.
+- A parser change ships with its grammar edit: a change to what the parser accepts, rejects, or how it reads a form lands with the owning grammar page's edit (plus `unassigned-reserved.md` for a newly rejected spelling), and a new construction's grammar row states its classification key (`docs/meta/interpreter.md`, classification table).
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- Move a tracked file with `git mv`, and fix every link to it in the same change.
+- Commit before and after any tool's large `--write`, so its diff stands alone.
+- Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
+- Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first; when the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` and take the file the unit's task names.
+- A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
+- Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report

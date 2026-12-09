@@ -35,6 +35,10 @@ Commit each story alone, as soon as you decide it: `git add <path>` and `git com
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
+- Run each long command (`npm test`, `npm run engine-diff`) in its own Bash call, in the foreground.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report

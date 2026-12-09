@@ -40,6 +40,15 @@ A conductor launches you to write or top up the translation checkpoint on one to
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
+- Orthography: `th` is one letter, and there is no `t`. No hyphen after the PoS letter. Native text is lowercase; capitals only inside foreign payloads. Prefer published lexicon roots when the gloss matches.
+- Examples carry no leading assertion turn when it is omissible. **`SELF`** is the reader's name, only where the name is the form (greeting, self-introduction); plain *I* is not the slot.
+- Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
+- When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
+- Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`.
+- Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report

@@ -20,6 +20,18 @@ Check with `npm run verify -- --changed` only, never the full `npm run verify`, 
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
+- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.
+- Run a repo-wide grep with `-l` or `-c` first.
+- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
+- Tests: `npm test -- FILE` for one file, plus `--test-name-pattern=NAME` for one test; never a bare `tsx --test` or `npx vitest`.
+- `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.
+- `npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.
+- Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
+- A hook that denies or nudges calls `logFire` from `scripts/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- Commit only the paths you changed: `git add <paths>` and `git commit -m "<message>" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 <!-- /generated -->
 
 ## Stop and report
