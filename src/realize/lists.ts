@@ -118,6 +118,11 @@ export type ListStyle = {
    * extra nouns come before it (`[b-Ahelan | v-tell]`).
    */
   item?: boolean;
+  /**
+   * The ending each hosted phrase's new-member frame records (frames-binder.ts): a shared hook's landmark after an
+   * *everything* join brings one in (`zual ul banaham`, of-relations.md), and the list writes it on that ending.
+   */
+  hostedEndings?: ReadonlyMap<MeaningTerm, Ending>;
 };
 
 /**
@@ -214,6 +219,11 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
   return writers.shared(detail);
 }
 
+/** A SHARED extra-noun hook that describes each member (of-relations.md: `zual ul banaham`, *everything from a town*). */
+function sharedHook(detail: MeaningDetail): boolean {
+  return detail.key === "hookJob:extraNoun" && detail.values.role === "distribute";
+}
+
 /**
  * The side of the join a SHARED word takes (a host slot): a collective's from its row (`shared.collective`'s
  * `preferSlot`, collectives.md#adjectives-g), any other's after the join.
@@ -251,6 +261,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   const hooked = joins.findIndex((values) => values?.hook !== undefined);
   // Only the first unnamed member's ending is in the view; a later one gets none, and its writer says so.
   let first = true;
+  const outside: string[] = [];
   // Each later fence closes the ones before it, so they are one unit inside it (`[[z-everything | g-cat] | z-not]`).
   // A join on -n makes its whole fence a name, the fences it closes included (in-clause-hooks.md#in-clause,
   // proper-names.md#titled-phrases), unless it is the kind itself (universals-domains.md#kind-reference).
@@ -260,7 +271,8 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const done = before.length > 1 ? [`[${before.join(" | ")}]`] : before;
     return [...done, ...own];
   }, []);
-  return pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`;
+  const whole = pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`;
+  return [whole, ...outside].join(" | ");
 
   /** The kind itself (universals-domains.md#kind-reference): `zuan` with no items and the kind as a SHARED `/ɡ/` word. */
   function isKind(part: (typeof parts)[number], i: number): boolean {
@@ -279,7 +291,12 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     });
     const values = joins[i];
     if (!values) return members;
-    const sharedDetails = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
+    const allShared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
+    // A shared extra-noun hook (of-relations.md: `zual ul banaham`) follows the whole list, outside its unit, as it reads.
+    const hooks = allShared.filter(sharedHook);
+    if (hooks.length && i !== parts.length - 1) throw noRule("a shared extra-noun hook on a fence before the last");
+    outside.push(...hooks.map((detail) => attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER)));
+    const sharedDetails = allShared.filter((detail) => !sharedHook(detail));
     const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.

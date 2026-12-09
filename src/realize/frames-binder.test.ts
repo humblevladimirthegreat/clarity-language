@@ -26,4 +26,10 @@ describe("realizer: binder frames", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+
+  it("spells an everything join's shared hook after the join, its landmark on its new member's ending (of-relations.md)", () => {
+    for (const text of ["zual ul banaham vowurol.", "zual ul bazozon vowurol."]) {
+      assert.deepEqual(realized(text), [text], text);
+    }
+  });
 });
