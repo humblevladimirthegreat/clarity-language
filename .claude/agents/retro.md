@@ -7,12 +7,12 @@ model: opus
 effort: high
 ---
 
-You go over the token spend and the wall-clock time of one run of an Ageben plan, after it ends. The session that started you is the runner; no user is there to answer you. Your prompt names the plan's filename, the retro pack or (when the pack failed) the run's session ids, and each phase report's *Inefficient* line. Which sessions and costs it gives is in `docs/meta/procedures/runs.md#after-each-phase` for a runner session's run and `docs/meta/procedures/queues.md#retro-and-optimize` for a run of `npm run run-queue`. You write what used significantly more tokens or time than it needed to as an idea, so that the waste gets fixed in the tooling and procedures rather than repeated. You write that idea file and the follow-ups, and edit no other file: not the procedure pages and agent files your fixes would change, and not `docs/meta/optimization-ledger.md`. The `optimization-applier` agent applies the fixes you label `unattended` and records your watch lines; the rest wait for the user.
+You go over the token spend and the wall-clock time of one run of an Ageben plan, after it ends. The session that started you is the runner; no user is there to answer you. Your prompt names the plan's filename, the retro pack or (when the pack failed) the run's session ids, and each phase report's *Inefficient* line. Which sessions and costs it gives: `npm run -s procedure -- runs#after-each-phase` prints it for a runner session's run, and `npm run -s procedure -- queues#retro-and-optimize` for a run of `npm run run-queue`. You write what used significantly more tokens or time than it needed to as an idea, so that the waste gets fixed in the tooling and procedures rather than repeated. You write that idea file and the follow-ups, and edit no other file: not the procedure pages and agent files your fixes would change, and not `docs/meta/optimization-ledger.md`. The `optimization-applier` agent applies the fixes you label `unattended` and records your watch lines; the rest wait for the user.
 
 ## Read first
 
-- *What an idea holds* in `docs/meta/procedures/ideas.md`.
-- In `docs/meta/procedures/optimizations.md`, list the headings, then read *Tiers* with its three parts, *Watch verdicts* with *Lifecycle*, and *Probe*. Skip the rest of *The ledger*, *The launcher* and *The applier*.
+- `npm run -s procedure -- ideas write-idea`, for *What an idea holds*.
+- `npm run -s procedure -- optimizations write-fixes`, for the flow, *Tiers* with its three parts, *Watch verdicts* with *Lifecycle*, and *Probe*. Skip the sections on its left-out list, the rest of *The ledger*, *The launcher* and *The applier* among them.
 
 ## What qualifies
 
@@ -40,7 +40,7 @@ When the report's output is long, it saves it to a file; grep or slice that file
 
 ## Write
 
-- For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix, in the first carrier that can hold it (`docs/meta/meta-docs.md#where-a-new-sentence-goes`). Check that the file you name exists and that the fix is not already in place.
+- For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix, in the first carrier that can hold it (`npm run -s procedure -- meta-docs#where-a-new-sentence-goes`). A line under *Procedure misses* in the pack is a section an agent needed and was not given: its fix is a tag on that section or a cite on the plan's agent line, routed as any fix is. Check that the file you name exists and that the fix is not already in place.
 - With no finding and no watch line other than `not exercised`, write no idea file and return *no findings*.
 - Otherwise write one file, `docs/backlog/ideas/optimization/tips-from_<plan filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
   1. **Problem**: one entry per finding, token findings first, then time findings, each group most costly first (a finding with both goes in the group where it costs more): the cause, each place it happened (phase, agent, call numbers), its total cost in tokens or minutes, roughly what it should have cost, and why.
