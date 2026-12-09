@@ -293,6 +293,57 @@
         "style-editor",
         "worker"
       ]
+    },
+    {
+      "id": "classifier-stop",
+      "text": "If a Bash call still fails after the classifier retries, stop and report it.",
+      "agents": [
+        "checkpoint-writer",
+        "researcher",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "call-hook",
+      "text": "A hook counts your tool calls and, at 40 and every 10 after, reports your context.",
+      "agents": [
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "check-at-25-calls",
+      "text": "At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a lot is left (more than a few edits, or pages you have not read yet), stop at a clean point with the tree green and report what is done and what is left, as steps.",
+      "agents": [
+        "checkpoint-writer",
+        "style-editor"
+      ]
+    },
+    {
+      "id": "baseline-only",
+      "text": "A job under baseline only is not yours to check: it failed before the phase began and has no new error.",
+      "agents": [
+        "checkpoint-writer",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "worktree-paths",
+      "text": "When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.",
+      "agents": [
+        "checkpoint-writer",
+        "worker"
+      ]
+    },
+    {
+      "id": "no-git-stash",
+      "text": "The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.",
+      "agents": [
+        "conductor",
+        "worker"
+      ]
     }
   ]
 }
