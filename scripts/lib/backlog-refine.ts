@@ -10,7 +10,7 @@ import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
 import { agentDecisionSections, type Backlog, epicDependencies, epicPriority, finishedEpic, readiness, readStoryState, type Story } from "./backlog.ts";
-import { backOffUntil, REFILL_KIND, refillDue, setsPriorityByRule } from "./backlog-standing.ts";
+import { REFILL_KIND, refillDue, setsPriorityByRule } from "./backlog-standing.ts";
 import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -146,7 +146,7 @@ function spent(backlog: Backlog, s: Story): string {
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
-/** Each standing epic's refill state (`backlog.md#refill`): ready stories, due, or the condition that holds it; then its back-off. */
+/** Each standing epic's refill state (`backlog.md#refill`): ready stories, due, or the condition that holds it. */
 function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
   for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
@@ -155,10 +155,8 @@ function standingLines(backlog: Backlog): string[] {
     const ready = stories.filter((s) => readiness(backlog, s).ready).length;
     const due = refillDue(backlog, name, info.standing);
     const state = ready ? `${ready} ready, no refill needed` : due.due ? "due a refill" : `not due: ${due.reason}`;
-    const wait = backOffUntil(backlog, name, info.standing);
-    const backOff = wait ? `back-off until ${wait.until} after ${wait.empty ? "an empty refill" : "a refill that wrote stories"}` : "no back-off";
     const never = info.priority === null ? ", never next until it has one" : "";
-    out.push(`${name} (${p(info.priority)}${never}): ${state}, ${due.awaiting} awaiting review; back-off ${info.standing.backOff} days, ${backOff}`);
+    out.push(`${name} (${p(info.priority)}${never}): ${state}, ${due.awaiting} awaiting review`);
   }
   return out;
 }

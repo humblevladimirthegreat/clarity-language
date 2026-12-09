@@ -10,7 +10,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
 import { parseStoryText, writeStory, type Story, type StoryState } from "./backlog.ts";
-import { PRIORITY_COMMIT_PREFIX, refillPlanText, refillStoryFront } from "./backlog-standing.ts";
+import { REFILL_COMMIT_PREFIX, refillPlanText, refillStoryFront } from "./backlog-standing.ts";
 import { epicFile, newPlanFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { changedFiles, type GitResult } from "./run-queue-procs.ts";
 
@@ -33,7 +33,7 @@ export function refillStory(refill: Refill): Story {
 export function writeRefillStory(root: string, story: Story): { file: string; message: string } | null {
   if (existsSync(storyFile(root, story.id))) return null;
   writeStory(root, story);
-  return { file: relative(root, storyFile(root, story.id)), message: `${PRIORITY_COMMIT_PREFIX.refill}${story.id}: written for ${story.epic}` };
+  return { file: relative(root, storyFile(root, story.id)), message: `${REFILL_COMMIT_PREFIX}${story.id}: written for ${story.epic}` };
 }
 
 /**

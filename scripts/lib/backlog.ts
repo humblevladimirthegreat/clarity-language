@@ -55,6 +55,8 @@ export type StoryFront = StoryLinks & {
   parked?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string | undefined;
+  /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
+  standing?: string;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
   /** The optimization ledger's cause key the story acts on. */
@@ -164,7 +166,7 @@ export type StoryState = z.infer<typeof stateFileSchema>;
 
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
- * **Depends on:** names, and its **Standing:** numbers (null for an epic that is not standing, or not in `ready/`).
+ * **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`).
  */
 export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null };
 
@@ -227,6 +229,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.skipRetro !== undefined && typeof raw.skipRetro !== "boolean") fail("`skipRetro` must be true or false, or left out");
   if (raw.parked !== undefined && raw.parked !== true) fail("`parked` must be true, or left out");
   if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
+  if (raw.standing !== undefined && !(typeof raw.standing === "string" && raw.standing.endsWith(".md"))) fail("standing must be an epic file name");
   if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
   return {
@@ -242,8 +245,8 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {

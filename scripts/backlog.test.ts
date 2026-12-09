@@ -312,7 +312,7 @@ const STANDING_EPIC = [
   "# s.md",
   "",
   "**Priority:** 4",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Kinds",
   "",
@@ -490,7 +490,7 @@ describe("backlog: follow-ups-prune", () => {
         body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-06 (retro of \`b.md\`): “a long item continued here”\n\nThen a paragraph.\n\n- 2026-12-07 (user): "quoted only outside a list"\n`,
       }),
     ]);
-    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), `# Follow-ups\n\n**Standing:** stories 40, back-off 7\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), `# Follow-ups\n\n**Standing:** stories 40\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
     writeFileSync(join(root, SOURCE), SOURCE_LINES.join("\n"));
     return root;
   }
@@ -526,7 +526,7 @@ describe("backlog: follow-ups-prune", () => {
   it("says so and exits 0 when the epic is missing or names no Source file", () => {
     checkout([]);
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` in `docs/backlog/epics/ready/`"], code: 0 });
-    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40, back-off 7\n\n## Problem\n");
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40\n\n## Problem\n");
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], code: 0 });
   });
 });

@@ -33,7 +33,7 @@ const STANDING_EPIC = [
   "",
   "**Status:** READY, 2026-12-01.",
   "**Priority:** 1",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Charter",
   "",

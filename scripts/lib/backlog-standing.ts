@@ -3,20 +3,18 @@
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
  * the `## Kinds` table, decides when a standing epic is due a refill (`backlog.md#refill`), and builds the
  * refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
- * and it calls back only `readStoryState` and `loadBacklog` there, from inside functions, so the two modules load in
+ * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Backlog, loadBacklog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront } from "./backlog.ts";
 
-/** The **Standing:** line's two numbers. */
+/** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
   /** The most stories one refill writes. */
   stories: number;
-  /** The back-off in days after a refill that wrote no story; one that wrote stories waits {@link STORIES_BACK_OFF}. */
-  backOff: number;
   /** The repo-relative file of the **Source:** line, whose `## Items` the refill reads; absent when the epic names none. */
   source?: string;
 };
@@ -27,32 +25,32 @@ export type Kind = { kind: string; tier: StoryAudit; rules: string };
 /** Whether a standing epic is due a refill, or the condition that holds it, in the shape of the `next --explain` log. */
 export type RefillDue = { due: true; awaiting: number } | { due: false; awaiting: number; reason: string };
 
-/** The back-off in days after a refill that wrote stories, counted from that refill's end (`backlog.md#refill`). */
-export const STORIES_BACK_OFF = 2;
-
 /** The `kind` of a refill story. */
 export const REFILL_KIND = "refill";
 
 /**
- * How the commits that may set a story's priority by rule begin (`backlog.md#who-sets-a-priority`): the runner's commit
- * of a refill story, `refill <id>: written for <epic>`, and the auditor's, `audit <id>: …`.
+ * How the commits that may set a story's priority by rule begin (`backlog.md#who-sets-a-priority`): the auditor's,
+ * `audit <id>: …`.
  */
-export const PRIORITY_COMMIT_PREFIX = { refill: "refill ", audit: "audit " } as const;
+export const PRIORITY_COMMIT_PREFIX = { audit: "audit " } as const;
+
+/** How the runner's commit of a refill story begins: `refill <id>: written for <epic>`. */
+export const REFILL_COMMIT_PREFIX = "refill ";
 
 /** What the runner's `planned` commit says when it writes a carryover story: `<parent>: planned: …, carryover story written as <id>`. */
 export const CARRYOVER_COMMIT_NOTE = "carryover story written as ";
 
-/** Whether a commit subject is the runner's carryover or refill commit or an auditor's commit, the AI commits that may set a priority. */
+/** Whether a commit subject is the runner's carryover commit or an auditor's commit, the AI commits that may set a priority. */
 export function setsPriorityByRule(subject: string): boolean {
   return Object.values(PRIORITY_COMMIT_PREFIX).some((p) => subject.startsWith(p)) || subject.includes(CARRYOVER_COMMIT_NOTE);
 }
 
-const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+),\s*back-off\s+(\d+)\s*$/m;
+const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+)\s*$/m;
 const SOURCE_LINE = /^\*\*Source:\*\*\s*`([^`]+)`/m;
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
- * The **Standing:** line's numbers of an epic's text, and the file of its **Source:** line when it has one; null when it
+ * The **Standing:** line's story cap of an epic's text, and the file of its **Source:** line when it has one; null when it
  * has no **Standing:** line, or one that does not parse. Only the header counts (the lines before the first `## `
  * heading, outside code fences), so a page that shows the line as an example is not a standing epic.
  */
@@ -67,7 +65,7 @@ export function epicStanding(text: string): Standing | null {
   const m = header.join("\n").match(STANDING_LINE);
   if (!m) return null;
   const source = header.join("\n").match(SOURCE_LINE)?.[1];
-  return { stories: Number(m[1]), backOff: Number(m[2]), ...(source ? { source } : {}) };
+  return { stories: Number(m[1]), ...(source ? { source } : {}) };
 }
 
 /** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
@@ -205,29 +203,6 @@ export function awaitingReview(backlog: Backlog, epic: string): Story[] {
   return epicStories(backlog, epic).filter((s) => s.status !== "done" && s.priority === null && s.kind !== REFILL_KIND && !s.after.some((id) => open.has(id)));
 }
 
-/** An ISO date `days` after `date`. */
-function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
-/**
- * The back-off after the epic's last refill: null when none ran; else the date the next may start, the **Standing:**
- * back-off in days after an empty refill's end, or {@link STORIES_BACK_OFF} days after one that wrote stories.
- */
-export function backOffUntil(backlog: Backlog, epic: string, standing: Standing): { until: string; empty: boolean } | null {
-  const last = epicStories(backlog, epic)
-    .filter((s) => s.kind === REFILL_KIND && s.status === "done")
-    .map((s) => readStoryState(backlog.root, s.id).refill)
-    .filter((r): r is NonNullable<StoryState["refill"]> => r !== undefined)
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .at(-1);
-  if (!last) return null;
-  const empty = last.written === 0;
-  return { until: addDays(last.at, empty ? standing.backOff : STORIES_BACK_OFF), empty };
-}
-
 /**
  * Whether standing epic `epic` is due a refill (`backlog.md#refill`): never while any of its stories is open, blocked
  * or awaiting review included.
@@ -239,8 +214,6 @@ export function refillDue(backlog: Backlog, epic: string, standing: Standing): R
   if (refill) return { due: false, awaiting, reason: `refill ${refill.id} open (${refill.status})` };
   if (open.length) return { due: false, awaiting, reason: `${open.length} open stor${open.length === 1 ? "y" : "ies"} (${awaiting} awaiting review)` };
   if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
-  const wait = backOffUntil(backlog, epic, standing);
-  if (wait && backlog.today < wait.until) return { due: false, awaiting, reason: `back-off until ${wait.until} (${wait.empty ? "empty refill" : "refill wrote stories"})` };
   return { due: true, awaiting };
 }
 

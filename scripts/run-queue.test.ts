@@ -1157,7 +1157,7 @@ const STANDING_EPIC = [
   "",
   "**Status:** READY, 2026-12-01.",
   "**Priority:** 1",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Charter",
   "",
@@ -1256,7 +1256,7 @@ describe("run-queue standing epics", () => {
 
   it("removes from the epic's Source file each item a story quotes, in the refill plan's commit, and logs the count", async () => {
     const source = "docs/backlog/follow-ups.md";
-    const epic = STANDING_EPIC.replace("**Standing:** stories 5, back-off 7\n", `**Standing:** stories 5, back-off 7\n**Source:** \`${source}\`\n`);
+    const epic = STANDING_EPIC.replace("**Standing:** stories 5\n", `**Standing:** stories 5\n**Source:** \`${source}\`\n`);
     const items = (...lines: string[]): string => ["# Follow-ups", "", "## Items", "", ...lines, ""].join("\n");
     const [quoted, open] = ["- 2026-12-01 (`a.md` P1): fix the dead link", "- 2026-12-02 (`b.md` P1): rename the field"];
     const quoting = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${source}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
