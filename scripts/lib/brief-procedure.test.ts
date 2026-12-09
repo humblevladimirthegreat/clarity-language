@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { tokensOf } from "../outline.ts";
-import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS, agentCites, procedurePart } from "./brief-procedure.ts";
+import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS, type UnitMatch, agentCites, procedurePart } from "./brief-procedure.ts";
 
 const THINGS = [
   "# Things",
@@ -51,16 +52,23 @@ const pages: Record<string, string> = {
   "docs/meta/a/twice.md": "# Twice\n",
   "docs/meta/b/twice.md": "# Twice\n",
   [GUIDE_FILE]: "# Else\n\n## Part\n\nWords.\n",
+  "docs/things/deep/a.md": "A thing.\n",
 };
 for (const [file, text] of Object.entries(pages)) {
   mkdirSync(dirname(join(root, file)), { recursive: true });
   writeFileSync(join(root, file), text);
 }
+// A checkout that tracks the pages, which the matched sections are read from; `docs/empty/` holds no tracked file.
+mkdirSync(join(root, "docs/empty"));
+spawnSync("git", ["init", "--quiet", "-b", "main"], { cwd: root });
+spawnSync("git", ["add", "--all"], { cwd: root });
+writeFileSync(join(root, "docs/empty/untracked.md"), "Not tracked.\n");
 
 const PLAN_DIR = "docs/plans/active";
 const agent = (rest: string): string => `Agent \`worker\`, \`model: opus\`, effort \`high\`. ${rest}`;
 const cites = (rest: string) => agentCites(agent(rest), PLAN_DIR, root);
-const part = (rest: string, wt: string | null = null) => procedurePart(agent(rest), PLAN_DIR, wt, root);
+const part = (rest: string, wt: string | null = null, unit?: UnitMatch) => procedurePart(agent(rest), PLAN_DIR, wt, root, unit);
+const NO_MATCH: UnitMatch = { edits: [], runs: [] };
 const size = (...lines: string[]): number => tokensOf(lines.join("\n"));
 
 const STEPS = ["## Steps", "", "Always do this."];
@@ -262,5 +270,54 @@ describe("procedurePart", () => {
   it("sizes the part by its sections, which the warning limit is compared with", () => {
     assert.equal(PROCEDURE_WARN_TOKENS, 4000);
     assert.equal(part("Procedure: `things#sorting`.").tokens, size(...SORTING));
+  });
+
+  it("adds a section matched by edits to its page's block, named after the cited ones, and counts it", () => {
+    const lines = [...STEPS, "", ...WRITING];
+    const got = part("Procedure: `things#steps`.", null, { edits: ["docs/things/new.md"], runs: ["verify"] });
+    assert.equal(got.lines[2], head(THINGS_FILE, "#steps; matched #write-it", lines, THINGS));
+    assert.deepEqual(got.lines.filter((line) => line.startsWith("#")), ["### Steps", "### Writing", "#### Fields"]);
+    assert.equal(got.tokens, size(...lines));
+    assert.deepEqual(got.missing, []);
+  });
+
+  it("opens a block for a page only a match names, after the cited pages' blocks", () => {
+    const got = part("Procedure: `plain#two`.", null, { edits: [], runs: ["verify", "sorter"] });
+    const heads = got.lines.filter((line) => / of ~\d+t$/.test(line));
+    assert.deepEqual(heads, [head(PLAIN_FILE, "#two", ["## Two", "", "More."], PLAIN), head(THINGS_FILE, "matched #sorting", SORTING, THINGS)]);
+    assert.equal(got.tokens, size("## Two", "", "More.") + size(...SORTING));
+    const alone = part("No procedure.", null, { edits: [], runs: ["sorter"] });
+    assert.deepEqual(alone.lines.slice(0, 3), [PROCEDURE_OPENER, "", heads[1]]);
+    assert.equal(alone.tokens, size(...SORTING));
+  });
+
+  it("prints a section both cited and matched once, and names it both ways", () => {
+    const lines = ["# Things", "", ...STEPS, "", ...WRITING, "", ...SORTING];
+    const got = part("Procedure: `things write`; `things#sorting`.", null, { edits: ["docs/things/a.md"], runs: ["sorter"] });
+    assert.equal(got.lines[2], head(THINGS_FILE, "the core and write, #sorting; matched #write-it, #sorting", lines, THINGS));
+    assert.equal(got.lines.filter((line) => line === "How to write.").length, 1);
+    assert.equal(got.lines.filter((line) => line === "How to sort.").length, 1);
+    assert.equal(got.tokens, size(...lines));
+  });
+
+  it("matches a folder through the files git tracks under it", () => {
+    const matched = (edits: string[]): string[] => part("No procedure.", null, { edits, runs: [] }).lines;
+    assert.equal(matched(["docs/things/"])[2], head(THINGS_FILE, "matched #write-it", WRITING, THINGS));
+    assert.equal(matched(["docs/things"])[2], matched(["docs/things/"])[2]);
+    assert.deepEqual(matched(["docs/empty/"]), [NO_PROCEDURE]);
+    assert.deepEqual(matched(["docs/nowhere/"]), [NO_PROCEDURE]);
+  });
+
+  it("gives a bare page that has a matched block no line", () => {
+    const got = part("Procedure: `things.md` (*Steps*).", null, { edits: ["docs/things/a.md"], runs: [] });
+    assert.equal(got.lines.filter((line) => line.startsWith("- ")).length, 0);
+    assert.equal(got.lines[2], head(THINGS_FILE, "matched #write-it", WRITING, THINGS));
+  });
+
+  it("matches nothing for a unit no tag names, and nothing when no unit is given", () => {
+    assert.deepEqual(part("No procedure.", null, NO_MATCH), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
+    assert.deepEqual(part("No procedure.", null, { edits: ["docs/other/a.md", "docs/meta"], runs: ["sort", "verify"] }).lines, [NO_PROCEDURE]);
+    assert.deepEqual(part("Procedure: `things sort`.", null, NO_MATCH), part("Procedure: `things sort`."));
+    assert.deepEqual(part("No procedure."), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
   });
 });

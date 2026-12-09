@@ -39,10 +39,15 @@
  * none. Then, under *Procedure*, the procedure sections its agent line cites (scripts/lib/brief-procedure.ts): a cite
  * is a backticked span that holds the arguments of one `npm run -s procedure --` call, a page and tasks
  * (`` `backlog write-story` ``) or sections by id (`` `planning#cites` ``), and a link to a meta page with an anchor
- * is an id cite. The part holds one block per cited page, as that command prints it: the page's cited sections, read
- * from the checkout the plan is in, then the list of the sections it left out. A page named with no task and no id
- * gets one line and no section, and with no cite the part is one line. A cite whose page, task or id does not
- * resolve gets the warning `cite`, and a part over 4,000 tokens of sections the warning `procedure`. Then the
+ * is an id cite. The part also holds the matched sections: those of every tagged meta page whose `when:` tag has an
+ * `edits` glob that matches a **May edit** path (a folder on that list matches through the files git tracks under
+ * it) or a `runs` name that is an `npm run` script the unit's items or the plan's *Checks* section name. The part
+ * holds one block per page, the cited pages first, as that command prints it: the page's cited and matched sections,
+ * read from the checkout the plan is in and each printed once, then the list of the sections it left out. The
+ * block's first line names what was cited, then, after *matched*, the matched sections. A page named with no task
+ * and no id gets one line and no section, and with no cite and no matched section the part is one line. A cite
+ * whose page, task or id does not resolve gets the warning `cite`, and a part over 4,000 tokens of sections, cited
+ * or matched, the warning `procedure`. Then the
  * **Reserved** list; the turn cap; the rule digest; under *Rules for this unit*, each conditional rule of scripts/lib/brief-rules.ts that the unit's items,
  * **May edit** paths, or the plan's *Checks* section and digest trigger (no heading when none does); and
  * `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
@@ -62,7 +67,7 @@ import {
   type PlanUnit,
 } from "./lib/brief-plan.ts";
 import { PROCEDURE_WARN_TOKENS, procedurePart } from "./lib/brief-procedure.ts";
-import { briefRules } from "./lib/brief-rules.ts";
+import { briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
@@ -444,7 +449,9 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       const base = wt && existsSync(wt) ? wt : root;
       const { sections, missing } = linkedSections(planText, job.unit);
       const cited = citedSections(planText, job.unit, root);
-      const procedure = procedurePart(job.unit.agentLine, posix.dirname(planPath), wt, root);
+      const stubs = stubFiles(job.unit.mayEdit ?? [], base);
+      const ctx: RuleContext = { unit: job.unit, checks: checksText, digest: plan.digest?.text ?? null, stubs };
+      const procedure = procedurePart(job.unit.agentLine, posix.dirname(planPath), wt, root, { edits: editPaths(ctx), runs: runScripts(ctx) });
       const notesFile = args.notes ? resolve(cwd, args.notes, `${id}.md`) : null;
       const text = briefText({
         planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
@@ -453,13 +460,13 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         unit: job.unit,
         ...(args.as !== null ? { as: args.as } : {}),
         worktree: wt,
-        stubs: stubFiles(job.unit.mayEdit ?? [], base),
+        stubs,
         linked: sections,
         cited: cited.kind ? { kind: cited.kind, sections: cited.sections } : undefined,
         procedure: procedure.lines,
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
-        digest: plan.digest?.text ?? null,
-        checks: checksText,
+        digest: ctx.digest,
+        checks: ctx.checks,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
       const warnings = [

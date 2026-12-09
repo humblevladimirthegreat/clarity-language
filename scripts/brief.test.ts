@@ -25,7 +25,7 @@ import {
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
 import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS } from "./lib/brief-procedure.ts";
-import { BRIEF_RULES, briefRules, type RuleContext } from "./lib/brief-rules.ts";
+import { BRIEF_RULES, briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { unitPaths } from "./unit-worktree.ts";
 
@@ -535,7 +535,7 @@ describe("the Procedure part", () => {
     "",
     "## Writing",
     '<a id="write-it"></a>',
-    "<!-- when: task=write -->",
+    "<!-- when: task=write; edits=src/things/** -->",
     "",
     "How to write.",
     "",
@@ -544,13 +544,17 @@ describe("the Procedure part", () => {
     "Field rules.",
     "",
     "## Sorting",
-    "<!-- when: task=sort -->",
+    "<!-- when: task=sort; runs=sorter -->",
     "",
     "How to sort.",
     "",
   ].join("\n");
   const PLAIN = "# Plain\n\n## One\n\nText.\n\n## Two\n\nMore.\n";
-  const BIG = `# Big\n\n## Short\n\nA few words.\n\n## Long\n\n${"Many words of one rule. ".repeat(800)}\n`;
+  const BIG = `# Big\n\n## Short\n\nA few words.\n\n## Long\n<!-- when: edits=src/big.ts -->\n\n${"Many words of one rule. ".repeat(800)}\n`;
+  /** `lib/*` matches the folder `lib/sub` and no file under it; `lib/sub/*` matches the files. */
+  const FOLDERS = "# Folders\n\n## Own\n<!-- when: edits=lib/* -->\n\nThe folder's own path.\n\n## Files\n<!-- when: edits=lib/sub/* -->\n\nThe files under it.\n";
+  /** The files the fixture checkout tracks beside the plan and the pages. */
+  const TRACKED = ["src/things/one.ts", "lib/sub/file.ts"];
   const THINGS_FILE = "docs/meta/procedures/things.md";
   const PLAIN_FILE = "docs/meta/plain.md";
   const agentLines: Record<string, string> = {
@@ -560,6 +564,19 @@ describe("the Procedure part", () => {
     T4: "No procedure.",
     T5: "Procedure: `things wash`; `things#nowhere`; `docs/meta/gone.md sort`.",
     T6: "Procedure: `big#long`.",
+    T7: "No procedure.",
+    T8: "No procedure.",
+    T9: "Procedure: `things write`; `things#sorting`.",
+    T10: "No procedure.",
+    T11: "Procedure: `plain#two`.",
+  };
+  /** What the matching units edit and run; any other unit may edit `src/<ID>.ts` and has no item. */
+  const matching: Record<string, { item?: string; mayEdit: string[] }> = {
+    T7: { mayEdit: ["src/things/one.ts"] },
+    T8: { item: "Sort them, then `npm run -s sorter -- --check`.", mayEdit: ["src/T8.ts"] },
+    T9: { item: "Write one, then `npm run sorter`.", mayEdit: ["src/things/two.ts"] },
+    T10: { mayEdit: ["src/big.ts"] },
+    T11: { mayEdit: ["lib/sub/", "src/things"] },
   };
   const PLAN = [
     "# Procedure plan",
@@ -572,18 +589,26 @@ describe("the Procedure part", () => {
     "",
     "### Units",
     "",
-    ...Object.entries(agentLines).flatMap(([id, line]) => [`**${id} A unit.**`, `Agent \`worker\`, \`model: opus\`, effort \`high\`. ${line}`, `**May edit:** \`src/${id}.ts\`.`, ""]),
+    ...Object.entries(agentLines).flatMap(([id, line]) => [
+      `**${id} A unit.**`,
+      `Agent \`worker\`, \`model: opus\`, effort \`high\`. ${line}`,
+      ...(matching[id]?.item ? [`(1) ${matching[id].item}`] : []),
+      `**May edit:** ${(matching[id]?.mayEdit ?? [`src/${id}.ts`]).map((path) => `\`${path}\``).join(", ")}.`,
+      "",
+    ]),
   ].join("\n");
 
-  /** Briefs the units in a temporary checkout that holds the plan and the pages: each brief's *Procedure* part, the summary lines and stderr. */
+  /** Briefs the units in a temporary checkout that tracks the plan, the pages and `TRACKED`: each brief's *Procedure* part, the summary lines and stderr. */
   const briefs = (t: TestContext, ids: string[], write = true): { parts: string[][]; out: string[]; err: string[] } => {
     const root = mkdtempSync(join(tmpdir(), "brief-procedure-"));
     try {
       spawnSync("git", ["init", "--quiet", "-b", "main"], { cwd: root });
-      for (const [file, text] of Object.entries({ "plan.md": PLAN, [THINGS_FILE]: THINGS, [PLAIN_FILE]: PLAIN, "docs/meta/big.md": BIG })) {
+      const files = { "plan.md": PLAN, [THINGS_FILE]: THINGS, [PLAIN_FILE]: PLAIN, "docs/meta/big.md": BIG, "docs/meta/folders.md": FOLDERS };
+      for (const [file, text] of [...Object.entries(files), ...TRACKED.map((file) => [file, ""] as const)]) {
         mkdirSync(join(root, file, ".."), { recursive: true });
         writeFileSync(join(root, file), text);
       }
+      spawnSync("git", ["add", "--all"], { cwd: root });
       const out: string[] = [];
       const err: string[] = [];
       const printed: string[] = [];
@@ -661,6 +686,63 @@ describe("the Procedure part", () => {
     assert.match(out[1]!, /^out\/brief-T1\.md \d+ lines$/);
     assert.ok(!parts[0]!.some((line) => line.includes("[procedure")));
   });
+
+  /** The first lines of a part's blocks, and its headings. */
+  const heads = (part: string[]): string[] => part.filter((line) => / of ~\d+t$/.test(line));
+  const headings = (part: string[]): string[] => part.filter((line) => line.startsWith("#"));
+
+  it("adds a section whose edits glob matches a May edit path, in a block for a page no cite names", (t) => {
+    const { parts, out } = briefs(t, ["T7"]);
+    assert.equal(parts[0]![0], PROCEDURE_OPENER);
+    assert.equal(heads(parts[0]!).length, 1);
+    assert.match(parts[0]![2]!, /^docs\/meta\/procedures\/things\.md: matched #write-it, ~\d+t of ~\d+t$/);
+    assert.deepEqual(headings(parts[0]!), ["### Writing", "#### Fields"]);
+    assert.ok(!parts[0]!.includes("Always do this.") && !parts[0]!.some((line) => line.includes("when:")));
+    assert.match(parts[0]!.at(-3)!, /^docs\/meta\/procedures\/things\.md: 2 sections left out, /);
+    assert.deepEqual(parts[0]!.slice(-2).map((line) => line.trim().split("  ")[1]), ["#steps", "#sorting"]);
+    assert.match(out[0]!, /^out\/brief-T7\.md \d+ lines$/);
+  });
+
+  it("adds a section whose runs name is an npm run script an item names", (t) => {
+    const { parts } = briefs(t, ["T8"]);
+    assert.deepEqual(heads(parts[0]!).map((line) => line.replace(/, ~\d+t of ~\d+t$/, "")), [`${THINGS_FILE}: matched #sorting`]);
+    assert.deepEqual(headings(parts[0]!), ["### Sorting"]);
+    assert.ok(parts[0]!.includes("How to sort.") && !parts[0]!.includes("How to write."));
+  });
+
+  it("prints a section the unit both cites and matches once, and says on the block's first line which were cited and which matched", (t) => {
+    const { parts, out } = briefs(t, ["T9", "T1"]);
+    assert.deepEqual(heads(parts[0]!).map((line) => line.replace(/, ~\d+t of ~\d+t$/, "")), [`${THINGS_FILE}: the core and write, #sorting; matched #write-it, #sorting`]);
+    assert.deepEqual(headings(parts[0]!), ["### Things", "### Steps", "### Writing", "#### Fields", "### Sorting"]);
+    for (const line of ["How to write.", "Field rules.", "How to sort."]) assert.equal(parts[0]!.filter((l) => l === line).length, 1, line);
+    assert.equal(parts[0]!.at(-1), `${THINGS_FILE}: no section left out`);
+    const size = (part: string[]): number => Number(/ ~(\d+)t of ~/.exec(heads(part)[0]!)![1]);
+    assert.ok(size(parts[0]!) > size(parts[1]!) && size(parts[0]!) < 2 * size(parts[1]!), `${size(parts[0]!)} against ${size(parts[1]!)}`);
+    assert.match(out[0]!, /^out\/brief-T9\.md \d+ lines$/);
+  });
+
+  it("warns procedure for matched sections alone", (t) => {
+    const { parts, out } = briefs(t, ["T10"]);
+    assert.match(parts[0]![2]!, /^docs\/meta\/big\.md: matched #long, ~\d+t of ~\d+t$/);
+    const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
+    assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
+    assert.match(out[0]!, new RegExp(`^out/brief-T10\\.md \\d+ lines  \\[procedure ~${size}t\\]$`));
+  });
+
+  it("matches a folder on the May edit list through its tracked files, never by its own path, after the cited pages' blocks", (t) => {
+    const { parts } = briefs(t, ["T11"]);
+    assert.deepEqual(
+      heads(parts[0]!).map((line) => line.replace(/, ~\d+t of ~\d+t$/, "")),
+      [`${PLAIN_FILE}: #two`, "docs/meta/folders.md: matched #files", `${THINGS_FILE}: matched #write-it`],
+    );
+    assert.ok(parts[0]!.includes("The files under it.") && !parts[0]!.includes("The folder's own path."));
+  });
+
+  it("leaves the part as cited when no tag matches the unit", (t) => {
+    const { parts } = briefs(t, ["T1", "T4"]);
+    assert.match(parts[0]![2]!, /^docs\/meta\/procedures\/things\.md: the core and write, ~\d+t of ~\d+t$/);
+    assert.deepEqual(parts[1], [NO_PROCEDURE]);
+  });
 });
 
 describe("conditional rules", () => {
@@ -676,6 +758,18 @@ describe("conditional rules", () => {
     stubs: t.stubs ?? [],
   });
   const ids = (t: Trigger): string[] => briefRules(ctx(t)).map((rule) => rule.id);
+
+  it("runScripts gives the npm run scripts the items and the plan's checks name, each once, and none from the digest", () => {
+    const named = ctx({
+      items: ["(1) Run `npm run -s lint:things -- --all`, then `npm run sorter`.", "(2) Run `npm run sorter` again, or `npm run NAME`."],
+      checks: "- `npm run verify -- --changed`\n- `npm run sorter`",
+      digest: "> - Never `npm run build`.",
+    });
+    assert.deepEqual(runScripts(named), ["lint:things", "sorter", "verify"]);
+    assert.deepEqual(runScripts(ctx({ paragraph: "**X A unit.**\nRun `npm run prose` first.\n**May edit:** `a.ts`, by `npm run never`." })), ["prose"]);
+    assert.deepEqual(runScripts(ctx()), []);
+    assert.deepEqual(editPaths(ctx({ mayEdit: ["src/a.ts", "docs/"] })), ["src/a.ts", "docs/"]);
+  });
   /** Per rule: the triggers that apply it, and near misses that do not. */
   const cases: Record<string, { on: Trigger[]; off: Trigger[] }> = {
     "npm-test-file": {

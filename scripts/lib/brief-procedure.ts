@@ -5,13 +5,18 @@
  * closed by the page's left-out list. The old shape still parses: a Markdown link to a meta page with an anchor is an
  * id cite, and a page named alone is a bare page, which gets one line and no section.
  *
+ * Given what the unit edits and runs, the part also holds the matched sections: those of every tagged page whose tag
+ * has an `edits` glob that matches a **May edit** path or a `runs` name that is one of the unit's scripts.
+ *
  * It reads the pages of the checkout it is given and writes nothing.
  */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 
 import { pageArg, pageFile, printed } from "../procedure.ts";
-import { type ProcedurePage, type Selection, isSelectionError, joinSelections, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
+import { loadMetaPages } from "./meta-docs-pages.ts";
+import { type ProcedurePage, type Selection, isSelectionError, joinSelections, matchSections, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
 
 /** A *Procedure* part over this many tokens of sections gets the brief warning `procedure`. */
 export const PROCEDURE_WARN_TOKENS = 4000;
@@ -21,10 +26,11 @@ const PART_LEVEL = 2;
 
 /** The part's first line when it holds sections. */
 export const PROCEDURE_OPENER =
-  "This part holds every procedure section your unit's agent line cites: do not open the pages they come from. " +
+  "This part holds every procedure section your unit's agent line cites, and each one tagged for a file your unit may edit " +
+  "or a script its items or the plan's checks name (*matched* on a block's first line): do not open the pages they come from. " +
   "When an item needs a section that a left-out list names, print it with `npm run -s procedure -- PAGE#ID`.";
 
-/** The part's one line when the agent line cites nothing. */
+/** The part's one line when the agent line cites nothing and no section is matched. */
 export const NO_PROCEDURE = "The agent line cites no procedure. When an item turns out to need one, `AGENTS.md`'s *Procedures* table names the page.";
 
 /**
@@ -45,6 +51,12 @@ type Draft = Exclude<Cite, { kind: "bare" }> | { kind: "bare"; span: string; fil
 
 /** The part: its lines, the size of the sections in it, and each cite that did not resolve, as `SPAN: why`. */
 export type ProcedurePart = { lines: string[]; tokens: number; missing: string[] };
+
+/**
+ * What a unit's tags are matched against: `edits`, its **May edit** paths as the plan writes them, and `runs`, the
+ * `npm run` scripts its items and the plan's *Checks* section name (`runScripts` of scripts/lib/brief-rules.ts).
+ */
+export type UnitMatch = { edits: readonly string[]; runs: readonly string[] };
 
 const isMeta = (file: string): boolean => /^docs\/meta\/.+\.md$/.test(file);
 
@@ -156,8 +168,36 @@ function underPart(lines: readonly string[]): string[] {
   });
 }
 
-/** One page's sections in the part: the selections its cites made, and the words that say what they are. */
-type Block = { page: ProcedurePage; tasks: string[]; ids: string[]; selections: Selection[] };
+/**
+ * The paths with each folder replaced by the files git tracks under it in the checkout `root`, so a tag's `edits` glob
+ * is tested against the files and never against the folder's own path. A folder is a path that ends with `/` or that
+ * is a folder of the checkout; any other path stays as it is, whether or not the file exists.
+ */
+function withFolderFiles(root: string, paths: readonly string[]): string[] {
+  return paths.flatMap((path) => {
+    const folder = path.replace(/\/+$/, "");
+    const full = join(root, folder);
+    if (!path.endsWith("/") && !(existsSync(full) && statSync(full).isDirectory())) return [path];
+    const listed = execFileSync("git", ["ls-files", "-z", "--", `:(literal)${folder}`], { cwd: root, encoding: "utf8" });
+    return listed.split("\0").filter((file) => file !== "");
+  });
+}
+
+/** The sections a `matchSections` selection printed, as `#id`, without a subsection of one it also printed. */
+function matchedIds(page: ProcedurePage, selection: Selection): string[] {
+  const whole = new Set(selection.printed);
+  const top = selection.printed.filter((k) => {
+    const parent = page.sections[k]!.parent;
+    return parent === null || !whole.has(parent);
+  });
+  return top.map((k) => `#${page.sections[k]!.id}`);
+}
+
+/**
+ * One page's sections in the part: the selections its cites and the unit's match made, and the words that say what
+ * they are (the tasks and ids cited, and the sections matched).
+ */
+type Block = { page: ProcedurePage; tasks: string[]; ids: string[]; matched: string[]; selections: Selection[] };
 
 /**
  * The *Procedure* part a unit's agent line makes, with the pages read from the checkout `root`: a line that says the
@@ -165,12 +205,18 @@ type Block = { page: ProcedurePage; tasks: string[]; ids: string[]; selections: 
  * the resolver prints for the union of the page's cites (`printed` of scripts/procedure.ts), so the part ends with a
  * left-out list. A bare page with a task table gets the call that prints the table; one without, or a linked page
  * that is no meta page, the `outline` line, with `<wt>/` before its path when the unit has the worktree `wt`. With
- * no cite the part is the one line `NO_PROCEDURE`.
+ * no cite and no matched section the part is the one line `NO_PROCEDURE`.
  *
- * `tokens` sums the blocks' selections. `missing` names each cite whose page, task or id does not resolve; what does
- * resolve of such a cite still goes in.
+ * With `unit`, the part also holds the matched sections: for every tagged page of `loadMetaPages`, the sections
+ * `matchSections` gives for the unit's paths (a folder as its tracked files) and scripts. They join the page's block,
+ * or open one after the cited pages' blocks, in the pages' order; a section also cited is printed once. A block's
+ * first line names what was cited, then, after *matched*, the matched sections. `root` is then a git checkout.
+ * Without `unit` nothing is matched, which is all a caller that reads only `missing` needs.
+ *
+ * `tokens` sums the blocks' selections, cited and matched. `missing` names each cite whose page, task or id does not
+ * resolve; what does resolve of such a cite still goes in.
  */
-export function procedurePart(agentLine: string, planDir: string, wt: string | null, root: string): ProcedurePart {
+export function procedurePart(agentLine: string, planDir: string, wt: string | null, root: string, unit?: UnitMatch): ProcedurePart {
   const pages = new Map<string, ProcedurePage | null>();
   const load = (file: string): ProcedurePage | null => {
     if (!pages.has(file)) pages.set(file, file !== "" && existsSync(join(root, file)) ? parsePage(file, readFileSync(join(root, file), "utf8")) : null);
@@ -179,7 +225,7 @@ export function procedurePart(agentLine: string, planDir: string, wt: string | n
   const missing: string[] = [];
   const blocks = new Map<string, Block>();
   const blockOf = (page: ProcedurePage): Block => {
-    if (!blocks.has(page.file)) blocks.set(page.file, { page, tasks: [], ids: [], selections: [] });
+    if (!blocks.has(page.file)) blocks.set(page.file, { page, tasks: [], ids: [], matched: [], selections: [] });
     return blocks.get(page.file)!;
   };
   const bare: { file: string; what: string; page: ProcedurePage | null }[] = [];
@@ -225,6 +271,20 @@ export function procedurePart(agentLine: string, planDir: string, wt: string | n
     }
   }
 
+  if (unit) {
+    const match = { edits: withFolderFiles(root, unit.edits), runs: unit.runs };
+    for (const { file, text } of loadMetaPages(root)) {
+      if (!pages.has(file)) pages.set(file, parsePage(file, text));
+      const page = pages.get(file)!;
+      if (!page || !page.tagged) continue;
+      const selection = matchSections(page, match);
+      if (selection.printed.length === 0) continue;
+      const block = blockOf(page);
+      block.matched.push(...matchedIds(page, selection));
+      block.selections.push(selection);
+    }
+  }
+
   const lines: string[] = [];
   for (const { file, what, page } of bare) {
     if (blocks.has(file)) continue;
@@ -233,10 +293,11 @@ export function procedurePart(agentLine: string, planDir: string, wt: string | n
     else lines.push(`${named}list its headings with \`npm run -s outline -- ${wt ? "<wt>/" : ""}${file}\`, then read only the ranges you need, when the item that needs it starts.`);
   }
   let tokens = 0;
-  for (const { page, tasks, ids, selections } of blocks.values()) {
+  for (const { page, tasks, ids, matched, selections } of blocks.values()) {
     const selection = joinSelections(page, selections);
     tokens += selection.tokens;
-    const what = [...(tasks.length > 0 ? [`the core and ${tasks.join(", ")}`] : []), ...ids.map((id) => `#${id}`)].join(", ");
+    const cited = [...(tasks.length > 0 ? [`the core and ${tasks.join(", ")}`] : []), ...ids.map((id) => `#${id}`)].join(", ");
+    const what = [...(cited ? [cited] : []), ...(matched.length > 0 ? [`matched ${matched.join(", ")}`] : [])].join("; ");
     lines.push(...(lines.length > 0 ? [""] : []), ...printed(root, page, { ...selection, lines: underPart(selection.lines) }, what));
   }
   if (lines.length === 0) return { lines: [NO_PROCEDURE], tokens, missing };
