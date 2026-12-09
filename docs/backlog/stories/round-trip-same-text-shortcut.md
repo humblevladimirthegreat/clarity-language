@@ -10,6 +10,7 @@
   "size": 1,
   "defer_until": null,
   "cloud": true,
+  "skipRetro": true,
   "kind": "algorithm",
   "audit": "review"
 }
