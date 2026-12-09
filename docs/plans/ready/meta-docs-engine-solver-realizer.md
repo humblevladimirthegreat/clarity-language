@@ -1,6 +1,6 @@
 # Trim `solver.md` and `realizer.md` to the engine page shape
 
-**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, five sections of `docs/meta/solver.md` stay (`#encoding`, `#translation-table`, `#holders-and-say-words`, `#because-fault-and-contrary-to`, `#may-and-or-worlds`), each cut to its decisions and the sentences the 64 grammar row cites quote, where the epic listed the translation table, its notes and the encoding as deleted; no `cite` or `quote` changed (high, not flagged; carried out in `fef616bd7` and `177354aca`).
+**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, five sections of `docs/meta/solver.md` stay (`#encoding`, `#translation-table`, `#holders-and-say-words`, `#because-fault-and-contrary-to`, `#may-and-or-worlds`), each cut to its decisions and the sentences the 64 grammar row cites quote, where the epic listed the translation table, its notes and the encoding as deleted; no `cite` or `quote` changed (high, not flagged; carried out in `fef616bd7` and `177354aca`). 2026-12-09, the seven gap entries of `docs/meta/realizer.md` (`#gaps`) stay, each cut to its form, the open question and the recommendation with its confidence, since no other file holds them and they are questions waiting for the user, not notes about code (medium, not flagged; carried out in `5511a974b`).
 
 **Epic:** `meta-docs-trim.md`, part 2, the solver and the realizer (story `meta-docs-engine-solver-realizer.md`, all of it)
 
