@@ -3,8 +3,7 @@
 // (src/lint/agent-summaries.ts), and on every page each backticked summary form held by its section (summaryFormMisses).
 // The Ageben span checks skip HTML comments, so backticked forms in a summary are run through them here.
 //
-// `--forms`: the summary forms their sections do not hold, each as `page:line  form` in a log under tmp/logs/, and a
-// count by page on stdout. A listing: it does not fail, and skips the other checks (the plain run fails on each miss).
+// Run and flags: USAGE below (`--help` prints it).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
@@ -18,7 +17,17 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 const FORMS_LOG = ["agent-summary-forms.txt"] as const;
+const USAGE = `Usage: npm run lint:agent-summaries [-- --forms]
 
+  (no flag)   check every summary's format, placement, coverage and forms, and the Ageben in its body; fail on any problem
+  --forms     list the summary forms their sections do not hold, each as \`page:line  form\` in ${tmpRel("logs", ...FORMS_LOG)},
+              with a count by page on stdout; a listing: it does not fail, and skips the other checks
+  --help, -h  print this help`;
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 if (process.argv.includes("--forms")) reportFormMisses();
 else lintSummaries();
 

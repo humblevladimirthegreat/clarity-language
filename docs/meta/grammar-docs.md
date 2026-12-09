@@ -2,68 +2,23 @@
 
 What belongs in Ageben **grammar docs** under **`docs/grammar/`**, and how to organize it for learners. Applies **only** to that folder (not to `meta/`, `examples/`, or `backlog/`). For wording, voice, and sentence-level style, see [doc-style.md](doc-style.md). Design authority for morphology stays in those pages (one-clause grammar: [clause.md](/clause); hosted relations: [relations.md](/relations); dependents / continue: [dependents.md](/dependents)); this page standardizes **pedagogy and content** only.
 
-Grammar pages must **not** link to or mention `meta/` or any other folder outside `grammar/` — only peer links inside `grammar/`. Editors follow this page, [doc-style.md](doc-style.md), [learning-levels.md](learning-levels.md), and [translation-exercises.md](translation-exercises.md) privately.
-
-Related meta:
-
-| Page | Owns |
-|------|------|
-| [doc-style.md](doc-style.md) | Wording, voice, and sentence-level style for learner-facing grammar prose |
-| [learning-levels.md](learning-levels.md) | **Beginner** / **Intermediate** / **Advanced** [gates](learning-levels.md#gates) and [cross-doc path](learning-levels.md#cross-doc-path) (for `docs/grammar/` only) |
-| [glosses.md](glosses.md) | Morph glosses and free English ([example blocks](glosses.md#example-block); [house-name glosses](glosses.md#house-cast)) |
-| [translation-exercises.md](translation-exercises.md) | Eng ↔ Ageben checkpoints (placement, principles including house-cast people, spoiler shape; vocab **Ageben** = citation or the inflected form the row teaches) |
-| [drill-generation.md](procedures/drill-generation.md) | Path allowlist (one row per sitting, with its [setting](procedures/drill-generation.md#settings)) and execute procedure (one file per agent) |
-| [language-name.md](language-name.md) | English name **Ageben** = glasses root **`agebe`** + **-n** (editors only — not linked from grammar) |
-| [unassigned-reserved.md](unassigned-reserved.md) | Unused-slot / unassigned-form inventory (editors only — not linked from grammar) |
-| `grammar-gaps.md` | Missing English-helper jobs (thin lexicon vs large clause types — editors only; not linked from grammar) |
-| [conducting.md](procedures/conducting.md) | How the conductor carries out a plan; epics in `docs/backlog/` (`refining/`, `ready/`) and plans in `docs/plans/` (`ready/`, `active/`) (writing a plan: [planning.md](procedures/planning.md)); **do not link to** proposal or plan pages (editors only — not linked from grammar) |
-| [ideas.md](procedures/ideas.md) | Loose specs in `docs/backlog/ideas/`: what one holds, without the plan rules (editors only — not linked from grammar) |
-| [site-redirects.md](site-redirects.md) | Public URL remaps (`coordination.html` → `joins.html`) and Amplify 404 (editors only — not linked from grammar) |
-
-Learner English names for constructions live on [terminology.md](../grammar/terminology.md) (Tools). Teaching pages use those names in place; they do **not** link to terminology entries (How to learn may point at the page).
+Grammar pages must **not** link to or mention `meta/` or any other folder outside `grammar/` — only peer links inside `grammar/`. Editors follow this page, [doc-style.md](doc-style.md), [learning-levels.md](learning-levels.md), and [translation-exercises.md](translation-exercises.md) privately. Which page holds each kind of material: [what belongs where](#what-belongs-where).
 
 ## Dual role
 
 Each grammar page is both **source of truth** for its subsystem and **learner text**. Prefer teach-first structure over inventory-first dumps in **Beginner** ([Beginner stage shape](#beginner-stage-shape)). Later stages may complete a paradigm as a table ([later-stage shape](#later-stage-shape)); if Advanced dwarfs Beginner, split the file. Unassigned or unused-slot inventory stays in [unassigned-reserved.md](unassigned-reserved.md); a reason to keep a form out stays in [design-decisions.md](design-decisions.md); speculative features stay in [TODO.md](../../TODO.md) — never in a grammar page appendix. Grammar pages teach **assigned readings only**. Do not ship a form as “reserved,” “not used,” or “or reserved,” and do not keep a **Reserved forms** heading whose job is to fence unused phonotactics. *This spelling already has job X* (e.g. a time-code host) is a positive rule — say the job, not “reserved.” If the learner must not build a shape, omit it; if they might invent it *now*, one [Compare with](#compare-with) sentence is enough — never a leftover-slot inventory.
 
-On this page:
-
-| Topic | Jump |
-|-------|------|
-| Current language / leftover | [Present the current language only](#present-the-current-language-only), [no process leftover](#no-process-or-corrective-leftover) |
-| Mix-ups and negatives | [Which tool, not which owner](#which-tool-not-which-owner) |
-| Page architecture | [What one sitting holds](#one-sitting), [page skeleton](#page-skeleton), [Beginner](#beginner-stage-shape), [later stages](#later-stage-shape) |
-| Memory aids | [Cues](#cues-columns), [when to state a scene cue](#when-to-state-a-scene-cue) |
-| Examples / tables | [House cast](#house-cast), [Tables](#tables) ([citation in tables](#citation-in-tables)) |
-| Scope | [Cross-links](#cross-links-and-scope), [what belongs where](#what-belongs-where) |
-| Ship check | [Stage checklist](#stage-checklist) |
-| File format | [Markdown hygiene](#markdown-hygiene) (including [HTML comments](#html-comments)) |
-
 ## Present the current language only
 <a id="present-the-current-language-only"></a>
 
-Write as if this is the only version of Ageben the reader will ever see. There is **no** backwards-compatibility duty in learner-facing prose: not for English labels, not for Ageben spellings.
-
-| Do | Don’t |
-|----|--------|
-| State the rule as it is now | Mention prior wordings, renamed labels, or “used to be called…” |
-| Use the current term and the **current published spelling** | Keep a superseded root, hyphenated PoS, or dual spelling |
-| Use the current term once, clearly | Add “formerly…” redirects in the prose |
-| Fix outdated prose in place | Leave “correction trails,” changelogs, or former-name parentheticals |
-| State the current pattern only | Deny a withdrawn shape (“not a matching word on the left,” “not a mid-chain `A zam B`,” “not a sixth marker”) |
-| One current heading and one current `#id` | Keep an old heading as a silent `<a id="left-fence">` (or any retired slug) so old links still resolve |
+Write as if this is the only version of Ageben the reader will ever see. There is **no** backwards-compatibility duty in learner-facing prose: not for English labels, not for Ageben spellings. State the rule as it is now, with the current term and the **current published spelling**, and fix outdated prose in place: no prior wordings, renamed labels, “used to be called…” or “formerly…” redirects, no superseded root, hyphenated PoS or dual spelling, and no correction trails, changelogs or former-name parentheticals.
 
 The learner should never need the editing history of the docs or of the lexicon.
 
 ### One current heading, one current id
 <a id="one-current-heading"></a>
 
-When you rename a section, **change the heading and the id to the current name**, then retarget every in-repo link. Do **not** keep the old heading text, and do **not** leave a silent `<a id="old-slug">` so former URLs still work. There is no fragment-compatibility duty.
-
-| Do | Don’t |
-|----|--------|
-| `### Right-close fence` plus `#right-close` (or the heading’s current slug) | Extra `<a id="left-fence">` under that heading |
-| Fix `joins.md#left-fence` (and editor notes) to the live id | Stack retired slugs “in case something still points here” |
+When you rename a section, **change the heading and the id to the current name**, then retarget every in-repo link. Do **not** keep the old heading text, and do **not** leave a silent `<a id="old-slug">` so former URLs still work. There is no fragment-compatibility duty: `### Right-close fence` with `#right-close`, and no extra `<a id="left-fence">` under it.
 
 **Test:** an unused `<a id="…">` whose name is a former heading is leftover. Delete it. One canonical id per concept, matching the **current** ordinary name (`speech-act`).
 
@@ -102,16 +57,11 @@ Headings, leads, and asides must make sense to someone who never saw an earlier 
 | Scare-quotes or scare-emphasis on the “real” way | Implies a fake competing system | Neutral wording |
 | “House rules,” “metalanguage / inventory tables,” “parsers accept both” | Maintainer dialect; audience is tooling | Learner writing/speech preference in ordinary words |
 | Titles or leads that name **parser families**, “the parser must…,” “parser cue” | Tooling is not the reader | How a *reader* tells the shapes apart |
-| “Defined core” vs leftover cells; “or reserved” | Advertises unused inventory | Teach the forms that have readings; leave holes off the page |
-| “**…0e0** is not used” as a taught row | Unused-slot dump on a public page | Assigned close / number only; holes stay in [unassigned-reserved.md](unassigned-reserved.md) |
-| “X **stays on** Y” / “the job stays on that page / those joins” | Editor reminder that a reading was not moved; sounds like process, not teaching | [Which tool, not which owner](#which-tool-not-which-owner) |
-| “not a matching word on the left” / “not a mid-chain…” / “not a sixth marker” | Corrects a retired design; the learner never met it | [Omit denials of former constructions](#omit-former-construction-denials) |
 
 **Test:** if you delete the phrase and a new learner loses no meaning, delete it. If the only audience for a sentence is a future editor, keep it out of the visible body: [unassigned-reserved.md](unassigned-reserved.md), `TODO.md`, a PR, this meta page, or an [HTML comment](#html-comments) next to a local exception — not learner-facing prose.
 
 ## Which tool, not which owner
 <a id="which-tool-not-which-owner"></a>
-<a id="compare-with"></a>
 
 State the **positive** rule: which form to use for which English job. A “not Y” spends attention on a shape they are told not to build; most of those exist to correct a writer habit, not teach a reading.
 
@@ -125,6 +75,8 @@ Do not say a reading **stays on** another section, page, or subsystem — that i
 |--------|----------------------------------|
 | Write **prefix + root + ending** as one token: `zazozon` | “…as ono token — **no hyphen** after the PoS letter” |
 | Who you address sits at the start of the speech move, before the sentence body | “Vocatives **do not** appear mid-clause” *with no learner reason to try that yet* |
+
+### Compare with and the other starters {#compare-with}
 
 Mark the one mix-up so it is easy to scan. Use **one** of these four starters (bold, then a colon), then **use X for Y** and one peer link. Do not invent other labels (`Trap:`, *Near miss:*, “Do not confuse…”, “Not to be confused with…”). The body after the starter still teaches the split. Do not follow the label with a filename alone.
 
@@ -149,7 +101,6 @@ Do **not** add an **Ageben · Use** (or English-bundle) table whose rows are oth
 | Smell | Verdict |
 |-------|---------|
 | Boilerplate disclaimers: “X is a **root choice**, not `xa`/`xu` polarity”, “plural **-x** stays unused on `/h/` `/w/`”, “there is no dedicated root”, “not a fourth vowel/role/join”, “**Not won’t:** …” | Delete. State what the form does instead |
-| Denials of a retired pairing or order: “not a matching word on the left”, “not a mid-chain extender”, “not a sixth marker identity” | Delete. The learner never saw that version — [omit denials of former constructions](#omit-former-construction-denials) |
 | **Trap tables** (“Not this (real traps)”, “Traps worth ono look”, “Keep these for other jobs”) and **related-form Ageben · Use** catalogs | Delete from body. One starter plus an example of each form they would mix up *now* |
 | Inline **`Trap:`** / **“Trap:”** / *Near miss:* / “Do not confuse…” / “Not to be confused with…” | Punitive or quiz warning. Use one of the four starters |
 
@@ -164,7 +115,6 @@ If a page has several such tables, give each its own **Cue** column; never summa
 
 ## Empty or pointless stages
 <a id="empty-stages"></a>
-<a id="empty-bands"></a>
 
 **Omit** a later sitting (no file) when it would only recap, list unused slots, bounce, or remind. Recap tables, unused-slot lists, “reminder” restatements of earlier stages, and Design-notes dumps do **not** earn a sitting. Fold anything still needed into the last sitting that actually teaches, or drop it. Rare, stylistic, singing, speech-edge, overlay sense-form, hyperbole, and stacked-number inventory still belong in Advanced ([gates](learning-levels.md#gates)); do not invent an Advanced sitting when that gate is not met.
 
@@ -272,24 +222,16 @@ The explanation is written for people. An agent that needs only a section's rule
   - **None:** cheat sheets, level reviews, and headings for Practice, See also, Gap and Examples.
 - **What it says.** The section's rules, tersely: forms, defaults, placement, when to leave a form out, the near misses. It states no rule the section does not teach, so it never becomes a second source.
 - **How it is written.** It starts `Agent summary:`. Every form is in backticks. Notes style is fine here, and so are `≈` and `→`: the [tone](doc-style.md#tone) guidelines are for prose a person reads. Its backticked forms get the same checks as the page's other code spans ([marking Ageben](#marking-ageben)): a span of two or more words is parsed on its own, so a span holding a role pointer includes its antecedent sentence, and a single word passes alone.
-- **Who reads them.** Each reader takes a section's summary and the `form` and `family` lines of its generated row block (`npm run grammar-rows -- --render`), never the rest of the block, through `sectionRules` (`src/lint/section-rules.ts`).
-  - **The dump:** `npm run -s outline -- --summaries` with pages or a directory, `--band B` (a band's sittings), or `--through PAGE` (the reading path up to and including PAGE) prints the pages in reading order, each heading with its summary and form lines. A dump past about 20k tokens goes to a log under `tmp/logs/`, and stdout names it.
-  - **The published agent files:** the Markdown copies the site publishes for agents (`scripts/lib/llms-txt.ts`) keep each summary as a `> Rules:` line under its heading, followed by its form lines.
-  - **The English helper:** its prompt carries the summary and form lines of each section its analysis links, up to a character cap.
-- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). The section is its text up to the next heading of its level or higher, subsections and row block included, fenced code not; whitespace does not count. The check sets aside letter notation (`/th/`), a pattern with `…`, and a span the summary lint reads as English (`vowel`, or a placeholder such as `ROOT` alone). A miss is fixed in the summary, never in the section. `npm run -s lint:agent-summaries -- --forms` lists every miss without failing.
+- **Who reads them.** Readers take a section's summary with the `form` and `family` lines of its row block, never the rest of the block: the published agent files, the English helper's prompt, and `npm run -s outline -- --summaries`, which prints pages, a directory, a band's sittings (`--band B`) or the reading path up to and including a page (`--through PAGE`) in reading order.
+- **Keep it in step.** When the section's teaching changes, rewrite its summary in the same edit. Retie respells a summary with its page, as it does the page's own text. The build checks the format, the placement and the coverage, and fails a backticked form that the section does not hold ([what the build checks](doc-style.md#what-the-build-checks)). The section is its text up to the next heading of its level or higher, subsections and row block included, fenced code not; whitespace does not count. The check sets aside letter notation (`/th/`), a pattern with `…`, and a span the summary lint reads as English (`vowel`, or a placeholder such as `ROOT` alone). A miss is fixed in the summary, never in the section; `npm run -s lint:agent-summaries -- --forms` lists them.
 
 ## Trait badges
 <a id="trait-badges"></a>
 
-Each heading that teaches a scope-taking word carries a badge: one visible line that says the word's traits in plain words, each linked to its definition in the [glossary](../grammar/beginner/clause.md#which-covers-which).
-
-- **Where it sits.** After the heading's agent summary and its grammar-rows block, as a generated region between a `<!-- trait-badge … -->` line and `<!-- /trait-badge -->`.
-- **Where it comes from.** `npm run grammar-rows -- --render --write` writes it from the rows. Which headings carry one, and what a badge says when a heading holds several words, are `src/grammar/trait-badge.ts` and its test.
-- **Never by hand.** A badge that reads wrong is fixed in the rows, or in the labels in `src/grammar/trait-badge.ts`, then rendered again. The build fails on a badge that is missing or stale.
+A heading that teaches a scope-taking word carries a generated badge line of the word's traits, each linked to the [glossary](../grammar/beginner/clause.md#which-covers-which). It is never written by hand: `npm run grammar-rows -- --render --write` writes it from the rows, and a badge that reads wrong is fixed in the rows or in [`src/grammar/trait-badge.ts`](../../src/grammar/trait-badge.ts).
 
 ## Beginner stage shape
 <a id="beginner-stage-shape"></a>
-<a id="beginner-band-shape"></a>
 
 This is how you write a sitting already tagged Beginner, not how you pick the band ([gates](learning-levels.md#gates)).
 
@@ -315,8 +257,6 @@ Do **not** open Beginner with:
 
 ## Intermediate and Advanced stage shape
 <a id="later-stage-shape"></a>
-<a id="intermediate-stage-shape"></a>
-<a id="advanced-stage-shape"></a>
 
 Assign the sitting with the [gates](learning-levels.md#gates); this section is how you write it. Folder-wide hygiene still applies: [present the current language only](#present-the-current-language-only), [no process leftover](#no-process-or-corrective-leftover), [which tool, not which owner](#which-tool-not-which-owner), house cast, omit default **`yal`**, [empty stages](#empty-stages). A learner who opens Intermediate without rereading Beginner must not meet editor history, “stays on,” or denials of withdrawn constructions.
 
@@ -344,7 +284,6 @@ Do **not** rerun [Beginner stage shape](#beginner-stage-shape) on later stages. 
 
 ## Cues
 <a id="cues-columns"></a>
-<a id="cues"></a>
 
 Every **Beginner** teaching gets a **cue** — something that makes the form memorable, not only grammatical. Intermediate / Advanced inventories need not invent a cue per cell. Learner-facing name is **Cue**; editors may still say *mnemonic* on this meta page.
 
@@ -389,8 +328,6 @@ Letter / series: `{letter} ≈ {sound or series slogan} ({why that maps})`. `**d
 | Letter / series | Pun on the spelling (`**d** ≈ done to`, **`a`** *add*) plus why it maps | **Cue** only. Never **Use** or **English**. Linker is **`≈`** (“sounds like”), never `=` or `→`. |
 | Scene | Published emoji + concrete that licenses **-m**, then why that scene evokes the sense | **English** = abstract sense (*volume*, *because*). **Same root as** = citation **-l** of that picture (`ugowul` *quiet*). **Cue** = `emoji: why` (or `emoji *literal*: why` if the table has no **Same root as** column). Inline in prose, an overlay's cue is `same root as` its citation plus why ([when to state a scene cue](#when-to-state-a-scene-cue)) |
 
-A lexicon path is a real **-l** / **-m** choice; the *concrete* English is still not what drills ask for. Write `*volume*` in **English** (no `(**-m**)` tag — the citation ending already marks abstract), `` `ugowul` *quiet* `` in **Same root as**, and `🔈: volume is sound turned up or down` (or `from *quiet*: volume is sound turned up or down` when the table has no **Same root as** column) in **Cue** — never `quiet → *volume*` as the only English. The same **Same root as** / **Cue** split applies when **English** is a role-marked use of the concrete (`*see*` / `vayebel` / `` `ayebel` *eye* `` / `👁️: seeing is what an eye does`).
-
 Inline after the rule sentence: `(cue: …)`. Worked examples stay Ageben / morph / quoted free English ([example block](glosses.md#example-block)) — no cue line. Translation-practice spoilers add a visible morph line under the same rules ([translation-exercises.md](translation-exercises.md#principles)). The root bank may add **Same root as** and **Cue** beside **English · Ageben**.
 
 ### When to state a scene cue
@@ -402,15 +339,7 @@ A **scene** cue (`emoji *literal*: why`) is for remembering a published picture.
 
 **Inline, an overlay cue names the root.** In prose, the cue says which ordinary word shares the root, as its **-l** citation with its English, then one short clause on why that root hosts the job: `` (cue: same root as `omal` *thought*: a *may* is a thought about the scene, not a report of it) ``. It carries no emoji and no scene *literal*. Tables are unchanged: the **Same root as** column names the citation and **Cue** keeps the scene.
 
-**Do not state it** when the example is ordinary **lexicon abstract** (content **-m**): `welazem` *size* / *very*, `hadurom` *hastily*. Do **not** add a following sentence of the form “**`aduro`** here is the published abstract *haste*. (cue: 💨 *dash*: …).” The morph gloss and quoted English already give the sense. **-m** as a system is taught on [word-endings.md](/word-endings#abstract-m); that page (and drill **Cue** cells) may show `from *swan*: the glide of *grace*` because the lesson *is* the abstract ending.
-
-| Do | Don’t |
-|----|--------|
-| Overlay lead: **`oma`** as MAY, then `` (cue: same root as `omal` *thought*: …) `` | After `hadurom vowurol`, a sentence that names the lexicon row and restates the dash cue |
-| Overlay table **Cue** for IDENTITY, ABIL, CAUSE, locatives, means, likeness *like*, exchange *for*, proxy *on behalf of*, of-relations, … | A post-example etymology footnote on ordinary *haste* / *size* |
-| Cue last on the **rule**, before the first example | Cue as the paragraph *after* the worked examples |
-
-Letter / series / ending cues (`**a** ≈ add`, **m** ≈ abstract) are the other kind; they follow [two kinds of cue](#cue-rubric) and are not this overlay-vs-lexicon split.
+**Do not state it** when the example is ordinary **lexicon abstract** (content **-m**): `welazem` *size* / *very*, `hadurom` *hastily*: the morph gloss and quoted English already give the sense, so no sentence after the example names the lexicon row or restates its cue. **-m** as a system is taught on [word-endings.md](/word-endings#abstract-m); that page (and drill **Cue** cells) may show `from *swan*: the glide of *grace*` because the lesson *is* the abstract ending.
 
 Do not invent a second cue system beside metaphor, vowels, and endings when those already explain the form. **Do not use the cue as the definition:** teach **Use** and the Ageben shape first ([explain before you slogan](doc-style.md#explain-before-you-slogan)).
 
@@ -435,7 +364,6 @@ Usual sources (prefer one; reuse the language’s own systems):
 | Omit default **`yal`** when the page is not teaching the speech act | Leading every example with **`yal`** by habit |
 | Morph gloss + free English as a loose sentence with an optional note ([glosses.md](glosses.md#free-english-sentence-and-note)); packed role English when the lexicon lists it (`v-see` for `vayebel`) | Merging free English into the morph gloss, or inventing a `/v/` lemma that is not in `english_by_pos` |
 | A note after the closing quote when the example teaches a marking the sentence drops ([when required](glosses.md#note-required)) | Notes inside the quotes, a second free English line, or notes that use Ageben forms or grammar terms |
-| A negative only when the mix-up is expected ([Compare with](#compare-with)) | Listing “no X” or a **Not this** column by habit |
 
 ### House people
 <a id="house-cast"></a>
@@ -462,7 +390,7 @@ Default example block ([layout](glosses.md#example-block)):
 > "Azozon is a dog."
 ```
 
-Omit the morph line when `lint:ageben` treats parser output as redundant with the in-block quoted loose English (`azozol` / `"swan"`). Keep it when it shows structure the quote does not (role letters, several words, an `x`-compound citation, …).
+When to omit the morph line: [glosses.md](glosses.md#example-block).
 
 Short Eng ↔ Ageben checkpoints: end of a page stage only — [translation-exercises.md](translation-exercises.md). Multi-turn practice does not belong inside every grammar section.
 
@@ -523,7 +451,7 @@ In each section, mention **only what that section is teaching**. Do not name, te
 | Rare **Needs:** when the dependency is not obvious from the path | Ritual prereq walls and long **See also** lists in the lead |
 | Optional short **See also** at the **end** (a few precise related forms) | **Beginner naming Intermediate / Advanced** (“putting X before the noun is Intermediate”, “stacking is later”), closed mood inventories, this page’s later H3s before they are taught, peek-ahead to a **later peer’s** later stage, and link walls that restate the sidebar. A later heading is enough for people who keep reading |
 
-After adding or moving a link on a stage page, run `npm run -s lint:forward-links`; to ask about one link before writing it, add `--from` and `--to` (for example `--from clause.md --to numeric-derivation.md`).
+After adding or moving a link on a stage page, run `npm run -s lint:forward-links`.
 
 **Test:** if the sentence’s only job is to name a topic the path has not reached yet, delete it. If it resolves a trap the learner will hit *now*, one link is enough — do not restate the other doc.
 
@@ -544,7 +472,7 @@ Pages stay dual-role (learner text + source of truth): Intermediate / Advanced i
 | nothing new, and it answers a less common English need (*whose*, *two meters taller*, *most of*, *would have*, echo questions) | recipe track |
 | a lookup grid that restates forms taught above | the page's `## Reference tables` tail (before **See also**) |
 
-**Recipe shape:** H2 per English area, H3 per English job; after the heading, a **Needs:** line linking every section the recipe uses (any stage — the track is read after them); worked example with morph gloss; **Compare with** as usual. Practice goes in a `## Practice` section at the end of the page (H3 per block, unique ids), not in a stage checkpoint. A recipe H3 that spells a content root pins an English `{#id}` ([retie-safe writing](#retie-safe-writing)).
+**Recipe shape:** H2 per English area, H3 per English job; after the heading, a **Needs:** line linking every section the recipe uses (any stage — the track is read after them); worked example with morph gloss; **Compare with** as usual. Practice goes in a `## Practice` section at the end of the page (H3 per block, unique ids), not in a stage checkpoint.
 
 **Direction:** track pages link to stage pages; **stage pages never link to or preview the track** (no *see the recipe*, no See also entry). The lookup pages ([english.md](../grammar/english.md), [terminology.md](../grammar/terminology.md)) may link to either.
 
@@ -617,6 +545,7 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 | Parser / CLI / site implementation notes | Code and `docs/meta/` — not titles, leads, or “house rules” on grammar pages |
 | Why a form or reading is deliberately absent | [design-decisions.md](design-decisions.md) |
 | Speculative features | [TODO.md](../../TODO.md) |
+| Learner English names for constructions | [terminology.md](../grammar/terminology.md) (Tools); teaching pages use the names in place and do **not** link to its entries (How to learn may point at the page) |
 | Short Eng ↔ Ageben checkpoint | End of a page stage — [translation-exercises.md](translation-exercises.md); generate via [drill-generation.md](procedures/drill-generation.md) |
 | Editor pedagogy / migration notes | `docs/meta/` only — never from grammar pages |
 | Why this file breaks a house style rule | [HTML comment](#html-comments) beside that spot (VitePress does not show it) |
@@ -624,7 +553,7 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 ## Stage checklist
 <a id="stage-checklist"></a>
 
-Before tagging a sitting, run the [gates](learning-levels.md#gates). Prefer the earlier band only when a later gate would leave Beginner examples unwritable. Dependency places the sitting on the path; it does not promote. Do not add an Advanced sitting for recap, unused-slot lists, bounce notes, or reminders — [empty or pointless stages](#empty-stages).
+Before tagging a sitting, run the [gates](learning-levels.md#gates). Do not add an Advanced sitting for recap, unused-slot lists, bounce notes, or reminders — [empty or pointless stages](#empty-stages).
 
 Before shipping a **Beginner** stage, also check [Beginner stage shape](#beginner-stage-shape), [plain language](doc-style.md#plain-language-no-assumed-linguistics), [cues](#cues-columns) ([rubric](#cue-rubric)), and [explain before you slogan](doc-style.md#explain-before-you-slogan): invented terms and house shorthand defined on first use; lead unpacks job, shape, and consequence (slogan test); [English pictures](doc-style.md#unpack-english-pictures) after the split, never as the split; cue last, never as the definition, and never a caption of the emoji; first H3 is a usable form for that page (a clause on clause pages; letters or a citation on phonology / word-endings Beginner), not a leftover inventory table; no Intermediate teasers; drills cover the H3s (or the H3 is one-sentence setup for a drill).
 
@@ -642,7 +571,7 @@ Code reads some parts of a grammar page: a lesson's H1, its `#gap` and `#forms` 
 | `Page shape read by code:` | One line per contract in [`src/page-contracts.ts`](../../src/page-contracts.ts) that covers the page: the part (H1, a section id, tables, practice, markers), what it must hold, and the files that read it |
 | `Sections named by data:` | One line per section id, with a count per registry (construction homes, interpreter rows, closed-word and overlay anchors, and so on) |
 | `Named by data:` | On a Claritish lesson, its cues, flows, and cheat-sheet rows |
-| `Inbound links:` | The command that lists every link into the page |
+| `Inbound links:` | The command that lists every link into the page: `npm run page-refs -- PAGE [--id ID]`, used instead of grep; `npm run retarget-id -- --page` rewrites those links ([moving an anchor](procedures/restructure-sittings.md#move-anchor)) |
 
 Nothing in a block is typed by hand. `npm run page-readers -- --write` writes every block, and the build's `page readers` step fails when:
 
@@ -717,14 +646,12 @@ Tools that read or rewrite every page alike, with no page contract:
 
 <!-- /read-by-site -->
 
-**Inbound links.** `npm run page-refs -- PAGE [--id ID]` lists every link into a page, or into one id on it, with `file:line` and the text around it. PAGE is the path under `docs/grammar/`: `clause.md`, `claritish/feelings.md`, `cheat-sheets/to-english.md`. Use it instead of grep; `npm run retarget-id -- --page` takes the same page keys and rewrites the links, to an id on the same page or to `b.md#id` on another ([moving an anchor](procedures/restructure-sittings.md#move-anchor)).
-
-**Anchor check.** `lint anchors` in the build (alone: `npm run lint:anchors`) fails on a link whose `#id` is not on the target page. It skips links inside inline code and fenced blocks. A link into a page outside `docs/grammar/` also passes when the id matches GitHub's slug of a heading there.
+**Anchor check.** `npm run lint:anchors` (in the build) fails on a link whose `#id` is not on its target page.
 
 ## Markdown hygiene
 <a id="markdown-hygiene"></a>
 
-After editing Markdown under `docs/grammar/`, run **`npm run build`**. Other Markdown changes (`docs/meta/`, `docs/backlog/`, `docs/plans/`, root files, `.claude/agents/`) skip it; a broken link there is caught by the next build. It checks emphasis balance, slash-joined emphasis, Vue-illegal `<tag>` on grammar pages (write loan fences as `<code>d&lt;kimchi&gt;</code>` — inline backticks and `<code v-pre>` with a real `<` still fail Vue’s HTML parse), that Ageben words in `docs/grammar/` parse and use lexicon roots, that every example sentence and phrase parses as a whole ([marking Ageben](#marking-ageben)), Vue a11y on site components, and published VitePress URLs. Prefer spaces in slash-joined emphasis (`*a* / *b*`) eyur `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
+After editing Markdown under `docs/grammar/`, run **`npm run build`**. It checks emphasis balance, slash-joined emphasis, Vue-illegal `<tag>` on grammar pages (write loan fences as `<code>d&lt;kimchi&gt;</code>` — inline backticks and `<code v-pre>` with a real `<` still fail Vue’s HTML parse), that Ageben words in `docs/grammar/` parse and use lexicon roots, that every example sentence and phrase parses as a whole ([marking Ageben](#marking-ageben)), Vue a11y on site components, and published VitePress URLs. Prefer spaces in slash-joined emphasis (`*a* / *b*`) over `*a*/*b*`. In bold headings or bullets, put forms in backticks only (`**Ranked (`e` / `ae`)**`), not nested bold inside bold.
 
 ### Marking Ageben
 <a id="marking-ageben"></a>
@@ -746,8 +673,9 @@ A morph line is compared only after the whole example parses. If it doesn't pars
 
 An example that parses also fails when a plain `/b/` join with no items sits right after a `/ɡ/`, `/h/`, or `/th/` word (`hewem bar`, `herom bual`). It parses as the recipient, but it is nearly always meant as the host's partner, which takes `bl-` (`hewem blar`, [standalone joins](/joins#standalone-phrase)). An example that does mean the recipient puts it elsewhere in the clause (`yel bar zazozon hadurom varal.`). Plain nouns there are not checked: `zazozon hadurom balazun varal.` is the recipient.
 
-<a id="word-order-warnings"></a>
-A sentence that leaves its speech act's [default order](/speech-moves#act-word-order) prints a **warning** and never fails the build. The defaults: verb late in a statement or prohibition, verb second in a question, verb first in a command, a fill-ask's blanks first and then statement order ([fill-ask](/questions#fill-ask)), subject before object, and the recipient `/b/` right after the verb ([extra nouns](/clause#extra-nouns)). `X HOOK Y` in one role counts as one slot, and so does a range whose far end is a bare number (`dorelx gragel oer grazal`). `/h/` / `/th/` words, hook landmarks, and a [measure](/measures-and-percent#measure-phrases) `/b/` (`bozerom gradol`) go anywhere, and a stand-in is placed by its dependent. Under a question, a range hook in **-r** (`oer`) is a fill-ask blank. Between two verbs joined by a same-role word (`zahelan vowuyal davogel erom vowurol`), a verb with its own `/d/` or `/b/` is one verb slot, since moving that word could make it shared ([verb joins](/verb-and-stance-joins#vp-clause-forms)). A drill's wrong form is not checked: the **Pick one** option that is not the answer, and a **Fix it** `<!-- lint: error -->` form. A span of several sentences gets one warning that names each sentence it flags. Use the default order unless the example is about moving words. A moved sentence gets no warning when the same page also shows the same words in default order, as the *moving changes nothing* pair on [clause](/clause#direct-object-d) does. Otherwise mark it `<!-- lint: moved -->` right before the span: a drill that practises reading moved order, or an example whose point needs two words side by side. The marker fails on a span that is not a sentence and on a sentence already in default order. `npm run build` lists the first 20 warnings; `npm run lint:ageben` lists them all. Code: [`src/lint/word-order.ts`](../../src/lint/word-order.ts).
+#### Word order warnings {#word-order-warnings}
+
+A sentence that leaves its speech act's [default order](/speech-moves#act-word-order) prints a **warning** and never fails the build. Use the default order unless the example is about moving words. A moved sentence needs no marker when the same page also shows the same words in default order, as the *moving changes nothing* pair on [clause](/clause#direct-object-d) does. Otherwise mark it `<!-- lint: moved -->` right before the span: a drill that practises reading moved order, or an example whose point needs two words side by side. The marker fails on a span that is not a sentence and on a sentence already in default order. What counts as a slot, and which words go anywhere: [`src/lint/word-order.ts`](../../src/lint/word-order.ts).
 
 ### HTML comments
 <a id="html-comments"></a>
