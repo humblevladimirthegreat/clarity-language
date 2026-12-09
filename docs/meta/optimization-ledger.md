@@ -1202,3 +1202,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /round-trip -- (--variants )?--lower/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-044 The conductor settles a rule, not an unmeasured value
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `c5eeede33`, `tips-from_browser-checks.md` #1a
+- **Cause:** S4's worker stopped on a `table-too-tall` series table; the conductor settled the split by naming its place ("split before **Order series**") without measuring the rows, the continuation that tried it came out 82px over and restored the sheet, and a second note with a rule (split at series boundaries, one split first) and a second continuation followed (about 70k weighted tokens avoidable)
+- **Change:** `.claude/agents/conductor.md`: in *Open decisions*, after the class bullets, when the settled answer is a value the next worker can measure and the conductor has not, it settles the rule and its bounds and lets the worker pick the value by trying it
+- **Expected:** about 70k weighted tokens per run whose open decision settles a measurable value (a split point, a size, a count)
+- **Watch:** conductors that settle an open decision whose answer is a measurable value: whether the note gives a rule and its bounds or a named value, and whether a continuation failed on a value the conductor named without measuring
+- **Harm:** a rule so loose that the worker spends more lint runs or calls trying values than a measured value would have cost, or a worker that stops again to ask for the value
+- **Probe:** `bash /briefs\/notes\/.*[Ss]ettled/`
+- **Status:** trial
+- **Runs:**
