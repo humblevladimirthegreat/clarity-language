@@ -460,14 +460,29 @@ const setReviewTier = (kind: string, what: string) => (body: string[]): string[]
 };
 
 /**
+ * Turns down refill story `s`: deletes it and its state file when it is todo and its state has no `takenUp`, and writes no
+ * `## Turned down` line, since a refill is only the epic asking for more stories. Refuses one that has started, and one named
+ * in another story's `after`.
+ */
+function turnDownRefill(root: string, backlog: Backlog, s: Story): string[] {
+  if (s.status !== "todo" || readStoryState(root, s.id).takenUp !== undefined) throw new Error(`refill ${s.id} has started`);
+  const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
+  if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  rmSync(storyFile(root, s.id));
+  rmSync(storyStateFile(root, s.id), { force: true });
+  return [`deleted refill ${s.id}`];
+}
+
+/**
  * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, adds its line to its
  * epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
- * Checks everything before it writes; `ledger` is the ledger page.
+ * A refill story takes `turnDownRefill`. Checks everything before it writes; `ledger` is the ledger page.
  */
 function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string): string[] {
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s);
   if (args.reverted) {
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
     if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);

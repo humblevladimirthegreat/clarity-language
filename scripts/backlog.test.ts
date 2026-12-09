@@ -458,6 +458,30 @@ describe("backlog: turn-down", () => {
     assert.match(cli("turn-down", "k", "no", "--reverted").lines[0]!, /names no kind/);
     assert.equal(epicText(), before);
   });
+
+  it("deletes a refill not started, with its state file, and writes no Turned down line; a plain story still gets its line", () => {
+    standingCheckout([standing("rf", { kind: "refill", priority: 0 }), standing("m")]);
+    writeStoryState(root, "rf", { phase: "P1" });
+    const before = epicText();
+    assert.deepEqual(cli("turn-down", "rf", "not needed"), { lines: ["deleted refill rf"], code: 0 });
+    assert.equal(existsSync(storyFile(root, "rf")), false);
+    assert.equal(existsSync(storyFile(root, "rf").replace(/\.md$/, ".state.json")), false);
+    assert.equal(epicText(), before);
+    assert.equal(cli("turn-down", "m", "no").code, 0);
+    assert.match(epicText(), /- \S+, `m`, `move`: no\n\n## Refill/);
+    assert.doesNotMatch(epicText(), /`rf`/);
+  });
+
+  it("refuses a refill that has started, by its status or its takenUp, and writes nothing", () => {
+    standingCheckout([standing("rr", { kind: "refill", status: "running" }), standing("rt", { kind: "refill" })]);
+    writeStoryState(root, "rt", { takenUp: "2026-12-01T00:00:00Z" });
+    const before = epicText();
+    for (const id of ["rr", "rt"]) {
+      assert.deepEqual(cli("turn-down", id, "no"), { lines: [`backlog: refill ${id} has started`], code: 2 });
+      assert.ok(existsSync(storyFile(root, id)), id);
+    }
+    assert.equal(epicText(), before);
+  });
 });
 
 describe("backlog: follow-ups-prune", () => {
