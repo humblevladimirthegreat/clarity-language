@@ -1329,7 +1329,7 @@
     "reads": []
   },
   "scripts/outline.test.ts": {
-    "hash": "84a6910bfdfa",
+    "hash": "eedcf3bc363e",
     "reads": [
       "docs/grammar/terminology.md"
     ]
