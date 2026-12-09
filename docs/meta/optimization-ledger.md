@@ -1133,3 +1133,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /Inefficient: (?!none)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-042 verify notes new keys from jobs the baseline did not run
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `f89ff3bee`, `tips-from_realizer-gaps-numbers-cites.md` #1
+- **Cause:** the start baseline's build stopped early (no `vue-tsc` in the shared `node_modules`), so `lint ageben` never ran in it; every scoped verify then counted that job's 16 old keys as new, with nothing saying the baseline had not run the job, and five agents spent about 135k weighted tokens finding out the keys were not theirs
+- **Change:** `scripts/verify.ts`: `--baseline` saves `ran` (the jobs its build reached) in `verify-baseline.json` and names the jobs it did not reach on its summary line; a scoped verify prints `N of the new keys come from <job>, which the baseline did not run (build stopped early): they may predate this change`, still failing; `scripts/lib/verify.ts`: `compare()` returns those keys as `unbaselined`, and `buildJobLabels()` reads `build.mjs`'s job labels
+- **Expected:** about 125k weighted tokens per run whose start baseline's build stopped early
+- **Watch:** runs whose start baseline did not reach some jobs: whether the scoped verifies print the note, and whether workers or the conductor still set edits aside or rerun the job on the unchanged tree to learn whether the keys are theirs
+- **Harm:** a note on keys that the change did cause, after which an agent leaves a real new error unfixed, or a baseline summary that names jobs it did run
+- **Probe:** `worker: bash /lint.ageben/` or `report /lint ageben.*(baseline|new)/i`
+- **Status:** trial
+- **Runs:**
