@@ -303,7 +303,7 @@ A page title may be a specialist term when the name is established (*Phonology*)
 
 Link text is the target's title or the job in plain words. It is never a filename: write `[Word endings](word-endings.md)`, not `[word-endings.md](word-endings.md)`. The build fails on filename link text.
 
-In a See also list, a line may be the plain job, a colon, and the titled link: "Saying a word on its own: [Word endings](../grammar/word-endings.md)". The job tells the reader why to follow the link, and the title tells them where they will land.
+In a See also list, a line may be the plain job, a colon, and the titled link: "Saying a word on its own: [Word endings](../grammar/beginner/word-endings.md)". The job tells the reader why to follow the link, and the title tells them where they will land.
 
 ## Interface instructions
 <a id="interface-instructions"></a>

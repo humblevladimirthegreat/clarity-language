@@ -464,7 +464,7 @@ Default example block ([layout](glosses.md#example-block)):
 
 Omit the morph line when `lint:ageben` treats parser output as redundant with the in-block quoted loose English (`azozol` / `"swan"`). Keep it when it shows structure the quote does not (role letters, several words, an `x`-compound citation, …).
 
-Short Eng ↔ Ageben checkpoints: end of a page stage only — [translation-exercises.md](translation-exercises.md). Multi-turn practice belongs under [examples/](../examples/), not inside every grammar section.
+Short Eng ↔ Ageben checkpoints: end of a page stage only — [translation-exercises.md](translation-exercises.md). Multi-turn practice does not belong inside every grammar section.
 
 ## Tables
 <a id="tables"></a>
@@ -618,7 +618,6 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 | Why a form or reading is deliberately absent | [design-decisions.md](design-decisions.md) |
 | Speculative features | [TODO.md](../../TODO.md) |
 | Short Eng ↔ Ageben checkpoint | End of a page stage — [translation-exercises.md](translation-exercises.md); generate via [drill-generation.md](procedures/drill-generation.md) |
-| Multi-turn practice | [examples/](../examples/) (not linked from grammar pages) |
 | Editor pedagogy / migration notes | `docs/meta/` only — never from grammar pages |
 | Why this file breaks a house style rule | [HTML comment](#html-comments) beside that spot (VitePress does not show it) |
 
