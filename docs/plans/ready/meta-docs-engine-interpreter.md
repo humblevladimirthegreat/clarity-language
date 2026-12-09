@@ -1,6 +1,6 @@
 # Trim `interpreter.md` to the engine page shape
 
-**Status:** READY, 2026-12-09, planned by the run queue.
+**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, which scope decisions `docs/meta/interpreter.md` keeps under *Pair table*: the six the old page gave as the engine's own, each with a reason of one clause (a channel commutes with `contrary`; a seam ability sits under every whole-clause frame; an `/h/` word with a frame reading of its own is no occasion; the one `polarity` form that pairs; the one tone mark that pairs; a binder reaches later members), and every other statement of the old *Scope statements* (lines 230 to 429 before the trim), each a quote of a grammar page, dropped (medium, not flagged; `88687f251`).
 
 **Epic:** `meta-docs-trim.md`, part 2, the interpreter (story `meta-docs-engine-interpreter.md`, all of it)
 
