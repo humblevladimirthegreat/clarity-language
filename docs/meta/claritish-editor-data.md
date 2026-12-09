@@ -1,6 +1,6 @@
 # Claritish editor data
 
-The file formats behind the [journal editor](grammar-docs.md#claritish-track): its cues, word lists, and question flows. All three are hand-written; the forms they produce are not, because every answer names a place on the [cheat sheet](../grammar/claritish/cheat-sheet.md).
+The file formats behind the [journal editor](claritish-style.md#claritish-track): its cues, word lists, and question flows. All three are hand-written; the forms they produce are not, because every answer names a place on the [cheat sheet](../grammar/claritish/cheat-sheet.md).
 
 What counts as a cue and how a card is worded: [editor cues and cards](claritish-style.md#editor-cards). The checks live in `src/claritish-editor/data.ts` and run in the build through `scripts/lint-claritish-editor.ts`.
 

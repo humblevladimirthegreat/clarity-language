@@ -1,4 +1,4 @@
-// Builds the Claritish editor's data and checks it (docs/meta/grammar-docs.md#claritish-track, journal editor):
+// Builds the Claritish editor's data and checks it (docs/meta/claritish-style.md#claritish-track, journal editor):
 // - every flow choice resolves to a cheat sheet cell, and every answer path to a form;
 // - every trigger's lesson, flow, defaults, patterns, and gap sentence exist;
 // - gap coverage: each italic English phrase in a cued lesson's `## The gap` raises one of

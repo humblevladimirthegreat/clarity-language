@@ -508,7 +508,7 @@ No note: *as I remember* already says whose memory it is. Do not render the over
 
 From comparative inventories — no morph line required (loose claim; parenthetical note OK when the row teaches packaging).
 
-An italic English cell beside an Ageben phrase or sentence (an **Ageben**, **Example**, or **Form** column) is that phrase's free English, on grammar pages and [cheat sheets](grammar-docs.md#cheat-sheets) alike: `*sentence*` plus at most one (note) after it, alternatives with ` / `, and parentheses inside only as [above](#inside-parentheses). Several examples in one cell are split by ` · ` or `; `, each with its own note. A single word's senses (`*here*, *this*`), a template, a cell not in italics (a description), and an English column left of the Ageben (a lookup keyed by English job) are not free English. `lint:ageben` checks the shape and the parentheses.
+An italic English cell beside an Ageben phrase or sentence (an **Ageben**, **Example**, or **Form** column) is that phrase's free English, on grammar pages and [cheat sheets](procedures/cheat-sheets.md#cheat-sheets) alike: `*sentence*` plus at most one (note) after it, alternatives with ` / `, and parentheses inside only as [above](#inside-parentheses). Several examples in one cell are split by ` · ` or `; `, each with its own note. A single word's senses (`*here*, *this*`), a template, a cell not in italics (a description), and an English column left of the Ageben (a lookup keyed by English job) are not free English. `lint:ageben` checks the shape and the parentheses.
 
 | Example | Gloss |
 |---------|-------|

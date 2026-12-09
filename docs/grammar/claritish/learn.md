@@ -35,4 +35,4 @@ In English, these distinctions appear only when you remember to add a drop-in. M
 
 **[Start learning Ageben →](../introduction.md#how-to-learn)**
 
-<!-- Closing page of the Claritish track: the only Claritish page that links into the grammar (docs/meta/grammar-docs.md#claritish-track). -->
+<!-- Closing page of the Claritish track: the only Claritish page that links into the grammar (docs/meta/claritish-style.md#claritish-track). -->

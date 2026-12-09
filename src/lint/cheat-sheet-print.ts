@@ -1,6 +1,6 @@
 /**
  * Compare intended cheat-sheet pages (`<PageBreak />` slices) to Chromium's PDF.
- * Docs: docs/meta/grammar-docs.md#cheat-sheets.
+ * Docs: docs/meta/procedures/cheat-sheets.md#cheat-sheets.
  */
 
 export type Slice = {
