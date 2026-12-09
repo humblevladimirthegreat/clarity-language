@@ -403,4 +403,4 @@ The docs site bundles the parser and lexicon search through Vite (`@parse-browse
 | Closed overlays | [lexicon](../grammar/lexicon.md) |
 | Hooks | [hooks.md](/hooks) |
 | Discourse hooks | [discourse-hooks.md](/discourse-hooks) |
-| Readings, the log, matching, hosts, the loop | [interpreter](interpreter.md) |
+| Readings, the log, matching, the host | [interpreter](interpreter.md) |

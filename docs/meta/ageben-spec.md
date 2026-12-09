@@ -76,7 +76,7 @@ A spec is a `*.spec.ab` file in the solver fixture's line format, so `parseProbe
 
 ## Statement kinds
 
-Each sentence's kinds are what `statementKind` (`src/interpret/kinds.ts`) gives for its readings, one or more; its `KIND_ROWS` and the [statement kinds](interpreter.md#statement-kinds) section are the authority for which frames make which kind. The spec tooling adds no kind of its own.
+Each sentence's kinds are what `statementKind` (`src/interpret/kinds.ts`) gives for its readings, one or more; its `KIND_ROWS` is the authority for which frames make which kind ([statement kinds](interpreter.md#statement-kinds)). The spec tooling adds no kind of its own.
 
 A requirement can be stated two ways, and they are two kinds, shown side by side: a say word makes a *requirement*, and a stacked act (`yol yal`) makes a *norm*. A reading with both gets both (`yol yal … hwovol` is a norm and a requirement). Both are allowed. The say word is house style in examples because it carries a source and a reach that the stacked act does not.
 
@@ -86,7 +86,7 @@ How to write SHOULD is open: the pilot has a recommendation, which awaits a deci
 
 The IR is a view over the shared interpreter's readings, one record per sentence (`specRecords` in `src/spec/ir.ts`; the type is `SpecRecord` in `src/spec/types.ts`): its id and line, the topic it is said under, its kinds, the English line, the morph gloss, the [meaning view](realizer.md#meaning-view) of each reading (`project` in `src/realize/meaning.ts`), and its [round trip](realizer.md#round-trip) (`tripEntry`).
 
-`src/spec/` reads every field from a reading or a shared answer (`evidenceOf`, `standingOf`, `statementKind`, the solver's jobs) and never walks the parse tree ([parse or reading](interpreter.md#parse-or-reading)). The frame family that carries each thing a spec needs is in [frame families](interpreter.md#frame-families). A field a spec needs that no reading carries is a fix for the interpreter's classification table, so that every tool gets it at once.
+`src/spec/` reads every field from a reading or a shared answer (`evidenceOf`, `standingOf`, `statementKind`, the solver's jobs) and never walks the parse tree ([parse or reading](interpreter.md#parse-or-reading)). A field a spec needs that no reading carries is a fix for the interpreter's classification table, so that every tool gets it at once.
 
 ## Checks
 
