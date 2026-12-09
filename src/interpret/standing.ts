@@ -109,6 +109,13 @@ const restrictor = (series: string, ending: string) => (frame: Frame): boolean =
 /** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
 const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!frame.hosted && !frame.holderHost;
 
+/** A hand count under a sourced REPORTED: the reading's order puts the channel over it (evidentiality.md#hand-depth). */
+const afterSource = (frame: Frame, reading: Reading): boolean =>
+  reading.order.some((o) => o.under === frame && o.over.key === "overlay:evidential:th" && sourced(o.over));
+
+/** The reasoned channels, which take grounds after `blarl`: CLUES, PATTERN, DEDUCED (evidentiality.md#evidence-clause). */
+const reasoned = (frame: Frame): boolean => ["CLUES", "PATTERN", "DEDUCED"].includes(glossBase(frame));
+
 const contraryToStance = (frame: Frame): boolean => {
   const inner = frame.inner ?? [];
   return inner.length > 0 && inner.every((f) => f.family === "stance" || f.family === "intention");
@@ -141,6 +148,8 @@ export const STANDING: readonly StandingRow[] = [
   { name: "stance.may.content", family: "stance", key: "overlay:may:th", place: "content", does: "possible", anchors: [BOXES, "knowing.md#may"], why: "A telling that may have happened says nothing about its `darl` content as so." },
   { name: "stance.sourced", family: "stance", key: "overlay:evidential:th", when: sourced, does: "told", anchors: ["evidentiality.md#source"], why: "REPORTED with a `bl-` source passes the claim on from that source: it is the source's." },
   { name: "stance.channel", family: "stance", key: "overlay:evidential:th", when: (f) => !sourced(f), does: "transparent", anchors: ["evidentiality.md#evidentiality"], why: "A channel says how you know the claim, which you still make." },
+  { name: "stance.grounds", family: "stance", key: "overlay:evidential:th", place: "content", when: reasoned, does: "transparent", anchors: ["evidentiality.md#evidence-clause"], why: "The grounds after a reasoned channel's `blarl` are asserted." },
+  { name: "stance.hand-depth", family: "stance", key: "lexReading:number:th", when: afterSource, does: "transparent", anchors: ["evidentiality.md#hand-depth"], why: "A hand count after a source says how many hands the report passed through, not whether it holds." },
   // holder
   { name: "holder", family: "holder", key: "xFamily:holder", does: "view", anchors: ["holder.md#naming-a-holder", "holder.md#what-the-holder-covers"], why: "A named holder makes what it covers the holder's view." },
   // hinge: the outcome (own) and the condition (content), per gloss

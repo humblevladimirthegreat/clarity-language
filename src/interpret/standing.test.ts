@@ -96,6 +96,10 @@ describe("standing: one case per row", () => {
     ["stance.may", "zalazun thomam vudurul.", 0, ["possible"], "no"],
     ["stance.may.content", "zazozon thomam vezuyol balazun darl zodozel veruvol.", 1, ["possible"], "no"],
     ["stance.sourced", "zazozon vowurol thebam blazozon.", 0, ["told"], "no"],
+    ["stance.hand-depth", "zalazun thebam blazozon throdol vudurul.", 0, ["told"], "no"],
+    ["stance.grounds", "zalazun vabuvul theyom blarl zazozon vozumul.", 1, [], "yes"],
+    ["stance.grounds", "zalazun vabuvul thubom blarl zazozon vozumul.", 1, [], "yes"],
+    ["stance.grounds", "zalazun vabuvul thanam blarl zazozon vozumul.", 1, [], "yes"],
     ["stance.channel", "zazozon vowurol thebam.", 0, [], "yes"],
     ["holder", "zazozon vowurol thebamalazun.", 0, ["view"], "no"],
     ["hinge.if.outcome", "zazozon vowurol thohem blarl zalazun vezuyol.", 0, ["conditional"], "no"],
@@ -173,6 +177,15 @@ describe("standing: owners, stacks and frames never asserted", () => {
     assert.ok(step && step.kind === "owner", owner);
     return step;
   };
+
+  it("a hand count after a source: the source tells the claim; with no source it stays unclassified", () => {
+    const steps = standingOf(read("zalazun thebam blazozon throdol vudurul.")[0]!.path);
+    assert.deepEqual(steps.map(label), ["told"]);
+    const told = ownerStep(steps, "told");
+    assert.equal(told.party?.kind === "thing" && told.party.root, "azozo");
+    assert.equal(commitment(steps, { kind: "told", party: told.party }).value, "yes");
+    assert.deepEqual(standingOf(read("zalazun throdol vudurul.")[0]!.path).map(label), ["?lexReading:number:th"]);
+  });
 
   it("a denial inside a report: the speaker is not committed, the source denies", () => {
     const steps = standingOf(read("zazozon vowurol vul thebam blazozon.")[0]!.path);
