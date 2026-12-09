@@ -38,6 +38,9 @@
  *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
  *                         with its story (`backlog.md#follow-ups`)
  *     --write             removes them
+ *   migrate               a dry run of the backlog's move into a store: the records each story and epic would get,
+ *                         as counts, and each value that could not be carried over; exits 1 when there is one. It
+ *                         takes no flag, writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
  *
  * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
  * this file only parses flags and prints.
@@ -63,6 +66,7 @@ import {
   unblocks,
   writeStory,
 } from "./lib/backlog.ts";
+import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
@@ -83,7 +87,8 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- refill <epic>
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
-       npm run backlog -- follow-ups-prune [--write]`;
+       npm run backlog -- follow-ups-prune [--write]
+       npm run backlog -- migrate`;
 
 export type BacklogArgs =
   | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
@@ -109,7 +114,8 @@ export type BacklogArgs =
   | { command: "refill"; epic: string }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
-  | { command: "follow-ups-prune"; write: boolean };
+  | { command: "follow-ups-prune"; write: boolean }
+  | { command: "migrate" };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
@@ -214,6 +220,10 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow("--write");
       positionals(0);
       return { command, write: flags.has("--write") };
+    case "migrate":
+      allow();
+      positionals(0);
+      return { command };
     default:
       throw new Error(command ? `no command \`${command}\`` : "no command");
   }
@@ -598,6 +608,12 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
         return { lines: refineReport(backlog), code: 0 };
       case "follow-ups-prune":
         return { lines: followUpsPrune(root, backlog, args.write), code: 0 };
+      case "migrate": {
+        // The store the dry run fills is in memory, and the report is all this command shows of it.
+        const { store, lines, code } = migrateDryRun(root);
+        store.close();
+        return { lines, code };
+      }
     }
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };

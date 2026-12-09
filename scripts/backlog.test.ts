@@ -122,7 +122,7 @@ describe("backlog: parseArgs", () => {
       for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write"]) {
         assert.ok(help.includes(flag), flag);
       }
-      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune"]) {
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate"]) {
         assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
       }
     }
@@ -592,5 +592,46 @@ describe("backlog: follow-ups-prune", () => {
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` in `docs/backlog/epics/ready/`"], code: 0 });
     writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40\n\n## Problem\n");
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], code: 0 });
+  });
+});
+
+describe("backlog: migrate", () => {
+  afterEach(cleanup);
+
+  it("takes no flag and no argument", () => {
+    assert.deepEqual(parseArgs(["migrate"]), { command: "migrate" });
+    assert.throws(() => parseArgs(["migrate", "--write"]), /`migrate` takes no `--write`/);
+    assert.throws(() => parseArgs(["migrate", "x"]), /takes no argument/);
+  });
+
+  it("exits 2 with the usage on `--write`, before it reads the backlog", () => {
+    const { lines, code } = run(["migrate", "--write"], "/nonexistent");
+    assert.equal(code, 2);
+    assert.deepEqual(lines.slice(0, 1), ["backlog: `migrate` takes no `--write`"]);
+    assert.match(lines.join("\n"), /npm run backlog -- migrate$/m);
+  });
+
+  it("reports a checkout that is no git repository, every priority undated, and exits 0", () => {
+    checkout([story("a", { priority: 2 }), story("b", { priority: null, skipRetro: true }), lone("c", { status: "planned", priority: 1.5 })]);
+    writeStoryState(root, "c", { phases: ["1", "2"], phase: "1" });
+    const out = cli("migrate");
+    assert.deepEqual(out.lines, [
+      "stories: 3 (todo 2, planned 1)",
+      "stories in docs/backlog/stories/: 3",
+      "state files read: 1",
+      "story priorities: 2 (user 2); stories with none: 1",
+      "epic priorities: 3 (user 3)",
+      "undated priorities, given the time of this run: 5 (story a, story c, epic e.md, epic f.md, epic r.md)",
+      "stories with skipRetro: 1",
+      "epics: 3 (with a priority 3; without 0, which get no record)",
+      "created, stories: filled 0, missing 3",
+      "created, epics with a priority: filled 0, missing 3",
+      "records: 3 stories, 3 epics",
+      "could not carry over: 0",
+      "backlog problems, not counted above: 0",
+      "migrate --write would refuse on: 0 cloud record(s), 0 origin/run/* branch(es)",
+      "dry run: no database was written and no file changed",
+    ]);
+    assert.equal(out.code, 0);
   });
 });
