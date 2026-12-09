@@ -436,6 +436,36 @@ describe("runner-ui server", () => {
     assert.equal(readFileSync(file, "utf8"), bare);
   });
 
+  it("writes a standing epic's refill story, commits it alone, and refuses a second while it is open", async () => {
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), "# Opt\n\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
+    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), "# Plain\n\n**Design authority:** none\n\n## Stories\n");
+    const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
+    const first = await refill("opt.md");
+    assert.equal(first.status, 200);
+    const message = JSON.parse(first.text).message as string;
+    const id = message.match(/^wrote (opt-refill-\d{4}-\d{2}-\d{2}) for opt\.md$/)?.[1];
+    assert.ok(id, message);
+    const rel = `${STORIES_DIR}/${id}.md`;
+    assert.ok(existsSync(join(root, rel)));
+    assert.deepEqual(commits, [{ rel, message: `refill ${id}: written for opt.md (runner UI)` }]);
+    const second = await refill("opt.md");
+    assert.equal(second.status, 409);
+    assert.deepEqual(JSON.parse(second.text), { ok: false, message: `open refill ${id}` });
+    assert.deepEqual(JSON.parse((await refill("plain.md")).text), { ok: false, message: "not a standing epic" });
+    assert.equal((await refill("../x")).status, 400);
+    assert.equal((await refill(3)).status, 400);
+    assert.equal(commits.length, 1);
+    const items = JSON.parse((await send("GET", "/api/backlog")).text).items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
+    const epic = items.find((item) => item.name === "opt.md");
+    assert.equal(epic?.refill?.refusal, `open refill ${id}`);
+    assert.equal(epic?.refill?.open, id);
+    const story = items.find((item) => item.name === id);
+    assert.equal(story?.kind, "story");
+    assert.equal(story?.priority, null);
+  });
+
   it("starts and resumes through the launch it is given", async () => {
     const start = await send("POST", "/api/control/start", "{}");
     assert.equal(start.status, 200);
