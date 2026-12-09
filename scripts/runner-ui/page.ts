@@ -298,14 +298,14 @@ const statusBox = byId<HTMLDivElement>("status");
 let lastStatus: RunnerStatus | null = null;
 
 /**
- * The status panel: the runner's own rows (with a `code` row in amber after the load while the runner's code is stale),
- * a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local slots, then each story in the cloud),
- * then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
+ * The **Runner** panel: the runner's own rows, `status` (running or not) first, with a `code` row in amber after the
+ * load while the runner's code is stale, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
+ * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows.
  */
 function renderStatus(status: RunnerStatus): void {
   const rows: [string, Child | Child[]][] = [
-    ["runner", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
+    ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
