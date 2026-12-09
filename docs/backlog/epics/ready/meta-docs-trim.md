@@ -1,0 +1,152 @@
+# Meta docs trim: bring every agent-read page to the meta docs policy, and lint it
+
+**Status:** READY, 2026-12-09. User decisions, 2026-12-09, each in [decided](#decided): the policy and its scope; the engine pages are no longer specs; generated *Repo rules*; no incident citations; caps set from the trimmed sizes; where conditional rules go; the lint's three groups; the work as this epic's stories, at priority 0. The policy page, its `AGENTS.md` row and the carrier rule in the optimization tiers landed 2026-12-09 (`849e92b4c`), outside the stories.
+
+**Priority:** 0
+
+**Related:** [meta-docs.md](../../../meta/meta-docs.md) (the policy), [agents-md.md](../../../meta/agents-md.md), [optimizations.md](../../../meta/procedures/optimizations.md#tiers), the engine pages [interpreter.md](../../../meta/interpreter.md), [realizer.md](../../../meta/realizer.md), [solver.md](../../../meta/solver.md), [grammar-tables.md](../../../meta/grammar-tables.md), [parser-pipeline.md](../../../meta/parser-pipeline.md), [mind-map.md](../../../meta/mind-map.md), the procedures under `docs/meta/procedures/`, the agent definitions under `.claude/agents/`, `AGENTS.md`, [`scripts/lint-anchors.ts`](../../../../scripts/lint-anchors.ts), [`scripts/page-readers.ts`](../../../../scripts/page-readers.ts), [`scripts/brief.ts`](../../../../scripts/brief.ts), [code-layout.md](../../../meta/code-layout.md)
+
+**Design authority:** *none* (editor notes, agent definitions, code comments and tooling; no form, reading, data or engine output changes).
+
+## Problem
+
+The pages agents read cost tokens on every read and drift from the code, and nothing checks them. Measured 2026-12-09:
+
+- The flat pages under `docs/meta/` hold about 1.35M characters and the procedures about 440k. The six engine pages are about 130k tokens of that, and [interpreter.md](../../../meta/interpreter.md) alone about 59k.
+- The engine pages were written as specs before the engines existed. Their large tables now restate what the grammar rows under `src/grammar/` state and what `npm run class-row`, `solve-rows` and `grammar-rows` print. No test reads an engine page as data.
+- About 170 files under `src/` and `scripts/` cite the three largest engine pages by path or anchor, mostly in header comments, so those pages work as long-form comments kept in another file.
+- The agent definitions took 113 commits in a month, 33 of them optimization commits, for a net gain of about 500 lines: `conductor.md` is about 6.1k tokens and `worker.md` about 4.3k, paid on every launch.
+- `lint:anchors` checks Markdown links only, outside code spans. Backticked paths, commands, flags and identifiers, cites of a meta page from code, and everything in `.claude/agents/` are unchecked. One trim on 2026-12-09 had to correct the same value in three procedures.
+
+## Goals
+
+- Every page under the [policy](../../../meta/meta-docs.md) meets it.
+- Each engine page is cut to the [engine page](../../../meta/meta-docs.md#engine-pages) shape, with what it loses moved to rows, header comments, doc comments or `--help`, or deleted.
+- The build fails on a dead reference in a meta page, a procedure, `AGENTS.md` or an agent definition, and on a page or section that grows past its recorded size.
+- Agent definitions hold what most launches use; the rest reaches a worker through its brief.
+
+## Non-goals
+
+- The grammar pages under `docs/grammar/`, and the files under `docs/backlog/` and `docs/plans/`.
+- The entries of the [record files](../../../meta/meta-docs.md#record-files).
+- Changing what any rule means. A trim deletes, moves or shortens. A rule that looks wrong goes to `docs/backlog/follow-ups.md`.
+- Any change to engine output, or to code beyond comments, doc comments, `--help` text, the lint, the brief generator and the generators this epic adds.
+
+## Design
+
+### Method
+<a id="method"></a>
+
+Every trim story works the same way:
+
+1. **Classify.** Sort each section of the page by the policy's [keep](../../../meta/meta-docs.md#keep) list and [cut-or-move](../../../meta/meta-docs.md#cut-or-move) table. The lint's report ([part 1](#part-1-the-reference-lint)) lists the shape and content findings to start from.
+2. **Move before deleting.** Text that goes to a header comment, a doc comment, a row or `--help` lands there in the same unit that deletes it from the page. A hand-written note that exists nowhere else is never dropped: when a mirror table holds one, it moves onto its row first.
+3. **Retarget.** Every link and cite into a moved or deleted section is pointed at what now holds the content: links from other pages, cites in code comments and test names, rows in `AGENTS.md`, mentions in agent definitions, and the registry targets in `scripts/page-readers.ts`. `npm run lint:anchors` and the reference lint find the leftovers. Edits to `AGENTS.md` and `.claude/` are the conductor's ([one session or several workers](../../../meta/procedures/planning.md#one-session-or-several-subagents)).
+4. **Report sizes.** The story's last phase report gives each page's token count before and after (`npm run -s outline`).
+
+### Part 1: the reference lint
+
+A new lint, `npm run lint:meta-docs` (`scripts/lint-meta-docs.ts`), run by the build beside `lint:anchors` and by `npm run verify -- --changed` when a file it scans, or a file it resolves against, changed. It scans the pages under `docs/meta/` except the record files, `AGENTS.md`, and `.claude/agents/*.md`, inside code spans as well as outside.
+
+The **references** group fails the build:
+
+1. **Paths.** Every backticked or linked repo path exists. Skipped: a path with a placeholder (`<plan>`, a glob, `…`), a backlog or plan file named by its bare filename, and a path under `tmp/`, where only the tier folder is checked against `src/tmp-paths.ts`.
+2. **Commands.** Every `npm run NAME` names a script in `package.json`.
+3. **Flags.** Every `--flag` in the same code span as a command appears in that script's source. This is a text match: it catches a removed flag, not a changed meaning.
+4. **Identifiers.** A backticked span shaped like code (`camelCase(`, `UPPER_SNAKE`, `Type.field`) is declared somewhere under `src/` or `scripts/`. The plan measures the hits first and narrows the shapes until an allowlist of about 30 entries, each with a reason, covers the rest.
+5. **Cites from code.** A `docs/meta/x.md` or `x.md#id` naming a meta page, in a comment, string or test name under `src/` or `scripts/`, resolves to a page and an id.
+
+The story fixes what the group finds (a dead reference is corrected, or its sentence is deleted under the policy) so that the build starts green. Each failure prints `file:line`, the span, and the rule's anchor in a new *What the build checks* section of [meta-docs.md](../../../meta/meta-docs.md).
+
+The **shape** and **content** groups ([part 5](#part-5-the-shape-and-content-lint)) are built here in report mode only: `npm run lint:meta-docs -- --report` prints a summary line per page and writes the findings to a file under `tmp/logs/`. That report is the worklist for parts 2 to 4.
+
+**Proof:** `npm run lint:meta-docs` exits 0 on the tree; a test with one failing fixture per check; `npm run build` passes.
+
+### Part 2: the engine pages
+
+Each engine page is rewritten to the [engine page](../../../meta/meta-docs.md#engine-pages) shape by the [method](#method). What is known of each page:
+
+| Page | Tokens | Goes | Stays, shortened |
+|------|--------|------|------------------|
+| `interpreter.md` | 59k | Mirror tables to their rows and commands: the pair table (18k), the classification table, family profiles, construction ids, and the cells of boundaries, discourse slots and scope statements that rows or code state. Walk-throughs to header comments: the loop, matching, the log. | Terms; the reader rules, as invariants; the host contract and writing a host; parse or reading; what a knowledge view promises. |
+| `realizer.md` | 22k | The canonical choices index, to the rows' `prefer` fields; the code section, to header comments. | The meaning view; which choices stay code, and why; the ratchet's rules; gaps and variants as how-to. |
+| `solver.md` | 16k | The translation table, to its rows and `npm run solve-rows`, with each note under *Notes on the rows* moved onto its row; encoding, to header comments; the CLI's flags, to `--help`. | Adding a row; what stands; what a job promises. |
+| `grammar-tables.md` | 17k | *A migration batch*: the migration landed 2026-12-06. The field list of *What a row holds*, to doc comments on the row types. Each tool's flags, to `--help`. | Cross-field rules a type cannot state; statuses; changing a family with rows; what each tool is for. |
+| `parser-pipeline.md` | 10k | Goals, non-goals, stack, custom code budget, repo layout, risks, shipped versus leftover; the pipeline walk-through, to header comments. | Overlay kinds; word slots; adding an overlay kind. |
+| `mind-map.md` | 3.5k | Drawing detail that the code and its tests state; the code section. | What the map never does; the invariants of the drawing rules. |
+
+Targets, not caps: `interpreter.md` about 6k tokens, `grammar-tables.md` about 4k, `realizer.md` and `solver.md` about 3k each, `parser-pipeline.md` about 2k, `mind-map.md` about 1k. A plan that cannot meet one says which kept section holds it up.
+
+The plan checks these before it deletes, since none was verified when this epic was written:
+
+- **Notes only the page holds.** The pair table shows each row *with its note and samples*; the same may hold for the boundaries, discourse slots and translation table notes. Each note is on its row, or moves there, by [changing a family with rows](../../../meta/grammar-tables.md#changing-a-family-with-rows).
+- **Read-by registries.** The grammar pages' read-by blocks name registry sections of `interpreter.md` and `realizer.md` (pair rows, boundaries, discourse slots, classes, canonical choices; `scripts/page-readers.ts`). Each gets a target that still exists.
+- **Cited anchors.** Procedures and `AGENTS.md` cite `solver.md#adding-a-row`, `realizer.md#round-trip`, `realizer.md#code`, `parser-pipeline.md#overlay-kinds`, `parser-pipeline.md#adding-an-overlay-kind` and `interpreter.md#classification-table`. A kept section keeps its id.
+
+Three stories: the interpreter; the solver and the realizer; the grammar tables, the parser and the mind map.
+
+**Proof**, each story: `npm run engine-diff -- --diff` shows no difference; the full verify passes; `npm run lint:meta-docs` and `npm run lint:anchors` exit 0; the sizes are reported.
+
+### Part 3: procedures and notes
+
+The [method](#method) over the remaining pages, in two stories.
+
+- **Procedures:** every file under `docs/meta/procedures/`. Steps whose order matters stay, and so does each *Keeping in step* pointer from a procedure to the script that carries it out. A flag's meaning is cut from a page only once the script's `--help` states it. A section most readers skip becomes its own file with an `AGENTS.md` row. A long paragraph under a bold lead-in and an `<a id>` gets a heading. `conductor.md` reads steps of `conducting.md` by number, so a renumbering updates that reading list in the same commit.
+- **Notes:** the flat pages under `docs/meta/` other than the engine pages and the record files. The content policy pages for grammar writing are mostly *keep*; expect history, quoted output and restated rules to go. The pages that describe a generator or a tool ([flashcards.md](../../../meta/flashcards.md), [ageben-spec.md](../../../meta/ageben-spec.md), [wizard-game.md](../../../meta/wizard-game.md), [code-layout.md](../../../meta/code-layout.md)) are treated as engine pages.
+
+**Proof**, each story: `npm run build` passes; `npm run lint:meta-docs` and `npm run lint:anchors` exit 0; the report's finding count for the story's pages, before and after; the sizes are reported.
+
+### Part 4: always-loaded files
+
+One story, run alone (`global`), since it rewrites the files every conductor and worker starts from.
+
+- **Agent definitions.** Each file under `.claude/agents/` is rewritten to the six parts of [always-loaded files](../../../meta/meta-docs.md#always-loaded-files). Workers write each new definition as a draft in the run-state folder, and the conductor moves it into place. The plan keeps a table, in the run-state folder, of every line removed and its new carrier (brief generator, procedure section, hook message, or deleted, with the reason), so that no rule is lost without a decision.
+- **Conditional rules.** A rule that only some units meet (`engine-diff`, `sweep`, `round-trip`, `grammar-rows -- --prose`, the realizer tables, JSON under `data/`, a stub to fill) moves into `scripts/brief.ts`, which writes it into a brief when the unit's items, checks or **May edit** list name what it is about, with a test per rule. The conductor's own conditional rules move into the sections of [conducting.md](../../../meta/procedures/conducting.md) and [runs.md](../../../meta/procedures/runs.md) its reading list names.
+- **Generated *Repo rules*.** One rules file holds each rule once: an id, its one-line text, and the agents that get it. It does not sit under `.claude/agents/`, where every `.md` file is an agent definition. A generator writes each definition's *Repo rules* block between markers, and the build fails on a stale block, as it does for the cheat sheet blocks. [agents-md.md](../../../meta/agents-md.md#custom-agents) is updated: a changed `AGENTS.md` rule is changed in the rules file.
+- **No incident citations and no paused text.** A rule keeps a reason of one clause. The paused recall-check instructions are deleted.
+- **`AGENTS.md` Tooling notes.** The same tests: a note longer than its rule moves its detail to the owning page or the tool's `--help`, and keeps one line.
+- **Caps.** The story records each definition's trimmed token count plus 10% as its cap, for [part 5](#part-5-the-shape-and-content-lint) to enforce.
+
+A ledger entry whose fix was a sentence in an agent definition keeps its watch, since a probe reads transcripts. Its `git revert` may no longer apply cleanly; the applier already handles a revert that conflicts.
+
+**Proof:** each definition's token count before and after; the removed-lines table has no row without a carrier or a reason; `npm test -- scripts/brief.test.ts` passes with the new per-rule tests; the generated blocks are fresh in `npm run build`; `npm run lint:meta-docs` exits 0.
+
+### Part 5: the shape and content lint
+
+The groups that part 1 built in report mode start to fail the build, once parts 2 to 4 have landed.
+
+**Shape** fails, with a ratchet:
+
+6. **Anchors on headings.** Every `<a id>` sits on a heading.
+7. **Section size.** No stretch between headings exceeds a cap, set near 1,500 tokens from the report as it stands after the trims. A section still over it is listed in a ratchet file and may shrink but not grow.
+8. **File size.** A page may not grow past its recorded size unless the record is raised in the same commit. An agent definition has the hard cap part 4 recorded.
+
+**Content** warns on a meta page and fails on an agent definition:
+
+9. **History markers** in prose: a date, a unit id such as `P3 E2`, a duration or a token count.
+10. **Quoted tool output:** a code span that starts with a script's log prefix.
+11. **Restated sentences:** a run of about 12 words or more that appears on two pages, outside generated blocks.
+
+Checks 9 and 10 are pattern matches and carry a small allowlist. The lint cannot tell that a paragraph restates what code does, or that two pages give one value differently; those stay with the policy.
+
+*What the build checks* in [meta-docs.md](../../../meta/meta-docs.md) gains these rules in the same change.
+
+**Proof:** `npm run build` passes on the tree; a test with one failing fixture per check; a test that a page grown past its record fails and passes once the record is raised.
+
+## Decided
+
+User decisions, 2026-12-09:
+
+1. **Scope.** The policy covers the notes under `docs/meta/`, the procedures, `AGENTS.md` and the agent definitions. The record files are exempt.
+2. **Engine pages.** They were specs before the engines were built and are not needed as specs now. Each keeps only the [engine page](../../../meta/meta-docs.md#engine-pages) shape.
+3. **Values and defaults.** A value a command prints is on no page.
+4. **Repo rules** are generated from one rules file, not restated by hand.
+5. **Incident citations** are dropped from agent definitions and guidance pages; the ledger holds them.
+6. **Caps** are set from the trimmed sizes plus about 10%, not picked beforehand.
+7. **Conditional rules** go to the brief generator for workers and to the conductor's procedures for the conductor.
+8. **The lint** has the three groups of parts 1 and 5, with their severities.
+9. **The policy lives** in [meta-docs.md](../../../meta/meta-docs.md), with `agents-md.md` as its special case.
+
+## Open decisions
+
+None.
