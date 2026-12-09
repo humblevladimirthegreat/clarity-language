@@ -157,6 +157,39 @@ export function storyTranscripts(run: StoryRun): Transcript[] {
   });
 }
 
+/**
+ * Each session a run line names, with its role; a `phase` line is `conductor`. Reads every line of the main checkout's
+ * `tmp/state/full-runs.jsonl`; a session's first line with a known role gives it.
+ */
+export function sessionRoles(mainRoot: string): Map<string, string> {
+  const roles = new Map<string, string>();
+  for (const line of readRunLines(path.join(mainRoot, "tmp", "state", "full-runs.jsonl"))) {
+    const role = lineRole(line) === "phase" ? "conductor" : lineRole(line);
+    const had = roles.get(line.session);
+    if (had === undefined || had === "unknown") roles.set(line.session, role);
+  }
+  return roles;
+}
+
+/**
+ * The transcripts in the window across every project folder of the repo (`repoProjectDirs`), each with its subagents.
+ * A session whose file was last written before `since` is skipped unread: `listTranscripts` reads a file whole before
+ * it tests the window, and the repo's folders hold gigabytes of transcripts.
+ */
+export function windowTranscripts(mainRoot: string, window: { since: Date | null; until: Date | null; skip: string[] }, projects?: string): Transcript[] {
+  const since = window.since?.getTime();
+  return repoProjectDirs(mainRoot, projects).flatMap((dir) => {
+    const stale =
+      since === undefined || Number.isNaN(since)
+        ? []
+        : fs
+            .readdirSync(dir)
+            .filter((f) => f.endsWith(".jsonl") && fs.statSync(path.join(dir, f)).mtimeMs < since)
+            .map((f) => f.slice(0, -6));
+    return listTranscripts(dir, { ...window, skip: [...window.skip, ...stale] });
+  });
+}
+
 /** The heavy-lock rows of the main checkout's `tmp/state/heavy-runs.jsonl`; [] when it is missing. */
 export function readHeavyRuns(mainRoot: string): HeavyRun[] {
   const file = path.join(mainRoot, "tmp", "state", "heavy-runs.jsonl");

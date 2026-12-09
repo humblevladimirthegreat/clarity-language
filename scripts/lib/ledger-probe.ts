@@ -163,15 +163,17 @@ const OPERATOR = /^(?:&&|\|\||[|;&])$/;
 const REDIRECT = /^\d*(?:>>?&?\d*|<<?-?)$/;
 const unquote = (token: string) => (/^(['"]).*\1$/s.test(token) ? token.slice(1, -1) : token);
 
-/** The paths a Bash command reads with `cat` or `sed -n`, as written. */
-export function bashReadPaths(command: string): string[] {
+/**
+ * The simple commands of a Bash command, split at `&&`, `||`, `|`, `;` and `&`: each one's words in
+ * order, quotes removed, without its redirects and their targets.
+ */
+export function bashSimpleCommands(command: string): string[][] {
   const segments: string[][] = [[]];
   for (const token of command.match(SHELL_TOKEN) ?? []) {
     if (OPERATOR.test(token)) segments.push([]);
     else segments.at(-1)!.push(token);
   }
-  const paths: string[] = [];
-  for (const segment of segments) {
+  return segments.map((segment) => {
     const words: string[] = [];
     for (let i = 0; i < segment.length; i++) {
       if (REDIRECT.test(segment[i]!)) {
@@ -180,10 +182,25 @@ export function bashReadPaths(command: string): string[] {
       }
       words.push(unquote(segment[i]!));
     }
+    return words;
+  });
+}
+
+/** The file operands of a `sed -n` (its arguments after the script or the `-e` scripts); none for another command, or a `sed -i`. */
+export function sedPrintPaths(words: string[]): string[] {
+  const [head, ...args] = words;
+  if (head !== "sed" || !args.includes("-n") || args.some((a) => /^-\w*i/.test(a))) return [];
+  const operands = args.filter((a) => !a.startsWith("-"));
+  return args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1);
+}
+
+/** The paths a Bash command reads with `cat` or `sed -n`, as written. */
+export function bashReadPaths(command: string): string[] {
+  const paths: string[] = [];
+  for (const words of bashSimpleCommands(command)) {
     const [head, ...args] = words;
-    const operands = args.filter((a) => !a.startsWith("-"));
-    if (head === "cat") paths.push(...operands);
-    else if (head === "sed" && args.includes("-n") && !args.some((a) => /^-\w*i/.test(a))) paths.push(...(args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1)));
+    if (head === "cat") paths.push(...args.filter((a) => !a.startsWith("-")));
+    else paths.push(...sedPrintPaths(words));
   }
   return paths.filter(Boolean);
 }

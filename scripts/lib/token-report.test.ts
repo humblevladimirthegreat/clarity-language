@@ -160,6 +160,29 @@ describe("token-report", () => {
     }
   });
 
+  it("--meta-reads prints a share row per agent type and each type's meta pages", () => {
+    const meta = mkdtempSync(join(tmpdir(), "ageben-token-report-meta-"));
+    try {
+      const page = "docs/meta/code-layout.md";
+      writeFileSync(join(meta, "mmmm1111.jsonl"), transcript([{ name: "Read", input: { file_path: join(REPO_ROOT, page) }, result: "x".repeat(4000) }]));
+      const subs = join(meta, "mmmm1111", "subagents");
+      mkdirSync(subs, { recursive: true });
+      writeFileSync(join(subs, "agent-w1w1w1.meta.json"), JSON.stringify({ description: "Unit W1", agentType: "worker" }));
+      writeFileSync(join(subs, "agent-w1w1w1.jsonl"), transcript([bash(`sed -n '1,20p' ${page}`, "y".repeat(800))]));
+      const out = execFileSync("node", ["scripts/token-report.mjs", "--dir", meta, "--since", "2020-01-01", "--meta-reads"], { cwd: REPO_ROOT, encoding: "utf8" });
+      assert.match(out, /## Meta reads by agent type/);
+      assert.match(out, /\n\s+session\s+1\s+\d+k\s+\d+k\s+[\d.]+%/);
+      assert.match(out, /\n\s+worker\s+1\s+\d+k\s+\d+k\s+[\d.]+%/);
+      // The main session read the page whole, the worker a range of it.
+      assert.match(out, /session: page[^\n]*\n\s+docs\/meta\/code-layout\.md\s+1\s+1\s+0\s+0\s/);
+      assert.match(out, /worker: page[^\n]*\n\s+docs\/meta\/code-layout\.md\s+1\s+0\s+1\s+0\s/);
+      assert.match(out, /docs\/meta\/code-layout\.md\s+session, worker/);
+      assert.doesNotMatch(out, /## Spend/);
+    } finally {
+      rmSync(meta, { recursive: true, force: true });
+    }
+  });
+
   it("lists shapes that recur in 3 or more subagents, with the unit stem replaced", () => {
     const out = run();
     const shapes = out.slice(out.indexOf("## Recurring shapes"), out.indexOf("## Skills"));

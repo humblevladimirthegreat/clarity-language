@@ -348,7 +348,7 @@
     ]
   },
   "scripts/lib/ledger-probe.test.ts": {
-    "hash": "d1578c6462ee",
+    "hash": "63d6434517c8",
     "reads": []
   },
   "scripts/lib/lexicon-review.test.ts": {
@@ -1080,8 +1080,12 @@
     "hash": "5bd3d12dca9b",
     "reads": []
   },
+  "scripts/lib/token-report-meta-reads.test.ts": {
+    "hash": "61b7d1d84941",
+    "reads": []
+  },
   "scripts/lib/token-report-parse.test.ts": {
-    "hash": "1aac27737db2",
+    "hash": "0970cd087185",
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
@@ -1089,11 +1093,11 @@
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "b9ba0491293d",
+    "hash": "a50f389ad652",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "3b99219992f1",
+    "hash": "34f8373f43b3",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {

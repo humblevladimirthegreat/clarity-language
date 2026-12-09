@@ -4,6 +4,7 @@
 //
 // Run: npm run token-report -- [--since 2026-11-04] [--until 2026-11-07] [--skip <session id>] [--dir <path>]
 //      npm run token-report -- --story <id> [--retro]
+//      npm run token-report -- --meta-reads [--since 2026-11-04] [--top N]
 //      npm run token-report -- --help (or -h)   print this header and exit 0
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
 //   --skip             leave out a session (for example the one running the report)
@@ -31,7 +32,8 @@
 //                      and its 10 costliest rows (by cost plus carry) and saves the full listing to
 //                      tmp/logs/token-report-calls.txt, naming the file.
 //   --top N            with --calls: per transcript, only the N rows with the largest cost plus carry,
-//                      in call order, and a line saying how many rows were left out
+//                      in call order, and a line saying how many rows were left out; with --meta-reads:
+//                      the rows per agent type
 //   --gaps <minutes>   every gap between consecutive API calls of the selected transcripts longer than
 //                      that many minutes (a number, such as 2 or 0.5): its length, when it began, the
 //                      tool call before and after it (number, kind, label clipped to 120 characters),
@@ -69,6 +71,22 @@
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
+//   --meta-reads       only this view (not with --retro, --show or --calls): the meta pages each agent type
+//                      read, and what they cost it. A meta page is a file under docs/meta/ or .claude/agents/,
+//                      or AGENTS.md. A read is one of three kinds: a Read of the whole page, a Read of a range
+//                      of it (an offset or a limit), or a Bash call that prints it; a Bash call's result tokens
+//                      are split among the pages it prints. Per agent type it prints the share of the type's
+//                      weighted cost that went to meta reads (their carry cost over the type's weighted cost)
+//                      and the type's largest pages, each with its calls, its result tokens, its carry cost
+//                      and whether it was read whole or as a range; --top N sets the rows per type (default
+//                      10). A subagent's type is its agent type, or unknown when its transcript names none. A
+//                      main session's type is its role in the main checkout's tmp/state/full-runs.jsonl (a
+//                      phase line reads as conductor; with --story, its role in the story's run), or session
+//                      when no run line names it: a session a user ran. Without --dir, --session or --story
+//                      it reads every folder of this repo under ~/.claude/projects (the main checkout's, and
+//                      each run or unit worktree's; TOKEN_REPORT_PROJECTS names another projects folder),
+//                      leaving unread each session whose file was last written before --since. --agent and
+//                      --session narrow it as they narrow any other view
 //   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
 //   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
 //   more of them (under --agent / --session only the shapes the selected transcripts used).
@@ -115,12 +133,12 @@ import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
-import { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
+import { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } from "./lib/token-report-story.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE =
-  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO]";
+  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]]";
 
 function parseArgs(argv) {
   const day = (d) => d.toISOString().slice(0, 10);
@@ -136,14 +154,15 @@ function parseArgs(argv) {
     gaps: undefined,
     story: undefined,
     retro: false,
+    metaReads: false,
     dir: path.join(os.homedir(), ".claude", "projects", root.replace(/[^A-Za-z0-9]/g, "-")),
   };
   let explicitSince = false;
   let explicitDir = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === "--calls" || flag === "--retro") {
-      opts[flag.slice(2)] = true;
+    if (flag === "--calls" || flag === "--retro" || flag === "--meta-reads") {
+      opts[flag === "--meta-reads" ? "metaReads" : flag.slice(2)] = true;
       continue;
     }
     const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps", "--story": "story" }[flag];
@@ -161,6 +180,10 @@ function parseArgs(argv) {
   }
   if (opts.story && (explicitDir || opts.session)) {
     console.error("--story finds its own transcripts: give it without --dir and --session");
+    process.exit(2);
+  }
+  if (opts.metaReads && (opts.retro || opts.show || opts.calls)) {
+    console.error("--meta-reads prints only its own view: give it without --retro, --show and --calls");
     process.exit(2);
   }
   opts.explicitDir = explicitDir;
@@ -227,11 +250,16 @@ try {
     inWindow = storyAnalyses(run).filter((x) => x.n > 0);
   } else {
     const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
-    readDirs = sessionDirs();
+    // --meta-reads names its pages against the main checkout, and with no folder, session or story given it reads
+    // every folder of the repo.
+    if (opts.metaReads) mainRoot = mainCheckoutRoot();
+    const everyFolder = opts.metaReads && !opts.explicitDir && !opts.session;
+    const repoDirs = everyFolder ? repoProjectDirs(mainRoot) : [];
+    readDirs = repoDirs.length ? repoDirs : sessionDirs();
     // With --session, skip every other session's file before reading it: the repo's folders hold gigabytes of transcripts.
     const prefixes = opts.session ? opts.session.split(",").map((s) => s.trim()).filter(Boolean) : [];
     const others = (dir) => (prefixes.length && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl") && !prefixes.some((p) => f.startsWith(p))).map((f) => f.slice(0, -6)) : []);
-    const listed = readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
+    const listed = everyFolder ? windowTranscripts(mainRoot, window) : readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
     if (opts.session) {
       for (const p of prefixes) {
         if (!listed.some((x) => x.session.startsWith(p))) console.error(`warning: no transcript for session ${p}`);
@@ -275,7 +303,7 @@ if (!total) {
     console.log(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
     if (run.missing.length) console.log(`No transcript: ${run.missing.join(", ")}`);
   } else {
-    console.log(opts.agent || opts.session ? `No transcript in ${readDirs.join(", ")} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${opts.dir} between ${opts.since} and ${opts.until}.`);
+    console.log(opts.agent || opts.session ? `No transcript in ${readDirs.join(", ")} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${readDirs.join(", ")} between ${opts.since} and ${opts.until}.`);
   }
   process.exit(0);
 }
@@ -300,6 +328,18 @@ console.log(
 console.log(
   `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
 );
+
+// --meta-reads prints only its own view. A subagent's type is its agent type; a main session's is its role in the
+// story's run, else in the main checkout's run lines, else `session`: a session no run line names is one a user ran.
+if (opts.metaReads) {
+  const roles = sessionRoles(mainRoot);
+  const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
+  const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
+  // Loaded here, not at the top: no other view needs it.
+  const { metaReadLines } = await import("./lib/token-report-meta-reads.ts");
+  print(metaReadLines(all, { typeOf, mainRoot, top: opts.top }));
+  process.exit(0);
+}
 
 if (opts.retro) {
   // token-report-retro.ts reads the phase reports with run-queue-state.ts, which plain node cannot load: tsx loads it.

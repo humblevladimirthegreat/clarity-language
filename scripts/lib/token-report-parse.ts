@@ -61,6 +61,8 @@ export type ToolCallRow = {
   ctx: number;
   carry: number;
   label: string;
+  /** True when its result was an error (`is_error`); absent otherwise. */
+  error?: boolean;
 };
 
 /** A tool call as a gap names it: its number, kind and label (clipped to 120 characters). */
@@ -318,6 +320,8 @@ type CallRecord = {
   end?: number;
   /** Whether its result showed a failure. */
   failed?: boolean;
+  /** Whether its result was an error (`is_error`). */
+  error?: boolean;
 };
 /** A flag found during the pass; its cost is the weighted tokens of call `costN`, read once the rows exist. */
 type PendingFlag = { kind: FlagKind; calls: number[]; costN: number; note: () => string };
@@ -426,6 +430,7 @@ export function analyse(t: Transcript): Analysis {
             tool.rec.outIt = outIt;
             tool.rec.resultChars = text.length;
             if (!tool.rec.bg && o.timestamp) tool.rec.end ??= Date.parse(o.timestamp);
+            if (c.is_error === true) tool.rec.error = true;
             flagResult(tool.rec, text, outIt.tok, c.is_error === true);
           }
         } else if (c.type === "text") {
@@ -485,6 +490,7 @@ export function analyse(t: Transcript): Analysis {
     ctx: context(usage.get(r.msgId) ?? {}),
     carry: (r.inIt?.carry ?? 0) + (r.outIt?.carry ?? 0),
     label: callLabel(r.name, r.input),
+    ...(r.error ? { error: true } : {}),
   }));
   const gaps = gapsOf(order, stamps, callList);
   const flags: Flag[] = pending.map((p) => {
