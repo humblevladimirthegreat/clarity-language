@@ -6,6 +6,7 @@
   ],
   "phase": "P1",
   "rest": false,
+  "finished": [],
   "spent": [
     {
       "step": "planning",
