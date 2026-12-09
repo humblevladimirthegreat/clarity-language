@@ -5,18 +5,82 @@
     "P3",
     "P4"
   ],
-  "phase": "P1",
+  "phase": "P4",
   "rest": false,
-  "finished": [],
+  "costs": [
+    {
+      "phase": "P1",
+      "units": 4,
+      "delta": 0,
+      "model": "opus"
+    },
+    {
+      "phase": "P2",
+      "units": 3,
+      "delta": 0,
+      "model": "opus"
+    },
+    {
+      "phase": "P3",
+      "units": 2,
+      "delta": 0,
+      "model": "opus"
+    },
+    {
+      "phase": "P4",
+      "units": 2,
+      "delta": 0,
+      "model": "opus"
+    }
+  ],
+  "finished": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
   "spent": [
     {
       "step": "planning",
       "points": 1,
       "usd": 5.21
+    },
+    {
+      "step": "rebase before phase P1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase P1",
+      "points": 0,
+      "usd": 3.67,
+      "model": "opus"
+    },
+    {
+      "step": "phase P2",
+      "points": 0,
+      "usd": 3.07,
+      "model": "opus"
+    },
+    {
+      "step": "phase P3",
+      "points": 0,
+      "usd": 2.57,
+      "model": "opus"
+    },
+    {
+      "step": "phase P4",
+      "points": 0,
+      "usd": 2.24,
+      "model": "opus"
     }
   ],
   "sessions": [
-    "3e0c0ab4-42f0-4b6d-8981-f5d6df8ac713"
+    "3e0c0ab4-42f0-4b6d-8981-f5d6df8ac713",
+    "dfd88cf0-984a-4f6c-a10d-2bc2b04a7eba",
+    "64732162-b92c-4660-a88c-143e20f4da7c",
+    "07c5cdbe-38c6-4c03-823f-d2276f155b4b",
+    "70449005-3f71-439f-9643-786b17f95dad"
   ],
   "takenUp": "2026-12-08T23:36:15.706Z"
 }
