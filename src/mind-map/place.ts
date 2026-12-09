@@ -9,7 +9,7 @@
 import type { LinkKind } from "../interpret/types.js";
 import type { LexWord } from "../parse/types.js";
 import type { LinkLayer } from "./links.js";
-import type { Bracket, BuiltMap, MapNode, Source } from "./types.js";
+import type { Bracket, BuiltMap, CrossLink, MapNode, Source } from "./types.js";
 
 /** Kinds whose `from` is a pronoun or tag word: its node takes the antecedent's wording. */
 const PRONOUN_KINDS: ReadonlySet<LinkKind> = new Set(["anaphor", "tag"]);
@@ -18,7 +18,8 @@ const OPENS_KINDS: ReadonlySet<LinkKind> = new Set(["standIn", "standInBack"]);
 /** Nodes at this depth and deeper start folded when they hold any (the builder's rule). */
 const DEFAULT_DEPTH = 2;
 
-type Place = { node: MapNode; label: string; gloss: string };
+/** A link's target; `bracket` is the list's bracket on `node` when the target is a list's join word. */
+type Place = { node: MapNode; label: string; gloss: string; bracket?: Bracket };
 
 /** Whether a source is a word (`LexWord`): it has a spelling and a place in the text. */
 function isWord(source: Source): source is LexWord {
@@ -123,6 +124,7 @@ class Placer {
       node: owner,
       label: [...members.map((m) => m.label), ...join].join(" "),
       gloss: members.map((m) => m.gloss).filter(Boolean).join(", "),
+      bracket,
     };
   }
 
@@ -176,7 +178,9 @@ class Placer {
       if (!target || !start || start === target.node) continue;
       if (OPENS_KINDS.has(kind) && this.parent.get(target.node) === start) continue;
       if (start.crossLinks.some((l) => l.kind === kind && l.to === target.node.id)) continue;
-      start.crossLinks.push({ kind, to: target.node.id, label: target.label, path: this.path(target.node) });
+      const link: CrossLink = { kind, to: target.node.id, label: target.label, path: this.path(target.node) };
+      if (target.bracket) link.bracket = target.node.brackets.indexOf(target.bracket);
+      start.crossLinks.push(link);
       const own = worded.has(start) || (start.kind === "role" && isWord(from) && start.label === from.raw);
       if (PRONOUN_KINDS.has(kind) && own) {
         worded.set(start, [...(worded.get(start) ?? []), target]);
