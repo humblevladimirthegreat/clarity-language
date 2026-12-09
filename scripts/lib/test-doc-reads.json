@@ -61,11 +61,11 @@
     "reads": []
   },
   "scripts/brief.test.ts": {
-    "hash": "65e79b0df8d1",
+    "hash": "dec424f6d5c9",
     "reads": []
   },
   "scripts/conduct.test.ts": {
-    "hash": "47dcf2895350",
+    "hash": "65910c3f0f86",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -349,7 +349,7 @@
     "reads": []
   },
   "scripts/lib/brief-procedure.test.ts": {
-    "hash": "234685f6d4f5",
+    "hash": "f9ee65fad814",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {
