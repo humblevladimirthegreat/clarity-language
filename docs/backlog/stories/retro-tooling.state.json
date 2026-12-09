@@ -5,16 +5,38 @@
   "phase": "1",
   "rest": false,
   "small": true,
-  "finished": [],
+  "costs": [
+    {
+      "phase": "1",
+      "units": 2,
+      "delta": 0,
+      "model": "opus"
+    }
+  ],
+  "finished": [
+    "1"
+  ],
   "spent": [
     {
       "step": "planning",
       "points": 0,
       "usd": 1.12
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 1",
+      "points": 0,
+      "usd": 2.25,
+      "model": "opus"
     }
   ],
   "sessions": [
-    "6e84a646-f669-4e70-856a-1ef7985e4da9"
+    "6e84a646-f669-4e70-856a-1ef7985e4da9",
+    "f25b18a2-d347-4828-8418-39decfddb348"
   ],
   "takenUp": "2026-12-09T03:33:18.878Z"
 }
