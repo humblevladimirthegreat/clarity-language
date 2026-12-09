@@ -5,7 +5,7 @@ Old lines are of `.claude/agents/retro.md` at `18991fb91`. Lines in `optimizatio
 | Old line | Text | Carrier |
 |----------|------|---------|
 | `retro.md:10` | After a runner session's run, the ids are the runner's and one per conductor | `docs/meta/procedures/runs.md#after-each-phase`, line 119 |
-| `retro.md:10` | After a run of npm run run-queue they are also the planners' and the run merger's | `docs/meta/procedures/queues.md#retro-and-optimize`, line 104 (*every session the story started*); the cost and planning parts stay in the draft |
+| `retro.md:10` | After a run of npm run run-queue they are also the planners' and the run merger's | `docs/meta/procedures/queues.md#retro-and-optimize`, line 104 (*every session the story started*), which also states the cost in dollars, planning first, and that the retro covers planning |
 | `retro.md:26` | the runner wrote it with npm run -s token-report -- --story <id> --retro and | `docs/meta/procedures/queues.md#the-retro-pack`, line 121 |
 | `retro.md:26` | It gives the story's steps with their dollars and minutes, its phases | `--help of scripts/token-report.mjs` (`--retro`, lines 62-70 of its help) |
 | `retro.md:34` | Judge each by them, per unit or per worker, since runs differ in size | `docs/meta/procedures/optimizations.md#watch-verdicts`, line 79 |
