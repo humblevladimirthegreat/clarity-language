@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "finishing",
   "epic": "backlog-store.md",
   "priority": 1,
   "after": [],
