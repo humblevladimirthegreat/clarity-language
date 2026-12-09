@@ -373,7 +373,7 @@ export function markTrimmed(run: StoryRun<Planned>): StoryRun<Planned> {
   return withLife(run, { ...run.life, trimmed: true });
 }
 
-/** The outcome of the refill story `run` is, for the back-off. */
+/** The outcome of the refill story `run` is, for the refinement report's last-refill line and the runner UI. */
 export function setRefill<L extends Running | Finishing>(run: StoryRun<L>, refill: Refill): StoryRun<L> {
   return withLife(run, { ...run.life, refill: { ...refill } });
 }
