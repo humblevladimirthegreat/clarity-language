@@ -4,6 +4,7 @@
 //
 // Run: npm run token-report -- [--since 2026-11-04] [--until 2026-11-07] [--skip <session id>] [--dir <path>]
 //      npm run token-report -- --story <id> [--retro]
+//      npm run token-report -- --help (or -h)   print this header and exit 0
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
 //   --skip             leave out a session (for example the one running the report)
 //   --dir              transcript folder (default ~/.claude/projects/<slug of this repo's path>)
@@ -191,6 +192,12 @@ function parseArgs(argv) {
     opts.show = { who: m[1], session: m[2], from: Number(m[3]), to: Number(m[4]) };
   }
   return opts;
+}
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  const lines = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1);
+  console.log(lines.slice(0, lines.findIndex((line) => !line.startsWith("//"))).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
+  process.exit(0);
 }
 
 const opts = parseArgs(process.argv.slice(2));
