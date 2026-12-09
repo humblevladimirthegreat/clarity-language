@@ -58,7 +58,9 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
     const only = node.kids[0];
     payload = only?.t === "leaf" ? (unquote(only.text) ?? only.text) : "";
   } else if (node.kids.length > 0) {
-    payload = resolve(assemble(node.kids, index, tables), tables, (kids) => kids).join(" ");
+    // Rendered, not joined, so a tone mark inside the cite stays glued to the word after it (`d[?azozon]`).
+    const inner = assemble(node.kids, index, tables);
+    payload = render(inner, inner.filter((p) => "alts" in p).map(() => 0));
   }
   const spelled = (text: string, gap: string) => `${pos}${mark}${lb}${text}${gap}${close}${rb}`;
   if (!close || !/[\])>]$/.test(payload)) return [{ alts: [spelled(payload, "")] }];

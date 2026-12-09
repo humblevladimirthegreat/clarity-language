@@ -256,7 +256,15 @@ A [span](/spans) is a role letter and a pair of brackets around words that aren'
 >
 > "Azozon said “Azozon,” I think." (unsure about just the quoted word)
 
-That mark is before the bracket, so it's *your* tone about the quote. A mark inside the brackets is part of what is quoted, which makes it the original speaker's tone: `zazozon d[?azozon] vezuyol.` means "Azozon said “Azozon, I think.”", with *I think* inside the quotation marks, because Azozon was the one who sounded unsure.
+That mark is before the bracket, so it's *your* tone about the quote. A mark inside the brackets is part of what is quoted, which makes it the original speaker's tone:
+
+> `zazozon d[?azozon] vezuyol.`
+>
+> z-Azozon | d-CITE[?Azozon] | v-tell
+>
+> "Azozon said “Azozon, I think.”"
+
+*I think* is inside the quotation marks because Azozon was the one who sounded unsure.
 
 A sentence can have more than one free-standing mark. A later one applies only to the words after it, so two of them divide the sentence into two stretches:
 
