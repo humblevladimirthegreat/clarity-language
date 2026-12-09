@@ -83,8 +83,8 @@ Agent `worker`, `model: opus`, effort `high`. No procedure.
    - `scripts/lib/backlog-queue.test.ts`: `fillSlots` and `queueAhead` with a refill story.
    - `scripts/lib/backlog-standing.test.ts`: the trigger tests that reach `refillDue` through `next` (lines 149-219) are deleted or rewritten as passed-over cases, and the `refillStoryFront` case (line 125) is deleted.
    - `scripts/backlog.test.ts`: the `next`, `--count` and `--slots` text.
-   Run `npm test -- scripts/lib/backlog.test.ts scripts/lib/backlog-queue.test.ts scripts/lib/backlog-standing.test.ts scripts/backlog.test.ts scripts/run-queue.test.ts scripts/backlog-data.test.ts`. Then run `command grep -rn 'refillDue\|backOffUntil\|STORIES_BACK_OFF\|result\.refill\|refills\b' scripts/` and report what it prints; it should print nothing.
-**May edit:** `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/backlog.ts`, `scripts/run-queue.ts`, `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog.test.ts`, `scripts/lib/backlog-queue.test.ts`, `scripts/lib/backlog-standing.test.ts`, `scripts/backlog.test.ts`.
+   Run `npm test -- scripts/lib/backlog.test.ts scripts/lib/backlog-queue.test.ts scripts/lib/backlog-standing.test.ts scripts/backlog.test.ts scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts scripts/backlog-data.test.ts`. Then run `command grep -rn 'refillDue\|backOffUntil\|STORIES_BACK_OFF\|result\.refill\|refills\b' scripts/` and report what it prints; it should print nothing.
+**May edit:** `scripts/lib/backlog.ts`, `scripts/lib/backlog-queue.ts`, `scripts/backlog.ts`, `scripts/run-queue.ts`, `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog.test.ts`, `scripts/lib/backlog-queue.test.ts`, `scripts/lib/backlog-standing.test.ts`, `scripts/backlog.test.ts`, `scripts/run-queue-parallel.test.ts`.
 
 **E2 The New refill button on a standing epic's head** (phase 4).
 Agent `worker`, `model: opus`, effort `high`. No procedure.
