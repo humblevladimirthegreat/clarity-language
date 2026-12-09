@@ -10,6 +10,7 @@
  *   npm run run-stats -- --root DIR                    read DIR's logs (default this checkout's)
  *   npm run run-stats -- --backfill [--write]          count (or, with --write, write) the schema 2 fields the
  *                                                      older lines can still give; --write keeps full-runs.jsonl.bak
+ *   npm run run-stats -- --help (or -h)                print this header and exit 0
  *
  * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
  * only reads the logs, the story files and the plans in git, and formats.
@@ -149,6 +150,10 @@ function runBackfill(root: string): void {
 }
 
 function main(): void {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
+    return;
+  }
   const root = value("--root") ?? REPO_ROOT;
   if (argv.includes("--backfill")) {
     runBackfill(root);

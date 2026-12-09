@@ -1,15 +1,22 @@
 /**
  * Core vocabulary seed (docs/meta/procedures/lexicon.md#core-vocabulary-column).
  *
- * Run: npm run core-vocabulary                 report against the `core` column (or the seed when it is empty)
- *      npm run core-vocabulary -- --write      fill the empty `core` column from first appearance in stage banks
- *      npm run core-vocabulary -- --write --force   reseed, overwriting hand edits
+ * Run: npm run core-vocabulary                 report against the `core` column (or the seed when it is empty):
+ *                                              per checkpoint, the roots it introduces, its review count, and a
+ *                                              flag when it is over the cap of new roots
+ *      npm run core-vocabulary -- --write      fill the empty `core` column from first appearance in stage banks;
+ *                                              refuses when any `core` cell is already set
+ *      npm run core-vocabulary -- --write --force   reseed, overwriting hand edits (--force does nothing alone)
  *      npm run core-vocabulary -- --for clause.md:beginner [--limit 12]
  *                                              spacing for one checkpoint (page.md:band or page.md#id): roots it may
  *                                              introduce, roots it could pull forward, review roots unused longest
  *      npm run core-vocabulary -- --look-alikes [--limit 12]
  *                                              fix options for each look-alike pair: where each root could be
  *                                              introduced instead, and clash-free substitutes of the same kind
+ *      npm run core-vocabulary -- --help       print this text
+ *
+ * --limit N: how many review roots (--for) or substitutes (--look-alikes) to list; default 12.
+ * --for and --look-alikes do not combine with --write.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -137,6 +144,10 @@ function printLookAlikes(checkpoints: Checkpoint[], core: ReadonlyMap<string, st
 }
 
 function main(): void {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
+    return;
+  }
   const options = parseArgs(process.argv.slice(2));
   const tables = loadDefaultTables();
   const pages = pathPages();

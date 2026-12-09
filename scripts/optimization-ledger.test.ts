@@ -563,6 +563,18 @@ describe("main", () => {
     assert.equal(run(["--all"]).code, 2);
   });
 
+  it("prints the header for --help or -h and exits 0 before any argument check", () => {
+    for (const argv of [["--help"], ["--ledger", "-h"], ["--set", "--help"]]) {
+      const { code, out } = run(argv);
+      assert.equal(code, 0);
+      const help = out.join("\n");
+      assert.doesNotMatch(help, /^#!|^\/\*\*|^ \*/m);
+      for (const flag of ["--open", "--opportunities", "--check", "--dormant", "--set <key> <status>", "--triage <story id>", "--ledger FILE", "Exits 0"]) {
+        assert.ok(help.includes(flag), flag);
+      }
+    }
+  });
+
   it("is the --triage flag, which takes one story id", () => {
     const dir = mkdtempSync(join(tmpdir(), "optimization-ledger-"));
     try {

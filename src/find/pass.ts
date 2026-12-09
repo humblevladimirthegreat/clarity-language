@@ -156,9 +156,11 @@ Flags:
                          --all work; REV must be a13f294c or later (the reader copies scope order)
   --from REV             match with the parser and reader at commit REV (as --diff loads them), plan
                          --map and the edit flags on that parse, and reparse each rewritten span with the
-                         current parser; with no edit flag, list each example that parses at REV and not now, with the
-                         current parser's reason (other query flags narrow it; --count, --json work);
-                         not with --diff or --batch
+                         current parser; takes --map, the edit flags, --write, --tests and
+                         --check-ambiguity; with no edit flag, list each example that parses at REV and
+                         not now, with the current parser's reason (a query is optional and narrows it;
+                         --count, --json work; deliberately wrong examples are left out); not with
+                         --diff or --batch
   --values KEY           count each value KEY takes (by word) over the matching examples, or every example
   --constructions        count each construction ID (by example) over the matching examples, or every example
   --map field=from:to,…  rewrite those letters on matched words (dry run; a swap is one map)
@@ -171,9 +173,13 @@ Flags:
   --insert-after N:TEXT  write TEXT after the hit's term N; repeats
   --delete N             delete the hit's term N with one separator; repeats; --order, the inserts and
                          --delete take one --word or --seq query (other query flags still filter)
+                         A hit that overlaps an earlier hit in the same example, a hit word not placed
+                         in the span, or one that shares its chunk with another word (a fused compound)
+                         is a review, not a write
                          Edits apply to the original parse; each rewritten example with a free (English)
                          gloss is listed under "check the free gloss"; deliberately wrong examples
-                         (struck out, reject witnesses, reservation rows) are listed, never rewritten
+                         (struck out, reject witnesses, reservation rows, and every example on
+                         unassigned-reserved.md and design-decisions.md) are listed, never rewritten
   --write                patch docs, TSV and non-test source (with --map or an edit flag); a span that
                          does not reparse is left
   --tests                with --write, patch *.test.ts too
@@ -193,7 +199,8 @@ Flags:
   --all                  list every hit; by default a listing prints the count (per file), 10 hits
                          spread over the files, and how many more (--json lists every hit; tallies print in full)
   paths…                 files or folders; default docs/grammar and docs/examples; pass src, scripts or a
-                         .tsv to walk string literals and TSV cells
+                         .tsv to walk string literals and TSV cells (src/retie, src/generated and
+                         src/find/fixtures are skipped)
 Several query flags must all match.
 
 Construction IDs are dotted: a head, then parts. Word IDs come from the word alone: word.family.<family>,
@@ -331,6 +338,7 @@ export function batchQueryOptions(options: FindOptions, query: BatchQuery): Find
 
 /** Parses find's command line (without `node` and the script). Throws `FindUsageError`. */
 export function parseFindArgs(args: string[]): FindOptions {
+  if (args.includes("--help") || args.includes("-h")) throw new FindUsageError(FIND_HELP, 0);
   const options: FindOptions = {
     args,
     queries: [],
@@ -438,7 +446,6 @@ export function parseFindArgs(args: string[]): FindOptions {
     else if (arg === "--json") options.output = "json";
     else if (arg === "--count") options.output = "count";
     else if (arg === "--all") options.all = true;
-    else if (arg === "--help" || arg === "-h") throw new FindUsageError(FIND_HELP, 0);
     else if (arg.startsWith("--")) throw new FindUsageError(`unknown flag ${arg}`);
     else options.paths.push(arg);
   }

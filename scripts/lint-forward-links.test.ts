@@ -40,6 +40,14 @@ describe("lint-forward-links", () => {
     assert.equal(lint("--to", "clause.md").status, 2);
   });
 
+  it("prints the usage on --help and -h, and exits 0, even beside a bad flag", () => {
+    for (const flag of ["--help", "-h"]) {
+      const run = lint("--from", "nope.md", flag);
+      assert.equal(run.status, 0, run.err);
+      for (const name of ["--from PAGE[#ID]", "--to PAGE[#ID]", "--help"]) assert.ok(run.out.includes(name), name);
+    }
+  });
+
   it("keeps the flagless corpus run", () => {
     const run = lint();
     assert.equal(run.status, 0);

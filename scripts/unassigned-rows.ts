@@ -6,8 +6,12 @@
  *   npm run unassigned-rows -- --render       each family's blocks under their headings, to tmp/logs/unassigned-rows-render.md
  *   npm run unassigned-rows -- --write        put the blocks on the page, between `<!-- generated:unassigned-rows FAMILY -->`
  *                                             and `<!-- /generated -->`, right after each section's `Source:` line
- *   npm run unassigned-rows -- --check        exit 1 when the page's blocks are stale (or a row has no heading)
- *   npm run unassigned-rows -- --taken FORM   the rows whose reject witnesses spell FORM (a word or a whole sentence)
+ *   npm run unassigned-rows -- --check        exit 1 when the page's blocks are stale (or a row has no heading);
+ *                                             the default when no flag is given
+ *   npm run unassigned-rows -- --taken FORM   the rows whose reject witnesses spell FORM (a word or a whole sentence),
+ *                                             one line each (family, id, status, witness, parser's rejection), or
+ *                                             "no row rejects it"; exits 0 either way
+ *   npm run unassigned-rows -- --help         print this text
  *
  * Prints a summary. Exits 1 on a stale page, a row PLACEMENT does not place, or a heading not on the page.
  */
@@ -88,6 +92,10 @@ function runTaken(form: string): boolean {
 }
 
 function main(): void {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
+    return;
+  }
   const args = parseArgs(process.argv.slice(2));
   let ok = true;
   if (args.render) ok = runRender() && ok;

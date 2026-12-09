@@ -83,7 +83,7 @@ function openItems(backlog: Backlog): Item[] {
 /** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome. */
 export type RefillView = { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null };
 
-/** Standing epic `item`'s refill view (`backlog.md#refill`); null for an item that is not a standing epic. */
+/** Standing epic `item`'s refill view (`standing-epics.md#refill`); null for an item that is not a standing epic. */
 function refillView(backlog: Backlog, item: Item): RefillView | null {
   if (item.kind !== "epic" || !backlog.epics.get(item.name)?.standing) return null;
   const last = lastRefill(backlog, item.name);

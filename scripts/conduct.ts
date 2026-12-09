@@ -1,11 +1,13 @@
 // Starts the conductor of one phase of a run as a top-level `claude -p` process, and waits for it.
 //
-// Run: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL]
+// Run: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL] [--fable-override]
 //   <plan>      the plan's file name, with or without `.md`, or its path (it must be in a `PLAN_DIRS` folder of scripts/lib/plan-paths.ts)
 //   <phase>     the phase's name as the plan gives it: a number (`3`) or a label (`P5a`)
 //   --rest      the prompt says *the rest of phase N* (the phase was started before and ended `PARTIAL`)
 //   --model     the conductor's model (default opus)
 //   --effort    the conductor's effort: low, medium, high, xhigh or max (default high)
+//   --fable-override  sets FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` units as `fable` (default off)
+//   --help, -h  prints this header and exits 0
 //
 // The process runs `--agent conductor` with `--permission-mode auto`, `--strict-mcp-config`, a
 // session id picked here and `--add-dir` the main checkout's tmp/worktrees/ (so a worker's Bash view of a file in its
@@ -342,10 +344,22 @@ export function resultLine(report: string, ok: boolean, exit: number, session: s
   return `conduct: ${ok ? "" : "FAIL report missing "}${report} exit ${exit} session ${session}`;
 }
 
+/** The header comment at the top of this file, without its `//` markers: the `--help` text. */
+export function helpText(): string {
+  const lines = readFileSync(new URL(import.meta.url), "utf8").split("\n");
+  const end = lines.findIndex((line) => !line.startsWith("//"));
+  return lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, "")).join("\n");
+}
+
 async function main(): Promise<void> {
+  const argv = process.argv.slice(2);
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(helpText());
+    process.exit(0);
+  }
   let args: ConductArgs;
   try {
-    args = parseArgs(process.argv.slice(2));
+    args = parseArgs(argv);
   } catch (e) {
     console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);

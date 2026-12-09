@@ -294,7 +294,7 @@ Agent `proposal-worker`, `model: opus`, effort `medium`.
 
 **A4 Summaries in the English helper prompt.**
 Agent `proposal-worker`, `model: opus`, effort `high`.
-The [oracle ablations](../../meta/procedures/english-helper.md#oracle-ablations) found two kinds of failure. Drafts miss closed forms that the prompt never spells, and they put a construction's words in the wrong order. Summaries state each section's forms, defaults and placement.
+The [oracle ablations](../../meta/procedures/english-helper-eval.md#oracle-ablations) found two kinds of failure. Drafts miss closed forms that the prompt never spells, and they put a construction's words in the wrong order. Summaries state each section's forms, defaults and placement.
 - Add an `anchor → summary` map, from `sectionSummary`, to the prompt context. It is a field on `PromptContext` in `src/parse/llm-prompt.ts`, filled in `loadPromptContext` (`src/parse/llm-examples.ts`, whose cache already rebuilds on `docs/grammar` changes). `docs/grammar/.vitepress/lib/llm-context.data.ts` carries it to the Inspect page's Copy Helper Prompt. The agent bundle (`scripts/lib/agent-bundle.ts`) builds no helper prompt, so it needs no change.
 - `buildHelperPrompt` adds the summaries of the sections the analysis links (`promptLinks`), in link order, with a cap on their total size. Set the cap from the recall report, not by guessing.
 - Measure for free: run `npm run english-helper-recall` before and after. *Reference word in the prompt* should rise, and `-- --check` passes. Write the baseline with `-- --write-baseline` when the numbers improve. Pin the new section with a test in `src/english-helper/llm-prompt.test.ts`. [english-helper.md](../../meta/procedures/english-helper.md) says the prompt holds the summaries.

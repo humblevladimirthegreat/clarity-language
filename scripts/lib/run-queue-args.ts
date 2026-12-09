@@ -29,6 +29,23 @@ export type QueueArgs = {
   stopAt?: string;
 };
 
+/** Whether the command line asks for the help (`--help` or `-h` anywhere), which comes before any other check. */
+export function wantsHelp(argv: string[]): boolean {
+  return argv.includes("--help") || argv.includes("-h");
+}
+
+/**
+ * The help a script prints for `--help`: its header comment's first block that starts with `// Run:` (or `// Usage:`),
+ * up to the next `//` line with nothing after it, with the comment marks taken off. One copy: the header is the help.
+ */
+export function headerHelp(source: string): string {
+  const lines = source.split("\n");
+  const start = lines.findIndex((l) => /^\/\/ (Run|Usage):/.test(l));
+  if (start < 0) throw new Error("no `// Run:` or `// Usage:` line in the header");
+  const end = lines.findIndex((l, i) => i > start && (l.trim() === "//" || !l.startsWith("//")));
+  return lines.slice(start, end < 0 ? undefined : end).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n";
+}
+
 /** Parses the command line; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): QueueArgs {
   const out: QueueArgs = { mode: "run", resume: false };

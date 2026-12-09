@@ -51,6 +51,21 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("lets --help and -h through for run-queue, run-story and runner-ui, each of which prints and exits before any lock", () => {
+    for (const command of [
+      "npm run -s run-queue -- --help",
+      "npx --no-install tsx scripts/run-queue.ts --ceiling 50 -h",
+      "npm run -s run-story -- --help",
+      "npm run run-story -- foo --cloud -h",
+      "npm run -s runner-ui -- --help",
+      "npx tsx scripts/runner-ui.ts -h",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+    assert.ok(runsQueue("npm run run-queue -- --stop now && echo --help"), "a --help in another command is not the runner's");
+    assert.ok(denial({ tool_input: { command: "npm run runner-ui -- --port 4780" } }), "the UI without --help");
+  });
+
   it("prints a deny decision when run as the hook", () => {
     const input = JSON.stringify({ tool_input: { command: "npm run run-queue -- --stories 1" } });
     const out = execFileSync("node", [hook], { input, encoding: "utf8" });

@@ -1,12 +1,7 @@
 /**
  * Fail when Chromium's print PDF inserts a page that `<PageBreak />` did not
  * ask for, or splits a table. Not part of `npm test` or `npm run build`.
- *
- *   npm run lint:cheat-sheet-print
- *   npm run lint:cheat-sheet-print -- --only consonants --calibrate
- *   npm run lint:cheat-sheet-print -- --url http://127.0.0.1:5173/grammar
- *
- * Needs Playwright's Chromium once: `npx playwright install chromium`.
+ * Flags: USAGE below (`npm run lint:cheat-sheet-print -- --help`).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -61,9 +56,6 @@ function parseArgs(argv: string[]): Options {
       const port = Number(value);
       if (!Number.isInteger(port) || port <= 0) throw new Error("--port needs a positive integer");
       options.port = port;
-    } else if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown argument: ${arg}`);
     } else {
@@ -73,19 +65,28 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
-function printUsage(): void {
-  console.log(`Usage: npm run lint:cheat-sheet-print -- [options]
+const USAGE = `Usage: npm run lint:cheat-sheet-print -- [options] [ID…]
 
   (no args)     every grammar sheet plus Claritish
-  --only ID     one sheet (repeatable); IDs are sidebar slugs or claritish
+  --only ID     one sheet (repeatable; a bare ID does the same); IDs are sidebar slugs or claritish
   --all         same as no args (kept for older commands)
-  --calibrate   write each sheet's PDF under tmp/out/cheat-sheet-print/
-  --report      print the report even when clean; do not fail
-  --json        machine-readable report
-  --url ORIGIN  use a running VitePress server (…/grammar)
+  --calibrate   also write each sheet's PDF to tmp/out/cheat-sheet-print/ID.pdf (scratch: never commit them)
+  --report      print the report even when clean; exit 0 even with findings
+  --json        print the report as JSON: per sheet, each page slice's and each table's height
+                in px, and the findings (save it to a file with --report and query that)
+  --url ORIGIN  use a running VitePress server (…/grammar); default: start one
   --port N      dev-server port when the script starts one (default 4173)
-`);
-}
+  --help, -h    print this text
+
+Exits 1 when a sheet has an unexpected page break or split table (unless --report).
+Needs Playwright's Chromium once: npx playwright install chromium
+
+Examples:
+  npm run lint:cheat-sheet-print
+  npm run lint:cheat-sheet-print -- --only consonants --calibrate
+  npm run lint:cheat-sheet-print -- --url http://127.0.0.1:5173/grammar
+  npm run -s lint:cheat-sheet-print -- --only consonants --report --json > tmp/scratch/consonants-print.json
+`;
 
 function allSheets(): Sheet[] {
   const grammar = cheatSheetSidebar.map((row) => {
@@ -341,6 +342,10 @@ function printReport(reports: SheetReport[]): void {
 }
 
 async function main(): Promise<void> {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log(USAGE);
+    return;
+  }
   const options = parseArgs(process.argv.slice(2));
   const sheets = selectedSheets(options);
 

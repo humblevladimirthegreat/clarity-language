@@ -53,7 +53,7 @@ export type StoryFront = StoryLinks & {
    * the runner sets it, and whoever settles the last decision deletes it; left out otherwise.
    */
   parked?: boolean;
-  /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
+  /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
   /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
   standing?: string;
@@ -807,7 +807,7 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story, ranked by its stories; with none ready, it is passed over with
  * the reason `standing, nothing ready`. A refill story is a lone story, ranked by its own priority
- * (`backlog.md#refill`). A story `options.exclude` gives a reason for is not ready, the reason one of its blocks.
+ * (`standing-epics.md#refill`). A story `options.exclude` gives a reason for is not ready, the reason one of its blocks.
  * Writes nothing.
  */
 export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
@@ -925,7 +925,7 @@ export function validate(backlog: Backlog): string[] {
 
 /**
  * The refill rules on each story that is not done: a refill story has no epic and names a standing epic in `ready/`, no
- * other story has `standing`, and a standing epic has at most one refill story (`backlog.md#refill`).
+ * other story has `standing`, and a standing epic has at most one refill story (`standing-epics.md#refill`).
  */
 function refillChecks(backlog: Backlog): string[] {
   const out: string[] = [];

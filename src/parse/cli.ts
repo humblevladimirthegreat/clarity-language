@@ -25,15 +25,22 @@ const USAGE = [
   "  --check-lexicon    also exit 1 when a word is not in the lexicon (a stem that only parses is not a lexicon word)",
   "  --constructions    also list the construction IDs each parse used",
   "  --at <page>[#<id>] also list, and exit 1 on, each construction whose home comes after that point in the",
-  "                     reading order (learning-order  <id>  →  <home>); <page> alone passes anything homed on it",
+  "                     reading order (learning-order  <id>  →  <home>); <page> alone passes anything homed on it;",
+  "                     a recipe page or a cheat sheet is off the reading order and refused",
   "  --llm-prompt       print a translation prompt for an LLM with no Ageben context (several inputs make one passage)",
   "  --loose            with --llm-prompt: ask for the sentence only, no note",
   "  --examples N       with --llm-prompt: how many doc examples to show (default 4; 0 for none)",
+  "  --help, -h         print this help",
 ].join("\n");
 
 function usage(message: string): never {
   console.error(`${message}\n${USAGE}`);
   process.exit(1);
+}
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
 }
 
 let parsed: ReturnType<typeof parseCliArgs>;

@@ -19,12 +19,11 @@ Steps for adding a cheat sheet or changing a sheet's tables or page breaks. What
 
 ## Print breaks {#print-breaks}
 
-`npm run lint:cheat-sheet-print` prints Chromium's PDF with the sheets' `@page` box and fails when a PDF page is not a `<PageBreak />` slice, when a table's first and last row land on different pages, or when a table is taller than one page's content box. It is not part of `npm run build`, `npm test` or `npm run verify`, so run it yourself.
+`npm run lint:cheat-sheet-print` prints Chromium's PDF of the sheets and fails on a page break that is not a `<PageBreak />` a table split across pages, or a table taller than one page; `--help` lists its flags. It is not part of `npm run build`, `npm test` or `npm run verify`, so run it yourself.
 
-- **Scope:** default is every grammar sheet plus Claritish; `--only ID` checks one sheet (its sidebar slug, or `claritish`).
-- **Calibrate:** `--calibrate` writes PDFs under `tmp/out/cheat-sheet-print/`. Do not commit them.
+- **Calibrate:** never commit the PDFs `--calibrate` writes.
 - **Setup:** it needs Playwright's Chromium and its system libraries. The dev container installs both when it is created (`.devcontainer/post-create.sh`); a container built before that needs `npx playwright install --with-deps chromium` once.
-- **Heights:** `npm run -s lint:cheat-sheet-print -- --only ID --report --json > tmp/scratch/<ID>-print.json` saves each page slice's and table's height. Query that file; never pipe the JSON through `tail`, and do not run the lint again just to measure.
+- **Heights:** save the `--report --json` output to a file under `tmp/scratch/` and query it; never pipe the JSON through `tail`, and do not run the lint again just to measure.
 - **When:** after changing a sheet's layout or tables, the print CSS, or a `<PageBreak />`.
 - **Fixing a failure:** rearrange, following the print rules in [cheat sheets](../grammar-docs.md#cheat-sheets): move a marker, pack a shorter block into leftover space, or split a too-tall table into two with a marker between. Never shrink type or add a CSS `break-before`.
 - **Claritish:** a page that renders with no content usually means the journal editor's flow data no longer resolves against the sheet; `npm test -- src/claritish-editor/data.test.ts` shows it.

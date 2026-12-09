@@ -52,7 +52,7 @@ Find the row(s) in the [allowlist](#allowlist).
 - **This sitting only** of the target file (`band:` on the file) plus the page title / **Needs:** line
 - Worked examples **inside that stage** (gold corpus for **morph** packaging, not for checkpoint verbs)
 - `data/lexicon-published.csv` (and overlays / compounds CSVs) to certify a setting English gloss has a published stem
-- `npm run core-vocabulary -- --for <page>.md:<band>`, to pick **New words** and **Review**. It lists the core roots this checkpoint may introduce, the next later core roots a setting could pull forward, and the earlier core roots ranked by how many checkpoints have passed since a bank last used them. Take review roots from the top of that list unless the setting needs others
+- `npm run core-vocabulary -- --for <page>.md:<band>`, to pick **New words** and **Review**. Take review roots from the top of that list unless the setting needs others
 
 **Do not open** later path files or later stages of this file for item ideas. Do not browse the lexicon for roots the items will not use, beyond the core column.
 
@@ -86,12 +86,9 @@ If you cannot certify a token, drop the item. Do not guess from English. Do not 
 
 Place **`### Practice {#<band>-practice}`** at the **end of the sitting**, immediately before `## See also` / end of file. Do not insert after every H3. Do not add a second checkpoint in the same sitting unless the allowlist row says **split**.
 
-Follow the [template](../translation-exercises.md#template). Lead: *Short drills for Beginner/Intermediate/Advanced. Try each item before opening **Show answer**.* Next line: **Setting:** one place or occasion. Then the **New words** and **Review** tables ([vocab table](../translation-exercises.md#vocab-table)): house names and `SELF` sit in New words on their first checkpoint and in Review after. House-person **English** is *Azozon* / *Alazun* / *Ahelan*, not `*grace* (name **Azozon**)`. Pick a setting **not already named** in a **Setting** cell ([settings](#settings), [unique globally](../translation-exercises.md#checkpoint-setting)); write the same phrase into this page's allowlist row when you replace, and mark the row **exists**. At least half the items in each translation direction use a root or situation of the setting. Teaching examples stay on the [example root bank](#root-bank); do not rewrite them to match the drill.
+Follow the [template](../translation-exercises.md#template). Lead: *Short drills for Beginner/Intermediate/Advanced. Try each item before opening **Show answer**.* Next line: **Setting:** one place or occasion. Then the **New words** and **Review** tables ([vocab table](../translation-exercises.md#vocab-table)): house names and `SELF` sit in New words on their first checkpoint and in Review after. House-person **English** is *Azozon* / *Alazun* / *Ahelan*, not `*grace* (name **Azozon**)`. Pick a setting **not already named** in a **Setting** cell ([settings](#settings), [unique globally](../translation-exercises.md#checkpoint-setting)); write the same phrase into this page's allowlist row when you replace, and mark the row **exists**. The setting must show in the items ([principle 12](../translation-exercises.md#principles)). Teaching examples stay on the [example root bank](#root-bank); do not rewrite them to match the drill.
 
-*S* is the number of `###` headings in the band above the checkpoint, not counting Practice. Count every such heading, including a short recap, a Compare-with, and a section that only adds overlay or vocabulary rows. Do not count only sections that home a construction. Sitting length is headings: a new `###` is a new bite, whether it is a large table or a recap. The cap is **room**, not a target ([principle 6](../translation-exercises.md#principles)): write only as many items as the band needs. Coverage already requires each family once; extra headings do not require extra items.
-
-<a id="sitting-length"></a>
-A sitting past **10** taught sections is too long. Split that **job** onto a sibling grammar page, each a full sitting with its own checkpoint. One band per file (peel with `npm run peel-band`); sibling splits by job when *S* > 10 still apply. Do not add an allowlist **split** row (a second checkpoint on the same sitting) unless one page must stay together. Do not add an H3 to a sitting already at 10 without splitting first. Which headings may share a sitting at all: [what one sitting holds](../grammar-docs.md#one-sitting). Count lines and each H3’s span with `npm run page-lines` (`--sittings`, `--headings`): headings are the split rule; line counts show whether a few long H3s are carrying the sitting.
+*S* is the number of `###` headings in the band above the checkpoint, not counting Practice. Count every such heading, including a short recap, a Compare-with, and a section that only adds overlay or vocabulary rows. Do not count only sections that home a construction. Sitting length is headings: a new `###` is a new bite, whether it is a large table or a recap. The cap is **room**, not a target ([principle 6](../translation-exercises.md#principles)): write only as many items as the band needs. Coverage already requires each family once; extra headings do not require extra items. A sitting past 10 taught sections splits first ([sitting length](#sitting-length)).
 
 | Band kind | Per translation direction | Decision items |
 |-----------|---------------------------|----------------|
@@ -103,6 +100,11 @@ Small and median bands stay at 3–6 / 2–3. Level reviews keep their own rule.
 Both directions. Spoilers = Ageben or **loose** free English plus a visible morph line in the spoiler ([translation-exercises.md](../translation-exercises.md#template)). Add **Also correct:** where a learner is likely to write a legal variant. Omit recoverable **`yal`**. House names in English prompts (*Azozon waits*). Test the decision this stage taught; package it in the setting, not as a clone of the walk/sleep teach line ([principles](../translation-exercises.md#principles)). Aim the [decision items](../translation-exercises.md#item-types) at the stage's main decision. Every construction family taught in the band, parser-built or data, needs at least one item in this checkpoint (either direction), unless the allowlist row is **skip**.
 
 When replacing a legacy checkpoint, retarget its `core` cells and any links to `#<band>-translation-practice` (such as the ones on [translation-exercises.md](../translation-exercises.md)) to `#<band>-practice`.
+
+#### Sitting length
+<a id="sitting-length"></a>
+
+A sitting past **10** taught sections is too long. Split that **job** onto a sibling grammar page, each a full sitting with its own checkpoint. One band per file (peel with `npm run peel-band`); sibling splits by job when *S* > 10 still apply. Do not add an allowlist **split** row (a second checkpoint on the same sitting) unless one page must stay together. Do not add an H3 to a sitting already at 10 without splitting first. Which headings may share a sitting at all: [what one sitting holds](../grammar-docs.md#one-sitting). `npm run page-lines` counts a page's lines and each taught H3's span: headings are the split rule; line counts show whether a few long H3s are carrying the sitting.
 
 ### 6. Self-check, then lint
 
@@ -152,7 +154,6 @@ Later path numbers **may** recycle both siblings (e.g. joins Beginner may use pr
 
 ## Settings
 <a id="settings"></a>
-<a id="skip"></a>
 
 Every stage checkpoint's **Setting:** phrase is the **Setting** cell of its [allowlist](#allowlist) row. Uniqueness is **global**: no two checkpoints may share a named setting (same occasion under a different article or synonym counts). A **skip** row has **—** and does not occupy a name.
 
@@ -216,7 +217,7 @@ Tokens here are **stems for matching** (path allowlist / leak checks). Learner b
 | `ahu` | *because* (**-m** on `/th/` `/ɡ/`) |
 | `ebe` | *only if* (**-m** on `/th/` `/ɡ/`) |
 
-A teach line may add roots that already appear in that stage’s worked examples (e.g. `alede` *apple*, `eduda` *tea*, `oguda` *coffee`, `amahu` *challenging*, `ugo` **IDENTITY**). Checkpoint tables list **setting** roots instead, even when a teach line used *walk*.
+A teach line may add roots that already appear in that stage’s worked examples (e.g. `alede` *apple*, `eduda` *tea*, `oguda` *coffee*, `amahu` *challenging*, `ugo` **IDENTITY**). Checkpoint tables list **setting** roots instead, even when a teach line used *walk*.
 
 ## Allowlist
 <a id="allowlist"></a>

@@ -112,6 +112,7 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 |------|------------|
 | Parse an Ageben sentence, work out what one means, search examples by construction, rewrite doc examples after a grammar change, find a form from an English cue, `grammar-check` after a parser rule change | `read-ageben.md` |
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
+| Run a paid model eval of the English helper | `english-helper-eval.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
 | Measure, peel, or move sittings and H3s | `restructure-sittings.md` |
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |
@@ -120,7 +121,8 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 | Turn an idea into an epic, and a story into a plan: what each holds, cites, the Definition of Ready and of Done, phases and units, the plan section | `planning.md` |
 | Conduct a plan as the session the user talks to: which decisions an agent may settle, workers, checks, commits, phases, resuming, consolidating. A worker running one unit skips it; its brief is complete | `conducting.md` |
 | Run a whole plan in one session, only when the user asks: runner, conductors, phase budget check, agent decisions | `runs.md` |
-| Write or edit a story, set an epic's or a story's priority, ask `npm run backlog -- next`, hold a refinement, turn down a story (`npm run backlog -- turn-down`), write or edit a standing epic and its refills, add a small follow-up (`docs/backlog/follow-ups.md`): the product backlog | `backlog.md` |
+| Write or edit a story, set an epic's or a story's priority, ask `npm run backlog -- next`, hold a refinement, turn down a story (`npm run backlog -- turn-down`), add a small follow-up (`docs/backlog/follow-ups.md`): the product backlog | `backlog.md` |
+| Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
 | Run the backlog's stories unattended with `npm run run-queue`, or watch and drive the runner from a local page with `npm run runner-ui`: starting, stopping and resuming, the settings file and the ceiling, stops | `queues.md` |
 | Run one story in the cloud with `npm run run-story`: the routine, the launch, a held launch, the watcher and the landing | `cloud-runs.md` |
 | Apply a retro's optimizations, or read or edit the optimization ledger | `optimizations.md` |

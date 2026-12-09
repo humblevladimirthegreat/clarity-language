@@ -7,7 +7,8 @@
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
  * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
- * runner. Passes: `--status` (it only reads the backlog, the state files and the lock), and any mention as an argument
+ * runner. Passes: `--status` (it only reads the backlog, the state files and the lock), `--help` or `-h` anywhere after
+ * the script (it prints the help and exits before any lock; the same for `run-story` and `runner-ui`), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
  * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
@@ -147,11 +148,14 @@ export const segments = (command) =>
     .split(/&&|\|\||[;|&\n()]|\$\(|`/)
     .map((s) => s.trim().split(/\s+/).filter(Boolean));
 
-/** True when a shell command starts, resumes or stops a run queue anywhere in it (a `--status` call passes). */
+/** True when one of `words` is `--help` or `-h`, which each guarded script answers before any other work. */
+const asksHelp = (words) => words.some((w) => ["--help", "-h"].includes(unquote(w)));
+
+/** True when a shell command starts, resumes or stops a run queue anywhere in it (a `--status` or `--help` call passes). */
 export function runsQueue(command) {
   return segments(command).some((words) => {
     const at = scriptWordIndex(words, "run-queue");
-    return at >= 0 && !words.slice(at + 1).some((w) => unquote(w) === "--status");
+    return at >= 0 && !words.slice(at + 1).some((w) => unquote(w) === "--status") && !asksHelp(words.slice(at + 1));
   });
 }
 
@@ -164,14 +168,17 @@ export function runsStory(command) {
     const at = scriptWordIndex(words, "run-story");
     if (at < 0) return false;
     const rest = words.slice(at + 1).map(unquote);
-    if (rest.includes("--status")) return false;
+    if (rest.includes("--status") || asksHelp(rest)) return false;
     return !(rest.includes("--in-cloud") && process.env.CLAUDE_CODE_REMOTE);
   });
 }
 
-/** True when a shell command starts the runner's UI anywhere in it. */
+/** True when a shell command starts the runner's UI anywhere in it (a `--help` call passes). */
 export function startsUi(command) {
-  return segments(command).some((words) => scriptWordIndex(words, "runner-ui") >= 0);
+  return segments(command).some((words) => {
+    const at = scriptWordIndex(words, "runner-ui");
+    return at >= 0 && !asksHelp(words.slice(at + 1));
+  });
 }
 
 /** True when a command's text holds a URL to one of the UI's write routes, whatever would send it. */

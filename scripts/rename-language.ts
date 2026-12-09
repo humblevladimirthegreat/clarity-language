@@ -2,9 +2,14 @@
  * Rename the language everywhere: the name is the 👓 root + -n (docs/meta/language-name.md),
  * and `retie-docs` never respells it, so after a retie that moves 👓 this pass catches the name up.
  *
- * Run: npm run rename-language                       (dry run: old name from package.json, new from 👓 + n)
- *      npm run rename-language -- --write
- *      npm run rename-language -- --from <old> --to <new> --write
+ * Run: npm run rename-language -- [flags]   (without --write, a dry run that lists what --write would change)
+ *   --from <old>   the old name (default: the package.json name)
+ *   --to <new>     the new name (default: the 👓 root + n)
+ *   --write        rewrite the files and `git mv` the paths
+ *   --force        go on although the new name already occurs (any run) or the tree is dirty
+ *                  (`--write`); after a rename, `--from <old> --force` catches stragglers, such as
+ *                  edits merged later
+ *   --help, -h     print this comment and exit
  *
  * Every tracked text file: `Ageben` / `ageben` / `AGEBEN` take the same casing of the new name;
  * any other casing is listed for review and left as is. The old root (name minus -n) is respelled
@@ -14,7 +19,7 @@
  * name-stable (`purpose.md`, `claritish/learn.md`, `cheat-sheets/to-english.md`).
  * A grammar page whose path still carries the name is a block: rename it first.
  * If a published page were moved, it would get a `pageMoves` row; `from` URLs
- * and existing notes are never rewritten. `--write` refuses a dirty tree unless `--force`.
+ * and existing notes are never rewritten.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -62,6 +67,10 @@ function recase(match: string, to: string): string | undefined {
   return undefined;
 }
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, ""));
+  process.exit(0);
+}
 const options = parseArgs(process.argv.slice(2));
 const packageName = (JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { name: string }).name;
 const from = options.from || packageName.toLowerCase();
@@ -89,7 +98,6 @@ for (const file of tracked) {
 }
 
 const collisions = [...texts].filter(([, text]) => text.toLowerCase().includes(to)).map(([file]) => file);
-// After a rename, `--from <old> --force` catches stragglers (say, edits merged later) despite the new name being everywhere.
 if (collisions.length > 0 && !options.force) {
   console.error(
     `The new name "${to}" already occurs in: ${collisions.join(", ")}. Pick another --to, clear those first, or pass --force.`,

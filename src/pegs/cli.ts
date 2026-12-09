@@ -1,9 +1,5 @@
 /**
- * Digit pegs both ways (src/digit-pegs.ts; docs/grammar/pegs.md).
- *
- *   node scripts/pegs.mjs 2381 '555,1234'         # digits → ranked pegs per chunk
- *   node scripts/pegs.mjs 'zudozol dabedol varuvel' # words → digits
- *   node scripts/pegs.mjs --check                  # list empty 0–9 / 00–99 cells
+ * Digit pegs both ways (src/digit-pegs.ts; docs/grammar/pegs.md). Flags: USAGE below (`node scripts/pegs.mjs --help`).
  */
 import { readFileSync } from "node:fs";
 
@@ -12,9 +8,26 @@ import { parsePublishedCsv } from "../lexicon-search.js";
 import { classifyAll, loadDefaultTables, parseWords } from "../parse/index.js";
 import { dataPath } from "../repo-paths.js";
 
-function usage(message: string, code = 2): never {
-  console.error(`${message}\nusage: pegs.mjs <digits|words> [<digits|words>…] [--json] [--limit N] | --check`);
-  process.exit(code);
+const USAGE_LINE = "usage: pegs.mjs <digits|words> [<digits|words>…] [--json] [--limit N] | --check";
+
+const USAGE = `Digit pegs: digits to roots, or words to digits.
+${USAGE_LINE}
+
+  <digits>    e.g. 2381 or '555,1234': each chunk and the roots whose consonants spell it, ranked
+  <words>     Ageben words, e.g. 'zudozol dabedol varuvel': the digits each word spells
+  --limit N   pegs shown per chunk (default 5)
+  --json      print the results as JSON
+  --check     list the empty 0–9 and 00–99 cells; exits 1 when any cell is empty
+  --help, -h  print this text`;
+
+function usage(message: string): never {
+  console.error(`${message}\n${USAGE_LINE}`);
+  process.exit(2);
+}
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
 }
 
 const inputs: string[] = [];
@@ -29,8 +42,7 @@ for (let i = 0; i < args.length; i++) {
   else if (arg === "--limit") {
     limit = Number(args[++i]);
     if (!Number.isInteger(limit) || limit < 1) usage("--limit needs a positive integer");
-  } else if (arg === "--help" || arg === "-h") usage("Digit pegs: digits to roots, or words to digits.", 0);
-  else if (arg.startsWith("--")) usage(`unknown flag ${arg}`);
+  } else if (arg.startsWith("--")) usage(`unknown flag ${arg}`);
   else inputs.push(arg);
 }
 if (!check && inputs.length === 0) usage("give a digit string or Ageben words");

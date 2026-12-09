@@ -18,7 +18,8 @@
  *   `engine-diff` read (the executor commits in the worktree, so its HEAD is not the fork).
  * - `merge <ID>… [--generate <plan> [--trailer TEXT]]`: cherry-picks each unit branch's commits not yet on
  *   the current branch, in the order given. Refuses, like `add`, uncommitted changes to tracked files but
- *   for RUN_STATE files. Stops at the first conflict, names the files, and leaves the
+ *   for RUN_STATE files, and, before picking any commit, a pending commit that touches a `*.generated.ts`
+ *   file (the merged branch regenerates those). Stops at the first conflict, names the files, and leaves the
  *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
  *   `english-helper-recall --check` and never changes the files that check reads. With `--generate`, after
  *   a clean merge it runs POST_MERGE_GENERATORS in order (`generate:word` only when a picked commit touches
@@ -27,20 +28,23 @@
  *   `<name>: npm run <script> [-- args]`, `<name>` being the plan's file name (`x.md` for
  *   `docs/plans/active/x.md`), with the trailer after a blank line (runGenerators);
  *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
- *   printing its output's tail and leaving its writes uncommitted.
+ *   printing its output's tail and leaving its writes uncommitted. Pass `--generate` once a phase's units
+ *   are all picked: a merge done in several calls passes it on the last one only. `--trailer TEXT` (only
+ *   with `--generate`; default none) is the trailer those commits carry.
  * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
  *   has commits not on the current branch, unless `--force`.
  * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
  * - `path <ID>…`: the absolute worktree path each ID gets (or has) from this checkout, one per line,
  *   whether or not the worktree exists yet; a brief, or a script that builds briefs, takes its path
  *   from here rather than building one.
+ * - `--help`, `-h`: prints this comment and exits 0, before any other work.
  *
  * Every command takes plain IDs and finds the key from the checkout it runs in. Works from the main
  * checkout or any worktree: the main checkout is the parent of the git common directory. Every path
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -482,6 +486,10 @@ export function parseArgs(command: string | undefined, rest: readonly string[]):
 
 /** The CLI: runs the command in `argv` from the checkout `cwd` is in, printing to the console; resolves to the exit code. */
 export async function main(argv: string[], cwd = process.cwd()): Promise<number> {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
+    return 0;
+  }
   const [command, ...rest] = argv;
   const parsed = parseArgs(command, rest);
   if (typeof parsed === "string") {

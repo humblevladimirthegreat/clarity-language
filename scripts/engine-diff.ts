@@ -5,6 +5,9 @@
  *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve,realize] [--jobs N]
  *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]
  *   npm run engine-diff -- --wait
+ *   npm run engine-diff -- --help    (or -h: prints this comment and exits 0)
+ *
+ * `--only KINDS` runs only the kinds named, comma-separated (default: all five).
  *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
  * deduplicated by text), and every same-letter substitution by the method of `pairings-probe.md`
@@ -466,8 +469,17 @@ function flagValue(args: string[], flag: string): string | undefined {
   return at < 0 ? undefined : args[at]!.includes("=") ? args[at]!.split("=")[1] : args[at + 1];
 }
 
+/** The help: this file's header comment, without its comment marks. */
+export function helpText(): string {
+  return readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd();
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(helpText());
+    return;
+  }
   const save = args.includes("--save");
   const diff = args.includes("--diff");
   const reuse = args.includes("--reuse");

@@ -1,29 +1,46 @@
 /**
  * `npm run backlog -- <command>`: the product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`).
+ * `--help` or `-h` prints this comment.
  *
- *   next [--explain] [--count N] [--slots] [--parallel N]
- *                                         the story to run next; `--explain` logs each item passed over and why;
- *                                         `--count N` the next N in the order the runner takes them, each counted as
- *                                         merged before the next; `--slots` what each runner slot holds or would start
- *                                         now, `--parallel N` (1 to 5) in place of the settings file's (`scripts/lib/backlog-queue.ts`)
- *   ready [--epic E]                      the ready stories, in an epic or all
- *   show <id>                             one story: its fields, its blocks, what it unblocks, its execution state
- *   graph [--epic E] [--mermaid]          the top level as a tree, or its `after` links as a Mermaid block
- *   new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
- *                                         writes a story file; with no `--epic`, a lone story whose body is the part;
- *                                         `--reload` has the runner reload after it merges; `--cloud` marks it safe to run in the cloud;
- *                                         `--global` has it run only with parallel 1, alone; `--skip-retro` skips its retro and optimize
- *   turn-down <id> "<reason>" [--reverted]
- *                                         turns a standing epic's story down, or records a reverted one
- *   refill <epic>                         writes a standing epic's refill story, a lone story with no priority, and
- *                                         commits it alone (`scripts/lib/backlog-refill.ts`, `backlog.md#refill`)
- *   close-epic <name>                     closes a finished epic: moves its Decided by agent entries to the audit log
- *                                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
- *   refine                                the refinement report (`scripts/lib/backlog-refine.ts`)
- *   follow-ups-prune [--write]            the items of the `follow-ups.md` epic's **Source:** file that a story already
- *                                         quotes, each with its story; `--write` removes them (`backlog.md#follow-ups`)
+ *   next                  the story to run next
+ *     --explain           logs each item passed over and why
+ *     --count N           the next N in the order the runner takes them, each counted as merged before the next
+ *     --slots             what each runner slot holds or would start now (`scripts/lib/backlog-queue.ts`)
+ *     --parallel N        with `--slots` only: N slots (1 to 5) in place of the settings file's `parallel` (default 1)
+ *   ready                 the ready stories
+ *     --epic E            only those of epic E
+ *   show <id>             one story: its fields, its blocks, what it unblocks, its execution state
+ *   graph                 the top level as a tree
+ *     --epic E            only epic E
+ *     --mermaid           its `after` links as a Mermaid block instead
+ *   new <id>              writes a story file, status `todo`
+ *     --epic E            the ready epic it is a part of; with none, a lone story
+ *     --priority N        its priority; default none, so it waits until it gets one
+ *     --after A,B         the stories it waits on
+ *     --part TEXT         its body; default empty
+ *     --kind K            a standing epic's story field: a row of the epic's `## Kinds`
+ *     --audit auto|review a standing epic's story field: its audit label; `auto` needs a kind whose tier is `auto`
+ *     --opportunity KEY   a standing epic's story field: the optimization ledger opportunity it fixes
+ *     --reload            sets `reload`: the runner reloads after it merges
+ *     --cloud             sets `cloud`: it is safe to run in the cloud
+ *     --global            sets `global`: it runs only with parallel 1, alone
+ *     --skip-retro        sets `skipRetro`: it skips its retro and optimize
+ *   turn-down <id> "<reason>"
+ *                         deletes a standing epic's story that has not started, adds the reason to its epic's
+ *                         `## Turned down`, and sets its opportunity to `dismissed` (`backlog.md#turning-down`)
+ *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
+ *                         kind's tier to `review`
+ *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
+ *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
+ *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
+ *                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
+ *   refine                the refinement report (`scripts/lib/backlog-refine.ts`)
+ *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
+ *                         with its story (`backlog.md#follow-ups`)
+ *     --write             removes them
  *
- * Output is a short summary on stdout. The library is `scripts/lib/backlog.ts`; this file only parses flags and prints.
+ * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
+ * this file only parses flags and prints.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -400,7 +417,7 @@ function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): str
 
 /**
  * A standing epic's story names a kind of its `## Kinds` table, and is labelled `auto` only for a kind whose tier is
- * `auto` (`backlog.md#standing-epics`). An epic with no `## Kinds` table takes any kind.
+ * `auto` (`standing-epics.md`). An epic with no `## Kinds` table takes any kind.
  */
 function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]): void {
   if (!kinds.length || args.kind === REFILL_KIND) return;
@@ -543,8 +560,12 @@ function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[
   return out;
 }
 
+/** The `--help` text: this file's header comment. */
+const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
+
 /** Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits 2. */
 export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: number } {
+  if (argv.includes("--help") || argv.includes("-h")) return { lines: [HELP], code: 0 };
   let args: BacklogArgs;
   try {
     args = parseArgs(argv);

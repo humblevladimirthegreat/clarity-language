@@ -1,9 +1,10 @@
 /**
  * Records which docs each test file reads, for `npm run verify -- --changed`.
  *
- * Run: npm run test-doc-reads                    list the tests with no current entry
+ * Run: npm run test-doc-reads                    list the tests with no current entry (none, or one made before the file last changed)
  *      npm run test-doc-reads -- --write         record every test file (about 4 minutes)
  *      npm run test-doc-reads -- --write FILE…   record these test files only
+ *      npm run test-doc-reads -- --help          print this comment and exit (also -h)
  *
  * Each test file runs alone under scripts/lib/doc-reads-preload.cjs, which logs the files it reads
  * under docs/ (and AGENTS.md, TODO.md), in the test's own process and in the scripts it spawns. The
@@ -41,6 +42,10 @@ function recordOne(test: string, dir: string): Promise<{ test: string; reads: st
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
+    return;
+  }
   const write = args.includes("--write");
   const named = args.filter((a) => !a.startsWith("-"));
   const all = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();

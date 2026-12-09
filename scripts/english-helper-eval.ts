@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * The paid model eval of the English helper's quality loop ([english-helper.md](../docs/meta/procedures/english-helper.md#model-eval-paid)):
+ * The paid model eval of the English helper's quality loop ([english-helper-eval.md](../docs/meta/procedures/english-helper-eval.md#model-eval-paid)):
  * the model eval. For each sampled English → Ageben checkpoint item, build the helper's
  * `--llm-prompt` with the item's own answers held out of the examples, have a small model write
  * the Ageben, check the draft for free (exact match with an accepted answer, parse, unknown
@@ -16,12 +16,21 @@
  * Output goes to `tmp/state/english-helper-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per item; a
  * rerun with the same settings reuses rows whose prompt is unchanged), `report.md`, `report.json`.
  *
- * Run: npm run english-helper-eval -- [--n 100] [--seed 1] [--concurrency 2]
- *      [--translator claude-haiku-5-5] [--back claude-haiku-5-5] [--judge claude-opus-5-5] [--fresh]
- *      npm run english-helper-eval -- --only page.md:line[,page.md:line …]   (those items, no sampling)
- *      npm run english-helper-eval -- --dry   (list the sample and prompt sizes; with --only, print the prompts; no model calls)
- *      npm run english-helper-eval -- --variant summaries|oracle-words|oracle-gloss   (an ablation, below)
- *      npm run english-helper-eval -- --compare [--variants a,b]   (stored variants side by side; no model calls)
+ * Run: npm run english-helper-eval -- [flags]
+ *   --n N              how many items to sample (default 100)
+ *   --seed S           the sampling seed (default 1)
+ *   --concurrency C    items in flight at once (default 2)
+ *   --translator M     the model that writes the Ageben (default claude-haiku-5-5)
+ *   --back M           the model that back-translates a draft (default claude-haiku-5-5)
+ *   --judge M          the model that judges a draft against the English (default claude-opus-5-5)
+ *   --fresh            ignore the stored results and pay for every item again
+ *   --only page.md:line[,page.md:line …]   run those items, no sampling
+ *   --dry              list the sample and prompt sizes; with --only, print the prompts; no model calls
+ *   --variant V        helper (default), summaries, oracle-words or oracle-gloss: an ablation, below
+ *   --compare          print the stored variants side by side on the items they share, paired on
+ *                      the English; no model calls
+ *   --variants a,b     with --compare, pair only the variants named (default every stored one)
+ *   --help, -h         print this comment and exit
  *
  * The plain run (`helper`) leaves the section rules (the linked sections' summaries and form
  * lines) out of the prompt; `summaries` puts them in and changes nothing else, so the pair shows
@@ -63,6 +72,11 @@ import { tmpPath } from "../src/tmp-paths.js";
 // ---------------------------------------------------------------------------------------------
 // Options
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n|^\/\*\*|^ \* ?/gm, ""));
+  process.exit(0);
+}
+
 function flag(name: string, fallback: string): string {
   const at = process.argv.indexOf(`--${name}`);
   return at >= 0 && process.argv[at + 1] ? process.argv[at + 1]! : fallback;
@@ -86,7 +100,6 @@ if (!VARIANTS.includes(VARIANT)) {
   process.exit(2);
 }
 const isOracle = (variant: Variant) => variant === "oracle-words" || variant === "oracle-gloss";
-/** `--compare --variants a,b` pairs only the variants named; without it, every stored one. */
 const COMPARED = flag("variants", "").split(",").filter(Boolean) as Variant[];
 const unknownVariants = COMPARED.filter((variant) => !VARIANTS.includes(variant));
 if (unknownVariants.length) {

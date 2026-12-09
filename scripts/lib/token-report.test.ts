@@ -365,3 +365,14 @@ describe("token-report --session without --dir", () => {
     assert.match(out.stdout, /1 sessions, 0 subagents/);
   });
 });
+
+describe("token report --help", () => {
+  it("prints the header, naming every flag, and exits 0 before any argument check", () => {
+    for (const help of ["--help", "-h"]) {
+      const out = spawnSync("node", ["scripts/token-report.mjs", "--retro", help], { cwd: REPO_ROOT, encoding: "utf8" });
+      assert.equal(out.status, 0, out.stderr);
+      for (const flag of ["--since", "--until", "--skip", "--dir", "--agent main", "--session", "--calls", "--top N", "--gaps", "--show", "--story", "--retro", "--help"]) assert.ok(out.stdout.includes(flag), flag);
+      assert.doesNotMatch(out.stdout, /^\/\//m);
+    }
+  });
+});

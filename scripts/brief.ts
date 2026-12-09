@@ -7,14 +7,23 @@
  *   npm run -s brief -- PLAN UNIT
  *   npm run -s brief -- PLAN UNIT --as ID --write DIR [--notes DIR]
  *
- * With `--phase` (`1` or `P1`) it writes `DIR/brief-<ID>.md` for each unit of the phase's wave and its tail;
- * with unit IDs, for those units. With `--phase` it refuses a wave over this machine's unit cap
- * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). With `--as ID` (one unit, no `--phase`; ID is no plan unit's id) it
- * briefs the unit under the id ID, a continuation: the brief file, the notes file and the worktree path use ID, the
- * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. It prints one line per brief: the path, its size in lines, and its
+ *   PLAN         the plan file, relative to the current folder
+ *   --phase ID   brief every unit of phase ID (`1` or `P1`) and its tail; give it or UNIT…, not both
+ *   UNIT…        brief these plan units only
+ *   --as ID      brief the one named UNIT as the continuation ID (see below)
+ *   --write DIR  write each brief to DIR/brief-<ID>.md and print a summary line per brief; default none,
+ *                which prints the one brief itself to stdout (more than one unit then is an error)
+ *   --notes DIR  add DIR/<ID>.md, when it exists, under *Conductor notes*; default none
+ *   --help, -h   print this comment and exit
+ *
+ * With `--phase` it refuses a wave over this machine's unit cap
+ * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). `--as ID` takes no `--phase`, and ID is no plan unit's id; it
+ * briefs the unit under the id ID: the brief file, the notes file and the worktree path use ID, the
+ * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. The summary
+ * line per brief holds the path, its size in lines, and its
  * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `checks`), which go on that line only, never into the brief. After those lines
- * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). Without
- * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
+ * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). The stdout
+ * brief is for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
  * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the plan's path, with the
@@ -430,6 +439,10 @@ function parseArgs(argv: readonly string[]): Args {
 }
 
 export function main(argv: readonly string[], cwd = process.cwd()): number {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n|^\/\*\*\n?|^ \* ?/gm, ""));
+    return 0;
+  }
   try {
     const args = parseArgs(argv);
     const planFile = resolve(cwd, args.plan);

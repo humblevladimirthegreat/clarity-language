@@ -2,13 +2,26 @@
 // reading path: the Beginner sidebar group, then Intermediate, then Advanced, and earlier
 // lines first within a page ("Teach now; don't preview later" in grammar-docs.md). A link to a
 // later section of its own page (`#id` alone, or the page's own file name) is checked too, and
-// named as such.
+// named as such. The flags are in USAGE, which `--help` prints.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isLevelReview, lessonPages, pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { pageSections, sectionAt, type Band, type PageSections } from "../src/lint/learning-order.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
+
+const USAGE = [
+  "Usage: npm run -s lint:forward-links [-- --from PAGE[#ID] --to PAGE[#ID]]",
+  "  (no flag)                       lint every link on every stage page; exits 1 on a forward link",
+  "  --from PAGE[#ID] --to PAGE[#ID]  lint no page: place a would-be link at the start of the --from section",
+  "                                   (the page's top with no #ID) and say whether the --to target comes after it;",
+  "                                   exits 1 when it does, 2 on an unknown page or anchor; give both flags or neither",
+  "  --help, -h                      print this text and exit 0",
+].join("\n");
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 
 const grammarDir = resolve(dirname(fileURLToPath(import.meta.url)), "../docs/grammar");
 const orientation = new Set(["index.md", "introduction.md"]);
@@ -48,8 +61,7 @@ function targetPage(href: string, current: string): string | undefined {
   return `${stem || current.replace(/\.md$/, "")}.md`;
 }
 
-// One-link query: --from PAGE[#ID] --to PAGE[#ID] lints no page; it places a would-be link at the
-// start of the --from section and prints whether the target comes after it.
+// The one-link query of `--from` / `--to`: its meaning is in USAGE.
 function flagValue(flag: string): string | undefined {
   const i = process.argv.indexOf(flag);
   if (i < 0) return;

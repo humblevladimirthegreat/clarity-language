@@ -6,37 +6,47 @@
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
 //        by each launch), exiting with its code; a child that exits RELOAD_EXIT is started again, on the code as it now stands
-//      npm run run-queue -- --stop [now|after-story [<id>]|clear]   ask the running runner to stop (default now), after
-//        story <id> (`stopAfter`, written whether or not the runner runs), or take the ask back
+//      npm run run-queue -- --stop [now|after-story [<id>]|clear]   ask the running runner to stop: `now` (the default)
+//        sets the file's `stories` to 0; `after-story` lowers it to the stories under way; `after-story <id>` writes
+//        `stopAfter` (whether or not the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
 //      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
+//      npm run run-queue -- --help (-h)   print this and exit
 //   --resume   clear the stop recorded on the stopped story and carry on with it, then with each parked story whose
 //              decision is settled, before asking `next` again (a story parked mid-run is taken up without it too)
-//   --ceiling  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
+//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
 //              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
-//              The only ceiling: no tracked file holds one.
-//   --stories  merge at most N stories in this run, then exit 0 before planning the next story; no stop is recorded.
+//              The only ceiling: no tracked file holds one. Default with only a stories limit: the 7-day use at launch
+//              plus 20, at most 98.
+//   --stories N  merge at most N stories in this run, then exit 0 before planning the next story; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the runner sooner when they would.
 //              The runner lowers the file's `stories` by one at each merge, so it always says how many more may merge;
 //              at 0 each slot ends at its next step boundary (Graceful stop).
+//              `--ceiling` or `--stories` replaces the file's run keys `ceiling`, `stories` and `skipRetro` (a limit not
+//              passed is unset) and keeps `stopAt` and `stopAfter`; with neither, the file's limits stand.
 //   --skip-retro  skip each merge's retro and optimize: sets the file's `skipRetro`, which `--resume` and a reload
 //              keep and a launch without `--resume` clears unless the flag is passed again.
-//   --phase-price, --parallel, --planner, --checker  set the standing key of that name, which carries over to later launches.
-//   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
-//              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
-//   --parallel N  how many stories may be under way at once, 1 (the default) to 4: another starts in its own slot when
+//   --stop-at HH:MM  set the file's `stopAt` to the next time that local time of day comes round (at most 24 hours
+//              ahead): from then no new story starts, and the run exits 0 once no slot is busy.
+//   --phase-price N  the 7-day window points one phase is forecast to cost (default 1).
+//   --planner MODEL/EFFORT  the planner's model and effort (default opus/high).
+//   --checker MODEL/EFFORT  the model and effort of the run merger, the auditor and the retro (default opus/high).
+//   --parallel N  how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when
 //              `next` finds one that shares no epic and no `after` path with any story under way, and no refill story
 //              runs beside another story. Each slot gets the whole unit cap; the slots' writes in the main checkout and their
 //              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
+//   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
+//              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
+//   --phase-price, --parallel, --planner, --checker and the fable flags each set the standing key of that name, which
+//              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
 // the standing keys (`planner`, `checker`, `phasePrice`, `parallel`, `fableOverride`; null or missing is the default) and the run keys.
-// `--ceiling` and `--stories` only write the run keys (replacing them all; with neither, the file's limits stand), each
+// `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
 // point that checks a limit or uses a standing setting, so an edit takes effect there; a file that does not parse is
-// logged and the last good settings stand. A run needs a limit in the file or a flag; with only stories the ceiling is
-// the 7-day use at launch plus 20, at most 98.
+// logged and the last good settings stand. A run needs a limit in the file or a flag.
 //
 // Before each story the runner carries on a story already under way (a stopped one only with --resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
@@ -150,7 +160,7 @@ import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseBeforePhase, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
-import { type QueueArgs, parseArgs, logStamp } from "./lib/run-queue-args.ts";
+import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { mergeJsonl, sessionKey } from "./fold-run-state.ts";
 
 // ── Dependencies ──
@@ -1346,6 +1356,10 @@ export { opportunitySummary, statusLines };
 async function main(): Promise<void> {
   let args: QueueArgs;
   let cap: number;
+  if (wantsHelp(process.argv.slice(2))) {
+    process.stdout.write(headerHelp(readFileSync(new URL(import.meta.url), "utf8")));
+    process.exit(0);
+  }
   try {
     args = parseArgs(process.argv.slice(2));
     cap = unitCap();

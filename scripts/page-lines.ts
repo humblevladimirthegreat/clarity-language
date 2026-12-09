@@ -1,11 +1,5 @@
 /**
- * Count lines per grammar page.
- *
- * Run: npm run page-lines
- *      npm run page-lines -- --sittings
- *      npm run page-lines -- --headings clause.md
- *      npm run page-lines -- --json
- *      npm run page-lines -- --sort teach
+ * Count lines per grammar page. Flags and examples: USAGE below (`npm run page-lines -- --help`).
  */
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
@@ -42,9 +36,6 @@ function parseArgs(argv: string[]): Options {
         throw new Error('Missing or invalid value for --sort (use "lines", "teach", "practice", or "S")');
       }
       options.sort = value;
-    } else if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown argument: ${arg}`);
     } else {
@@ -54,19 +45,25 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
-function printUsage(): void {
-  console.error(`Usage: npm run page-lines -- [--sittings] [--headings] [--json] [--sort lines|teach|practice|S] [page.md…]
+const USAGE = `Usage: npm run page-lines -- [--sittings] [--headings] [--json] [--sort lines|teach|practice|S] [page.md…]
 
 Counts lines per docs/grammar page: total, teaching body (everything except
-Practice and See also), Practice, and taught H3s (S). A sitting past 10 taught
-sections splits onto a sibling page.
+Practice and See also), Practice, See also, and taught H3s (S). A sitting past
+10 taught sections splits onto a sibling page and is marked "split (S>10)".
+
+  page.md…     only these pages (name, path, or .html); default every page
+  --sittings   only sitting and review pages (pages with a band, and the review pages)
+  --headings   under each page, its taught H3s (not Practice), longest first:
+               lines spanned, #id and title
+  --json       print the rows as JSON instead of a table (headings only with --headings)
+  --sort KEY   order rows by lines, teach, practice or S, largest first; default lines
+  --help, -h   print this text
 
 Examples:
   npm run page-lines
   npm run page-lines -- --sittings
   npm run page-lines -- --headings clause.md
-  npm run page-lines -- --json --sort teach`);
-}
+  npm run page-lines -- --json --sort teach`;
 
 function pageKind(rel: string, count: PageLineCount): Kind {
   if (rel.startsWith("claritish/")) return "claritish";
@@ -214,6 +211,10 @@ function median(xs: number[]): number {
 }
 
 function main(): void {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log(USAGE);
+    return;
+  }
   const options = parseArgs(process.argv.slice(2));
   const rows = loadRows(options);
   if (options.pages.length && rows.length === 0) {

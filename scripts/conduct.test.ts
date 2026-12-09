@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
-import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, finishOutput, helpText, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -60,6 +60,14 @@ describe("conduct arguments", () => {
   it("--rest, --model and --effort, in any position", () => {
     assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: "3", rest: true, model: "sonnet", effort: "xhigh", fableOverride: false });
     assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
+  });
+
+  it("--help prints the header, which names every flag and the defaults", () => {
+    const help = helpText();
+    for (const flag of ["--rest", "--model", "--effort", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
+    assert.match(help, /default opus/);
+    assert.match(help, /default high/);
+    assert.ok(!help.includes("//"));
   });
 
   it("takes a lettered phase as the plan names it", () => {

@@ -4,14 +4,23 @@
  * Run: npm run move-heading -- --from intermediate/a.md --ids x,y --into intermediate/b.md (--after <id> | --before <id> | --end) [--write]
  *      npm run move-heading -- --record-only --from a.md --ids x,old:new --into b.md [--write]
  *
- * Dry run (default) prints the cut clusters, where they land, the hash rows, and every link it
- * would rewrite. `--write` applies them: the two pages, `page.md#id` links repo-wide (see
- * scripts/lib/link-rewrite.ts), and one hash-redirect.ts row per moved id (`a.html#x` → `b.html#x`),
- * repointing older rows so no chain forms. `--end` lands just before `### Practice`.
+ * --from <page>     required: the sitting the H3s leave (any folder or .md/.html is dropped).
+ * --into <page>     required: the existing sitting they land on.
+ * --ids <x,y>       required: the H3 ids to move, comma-separated; with --record-only, `old:new` renames one.
+ * --after <id>      land the clusters right after that H3's cluster on --into.
+ * --before <id>     land them right before that H3.
+ * --end             land them just before `### Practice`, or at the page's end when it has none.
+ * --record-only     write only the hash rows, for a move already made by hand; takes no placement.
+ * --write           apply the changes; default a dry run that only prints them.
+ * -h, --help        print this help.
  *
- * `--record-only` writes only the hash rows, for moves already made by hand: no cut, no link
- * rewrite. Its `--ids` may rename (`old:new`); every new id must exist on `--into`, and no old id
- * may still exist on `--from`.
+ * A move takes exactly one of --after, --before, --end. The dry run prints the cut clusters, where
+ * they land, the hash rows, and every link it would rewrite. `--write` writes the two pages,
+ * `page.md#id` links repo-wide (see scripts/lib/link-rewrite.ts), and one hash-redirect.ts row per
+ * moved id (`a.html#x` → `b.html#x`), repointing older rows so no chain forms.
+ *
+ * `--record-only` does no cut and no link rewrite. Every new id must exist on `--into`, and no old
+ * id may still exist on `--from`.
  *
  * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work.
  */
@@ -158,6 +167,11 @@ function move(options: Options): void {
 
 function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
+}
+
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd());
+  process.exit(0);
 }
 
 try {

@@ -631,7 +631,7 @@ function spentLine(tr: QueueRun, id: string): string {
 }
 
 /**
- * A refill's audit (`backlog.md#auditor`), after its phases and before the retro: the auditor, on the
+ * A refill's audit (`standing-epics.md#auditor`), after its phases and before the retro: the auditor, on the
  * stories the run branch added, then the refill's outcome in its story's state file, for the refinement report's
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
  * An auditor that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.

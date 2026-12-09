@@ -60,6 +60,16 @@ describe("sweep counts", () => {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
+describe("sweep --help", () => {
+  it("prints the header, which names every flag, and exits 0 before any walk", () => {
+    for (const flag of ["--help", "-h"]) {
+      const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "..", "sweep.ts"), flag], { cwd: join(HERE, "..", ".."), encoding: "utf8" });
+      assert.equal(run.status, 0, run.stderr);
+      for (const name of ["--save", "--diff", "--texts KEY", "--wait", "--help"]) assert.ok(run.stdout.includes(name), name);
+    }
+  });
+});
+
 describe("sweep --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
   it("returns at once when no run is recorded", () => {
     const dir = mkdtempSync(join(tmpdir(), "sweep-wait-"));

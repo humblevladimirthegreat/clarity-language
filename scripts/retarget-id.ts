@@ -4,19 +4,24 @@
  *
  * Run: npm run retarget-id -- --page beginner/a.md --id old --to new|b.md#new [--except file:line=id|b.md#id,…] [--list] [--write]
  *
- * `--page` is the page's path under docs/grammar/: a stage page by its filename (any band folder is
- * dropped), a Claritish lesson as `claritish/a.md`. Links resolve by folder (link-rewrite.ts).
- * `--to` and each `--except` target are an id on `--page`, or `b.md#id` on another page (same
- * page keys as `--page`).
+ * --page <page>     required: the page the id left, as its path under docs/grammar/ (see below).
+ * --id <old>        required: the id that left; it must no longer exist on --page.
+ * --to <id|b.md#id> required: the default target, an id on --page or on another page; it must exist.
+ * --except <list>   comma-separated `file:line=id|b.md#id`: that line's references go there, not to --to.
+ * --list            print every reference to the old id and stop; does not combine with --write.
+ * --write           apply the changes; default a dry run that only prints them.
+ * -h, --help        print this help.
  *
- * Preconditions: `--id` no longer exists on `--page`; `--to` and every `--except` target exist on
- * their pages.
+ * A page is a stage page by its filename (any band folder is dropped) or a lesson as
+ * `claritish/a.md`; `b.md` in a target is keyed the same way. Links resolve by folder (link-rewrite.ts).
+ * An `--except` file is a path from the repo root.
+ *
  * `--list` prints each reference to `a.md#old` repo-wide (also `.html`, `/a#old` and same-page
  * `](#old)` links), one per line: `file:line`, link text, and the text around it. The scan is
  * link-rewrite.ts's (proposals get link rewrites only).
- * Dry run (default) prints every rewrite and the hash row. `--write` rewrites each reference to
- * `--to`, or to its `--except` target by `file:line` (path from the repo root), and adds one
- * hash-redirect.ts row `a.html#old` → `b.html#to`, repointing older rows so no chain forms.
+ * The dry run prints every rewrite and the hash row. `--write` rewrites each reference to its
+ * target and adds one hash-redirect.ts row `a.html#old` → `b.html#to`, repointing older rows so
+ * no chain forms.
  * A same-page `](#old)` on `a.md` becomes a link to `b.md`; a link on `b.md` becomes `](#to)`.
  * A rewrite on a stage page that now points to a later stage page is flagged as a possible
  * forward link; the build's `lint:forward-links` decides.
@@ -167,6 +172,11 @@ function main(options: Options): void {
   for (const { file, text } of writes) writeFileSync(file, text);
   writeFileSync(hashPath, writeHashRedirects(readFileSync(hashPath, "utf8"), hash.rows));
   console.log(`Wrote ${total} reference(s) in ${writes.length} file(s), and hash-redirect.ts.`);
+}
+
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd());
+  process.exit(0);
 }
 
 try {
