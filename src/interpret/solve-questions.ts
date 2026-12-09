@@ -14,7 +14,7 @@ import { detailNumber, wordValue } from "./value.js";
 
 // ── Questions ───────────────────────────────────────────────────────────────
 
-export const isQuestionForce = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
+export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.frames.filter((f) => f.family !== "force" && !questionMay(reading, f));
 
 /**
  * The reader copies a question's act word onto each member of its clause list (`yel zazozon vehohel xan zazozor
@@ -83,7 +83,7 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   let qReading: Reading | undefined;
   let isQuestion = false;
   if (question && "claim" in question) {
-    const frames = isQuestionForce(question);
+    const frames = framesBesideAsk(question);
     // A holder or a say word on the question is the translator's (R2-1): the question is asked inside its wrap.
     // R3-6: so is the holder's own MAY, a term inside the view.
     const holder = frames.some((f) => f.key === "xFamily:holder");

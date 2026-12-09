@@ -27,7 +27,7 @@ import { type StepLexicon } from "./steps.js";
 import { type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { type Raw, unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
-import { questionMay, isQuestionForce, prepare, type Prepared } from "./solve-questions.js";
+import { questionMay, framesBesideAsk, prepare, type Prepared } from "./solve-questions.js";
 
 export type SolveOptions = {
   /** The parser's lexicon tables: compound heads for `widen`, in the program and in the question's match. */
@@ -38,7 +38,7 @@ export type SolveOptions = {
   defaults?: boolean;
   /** The unsaid is false: every term the log or the question mentions that does not hold is denied. */
   closedWorld?: boolean;
-  /** The program size the solver refuses past; {@link MAX_PROGRAM_BYTES} by default. */
+  /** The program size the solver refuses past; `MAX_PROGRAM_BYTES` (`solve-clingo.ts`) by default. */
   maxBytes?: number;
 };
 
@@ -297,7 +297,7 @@ export async function fill(log: Pick<Log, "readings">, question: Reading, option
   // R4c-13: a *why* frame is the fill job's; the question is asked without it, and its blank binds a cause's condition.
   const whyF = whyFrame(question);
   const asking = whyF ? { ...question, frames: question.frames.filter((f) => f !== whyF) } : question;
-  const frame = isQuestionForce(asking).find((f) => f.key !== "slot:newMember");
+  const frame = framesBesideAsk(asking).find((f) => f.key !== "slot:newMember");
   if (frame) return out("beyond", { left: [{ reading: question.id, construction: frame.construction, key: frame.key, reason: "noRow" }] });
   const found0 = fillBlanks(question.claim);
   // A why question fills only its condition: a blank in the claim too is beyond.
