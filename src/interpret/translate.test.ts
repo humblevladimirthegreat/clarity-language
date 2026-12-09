@@ -82,7 +82,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
     }
   });
 
-  it("the unpicked marker before the tie gives the bare zoem tie (knowing.md#when-unsure, solver.md row 24)", () => {
+  it("the unpicked marker before the tie gives the bare zoem tie (knowing.md#when-unsure, row 24)", () => {
     const marked = program("zazozon zalazun wohevem zoem gamahum.");
     assert.deepEqual(marked.left, []);
     assert.equal(marked.program, program("zazozon zalazun zoem gamahum.").program, "the same tie(…,m) as the bare zoem");

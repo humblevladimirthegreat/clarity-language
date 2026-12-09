@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #scope-islands: 5 construction homes, 6 rejections, 1 interpreter class, 3 boundary cells, 1 canonical choice, 27 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 6 rejections, 1 interpreter class, 3 boundary cells, 27 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
 -->

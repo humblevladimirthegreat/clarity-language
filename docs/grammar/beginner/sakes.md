@@ -11,8 +11,8 @@ Sections named by data:
 - #met: 5 construction homes, 4 grammar row cites (src/grammar/)
 - #time-horizon-endings-on-met: 2 construction homes, 2 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 6 grammar row cites (src/grammar/)
-- #word-shape: 2 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 1 canonical choice, 12 grammar row cites (src/grammar/)
-- #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #word-shape: 2 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 12 grammar row cites (src/grammar/)
+- #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sakes.md
 -->
 

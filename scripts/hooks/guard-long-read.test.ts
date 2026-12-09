@@ -14,14 +14,14 @@ process.env.HOOK_FIRE_LOG = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-long-read.mjs");
-const long = join(root, "docs", "meta", "solver.md");
+const long = join(root, "docs", "meta", "design-decisions.md");
 const blocked = (input: object, agentType?: string): boolean => refusal(input, agentType, root, root) !== null;
 
 describe("guard-long-read", () => {
   it("blocks a subagent's Read of a long page with no limit", () => {
     assert.ok(blocked({ file_path: long }, "worker"));
     assert.ok(blocked({ file_path: long, offset: 40 }, "checkpoint-writer"));
-    assert.ok(blocked({ file_path: "docs/meta/solver.md" }, "Explore"));
+    assert.ok(blocked({ file_path: "docs/meta/design-decisions.md" }, "Explore"));
   });
 
   it("lets a Read with limit, a short page, or a file outside the guarded paths through", () => {
@@ -61,7 +61,7 @@ describe("guard-long-read", () => {
     } catch (error) {
       const e = error as { status: number; stderr: Buffer };
       assert.equal(e.status, 2);
-      assert.match(e.stderr.toString(), /npm run -s outline -- docs\/meta\/solver\.md/);
+      assert.match(e.stderr.toString(), /npm run -s outline -- docs\/meta\/design-decisions\.md/);
     }
   });
 });

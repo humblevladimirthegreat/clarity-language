@@ -10,7 +10,7 @@ Sections named by data:
 - #concrete-l: 1 grammar row cite (src/grammar/)
 - #abstract-m: 1 construction home, 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #named-n-beginner: 1 grammar row cite (src/grammar/)
-- #greeting: 11 construction homes, 2 interpreter classes, 2 frame keys, 2 canonical choices, 16 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 2 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
 - #citation-forms: 3 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md

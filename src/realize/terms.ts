@@ -1,5 +1,5 @@
 /**
- * Terms and their plain details for the realizer (docs/meta/realizer.md#canonical-choices): a `thing`, `speaker`,
+ * Terms and their plain details for the realizer: a `thing`, `speaker`,
  * `listener` or `we` term under a role letter, with its plain adjectives (clause.md#adjectives-ɡ) and their degree
  * words (clause.md#adjective-detail-w); a plain adverb (clause.md#adverbs-h). Each part is a morph-gloss piece; a part
  * with no rule yet throws a {@link Unrealized}. A role term's own words come from its kind's entry in a `terms-*.ts`

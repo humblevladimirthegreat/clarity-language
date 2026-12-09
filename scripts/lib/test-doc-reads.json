@@ -231,21 +231,21 @@
     "reads": []
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "c155cfabd045",
+    "hash": "be491d03a671",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
-      "docs/meta/solver.md"
+      "docs/meta/design-decisions.md"
     ]
   },
   "scripts/hooks/guard-long-read.test.ts": {
-    "hash": "9a9db83fbb44",
+    "hash": "122367a3d7a4",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
+      "docs/meta/design-decisions.md",
       "docs/meta/procedures/.git",
-      "docs/meta/procedures/ideas.md",
-      "docs/meta/solver.md"
+      "docs/meta/procedures/ideas.md"
     ]
   },
   "scripts/hooks/guard-wait-loop.test.ts": {
@@ -2296,15 +2296,15 @@
     "reads": []
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "8dae572c2485",
+    "hash": "0326995d03d5",
     "reads": []
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "723cf3f92e34",
+    "hash": "e6f2b5ac0748",
     "reads": []
   },
   "src/interpret/solve-existence.test.ts": {
-    "hash": "04d59759f7c5",
+    "hash": "a112f6c255fc",
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
@@ -2373,7 +2373,7 @@
     "reads": []
   },
   "src/interpret/translate-numeric.test.ts": {
-    "hash": "d75b50a4f4a1",
+    "hash": "229d9409f74f",
     "reads": []
   },
   "src/interpret/translate-pairs.test.ts": {
@@ -2389,7 +2389,7 @@
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "31da6f1bcf05",
+    "hash": "62d08e0527bd",
     "reads": []
   },
   "src/interpret/value.test.ts": {
@@ -2831,7 +2831,7 @@
     "reads": []
   },
   "src/realize/existence.test.ts": {
-    "hash": "abb7d5d4976d",
+    "hash": "ab9f5e14cea9",
     "reads": []
   },
   "src/realize/frames-hinge.test.ts": {
@@ -2863,7 +2863,7 @@
     "reads": []
   },
   "src/realize/gaps.test.ts": {
-    "hash": "50a1129d9382",
+    "hash": "896bb7395b7a",
     "reads": []
   },
   "src/realize/grounds-offset.test.ts": {
@@ -2914,7 +2914,7 @@
     "reads": []
   },
   "src/realize/replies.test.ts": {
-    "hash": "5ae8d9775491",
+    "hash": "b154fd49432d",
     "reads": []
   },
   "src/realize/residue-clause-lateral.test.ts": {

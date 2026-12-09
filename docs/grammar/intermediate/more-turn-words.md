@@ -12,7 +12,7 @@ Sections named by data:
 - #quiz: 1 construction home, 2 grammar row cites (src/grammar/)
 - #stacked-questions: 3 grammar row cites (src/grammar/)
 - #command-property: 2 grammar row cites (src/grammar/)
-- #describe-turn-word: 1 construction home, 1 rejection, 1 canonical choice, 5 grammar row cites (src/grammar/)
+- #describe-turn-word: 1 construction home, 1 rejection, 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->

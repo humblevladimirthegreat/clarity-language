@@ -6,10 +6,10 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #in-clause: 1 interpreter class, 2 canonical choices, 3 grammar row cites (src/grammar/)
+- #in-clause: 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #parallel-chains: 1 grammar row cite (src/grammar/)
 - #hook-w: 2 construction homes, 6 grammar row cites (src/grammar/)
-- #hook-resume: 7 construction homes, 2 rejections, 1 interpreter class, 8 discourse slot cells, 1 canonical choice, 12 grammar row cites (src/grammar/)
+- #hook-resume: 7 construction homes, 2 rejections, 1 interpreter class, 8 discourse slot cells, 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 

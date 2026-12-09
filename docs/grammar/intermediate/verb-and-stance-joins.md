@@ -5,11 +5,11 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 2 canonical choices, 22 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 22 grammar row cites (src/grammar/)
 - #stance-joins: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
-- #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 2 canonical choices, 31 grammar row cites (src/grammar/)
-- #stance-join-reach: 8 pair-table rules, 2 canonical choices, 2 grammar row cites (src/grammar/)
+- #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 31 grammar row cites (src/grammar/)
+- #stance-join-reach: 8 pair-table rules, 2 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- verb-and-stance-joins.md

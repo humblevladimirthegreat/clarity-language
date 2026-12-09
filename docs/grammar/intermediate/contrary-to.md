@@ -4,10 +4,10 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 1 canonical choice, 20 grammar row cites (src/grammar/)
+- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 20 grammar row cites (src/grammar/)
 - #contrary-to-say: 5 grammar row cites (src/grammar/)
 - #channel-zone: 2 grammar row cites (src/grammar/)
-- #contrary-to-holder: 1 construction home, 1 canonical choice, 5 grammar row cites (src/grammar/)
+- #contrary-to-holder: 1 construction home, 5 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
 -->

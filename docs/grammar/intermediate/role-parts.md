@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
-- #reach: 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #reach: 3 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 2 grammar row cites (src/grammar/)
 - #places-tools-times: 3 grammar row cites (src/grammar/)
 - #content-of-the-event: 13 construction homes, 2 rejections, 29 grammar row cites (src/grammar/)

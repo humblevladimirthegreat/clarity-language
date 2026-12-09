@@ -50,8 +50,8 @@ type LinkWordList = "front" | "resumes" | "polar" | "linkers" | "topics";
 const LINK_WORD_LISTS: Readonly<Record<string, LinkWordList>> = { front: "front", resumes: "resumes", polar: "polar", linker: "linkers", topic: "topics" };
 
 /**
- * The link words' list that holds the word of row `id`'s construction: the one for the position its `preferSlot` names
- * (realizer.md#code). Throws, naming the row, when that position is none a link writes in.
+ * The link words' list that holds the word of row `id`'s construction: the one for the position its `preferSlot` names.
+ * Throws, naming the row, when that position is none a link writes in.
  */
 export function linkWordsAt(id: string): LinkWordList {
   const slot = preferOf(id).preferSlot;

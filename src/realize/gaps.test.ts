@@ -1,5 +1,5 @@
 /**
- * Where a gap was raised (docs/meta/realizer.md#round-trip): `gapSite` names the first `src/realize/` frames of the
+ * Where a gap was raised: `gapSite` names the first `src/realize/` frames of the
  * `Unrealized` behind a gap, past the helpers that only pass a part on, and `keepError` keeps that error out of sight.
  */
 import assert from "node:assert/strict";

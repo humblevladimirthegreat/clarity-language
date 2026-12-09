@@ -66,7 +66,7 @@ export function preferOf(id: string): Preference {
 }
 
 /**
- * The side of its host that grammar row `id` puts its word on (realizer.md#code): the row's `preferSlot`, `beforeHost`
+ * The side of its host that grammar row `id` puts its word on: the row's `preferSlot`, `beforeHost`
  * or `afterHost`. Any other value is a `noRule` gap naming the row: no word here is placed elsewhere.
  */
 export function hostSide(id: string): "before" | "after" {

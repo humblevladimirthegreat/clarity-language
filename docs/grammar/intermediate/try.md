@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #try-sitting: 1 grammar row cite (src/grammar/)
-- #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 3 grammar row cites (src/grammar/)
 - #fallback: 4 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- try.md

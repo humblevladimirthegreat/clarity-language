@@ -5,9 +5,9 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
-- #naming-a-holder: 2 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 1 canonical choice, 16 grammar row cites (src/grammar/)
+- #naming-a-holder: 2 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 1 grammar row cite (src/grammar/)
-- #what-the-holder-covers: 2 rejections, 40 pair-table rules, 4 boundary cells, 2 canonical choices, 37 grammar row cites (src/grammar/)
+- #what-the-holder-covers: 2 rejections, 40 pair-table rules, 4 boundary cells, 37 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- holder.md

@@ -6,7 +6,7 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #clause-sequence: 1 rejection, 1 canonical choice, 5 grammar row cites (src/grammar/)
+- #clause-sequence: 1 rejection, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- clause-sequence.md
 -->
 

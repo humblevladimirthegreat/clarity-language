@@ -235,7 +235,7 @@ export function fillFragmentDrafts(answers: readonly { leaf: string; english: st
 }
 
 /**
- * The reply to the solver's fill job (solver.md#cli): yes, no, or cannot say for `yes`, `no`, `unknown`; for `filled`,
+ * The reply to the solver's fill job: yes, no, or cannot say for `yes`, `no`, `unknown`; for `filled`,
  * the fillers as one fragment when each fills one role blank (`z`, `d`, `b`) or a predicate blank, a word each. A
  * fill-all tuple, a *why* clause, `nobody`, `beyond` and `refused` have no line; the CLI prints their English.
  */

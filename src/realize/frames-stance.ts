@@ -23,7 +23,7 @@ import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 
 /**
- * The grammar rows whose `preferSlot` places the stance words (realizer.md#code): the holder seam word
+ * The grammar rows whose `preferSlot` places the stance words: the holder seam word
  * (`word.xFamily.holder`), a stance word that covers no framed noun (one row read for all, the PLAN word's
  * `overlay.agol.th`), and a channel with grounds (`stance.channel.grounds`).
  */

@@ -6,8 +6,8 @@ band: advanced
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter classes, 2 canonical choices, 44 grammar row cites (src/grammar/)
-- #stance-as-of: 4 overlay rows, 1 canonical choice, 11 grammar row cites (src/grammar/)
+- #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter classes, 44 grammar row cites (src/grammar/)
+- #stance-as-of: 4 overlay rows, 11 grammar row cites (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- as-of.md
 -->

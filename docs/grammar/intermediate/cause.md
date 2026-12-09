@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #cause-sitting: 1 grammar row cite (src/grammar/)
-- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
 - #make: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- cause.md

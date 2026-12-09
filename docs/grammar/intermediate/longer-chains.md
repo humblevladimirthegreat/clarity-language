@@ -4,7 +4,7 @@ band: intermediate
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
-- #complex-chaining: 2 construction homes, 1 canonical choice, 4 grammar row cites (src/grammar/)
+- #complex-chaining: 2 construction homes, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- longer-chains.md
 -->
 

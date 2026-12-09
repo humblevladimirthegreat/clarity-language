@@ -7,10 +7,9 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #full-comparative-arity: 7 grammar row cites (src/grammar/)
-- #comparative-arity: 1 canonical choice
 - #place-on-a-scale: 1 rejection, 3 grammar row cites (src/grammar/)
 - #manner-scale: 1 rejection, 3 grammar row cites (src/grammar/)
-- #amount-scale: 1 construction home, 2 canonical choices, 4 grammar row cites (src/grammar/)
+- #amount-scale: 1 construction home, 4 grammar row cites (src/grammar/)
 - #frequency-scale: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #time-scale: 1 construction home, 1 grammar row cite (src/grammar/)
 - #covarying: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)

@@ -8,10 +8,10 @@ Page shape read by code:
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
 - #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 8 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 6 canonical choices, 19 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 4 grammar row cites (src/grammar/)
 - #fill-all: 4 grammar row cites (src/grammar/)
-- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 1 canonical choice, 12 grammar row cites (src/grammar/)
+- #polar-particle: 3 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
 - #embedded-whether: 2 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)

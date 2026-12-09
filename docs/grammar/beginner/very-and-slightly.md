@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #very-and-slightly: 1 grammar row cite (src/grammar/)
-- #grading-a-quality: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #grading-a-quality: 2 grammar row cites (src/grammar/)
 - #grading-the-action: 2 grammar row cites (src/grammar/)
 - #beginner-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- very-and-slightly.md

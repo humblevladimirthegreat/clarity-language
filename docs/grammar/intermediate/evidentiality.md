@@ -9,12 +9,10 @@ Sections named by data:
 - #evidentiality: 1 rejection, 5 overlay rows, 6 grammar row cites (src/grammar/)
 - #evidence-strength: 14 overlay rows, 3 grammar row cites (src/grammar/)
 - #hand-depth: 2 rejections, 5 grammar row cites (src/grammar/)
-- #source: 1 canonical choice
-- #forecast: 1 canonical choice, 6 grammar row cites (src/grammar/)
-- #evidence-clause: 1 interpreter class, 4 pair-table rules, 2 canonical choices, 11 grammar row cites (src/grammar/)
-- #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 3 canonical choices, 18 grammar row cites (src/grammar/)
+- #forecast: 6 grammar row cites (src/grammar/)
+- #evidence-clause: 1 interpreter class, 4 pair-table rules, 11 grammar row cites (src/grammar/)
+- #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 18 grammar row cites (src/grammar/)
 - #deduction: 7 grammar row cites (src/grammar/)
-- #deduced: 1 canonical choice
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- evidentiality.md

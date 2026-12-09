@@ -104,7 +104,7 @@ export function keepError<T extends object>(target: T, error: Error | undefined)
 const PASS_THROUGH = new Set(["term", "attempt", "noRule"]);
 
 /**
- * Where a gap was raised (docs/meta/realizer.md#round-trip, *The script*): the first three frames of `error`'s stack
+ * Where a gap was raised: the first three frames of `error`'s stack
  * whose file is under `src/realize/`, skipping `gaps.ts`, the pass-through helpers and any unnamed closure but the one
  * that threw, as `at fn (file.ts:line) < …`; undefined when none.
  */

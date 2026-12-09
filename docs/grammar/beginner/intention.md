@@ -5,7 +5,6 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 6 grammar row cites (src/grammar/)
-- #plan-predict: 1 canonical choice
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- intention.md

@@ -36,8 +36,8 @@ export function firstKey(view: MeaningReading): string {
 }
 
 /**
- * How to spell a reading: `phrase`, the reading is a phrase (its source has no end mark), so its line gets none
- * (docs/meta/realizer.md#canonical-choices). Unset: the line ends with a period. `before`, the line a short reply follows:
+ * How to spell a reading: `phrase`, the reading is a phrase (its source has no end mark), so its line gets none.
+ * Unset: the line ends with a period. `before`, the line a short reply follows:
  * the reply is checked after it, since a reply with nothing before it is rejected (fill-ask-jobs.md#short-replies).
  * `context`, the turn's earlier realized lines, in order: a line that does not spell alone (a resume, a call that
  * resumes, a hook that points back) is spelled after them (`inContext`).

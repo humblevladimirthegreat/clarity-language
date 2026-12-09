@@ -1,5 +1,5 @@
 /**
- * Row 60, a numeric prefix on a kind (numeric-derivation.md#numeric-derivation, docs/meta/solver.md): a word built
+ * Row 60, a numeric prefix on a kind (numeric-derivation.md#numeric-derivation): a word built
  * `NUM x ROOT` is written as `px(B, K)` wherever its root's kind `K` would be (`d(K)`, `isa(X, K)`, a detail's kind, a
  * verb's `act(px(B, K), ..)`), so a prefixed kind is never its root. `B` is the body's value term, as the value writer
  * gives it (`v(3)`, `rk(1)`, `inf`), `w("<shorthand>")` for a body with no value, and `ap(B)` for the `mx` seam. A body

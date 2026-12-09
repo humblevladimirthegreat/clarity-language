@@ -1,5 +1,5 @@
 /**
- * The generated witnesses of the rows' preferences (`Preference`, src/grammar/types.ts; docs/meta/realizer.md#round-trip):
+ * The generated witnesses of the rows' preferences (`Preference`, src/grammar/types.ts):
  * for each construction row with a `prefer`, read as the grammar check reads it (`expandRows` with `MEMBER_JOBS`), the
  * preferred form is the first accept witness the round trip (`tripEntry`) writes back as itself. For each field the row
  * states, one case that the preferred form trips to itself, and one for each other accept witness that reads the same as

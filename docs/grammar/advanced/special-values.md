@@ -10,13 +10,13 @@ Sections named by data:
 - #special-values: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
-- #special-number-as-discourse: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #special-number-as-discourse: 2 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 1 grammar row cite (src/grammar/)
 - #zero-exponent-referential: 1 grammar row cite (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
 - #hyperbole: 1 construction home, 2 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
-- #special-number-as-stance: 1 canonical choice, 2 grammar row cites (src/grammar/)
+- #special-number-as-stance: 2 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->

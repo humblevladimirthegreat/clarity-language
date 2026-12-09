@@ -1,5 +1,5 @@
 /**
- * Solver tests: a noun written as its kind keeps its details, `kd(K, w(..))` (docs/meta/solver.md#encoding, Things); a
+ * Solver tests: a noun written as its kind keeps its details, `kd(K, w(..))` (docs/meta/solver.md#encoding); a
  * say word's filler is a first mention, an adjective on a named thing goes into a holder's view, an empty verb list is left.
  */
 import assert from "node:assert/strict";
