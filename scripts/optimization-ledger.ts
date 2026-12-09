@@ -6,7 +6,9 @@
  *   npm run -s optimization-ledger -- --open           one line per entry in trial, deferred or regressed, and per open opportunity
  *   npm run -s optimization-ledger -- --opportunities  one line per open opportunity
  *   npm run -s optimization-ledger -- --check          the format: unique ids, every field, a known status, known commits
- *   npm run -s optimization-ledger -- --set <key> <status>  rewrites that opportunity's Status line
+ *                                                       (in a shallow clone, a note line in place of the commit lookup)
+ *   npm run -s optimization-ledger -- --set <key> <status>  rewrites that entry's or opportunity's Status line
+ *                                                       (an entry takes any entry status but `dormant`)
  *   npm run -s optimization-ledger -- --dormant        sets `dormant` each trial or deferred entry with a probe and 10
  *                                                       trailing `not exercised` runs, and brings a dormant one whose last
  *                                                       run says otherwise back to its earlier status
@@ -409,11 +411,21 @@ export function gitHasCommit(sha: string, cwd = REPO_ROOT): boolean {
   return spawnSync("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd, stdio: "ignore" }).status === 0;
 }
 
-/** Every problem `--check` reports: the format problems, then each malformed probe and each commit git does not know. */
-export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boolean = (sha) => gitHasCommit(sha)): string[] {
+/** Whether the checkout at `cwd` is a shallow clone, which lacks the older commits. */
+export function gitIsShallow(cwd = REPO_ROOT): boolean {
+  const out = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd, encoding: "utf8" });
+  return out.status === 0 && out.stdout.trim() === "true";
+}
+
+/**
+ * Every problem `--check` reports: the format problems, then each malformed probe and each commit
+ * git does not know. In a shallow clone (`shallow`) it looks up no commit.
+ */
+export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boolean = (sha) => gitHasCommit(sha), shallow = false): string[] {
   const problems = [...ledger.problems];
   for (const e of ledger.entries) {
     if (e.probeProblem) problems.push(`line ${e.line}: ${e.id}: bad probe: ${e.probeProblem}`);
+    if (shallow) continue;
     const commits: [string, string][] = [];
     if (e.applied) commits.push(["Applied", e.applied.commit]);
     if (e.status?.kind === "reverted" && e.status.commit) commits.push(["reverted", e.status.commit]);
@@ -449,8 +461,9 @@ export function openLines(ledger: Ledger): string[] {
 
 /**
  * Sets one opportunity's **Status:** on the ledger page, rewriting only that line (and any
- * continuation lines it wraps onto). Throws on an unknown or repeated key, a missing Status
- * field, or a status `parseOpportunityStatus` refuses. Who may set what: `optimizations.md#ledger-opportunities`.
+ * continuation lines it wraps onto). Takes an opportunity key only (`setLedgerStatus` takes an
+ * entry id too). Throws on an unknown or repeated key, a missing Status field, or a status
+ * `parseOpportunityStatus` refuses. Who may set what: `optimizations.md#ledger-opportunities`.
  */
 export function setOpportunityStatus(key: string, status: string, page: string = LEDGER_PATH): void {
   const parsed = parseOpportunityStatus(status);
@@ -463,6 +476,55 @@ export function setOpportunityStatus(key: string, status: string, page: string =
   const lines = text.split("\n");
   if (!replaceStatusLine(lines, matches[0]!.statusLine - 1, status)) throw new Error(`${label}: opportunity ${key} has no **Status:** field`);
   writeFileSync(page, lines.join("\n"));
+}
+
+/** The entry statuses `--set` takes: every one but `dormant`, which only `--dormant` sets. */
+const SETTABLE_ENTRY_STATUSES = ENTRY_STATUSES.filter((s) => s !== "dormant");
+
+/**
+ * Sets one entry's **Status:** on the ledger page, rewriting only that line (and any continuation
+ * lines it wraps onto). Takes an entry id (`OPT-NNN`) only. Throws, and leaves the page alone, on
+ * an unknown or repeated id, a missing Status field, `dormant` (only `--dormant` sets it), or a
+ * status `parseEntryStatus` refuses: `reverted` needs `<commit> <YYYY-MM-DD>: <reason>`, and
+ * `superseded` needs `by OPT-NNN`, another entry on the page.
+ */
+export function setEntryStatus(id: string, status: string, page: string = LEDGER_PATH): void {
+  const text = readFileSync(page, "utf8");
+  const ledger = parseLedger(text);
+  const matches = ledger.entries.filter((e) => e.id === id);
+  const label = relative(REPO_ROOT, page) || page;
+  if (!matches.length) throw new Error(`${label}: no entry ${id}`);
+  if (matches.length > 1) throw new Error(`${label}: entry ${id} appears ${matches.length} times`);
+  const { word } = splitStatus(status);
+  if (word === "dormant") throw new Error(`${id}: only --dormant sets dormant`);
+  if (!(SETTABLE_ENTRY_STATUSES as readonly string[]).includes(word)) {
+    throw new Error(`${id}: unknown status \`${word || status}\` (known: ${SETTABLE_ENTRY_STATUSES.join(", ")})`);
+  }
+  const problems: string[] = [];
+  const parsed = parseEntryStatus(status, id, problems);
+  if (parsed?.kind === "superseded" && parsed.by && (parsed.by === id || !ledger.entries.some((e) => e.id === parsed.by))) {
+    problems.push(`${id}: superseded by ${parsed.by}, which is not another entry`);
+  }
+  if (problems.length) throw new Error(problems.join("; "));
+  const lines = text.split("\n");
+  if (!replaceStatusLine(lines, matches[0]!.statusLine - 1, status)) throw new Error(`${label}: entry ${id} has no **Status:** field`);
+  writeFileSync(page, lines.join("\n"));
+}
+
+/**
+ * What `--set <key> <status>` runs: looks `key` up among the entry ids and the opportunity keys,
+ * then sets an entry's status with `setEntryStatus` or an opportunity's with
+ * `setOpportunityStatus`. Throws, and leaves the page alone, on a key found nowhere or more than once.
+ */
+export function setLedgerStatus(key: string, status: string, page: string = LEDGER_PATH): void {
+  const ledger = parseLedger(readFileSync(page, "utf8"));
+  const entries = ledger.entries.filter((e) => e.id === key).length;
+  const opportunities = ledger.opportunities.filter((o) => o.key === key).length;
+  const label = relative(REPO_ROOT, page) || page;
+  if (!entries && !opportunities) throw new Error(`${label}: no entry or opportunity ${key}`);
+  if (entries + opportunities > 1) throw new Error(`${label}: ${key} appears ${entries + opportunities} times`);
+  if (entries) setEntryStatus(key, status, page);
+  else setOpportunityStatus(key, status, page);
 }
 
 /**
@@ -568,12 +630,14 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence): string[] {
   ];
 }
 
-const USAGE = "usage: npm run -s optimization-ledger -- [--ledger FILE] --open | --opportunities | --check | --dormant | --set <key> <status> | --triage <story id>";
+const USAGE = "usage: npm run -s optimization-ledger -- [--ledger FILE] --open | --opportunities | --check | --dormant | --set <entry id | opportunity key> <status> | --triage <story id>";
 
 export interface MainOptions {
   file?: string | undefined;
   print?: (line: string) => void;
   commitExists?: (sha: string) => boolean;
+  /** Whether the checkout is a shallow clone, where `--check` looks up no commit; by default `gitIsShallow`. */
+  isShallow?: () => boolean;
   /** Story `id`'s evidence for `--triage`; by default read from the main checkout's files. */
   storyEvidence?: (id: string) => ProbeEvidence;
 }
@@ -587,7 +651,8 @@ function readStoryEvidence(id: string): ProbeEvidence {
 
 /**
  * Runs the CLI: prints each flag's lines, and returns 1 when `--check` finds a problem, 2 on bad usage.
- * `--set <key> <status>` stands alone; the words after the key are the status, so `queued: <id>` needs no quotes.
+ * `--set <key> <status>` stands alone; the key is an entry id or an opportunity key (`setLedgerStatus`),
+ * and the words after it are the status, so `queued: <id>` and `reverted <commit> <date>: <reason>` need no quotes.
  * `--ledger FILE`, anywhere on the line, reads and writes FILE instead of the ledger page (over `options.file`).
  */
 export function main(argv: string[], options: MainOptions = {}): number {
@@ -610,7 +675,7 @@ export function main(argv: string[], options: MainOptions = {}): number {
       return 2;
     }
     try {
-      setOpportunityStatus(key, rest.join(" "), file);
+      setLedgerStatus(key, rest.join(" "), file);
     } catch (error) {
       print((error as Error).message);
       return 1;
@@ -664,7 +729,9 @@ export function main(argv: string[], options: MainOptions = {}): number {
   if (flags.has("--open")) openLines(ledger).forEach((line) => print(line));
   if (flags.has("--opportunities")) opportunityLines(ledger).forEach((line) => print(line));
   if (flags.has("--check")) {
-    const problems = checkLedger(ledger, options.commitExists);
+    const shallow = (options.isShallow ?? (() => gitIsShallow()))();
+    if (shallow) print(`${label}: commits not checked: shallow clone`);
+    const problems = checkLedger(ledger, options.commitExists, shallow);
     for (const problem of problems) print(clip(`${label}: ${problem}`));
     if (problems.length) code = 1;
     else print(`OK ${label}: ${ledger.entries.length} entries, ${ledger.opportunities.length} opportunities`);
