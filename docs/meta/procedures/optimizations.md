@@ -10,7 +10,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
    - reads the open ledger entries (`npm run -s optimization-ledger -- --open`, or in a queue the triage in its [retro pack](queues.md#the-loop)) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
 
    It writes only the tips file. It writes one when it has a finding, or a watch line other than `not exercised`.
-2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher)). The run queue passes `--in-place` and starts it in the run's own worktree: the applier commits on the run's branch, and the run's merge lands them.
+2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher); its flags are in `--help`). The run queue passes `--in-place` and starts it in the run's own worktree: the applier commits on the run's branch, and the run's merge lands them.
 3. **The applier** applies each `unattended` sketch that passes its re-check, then acts on the watch lines and the opportunities ([applier](#applier)). Everything it does not apply stays in the tips file for the user.
 
 Where the launcher starts:
@@ -117,7 +117,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
 | **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
 
-Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` in the commit that marks the story done. Code sets the line with `npm run -s optimization-ledger -- --set <key> <status>`, or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line. The same `--set` takes an entry id too, and sets that entry's **Status:** to an [entry status](#ledger-entries), never `dormant`, which only `--dormant` sets.
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` in the commit that marks the story done. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
 
 ### Entries
 <a id="ledger-entries"></a>
@@ -137,20 +137,6 @@ Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never r
 | **Status:** | One of the statuses below |
 | **Runs:** | Empty before the first run, then one sub-item per observed run: `<plan> <YYYY-MM-DD>: <verdict>, <evidence>` |
 
-<a id="probe"></a>
-A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /engine-diff/` or `hook deny-prettier` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
-
-| Clause | Matches |
-|--------|---------|
-| `agent <type>` | A transcript of that agent type ran |
-| `hook <name>` | That hook fired |
-| `bash /<regex>/` or `bash /<regex>/i` | A Bash call's command |
-| `read <glob>` | A Read, `cat` or `sed -n` of a repo-relative path |
-| `edit <glob>` | An Edit or Write of a repo-relative path |
-| `report /<regex>/` or `report /<regex>/i` | A line of a phase report |
-
-An agent type before the kind limits the clause to that agent's calls; an `agent` clause takes none. Globs match with `path.matchesGlob`. A probe is malformed when a clause has an unknown kind, a regex that does not compile, an empty glob, or an agent limit on `agent`, or when text other than ` or ` stands outside the backticks; `--check` names it. Make a probe as narrow as the **Watch:** allows. An entry with no probe goes to every retro to judge, and never becomes dormant.
-
 | Status | Means |
 |--------|-------|
 | `trial` | Applied and watched |
@@ -165,17 +151,30 @@ A `deferred` entry's **Applied:** names the commit that added its tips file to `
 
 The user may add `user-applied` entries for fixes they make by hand, so retros watch those too.
 
+#### Probe
+<a id="probe"></a>
+
+A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /engine-diff/` or `hook deny-prettier` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
+
+| Clause | Matches |
+|--------|---------|
+| `agent <type>` | A transcript of that agent type ran |
+| `hook <name>` | That hook fired |
+| `bash /<regex>/` or `bash /<regex>/i` | A Bash call's command |
+| `read <glob>` | A Read, `cat` or `sed -n` of a repo-relative path |
+| `edit <glob>` | An Edit or Write of a repo-relative path |
+| `report /<regex>/` or `report /<regex>/i` | A line of a phase report |
+
+An agent type before the kind limits the clause to that agent's calls; an `agent` clause takes none. Globs match with `path.matchesGlob`. A probe is malformed when a clause has an unknown kind, a regex that does not compile, an empty glob, or an agent limit on `agent`, or when text other than ` or ` stands outside the backticks; `--check` names it. Make a probe as narrow as the **Watch:** allows. An entry with no probe goes to every retro to judge, and never becomes dormant.
+
 ### The ledger script
 <a id="ledger-script"></a>
 
-`npm run -s optimization-ledger -- <flag>` reads the page:
+`npm run -s optimization-ledger` (`scripts/optimization-ledger.ts`) reads the ledger, checks its format, sets a **Status:** line, and triages a story's runs for the retro; its flags are in `--help`. Beyond `--help`:
 
-- `--open` prints one clipped line per entry in `trial`, `deferred` or `regressed`, and per `open` opportunity. Retros watch these. It leaves `dormant` entries out.
-- `--opportunities` prints one line per `open` opportunity.
-- `--check` checks the format: unique ids and keys, every field present, a known tier and status (`queued: <story id>` included), a well-formed **Probe:**, and that each commit exists. It prints one line per problem and exits 1 when there is any. In a shallow clone it looks up no commit, and prints one note line, `<page>: commits not checked: shallow clone`, which is not a problem. Run it after every edit to the ledger.
-- `--set <key> <status>` sets the **Status:** of the opportunity or entry that `<key>` names and touches no other line; the words after the key are the status. An opportunity takes an opportunity status. An entry (`OPT-NNN`) takes an entry status, never `dormant`, which only `--dormant` sets; `reverted` and `superseded` need their details, as in the table above. It refuses an unknown key, a key the page has twice, or a status of the other kind, and leaves the page alone.
-- `--triage <story id>` runs the probe of each `trial`, `deferred`, `regressed` and `dormant` entry over the story's runs: the agent types of its sessions and subagents, its hook fires, its Bash commands, the paths it read and edited, and the lines of its phase reports, which count as the conductor's, so an agent-limited `report` clause matches only as `conductor: report /…/`. It prints `## Ledger triage`: first each entry to judge, one whose probe matched or that has no probe, with its title, status, **Watch:** and **Harm:**, and up to 5 matched lines or `no probe` (`no probe (malformed: …)` for a probe `--check` would refuse); then one line per entry its probe ruled out, `OPT-NNN: not exercised, probe matched nothing`. It gives no other verdict; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
-- `--dormant` applies the dormant rule of the [lifecycle](#lifecycle) to the page, rewriting only those entries' **Status:** lines, and prints one line per change.
+- Run `--check` after every edit to the ledger. It also checks that each opportunity key is unique and each tier known.
+- `--set` takes an opportunity status for an opportunity and an entry status for an `OPT-NNN`; `reverted` and `superseded` need their details, as in the status table. It refuses an unknown key, a key the page has twice, or a status of the other kind, and leaves the page alone.
+- `--triage` matches probes against the story's sessions and subagents: their agent types, hook fires, Bash commands, the paths they read and edited, and the lines of its phase reports, which count as the conductor's, so an agent-limited `report` clause matches only as `conductor: report /…/`. It lists each entry whose probe matched or that has no probe, and gives no verdict of its own; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
 
 ## Opportunities
 <a id="opportunities"></a>
@@ -187,29 +186,29 @@ An opportunity passes the bar when either holds:
 
 The applier marks an opportunity to notify when it first passes the bar. It marks it again only when the total has doubled since the total on its **Notified:** line, and never when it is `dismissed`, `queued` or `done`. A notice never blocks anything. It reaches the user through:
 
-- the launcher's `optimize: opportunity` lines, which the runner relays in its message
+- the launcher's opportunity lines ([launcher](#launcher), step 7), which the runner relays in its message
 - `npm run run-queue -- --status`, and the summary the runner prints when it exits
 - the ledger's `## Opportunities` section
 
 ## The launcher
 <a id="launcher"></a>
 
-`npm run optimize -- <name | tips path>` (`scripts/optimize.ts`):
+`npm run optimize -- <name | tips path>` (`scripts/optimize.ts`; its arguments, lines and exit codes are in `--help`):
 
-1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout. A second launcher waits for it, and prints `optimize: waiting for the lock, held by pid <pid>` once. A lock whose process is gone is taken.
-2. **Tips file.** The argument is a path when it has a `/`, and a tips file's own name when it has that shape (`tips-from_<name>.md`, `tips-from_<name>-2.md`); the launcher takes that file. Otherwise it is a name, bare or as the plan's filename (`<name>` or `<name>.md`), and the launcher finds `tips-from_<name>.md` in `docs/backlog/ideas/optimization/` with the highest `-N` suffix (no suffix counts as 1). A name with no tips file is a run whose retro found nothing: it prints `optimize: nothing to apply (no <the file it looked for>)` and exits 0. A file the argument names that does not exist is a mistake: it prints `optimize: FAIL no file at <path>` and exits 2.
+1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it.
+2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
-4. **Applier.** Runs the `optimization-applier` agent there (`opus`, effort `high`, `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
+4. **Applier.** Runs the `optimization-applier` agent there (`--model`, `opus` by default; effort `high`; `AGENTS.md` off). Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Up to five tries of:
    - rebase onto `main`
    - when `main` moved, `npm run verify -- --since <the old base>`
    - `git merge --ff-only opt/<name>` in the main checkout
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
-7. **Output.** One line, `optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then one `optimize: opportunity <key> <estimate> <idea file>` line per opportunity marked to notify.
+7. **Output.** One line with the applier's counts and session, then one line per opportunity marked to notify.
 
 With `--in-place`, steps 1, 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch).
 
-It prints `optimize: FAIL <reason>`, naming the branch and the worktree, and exits 1 on a rebase conflict, a failed check, a refused merge or cleanup, a main checkout off `main`, a tips file not on `main`, or no result from the applier. It leaves the branch and the worktree for the user. A usage error, or a named tips file that does not exist (step 2), exits 2.
+A failure leaves the branch and the worktree for the user. Besides the exit-1 cases `--help` lists, it exits 1 when the main checkout is off `main` or the tips file is not on `main`.
 
 ## The applier
 <a id="applier"></a>
