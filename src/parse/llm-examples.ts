@@ -69,8 +69,9 @@ export function examplePair(example: DocExample, source: string, tables: Classif
   let gloss: string;
   let constructions: string[];
   try {
-    gloss = morphGlossLine(ageben, tables, { strict: true });
-    constructions = parseWithTables(ageben, tables, { constructions: true }).constructions ?? [];
+    const parsed = parseWithTables(ageben, tables, { constructions: true });
+    gloss = morphGlossLine(ageben, tables, { strict: true, parsed });
+    constructions = parsed.constructions ?? [];
   } catch {
     return null;
   }
