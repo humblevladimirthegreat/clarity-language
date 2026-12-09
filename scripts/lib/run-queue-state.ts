@@ -70,15 +70,17 @@ export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 /**
  * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone
  * parent) and priority, `from` and `after` naming the parent, and the planner's words as its body, with a lone
- * parent's **Design authority:** line, which a lone story needs to be ready. A taken id gets `-2`, `-3`, … Returns the story and
- * the repo-relative files written: its story file alone.
+ * parent's **Design authority:** line, which a lone story needs to be ready. The parent's `reload` and `global` carry
+ * over, since the rest of a part touches what its first plan touched. A taken id gets `-2`, `-3`, … Returns the story
+ * and the repo-relative files written: its story file alone.
  */
 export function writeCarryover(root: string, parent: Story, carryover: Carryover): { story: Story; files: string[] } {
   let id = carryover.id;
   for (let n = 2; existsSync(storyFile(root, id)); n++) id = `${carryover.id}-${n}`;
   const authority = parent.epic === null ? parent.body.match(/^\*\*Design authority:\*\*.*$/m)?.[0] : undefined;
   const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
-  const story: Story = { id, status: "todo", epic: parent.epic, priority: parent.priority, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, body };
+  const marks = { ...(parent.reload ? { reload: true } : {}), ...(parent.global ? { global: true } : {}) };
+  const story: Story = { id, status: "todo", epic: parent.epic, priority: parent.priority, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, ...marks, body };
   writeStory(root, story);
   return { story, files: [relative(root, storyFile(root, id))] };
 }

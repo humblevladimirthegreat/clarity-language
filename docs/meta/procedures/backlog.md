@@ -54,7 +54,7 @@ A story in an epic also waits on each epic named on its epic's **Depends on:** l
 ### Carryover stories
 <a id="carryover-stories"></a>
 
-When the planner's budget holds less than the story's part, it plans what fits and hands the rest back. The script writes the rest as a **carryover story**: a new story file with the parent's `epic` (`null` for a lone parent) and `priority`, `from` and `after` naming the parent, and the planner's words for what is left as its body. Among stories tied on priority a carryover goes first, so it runs next. It is ready with no word from the user, since the user's word on the parent covers the rest of that part ([who sets a priority](#who-sets-a-priority)).
+When the planner's budget holds less than the story's part, it plans what fits and hands the rest back. The script writes the rest as a **carryover story**: a new story file with the parent's `epic` (`null` for a lone parent) and `priority`, the parent's `reload` and `global` when it has them, `from` and `after` naming the parent, and the planner's words for what is left as its body. Among stories tied on priority a carryover goes first, so it runs next. It is ready with no word from the user, since the user's word on the parent covers the rest of that part ([who sets a priority](#who-sets-a-priority)).
 
 ### Story state files
 <a id="story-state-files"></a>

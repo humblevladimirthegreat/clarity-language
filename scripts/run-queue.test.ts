@@ -138,6 +138,17 @@ describe("run-queue state", () => {
     );
   });
 
+  it("carries the parent's reload and global marks to its carryover, and adds neither to a parent without them", () => {
+    const marked = storyOf("a", { epic: "e.md", priority: 1, reload: true, global: true });
+    const plain = storyOf("c", { epic: "e.md", priority: 2 });
+    const root = backlogRoot([marked, plain]);
+    writeCarryover(root, marked, { id: "a-rest", part: "the switch" });
+    writeCarryover(root, plain, { id: "c-rest", part: "the rest" });
+    const [fromMarked, fromPlain] = [readStory(root, "a-rest"), readStory(root, "c-rest")];
+    assert.deepEqual([fromMarked.reload, fromMarked.global], [true, true]);
+    assert.deepEqual(["reload" in fromPlain, "global" in fromPlain], [false, false]);
+  });
+
   it("gives a lone parent's carryover no epic, and its Design authority line", () => {
     const parent = storyOf("solo", { epic: null, priority: 1.5, body: "Fix the brief's cite messages.\n\n**Design authority:** `brief.ts`\n" });
     const root = backlogRoot([parent]);
