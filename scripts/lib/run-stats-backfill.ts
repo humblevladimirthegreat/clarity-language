@@ -99,8 +99,15 @@ function stepFits(line: RunLine, role: string, step: string): boolean {
 }
 
 /**
+ * How far, in seconds, a reading may fall inside the session it measures: a line's `start` and its `before` reading's
+ * stamp can disagree by a second (an old line started at 02:02:54.3 has its `before` captured at 02:02:55).
+ */
+const STAMP_SLACK_S = 5;
+
+/**
  * The measured step around `line`: of the story's steps that fit its role, the ones whose `before` was captured at or
- * before its start and whose `after` at or after its end (to the second, as readings are), the nearest.
+ * before its start and whose `after` at or after its end (to the second, as readings are, give or take
+ * `STAMP_SLACK_S`), the nearest.
  */
 function lineStep(line: RunLine, role: string, pairs: StepPair[]): StepPair | undefined {
   const start = ms(line.start);
@@ -111,8 +118,9 @@ function lineStep(line: RunLine, role: string, pairs: StepPair[]): StepPair | un
   let best: StepPair | undefined;
   let gap = Infinity;
   for (const p of pairs) {
-    if (!stepFits(line, role, p.step) || p.before.captured_at > startS || p.after.captured_at < endS) continue;
-    const g = startS - p.before.captured_at + (p.after.captured_at - endS);
+    if (!stepFits(line, role, p.step)) continue;
+    if (p.before.captured_at > startS + STAMP_SLACK_S || p.after.captured_at < endS - STAMP_SLACK_S) continue;
+    const g = Math.abs(startS - p.before.captured_at) + Math.abs(p.after.captured_at - endS);
     if (g < gap) [best, gap] = [p, g];
   }
   return best;
@@ -161,8 +169,9 @@ function runIds(lines: RunLine[], roles: string[], stories: string[]): (string |
 
 /**
  * Each line with the schema 2 fields its data still gives, never overwriting a field already there (but `phase`,
- * which takes `phaseLabel`'s spelling); a line already at schema 2 is returned as it is. `filled` counts, per field,
- * the lines it was set or changed on.
+ * which takes `phaseLabel`'s spelling, and a `P<n>` phase's `phase_index`, which is n); a schema 2 line gains the
+ * fields its writer could not give (the runner's `usage` and `exclusive` on a phase line `conduct.ts` wrote). `filled`
+ * counts, per field, the lines it was set or changed on.
  */
 export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult {
   const kinds = ctx.lineKinds ?? gitLineKinds;
@@ -198,7 +207,6 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
   const epicCache = new Map<string, string | null | undefined>();
 
   const out = lines.map((line, i): RunLine => {
-    if (typeof line.schema === "number" && line.schema >= RUN_LINE_SCHEMA) return line;
     const next: RunLine = { ...line };
     const set = (field: string, value: unknown) => {
       if (value === undefined || next[field] !== undefined) return;
@@ -215,10 +223,16 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
       filled.phase = (filled.phase ?? 0) + 1;
     }
     if (role === "phase" && label !== undefined) {
+      // `P<n>` is the n-th phase, which corrects an index taken from a consolidated plan (it drops finished phases).
+      const numbered = /^P(\d+)$/.exec(label);
+      if (numbered && next.phase_index !== undefined && next.phase_index !== Number(numbered[1])) {
+        next.phase_index = Number(numbered[1]);
+        filled.phase_index = (filled.phase_index ?? 0) + 1;
+      }
       if (!planCache.has(story)) planCache.set(story, ctx.planPhases(story));
       const fromPlan = planCache.get(story)?.findIndex((p) => phaseLabel(p) === label) ?? -1;
       const fromOrder = phaseOrder.get(story)?.indexOf(label) ?? -1;
-      set("phase_index", fromPlan >= 0 ? fromPlan + 1 : fromOrder >= 0 ? fromOrder + 1 : undefined);
+      set("phase_index", numbered ? Number(numbered[1]) : fromPlan >= 0 ? fromPlan + 1 : fromOrder >= 0 ? fromOrder + 1 : undefined);
     }
     set("story", story);
     if (!epicCache.has(story)) epicCache.set(story, ctx.storyEpic(story));

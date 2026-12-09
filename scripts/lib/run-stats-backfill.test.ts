@@ -27,8 +27,9 @@ describe("run stats backfill", () => {
     // The retro already has a `wall_ms`, which stays.
     line("retro", 800, 900, { role: "retro", wall_ms: 1 }),
     line("opt", 900, 950, { proposal: "opt-alpha.md", role: "optimization-applier" }),
-    // Already schema 2: returned as it is.
-    line("gamma", 0, 2000, { proposal: "gamma.md", schema: 2, role: "phase", phase: "P1", story: "gamma" }),
+    // Already schema 2, with the index a consolidated plan gave (its finished phases dropped): it keeps its fields but
+    // that index, and gains the ones its writer could not give.
+    line("gamma", 0, 2000, { proposal: "gamma.md", schema: 2, role: "phase", phase: "P2", phase_index: 1, story: "gamma" }),
   ];
   const seven = (used: number) => ({ used_percentage: used, resets_at: T + 99_999 });
   const reading = (s: number, label: string, used: number, five?: number): Reading => ({
@@ -68,13 +69,14 @@ describe("run stats backfill", () => {
   const by = (session: string) => out.find((l) => l.session === session)!;
   const run = `alpha@${at(0)}`;
 
-  it("keeps the order and returns a schema 2 line as it is", () => {
+  it("keeps the order and fills a schema 2 line's missing fields without overwriting", () => {
     assert.deepEqual(
       out.map((l) => l.session),
       lines.map((l) => l.session),
     );
-    assert.equal(by("gamma"), lines[8]);
-    assert.equal(by("gamma").concurrent, undefined);
+    assert.deepEqual({ ...by("gamma"), concurrent: undefined, exclusive: undefined, wall_ms: undefined }, { ...lines[8], phase_index: 2, concurrent: undefined, exclusive: undefined, wall_ms: undefined });
+    assert.equal(by("gamma").concurrent, 9); // the eight other lines and the status line of `someone`
+    assert.equal(by("gamma").wall_ms, 2_000_000);
   });
 
   it("fills identity: schema, role, phase spelling, phase index, story, epic", () => {
@@ -83,16 +85,25 @@ describe("run stats backfill", () => {
     assert.equal(by("plan").role, "planner");
     assert.equal(by("p1").phase, "P1");
     assert.equal(by("p2").phase, "P2");
-    // From the plan (`1a` comes first), else from the order of the story's phase lines.
-    assert.equal(by("p1").phase_index, 2);
-    assert.equal(by("p2").phase_index, 3);
+    // `P<n>` is the n-th phase, whatever the plan or the order of the lines says.
+    assert.equal(by("p1").phase_index, 1);
+    assert.equal(by("p2").phase_index, 2);
     assert.equal(by("b1").phase_index, 1);
-    assert.equal(by("b3").phase_index, 2);
+    assert.equal(by("b3").phase_index, 3);
     assert.equal(by("plan").phase_index, undefined);
     assert.equal(by("opt").story, "alpha");
     assert.equal(by("b1").story, "beta");
     assert.equal(by("opt").epic, "epic-x.md");
     assert.equal(by("b1").epic, null);
+  });
+
+  it("takes another label's index from the plan, else from the order of the story's phase lines", () => {
+    const two = [line("x1", 0, 10, { phase: "1a" }), line("x2", 20, 30, { proposal: "beta.md", phase: "2b" }), line("x3", 40, 50, { proposal: "beta.md", phase: "2c" })];
+    const got = backfill(two, { ...ctx, readings: [] }).lines;
+    assert.deepEqual(
+      got.map((l) => l.phase_index),
+      [1, 1, 2],
+    );
   });
 
   it("gives every line from the planner through the optimizer one run id, and a line with no planner none", () => {
@@ -121,6 +132,13 @@ describe("run stats backfill", () => {
     for (const f of ["step", "usage", "points_7d", "points_5h"]) assert.equal(by("b1")[f], undefined);
   });
 
+  it("takes a pair whose before reading was stamped a second after the line's start", () => {
+    const late = [reading(2001, "before delta.md phase 1", 20), reading(2100, "after delta.md phase 1", 22)];
+    const got = backfill([line("d1", 2000, 2099.5, { proposal: "delta.md", phase: "1" })], { ...ctx, readings: late }).lines[0]!;
+    assert.equal(got.step, "phase 1");
+    assert.equal(got.points_7d, 2);
+  });
+
   it("counts concurrent sessions over the whole file and the status lines, not the run's own", () => {
     assert.equal(by("plan").concurrent, 1); // gamma
     assert.equal(by("check").concurrent, 1);
@@ -144,7 +162,7 @@ describe("run stats backfill", () => {
     assert.equal(filled.phase, 2);
     assert.equal(filled.run_id, 6);
     assert.equal(filled.usage, 6);
-    assert.equal(filled.wall_ms, 7);
+    assert.equal(filled.wall_ms, 8);
     assert.equal(filled.lines, 1);
     assert.equal(filled.epic, 8);
   });
