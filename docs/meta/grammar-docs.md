@@ -4,12 +4,26 @@ What belongs in Ageben **grammar docs** under **`docs/grammar/`**, and how to or
 
 Grammar pages must **not** link to or mention `meta/` or any other folder outside `grammar/` — only peer links inside `grammar/`. Editors follow this page, [doc-style.md](doc-style.md), [learning-levels.md](learning-levels.md), and [translation-exercises.md](translation-exercises.md) privately. Which page holds each kind of material: [what belongs where](#what-belongs-where).
 
+| Task | Load it with `npm run -s procedure -- grammar-docs <task>` when you |
+|------|------|
+| `write-page` | lay out a page, a sitting or a section under `docs/grammar/`: its skeleton, its heading order and its stage shape |
+| `write-prose` | write or reword the teaching text of a section |
+| `write-examples` | add or change an example, or put any Ageben in a code span |
+| `write-cues` | write a cue, or fill a **Cue** column |
+| `write-tables` | add or reshape a learner table |
+| `add-links` | add or move a link, or name another section or page in a section |
+| `place-content` | decide which page, sitting or track holds a piece of material, or whether a sitting earns its place |
+| `write-agent-summary` | write a section's agent summary, or change what a section teaches, since its summary changes in the same edit |
+| `change-page-shape` | rename a heading or its id, reshape a table or reword practice that code reads, or add code that reads grammar pages |
+
 ## Dual role
+<!-- when: task=write-page, write-prose, place-content -->
 
 Each grammar page is both **source of truth** for its subsystem and **learner text**. Prefer teach-first structure over inventory-first dumps in **Beginner** ([Beginner stage shape](#beginner-stage-shape)). Later stages may complete a paradigm as a table ([later-stage shape](#later-stage-shape)); if Advanced dwarfs Beginner, split the file. Unassigned or unused-slot inventory stays in [unassigned-reserved.md](unassigned-reserved.md); a reason to keep a form out stays in [design-decisions.md](design-decisions.md); speculative features stay in [TODO.md](../../TODO.md) — never in a grammar page appendix. Grammar pages teach **assigned readings only**. Do not ship a form as “reserved,” “not used,” or “or reserved,” and do not keep a **Reserved forms** heading whose job is to fence unused phonotactics. *This spelling already has job X* (e.g. a time-code host) is a positive rule — say the job, not “reserved.” If the learner must not build a shape, omit it; if they might invent it *now*, one [Compare with](#compare-with) sentence is enough — never a leftover-slot inventory.
 
 ## Present the current language only
 <a id="present-the-current-language-only"></a>
+<!-- when: task=write-prose -->
 
 Write as if this is the only version of Ageben the reader will ever see. There is **no** backwards-compatibility duty in learner-facing prose: not for English labels, not for Ageben spellings. State the rule as it is now, with the current term and the **current published spelling**, and fix outdated prose in place: no prior wordings, renamed labels, “used to be called…” or “formerly…” redirects, no superseded root, hyphenated PoS or dual spelling, and no correction trails, changelogs or former-name parentheticals.
 
@@ -17,12 +31,14 @@ The learner should never need the editing history of the docs or of the lexicon.
 
 ### One current heading, one current id
 <a id="one-current-heading"></a>
+<!-- when: task=change-page-shape -->
 
 When you rename a section, **change the heading and the id to the current name**, then retarget every in-repo link. Do **not** keep the old heading text, and do **not** leave a silent `<a id="old-slug">` so former URLs still work. There is no fragment-compatibility duty: `### Right-close fence` with `#right-close`, and no extra `<a id="left-fence">` under it.
 
 **Test:** an unused `<a id="…">` whose name is a former heading is leftover. Delete it. One canonical id per concept, matching the **current** ordinary name (`speech-act`).
 
 ### Unique ids on a page {#unique-ids}
+<!-- when: task=write-page, change-page-shape -->
 
 Every heading id and `<a id>` on a grammar page is unique. `lint:ageben` fails on a repeat. Never rely on VitePress's `-1` / `-2` suffixes, and never link to one. When heading text must repeat (`### Practice` on each stage), pin a distinct id on each with `{#id}`. To give a heading a stable short id, pin it on the heading (`### Right-close fence {#right-close}`); do not add an `<a id>` that repeats the heading's own id.
 
@@ -43,6 +59,7 @@ If a pairing, slot, or word order existed only in an earlier draft of the docs o
 
 ## No process or corrective leftover
 <a id="no-process-or-corrective-leftover"></a>
+<!-- when: task=write-prose -->
 
 Headings, leads, and asides must make sense to someone who never saw an earlier draft, agent note, or maintainer instruction.
 
@@ -62,6 +79,7 @@ Headings, leads, and asides must make sense to someone who never saw an earlier 
 
 ## Which tool, not which owner
 <a id="which-tool-not-which-owner"></a>
+<!-- when: task=write-prose -->
 
 State the **positive** rule: which form to use for which English job. A “not Y” spends attention on a shape they are told not to build; most of those exist to correct a writer habit, not teach a reading.
 
@@ -77,6 +95,7 @@ Do not say a reading **stays on** another section, page, or subsystem — that i
 | Who you address sits at the start of the speech move, before the sentence body | “Vocatives **do not** appear mid-clause” *with no learner reason to try that yet* |
 
 ### Compare with and the other starters {#compare-with}
+<!-- when: task=write-prose, write-tables -->
 
 Mark the one mix-up so it is easy to scan. Use **one** of these four starters (bold, then a colon), then **use X for Y** and one peer link. Do not invent other labels (`Trap:`, *Near miss:*, “Do not confuse…”, “Not to be confused with…”). The body after the starter still teaches the split. Do not follow the label with a filename alone.
 
@@ -106,6 +125,7 @@ Do **not** add an **Ageben · Use** (or English-bundle) table whose rows are oth
 
 ## Cues live in tables
 <a id="cues-live-in-tables"></a>
+<!-- when: task=write-cues, write-tables -->
 
 Do not append free-text `**Cue:**` or `**Mnemonic:**` paragraphs after a table (that leftover is editor layout). Put each row’s memory aid in a **Cue** column. For tables whose rows come from a vowel series, **Cue** shows how **`a`** / **`o`** / **`e`** / **`u`** maps to that row (the **cell cue**). Metaphor emoji may serve as the visual cue, consistent with published-root conventions.
 
@@ -115,6 +135,7 @@ If a page has several such tables, give each its own **Cue** column; never summa
 
 ## Empty or pointless stages
 <a id="empty-stages"></a>
+<!-- when: task=place-content, write-page -->
 
 **Omit** a later sitting (no file) when it would only recap, list unused slots, bounce, or remind. Recap tables, unused-slot lists, “reminder” restatements of earlier stages, and Design-notes dumps do **not** earn a sitting. Fold anything still needed into the last sitting that actually teaches, or drop it. Rare, stylistic, singing, speech-edge, overlay sense-form, hyperbole, and stacked-number inventory still belong in Advanced ([gates](learning-levels.md#gates)); do not invent an Advanced sitting when that gate is not met.
 
@@ -124,6 +145,7 @@ Do **not** keep a heading whose only job is to say there is nothing here. Learne
 
 ## What one sitting holds
 <a id="one-sitting"></a>
+<!-- when: task=write-page, place-content -->
 
 A grammar file is one sitting. A heading may stay on the page only when it passes every **hard test**. **Signals** do not decide by themselves; they tell you which page to run the tests on first. Tests are per `###` (Practice and See also do not count).
 
@@ -154,6 +176,7 @@ When a test fails, peel or move by heading ([how to apply](learning-levels.md#ho
 
 ## Page skeleton
 <a id="page-skeleton"></a>
+<!-- when: task=write-page -->
 
 1. **Title + one-line job** — the English job this page teaches (learner-facing). Sibling links only when the learner will reach for that form *now* — [Compare with](#compare-with), not “this page owns / does not own” fencing.
 2. **Needs** (optional) — **rare.** Use only when the page is late and the dependency is not obvious from the [cross-doc path](learning-levels.md#cross-doc-path) (e.g. causation → extra nouns + **`darl`** from core Beginner; comparatives → rank joins). Label as `**Needs:**` with one short link line. Do **not** ritualize “core Beginner; word-endings Beginner” on every page.
@@ -165,6 +188,7 @@ Front matter that orients (psychological purpose / limits / benefit tour — [pu
 
 ## Teach in this order
 <a id="teach-in-this-order"></a>
+<!-- when: task=write-page -->
 
 | Order | Content |
 |-------|---------|
@@ -184,6 +208,7 @@ Within a page, material every learner needs comes before material they may skip.
 
 ## Explaining for a newcomer
 <a id="newcomer"></a>
+<!-- when: task=write-prose, write-examples -->
 
 A stage page or a recipe page is read by someone meeting its forms for the first time, and it must leave them able to use each form after one read. Stating a distinction is not enough for that reader: they need to see it at work. So run these tests on every teaching H3, and let them set the page's length; there is no length cap. A newcomer needs more examples and contrasts, not a chattier voice, so the prose stays as literal as the [tone](doc-style.md#tone) guidelines require.
 
@@ -206,6 +231,7 @@ Orientation pages, [terminology.md](../grammar/terminology.md), tool pages and c
 
 ## Agent summaries
 <a id="agent-summaries"></a>
+<!-- when: task=write-agent-summary; runs=lint:agent-summaries -->
 
 The explanation is written for people. An agent that needs only a section's rules reads them from one HTML comment directly under the section's heading, which the site does not show. An agent can then read the rules of a whole page, or a whole band, without its prose.
 
@@ -227,11 +253,13 @@ The explanation is written for people. An agent that needs only a section's rule
 
 ## Trait badges
 <a id="trait-badges"></a>
+<!-- when: task=write-page, write-prose -->
 
 A heading that teaches a scope-taking word carries a generated badge line of the word's traits, each linked to the [glossary](../grammar/beginner/clause.md#which-covers-which). It is never written by hand: `npm run grammar-rows -- --render --write` writes it from the rows, and a badge that reads wrong is fixed in the rows or in [`src/grammar/trait-badge.ts`](../../src/grammar/trait-badge.ts).
 
 ## Beginner stage shape
 <a id="beginner-stage-shape"></a>
+<!-- when: task=write-page -->
 
 This is how you write a sitting already tagged Beginner, not how you pick the band ([gates](learning-levels.md#gates)).
 
@@ -257,8 +285,9 @@ Do **not** open Beginner with:
 
 ## Intermediate and Advanced stage shape
 <a id="later-stage-shape"></a>
+<!-- when: task=write-page -->
 
-Assign the sitting with the [gates](learning-levels.md#gates); this section is how you write it. Folder-wide hygiene still applies: [present the current language only](#present-the-current-language-only), [no process leftover](#no-process-or-corrective-leftover), [which tool, not which owner](#which-tool-not-which-owner), house cast, omit default **`yal`**, [empty stages](#empty-stages). A learner who opens Intermediate without rereading Beginner must not meet editor history, “stays on,” or denials of withdrawn constructions.
+Assign the sitting with the [gates](learning-levels.md#gates); this section is how you write it. Folder-wide hygiene still applies: [present the current language only](#present-the-current-language-only), [no process leftover](#no-process-or-corrective-leftover), [which tool, not which owner](#which-tool-not-which-owner), [house cast](#house-cast), [omit default **`yal`**](#examples), [empty stages](#empty-stages). A learner who opens Intermediate without rereading Beginner must not meet editor history, “stays on,” or denials of withdrawn constructions.
 
 Do **not** rerun [Beginner stage shape](#beginner-stage-shape) on later stages. Completing a paradigm as a table is the job of Intermediate; rare or stylistic inventory is the job of Advanced. Forcing “grow ono cell at a time” there fights the dual role.
 
@@ -284,6 +313,7 @@ Do **not** rerun [Beginner stage shape](#beginner-stage-shape) on later stages. 
 
 ## Cues
 <a id="cues-columns"></a>
+<!-- when: task=write-cues, write-tables -->
 
 Every **Beginner** teaching gets a **cue** — something that makes the form memorable, not only grammatical. Intermediate / Advanced inventories need not invent a cue per cell. Learner-facing name is **Cue**; editors may still say *mnemonic* on this meta page.
 
@@ -303,6 +333,7 @@ Do **not** use the heading **Mnemonic**. It reads like a second definition, and 
 
 ### Cue rubric
 <a id="cue-rubric"></a>
+<!-- when: task=write-cues -->
 
 A cue is a **bridge**: one reason the visible token (letter, vowel, emoji) maps to **Use** / **English**. It is not a caption of the token.
 
@@ -322,6 +353,7 @@ Letter / series: `{letter} ≈ {sound or series slogan} ({why that maps})`. `**d
 `from *quiet*` with no why fails the bridge test. Prefer `from *quiet*: volume is sound turned up or down`, or omit **Cue** when **-m** plus **English** is enough.
 
 ### Two kinds of cue
+<!-- when: task=write-cues -->
 
 | Kind | What it is | Where it goes |
 |------|-----------|----------------|
@@ -332,6 +364,7 @@ Inline after the rule sentence: `(cue: …)`. Worked examples stay Ageben / morp
 
 ### When to state a scene cue
 <a id="when-to-state-a-scene-cue"></a>
+<!-- when: task=write-cues -->
 
 A **scene** cue (`emoji *literal*: why`) is for remembering a published picture. State it only when that picture is doing **grammar** work, not when the page is merely using a dictionary metaphor.
 
@@ -354,6 +387,7 @@ Usual sources (prefer one; reuse the language’s own systems):
 | **Ending letters** | **-l** / **-m** / **-n** / **-r** (and stance endings) when the ending *is* the lesson |
 
 ## Examples
+<!-- when: task=write-examples -->
 
 | Do | Don’t |
 |----|--------|
@@ -396,6 +430,7 @@ Short Eng ↔ Ageben checkpoints: end of a page stage only — [translation-exer
 
 ## Tables
 <a id="tables"></a>
+<!-- when: task=write-tables -->
 
 - Contrast and decision tables beat encyclopedia dumps in Beginner. A decision table is **this** form’s own readings (endings, vowel series), not a list of other pages.
 - Beginner may show a **partial** table (only letters / jobs taught so far). Completing the table is Intermediate, or a recap at the **end** of Beginner after those jobs have examples — not a dump at the top.
@@ -433,6 +468,7 @@ Resume teaching may talk about a “whole stem” in running prose; the Ageben c
 
 ## Cross-links and scope
 <a id="cross-links-and-scope"></a>
+<!-- when: task=add-links -->
 
 - Own your subsystem; link out for PoS, endings, joins, numbers, and so on — **only to other files in `docs/grammar/`**.
 - Never link to or mention `meta/`, `examples/`, `proposals/`, `data/`, or repo-root files from a grammar page.
@@ -442,6 +478,7 @@ Resume teaching may talk about a “whole stem” in running prose; the Ageben c
 
 ### Teach now; don’t preview later
 <a id="teach-now-dont-preview-later"></a>
+<!-- when: task=add-links, write-prose; runs=lint:forward-links -->
 
 In each section, mention **only what that section is teaching**. Do not name, teaser, or deep-link subsystems the learner meets later on the [cross-doc path](learning-levels.md#cross-doc-path).
 
@@ -460,6 +497,7 @@ A sentence that raises a question the section does not answer is the same fault 
 Pages stay dual-role (learner text + source of truth): Intermediate / Advanced inventories and precise end anchors are fine when the *lead and Beginner teach block* stay slim. Intermediate must not name Advanced as a teaser (“X is Advanced”); a later heading is enough. If an Advanced inventory dwarfs the Beginner teach block, split the file. Later-stage H3 shape: [Intermediate and Advanced](#later-stage-shape).
 
 ## Recipe track {#recipe-track}
+<!-- when: task=place-content, write-page, add-links -->
 
 **Saying it in Ageben** ([english.md](../grammar/english.md) plus `say-people-places.md`, `say-amounts.md`, `say-reasons.md`, `say-questions.md`, `say-tense.md`) holds **applications**: sections that teach no new form but show how taught forms answer an English job. The track is outside the stage order.
 
@@ -472,12 +510,13 @@ Pages stay dual-role (learner text + source of truth): Intermediate / Advanced i
 | nothing new, and it answers a less common English need (*whose*, *two meters taller*, *most of*, *would have*, echo questions) | recipe track |
 | a lookup grid that restates forms taught above | the page's `## Reference tables` tail (before **See also**) |
 
-**Recipe shape:** H2 per English area, H3 per English job; after the heading, a **Needs:** line linking every section the recipe uses (any stage — the track is read after them); worked example with morph gloss; **Compare with** as usual. Practice goes in a `## Practice` section at the end of the page (H3 per block, unique ids), not in a stage checkpoint.
+**Recipe shape:** H2 per English area, H3 per English job; after the heading, a **Needs:** line linking every section the recipe uses (any stage — the track is read after them); worked example with morph gloss; [**Compare with**](#compare-with) as usual. Practice goes in a `## Practice` section at the end of the page (H3 per block, unique ids), not in a stage checkpoint.
 
 **Direction:** track pages link to stage pages; **stage pages never link to or preview the track** (no *see the recipe*, no See also entry). The lookup pages ([english.md](../grammar/english.md), [terminology.md](../grammar/terminology.md)) may link to either.
 
 ## What belongs where
 <a id="what-belongs-where"></a>
+<!-- when: task=place-content -->
 
 | Material | Place |
 |----------|--------|
@@ -503,6 +542,7 @@ Pages stay dual-role (learner text + source of truth): Intermediate / Advanced i
 
 ## Stage checklist
 <a id="stage-checklist"></a>
+<!-- when: task=write-page -->
 
 Before tagging a sitting, run the [gates](learning-levels.md#gates). Do not add an Advanced sitting for recap, unused-slot lists, bounce notes, or reminders — [empty or pointless stages](#empty-stages).
 
@@ -514,6 +554,7 @@ Before shipping **any stage page or recipe page**, run the [newcomer tests](#new
 
 ## Read-by blocks
 <a id="read-by-blocks"></a>
+<!-- when: task=change-page-shape; runs=page-readers -->
 
 Code reads some parts of a grammar page: a lesson's H1, its `#gap` and `#forms` sections, its tables and practice, the cheat-sheet markers on a stage page. Data files name sections by id. Each page under `docs/grammar/` says which, in a `<!-- read-by … -->` comment after the frontmatter. Before you rename a heading id, reshape a table, or reword practice, read the page's block.
 
@@ -607,6 +648,7 @@ After editing Markdown under `docs/grammar/`, run **`npm run build`**. It checks
 
 ### Marking Ageben
 <a id="marking-ageben"></a>
+<!-- when: task=write-examples -->
 
 `npm run build` puts every code span on a grammar page (inline backticks, fenced blocks, `<code>`) into exactly one class, and checks each one. Nothing is skipped silently.
 
@@ -631,8 +673,9 @@ A sentence that leaves its speech act's [default order](/speech-moves#act-word-o
 
 ### HTML comments
 <a id="html-comments"></a>
+<!-- when: task=write-prose, write-examples -->
 
-VitePress does not render HTML comments. Use them for **editor-only** notes that must sit next to the grammar text — typically **why this spot is an exception** to a rule on this page (house cast, omit-`yal`, Compare-with quota, and so on). The learner never sees them; `build` markdown checks skip comment bodies, except the retie markers in [retie-safe writing](#retie-safe-writing). `retie-docs` skips comment bodies too, except `<!-- gloss: … -->` morph lines, which follow their Ageben.
+VitePress does not render HTML comments. Use them for **editor-only** notes that must sit next to the grammar text — typically **why this spot is an exception** to a rule on this page ([house cast](#house-cast), omit-`yal`, [Compare-with](#compare-with) quota, and so on). The learner never sees them; `build` markdown checks skip comment bodies, except the retie markers in [retie-safe writing](#retie-safe-writing). `retie-docs` skips comment bodies too, except `<!-- gloss: … -->` morph lines, which follow their Ageben.
 
 ```markdown
 <!-- Exception to house-cast: this block teaches speaker/listener specials, so `zugobon` is the point. -->
@@ -642,6 +685,7 @@ Do **not** use `<!--@include: …-->` for notes — that is a VitePress include.
 
 ### Retie-safe writing
 <a id="retie-safe-writing"></a>
+<!-- when: task=write-prose, write-page, change-page-shape -->
 
 A lexicon retie rewrites Ageben it can see as a word. Write so each spelling has one place to move.
 
