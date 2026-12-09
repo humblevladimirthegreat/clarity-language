@@ -708,7 +708,6 @@ function renderBacklog(view: BacklogView): void {
       "badges",
       badge(item.kind, epic ? "kind-epic" : "kind-story"),
       readinessBadge(itemReadiness(item)),
-      item.standing && badge("standing"),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "warn"),
     );
