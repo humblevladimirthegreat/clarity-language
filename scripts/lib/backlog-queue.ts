@@ -16,7 +16,7 @@ import { exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./
  */
 export type QueuePick = { kind: "under-way"; story: Story } | { kind: "story"; story: Story; result: NextResult };
 
-/** Whether `pick` is a refill story `next` picked (`backlog.md#refill`). */
+/** Whether `pick` is a refill story `next` picked (`standing-epics.md#refill`). */
 export const isRefillPick = (pick: SlotPick): boolean => pick.kind === "story" && pick.story.kind === REFILL_KIND;
 
 /** A free slot `next` found nothing for, with the result that says why. */

@@ -31,7 +31,7 @@
  *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
  *                         kind's tier to `review`
  *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
- *                         (`scripts/lib/backlog-refill.ts`, `backlog.md#refill`)
+ *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
  *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
  *                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
  *   refine                the refinement report (`scripts/lib/backlog-refine.ts`)
@@ -417,7 +417,7 @@ function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): str
 
 /**
  * A standing epic's story names a kind of its `## Kinds` table, and is labelled `auto` only for a kind whose tier is
- * `auto` (`backlog.md#standing-epics`). An epic with no `## Kinds` table takes any kind.
+ * `auto` (`standing-epics.md`). An epic with no `## Kinds` table takes any kind.
  */
 function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]): void {
   if (!kinds.length || args.kind === REFILL_KIND) return;

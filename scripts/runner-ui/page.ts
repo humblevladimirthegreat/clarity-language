@@ -636,7 +636,7 @@ function storyRowId(id: string): string {
 }
 
 /**
- * Standing epic `epic`'s refill controls on its head (`backlog.md#refill`): the **New refill** button, disabled and
+ * Standing epic `epic`'s refill controls on its head (`standing-epics.md#refill`): the **New refill** button, disabled and
  * titled with the reason while a new refill is refused; the open refill as an **open** link to its row; and the last
  * refill's outcome. A press posts `refill`, then polls the backlog, where the new story shows under **No priority**.
  */

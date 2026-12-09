@@ -18,7 +18,7 @@
 // with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file, and commits that file alone; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
 // file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
-// (`backlog.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
+// (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not

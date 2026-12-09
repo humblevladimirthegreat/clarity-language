@@ -1,7 +1,7 @@
 /**
- * Standing epics (`backlog.md#standing-epics`): an epic in `epics/ready/` with a **Standing:** header line, never
+ * Standing epics (`standing-epics.md`): an epic in `epics/ready/` with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
- * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`backlog.md#refill`),
+ * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`standing-epics.md#refill`),
  * builds the refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
  * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.

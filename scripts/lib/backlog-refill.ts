@@ -1,5 +1,5 @@
 /**
- * The refill writer (`backlog.md#refill`): on demand, adds standing epic `<epic>`'s refill story as a lone story with
+ * The refill writer (`standing-epics.md#refill`): on demand, adds standing epic `<epic>`'s refill story as a lone story with
  * `standing` naming the epic and no priority, and commits that file alone with `refill <id>: written for <epic>`. The
  * story's body names the epic and copies its **Design authority:** line, so it meets a lone story's Definition of Ready
  * once someone gives it a priority; the runner writes its plan from the epic's `## Refill` section when it starts.

@@ -146,7 +146,7 @@ function spent(backlog: Backlog, s: Story): string {
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];
 
-/** Each standing epic's state (`backlog.md#refill`): ready stories, stories awaiting review, its open refill and its last refill's outcome. */
+/** Each standing epic's state (`standing-epics.md#refill`): ready stories, stories awaiting review, its open refill and its last refill's outcome. */
 function standingLines(backlog: Backlog): string[] {
   const out: string[] = [];
   for (const [name, info] of [...backlog.epics].sort(([a], [b]) => a.localeCompare(b))) {
