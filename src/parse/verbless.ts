@@ -40,7 +40,7 @@ function hasClause(utterances: readonly Utterance[], at: SentenceAt): boolean {
 }
 
 /**
- * The sentence a short reply reaches back to (the `sentenceBefore` row, interpreter.md#discourse-slots): the latest
+ * The sentence a short reply reaches back to (the `sentenceBefore` row): the latest
  * earlier sentence with a clause, whoever said it; a call, a polar word or an interjection is skipped, and a goodbye ends it.
  */
 export function sentenceBeforeReply(

@@ -1,5 +1,5 @@
 /**
- * Family profiles (interpreter.md#family-profiles): what each frame family is, from which the pair table is derived.
+ * Family profiles: what each frame family is, from which the pair table is derived.
  *
  * Each family that pairs has a profile: where it sits (`seat`), how it orders against the rest of its clause (`order`),
  * what it stays outside of (`escapes`), the extra anchors a text-order row with it cites (`text`), and its members that
@@ -138,7 +138,7 @@ const commutes = (...anchors: string[]): PairCase => ({ order: "commutes", ancho
 /** A pair the rules cannot derive: its row, and why. */
 export type PairException = { id: string; pair: [FrameFamily, FrameFamily]; kind: PairRow["kind"]; cases: PairCase[]; reason: string };
 
-/** The pairs the rules cannot derive (interpreter.md#family-profiles). */
+/** The pairs the rules cannot derive. */
 export const EXCEPTIONS: readonly PairException[] = [
   {
     id: "hinge-occasion",

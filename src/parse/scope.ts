@@ -1,7 +1,7 @@
 /**
  * Scope order of whole-clause frames (clause.md#which-covers-which).
  *
- * Two tables from `docs/meta/interpreter.md`:
+ * Two tables:
  * - {@link FRAME_KEYS}: the frame rows of the classification table (key → family, and whether the form reaches the
  *   whole clause), copied as data, with the entries a family row in `src/grammar/` states joined in (scope-rows.ts).
  * - {@link PAIR_ROWS}: the pair table, one row per pair of families, with the anchor of its rule, derived from the family
@@ -178,7 +178,7 @@ export type ClauseScope = {
 };
 
 /**
- * The pair table (interpreter.md#pair-table), derived from the family profiles (interpreter.md#family-profiles). Same-family
+ * The pair table (interpreter.md#pair-table), derived from the family profiles. Same-family
  * pairs other than those with a row follow the scope statements: tone marks commute (never on the tree). Any other pair
  * with no row takes the decided rule, text order.
  */
