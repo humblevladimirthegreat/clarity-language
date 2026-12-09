@@ -1,6 +1,6 @@
 # Trim `solver.md` and `realizer.md` to the engine page shape
 
-**Status:** READY, 2026-12-09, planned by the run queue.
+**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, five sections of `docs/meta/solver.md` stay (`#encoding`, `#translation-table`, `#holders-and-say-words`, `#because-fault-and-contrary-to`, `#may-and-or-worlds`), each cut to its decisions and the sentences the 64 grammar row cites quote, where the epic listed the translation table, its notes and the encoding as deleted; no `cite` or `quote` changed (high, not flagged; carried out in `fef616bd7` and `177354aca`).
 
 **Epic:** `meta-docs-trim.md`, part 2, the solver and the realizer (story `meta-docs-engine-solver-realizer.md`, all of it)
 
