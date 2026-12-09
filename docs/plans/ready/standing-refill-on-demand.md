@@ -103,9 +103,9 @@ Agent `worker`, `model: opus`, effort `high`. No procedure.
    - Reproduction: a todo story with `kind: "refill"` and `cloud: true` → `launchBlock` gives no block today.
 (2) Tests, inside the existing describes:
    - `scripts/lib/run-story-launch.test.ts`: a refill with and without `cloud: true` is refused with that reason.
-   - `scripts/run-story.test.ts`: the same through `runInCloud`, if that file tests `runInCloud`'s refusals. If it does not, the launch test is enough.
-   Run `npm test -- scripts/lib/run-story-launch.test.ts scripts/run-story.test.ts`.
-**May edit:** `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-launch.test.ts`, `scripts/lib/run-story-deps.ts`, `scripts/run-story.test.ts`.
+   - `scripts/lib/run-story-deps.test.ts` (which tests `runInCloud`'s refusals, describe *run-story cloud deps*, about line 157): the same through `runInCloud`, refused with exit 2 and no git call.
+   Run `npm test -- scripts/lib/run-story-launch.test.ts scripts/lib/run-story-deps.test.ts scripts/run-story.test.ts`.
+**May edit:** `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-launch.test.ts`, `scripts/lib/run-story-deps.ts`, `scripts/lib/run-story-deps.test.ts`, `scripts/run-story.test.ts`.
 
 **B1 The story checks for refill stories** (phase 2).
 Agent `worker`, `model: opus`, effort `high`. No procedure.
