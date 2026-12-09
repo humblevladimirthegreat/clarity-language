@@ -166,15 +166,23 @@ describe("scope traits agree with the row fields", () => {
     assert.deepEqual(failures(rule(2), [call, contrary, bar]), []);
     assert.deepEqual(failures(rule(2), [{ ...call, order: "text" }]), ["call: traits.order is free, order is text"]);
     assert.deepEqual(failures(rule(2), [omit(contrary, "operand")]), ["contrary: traits.order is none, order is text"]);
-    assert.deepEqual(failures(rule(2), [{ ...bar, traits: { ...bar.traits!, order: "text" } }]), ["bar: traits.order is text, no form has reach clause (nested)"]);
+    // Its member (the badge's reach for the bar form) inherits the family's order, so it disagrees too.
+    assert.deepEqual(failures(rule(2), [{ ...bar, traits: { ...bar.traits!, order: "text" } }]), [
+      "bar: traits.order is text, no form has reach clause (nested)",
+      "bar.bar: traits.order is text, no form has reach clause (nested)",
+    ]);
   });
 
   it("rule 3 fails an owner that disagrees with the seat or escapes", () => {
     const attitude = withTraits("attitude", { reach: "clause", order: "text", layer: "remark", owner: "speaker", doubling: "free" });
     const sake = withTraits("sake", { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" }, { feeling: { owner: "speaker" } });
     assert.deepEqual(failures(rule(3), [attitude, sake]), []);
-    // Its member keeps owner speaker by its own escapes list; only the family row disagrees.
-    assert.deepEqual(failures(rule(3), [omit(attitude, "escapes")]), ["attitude: traits.owner is speaker, seat is body, escapes.holder is unset"]);
+    // Its speaker-attitude member keeps owner speaker by its own escapes list; the family row and its tone member,
+    // which lists no escapes, disagree.
+    assert.deepEqual(failures(rule(3), [omit(attitude, "escapes")]), [
+      "attitude: traits.owner is speaker, seat is body, escapes.holder is unset",
+      "attitude.tone: traits.owner is speaker, seat is body, escapes.holder is unset, escapes is empty",
+    ]);
     const feelingDropped = withTraits("sake", sake.traits!);
     assert.deepEqual(failures(rule(3), [feelingDropped]), ["sake.feeling: traits.owner is view, escapes lists carried"]);
   });

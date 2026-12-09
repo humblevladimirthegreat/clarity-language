@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #bars: 3 construction homes, 2 rejections, 1 interpreter class, 1 frame key, 1 canonical choice, 13 grammar row cites (src/grammar/)
+- #bars: 3 construction homes, 2 rejections, 1 interpreter class, 1 frame key, 1 canonical choice, 14 grammar row cites (src/grammar/)
 - #channel-bars: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- bars.md
 -->
@@ -67,7 +67,7 @@ row reserved.barCount | predicate | open | rejects barCount
   reject: zazozon thagom thubom zol bral vavurol. (barCount)
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Order: [takes no part](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
+*Reach: [the word it attaches to](/clause#which-covers-which) · Order: [takes no part](/clause#which-covers-which) · [Part of the claim](/clause#which-covers-which)*
 <!-- /trait-badge -->
 
 English *more than planned* and *later than planned* rank one thing against a value that a stance sets: the plan sets how much and when, and no second person is in the comparison. In Ageben you write the `/th/` stance word where the second name would go, right before the rank join (`zol` in *more than*). In that place the stance word is called the **bar**. A join closes everything before it, so the bar is inside the comparison and says what you rank against. There it doesn't give your stance on the whole sentence.

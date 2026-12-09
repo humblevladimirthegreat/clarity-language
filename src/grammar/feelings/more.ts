@@ -15,7 +15,11 @@ export const grammar = {
       remark: { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:" },
       escapes: { holder: { anchor: "holder.md#what-the-holder-covers" } },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["notional"] }],
-      members: [{ id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" }],
+      members: [
+        { id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },
+        // A tone mark doubled is stronger (`tone-marks.md#showing-your-tone`: "Doubling a mark makes it stronger").
+        { id: "tone", keys: ["edge:tone"], traits: { doubling: "intensify" }, anchor: "tone-marks.md#showing-your-tone" },
+      ],
       // The three forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
         { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`speech-manner.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id yet: today it reads as `lexReading:ordinary`" },

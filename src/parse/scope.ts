@@ -257,10 +257,12 @@ function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | u
   return { family: row.family, key, word, ...(member ? { member } : {}) };
 }
 
+/** The member an overlay kind's frames are; a kind not here has none. The trait badges read it too (trait-badge.ts). */
+export const OVERLAY_MEMBER: Readonly<Record<string, FrameMember>> = { may: "may", evidential: "channel", residue: "residue", former_climate: "former" };
+
 function overlayFrame(word: LexWord, kind: string, pos: string): ScopeFrame | undefined {
   if ((kind === "clause_hinge" || kind === "cause") && word.overlay && SCOPE_TIME_HINGES.has(hingeSense(word.overlay.gloss))) return undefined;
-  const member: FrameMember | undefined =
-    kind === "may" ? "may" : kind === "evidential" ? "channel" : kind === "residue" ? "residue" : kind === "former_climate" ? "former" : undefined;
+  const member: FrameMember | undefined = Object.hasOwn(OVERLAY_MEMBER, kind) ? OVERLAY_MEMBER[kind] : undefined;
   return frame(`overlay:${kind}:${pos}`, word, member);
 }
 

@@ -7,7 +7,7 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 5 boundary cells, 1 canonical choice, 39 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 1 canonical choice, 40 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
@@ -99,7 +99,7 @@ row tone.scope.island | word | allowed
   accept: zazozon !{ hogugem zodozel gerulol } vayebel.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole claim](/clause#which-covers-which) · Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: [with another of its kind, either order says the same](/clause#which-covers-which)*
+*Order: [the earlier covers the later](/clause#which-covers-which) · [Your own comment, outside what a question asks](/clause#which-covers-which) · [Yours in any view](/clause#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
 When you speak, your voice shows how you feel and which word you stress, and English writing has only *!* and italics for that. In Ageben you write a **tone mark** in front of a word or a sentence to show that voice.

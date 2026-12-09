@@ -20,9 +20,6 @@ family stance | seat body | order text | forms overlay:evidential:th/clause, ove
   in a short reply: dropped
   boundary: outerFrames
 -->
-<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
-*Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which) · Doubling: [with another of its kind, the earlier covers the later](clause.md#which-covers-which)*
-<!-- /trait-badge -->
 
 English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
