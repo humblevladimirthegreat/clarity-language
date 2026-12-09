@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront } from "./backlog.ts";
+import { type Backlog, loadBacklog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -215,6 +215,48 @@ export function refillDue(backlog: Backlog, epic: string, standing: Standing): R
   if (open.length) return { due: false, awaiting, reason: `${open.length} open stor${open.length === 1 ? "y" : "ies"} (${awaiting} awaiting review)` };
   if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
   return { due: true, awaiting };
+}
+
+/** Standing epic `epic`'s refill stories, done ones included: those whose `standing` names it, and the old ones whose `epic` does. */
+export function refillStoriesOf(backlog: Backlog, epic: string): Story[] {
+  const name = md(epic);
+  return backlog.stories.filter((s) => s.kind === REFILL_KIND && ((s.standing !== undefined && md(s.standing) === name) || (s.epic !== null && md(s.epic) === name)));
+}
+
+/** Standing epic `epic`'s first refill story that is not done; null when it has none. */
+export function openRefill(backlog: Backlog, epic: string): Story | null {
+  return refillStoriesOf(backlog, epic).find((s) => s.status !== "done") ?? null;
+}
+
+/** The outcome of standing epic `epic`'s newest done refill by its state's `at`, with the story's id; null when no done refill has one. */
+export function lastRefill(backlog: Backlog, epic: string): { id: string; at: string; written: number; auto: number } | null {
+  return (
+    refillStoriesOf(backlog, epic)
+      .filter((s) => s.status === "done")
+      .map((s) => ({ id: s.id, refill: readStoryState(backlog.root, s.id).refill }))
+      .filter((r): r is { id: string; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
+      .map((r) => ({ id: r.id, ...r.refill }))
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .at(-1) ?? null
+  );
+}
+
+/**
+ * Why a new refill of `epic` is refused, in order `not a standing epic` (missing, not in `ready/`, or no **Standing:**
+ * line), `open refill <id>`, `no follow-up items` (its **Source:** file has none); null when one may be written.
+ */
+export function refillRefusal(backlog: Backlog, epic: string): string | null {
+  const standing = backlog.epics.get(md(epic))?.standing ?? null;
+  if (!standing) return "not a standing epic";
+  const open = openRefill(backlog, epic);
+  if (open) return `open refill ${open.id}`;
+  if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return "no follow-up items";
+  return null;
+}
+
+/** The front matter of a refill story the writer adds for standing epic `epic`: no epic, no priority, `standing` naming it. */
+export function refillFront(epic: string): StoryFront {
+  return { status: "todo", epic: null, standing: md(epic), priority: null, after: [], related: [], size: 1, defer_until: null, kind: REFILL_KIND };
 }
 
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */

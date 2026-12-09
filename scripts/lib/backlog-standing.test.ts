@@ -6,9 +6,21 @@ import { afterEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, explainNext, loadBacklog, next, type Story, writeStory, writeStoryState } from "./backlog.ts";
-import { epicKinds, epicStanding, refillId, refillPlanText, refillStoryFront, setsPriorityByRule } from "./backlog-standing.ts";
+import {
+  epicKinds,
+  epicStanding,
+  lastRefill,
+  openRefill,
+  refillFront,
+  refillId,
+  refillPlanText,
+  refillRefusal,
+  refillStoriesOf,
+  refillStoryFront,
+  setsPriorityByRule,
+} from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, EPICS_REFINING_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");
 
@@ -210,6 +222,50 @@ describe("backlog-standing: the trigger", () => {
       ["opt.md"],
     );
     assert.equal(explainNext(n), ["no story is ready", "epic opt.md (no priority, standing): 0 open, not ready yet"].join("\n"));
+  });
+
+  it("refuses a new refill in order: not a standing epic, an open refill, no follow-up items", () => {
+    const source = "docs/backlog/follow-ups.md";
+    checkout([]);
+    mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), epicText("plain.md", "**Priority:** 1"));
+    writeFileSync(join(root, EPICS_REFINING_DIR, "early.md"), epicText("early.md", STANDING));
+    const load = (): Backlog => loadBacklog(root);
+    for (const epic of ["missing.md", "plain.md", "early.md"]) assert.equal(refillRefusal(load(), epic), "not a standing epic", epic);
+    assert.equal(refillRefusal(load(), "opt"), null);
+    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `**Priority:** 9\n${STANDING}\n**Source:** \`${source}\``));
+    assert.equal(refillRefusal(load(), "opt.md"), "no follow-up items", "a missing Source file holds no items");
+    writeStory(root, story("opt-refill-2026-12-05", refillFront("opt.md")));
+    assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05", "an open refill is named before the empty Source");
+    writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): fix the dead link in `y.md`\n");
+    assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05");
+    writeStory(root, story("opt-refill-2026-12-05", { ...refillFront("opt.md"), status: "done" }));
+    assert.equal(refillRefusal(load(), "opt.md"), null);
+  });
+
+  it("finds the open refill by its standing field, and skips a done one", () => {
+    const b = checkout([story("opt-refill-2026-12-01", { ...refillFront("opt"), status: "done" }), story("opt-refill-2026-12-05", refillFront("opt")), story("a")]);
+    assert.equal(openRefill(b, "opt")?.id, "opt-refill-2026-12-05");
+    assert.deepEqual(
+      refillStoriesOf(b, "opt.md").map((s) => s.id),
+      ["opt-refill-2026-12-01", "opt-refill-2026-12-05"],
+    );
+    assert.equal(openRefill(checkout([story("opt-refill-2026-12-01", { ...refillFront("opt"), status: "done" })]), "opt"), null);
+  });
+
+  it("reads the last refill's outcome from the newest done refill, old epic field or new standing field", () => {
+    const states = { "opt-refill-2026-11-20": { at: "2026-11-20", written: 3, auto: 1 }, "opt-refill-2026-12-02": { at: "2026-12-02", written: 0, auto: 0 } };
+    const old = refill("opt-refill-2026-11-20");
+    const recent = story("opt-refill-2026-12-02", { ...refillFront("opt"), status: "done" });
+    assert.deepEqual(lastRefill(checkout([recent, old], 9, states), "opt"), { id: "opt-refill-2026-12-02", at: "2026-12-02", written: 0, auto: 0 });
+    const older = { ...states, "opt-refill-2026-12-02": { at: "2026-11-01", written: 0, auto: 0 } };
+    assert.deepEqual(lastRefill(checkout([recent, old], 9, older), "opt"), { id: "opt-refill-2026-11-20", at: "2026-11-20", written: 3, auto: 1 });
+    assert.equal(lastRefill(checkout([]), "opt"), null);
+  });
+
+  it("builds the writer's refill front matter", () => {
+    assert.deepEqual(refillFront("opt"), { status: "todo", epic: null, standing: "opt.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "refill" });
+    assert.equal("cloud" in refillFront("opt"), false);
   });
 });
 
