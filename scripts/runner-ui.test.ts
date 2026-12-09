@@ -24,8 +24,8 @@ import {
   liveStories,
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
-import { noRetroMark, reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
+import { type CardSlot, epicSummary, itemReadiness, shownBlocks, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
+import { reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -660,14 +660,22 @@ describe("runner-ui page", () => {
     assert.equal(reloadMark({ reload: true, status: "done" }), null);
   });
 
-  it("marks an open story flagged to skip its retro, and no unflagged or done one", () => {
-    const mark = { text: "no retro", title: "Skips its retro and optimize" };
-    assert.deepEqual(noRetroMark({ skipRetro: true, status: "todo" }), mark);
-    assert.deepEqual(noRetroMark({ skipRetro: true, status: "finishing" }), mark);
-    assert.deepEqual(noRetroMark({ skipRetro: true, status: null }), mark);
-    assert.equal(noRetroMark({ skipRetro: false, status: "todo" }), null);
-    assert.equal(noRetroMark({ status: "todo" }), null);
-    assert.equal(noRetroMark({ skipRetro: true, status: "done" }), null);
+  it("leaves a missing priority and the status out of a story's block row", () => {
+    assert.deepEqual(shownBlocks(["status finishing", "no priority", "epic has no priority", "after a (todo)"]), ["after a (todo)"]);
+    assert.deepEqual(shownBlocks(["status running"]), []);
+  });
+
+  it("tells an item with no priority from one with a priority whose stories are all blocked", () => {
+    const todo = (blocks: string[]) => ({ status: "todo", ready: blocks.length === 0, blocks });
+    assert.equal(itemReadiness({ priority: null, stories: [todo([])] }), "no priority");
+    assert.equal(itemReadiness({ priority: null, stories: [todo(["after a (todo)"])] }), "no priority");
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), todo(["deferred until 2027-01-01"])] }), "not ready");
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(["epic depends on x.md (not landed)", "no priority"])] }), "not ready");
+    // A ready story, a story under way, or stories that lack only their own priority: no badge.
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), todo([])] }), null);
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(["after a (todo)"]), { status: "running", ready: false, blocks: ["status running"] }] }), null);
+    assert.equal(itemReadiness({ priority: 1, stories: [todo(["no priority"])] }), null);
+    assert.equal(itemReadiness({ priority: 1, stories: [] }), null);
   });
 
   it("marks a slot's story flagged to reload the runner while it is under way", () => {

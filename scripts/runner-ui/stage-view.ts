@@ -56,11 +56,6 @@ export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stag
   return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, phases: slot.phases, rest: slot.rest, stop: slot.stop, held: slot.held, idle, running, cloud: false });
 }
 
-/** A phase as the page shows it, `none yet` before the first, with ` (rest)` after a resting one. */
-export function phaseParts(phase: string | null, rest: boolean): CardText[] {
-  return [{ text: phase ?? "none yet" }, ...(rest ? [{ text: " (rest)", tone: "rest" as const }] : [])];
-}
-
 /**
  * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, stop and
  * hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
@@ -100,6 +95,32 @@ export function statusCell(story: Pick<SummaryStory, "status">, live: LiveStory 
 /** A status cell's text as it reads: `retro`, `retro (in cloud)`, `planned (in cloud, held)`. */
 export function statusCellText(cell: StatusCell): string {
   return cell.where === null ? cell.word : `${cell.word} (${cell.where})`;
+}
+
+/** A story's own missing priority and its epic's, as `next --explain` words them. */
+const PRIORITY_BLOCKS: readonly string[] = ["no priority", "epic has no priority"];
+
+/**
+ * The blocks a story's block row shows: all but a missing priority (the `set` input, the **no priority** badge and the
+ * divider show that) and its `status` (its status cell shows that).
+ */
+export function shownBlocks(blocks: readonly string[]): string[] {
+  return blocks.filter((block) => !PRIORITY_BLOCKS.includes(block) && !block.startsWith("status "));
+}
+
+/** What a backlog item's readiness badge reads of the item. */
+export type ReadinessItem = { priority: number | null; stories: readonly { status: string; ready: boolean; blocks: readonly string[] }[] };
+
+/**
+ * An item's readiness badge: `no priority` for an item with none, which `next` never picks; `not ready` for one with a
+ * priority whose stories are all waiting (`todo`) and none ready, at least one held by a block other than a missing
+ * priority; else none (a ready story, a story under way, or stories that lack only their own priority, which their
+ * `set` inputs show).
+ */
+export function itemReadiness(item: ReadinessItem): "no priority" | "not ready" | null {
+  if (item.priority === null) return "no priority";
+  if (item.stories.length === 0 || item.stories.some((story) => story.status !== "todo" || story.ready)) return null;
+  return item.stories.some((story) => shownBlocks(story.blocks).length > 0) ? "not ready" : null;
 }
 
 /**

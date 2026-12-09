@@ -25,8 +25,8 @@ import {
   when,
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
-import { noRetroMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, phaseParts, spend, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
+import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
+import { epicSummary, itemReadiness, shownBlocks, spend, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { EndStep, Stage } from "../lib/story-stage.ts";
 
@@ -151,10 +151,6 @@ function fields(rows: [string, Child | Child[]][]): HTMLDListElement {
     dl.append(el("dt", undefined, name), dd);
   }
   return dl;
-}
-
-function phaseText(phase: string | null, rest: boolean): Child[] {
-  return phaseParts(phase, rest).map(cardText);
 }
 
 /** One piece of a card row's value as the page draws it: text in its tone's class, or plain text. */
@@ -424,9 +420,9 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
 }
 
 /**
- * Story `id`'s **Skip retro** button on its card, pressed while its `skipRetro` is set (none for a `done` story): a press
- * writes the other value through `POST /api/control/skip-retro`, which commits the story file, as the backlog's
- * **no retro** checkbox does.
+ * Story `id`'s **Skip retro** button, on its card, in its backlog row and in the story viewer, pressed while its
+ * `skipRetro` is set (none for a `done` story): a press writes the other value through `POST /api/control/skip-retro`,
+ * which commits the story file, and shows the answer, a refusal (its retro already recorded) included.
  */
 function skipRetroButton(id: string, on: boolean, status: string | null): HTMLButtonElement | null {
   if (status === "done") return null;
@@ -545,9 +541,6 @@ byId<HTMLButtonElement>("expand-all").addEventListener("click", () => setCollaps
 
 // ---- Items with no priority ----
 
-/** The blocks a missing priority gives (`PRIORITY_BLOCKS` in scripts/lib/backlog.ts): the input and the divider show them instead. */
-const PRIORITY_BLOCKS: readonly string[] = ["no priority", "epic has no priority"];
-
 const NO_PRIORITY_KEY = "runner-ui.no-priority-collapsed";
 
 /** Whether the items with no priority are folded under their divider; kept in localStorage as the epics' state is. */
@@ -588,6 +581,15 @@ function badge(text: string, tone?: string): HTMLSpanElement {
   return el("span", tone ? `badge ${tone}` : "badge", text);
 }
 
+/** An item's readiness badge (`itemReadiness`): `no priority` plain, `not ready` amber; none for null. */
+function readinessBadge(readiness: ReturnType<typeof itemReadiness>): HTMLSpanElement | null {
+  if (readiness === null) return null;
+  const span = badge(readiness, readiness === "not ready" ? "warn" : undefined);
+  span.title =
+    readiness === "not ready" ? "Has a priority, but every waiting story is blocked; each story's block row says why" : "Has no priority, so the runner never picks it; set one to queue it";
+  return span;
+}
+
 /** A story mark's badge, its title shown on hover. */
 function markBadge(mark: StoryMark): HTMLSpanElement {
   const span = badge(mark.text);
@@ -595,35 +597,10 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return span;
 }
 
-/** A story's front-matter marks as badges, `reload` then `no retro`; none for a story with neither. */
-function storyMarks(story: { reload: boolean; skipRetro?: boolean; status: string | null }): HTMLSpanElement[] {
-  return [reloadMark(story), noRetroMark(story)].filter((mark): mark is StoryMark => mark !== null).map(markBadge);
-}
-
-/**
- * The `no retro` toggle of a backlog story, in its row (`where` `row`) or the story viewer (`viewer`): a change writes
- * the story's `skipRetro` through `POST /api/control/skip-retro` and shows the answer, as the priority input does; a
- * refusal (its retro already recorded) puts the box back.
- */
-function skipRetroToggle(story: BacklogStoryView, where: "row" | "viewer"): HTMLLabelElement {
-  const input = el("input");
-  input.type = "checkbox";
-  input.id = `story-skip-retro-${where}-${story.id}`;
-  input.checked = story.skipRetro;
-  input.addEventListener("change", () => {
-    const on = input.checked;
-    input.disabled = true;
-    void post("skip-retro", { name: story.id, on }).then((answer) => {
-      input.disabled = false;
-      if (!answer.ok) input.checked = !on;
-      input.blur();
-      void pollBacklog();
-    });
-  });
-  const label = el("label", "story-skip-retro", input, " no retro");
-  label.htmlFor = input.id;
-  label.title = `Skip ${story.id}'s retro and optimize (its "skipRetro"); refused once its retro is recorded`;
-  return label;
+/** A story's `reload` mark as a badge; none for a story without it. */
+function storyMarks(story: { reload: boolean; status: string | null }): HTMLSpanElement[] {
+  const mark = reloadMark(story);
+  return mark ? [markBadge(mark)] : [];
 }
 
 /**
@@ -729,7 +706,7 @@ function renderBacklog(view: BacklogView): void {
       "span",
       "badges",
       badge(item.kind, epic ? "kind-epic" : "kind-story"),
-      (item.notReady || item.priority === null) && badge("not ready", "warn"),
+      readinessBadge(itemReadiness(item)),
       item.standing && badge("standing"),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "warn"),
@@ -747,14 +724,12 @@ function renderBacklog(view: BacklogView): void {
       continue;
     }
     const table = el("table");
-    const heads = ["story", ...(epic ? ["priority"] : []), "status", "est. size", "phase", "spend", "stop"];
+    const heads = ["story", "status", "", ...(epic ? ["priority"] : []), "est. size", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
-      // A story under way takes its status and phase from the runner's status, polled more often than the backlog; a
-      // cloud story's are its branch's as the watcher last read them, none before the session's first push.
+      // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
+      // story's is its branch's as the watcher last read it. Its stage word gives its phase, `2 / 4`.
       const live = slots.find((slot) => slot.id === story.id) ?? null;
-      const phase = el("td");
-      phase.append(...(phaseText(live ? live.phase : story.phase, live ? live.rest : story.rest).filter(Boolean) as (Node | string)[]));
       // A story under way shows its stage word, titled with its file's status; any other its file's status. A held
       // cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.
       const cell = statusCell(story, live, story.cloud);
@@ -768,11 +743,11 @@ function renderBacklog(view: BacklogView): void {
       const row = el(
         "tr",
         [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
-        el("td", undefined, storyIdCell(story.id, cloudButton(story), skipRetroToggle(story, "row"), stopAfterButton(story.id, story.status))),
-        epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
+        el("td", undefined, storyIdCell(story.id)),
         status,
+        el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
+        epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
         el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
-        phase,
         el("td", undefined, spend(story.spent)),
         el("td", "warn", story.stop ? stopText(story.stop) : ""),
       );
@@ -781,7 +756,7 @@ function renderBacklog(view: BacklogView): void {
       // The row's highlight marks a story under way.
       if (live) row.title = "under way";
       table.append(row);
-      const blocks = story.blocks.filter((block) => !PRIORITY_BLOCKS.includes(block));
+      const blocks = shownBlocks(story.blocks);
       if (!story.ready && blocks.length > 0) {
         const cell = el("td", "blocks", blocks.join("\n"));
         cell.colSpan = heads.length;
@@ -920,8 +895,8 @@ function renderStory(story: StoryView): void {
 }
 
 /**
- * The shown story's actions: its `reload` and `no retro` marks, its cloud button, its `no retro` toggle and its
- * **Stop after** button; drawn again
+ * The shown story's actions: its `reload` mark, its cloud button, its **Skip retro** button and its **Stop after**
+ * button; drawn again
  * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
  */
 let storyActions: HTMLDivElement | null = null;
@@ -931,7 +906,8 @@ function renderStoryActions(): void {
   const story = shownStory === null ? null : backlogStory(shownStory);
   const button = story ? cloudButton(story) : null;
   const stopAfter = story ? stopAfterButton(story.id, story.status) : null;
-  const actions: Node[] = story ? [...storyMarks(story), ...(button ? [button] : []), skipRetroToggle(story, "viewer"), ...(stopAfter ? [stopAfter] : [])] : [];
+  const noRetro = story ? skipRetroButton(story.id, story.skipRetro, story.status) : null;
+  const actions: Node[] = story ? [...storyMarks(story), ...[button, noRetro, stopAfter].filter((b): b is HTMLButtonElement => b !== null)] : [];
   storyActions.replaceChildren(...actions);
   storyActions.hidden = actions.length === 0;
 }

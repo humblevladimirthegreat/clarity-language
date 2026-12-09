@@ -17,15 +17,6 @@ export function reloadMark(story: { reload: boolean; status: string | null }): S
 }
 
 /**
- * The `no retro` mark for a story whose front matter sets `"skipRetro": true`, so the runner skips its retro and
- * optimize; null for a story without the flag, or one already `done`.
- */
-export function noRetroMark(story: { skipRetro?: boolean; status: string | null }): StoryMark | null {
-  if (story.skipRetro !== true || story.status === "done") return null;
-  return { text: "no retro", title: "Skips its retro and optimize" };
-}
-
-/**
  * Whether story `id`'s **Stop after** button shows as pressed: while the settings file's `stopAfter` names it (null
  * settings, a missing or refused file, press nothing).
  */

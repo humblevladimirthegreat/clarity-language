@@ -24,18 +24,6 @@ body {
   margin: 0;
 }
 
-header {
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.3rem;
-  color: var(--strong);
-}
-
 h2 {
   margin: 0 0 0.5rem;
   font-size: 1.1rem;
@@ -352,13 +340,11 @@ input.priority::placeholder {
   color: var(--muted);
 }
 
-/* A story's `no retro` toggle, in its backlog row and the story viewer: small and muted, as the priority's label. */
-.story-skip-retro {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: 0.8rem;
-  color: var(--muted);
+/* A backlog story's buttons (cloud, Skip retro, Stop after), in the cell after its status. */
+.story-actions-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
   white-space: nowrap;
 }
 
