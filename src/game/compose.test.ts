@@ -68,6 +68,13 @@ describe("clause joins", () => {
     assert.match(steps[2]!, /falls asleep/);
   });
 
+  it("says *Sure.* once for a three-step sequence", async () => {
+    const engine = await called();
+    const result = await engine.turn(spell("y-command | [v-open | d-box | x-and-then | v-sit | x-and-then | v-sleep]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    assert.equal(said(result).filter((line) => line === "Sure.").length, 1, JSON.stringify(said(result)));
+  });
+
   it("stops at a refused middle step, and the first step stays done", async () => {
     const engine = await called();
     // Pay with no one to pay is refused.
@@ -119,6 +126,8 @@ describe("every and pointing back", () => {
     const result = await engine.turn(spell("y-command | v-carry | [d-everything | g-book]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     assert.equal(heldBy(engine, "book"), undefined);
+    // No condition failed: the command ran over nothing.
+    assert.ok(!narrated(result).some((line) => /the condition does not hold/.test(line)), JSON.stringify(narrated(result)));
   });
 
   it("leaves out the leftover of *every book but the red book*", async () => {

@@ -17,7 +17,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ask, type Match } from "./ask.js";
-import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type Referred, type StepResult } from "./evaluate.js";
+import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
 import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion } from "./log.js";
 import { allReadings } from "./read.js";
@@ -71,6 +71,8 @@ export type ReadingResult = {
   verdict?: Verdict;
   /** A command's handler calls, in run order (evaluate.ts). */
   steps?: StepResult[];
+  /** A command's conditions, each with the verdict it was asked to (evaluate.ts): a `no` is why it ran nothing. */
+  conditions?: ConditionResult[];
 };
 
 export type TurnResult = {
@@ -268,6 +270,7 @@ async function command<E>(
     effects: done.effects,
     replies: done.replies,
     steps: done.steps,
+    conditions: done.conditions,
   };
 }
 

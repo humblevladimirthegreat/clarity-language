@@ -284,6 +284,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
   async function perform(ctx: Ctx, text: string): Promise<Outcome> {
     current = ctx;
+    // One *Sure.* per turn, however many steps the command has (context.ts `speakFixed`).
+    ctx.saidSure = false;
     const before = ctx.lines.length;
     callStarts = [];
     const turn = await run(text, session);
@@ -306,8 +308,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
       // A standing order runs nothing when given, and an order said under *no longer* withdraws it (standing-orders.ts).
       if (isStanding(done.reading)) narrate(ctx, `${name} takes it as a standing order.`);
       else if (withdraws(done.reading)) narrate(ctx, `${name} drops the standing order.`);
-      // Any other command that ran no step and said nothing had a condition that does not hold (evaluate.ts: a `no` verdict does nothing).
-      else narrate(ctx, `${name} does nothing: the condition does not hold.`);
+      // A command whose condition got a `no` ran nothing (evaluate.ts); one that ran over an empty *every* had nothing to do.
+      else if (done.conditions?.some((c) => c.verdict.kind === "no")) narrate(ctx, `${name} does nothing: the condition does not hold.`);
     }
     if (turn.outcome === "refused") refuseUnsaid(ctx, before, turn.readings.find((r) => r.outcome === "refused")?.refused ?? "");
     // Each firing: a line naming the order, what its steps wrote, then its replies, as the turn's own are spoken.
