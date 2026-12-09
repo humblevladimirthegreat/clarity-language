@@ -23,6 +23,7 @@ form gulom / hulom = material | set overlay.ofRelation
 form gaham / haham = origin | set overlay.ofRelation
 form guvam / huvam = depiction | set overlay.ofRelation
 form gehugom = about | set overlay.ofRelation
+form gozowum = piece-of | set overlay.ofRelation
 row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:g
