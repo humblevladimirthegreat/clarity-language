@@ -295,7 +295,7 @@ With `/th/`, the doubt is yours, and it's about whether the dog walks at all. So
 `/th/` marks what is in a mind, and with nothing else marked, that mind is yours, at the moment you speak.
 
 ### Which word covers which {#which-covers-which}
-<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry (thread, pointer, address; a goodbye ends all, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free). Holders taught later are named in words. -->
+<!-- Agent summary: a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*). With two such words, the earlier covers the later: it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem …` = the doubt worries you; `thevemem thewemum …` = the walking would worry you). A noun introducing someone or something new (*a dog* on first mention) takes part too: `zodozel thevemem vowurol.` = there is a dog that I doubt is walking; so put stance words before such a noun. A name brings nobody new in, so it takes no part (`zazozon thevemem vowurol.` = `thevemem zazozon vowurol.`). With one such word, its place changes nothing. Ordinary `/h/` adverbs never take part. Table: words with their own rule (speech-act word first in its turn; *because* / *if* clause last, said first and pointed back to in order to cover; own feeling, surprise, benefit, or the plan or expectation the event goes against stays the speaker's; whose-view word covers the whole clause; join word right after stance words works only on them). Then the seven traits, one line per value: Reach (word < operand, e.g. `welazem` on `gonumul` < span < clause, the stance word < onward, the first-mention noun < sentence < talk); Order (text, the rule above; covers, the whose-view word; free; none, adverbs, names, operand words); Layer (act, remark, ground, claim); Owner (speaker, view); Carry, who uses the word after the period whatever its reach (frame, your later statements until the statement word is written out, as with an evidence word; thread, pointer, address; a goodbye ends all, the written statement word ends only frame, a quote starts empty); Box (part, argument, speech); Doubling (nest, two stance words; free). Holders taught later are named in words. -->
 
 A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*. When one sentence has two such words, the earlier one **covers** the later one: it's about the later word and the claim together. So swapping the two changes what you say.
 
@@ -352,7 +352,7 @@ Reach is what stretch of the talk a word is about. From smallest to largest:
 Order is what happens when two words both reach the clause:
 
 - **text**: the rule above, where the earlier covers the later.
-- **covers**: covers all it owns wherever it sits, as the whose-view word in the table does.
+- **covers**: covers its whole clause, wherever it sits, as the whose-view word in the table does.
 - **free**: either order says the same, as with a word that calls someone by name.
 - **none**: takes no part in the order, as an ordinary adverb, a name, or an operand word such as `welazem`.
 
@@ -368,13 +368,14 @@ Owner is whose the word is:
 - **speaker**: yours, even when the clause gives someone else's view: the speech-act word and a word that gives just your own feeling.
 - **view**: whoever's view the clause gives. That is yours by default, as `thevemem` is above, and the other person's when a whose-view word names someone.
 
-Carry is who can still use a word with *talk* reach after the period:
+Carry is who can still use a word after the period, through the conversation, whatever its reach:
 
+- **frame**: your later statements, until you write out the statement word (the speech-act word that makes a statement, which you can usually leave out), as with a word that says how you know the claim.
 - **thread**: either speaker can take it up, until a newer one, *next* or *by the way* ends it, as with a topic and the answer a question asks for.
 - **pointer**: either speaker can point back to it, and a goodbye sentence can still use it, as with a word that points back to an earlier sentence or noun.
 - **address**: each speaker has their own, as with who you're talking to, set by a word that calls them.
 
-A goodbye ends all three, and a quote starts with nothing carried in.
+A goodbye ends all four, writing out the statement word ends *frame* alone, and a quote starts with nothing carried in.
 
 Box is what a group of words set inside a sentence lets in and out:
 
