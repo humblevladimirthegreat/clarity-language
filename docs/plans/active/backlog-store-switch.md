@@ -1,6 +1,6 @@
 # Backlog store, the switch: the loop, the CLI and the runner UI on the store, and the migration
 
-**Status:** READY, 2026-12-09, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-09, planned by the run queue. Phase 1 under way.
 
 **Epic:** `backlog-store.md`, Part 1, the store, its second story (story `backlog-store-switch.md`, all of it)
 
