@@ -3,8 +3,6 @@
     "1",
     "2"
   ],
-  "phase": "2",
-  "rest": false,
   "costs": [
     {
       "phase": "1",
@@ -45,6 +43,17 @@
       "points": 1,
       "usd": 6.89,
       "model": "fable"
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "usd": 0,
+      "skipped": "skipRetro"
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
