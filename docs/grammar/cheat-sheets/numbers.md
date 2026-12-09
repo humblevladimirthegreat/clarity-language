@@ -394,8 +394,6 @@ The same values in each role (on `/ɡ/` they are the tables above; † marks a c
 
 On `/h/`, `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
 
-<PageBreak />
-
 ### Zero and hyperbole {#zero-hyperbole}
 
 Mantissa `0` with a digitless exponent is a strong zero. A nonzero mantissa with a digitless exponent is a joke size.
