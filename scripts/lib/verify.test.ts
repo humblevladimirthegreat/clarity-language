@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -136,6 +136,21 @@ describe("compare", () => {
     const result = compare([key], [], new Set(["lint ageben"]), new Set(["set-joins.md"]));
     assert.deepEqual(result.fresh, []);
     assert.equal(result.generate, 1);
+  });
+
+  it("lists the new keys of a job the baseline did not run as unbaselined, and still as new", () => {
+    const now = ["tsc | a", "lint ageben | resolve.carry.x", "lint ageben | resolve.supposition"];
+    const result = compare(now, [], new Set(["tsc", "lint ageben"]), undefined, new Set(["tsc"]));
+    assert.deepEqual(result.fresh, now);
+    assert.deepEqual(result.unbaselined, ["lint ageben | resolve.carry.x", "lint ageben | resolve.supposition"]);
+    assert.deepEqual(compare(now, [], new Set(["tsc"]), undefined).unbaselined, []);
+  });
+});
+
+describe("buildJobLabels", () => {
+  it("reads the labels of build.mjs's run() jobs, not its step() ones", () => {
+    const source = 'await step("tsc", bin("tsc"), []);\nfunction run(label, cmd) {}\n  run("lint ageben", bin("tsx"), []),\n  run("eslint", bin("eslint"), []),';
+    assert.deepEqual(buildJobLabels(source), ["lint ageben", "eslint"]);
   });
 });
 

@@ -22,7 +22,9 @@
  *
  * A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw
  * keys and the HEAD it started on, unless tracked files outside docs/backlog/ and tmp/ were changed
- * then (it removes a stale record). --baseline records `head` too. `--baseline --reuse` copies that
+ * then (it removes a stale record). --baseline records `head` too, and `ran`, the jobs its build
+ * reached: it names the ones it did not, and a later verify notes the new keys from those jobs, which
+ * may predate the change (it still fails on them). `--baseline --reuse` copies that
  * record's keys into the baseline when its commit still exists and the commits since it and the
  * tracked changes now touch only docs/backlog/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
  * it prints why and runs the full baseline. --reuse needs --baseline.
@@ -72,7 +74,7 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
-import { compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_FULL = tmpPath("state", "verify-last-full.json");
@@ -91,7 +93,8 @@ const HUB_IMPORTERS = 10;
 /** The line that opens the full list of new keys at the end of the log, which `--last` prints. */
 const NEW_KEYS_MARK = "$ verify: new since the baseline";
 
-type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string };
+/** `ran`: the jobs the baseline's build reached; a reused baseline has none. */
+type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
 
 function parseArgs(argv: string[]) {
   for (const name of ["fast", "baseline", "reuse", "allow_generate", "changed", "since", "last"]) {
@@ -378,9 +381,12 @@ function main(): void {
   if (options.baseline) {
     const generate = generatePages();
     const onGenerate = compare(keys, [], ran, generate).generate;
-    const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys, head: startState!.head };
+    const baseline: Baseline = { saved: new Date().toISOString(), fast: options.fast, keys, head: startState!.head, ran: [...ran] };
     writeJson(BASELINE, baseline);
-    console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}; ${secs})`);
+    const labels = buildJobLabels(readFileSync(join(REPO_ROOT, "scripts", "build.mjs"), "utf8"));
+    const missed = labels.filter((label) => !ran.has(label) && !(options.fast && label === "test"));
+    const missedNote = missed.length ? `; did not run: ${missed.join(", ")}` : "";
+    console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
     for (const line of sizeWarnings) console.log(`  ${line}`);
     return;
@@ -390,7 +396,8 @@ function main(): void {
   const read = readUnitBaseline(REPO_ROOT);
   let baseline: Baseline = { saved: "none", fast: false, keys: [] };
   if (read.text !== null) baseline = JSON.parse(read.text) as Baseline;
-  const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined);
+  const baselineRan = baseline.ran ? new Set(baseline.ran) : undefined;
+  const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined, baselineRan);
   const pass = result.fresh.length === 0;
   const parts = [
     `${result.fresh.length} new`,
@@ -415,6 +422,10 @@ function main(): void {
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
+  for (const job of new Set(result.unbaselined.map(jobOf))) {
+    const count = result.unbaselined.filter((k) => jobOf(k) === job).length;
+    console.log(`  ${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`);
+  }
   const ordered = byJobOrder(result.fresh);
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
