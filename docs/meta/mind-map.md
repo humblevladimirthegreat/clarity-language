@@ -11,7 +11,7 @@ The **mind map** draws a passage as a collapsible tree: the topic at the root, o
 - **Walk the parse tree.** It reads only the readings from `readParse` and the words they carry, plus each word's gloss and a topic root's emoji seed. Where a reading states nothing, the map shows nothing.
 - **Follow a link while building.** The tree is built from the readings' nesting alone; links are laid on afterwards as markers. A link that points back to its own clause draws at worst a marker to a node above it, and cannot break the layout.
 - **Merge nodes.** A word said twice is two nodes. A pronoun's node takes its antecedent's wording and a marker to it, but stays its own node.
-- **Hold wording.** Badge text is `frameLabel`'s; node text is the Ageben word and its gloss. The map's own strings are *passage*, *doesn't parse*, the bracket's *set*, *rank* and shared-role badges, and the view's controls.
+- **Hold wording.** Badge text is `frameLabel`'s; node text is the Ageben word and its gloss, the morph line's label for that word in its sentence. The map's own strings are *passage*, *doesn't parse*, the bracket's *set*, *rank* and shared-role badges, and the view's controls.
 
 ## Drawing rules
 
