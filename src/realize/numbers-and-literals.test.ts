@@ -3,7 +3,7 @@
  * number (frames-stance.ts, frames-number.ts), number blanks and an unnamed amount on **-r** (terms-blank.ts,
  * numbers.ts), a number word as a linker (link-linker.ts) or as the action (terms.ts `verbWord`), a cite in the verb
  * slot (terms-quote.ts) with its marks and editorial close (frames-span.ts), a literal term in a role and a name mention on
- * it (terms-literal.ts), a loan word on `/h/` (frames-span.ts), a reaction span (acts.ts), a tone mark on a span
+ * it (terms-literal.ts), a loan word on `/h/` (frames-span.ts), a reaction span or number (acts.ts), a tone mark on a span
  * (terms.ts), and the statement act kept beside a cite (acts.ts).
  */
 import assert from "node:assert/strict";
@@ -40,6 +40,9 @@ const SAME: readonly string[] = [
   "zazozon d[abezum#] vezuyol.",
   "zazozon vowurol h<allegro>.",
   "y<Wow>.",
+  "yrobal zahelan vrobal.",
+  "yrowal.",
+  "yrobal yel zahelan vrobal.",
   "zalazun ?d[azozon] vezuyol.",
   "zazozon glegon d[onuren] vegugum.",
 ];

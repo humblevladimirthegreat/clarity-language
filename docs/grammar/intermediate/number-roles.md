@@ -130,7 +130,21 @@ A bingo call (*B-12!*), a code, or an ID is a `y_…` shout too, since it reads 
 
 `ru` (`y-N`) is the opposite of `ra`: it calls out a shortfall (`yrugel` *Three short!*, *Three fewer!*, *Down by three!*). `ro` (`y#N`) shouts a place counted from the start, as on a podium (`yrobal` *First!*).
 
-A clause may follow the shout: `yrobal zahelan vrobal.` is *First! Ahelan comes in first.* When the act word is written, the shout comes before it: `yrobal yel zahelan vrobal.` (*First! Did Ahelan come in first?*)
+A clause may follow the shout:
+
+> `yrobal zahelan vrobal.`
+>
+> y-1st | z-Ahelan | v-1st
+>
+> "First! Ahelan comes in first."
+
+When the act word is written, the shout comes before it:
+
+> `yrobal yel zahelan vrobal.`
+>
+> y-1st | y-question | z-Ahelan | v-1st
+>
+> "First! Did Ahelan come in first?"
 
 The endings still apply. `-m` makes the amount approximate (`yragem` *about three more!*), `-n` is a named call, and `-r` with a digit resumes the value of an earlier shout.
 
