@@ -74,6 +74,7 @@ const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "t
   "overlay:decision:th": ["intention", "th"],
   "overlay:attempt:h": ["intention", "h"],
   "lexReading:ability": ["ability", "h"],
+  "overlay:ability:h": ["ability", "h"],
   "lexReading:number:th": ["stance", "th"],
 };
 

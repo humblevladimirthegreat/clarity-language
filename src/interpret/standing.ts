@@ -157,7 +157,6 @@ export const STANDING: readonly StandingRow[] = [
   { name: "intention.decision", family: "intention", key: "overlay:decision:th", does: "aimed", anchors: ["want-and-decide.md#decision-revisability"], why: "A decision says a choice is made, not that the act happens." },
   { name: "intention.attempt", family: "intention", key: "overlay:attempt:h", does: "aimed", anchors: ["try.md#trying"], why: "An attempt does not claim the act succeeds." },
   // ability
-  { name: "ability.clause", family: "ability", key: "lexReading:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability word claims neither that the act happens nor why." },
   { name: "ability.verb", family: "ability", key: "xFamily:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability built into the verb says what can be done, not that it is." },
   { name: "ability.fallback", family: "ability", key: "overlay:ability:h", does: "possible", anchors: ["can-and-cant.md#ability-fallback"], why: "The ability fallback word says the same as an ability word." },
   // phase

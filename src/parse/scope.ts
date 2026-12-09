@@ -302,7 +302,8 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
       found = pos === "th" ? frame("lexReading:sake", word) : undefined;
       break;
     case "ability":
-      found = pos === "h" ? frame("lexReading:ability", word) : undefined;
+      // The `overlay.ability` set's word on `/h/` (`hodaxol`) is keyed by its overlay; any other ability word keeps the lexicon key.
+      if (pos === "h") found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:h" : "lexReading:ability", word);
       break;
     case "restrictor":
       found = pos === "h" ? frame("lexReading:restrictor", word) : undefined;
