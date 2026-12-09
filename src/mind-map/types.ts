@@ -2,9 +2,19 @@ import type { Link, LinkKind, Reading, ReadingId, Term } from "../interpret/type
 
 /** What the builder takes per topic stretch; `TopicStretch` in src/interpret/topic-stretches.ts has this shape. */
 export type MapStretch = { topic: { link: Link; root?: string; label?: string } | null; readings: Reading[]; pronouns: Term[] };
-export type Badge = { family: string; text: string }; // text is frameLabel(frame), never the map's own wording
+export type Badge = {
+  family: string;
+  text: string; // frameLabel(frame), never the map's own wording
+  inner?: Badge[]; // frames nested in this one
+};
 export type Bracket = { from: number; to: number; join: string; badges: string[]; shared: MapNode[] }; // indexes into the parent's children, inclusive
-export type CrossLink = { kind: LinkKind; to: string; label: string; path: string[] }; // path: node ids root → target
+export type CrossLink = {
+  kind: LinkKind;
+  to: string;
+  label: string;
+  path: string[]; // node ids root → target
+  bracket?: number; // index into the target node's `brackets` when the target is a list
+};
 export type MapNode = {
   id: string;
   kind: "root" | "topic" | "clause" | "role" | "detail" | "unparsed";

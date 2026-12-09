@@ -206,6 +206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, rows units A3 (24 calls) and B2 (44 calls) ended within their cap with no continuation; trigger not met
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -376,6 +377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, 0 Bash calls ran to their timeout in the 3 conductors, and the 3 matched `$f` calls had their variable set
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -480,6 +482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, the one continuation (N1's second run) ran no `engine-diff`; only T1, a first run, saved and diffed
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, no continuation in the run; each worker's `engine-diff --save --reuse` was its unit's first save
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -524,6 +527,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, no unit spent 5 calls on a target or anchor; the P1 conductor fixed D1's one broken anchor (`#pointing-back`) in 2 calls
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -567,6 +571,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, the planner applied no change in its worktree (its matched call was `move-decl --help`)
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -688,6 +693,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, all 3 phases had units, and the planner's 2 `brief --phase` loops and the conductor's 1 printed no *no units to brief*
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -722,6 +728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -756,6 +763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, verify-log greps (A3 2 calls, B1 1, A2 1) looked for `new since the baseline` and `realizer files import only`, not a `no verdict` sentence
+  - mind-map-gloss-fixes 2026-12-08: not exercised, the 5 matched worker calls (A2 1, B3 2, B4 2) looked up `tsc` or `vue-tsc` errors in `verify-last.log`, not a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -787,6 +795,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, a run-queue run with no runner session
   - parse-solve-spec-fixes 2026-12-08: not exercised, no runner session ran (a `run-queue` run); the 2 planners read `queues.md` by outline and one 34-line range
   - reader-fixes 2026-12-08: not exercised, a `run-queue` run has no runner transcript
+  - mind-map-gloss-fixes 2026-12-08: not exercised, a queue run has no runner session; the planner read `queues.md` by its outline and one 36-line range
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -819,6 +828,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -887,6 +897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, D2 and one research unit read only 2 ranges (17 and 13 lines) of the 1,156-line `src/interpret/read.ts`
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, A1, B1 and B4 read `src/interpret/read.ts` (1,186 lines) and `read.test.ts` in targeted ranges of 1–90 lines, never whole or in a run of consecutive ranges
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -914,6 +925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: helped, the P1 conductor ran `git status --short` (call 14) before its start save (86.7 s), and T1's `--save --reuse` printed `record reused` at once
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -940,6 +952,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, the planner's `brief --phase` runs printed no `split` warning (call 47's stderr filter printed nothing)
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -976,6 +989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -996,6 +1010,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, no `large` advice line on the planner's 2 `brief --phase` loops
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -1016,6 +1031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: no effect, 2 consolidations (the P1 conductor's calls 67 to 69, the P2 conductor's calls 41 to 43) were committed with 0 `plan-check` runs; the later conductors found no unit paragraphs missing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-037 Name one owner for a mapping that two units of a phase both need
 
@@ -1035,6 +1051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-038 Workers cap a flake reproduction at 3 runs
 
@@ -1052,6 +1069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1067,6 +1085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1080,3 +1099,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /npm run (-s )?sweep -- --(diff|save)/`
 - **Status:** trial
 - **Runs:**
+  - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing

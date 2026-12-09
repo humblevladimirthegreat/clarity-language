@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
+import { morphGlossContexts } from "../parse/morph-gloss.js";
+import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readText } from "../interpret/read.js";
 import type { Frame, Reading, Term } from "../interpret/types.js";
@@ -96,6 +98,23 @@ describe("buildMap", () => {
     assert.deepEqual(clause.unordered, [[1, 0]]);
   });
 
+  it("nests a frame held by another frame in that frame's badge", () => {
+    const clause = build("zazozon vowurol uom thagom.").root.children[0]!;
+    assert.deepEqual(
+      clause.badges.map((b) => [b.text, b.inner?.map((i) => i.text)]),
+      [["contrary to", ["plan"]]],
+    );
+  });
+
+  it("drops an unordered pair whose frame is nested in another", () => {
+    const readings = readText("zazozon vowurol uom thagom.", tables);
+    const outer = readings[0]!.frames[0]!;
+    readings[0]!.frames.push(frame("unknown"));
+    readings[0]!.unordered = [[outer, readings[0]!.frames[1]!], [outer.inner![0]!, readings[0]!.frames[1]!]];
+    const clause = buildMap([stretch(readings)], [], tables).root.children[0]!;
+    assert.deepEqual(clause.unordered, [[0, 1]]);
+  });
+
   it("draws a list's members as siblings under a join bracket with its badges", () => {
     const readings = readText("zazozon zalazun zam vowurol.", tables);
     const list = readings[0]!.claim.roles.z as Extract<Term, { kind: "list" }>;
@@ -117,6 +136,15 @@ describe("buildMap", () => {
     ]);
     assert.deepEqual(joined.root.brackets.map((b) => [b.from, b.to, b.join]), [[0, 1, "xun"]]);
     assert.equal(joined.nodeOf.get("t:0.0"), joined.root.id);
+  });
+
+  it("glosses a node with the morph line's label for its word in its sentence", () => {
+    const text = "zodozel zogozel zal om bahelan vowurol.";
+    const stretches = [stretch(readText(text, tables))];
+    const shared = (contexts?: MorphGlossContext[]) => buildMap(stretches, [], tables, contexts).root.children[0]!.brackets[0]!.shared[0]!;
+    assert.equal(shared(morphGlossContexts(text, tables)).gloss, "used-by");
+    // With no contexts, the word is glossed alone.
+    assert.equal(shared().gloss, "rather.open");
   });
 
   it("gives a topic node its root's emoji", () => {

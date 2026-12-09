@@ -46,6 +46,22 @@ describe("printMap", () => {
     ]);
   });
 
+  it("prints a frame held by another frame bracketed inside its badge", () => {
+    assert.deepEqual(printMap(mapPassage("zazozon vowurol uom thagom.", tables), { all: true }), [
+      "root passage",
+      "  clause vowurol (walk) [contrary to [plan]]",
+      "    role z zazozon (Azozon)",
+    ]);
+  });
+
+  it("keeps a shared node's `shared` prefix off its children's indent", () => {
+    const lines = printMap(mapPassage("zodozel zogozel zal om bahelan vowurol.", tables), { all: true });
+    assert.ok(!lines.some((l) => /^ *shared {3}/.test(l)), lines.join("\n"));
+    const shared = lines.findIndex((l) => l.startsWith("      shared detail om "));
+    assert.ok(shared >= 0, lines.join("\n"));
+    assert.ok(lines[shared + 1]?.startsWith("        role b bahelan "), lines.join("\n"));
+  });
+
   it("splits a file's passages on --- lines", () => {
     assert.deepEqual(splitPassages("a b.\n---\n\nc d.\n---\n"), ["a b.", "c d."]);
   });

@@ -9,8 +9,8 @@
  * | `zar` join `-r` | `z-something` | unspecified member |
  * | `zur` fill-ask | `z-wh-else` | |
  * | `thar` / `thur` / `thuor` fill-ask | `th-why` / `th-why-else` / `th-what-objection` | stance grounds, one label per series (`STANCE_FILL_ASK`) |
- * | `yol` / `yom` / `yam` / `yem` / `yum` | `y-question` / `y-soft-question` / `y-soft-statement` / `y-request` / `y-soft-prohibition` | `-m` act words |
- * | `yar` / `yor` / `yer` / `yur` | `y-provisional-statement` / `y-working-question` / `y-command-for-now` / `y-hold-off` | `-r` act words |
+ * | `yol` / `yom` / `yam` / `yem` / `yum` | `y-command` / `y-request` / `y-soft-statement` / `y-soft-question` / `y-soft-prohibition` | `-m` act words |
+ * | `yar` / `yor` / `yer` / `yur` | `y-provisional-statement` / `y-command-for-now` / `y-working-question` / `y-hold-off` | `-r` act words |
  * | `zam` / `zal` | `z-and.open` / `z-and` | open vs closed |
  * | `al` left-edge | `additionally` | isolated word too |
  * | `al` in-clause | `including` | |
@@ -169,6 +169,14 @@ function lastLeafIndex(node: GlossNode): number | undefined {
 export function morphGlossWords(text: string, tables: ClassifyTables): { raw: string; gloss: string }[] {
   const { words, ctxByIndex } = analyzeLine(normalizeAgeben(text), tables);
   return words.map((word, i) => ({ raw: word.raw, gloss: wordGloss(word, tables, ctxByIndex[i] ?? {}) }));
+}
+
+/**
+ * Each word's context on the morph line, by word index (`word.at`): what the line's labels are read with. With `parsed`
+ * (the parse of `text`), it is used instead of parsing again. The mind map glosses its nodes with these.
+ */
+export function morphGlossContexts(text: string, tables: ClassifyTables, parsed?: ParseResult): MorphGlossContext[] {
+  return withLexiconClosedRoots(tables.published, () => analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {}).ctxByIndex);
 }
 
 /** Per-word bracket marks for the gloss overlay (same tree as {@link morphGlossLine}). */

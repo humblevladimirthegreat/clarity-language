@@ -62,6 +62,17 @@ describe("placeLinks", () => {
     assert.deepEqual(map.markers(), ["anaphor zazozon zahelan zal -> zazozon zahelan zal [passage / vowurol]"]);
   });
 
+  it("names the list's bracket on a link to a list's join word, and none on a link to a node", () => {
+    const map = place("zazozon zahelan zal vowurol. zwuzer vehohel.");
+    const first = map.root.children[0]!;
+    const link = map.all.flatMap((n) => n.crossLinks)[0]!;
+    assert.equal(link.to, first.id);
+    assert.equal(link.bracket, 0);
+    assert.deepEqual([first.brackets[0]!.join, first.brackets[0]!.from, first.brackets[0]!.to], ["zal", 0, 1]);
+    const plain = place("xodozel zalen vowurol. zodozel zwal dugedel dwol vayebel. zwar vowurol.");
+    assert.ok(plain.all.flatMap((n) => n.crossLinks).every((l) => !("bracket" in l)));
+  });
+
   it("moves a shared item onto its join's bracket with its badge, drawn once", () => {
     const map = place("zodozel zogozel zal garolemx.");
     const clause = map.root.children[0]!;
