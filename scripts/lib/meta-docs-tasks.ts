@@ -1,14 +1,16 @@
 /**
  * The tasks rules of the meta-docs lint (docs/meta/meta-docs.md, *Sections by task*): on a page whose sections say
  * when they apply, the task names, what a tag's `runs` and `edits` values name, the tags' shape, and the size of the
- * core and of each task's load. Each rule is a pure function over the pages and what they resolve against, built on
- * the page model of `procedure-sections.ts`. Beside them: the loader and the writer of the task size records, which
- * `--record` writes back, and the cost table that `--tasks` prints.
+ * core and of each task's load; and, on every page, that each literal `npm run -s procedure -- …` call resolves. Each
+ * rule is a pure function over the pages and what they resolve against, built on the page model of
+ * `procedure-sections.ts`. Beside them: the loader and the writer of the task size records, which `--record` writes
+ * back, and the cost table that `--tasks` prints.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
+import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 import { pageLoads, parsePage, type ProcedurePage } from "./procedure-sections.ts";
@@ -139,6 +141,60 @@ export function taskSize(pages: readonly MetaPage[], records: TaskSizeRecords["p
   for (const file of Object.keys(records)) {
     if (tagged.has(file)) continue;
     finding(file, 1, file, `recorded in ${TASK_SIZES_FILE}, but ${scanned.has(file) ? "the page is not tagged" : "the lint does not scan it"}`);
+  }
+  return out;
+}
+
+/** What one `procedure` call comes to: the exit code of `runProcedure` (scripts/procedure.ts) and its stderr lines. */
+export interface ProcedureOutcome {
+  code: number;
+  errors: readonly string[];
+}
+
+/** What a call's arguments come to: `runProcedure` over the repo, or a test's stand-in. */
+export type ProcedureResolver = (args: readonly string[]) => ProcedureOutcome;
+
+/** The `npm run` script whose calls the rule resolves. */
+const PROCEDURE_SCRIPT = "procedure";
+/** An argument that stands for a value and names none: a word with an upper-case letter, `<`, `>` or `…`. */
+const PLACEHOLDER_ARG = /[A-Z<>…]/;
+
+/**
+ * The arguments of a `procedure` call, from the text after the script's name: the words after ` -- `, up to a backtick
+ * or a quote that closes the code around the call. Null for a mention of the command that passes it nothing.
+ */
+function callArgs(text: string): string[] | null {
+  const after = /^\s+--(?=\s)([^`"']*)/.exec(text)?.[1];
+  const words = after?.split(/\s+/).filter(Boolean) ?? [];
+  return words.length > 0 ? words : null;
+}
+
+/** The line of a failed call's stderr that says what is wrong: after any tag problems for exit code 2, before the usage text for any other. */
+function outcomeError(outcome: ProcedureOutcome): string {
+  return (outcome.code === 2 ? outcome.errors.at(-1) : outcome.errors[0]) ?? `exit code ${outcome.code}`;
+}
+
+/**
+ * `procedure-calls`: on every page, a literal `npm run -s procedure -- …` call, in a code span or on a fenced line,
+ * for whose arguments `resolve` returns an exit code other than 0: a page, a task or an id that does not exist. A
+ * call is skipped when an argument is a placeholder ({@link PLACEHOLDER_ARG}) or a flag, and so is a mention of the
+ * command with no argument. The span is the call, and the note is the resolver's error.
+ */
+export function procedureCalls(pages: readonly MetaPage[], resolve: ProcedureResolver): MetaFinding[] {
+  const out: MetaFinding[] = [];
+  /** A call's arguments to what they came to: one call is often on several pages. */
+  const resolved = new Map<string, ProcedureOutcome>();
+  for (const page of pages) {
+    for (const command of commandRefs(page.text)) {
+      if (command.kind !== "script" || command.target !== PROCEDURE_SCRIPT) continue;
+      const args = callArgs(command.args);
+      if (!args || args.some((arg) => arg.startsWith("-") || PLACEHOLDER_ARG.test(arg))) continue;
+      const key = args.join(" ");
+      if (!resolved.has(key)) resolved.set(key, resolve(args));
+      const outcome = resolved.get(key)!;
+      if (outcome.code === 0) continue;
+      out.push({ file: page.file, line: command.line, rule: "procedure-calls", span: `npm run -s ${PROCEDURE_SCRIPT} -- ${key}`, note: outcomeError(outcome) });
+    }
   }
   return out;
 }

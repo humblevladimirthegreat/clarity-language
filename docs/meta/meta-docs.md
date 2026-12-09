@@ -78,7 +78,7 @@ A record file is a log, not guidance: the [optimization ledger](optimization-led
 An agent definition holds:
 
 1. **The role:** who launches it, what its input is, what it may edit and decide, and what it never does.
-2. **A reading list:** the procedure sections to read first and those to skip, as pointers.
+2. **A reading list:** the procedure sections to read first, as `npm run -s procedure` calls: a page and its tasks, or sections by id. The build resolves each call ([what the build checks](#what-the-build-checks)).
 3. **Role deltas:** where this role departs from what the procedure says.
 4. **Repo rules:** the `AGENTS.md` rules whose breach does silent damage in this role's work, one line each ([custom agents](agents-md.md#custom-agents)).
 5. **Stop conditions and the report format** its launcher reads.
@@ -106,6 +106,8 @@ A reader that matches no key may skip the section. A subsection takes its parent
 - **The task table declares the names.** A tagged page opens with a table of its tasks: each one's short name, and the words that tell a reader the task is theirs. A task name is declared nowhere else.
 - **The core is what every reader must meet.** A section with no tag, its own or a parent's, is core, and every task gets it. It holds the ordered steps and the stop conditions that bind every reader of the page, and anything else gets a tag. No tag means core because a forgotten tag then delivers too much and never too little.
 - **A tagged section stands alone.** It is read without its neighbours, so it links to what it relies on and never says *as above* or *the next section*.
+- **`edits` and `runs` reach the brief.** A section goes into the brief of every unit that may edit a file its `edits` glob matches, or whose items or checks name its `runs` script. A brief also carries the sections its unit's agent line cites, by page and task or by id.
+- **A miss is fixed with a tag.** `npm run token-report -- --retro` lists each section a reader pulled by id, or read from the page, after its brief or its task call left it out. The fix is a tag on that section, routed as any fix is ([where a new sentence goes](#where-a-new-sentence-goes)).
 - **Not tagged:** the [engine pages](#engine-pages), [doc-style.md](doc-style.md) and the [record files](#record-files), which are read whole.
 
 ## What the build checks
@@ -126,6 +128,7 @@ A reader that matches no key may skip the section. A subsection takes its parent
 | `tag-targets` | tasks | A `runs` value that is no script in `package.json`, or an `edits` glob that matches no tracked file |
 | `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
 | `task-size` | tasks | A core, or a task's load, over its record in `scripts/lib/meta-docs-task-sizes.json`, or one with no record. It grows only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit |
+| `procedure-calls` | tasks | An `npm run -s procedure -- …` call, in a code span or a fenced block, that names a page, a task or an id that does not exist. Skipped: a call with a flag or a placeholder (a word with an upper-case letter, an angle bracket or an ellipsis) |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
 | `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |
@@ -136,4 +139,4 @@ An exception is for a false positive only: an entry with its reason in the rule'
 
 `npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.
 
-The `tasks` group checks the tags that [sections by task](#sections-by-task) describes. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.
+The `tasks` group checks the tags that [sections by task](#sections-by-task) describes, and the `procedure` calls of every page. `npm run -s procedure` prints a task's sections, and `npm run -s lint:meta-docs -- --tasks` prints, for each tagged page, its core's size and each task's load.

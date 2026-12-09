@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { runProcedure } from "../procedure.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import {
   CORE_KEY,
   loadTaskSizeRecords,
   loadTrackedFiles,
+  type ProcedureOutcome,
+  procedureCalls,
   recordTaskSizes,
   tagShape,
   tagTargets,
@@ -312,5 +315,69 @@ describe("the cost table", () => {
     assert.equal(taskCostLines(pages, ["docs/meta/y.md"])[0]!.split(":")[0], "docs/meta/y.md");
     assert.equal(taskCostLines(pages, ["docs/meta/y.md"]).at(-1), "1 tagged page(s)");
     assert.deepEqual(taskCostLines([page(PLAIN)]), ["0 tagged page(s)"]);
+  });
+});
+
+describe("procedure-calls", () => {
+  // The resolver is the command's own, over a folder that holds one tagged page and one plain page.
+  const root = mkdtempSync(join(tmpdir(), "meta-docs-calls-"));
+  after(() => rmSync(root, { recursive: true, force: true }));
+  for (const [name, body] of [[FILE, tagged()], ["docs/meta/plain.md", PLAIN]] as const) {
+    mkdirSync(dirname(join(root, name)), { recursive: true });
+    writeFileSync(join(root, name), body);
+  }
+  const resolve = (args: readonly string[]) => runProcedure(args, root);
+  const CALL = "npm run -s procedure --";
+  const AGENT = ".claude/agents/worker.md";
+  /** A definition's reading list: one call per line, each in a code span. */
+  const reading = (...calls: string[]): MetaPage => page(["# Worker", "", "Read first:", "", ...calls.map((call) => `- \`${call}\`.`), ""].join("\n"), AGENT);
+  const found = (...calls: string[]) => procedureCalls([reading(...calls)], resolve);
+
+  it("passes a call of each kind: a page, a page and its tasks, ids, and a page by its path", () => {
+    assert.deepEqual(found(`${CALL} x`, `${CALL} x write-story set-priority`, `${CALL} x#priorities`, `${CALL} plain`, `${CALL} ${FILE} write-story`, `npm run procedure -- x`), []);
+  });
+  it("finds a call that names no page, with the file, the line, the call and the resolver's error", () => {
+    const result = found(`${CALL} x`, `${CALL} nope write-story`);
+    assert.deepEqual(result.map(({ note, ...rest }) => rest), [{ file: AGENT, line: 6, rule: "procedure-calls", span: `${CALL} nope write-story` }]);
+    assert.match(result[0]!.note!, /^No page nope \(.*\); the pages are plain, x$/);
+  });
+  it("finds a task the page's task table does not declare", () => {
+    const result = found(`${CALL} x write-story close-story`);
+    assert.deepEqual(brief(result), [[5, "procedure-calls", `${CALL} x write-story close-story`]]);
+    assert.match(result[0]!.note!, /x\.md: unknown task close-story; /);
+  });
+  it("finds an id that is on no section of its page", () => {
+    const result = found(`${CALL} x#priorities x#gone`);
+    assert.deepEqual(brief(result), [[5, "procedure-calls", `${CALL} x#priorities x#gone`]]);
+    assert.match(result[0]!.note!, /x\.md: no section #gone; its sections are .*#priorities/);
+  });
+  it("skips a call with a placeholder or a flag, and a mention of the command with no argument", () => {
+    const skipped = [`${CALL} NAME`, `${CALL} nope TASK…`, `${CALL} <page>`, `${CALL} nope <task>`, `${CALL} nope#ID`, `${CALL} nope …`, `${CALL} --edits docs/gone.md --runs gone`, `${CALL} nope --help`, `${CALL}`, "npm run -s procedure", "npm run -s procedure --help"];
+    assert.deepEqual(found(...skipped), []);
+  });
+  it("reads a fenced line and each command of a chain, and no call in prose outside code", () => {
+    const text = ["# Notes", "", `Prose: ${CALL} nope is no call here.`, "", "```", `${CALL} x close-story | tail -5`, `${CALL} x && ${CALL} plain#gone # a comment`, "```", ""].join("\n");
+    const result = procedureCalls([page(text, "docs/meta/notes.md")], resolve);
+    assert.deepEqual(brief(result), [[6, "procedure-calls", `${CALL} x close-story`], [7, "procedure-calls", `${CALL} plain#gone`]]);
+  });
+  it("ends a call's arguments at the backtick or the quote that closes it on a fenced line", () => {
+    const text = ["```", `read one with \`${CALL} x#priorities\` or "${CALL} plain"`, "```", ""].join("\n");
+    assert.deepEqual(procedureCalls([page(text)], resolve), []);
+  });
+  it("resolves a call once however many pages hold it, and finds it on each", () => {
+    const asked: string[] = [];
+    const fake = (args: readonly string[]): ProcedureOutcome => {
+      asked.push(args.join(" "));
+      return args[0] === "gone" ? { code: 2, errors: ["a tag problem", "no such page"] } : { code: 0, errors: ["a tag problem"] };
+    };
+    const pages = [reading(`${CALL} gone`, `${CALL} x`), page(`Run \`${CALL} gone\` and \`${CALL} x\`.\n`, "docs/meta/y.md")];
+    const result = procedureCalls(pages, fake);
+    assert.deepEqual(asked, ["gone", "x"]);
+    assert.deepEqual(result.map((f) => [f.file, f.line, f.note]), [[AGENT, 5, "no such page"], ["docs/meta/y.md", 1, "no such page"]]);
+  });
+  it("gives the first error line of a call that is no call, and the exit code when there is none", () => {
+    const result = found(`${CALL} x#priorities plain`);
+    assert.equal(result[0]!.note, "plain: write PAGE#ID for each section");
+    assert.equal(procedureCalls([reading(`${CALL} x`)], () => ({ code: 3, errors: [] }))[0]!.note, "exit code 3");
   });
 });
