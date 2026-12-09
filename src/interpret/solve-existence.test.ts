@@ -1,4 +1,4 @@
-/** Solver tests: existence with `vuzuvem` (predication.md#existence; docs/meta/solver.md row 14, row 9). */
+/** Solver tests: existence with `vuzuvem` (predication.md#existence; row 14, row 9). */
 import assert from "node:assert/strict";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -26,7 +26,7 @@ const fixture = new Map(
 const ask = async (label: string, question: string, widen: boolean) =>
   (await follows(logOf(fixture.get(label)!), readText(question, tables)[0]!, { lexicon: tables, widen })).verdict;
 
-describe("translate: a numeric prefix on a kind (solver.md row 60, numeric-derivation.md#numeric-derivation)", () => {
+describe("translate: a numeric prefix on a kind (row 60,numeric-derivation.md#numeric-derivation)", () => {
   it("the kind is px(B, K), with head(px(B, K), K) for a body that keeps the kind", () => {
     const t = program("zazozon dragexezuyol vayebel.");
     assert.deepEqual(t.left, []);

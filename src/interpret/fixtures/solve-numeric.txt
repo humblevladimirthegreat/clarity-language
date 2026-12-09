@@ -1,4 +1,4 @@
-# Solver fixture: a numeric prefix on a kind is px(B, K), never its root (solver.md row 60, numeric-derivation.md).
+# Solver fixture: a numeric prefix on a kind is px(B, K), never its root (row 60,numeric-derivation.md).
 # Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # n1 never answers "sees a five-part speech"; it answers "sees a speech" only with widen. n3 is a speech only with widen.
 # n2 and n4 (quasi-) never answer for their root, with widen too: no head fact.
