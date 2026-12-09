@@ -14,7 +14,7 @@
     "docs/meta/interpreter.md": 7050,
     "docs/meta/language-name.md": 250,
     "docs/meta/learning-levels.md": 3450,
-    "docs/meta/meta-docs.md": 1950,
+    "docs/meta/meta-docs.md": 2350,
     "docs/meta/mind-map.md": 1000,
     "docs/meta/orientation-style.md": 4550,
     "docs/meta/parser-pipeline.md": 1650,
@@ -45,7 +45,7 @@
   "sections": {
     "AGENTS.md": {
       "## Tooling notes": 1928,
-      "### Grammar (learner-facing, `docs/grammar/`)": 2244
+      "### Grammar (learner-facing, `docs/grammar/`)": 2223
     },
     "docs/meta/procedures/conducting.md": {
       "## Commits": 1508,
