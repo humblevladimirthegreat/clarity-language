@@ -1,0 +1,41 @@
+/** The pages the meta-docs lint scans: the tracked guidance pages under `docs/meta/`, `AGENTS.md` and the agent definitions, without the record files. */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import type { MetaPage } from "./meta-docs-types.ts";
+
+/** The record files (docs/meta/meta-docs.md, *Record files*): logs, not guidance, so no rule reads them. */
+export const RECORD_FILES: readonly string[] = [
+  "docs/meta/optimization-ledger.md",
+  "docs/meta/design-decisions.md",
+  "docs/meta/unassigned-reserved.md",
+  "docs/meta/syntax-test-corpus.md",
+  "docs/meta/syntax-test-results.md",
+  "docs/meta/cool-features.md",
+  "docs/meta/cool-features-archive.md",
+  "docs/meta/lexicon-review.md",
+];
+
+/** Git pathspecs for the scanned pages. `:(glob)` keeps `*` inside one folder. */
+const PAGE_SPECS = ["AGENTS.md", ":(glob).claude/agents/*.md", ":(glob)docs/meta/*.md", ":(glob)docs/meta/procedures/*.md"];
+const PAGE_SHAPES = [/^AGENTS\.md$/, /^\.claude\/agents\/[^/]+\.md$/, /^docs\/meta\/[^/]+\.md$/, /^docs\/meta\/procedures\/[^/]+\.md$/];
+
+/** Whether a repo-relative path (forward slashes) is a page the lint scans. Says nothing on whether git tracks it. */
+export function isMetaPage(file: string): boolean {
+  return PAGE_SHAPES.some((shape) => shape.test(file)) && !RECORD_FILES.includes(file);
+}
+
+/** The scanned pages that git tracks and the working tree holds, repo-relative with forward slashes, sorted. */
+export function metaPageFiles(root: string): string[] {
+  const listed = execFileSync("git", ["ls-files", "-z", "--", ...PAGE_SPECS], { cwd: root, encoding: "utf8" });
+  return listed
+    .split("\0")
+    .filter((file) => file && isMetaPage(file) && existsSync(join(root, file)))
+    .sort();
+}
+
+/** Every scanned page with its text. */
+export function loadMetaPages(root: string): MetaPage[] {
+  return metaPageFiles(root).map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
+}

@@ -292,7 +292,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "094c652b8d3b",
+    "hash": "41b7248c8a41",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -755,6 +755,33 @@
     "hash": "294cb66f888d",
     "reads": []
   },
+  "scripts/lib/meta-docs-code-cites.test.ts": {
+    "hash": "2a54b40d91db",
+    "reads": []
+  },
+  "scripts/lib/meta-docs-commands.test.ts": {
+    "hash": "904208a08c97",
+    "reads": []
+  },
+  "scripts/lib/meta-docs-content.test.ts": {
+    "hash": "165a717b7d51",
+    "reads": []
+  },
+  "scripts/lib/meta-docs-identifiers.test.ts": {
+    "hash": "420cf2b6882e",
+    "reads": []
+  },
+  "scripts/lib/meta-docs-paths.test.ts": {
+    "hash": "2607cd3d4a04",
+    "reads": [
+      "AGENTS.md",
+      "docs/meta/no-such-page.md"
+    ]
+  },
+  "scripts/lib/meta-docs-shape.test.ts": {
+    "hash": "5adf85f62d12",
+    "reads": []
+  },
   "scripts/lib/metaphor-assign-data.test.ts": {
     "hash": "e9d48835a61f",
     "reads": []
@@ -1134,6 +1161,104 @@
       "docs/grammar/intermediate/viewpoint.md",
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md"
+    ]
+  },
+  "scripts/lint-meta-docs.test.ts": {
+    "hash": "55c1aeb2be7c",
+    "reads": [
+      "AGENTS.md",
+      "TODO.md",
+      "docs",
+      "docs/examples",
+      "docs/grammar",
+      "docs/grammar/*/NAME.md",
+      "docs/grammar/<file>.md",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/beginner/can-and-cant.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/fill-ask-jobs.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/pronouns.md",
+      "docs/grammar/beginner/root-tails.md",
+      "docs/grammar/cheat-sheets",
+      "docs/grammar/cheat-sheets/consonants.md",
+      "docs/grammar/claritish",
+      "docs/grammar/claritish/cheat-sheet.md",
+      "docs/grammar/claritish/flashcards.md",
+      "docs/grammar/english.md",
+      "docs/grammar/flashcards.md",
+      "docs/grammar/inspect.md",
+      "docs/grammar/intermediate/dated-channel.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/measures-and-percent.md",
+      "docs/grammar/intermediate/ranges.md",
+      "docs/grammar/intermediate/role-parts.md",
+      "docs/grammar/intermediate/tone-marks.md",
+      "docs/grammar/intermediate/universals-domains.md",
+      "docs/grammar/intermediate/word-reach.md",
+      "docs/grammar/introduction.md",
+      "docs/grammar/joins.md",
+      "docs/grammar/lexicon.md",
+      "docs/grammar/pegs.md",
+      "docs/grammar/purpose.md",
+      "docs/grammar/questions.md",
+      "docs/grammar/say-people-places.md",
+      "docs/grammar/terminology.md",
+      "docs/grammar/wizard.md",
+      "docs/grammar/word-endings.md",
+      "docs/grammar/{beginner,intermediate,advanced}",
+      "docs/meta",
+      "docs/meta/ageben-spec.md",
+      "docs/meta/agents-md.md",
+      "docs/meta/claritish-editor-data.md",
+      "docs/meta/claritish-style.md",
+      "docs/meta/code-layout.md",
+      "docs/meta/cool-features-archive.md",
+      "docs/meta/cool-features.md",
+      "docs/meta/design-decisions.md",
+      "docs/meta/doc-style.md",
+      "docs/meta/feature-criteria.md",
+      "docs/meta/flashcards.md",
+      "docs/meta/glosses.md",
+      "docs/meta/grammar-docs.md",
+      "docs/meta/grammar-tables.md",
+      "docs/meta/interpreter.md",
+      "docs/meta/language-name.md",
+      "docs/meta/learning-levels.md",
+      "docs/meta/lexicon-review.md",
+      "docs/meta/meta-docs.md",
+      "docs/meta/mind-map.md",
+      "docs/meta/optimization-ledger.md",
+      "docs/meta/orientation-style.md",
+      "docs/meta/parser-pipeline.md",
+      "docs/meta/procedures",
+      "docs/meta/procedures/backlog.md",
+      "docs/meta/procedures/cheat-sheets.md",
+      "docs/meta/procedures/cloud-runs.md",
+      "docs/meta/procedures/conducting.md",
+      "docs/meta/procedures/drill-generation.md",
+      "docs/meta/procedures/english-helper.md",
+      "docs/meta/procedures/ideas.md",
+      "docs/meta/procedures/lexicon.md",
+      "docs/meta/procedures/optimizations.md",
+      "docs/meta/procedures/planning.md",
+      "docs/meta/procedures/queues.md",
+      "docs/meta/procedures/read-ageben.md",
+      "docs/meta/procedures/restructure-sittings.md",
+      "docs/meta/procedures/retie.md",
+      "docs/meta/procedures/runs.md",
+      "docs/meta/realizer.md",
+      "docs/meta/releases.md",
+      "docs/meta/site-redirects.md",
+      "docs/meta/solver.md",
+      "docs/meta/syntax-test-corpus.md",
+      "docs/meta/syntax-test-results.md",
+      "docs/meta/translation-exercises.md",
+      "docs/meta/unassigned-reserved.md",
+      "docs/meta/wizard-game.md",
+      "docs/proposals"
     ]
   },
   "scripts/lint-unused-results.test.ts": {

@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Reads docs/meta/optimization-ledger.md, the record of applied optimizations and of the
- * opportunities retros have found (`optimization-ledger.md#ledger`).
+ * opportunities retros have found (`optimizations.md#ledger`).
  *
  *   npm run -s optimization-ledger -- --open           one line per entry in trial, deferred or regressed, and per open opportunity
  *   npm run -s optimization-ledger -- --opportunities  one line per open opportunity

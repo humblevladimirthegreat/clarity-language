@@ -44,7 +44,7 @@ Grep is fine for a fixed spelling. For grammar questions use **`node scripts/fin
 
 **Free glosses to check.** A rewrite changes the Ageben and its morph gloss, not the English next to it. The dry run and the `--write` report list each rewritten example that has a free gloss beside it under *check the free gloss*, with the count, and `--json` carries them. Read each one and fix the English by hand where the meaning moved.
 
-**Paths.** Default paths are `docs/grammar` and `docs/examples`; pass `src`, `scripts`, `docs/meta`, or a `.tsv` to walk string literals and TSV cells (`src/retie/` is skipped). `--write` patches docs, TSV, and non-test source; pass `--tests` to include `*.test.ts` (assertions next to a literal stay). `--write` leaves a span that does not reparse and still writes the rest of the file.
+**Paths.** The default path is `docs/grammar`; pass `src`, `scripts`, `docs/meta`, or a `.tsv` to walk string literals and TSV cells (`src/retie/` is skipped). `--write` patches docs, TSV, and non-test source; pass `--tests` to include `*.test.ts` (assertions next to a literal stay). `--write` leaves a span that does not reparse and still writes the rest of the file.
 
 Series-letter examples are not a retie: use `find.mjs --map`; `retie-docs` still will not catch them.
 

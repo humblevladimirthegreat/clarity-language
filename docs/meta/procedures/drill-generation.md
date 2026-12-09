@@ -5,7 +5,7 @@ Executable editor policy: add or replace end-of-stage checkpoints on learner gra
 **How to invoke.** Point here and name a grammar file (or one stage). No extra prompt is required:
 
 - *Execute [drill-generation.md](drill-generation.md) to generate the drills for `joins.md`.*
-- *… for `docs/grammar/questions.md` Intermediate.*
+- *… for `docs/grammar/beginner/questions.md` Intermediate.*
 - *… for core Beginner* (already exists — skip unless asked to replace).
 
 This page owns **path allowlist** (with each checkpoint's [setting](#settings)), **example root bank**, item counts, **generation procedure**, and the [level review](#level-review) procedure. Drill *shape* (spoiler template, decision items, bank, house names, [checkpoint setting](../translation-exercises.md#checkpoint-setting)) stays in [translation-exercises.md](../translation-exercises.md). Stages: [learning-levels.md](../learning-levels.md#cross-doc-path). Example prose: [grammar-docs.md](../grammar-docs.md). Grammar pages must **not** link here.
@@ -17,7 +17,7 @@ Run these steps in order. Stop if a step says stop.
 
 ### 1. Resolve the target
 
-Parse the user’s file/stage from their message. Accept `joins`, `joins.md`, `docs/grammar/joins.md`. Optional stage word: **Beginner** / **Intermediate** / **Advanced**.
+Parse the user’s file/stage from their message. Accept `joins`, `joins.md`, `docs/grammar/beginner/joins.md`. Optional stage word: **Beginner** / **Intermediate** / **Advanced**.
 
 | Target | Action |
 |--------|--------|
@@ -54,7 +54,7 @@ Find the row(s) in the [allowlist](#allowlist).
 - `data/lexicon-published.csv` (and overlays / compounds CSVs) to certify a setting English gloss has a published stem
 - `npm run core-vocabulary -- --for <page>.md:<band>`, to pick **New words** and **Review**. It lists the core roots this checkpoint may introduce, the next later core roots a setting could pull forward, and the earlier core roots ranked by how many checkpoints have passed since a bank last used them. Take review roots from the top of that list unless the setting needs others
 
-**Do not open** later path files, later stages of this file, or `docs/examples/` for item ideas. Do not browse the lexicon for roots the items will not use, beyond the core column.
+**Do not open** later path files or later stages of this file for item ideas. Do not browse the lexicon for roots the items will not use, beyond the core column.
 
 If this stage’s own examples leak a later form (e.g. MAY + **`yem`** before core Intermediate), **do not copy the leak**. Use a legal recycle form instead.
 

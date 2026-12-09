@@ -102,6 +102,12 @@ describe("scopedJobs", () => {
     assert.deepEqual(LINT_JOBS.find((j) => j.label === "grammar rows")!.args.slice(-3), ["--check", "--render", "--prose"]);
   });
 
+  it("runs the meta-docs lint on every scoped run, after lint anchors", () => {
+    const labels = scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label);
+    assert.equal(labels[labels.indexOf("lint anchors") + 1], "lint meta docs");
+    assert.deepEqual(LINT_JOBS.find((j) => j.label === "lint meta docs")!.args, ["scripts/lint-meta-docs.ts"]);
+  });
+
   it("runs only the lints when nothing is scoped", () => {
     assert.deepEqual(
       scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label),

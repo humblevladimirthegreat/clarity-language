@@ -105,7 +105,8 @@ const RUN_MIN = 3;
 /** An entry this many lines long or shorter counts as short. */
 const SHORT_LINES = 2;
 
-const tokensOf = (s: string): number => Math.round(s.length / 4);
+/** The token estimate every size figure uses: a quarter of the character count. */
+export const tokensOf = (s: string): number => Math.round(s.length / 4);
 
 function isExported(node: ts.Node): boolean {
   return ts.canHaveModifiers(node) && (ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false);

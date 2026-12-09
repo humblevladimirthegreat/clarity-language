@@ -85,3 +85,21 @@ An agent definition holds:
 6. **Harness facts** that no page owns and that are costly to miss.
 
 A rule that only some launches meet goes in the brief. A hook's rule is restated only when the refused call is costly or the hook's message does not name the fix.
+
+## What the build checks
+
+`npm run lint:meta-docs` checks the references on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside.
+
+| Rule | Fails on |
+|------|----------|
+| `paths` | A backticked or linked repo path that does not exist. Skipped: a path with a placeholder (angle brackets, a glob, an ellipsis), and a backlog or plan file named by its bare filename. Under the `tmp` folder, only the tier folder must exist |
+| `commands` | An `npm run` command whose script `package.json` does not define |
+| `flags` | A flag, in the same code span as a command, that the script's source does not contain. The match is on text, so it catches a removed flag, not a changed meaning |
+| `identifiers` | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
+| `code-cites` | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
+
+To fix a failure, correct the reference, or delete its sentence when what it names is gone.
+
+An exception is for a false positive only: an entry with its reason in the rule's own file. A real dead reference gets none.
+
+`npm run lint:meta-docs -- --report` also lists the shape and content findings, which fail nothing.

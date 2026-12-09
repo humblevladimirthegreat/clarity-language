@@ -93,7 +93,7 @@ export function firstSolve(row: { solve?: SolverField | SolverField[] }): Solver
   return solvesOf(row).find((s) => "fn" in s || "rules" in s);
 }
 
-/** The anchor of a `decision`, on `design-decisions.md` unless it names its page: `design-decisions.md#id`, `#id` or `id`. */
+/** The anchor of a `decision`, on `design-decisions.md` unless it names its page: `design-decisions.md#<id>`, `#<id>` or `<id>`. */
 export const DECISIONS_PAGE = "design-decisions.md";
 export function decisionAnchor(decision: string): string {
   const hash = decision.indexOf("#");
