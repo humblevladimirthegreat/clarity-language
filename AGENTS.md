@@ -96,8 +96,8 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `solver.md` | Solver (`src/interpret/solve.ts`, `translate.ts`): adding a row, encoding, translation table (holders and say words; because, fault and contrary-to; MAY and *or* worlds), what stands, jobs, CLI. |
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, round trip (probes, reader fields), code, variants, gaps; `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |
 | `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). |
-| `mind-map.md` | Mind map: how a passage's readings become the collapsible tree (layers, badges, brackets, cross-links, shared items, pair markers, unparsed leaves), the `src/mind-map/` files, the Map view components on Inspect and `npm run mind-map`. |
-| `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `engine-diff`), and how a change to a family with rows is made. |
+| `mind-map.md` | Mind map: what the map never does, and the drawing rules by which a passage's readings become the collapsible tree. |
+| `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds and the functions that stay, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `class-row`, `solve-rows`, `engine-diff`, `rejection-of`), and how a change to a family with rows is made. |
 | `code-layout.md` | Source file size limit and its lint, test hooks and shard balance, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | Planned revisions; fold into grammar docs as work proceeds. |

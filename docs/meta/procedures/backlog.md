@@ -21,7 +21,7 @@ A **story** is one part of an epic, or a **lone story** outside any epic, planne
   "defer_until": null
 }
 ---
-The spans and causation families, per the batch template in grammar-tables.md.
+The spans and causation families.
 ```
 
 The script writes the block as JSON indented two spaces. Write it the same way by hand, so that a status change the script makes shows in a diff as that one line.

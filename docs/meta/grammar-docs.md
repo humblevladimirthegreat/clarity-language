@@ -284,7 +284,7 @@ The explanation is written for people. An agent that needs only a section's rule
 Each heading that teaches a scope-taking word carries a badge: one visible line that says the word's traits in plain words, each linked to its definition in the [glossary](../grammar/beginner/clause.md#which-covers-which).
 
 - **Where it sits.** After the heading's agent summary and its grammar-rows block, as a generated region between a `<!-- trait-badge … -->` line and `<!-- /trait-badge -->`.
-- **Where it comes from.** `npm run grammar-rows -- --render --write` writes it from the rows. Which headings carry one, and what a badge says when a heading holds several words, are in [the rows' tools](grammar-tables.md#tools).
+- **Where it comes from.** `npm run grammar-rows -- --render --write` writes it from the rows. Which headings carry one, and what a badge says when a heading holds several words, are `src/grammar/trait-badge.ts` and its test.
 - **Never by hand.** A badge that reads wrong is fixed in the rows, or in the labels in `src/grammar/trait-badge.ts`, then rendered again. The build fails on a badge that is missing or stale.
 
 ## Beginner stage shape
