@@ -98,6 +98,20 @@ describe("enforce-rows: which way a word row's slots read", () => {
     assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("thal", "th", "l"), tables)), undefined);
     assert.equal(rejection(() => enforceWordRow("stanceJoinNamed", join("van", "v", "n"), tables)), undefined);
   });
+
+  it("a row's verdict is the same on a second call: a bad id or shape still throws", () => {
+    const prefixed = (pos: string) => word(`${pos}uoxuvuvul`, pos, "l", { kind: "x", xFamily: "hookPrefix" });
+    for (let call = 0; call < 2; call++) {
+      assert.throws(() => enforceWordRow("noSuchRow", prefixed("g"), tables), /grammar row noSuchRow: no word row with a rejection/);
+    }
+    for (let call = 0; call < 2; call++) {
+      assert.throws(() => enforceWordRow("hookBeforeJoin", prefixed("g"), tables), /grammar row hookBeforeJoin: no word row with a rejection/);
+    }
+    for (let call = 0; call < 2; call++) {
+      assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("v"), tables)), "hookPrefixSlot");
+      assert.equal(rejection(() => enforceWordRow("hookPrefixSlot", prefixed("g"), tables)), undefined);
+    }
+  });
 });
 
 /** What a dispatcher call raises: the rejection id, or nothing. */
