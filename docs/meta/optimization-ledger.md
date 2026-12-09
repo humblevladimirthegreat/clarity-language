@@ -1215,3 +1215,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /briefs\/notes\/.*[Ss]ettled/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-045 Read cheat-sheet print heights from one saved report
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `7e4bf3423`, `tips-from_browser-checks.md` #1b
+- **Cause:** workers ran `lint:cheat-sheet-print` twice with no edit between to read heights (S2, S3, S4 and S4's second continuation), because each first run piped `--json --report` through `tail -60` or through `npm run` without `-s`, so the JSON came back cut off or unparseable (about 27k weighted tokens); it is also the measuring step OPT-044 points a worker to
+- **Change:** `docs/meta/procedures/cheat-sheets.md`: a *Heights* bullet under *Print breaks*: save `npm run -s lint:cheat-sheet-print -- --only ID --report --json` to `tmp/scratch/<ID>-print.json`, query that file, never pipe the JSON through `tail`, and do not run the lint again just to measure
+- **Expected:** about 27k weighted tokens per run whose workers fix cheat-sheet print breaks
+- **Watch:** workers that run `lint:cheat-sheet-print` with `--json`: whether they save it to a file with `-s` and query it, or pipe it through `tail`, and whether they rerun the lint with no edit between
+- **Harm:** a worker that reads a stale saved report after an edit instead of running the lint again, and so misjudges a split
+- **Probe:** `bash /lint:cheat-sheet-print.*--json/`
+- **Status:** trial
+- **Runs:**
