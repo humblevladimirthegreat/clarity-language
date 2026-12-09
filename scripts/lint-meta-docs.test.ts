@@ -9,6 +9,7 @@ import { isMetaPage, loadMetaPages, metaPageFiles, RECORD_FILES } from "./lib/me
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
 import { issueLines } from "./lib/verify.ts";
 import { recordFor, type SizeRecords } from "./lib/meta-docs-shape.ts";
+import { taskCostLines, type TaskSizeRecords } from "./lib/meta-docs-tasks.ts";
 import {
   CONTENT_RULES,
   findingLine,
@@ -24,6 +25,7 @@ import {
   RULES,
   runLint,
   SHAPE_RULES,
+  TASK_RULES,
 } from "./lint-meta-docs.ts";
 
 const PAGES: MetaPage[] = [
@@ -163,14 +165,15 @@ describe("the finding line", () => {
 describe("the command", () => {
   it("names each rule once, and keeps each list to its group", () => {
     assert.equal(new Set(RULES.map((rule) => rule.rule)).size, RULES.length);
-    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...CONTENT_RULES]);
+    assert.deepEqual(RULES, [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...CONTENT_RULES]);
   });
   it("registers every rule name of the contract once, each in its group's list", () => {
     const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
     assert.deepEqual(named(REFERENCE_RULES, "references"), ["paths", "commands", "flags", "identifiers", "code-cites"]);
     assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading", "section-size", "file-size"]);
+    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "task-size"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
-    assert.equal(RULES.length, 11);
+    assert.equal(RULES.length, 15);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
     const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };
@@ -243,8 +246,8 @@ describe("the command", () => {
     assert.equal(result.exitCode, 0);
     assert.deepEqual(result.err, []);
     assert.deepEqual(result.out, [
-      "AGENTS.md: references 1, shape 0, content 1",
-      "docs/meta/solver.md: references 2, shape 0, content 1",
+      "AGENTS.md: references 1, shape 0, tasks 0, content 1",
+      "docs/meta/solver.md: references 2, shape 0, tasks 0, content 1",
       "5 finding(s) in tmp/logs/meta-docs-report.txt",
     ]);
     assert.deepEqual(result.report, [
@@ -263,18 +266,18 @@ describe("the command", () => {
       run: () => [{ file: "scripts/x.ts", line: 4, rule: "code-cites", span: "docs/meta/gone.md" }],
     };
     assert.deepEqual(reportSummary(PAGES, [cites], cites.run(CTX)), [
-      "AGENTS.md: references 0, shape 0, content 0",
-      "docs/meta/solver.md: references 0, shape 0, content 0",
-      "scripts/x.ts: references 1, shape 0, content 0",
+      "AGENTS.md: references 0, shape 0, tasks 0, content 0",
+      "docs/meta/solver.md: references 0, shape 0, tasks 0, content 0",
+      "scripts/x.ts: references 1, shape 0, tasks 0, content 0",
     ]);
   });
-  it("--help states each flag, each group and both record files, and runs no rule", () => {
+  it("--help states each flag, each group and the three record files, and runs no rule", () => {
     const result = lint(options("--help"), CTX, LISTS);
     assert.equal(result.exitCode, 0);
     assert.deepEqual(result.err, []);
     const text = result.out.join("\n");
-    for (const flag of ["FILE…", "--rule NAME", "--report", "--record", "--help", "references", "shape", "content", "warning: "]) assert.ok(text.includes(flag), flag);
-    for (const file of ["scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-agent-caps.json", "tmp/logs/meta-docs-report.txt"]) assert.ok(text.includes(file), file);
+    for (const flag of ["FILE…", "--rule NAME", "--report", "--record", "--tasks", "--help", "references", "shape", "tasks ", "content", "warning: "]) assert.ok(text.includes(flag), flag);
+    for (const file of ["scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-agent-caps.json", "scripts/lib/meta-docs-task-sizes.json", "tmp/logs/meta-docs-report.txt"]) assert.ok(text.includes(file), file);
   });
 });
 
@@ -284,6 +287,7 @@ describe("the size records", () => {
     pages: [{ file, text: `## One\n\n${text}\n` }],
     sizes,
     caps: { "AGENTS.md": 100 },
+    taskSizes: { pages: {} },
   });
   it("fails a page grown past its record, and passes it once --record raises the record", () => {
     const grown = sized("x".repeat(800), { files: { "docs/meta/x.md": 150 }, sections: {} });
@@ -291,7 +295,7 @@ describe("the size records", () => {
     assert.equal(failed.exitCode, 1);
     assert.deepEqual(failed.err, ["docs/meta/x.md:1: file-size: docs/meta/x.md (202 tokens, past its record of 150 in scripts/lib/meta-docs-sizes.json)", FIX_LINES.shape]);
     const recorded = lint(options("--record", "docs/meta/x.md"), grown);
-    assert.deepEqual(recorded.out, [`docs/meta/x.md: files 150 → ${recordFor(202)}`, "1 change(s) to scripts/lib/meta-docs-sizes.json"]);
+    assert.deepEqual(recorded.out, [`docs/meta/x.md: files 150 → ${recordFor(202)}`, "1 change(s) to scripts/lib/meta-docs-sizes.json", "0 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
     assert.deepEqual(recorded.records, { files: { "docs/meta/x.md": 250 }, sections: {} });
     assert.deepEqual(lint(options(), { ...grown, sizes: recorded.records }, SHAPE_RULES), { exitCode: 0, out: ["OK: 1 pages, 3 rules, 0 warning(s)"], err: [] });
   });
@@ -312,19 +316,109 @@ describe("the size records", () => {
   });
 });
 
+describe("the tasks group", () => {
+  const FILE = "docs/meta/procedures/x.md";
+  const TEXT = [
+    "# X",
+    "",
+    "| Task | When |",
+    "|------|------|",
+    "| `write-story` | You write a story. |",
+    "",
+    "## Steps",
+    "",
+    "The steps every reader takes.",
+    "",
+    "## Writing a story",
+    "<!-- when: task=write-story; edits=docs/backlog/stories/** -->",
+    "",
+    "How a story is written. ".repeat(20),
+    "",
+  ].join("\n");
+  // The root is the repo's, for the scripts of package.json; the tracked files and the records are the test's own.
+  const ctx = (text: string, taskSizes: TaskSizeRecords): LintContext => ({
+    root: REPO_ROOT,
+    pages: [{ file: FILE, text }, { file: "docs/meta/plain.md", text: "# Plain\n\nNo tag.\n" }],
+    sizes: { files: {}, sections: {} },
+    caps: {},
+    taskSizes,
+    tracked: ["docs/backlog/stories/a.md"],
+  });
+  const recorded = lint(options("--record"), ctx(TEXT, { pages: {} }));
+
+  it("--record writes a page's task records beside its files record, and the page then passes", () => {
+    const core = recorded.taskRecords!.pages[FILE]!["(core)"]!;
+    const story = recorded.taskRecords!.pages[FILE]!["write-story"]!;
+    assert.deepEqual(recorded.taskRecords, { pages: { [FILE]: { "(core)": core, "write-story": story } } });
+    assert.ok(core > 0 && story > core && core % 50 === 0 && story % 50 === 0);
+    assert.deepEqual(recorded.out.slice(-3), [
+      `${FILE}: tasks (core) none → ${core}`,
+      `${FILE}: tasks write-story none → ${story}`,
+      "2 change(s) to scripts/lib/meta-docs-task-sizes.json",
+    ]);
+    assert.ok(Object.hasOwn(recorded.records!.files, FILE));
+    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 4 rules, 0 warning(s)"], err: [] });
+  });
+  it("--record FILE sets the named page's task records and leaves another page's alone", () => {
+    const two = ctx(TEXT, { pages: { "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });
+    two.pages.push({ file: "docs/meta/y.md", text: TEXT });
+    const result = lint(options("--record", FILE), two);
+    assert.deepEqual(result.taskRecords, { pages: { ...recorded.taskRecords!.pages, "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });
+    assert.deepEqual(Object.keys(result.taskRecords!.pages), [FILE, "docs/meta/y.md"]);
+  });
+  it("fails the build on a tasks finding on any page, with the group's fix line", () => {
+    const grown = TEXT.replace("How a story", `${"More words. ".repeat(40)}How a story`);
+    const failed = lint(options(), ctx(grown, recorded.taskRecords!), TASK_RULES);
+    assert.equal(failed.exitCode, 1);
+    assert.deepEqual(failed.out, []);
+    assert.equal(failed.err.length, 2);
+    assert.match(failed.err[0]!, /^docs\/meta\/procedures\/x\.md:5: task-size: write-story \(\d+ tokens, past its record of \d+ in scripts\/lib\/meta-docs-task-sizes\.json\)$/);
+    assert.equal(failed.err[1], FIX_LINES.tasks);
+    const raised = lint(options("--record"), ctx(grown, recorded.taskRecords!));
+    assert.deepEqual(raised.out.slice(-2), [`${FILE}: tasks write-story 200 → 300`, "1 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
+    assert.equal(lint(options(), ctx(grown, raised.taskRecords!), TASK_RULES).exitCode, 0);
+  });
+  it("fails on each rule of the group: an undeclared task, a dead glob, a misplaced tag and a size with no record", () => {
+    const bad = TEXT.replace("task=write-story; edits=docs/backlog/stories/**", "task=write-story, close-story; edits=docs/gone/**").replace("## Steps\n", "## Steps\n\n<!-- when: task=write-story -->\n");
+    const failed = lint(options(), ctx(bad, { pages: {} }), RULES.filter((rule) => rule.group === "tasks"));
+    assert.equal(failed.exitCode, 1);
+    assert.deepEqual(
+      failed.err.map((line) => line.replace(/^[^ ]+ ([a-z-]+): .*$/, "$1")),
+      ["task-size", "task-size", "tag-shape", "tag-targets", "task-names", FIX_LINES.tasks],
+    );
+    assert.match(failed.err[0]!, /holds no record for it: set it with --record docs\/meta\/procedures\/x\.md\)$/);
+  });
+  it("--tasks prints the cost table of the tagged pages and exits 0, whatever the rules would find", () => {
+    const result = lint(options("--tasks"), ctx(TEXT, { pages: {} }));
+    assert.equal(result.exitCode, 0);
+    assert.deepEqual(result.err, []);
+    assert.deepEqual(result.out, taskCostLines([{ file: FILE, text: TEXT }]));
+    assert.equal(result.out.length, 3);
+    assert.match(result.out[0]!, /^docs\/meta\/procedures\/x\.md: ~\d+t, core ~\d+t \(\d+%\), 1 task\(s\)$/);
+    assert.match(result.out[1]!, /^  write-story  ~\d+t  \d+%$/);
+    assert.equal(result.out[2], "1 tagged page(s)");
+    assert.deepEqual(lint(options("--tasks", "docs/meta/plain.md"), ctx(TEXT, { pages: {} })).out, ["0 tagged page(s)"]);
+  });
+  it("finds no tasks finding on the repo's own pages", () => {
+    const real: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };
+    assert.deepEqual(runLint(TASK_RULES, real), []);
+  });
+});
+
 describe("parseArgs", () => {
   it("reads the flags, and files from the repo root or the current folder", () => {
-    assert.deepEqual(parseArgs([], "/repo", "/repo"), { help: false, report: false, record: false, files: [] });
+    assert.deepEqual(parseArgs([], "/repo", "/repo"), { help: false, report: false, record: false, tasks: false, files: [] });
     assert.deepEqual(parseArgs(["--report", "--rule", "paths", "AGENTS.md", "./docs/meta/solver.md"], "/repo", "/repo"), {
       help: false,
       report: true,
       record: false,
+      tasks: false,
       rule: "paths",
       files: ["AGENTS.md", "docs/meta/solver.md"],
     });
     assert.deepEqual(parseArgs(["solver.md", "/repo/AGENTS.md"], "/repo/docs/meta", "/repo").files, ["docs/meta/solver.md", "AGENTS.md"]);
     assert.equal(parseArgs(["-h"], "/repo", "/repo").help, true);
-    assert.deepEqual(parseArgs(["--record", "docs/meta/solver.md"], "/repo", "/repo"), { help: false, report: false, record: true, files: ["docs/meta/solver.md"] });
+    assert.deepEqual(parseArgs(["--record", "docs/meta/solver.md"], "/repo", "/repo"), { help: false, report: false, record: true, tasks: false, files: ["docs/meta/solver.md"] });
   });
   it("throws on an unknown flag, on --rule with no name, and on --record with --report or --rule", () => {
     assert.throws(() => parseArgs(["--fix"], "/repo", "/repo"), /Unknown flag: --fix/);
@@ -332,5 +426,12 @@ describe("parseArgs", () => {
     assert.throws(() => parseArgs(["--rule", "--report"], "/repo", "/repo"), /--rule needs a rule name/);
     assert.throws(() => parseArgs(["--record", "--report"], "/repo", "/repo"), /--record takes no --report and no --rule/);
     assert.throws(() => parseArgs(["--record", "--rule", "paths"], "/repo", "/repo"), /--record takes no --report and no --rule/);
+  });
+  it("reads --tasks, and refuses it beside --record, --report or --rule", () => {
+    assert.deepEqual(parseArgs(["--tasks", "docs/meta/solver.md"], "/repo", "/repo"), { help: false, report: false, record: false, tasks: true, files: ["docs/meta/solver.md"] });
+    for (const other of [["--record"], ["--report"], ["--rule", "paths"]]) {
+      assert.throws(() => parseArgs(["--tasks", ...other], "/repo", "/repo"), /--tasks takes no --record, no --report and no --rule/);
+      assert.throws(() => parseArgs([...other, "--tasks"], "/repo", "/repo"), /--tasks takes no --record, no --report and no --rule/);
+    }
   });
 });
