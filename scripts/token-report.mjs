@@ -107,6 +107,7 @@
 //     47 re-runs with no edit, 15 log reads, 20 source greps after a failure; ~2% of spend
 //   skill listing ~19.5k characters per context, ~1.8% of spend for the synced part; 0 skills invoked
 //   subagents after the 2026-11-05 proposals.md rewrite: median peak ~64k, median cost ~137k
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -220,9 +221,12 @@ try {
   } else {
     const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
     readDirs = sessionDirs();
-    const listed = readDirs.flatMap((dir) => listTranscripts(dir, window));
+    // With --session, skip every other session's file before reading it: the repo's folders hold gigabytes of transcripts.
+    const prefixes = opts.session ? opts.session.split(",").map((s) => s.trim()).filter(Boolean) : [];
+    const others = (dir) => (prefixes.length && fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".jsonl") && !prefixes.some((p) => f.startsWith(p))).map((f) => f.slice(0, -6)) : []);
+    const listed = readDirs.flatMap((dir) => listTranscripts(dir, { ...window, skip: [...window.skip, ...others(dir)] }));
     if (opts.session) {
-      for (const p of opts.session.split(",").map((s) => s.trim()).filter(Boolean)) {
+      for (const p of prefixes) {
         if (!listed.some((x) => x.session.startsWith(p))) console.error(`warning: no transcript for session ${p}`);
       }
     }
