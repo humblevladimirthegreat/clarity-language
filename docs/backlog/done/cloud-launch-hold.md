@@ -12,7 +12,7 @@
 ---
 A held cloud launch. Today `npm run run-story -- <id> --cloud`, or **Run in cloud** in the runner UI, refuses a story the slot checks hold back beside a story under way. For example, it exits 2 with `same epic as X` when a sibling of the same epic runs locally or in the cloud (`launchBlock` in `scripts/lib/run-story-launch.ts`, which ends in `slotBlock` from `scripts/lib/run-queue-slots.ts`). This story turns that refusal into a **hold**. The launch writes the story's cloud record unfired, the story's watcher fires the routine once the slot checks let the story start, and until then the card in the runner UI shows **held**. Because a held story already has a cloud record, the local runner never takes it up: `inCloud` skips it in `pick`.
 
-**Design authority:** none. Runner tooling only. The rules are [a story in the cloud](../../meta/procedures/queues.md#a-story-in-the-cloud) and [slots](../../meta/procedures/queues.md#slots), which this story extends.
+**Design authority:** none. Runner tooling only. The rules are [a story in the cloud](../../meta/procedures/cloud-runs.md#a-story-in-the-cloud) and [slots](../../meta/procedures/queues.md#slots), which this story extends.
 
 ## Spec
 
@@ -56,7 +56,7 @@ The launch and the watcher share one function for steps 2 to 4, so the two paths
 
 ## Docs
 
-- [queues.md § a story in the cloud](../../meta/procedures/queues.md#a-story-in-the-cloud): launch step 1 holds instead of refusing on a slot check, plus a paragraph *A held launch* covering the record, the watcher's minute check and its three outcomes, the epic's place and its exception, `--cancel`, and the widened under-way count. Bring *The watcher and the landing* and *Status, landing by hand, and again* in line.
+- [cloud-runs.md § a story in the cloud](../../meta/procedures/cloud-runs.md#a-story-in-the-cloud): launch step 1 holds instead of refusing on a slot check, plus a paragraph *A held launch* covering the record, the watcher's minute check and its three outcomes, the epic's place and its exception, `--cancel`, and the widened under-way count. Bring *The watcher and the landing* and *Status, landing by hand, and again* in line.
 - [queues.md § the runner UI](../../meta/procedures/queues.md#the-runner-ui): the held card, its Cancel button and the confirm's wording.
 - [backlog.md § ready and next](../../meta/procedures/backlog.md#ready-and-next): a held story has a cloud record, so `next` passes it over with `in cloud` as now. Say that it covers held records too.
 

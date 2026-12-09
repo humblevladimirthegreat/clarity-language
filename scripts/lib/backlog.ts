@@ -39,7 +39,7 @@ export type StoryFront = StoryLinks & {
   defer_until: string | null;
   /** `true` has the runner reload on its new code after this story merges; left out otherwise. */
   reload?: boolean;
-  /** `true` marks the story safe to run in a cloud session (`queues.md#a-story-in-the-cloud`); left out, the cloud launch refuses it. */
+  /** `true` marks the story safe to run in a cloud session (`cloud-runs.md#a-story-in-the-cloud`); left out, the cloud launch refuses it. */
   cloud?: boolean;
   /**
    * `true` marks a story whose change reaches across much of the repo (`backlog.md#stories`): the runner starts it only

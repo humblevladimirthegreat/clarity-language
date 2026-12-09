@@ -1,4 +1,4 @@
-// Runs one story of the product backlog in a cloud session instead of the local runner (run-story-in-cloud.md).
+// Runs one story of the product backlog in a cloud session instead of the local runner (docs/meta/procedures/cloud-runs.md).
 //
 // Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   launch, quick, in the main checkout: check the story
 //        is ready but for its priority (not done, no cloud record, `todo`, its `after` stories done, no open decision),
