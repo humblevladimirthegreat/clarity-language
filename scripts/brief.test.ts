@@ -25,6 +25,7 @@ import {
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+import { BRIEF_RULES, briefRules, type RuleContext } from "./lib/brief-rules.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { unitPaths } from "./unit-worktree.ts";
 
@@ -132,6 +133,8 @@ const unit = (id: string, over: Partial<PlanUnit> = {}): PlanUnit => ({
   conductor: false,
   ...over,
 });
+
+const ruleText = (id: string): string => BRIEF_RULES.find((rule) => rule.id === id)!.text;
 
 describe("parsePlan", () => {
   const plan = parsePlan(PHASED);
@@ -483,7 +486,7 @@ describe("the brief's parts", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("puts the nine parts in order, with no worktree for a tail unit", () => {
+  it("puts the parts in order, with no worktree for a tail unit", () => {
     const text = briefText({
       planName: "a",
       planPath: "docs/plans/active/a.md",
@@ -496,11 +499,13 @@ describe("the brief's parts", () => {
       procedure: ["- proc"],
       reserved: ["You may not edit these files:"],
       digest: plan.digest!.text,
+      checks: null,
       notes: "Probe said yes.\n",
     });
     const order = [
       "# Brief: A1, a",
       "Read `/wt/A1/src/widget.ts` now, before anything else.",
+      `\n${ruleText("stub")}\n`,
       "\n\nThe plan: `docs/plans/active/a.md`; its Open decisions start at line 12.\n\n",
       "## Worktree",
       "every Read, Edit and Write path starts `/wt/A1/`",
@@ -512,6 +517,7 @@ describe("the brief's parts", () => {
       "## Reserved",
       `## Turn cap\n\n${TURN_CAP}`,
       "\n## Rule digest\n",
+      `\n## Rules for this unit\n\n- ${ruleText("npm-test-file")}\n`,
       "## Conductor notes\n\nProbe said yes.\n",
     ].map((part) => text.indexOf(part));
     assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), String(order));
@@ -526,15 +532,141 @@ describe("the brief's parts", () => {
       procedure: [],
       reserved: [],
       digest: null,
+      checks: null,
       notes: null,
     });
     assert.doesNotMatch(tail, /## Worktree|## Linked sections|## (Epic|Story) sections|## Conductor notes|Read `/);
+    assert.ok(!tail.includes(ruleText("stub")));
     assert.match(tail, /^# Brief: A1, a\n\nThe plan: `p\.md`\.\n\n## Your unit/);
   });
 
   it("names the plan's Open decisions heading line", () => {
     assert.equal(plan.openDecisionsLine, null);
     assert.equal(parsePlan("# P\n\nIntro.\n\n## Open decisions\n\n1. One.\n").openDecisionsLine, 5);
+  });
+});
+
+describe("conditional rules", () => {
+  type Trigger = { items?: string[]; mayEdit?: string[]; paragraph?: string; checks?: string; digest?: string; stubs?: string[] };
+  const ctx = (t: Trigger = {}): RuleContext => ({
+    unit: unit("X", {
+      ...(t.items ? { items: t.items } : {}),
+      ...(t.mayEdit ? { mayEdit: t.mayEdit } : {}),
+      ...(t.paragraph ? { paragraph: t.paragraph } : {}),
+    }),
+    checks: t.checks ?? null,
+    digest: t.digest ?? null,
+    stubs: t.stubs ?? [],
+  });
+  const ids = (t: Trigger): string[] => briefRules(ctx(t)).map((rule) => rule.id);
+  /** Per rule: the triggers that apply it, and near misses that do not. */
+  const cases: Record<string, { on: Trigger[]; off: Trigger[] }> = {
+    "npm-test-file": {
+      on: [{ mayEdit: ["src/a.test.ts"] }, { mayEdit: ["scripts/a.test.mjs"] }, { items: ["(1) Check with `npm test -- src/a.test.ts`."] }],
+      off: [{ items: ["(1) Run `npm test`."] }, { checks: "- `npm test -- src/a.test.ts`" }],
+    },
+    "round-trip": {
+      on: [{ items: ["(1) Run `npm run round-trip`."] }, { checks: "- `npm run round-trip -- --check`" }, { digest: "> - Lower with `round-trip -- --lower`." }],
+      off: [{ mayEdit: ["scripts/round-trip.ts"] }, { checks: "- There is no engine item, so no `engine-diff` and no `round-trip`." }],
+    },
+    "grammar-markdown": { on: [{ mayEdit: ["docs/grammar/reference/a.md"] }], off: [{ mayEdit: ["docs/meta/a.md"] }, { items: ["(1) Edit `docs/grammar/a.md`."] }] },
+    "forward-links": {
+      on: [{ mayEdit: ["docs/grammar/beginner/a.md"] }, { mayEdit: ["docs/grammar/intermediate/a.md"] }, { mayEdit: ["docs/grammar/advanced/a.md"] }],
+      off: [{ mayEdit: ["docs/grammar/reference/a.md"] }],
+    },
+    "grammar-rows-prose": { on: [{ mayEdit: ["docs/grammar/beginner/a.md"] }], off: [{ mayEdit: ["docs/grammar/a.json"] }] },
+    "realizer-tables": {
+      on: [{ mayEdit: ["src/realize/a.ts"] }, { mayEdit: ["src/parse/gloss-leaf.ts"] }, { mayEdit: ["src/parse/gloss-leaf-table.ts"] }],
+      off: [{ mayEdit: ["src/parse/gloss.ts"] }],
+    },
+    "ageben-forms": {
+      on: [
+        { mayEdit: ["docs/grammar/a.md"] },
+        { mayEdit: ["data/lexicon-roots.csv"] },
+        { items: ["(1) Count them with `node scripts/find.mjs`."] },
+        { items: ["(1) Gloss with `node scripts/parse.mjs`."] },
+      ],
+      off: [{ mayEdit: ["data/drills.json"] }],
+    },
+    "parser-with-grammar": { on: [{ mayEdit: ["src/parse/a.ts"] }], off: [{ mayEdit: ["src/interpret/a.ts"] }] },
+    "source-size": {
+      on: [{ mayEdit: ["src/a.ts"] }, { mayEdit: ["scripts/lib/a.mjs"] }],
+      off: [{ mayEdit: ["docs/meta/a.md"] }, { mayEdit: ["data/a.ts"] }],
+    },
+    "browser-entries": { on: [{ mayEdit: ["src/parse/a.ts"] }, { mayEdit: ["src/interpret/a.ts"] }], off: [{ mayEdit: ["src/realize/a.ts"] }] },
+    "data-json": { on: [{ mayEdit: ["data/a.json"] }], off: [{ mayEdit: ["data/a.csv"] }, { mayEdit: ["scripts/a.json"] }] },
+    "split-code": {
+      on: [
+        { items: ["(1) Split `src/big.ts` along its seams."] },
+        { items: ["(1) Run `npm run move-decl` on it."] },
+        { items: ["(1) List them with `npm run -s deps`."] },
+        { items: ["(1) Move the helper code to `src/lib.ts`."] },
+      ],
+      off: [{ items: ["(1) Move the section to `docs/meta/a.md`."] }],
+    },
+    sweep: {
+      on: [{ items: ["(1) Run `npm run sweep`."] }, { checks: "- `npm run sweep -- --diff`" }],
+      off: [{ digest: "> - The sweep is the conductor's." }],
+    },
+    "reading-probe": {
+      on: [{ items: ["(1) Probe with `node scripts/reading.mjs probe`."] }, { mayEdit: ["src/interpret/a.ts"] }],
+      off: [{ mayEdit: ["src/parse/a.ts"] }],
+    },
+    "data-tests": { on: [{ mayEdit: ["data/a.csv"] }, { mayEdit: ["data/a.json"] }], off: [{ mayEdit: ["docs/data/a.md"] }] },
+    "engine-diff": {
+      on: [{ items: ["(1) Save with `npm run engine-diff -- --save`."] }, { checks: "- `npm run engine-diff -- --diff`" }, { digest: "> - Run `engine-diff`." }],
+      off: [{ mayEdit: ["scripts/engine-diff.ts"] }, { checks: "- There is no engine item, so no `engine-diff` and no `round-trip`." }],
+    },
+    flaky: { on: [{ items: ["(1) Fix the flaky test in `src/a.test.ts`."] }], off: [{ checks: "- a flaky check" }] },
+    stub: { on: [{ stubs: ["/wt/a.ts"] }], off: [{ mayEdit: ["a.ts"] }] },
+  };
+
+  it("has a case for each rule, and each rule's text is one line", () => {
+    assert.deepEqual(Object.keys(cases).sort(), BRIEF_RULES.map((rule) => rule.id).sort());
+    for (const rule of BRIEF_RULES) assert.doesNotMatch(rule.text, /\n/, rule.id);
+  });
+
+  for (const [id, { on, off }] of Object.entries(cases))
+    it(`${id}: applies on its trigger, not on a unit without it`, () => {
+      for (const t of on) assert.ok(ids(t).includes(id), `${id} on ${JSON.stringify(t)}`);
+      for (const t of [{}, ...off]) assert.ok(!ids(t).includes(id), `${id} off ${JSON.stringify(t)}`);
+    });
+
+  it("reads a prose unit's paragraph, without its agent and May edit lines, when it has no items", () => {
+    const agentLine = "Agent `worker`, `model: opus`, effort `high`. Procedure: `round-trip.md`.";
+    const paragraph = `**X Prose.**\n${agentLine}\nRun \`npm run engine-diff\` first.\n**May edit:** \`scripts/sweep.ts\`.`;
+    const got = briefRules({ unit: { paragraph, agentLine, items: [], mayEdit: ["scripts/sweep.ts"] }, checks: null, digest: null, stubs: [] });
+    assert.deepEqual(got.map((rule) => rule.id), ["source-size", "engine-diff"]);
+  });
+
+  const input = (over: Partial<Parameters<typeof briefText>[0]> = {}): string =>
+    briefText({
+      planName: "a",
+      planPath: "p.md",
+      openDecisionsLine: null,
+      unit: unit("X"),
+      worktree: null,
+      stubs: [],
+      linked: [],
+      procedure: [],
+      reserved: [],
+      digest: "> - Do the work.",
+      checks: null,
+      notes: "Notes.",
+      ...over,
+    });
+
+  it("a brief with no trigger has no rules heading and no stub rule", () => {
+    const text = input();
+    assert.doesNotMatch(text, /## Rules for this unit/);
+    assert.ok(!text.includes(ruleText("stub")));
+  });
+
+  it("prints the triggered rules after the digest, and the stub rule beside the stub lines", () => {
+    const text = input({ unit: unit("X", { mayEdit: ["data/a.json"] }), stubs: ["/wt/data/a.json"], checks: "- `npm run engine-diff -- --diff`" });
+    assert.ok(text.includes(`Read \`/wt/data/a.json\` now, before anything else.\n${ruleText("stub")}\n\nThe plan:`));
+    const rules = `## Rules for this unit\n\n- ${ruleText("data-json")}\n- ${ruleText("data-tests")}\n- ${ruleText("engine-diff")}\n\n## Conductor notes`;
+    assert.ok(text.includes(`> - Do the work.\n\n${rules}`), text);
   });
 });
 
