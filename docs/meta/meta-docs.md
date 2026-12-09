@@ -88,18 +88,24 @@ A rule that only some launches meet goes in the brief. A hook's rule is restated
 
 ## What the build checks
 
-`npm run lint:meta-docs` checks the references on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside.
+`npm run lint:meta-docs` runs three groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references or shape finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
 
-| Rule | Fails on |
-|------|----------|
-| `paths` | A backticked or linked repo path that does not exist. Skipped: a path with a placeholder (angle brackets, a glob, an ellipsis), and a backlog or plan file named by its bare filename. Under the `tmp` folder, only the tier folder must exist |
-| `commands` | An `npm run` command whose script `package.json` does not define |
-| `flags` | A flag, in the same code span as a command, that the script's source does not contain. The match is on text, so it catches a removed flag, not a changed meaning |
-| `identifiers` | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
-| `code-cites` | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
+| Rule | Group | Finds |
+|------|-------|-------|
+| `paths` | references | A backticked or linked repo path that does not exist. Skipped: a path with a placeholder (angle brackets, a glob, an ellipsis), and a backlog or plan file named by its bare filename. Under the `tmp` folder, only the tier folder must exist |
+| `commands` | references | An `npm run` command whose script `package.json` does not define |
+| `flags` | references | A flag, in the same code span as a command, that the script's source does not contain. The match is on text, so it catches a removed flag, not a changed meaning |
+| `identifiers` | references | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
+| `code-cites` | references | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
+| `anchor-on-heading` | shape | An `<a id>` that is not on its own line right under its heading |
+| `section-size` | shape | A stretch between two headings over 1,500 tokens. One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
+| `file-size` | shape | A page over its record in `scripts/lib/meta-docs-sizes.json`. A page grows past it only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
+| `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
+| `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
+| `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |
 
-To fix a failure, correct the reference, or delete its sentence when what it names is gone.
+To fix a failure, correct the reference, trim the page, or delete or reword the sentence; a reference whose target is gone loses its sentence.
 
-An exception is for a false positive only: an entry with its reason in the rule's own file. A real dead reference gets none.
+An exception is for a false positive only: an entry with its reason in the rule's own file. The content allowlist, `CONTENT_ALLOW` in `scripts/lib/meta-docs-content.ts`, holds the thresholds and timeouts a rule states. A real finding gets none.
 
-`npm run lint:meta-docs -- --report` also lists the shape and content findings, which fail nothing.
+`npm run lint:meta-docs -- --report` lists every finding, per page and group, and fails nothing.

@@ -116,7 +116,7 @@ const USAGE = [
   "Prints one line per finding, `file:line: rule: span`. The three groups of rules:",
   "  references  paths, commands, flags, identifiers, code-cites: a finding fails (stderr, exit 1)",
   `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
-  `              (files: page to tokens; sections: page to heading line to tokens) and, for AGENTS.md and each`,
+  `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
   `              agent definition, to ${CAPS_FILE}`,
   "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
   "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",

@@ -20,7 +20,7 @@ export const CAPS_FILE = "scripts/lib/meta-docs-agent-caps.json";
 
 /**
  * The size records. `files`: page path to the tokens the page may hold, for every page the caps file
- * does not hold. `sections`: page path to heading line (`(lead)` for the text before the first heading)
+ * does not hold. `sections`: page path to heading text (`(lead)` for the text before the first heading)
  * to the tokens that stretch may hold, for the stretches over {@link SECTION_TOKEN_CAP} that may shrink but not grow.
  */
 export interface SizeRecords {
