@@ -65,7 +65,6 @@ import {
 import { pageIds } from "./lint-anchors.ts";
 
 const CLARITISH = "claritish";
-const INTERPRETER = "docs/meta/interpreter.md";
 const REALIZER = "docs/meta/realizer.md";
 const CHEAT_SHEET = `${CLARITISH}/cheat-sheet.md`;
 const SKIP_DIRS = new Set([".vitepress", "node_modules", "public"]);
@@ -98,8 +97,6 @@ const READ_FILES = new Set([
   "data/closed-words.csv",
   "data/lexicon-overlays.csv",
   "data/sound-names.csv",
-  // Its link, property and pair tables carry an Anchor column that no registry here reads: listed so unknownRegistries passes them.
-  INTERPRETER,
   "src/interpret/classes.ts",
   "src/parse/scope.ts",
   "src/parse/scope-profiles.ts",
