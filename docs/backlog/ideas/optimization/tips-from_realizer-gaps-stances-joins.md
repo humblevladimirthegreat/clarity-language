@@ -23,42 +23,10 @@ This was a queue run, $12.62 and 3.9M weighted tokens in all. Planning took 7 mi
 
 ## Sketch
 
-1. **A `checks` warning when a plan's checks run something twice.** In `scripts/brief.ts`, read the plan's `### Checks` section once per run and add the warning `checks` to the phase's brief lines when either of these holds:
-   - a step runs `round-trip -- (--variants )?--check` after `--lower` of the same kind
-   - a step runs `npm test --` before the step that runs the full `verify`
-
-   The warning text names the rule ([conducting.md](../../../meta/procedures/conducting.md#commits), steps 3 and 6). The plan check already shows brief warnings to the planner before its commit, so the planner drops the step. A test in `scripts/brief.test.ts` uses this plan's two Checks lines. That is about 30 lines plus the test. It is advisory: it changes no output that other code reads. Confidence **medium**: the two patterns are the ones in this plan. The tail-then-reverify order is left to the wording below, since a regex over prose would misfire.
-   **Tier:** unattended · **Probe:** `bash /round-trip -- (--variants )?--lower/`
-
-2. **Planning wording.** Add one sentence to the checks bullet of [planning.md, the plan section](../../../meta/procedures/planning.md#the-plan-section): *the after-merge checks are conducting.md's commit order and add no step to it: no `round-trip -- --check` after `--lower`, the tail before the phase's one verify, and, when the plan already knows the build dies, only the substitute check, not the full verify first.* Confidence **medium**. This is procedure wording about which checks a plan names, which none of the unattended kinds covers. It also drops a step a plan would otherwise run, which reads close to *skips a check*.
+1. **Planning wording.** Add one sentence to the checks bullet of [planning.md, the plan section](../../../meta/procedures/planning.md#the-plan-section): *the after-merge checks are conducting.md's commit order and add no step to it: no `round-trip -- --check` after `--lower`, the tail before the phase's one verify, and, when the plan already knows the build dies, only the substitute check, not the full verify first.* Confidence **medium**. This is procedure wording about which checks a plan names, which none of the unattended kinds covers. It also drops a step a plan would otherwise run, which reads close to *skips a check*.
    **Tier:** needs-user: procedure wording on which checks a plan names, outside the unattended kinds · **Probe:** `report /verify --since.*before and after/i`
 
 ## Open questions
 
-- **Tool or wording?** Sketch 1 catches two of the four repeats mechanically and stops them at plan check. Sketch 2 covers all four but relies on the planner reading it. **Recommendation:** both. Apply sketch 1 now, and leave sketch 2 to the user. **Confidence:** medium.
+- **Tool or wording?** The `checks` warning in `brief` (OPT-043) now catches two of the four repeats mechanically: `round-trip -- --check` after `--lower`, and `npm test --` before the full verify. Sketch 1 covers all four but relies on the planner reading it. **Recommendation:** apply sketch 1 as well. **Confidence:** medium.
 - **The doomed full verify** goes away once the shared `node_modules` has `vue-tsc`. Three follow-ups already log that (the `runner-fixes.md`, `run-stats-schema.md` and `markup-next-index.md` items). This retro adds no item for it.
-
-## Ledger watch
-
-OPT-025: not exercised, the matched verify-log greps (U1, U3, U6) looked for the 16 `lint ageben` keys, not for a `no verdict` sentence
-OPT-026: not exercised, no runner session in this run-queue run; the planner and conductors read procedure pages in slices
-OPT-042: helped, the note printed in 5 of 7 unit verifies (U3, U4, U5, U7, S1). U4, U5, U7 and S1 moved on with 0 extra calls. U1 and U6 piped verify through `tail -15`, which cut the summary and the note off the top. They and U3 spent 3, 2 and 2 calls on it (about 32k weighted), against about 135k across 5 agents in the run before
-OPT-003: not exercised, probe matched nothing
-OPT-011: not exercised, probe matched nothing
-OPT-016: not exercised, probe matched nothing
-OPT-017: not exercised, probe matched nothing
-OPT-018: not exercised, probe matched nothing
-OPT-023: not exercised, probe matched nothing
-OPT-024: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-030: not exercised, probe matched nothing
-OPT-031: not exercised, probe matched nothing
-OPT-032: not exercised, probe matched nothing
-OPT-034: not exercised, probe matched nothing
-OPT-035: not exercised, probe matched nothing
-OPT-036: not exercised, probe matched nothing
-OPT-037: not exercised, probe matched nothing
-OPT-038: not exercised, probe matched nothing
-OPT-039: not exercised, probe matched nothing
-OPT-040: not exercised, probe matched nothing
-OPT-041: not exercised, probe matched nothing
