@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -14,6 +14,7 @@ import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, landingLive, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
 import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { headerHelp } from "./lib/run-queue-args.ts";
 import { parseSettings } from "./lib/run-queue-settings.ts";
 import { writeLock } from "./lib/runner-lock.ts";
 import { LANDING_SETTINGS } from "./run-story.ts";
@@ -836,5 +837,14 @@ describe("run-story watcher", () => {
     assert.equal(realGit(wt, "cat-file", "-e", `run/w:${statePath}`).ok, false);
     assert.equal(run(wt, "status", "--porcelain"), "");
     assert.equal(run(wt, "for-each-ref", "refs/original"), "");
+  });
+});
+
+describe("run-story --help", () => {
+  it("prints the header's run block, which names every mode and flag", () => {
+    const help = headerHelp(readFileSync(new URL("./run-story.ts", import.meta.url), "utf8"));
+    assert.match(help, /^Run: npm run run-story/);
+    for (const flag of ["--cloud", "--ceiling N", "--cancel", "--in-cloud", "--watch", "--land", "--again", "--status", "--help"]) assert.ok(help.includes(flag), flag);
+    assert.match(help, /without it, the\s+runner's default ceiling/);
   });
 });

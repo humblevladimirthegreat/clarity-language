@@ -1,8 +1,8 @@
-// `npm run runner-ui [-- --port N] [--verbose]`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// `npm run runner-ui` (its flags are in `USAGE` below, which `--help` prints): one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
-// (default port 4780); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
+// (the port: `USAGE`); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body); `/api/log?name=NAME&from=BYTE` answers
@@ -28,7 +28,7 @@
 // The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
 // spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
-// write as it starts and as it is answered, with its body and its answer. `--verbose` logs every request.
+// write as it starts and as it is answered, with its body and its answer.
 import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -533,10 +533,19 @@ function requestWatch(log: (line: string) => void, verbose: boolean): (req: Inco
   };
 }
 
-const USAGE = "usage: npm run runner-ui [-- --port N] [--verbose]";
+export const USAGE = [
+  "usage: npm run runner-ui [-- --port N] [--verbose]",
+  `  --port N    serve the page on 127.0.0.1:N (default ${DEFAULT_PORT}); from a container, forward the port`,
+  "  --verbose   log every request to the terminal, not only failures, slow answers and quiet spells",
+  "  --help, -h  print this and exit",
+].join("\n");
 
-/** The port `--port N` names (the default without it) and `--verbose`, or a message for a bad argument. */
-function parseArgs(args: string[]): { port: number; verbose: boolean } | string {
+/**
+ * The port `--port N` names (the default without it) and `--verbose`; `{ help: true }` when `--help` or `-h` is
+ * anywhere, before any other check; or a message for a bad argument.
+ */
+export function parseArgs(args: string[]): { port: number; verbose: boolean } | { help: true } | string {
+  if (args.includes("--help") || args.includes("-h")) return { help: true };
   const i = args.indexOf("--port");
   const unknown = args.filter((a, j) => a !== "--port" && a !== "--verbose" && (i < 0 || j !== i + 1));
   if (unknown.length) return `runner-ui: unknown argument ${unknown[0]}\n${USAGE}`;
@@ -556,6 +565,10 @@ async function main(): Promise<void> {
   if (typeof args === "string") {
     console.error(args);
     process.exit(2);
+  }
+  if ("help" in args) {
+    console.log(USAGE);
+    process.exit(0);
   }
   const { port, verbose } = args;
   const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose }).catch((e: unknown) => {

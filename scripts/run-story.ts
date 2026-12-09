@@ -15,8 +15,7 @@
 //        docs/backlog/stories/; run `npm ci` when node_modules is missing; then the runner's steps on the one story,
 //        with `--resume` semantics (a recorded stop is cleared and logged), in the clone, which is the main checkout
 //        and the run worktree at once, on `run/<id>` (from `origin/run/<id>` when the branch is there, a re-fire after
-//        a lost session, else `origin/main`); the ceiling is `--ceiling`, else the runner's default from a reading at
-//        start; push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
+//        a lost session, else `origin/main`); push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
 //        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
 //        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to the
 //        state file's `cloudLog`
@@ -30,18 +29,20 @@
 //        watcher's process group; refuses a record that fired, since a session is running
 //      npm run run-story -- --status [<id>]   each story with a cloud record (one story's with an id): its session URL,
 //        when it was fired, whether its watcher is alive, and the branch's status, phase and any stop
+//      npm run run-story -- --help (-h)   print this and exit
 // A story in the cloud counts as under way: `next` and the runner's `pick` pass it over, and the launch's slot checks
 // count it as the runner's do.
-//   --ceiling  the share of the 7-day window the cloud run may fill, an integer from 1 to 99
+//   --ceiling N  the share of the 7-day window the cloud run may fill, an integer from 1 to 99; without it, the
+//              runner's default ceiling from a usage reading at the cloud run's start
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, mkdirSync } from "node:fs";
+import { createWriteStream, mkdirSync, readFileSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
-import { logStamp } from "./lib/run-queue-args.ts";
+import { headerHelp, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
@@ -154,6 +155,10 @@ async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<
 
 async function main(): Promise<number> {
   let args: StoryArgs;
+  if (wantsHelp(process.argv.slice(2))) {
+    process.stdout.write(headerHelp(readFileSync(new URL(import.meta.url), "utf8")));
+    return 0;
+  }
   try {
     args = parseStoryArgs(process.argv.slice(2));
   } catch (error) {

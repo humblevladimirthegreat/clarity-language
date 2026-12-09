@@ -10,7 +10,7 @@ import { type Story, storyText } from "./lib/backlog.ts";
 import { EPICS_READY_DIR, STORIES_DIR, storyStateFile } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
-import { createRunnerUi } from "./runner-ui.ts";
+import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
 import {
   backlogWhere,
   cancelAction,
@@ -857,5 +857,14 @@ describe("runner-ui page", () => {
     assert.equal(stopWhen("after-story", true), "clear");
     assert.equal(stopWhen("now", false), "now");
     assert.equal(stopWhen("after-story", false), "after-story");
+  });
+});
+
+describe("runner-ui --help", () => {
+  it("comes before any other check and names every flag with the port's default", () => {
+    assert.deepEqual(parseUiArgs(["--port", "nope", "--help"]), { help: true });
+    assert.deepEqual(parseUiArgs(["-h"]), { help: true });
+    assert.deepEqual(parseUiArgs(["--port", "5000"]), { port: 5000, verbose: false });
+    for (const word of ["--port N", "default 4780", "--verbose", "--help"]) assert.ok(UI_USAGE.includes(word), word);
   });
 });

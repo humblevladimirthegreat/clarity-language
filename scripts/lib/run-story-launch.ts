@@ -25,7 +25,7 @@ import { alive, isRunning, readLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 
 export const STORY_USAGE =
-  "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel | --status [<id>]" +
+  "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel | --status [<id>] | --help" +
   " (N an integer from 1 to 99)";
 
 /** One `run-story` command line, by mode. */
