@@ -112,6 +112,7 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 |------|------------|
 | Parse an Ageben sentence, work out what one means, search examples by construction, rewrite doc examples after a grammar change, find a form from an English cue, `grammar-check` after a parser rule change | `read-ageben.md` |
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
+| Run a paid model eval of the English helper | `english-helper-eval.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
 | Measure, peel, or move sittings and H3s | `restructure-sittings.md` |
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |

@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-07). Found by the paid check of plan `agent-summaries.md` (phase 3). Nothing to build yet: the helper keeps the section rules on by default, as that plan's decision 1 says.
 
-**Related:** [English helper quality](../../meta/procedures/english-helper.md) ([batches](../../meta/procedures/english-helper.md#batches), [oracle ablations](../../meta/procedures/english-helper.md#oracle-ablations)), [agent summaries](../../meta/grammar-docs.md#agent-summaries); code `scripts/english-helper-eval.ts` (`--variant summaries`, `--compare --variants`), `src/english-helper/llm-prompt.ts` (`summaryLines`, `SUMMARY_CAP`).
+**Related:** [English helper quality](../../meta/procedures/english-helper.md) ([batches](../../meta/procedures/english-helper-eval.md#batches), [oracle ablations](../../meta/procedures/english-helper-eval.md#oracle-ablations)), [agent summaries](../../meta/grammar-docs.md#agent-summaries); code `scripts/english-helper-eval.ts` (`--variant summaries`, `--compare --variants`), `src/english-helper/llm-prompt.ts` (`summaryLines`, `SUMMARY_CAP`).
 
 ## Problem
 
