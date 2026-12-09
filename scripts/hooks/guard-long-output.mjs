@@ -10,7 +10,9 @@
  * lines: read it in slices instead. Allowed: `cat x.md | grep …`,
  * `cat > x.md <<EOF`, `sed -n 'A,Bp'`, `grep`, `head`, `tail`, and files
  * outside the guarded paths. The `style-editor` subagent is exempt: it reads
- * whole lesson pages to reword them (the hook input's `agent_type`).
+ * whole lesson pages to reword them (the hook input's `agent_type`). When the
+ * first file opens with a task table, the message names the resolver
+ * (`npm run -s procedure`) in place of the outline.
  *
  * Raw test runs. `tsx --test` or `node --test` (also through `npx`) whose
  * output reaches the transcript: a failure prints every assertion's whole
@@ -91,6 +93,77 @@ export function lineCount(file) {
   }
 }
 
+/**
+ * Whether the page's lead holds a task table, by the rule of `taskTable` in scripts/lib/procedure-sections.ts
+ * (a plain .mjs cannot import it): before the first heading of level 2 or deeper, outside a fence, the first
+ * row of a table whose first cell is `Task`, followed by a separator row.
+ */
+export function hasTaskTable(text) {
+  const lines = text.split("\n");
+  let fence = null;
+  const isRow = (line) => line !== undefined && line.trimStart().startsWith("|");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const mark = /^\s*(```|~~~)/.exec(line);
+    if (mark) {
+      if (fence === null) fence = mark[1];
+      else if (mark[1] === fence) fence = null;
+      continue;
+    }
+    if (fence !== null) continue;
+    if (/^#{2,6}\s/.test(line)) return false;
+    if (!isRow(line) || (i > 0 && isRow(lines[i - 1]))) continue;
+    const next = lines[i + 1];
+    if (!isRow(next) || !/^\|?\s*:?-+/.test(next.trim())) continue;
+    const first = line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/)[0].trim();
+    if (first === "Task") return true;
+  }
+  return false;
+}
+
+/**
+ * The argument that names this page to `npm run -s procedure`, or null when the page has no task table. It follows
+ * `pageArg` in scripts/procedure.ts: the bare name for a page under docs/meta/procedures/, and for one under
+ * docs/meta/ that no procedure shadows, else the path from the checkout `own`.
+ */
+export function procedureArg(file, own) {
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+  if (!hasTaskTable(text)) return null;
+  const rel = relative(own, file).split("\\").join("/");
+  const m = /^docs\/meta\/(procedures\/)?([^/]+)\.md$/.exec(rel);
+  if (!m) return rel;
+  if (m[1] === undefined && existsSync(join(own, "docs", "meta", "procedures", `${m[2]}.md`))) return rel;
+  return m[2];
+}
+
+/** The resolver calls for a page that has a task table, in place of the outline advice. */
+export function procedureAdvice(arg) {
+  return (
+    `Print its task table first: npm run -s procedure -- ${arg}\n` +
+    `Then print the sections of the task you are on: npm run -s procedure -- ${arg} TASK… ` +
+    `(one section by its id: npm run -s procedure -- ${arg}#ID), and follow what it prints.`
+  );
+}
+
+/** The long-Markdown refusal: the files as `check` lists them, and the first file's `procedureArg`. */
+export function markdownRefusal(offenders, arg) {
+  const list = offenders.map(([f, n]) => `${f} (${n} lines)`).join(", ");
+  const first = offenders[0][0];
+  const head = `Blocked: this prints ${list} whole (over ${LIMIT} lines in one call). `;
+  if (arg !== null) return `${head}${procedureAdvice(arg)}\n`;
+  return (
+    head +
+    `List the headings with line ranges first: npm run -s outline -- ${first}\n` +
+    `Then read only the ranges you need, one file per call: sed -n 'A,Bp' ${first} ` +
+    `(or the Read tool with offset and limit).\n`
+  );
+}
+
 /** `npm run` scripts that take minutes; with `npm test`, two of them in one subagent call are blocked. */
 const LONG_SCRIPTS = new Set(["verify", "build", "grammar-check", "round-trip"]);
 /** Agent types whose prompt cache outlives a long check (a `claude -p` session caches for an hour). */
@@ -152,7 +225,7 @@ export function check(command, cwd, root, agentType) {
         .map((f) => [f, checkoutOf(f, root)])
         .filter(([f, own]) => guarded(f, own));
       if (files.length === 0) return;
-      offenders.push(...files.map(([f, own]) => [relative(own, f), lineCount(f)]));
+      offenders.push(...files.map(([f, own]) => [relative(own, f), lineCount(f), f, own]));
     });
   }
   // The limit applies to the whole call: two mid-size files in one command count together.
@@ -192,14 +265,7 @@ function main() {
   }
   if (offenders.length === 0) process.exit(0);
   logFire("guard-long-output", "deny", input);
-  const list = offenders.map(([f, n]) => `${f} (${n} lines)`).join(", ");
-  const first = offenders[0][0];
-  process.stderr.write(
-    `Blocked: this prints ${list} whole (over ${LIMIT} lines in one call). ` +
-      `List the headings with line ranges first: npm run -s outline -- ${first}\n` +
-      `Then read only the ranges you need, one file per call: sed -n 'A,Bp' ${first} ` +
-      `(or the Read tool with offset and limit). A procedure you must read in full: read it alone with the Read tool.\n`,
-  );
+  process.stderr.write(markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3])));
   process.exit(2);
 }
 

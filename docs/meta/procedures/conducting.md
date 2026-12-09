@@ -2,8 +2,26 @@
 
 How the conductor (the session the user talks to, or a `conductor` agent in a [run](runs.md)) carries out a plan in **`docs/plans/`**: stopping on a finding, running workers, commits, phases, resuming, and consolidating. Writing an epic or a plan (what each holds, when it is ready, phases and units) is [planning.md](planning.md). Grammar pages must **not** link here or mention `docs/backlog/` or `docs/plans/`. A loose spec that nobody has made an epic of yet is an **idea**, written per [ideas.md](ideas.md) without reading this page.
 
+| Task | Load it with `npm run -s procedure -- conducting <task>` when you |
+|------|------|
+| `settle-decision` | settle an open decision as the conductor, or write one up for whoever settles it |
+| `apply-user-decision` | apply the recommendations the user accepted, or record the user's answer in a parked story |
+| `log-decision` | class a decision you leave open in a plan or an epic |
+| `audited-epic` | class or settle a decision of an audited epic, or write its ledger line |
+| `size-units` | size a plan's units, or decide when a worker gives way to a fresh one |
+| `run-wave` | start a phase (the baseline, the worktrees, the launches), then act on each worker's report |
+| `brief-units` | write the briefs of a phase's units |
+| `merge-wave` | commit and merge a phase's units, and run the steps after the merge to the full `verify` |
+| `commit` | commit under a plan with no units to merge, or fence a tool's large rewrite |
+| `rebase` | rebase a plan's branch onto `main`, or settle a rebase conflict |
+| `end-phase` | end a phase or stop one partway: its last steps and the consolidated plan |
+| `land-plan` | carry out a plan's last phase, or end a plan for good with work left |
+| `resume` | take up a plan at its next phase, or where a stop left it |
+| `conduct-in-session` | conduct as the session the user talks to, which has no `conductor` agent file: the steps that file and `npm run brief` cover, read beside each stage's task. Also when you change a rule an agent file restates |
+
 ## Folders and links
 <a id="folder-and-links"></a>
+<!-- when: task=apply-user-decision, settle-decision, run-wave, end-phase, land-plan, resume -->
 
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
@@ -26,6 +44,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 
 ## Open decisions
 <a id="open-decisions"></a>
+<!-- when: task=settle-decision, apply-user-decision -->
 
 - A worker settles no decision its brief does not hand it. It writes the decision up, skips the item, and carries on with the rest. The conductor sorts it into a [decision class](#decision-classes), which says who settles it.
 - Each write-up states the problem, lists the options, and ends with a **Recommendation:** the option the agent would pick and why, in a sentence or two, weighed by its effect on the learner. The recommendation saves whoever decides a round of analysis. When the agent has no basis to choose, it says so and names what would settle it. A write-up whose *If accepted* text adds a link on a stage page checks that link first with `npm run -s lint:forward-links -- --from PAGE[#ID] --to PAGE[#ID]`.
@@ -39,6 +58,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 
 ### Decision classes
 <a id="decision-classes"></a>
+<!-- when: task=settle-decision, log-decision, audited-epic -->
 
 | Class | Who settles it | Record |
 |-------|----------------|--------|
@@ -85,6 +105,7 @@ Two rules break ties:
 
 ### Settling a decision
 <a id="settling-a-decision"></a>
+<!-- when: task=settle-decision -->
 
 The conductor settles autonomous and review-later decisions itself, so that one context keeps a phase's decisions consistent with each other.
 
@@ -102,14 +123,15 @@ The items a decision unblocks then go to a fresh worker as usual. At the end of 
 
 ### Audited epics
 <a id="audited-runs"></a>
+<!-- when: task=audited-epic -->
 
-An epic whose header has the line **Decisions:** *audited* is an audited epic, and each plan built from it copies the line. The user audits the whole grammar after the work the epic belongs to, so the conductor settles nearly every decision about the language and logs it for that audit. A plan without the line follows the classes above unchanged.
+An epic whose header has the line **Decisions:** *audited* is an audited epic, and each plan built from it copies the line. The user audits the whole grammar after the work the epic belongs to, so the conductor settles nearly every decision about the language and logs it for that audit. A plan without the line follows the [classes](#decision-classes) unchanged.
 
 The user keeps what the audit cannot see or cannot undo. These stay **blocking**:
 
-- **Weaker checks**, as above. Changing or deleting a row's witness so that it passes is one of them. The audit relies on the checks.
-- **Scope**, as above. The audit reviews what exists and does not notice what was dropped.
-- **Spending**, **Public surface** and **Process**, as above.
+- **Weaker checks**, as in the classes. Changing or deleting a row's witness so that it passes is one of them. The audit relies on the checks.
+- **Scope**, as in the classes. The audit reviews what exists and does not notice what was dropped.
+- **Spending**, **Public surface** and **Process**, as in the classes.
 - **Maintainability:** a library or other dependency, or a change to a format that removes or changes what other code reads. Adding a column or an optional field is autonomous.
 - **Language identity:** it changes phonology, orthography or singability, or touches one of the psychological themes of [purpose.md](../../grammar/purpose.md) or a test in [feature-criteria.md](../feature-criteria.md).
 - **Overriding the user:** it goes against a `design-decisions.md` entry or a design goal of [purpose.md](../../grammar/purpose.md) or [introduction.md](../../grammar/introduction.md).
@@ -183,6 +205,7 @@ Workers report such findings to the conductor and stop there; they do not work a
 A blocking decision found while a plan is carried out is such a finding. Outside a run, the conductor tells the user as in step 4 and waits. In a run, step 4 is the phase report: the conductor writes the decision up under the report's **Open decisions** (each decision numbered, its options lettered, and a **Recommendation** line) and returns `BLOCKED`. It leaves the epic in `ready/` and edits neither the epic nor the story. The runner records the decision in the story's body on `main`, where the user settles it, and the run resumes with `--resume` ([a parked story](queues.md#a-parked-story)).
 
 ## Phases
+<!-- when: task=end-phase -->
 
 What a **phase** and its **tail** are, why a plan has them, and where it cuts between them is [phases](planning.md#phases) in the planning page. Each phase starts in a fresh session that reads only the consolidated plan.
 
@@ -198,11 +221,21 @@ When the user asks for a whole plan in one session, a runner starts each phase i
 
 ## Running with workers
 <a id="running-with-subagents"></a>
+<!-- when: task=conduct-in-session -->
 
 The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-editor`, and `conductor` for [runs](runs.md)) restate the parts of this page that most of their launches use, so that workers never read it: the [stop-and-alert](#stop-and-alert) findings, the stop line, reading slices, script files for scripted edits, quiet verification with the scoped `verify --changed`, the worktree rules for a unit ([step 9](#running-with-subagents)), and the report fields. A rule that only some units meet reaches the worker through its brief instead ([step 2](#running-with-subagents)). When you change one of those rules here, make the same change in every agent file and brief rule that restates it. They also start without `AGENTS.md` and restate the parts of it they use ([custom agents](../agents-md.md#custom-agents)).
 
+### Step 1: short-lived workers
+<a id="short-lived-workers"></a>
+<!-- when: task=size-units -->
+
 1. **Short-lived workers.** Give each worker one item, or two only when they read the same pages. Size a unit by the pages it reads, not by its item count: a unit that walks more than about six pages, or a whole sidebar group, splits (for example by band). More, smaller units make more, shorter phases ([phases](planning.md#phases)). Start a fresh worker when the next item reads different pages, or once its context passes the turn cap's size. A unit whose items edit several files, or a survey whose subjects read different code, splits as [the plan section](planning.md#the-plan-section) says. A unit of items that write one file carries in its brief probe output for every engine site its rows must match ([step 16](#running-with-subagents)). A brief states the turn cap as a call count and a context size, as `npm run brief` writes it (`TURN_CAP` in `scripts/brief.ts`); a brief that says only *the turn cap* gives the worker nothing to count. The call hook (`scripts/hooks/count-calls.mjs`) reminds each `worker` and `checkpoint-writer` at 40 calls and every 10 after, and says from the worker's context whether to go on or to stop at the next item boundary. The conductor briefs a fresh worker from the stopped worker's **left:** and **read:** ([step 12](#running-with-subagents)), so the continuation starts from the facts already found instead of reading the same files again. A code item whose first item boundary would come past 40 calls (a classification across a whole module, a new tree node) splits: the conductor probes the shapes first (`reading.mjs probe`, `parse.mjs`), or a probe unit maps them in an earlier phase, and the apply unit gets that output in its brief. Split by shared context, not by file: two items that read the same pages may share a worker; an item that needs new pages gets a new one. A unit that changes code whose design the plan does not settle (a new tree node, a new data shape) and also writes the prose that teaches the result splits in two: the code unit first, then a prose unit briefed from what the code produced (its forms, glosses and ids, checked with `parse.mjs`), since a code design redone midway leaves a context every prose turn would pay for again.
-2. **The item goes in a brief file.** The conductor writes each worker's brief to its own file in the session's scratchpad directory (`tmp/scratch/briefs/` when the session has none), and the prompt only names it: *Read your brief at `<path>` and follow it.*, after the stub lines below when the unit has a stub. Every prompt the conductor sends stays in its context for the rest of the phase, while the worker reads the file once, at its cold start. Build the briefs with `npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]`, or `UNIT… --write DIR` for named units such as a continuation, and `--as` for a continuation under a sub-id ([step 12](#running-with-subagents)); its `--help` says what a brief holds and in what order, all taken from the plan in the shape [the plan section](planning.md#the-plan-section) fixes. After the rule digest, the brief writes each conditional rule of `scripts/lib/brief-rules.ts` whose condition the unit meets (its items, its **May edit** paths, or the plan's checks and digest name what the rule is about), so the worker gets a rule that only some units need without its agent file carrying it. The conductor writes only the notes: `<ID>.md` in the `--notes` folder, with the probe output and earlier units' results, which the brief carries under `## Conductor notes`. In a run, before writing the notes, it reads the **Inefficient:** line of each earlier phase report of the plan (`tmp/state/full-runs/<plan>-phase-*.md`) and copies into a unit's notes any that touches its files, fixtures or checks, since the earlier phase already paid to find it. It reads only the summary line per brief, never a finished brief. The warnings on that line:
+
+### Step 2: the brief file
+<a id="the-brief-file"></a>
+<!-- when: task=brief-units -->
+
+2. **The item goes in a brief file.** The conductor writes each worker's brief to its own file in the session's scratchpad directory (`tmp/scratch/briefs/` when the session has none), and the prompt only names it: *Read your brief at `<path>` and follow it.*, after the [stub lines](#brief-item-and-files) when the unit has a stub. Every prompt the conductor sends stays in its context for the rest of the phase, while the worker reads the file once, at its cold start. Build the briefs with `npm run -s brief -- PLAN --phase ID --write DIR [--notes DIR]`, or `UNIT… --write DIR` for named units such as a continuation, and `--as` for a continuation under a sub-id ([step 12](#running-with-subagents)); its `--help` says what a brief holds and in what order, all taken from the plan in the shape [the plan section](planning.md#the-plan-section) fixes. After the rule digest, the brief writes each conditional rule of `scripts/lib/brief-rules.ts` whose condition the unit meets (its items, its **May edit** paths, or the plan's checks and digest name what the rule is about), so the worker gets a rule that only some units need without its agent file carrying it. The conductor writes only the notes: `<ID>.md` in the `--notes` folder, with the probe output and earlier units' results, which the brief carries under `## Conductor notes`. In a run, before writing the notes, it reads the **Inefficient:** line of each earlier phase report of the plan (`tmp/state/full-runs/<plan>-phase-*.md`) and copies into a unit's notes any that touches its files, fixtures or checks, since the earlier phase already paid to find it. It reads only the summary line per brief, never a finished brief. The warnings on that line:
    - `split`: more than two items and more than one file outside the editor notes on **May edit**, or two reproduction lines and more than five such files ([step 1](#running-with-subagents))
    - `large`: more such files than `LARGE_MAX_FILES` in `scripts/brief.ts`; a line on stderr says what it asks of the planner
    - `survey`: two or more items, each naming `src/` or `scripts/` files that no other item names, none of them on **May edit**: a read-only survey whose subjects read different code ([the plan section](planning.md#the-plan-section))
@@ -213,11 +246,19 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    - `cite`: a cite that names no epic file or no section of it
    - `checks`: a step of the plan's *Checks* that runs `round-trip -- --check` after `--lower` of the same kind, or `npm test --` before the full `verify`: both repeat a check of the [commit order](#commits)
 
+#### Step 2, what the brief carries: the item and its files
+<a id="brief-item-and-files"></a>
+
    The brief carries everything the worker needs to start:
    - the item's own text, copied from the plan, and the epic sections it cites
    - the check or open decision that settles it, if any
    - the files it may edit (or *none*), and how to check its work when that is not the scoped `verify` of [step 5](#running-with-subagents). For a code unit whose plan names the field or type its change reads ([the plan section](planning.md#the-plan-section)), the conductor repeats the plan's grep before writing the brief when earlier phases have edited those files, and adds the files that now carry the value. For any code unit, it also checks the plan's list against the code: `npm run -s deps -- --importers FILE` on each file the change edits, and `grep -rl` on each symbol it changes across `src/parse/grammar/`, `src/lint/` and the tests, adding what they show, since a worker that stops on a file missing from its list costs a whole cold start. `npm run brief` runs neither check, so the conductor does. A site whose only caller sits in another unit's file belongs in that unit, or the two units go in different phases. When the unit fills a stub (a file on its **May edit** list that exists with at most 20 lines, such as an empty file from a setup commit), the brief opens with one line per stub, *Read `<wt>/FILE` now, before anything else.*, and the Agent call's prompt opens with the same lines before *Read your brief at `<path>` and follow it.* A Read at the worker's second call needs no recall at its fortieth: Write refuses a file not opened with Read, and the refused content is paid for in full. When the unit moves data into `src/parse` or `src/interpret`, the brief says how the data reaches the browser entries (the tables, or a generated module), since nothing they reach may read a file ([browser entries](../code-layout.md#browser-entries)). Within a phase, a file another unit already lists moves the two units into different phases
    - a **Reserved** list: every file another unit of the phase may edit, and the registry files that are the conductor's (the plan names them; by default `DEFAULT_RESERVED` in `scripts/brief.ts`). Outside it, a worker may edit a file its list misses when its change cannot work without it and the edit settles nothing new, and reports each one under *Edited beyond the brief* (`.claude/agents/worker.md`, *Scope*)
+
+#### Step 2, what the brief carries: the rest
+<a id="brief-rest"></a>
+<!-- when: task=conduct-in-session -->
+
    - the turn cap as a call count and a context size ([step 1](#running-with-subagents))
    - for a unit that runs in a worktree, its worktree's absolute path as `npm run -s unit-worktree -- path <ID>` prints it, never a path built by hand, and the path rules of [step 9](#running-with-subagents)
    - the procedure file and headings the unit's agent line names ([the plan section](planning.md#the-plan-section)), each section read when the item that needs it starts. For a plan written without them, take the file from `AGENTS.md`'s *Procedures* table, printed by `sed -n '/^### Procedures/,/^## /p' AGENTS.md`. A hook refuses a worker's Read of a Markdown page over 150 lines with no `limit`
@@ -235,8 +276,18 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    > At 40 tool calls the call hook reports your context. Under 100k, go on with the items whose files you have read, and stop at the first item boundary once it passes 100k or when the next item needs files you have not read. When you stop, leave the tree green and report: done, **left:** (as steps), **read:** (the file ranges you read and what you found there), files touched.
 
    The conductor starts a fresh worker for what is left, briefed from its **left:** and **read:**.
+
+### Steps 3 and 4: read slices, move with tools
+<a id="read-slices-and-tools"></a>
+<!-- when: task=conduct-in-session -->
+
 3. **Read slices.** A worker lists a page's headings first (`npm run -s outline -- <file>`, or `grep -n '^#'`; `npm run page-lines -- --headings` lists only a grammar page's taught H3s), then reads only the line ranges it edits. It never opens a whole long page to move one H3.
 4. **Move with tools, not by hand.** Moves, peels, and hash rows go through `npm run move-heading` and `npm run peel-headings`, which cut the clusters, rewrite every `page.md#id` link, and write the hash rows. Never retarget links by hand. A worker's hand work is what the tools leave: Practice, the allowlist, prose seams, and placement.
+
+### Step 5: quiet verification
+<a id="quiet-verification"></a>
+<!-- when: task=run-wave -->
+
 5. **Quiet verification.** At the start of each phase the conductor starts `npm run verify -- --baseline --reuse` with `run_in_background` and a Bash timeout of 3600000 ms; its `--help` says when it reuses the last full run's keys and when it runs the full baseline. In a queue run the runner rebases the story onto `main` before each phase, so the full baseline runs in any phase whenever `main` has moved. Meanwhile the conductor reads the plan and writes the briefs, then runs `npm run unit-worktree -- add <ID>…` in the foreground with the default Bash timeout and launches the workers, without waiting for the baseline: `add` waits for nothing, and a unit's first scoped check reads the baseline from the parent checkout. Read the baseline's `BASELINE` line before the merge, as the phase's full verify needs it. When the conductor carries out a unit itself (a phase with no worker units, or a unit marked *conductor*), no `unit-worktree add` runs and the baseline builds the tree it is editing, so it makes no edit until the baseline's `BASELINE` line prints, and reads the plan's slices meanwhile.
 
    Workers check their work with `npm run verify -- --changed` (with `--allow-generate` where the brief says), plus `npm test -- FILE` for code they changed, instead of raw build and test runs, and never run the full `verify`. Its `--help` says what the scoped check runs, and which tests it leaves to the phase's full verify while unit worktrees exist. It runs one job at a time, which the [unit cap](planning.md#the-unit-cap) counts on. A change that adds or edits a test records it with `npm run test-doc-reads -- --write FILE…`. The conductor checks its own small edits between phases and after a rebase with `npm run verify -- --since REV` (`--since origin/main`). A stale generated block whose inputs the change touches counts as expected, because the conductor's `--write` runs after the merge refresh them; a worker never runs `--write`. The grammar-rows job's frame lines, the judged pages' `--prose` summaries among them, count as expected whatever changed, so a real finding comes back alone. The conductor runs the one full `verify` after the merge ([step 11](#running-with-subagents)).
@@ -246,32 +297,73 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    A worker runs each long check (`verify`, `grammar-check`, `round-trip`, `npm test`) in its own Bash call. Its prompt cache lasts five minutes, and a call that runs past that makes the next call write the whole context again; `guard-long-output.mjs` blocks a chain in any subagent but the `conductor`. A worker whose plan has a harness diff runs `npm run engine-diff -- --save --reuse` before its first engine item: it keeps a record reusable on the fork commit (one that ran clean there or on the same engine-inputs key, read from the parent checkout or the clone's shared store) instead of running the engines, and inside a unit worktree with no record of its own it first waits for the parent's lock. When its checks name `npm run sweep -- --diff`, it runs `npm run sweep -- --save` in the same call, before its first edit: the sweep record carries no commit and is often from an older tree, so a `--diff` with no save shows moves it did not make. It runs `--save` only before a second engine item in the same unit. For the check, it runs `npm run verify -- --changed` and then `npm run engine-diff -- --diff`, each in the foreground in its own Bash call; inside a unit worktree, `--diff` refuses a record not saved on the fork commit. A worker has no safe way to wait on a background run: it cannot end its turn for the completion notice, and a wait loop on `pgrep -f` matches its own command line and runs to its timeout, so `guard-wait-loop.mjs` denies one.
 
    Nobody pastes raw build output into their context. When verify reports a new error, read only that line of `tmp/logs/verify-last.log`. A failed verify ends with a `rerun: npm test -- …` line naming every test file behind its new test errors; fix them all and check with that rerun before the next verify. `npm run verify -- --last` prints every new error of the last run again without building; never start another verify to see them. A job under *baseline only* failed before the phase began and has no new error; it is not the unit's to check. A raw `npm run build` or `npm test` ends with a failure footer that names each issue's `file:line` and fix; read that, not the full log, and never rerun a failed check before editing.
+
+### Steps 6 to 8: the agent, the model, fresh workers
+<a id="agent-and-model"></a>
+<!-- when: task=conduct-in-session -->
+
 6. **Use `worker` unless a specific agent fits.** Launch each worker with `subagent_type: "worker"` (`.claude/agents/worker.md`). It has only Bash, Read, Edit, and Write and a short standing brief, while the general-purpose agent carries every tool the session has, including web and MCP tools a unit never uses, and pays for them on every turn. Use a more specific agent when one exists for the unit's task, such as `checkpoint-writer` for Practice checkpoints, `style-editor` for style reviews, and `researcher` for a read-only research unit whose result is a written report. Add a new agent under `.claude/agents/` only when several units share a standing brief the generic one lacks.
 7. **Smaller model for mechanical steps.** Rename scripts, hash-row backfills, redirect checks, and link retargets may run on a smaller model at low effort. Grammar judgment, teaching prose, Practice, placement, and audits stay on the strongest model. The plan names each unit's Agent tool `model` value (`fable`, `opus`, `sonnet`, `haiku`) and `effort` (`low` to `max`), so the setting is not a judgment call at launch, and the conductor passes both on every launch. `worker` sets neither: an omitted `model` uses the configured default subagent model, which may not be the conductor's, and an omitted `effort` uses the default. Never write "main model", and never leave either out.
 8. **Prefer fresh workers over forks.** Fork only early, while the conductor's context is still small and the fork needs most of it.
+
+### Step 9: a phase's units at once
+<a id="units-at-once"></a>
+<!-- when: task=brief-units, run-wave -->
+
 9. **Run a phase's units at once.** A phase holds up to the [unit cap](planning.md#the-unit-cap)'s units (`npm run -s unit-cap` prints it) that all start at once, each in its own worktree (`npm run unit-worktree -- add <ID>`; its `--help` gives the folder and branch, and `path <ID>` prints the path before or after `add`), plus at most one tail: a review (the style tail, an audit) that reads the merged units and runs after the merge in the conductor's checkout. A phase's units share no file and need none of each other's output. Registry files count as shared: the sidebar, redirects, the allowlist, level reviews, cheat sheets, the lexicon `core` column, the round-trip ratchet, and `AGENTS.md`. A unit that needs another's output goes in a later phase, and the conductor never reorders a phase's units or splits a phase itself. When `brief --phase` refuses a phase as over this machine's cap, stop and tell the user (a run's conductor reports `BLOCKED` and names it).
 
    A worker's `cd` does not carry over between its Bash calls, so the brief of a unit in a worktree gives the worktree's absolute path `<wt>` (from `unit-worktree path`, [step 2](#running-with-subagents)) and requires `cd <wt> && ` at the start of every Bash command and `<wt>/` on every Read, Edit and Write path. The conductor never `cd`s into a worktree, because a bare `cd` moves its whole session there; it uses `git -C <wt>` or a subshell (`( cd <wt> && … )`), and a hook refuses a bare `cd` into a worktree.
+
+### Step 10: script bulk mechanical work
+<a id="script-bulk-work"></a>
+<!-- when: task=conduct-in-session -->
+
 10. **Script bulk mechanical work.** Renames and the same edit across many files go in one script that a single worker writes, runs, and checks with one `verify`, not in one worker per row. A script that edits files goes in a file under `tmp/scratch/` (the Write tool, or a quoted `<<'EOF'` heredoc) and runs from there, so a fix-up is a small Edit, not the whole script again; `node -e` and `python -c` break on shell quoting. No hook enforces this, since a block would fire only after the script is written. Choose between the Edit tool and a script by the shape of the change, not by the task:
     - **Edit tool** when the text being replaced is short: a line, a sentence, a table row. The tool needs the exact old text, so it suits text that is cheap to quote. A script whose replacements quote the old text word for word is Edit calls in disguise, with escaping on top (backticks, `${`, `\b` in a template literal), so make those Edit calls instead, several in one response when they belong together.
     - **Script file** when whole sections are cut or replaced, or the same change repeats in many places. The script finds a section by its headings (from this heading up to that one), so it never has to reproduce the old text. Consolidating a plan is this kind of change. Have the script assert that each anchor matches exactly once, so that a miss stops it before it writes.
+
+### Steps 11 and 12: a lean conductor, short reports
+<a id="lean-conductor-and-reports"></a>
+<!-- when: task=run-wave, merge-wave -->
+
 11. **Keep the conductor lean.**
     - Read each report and `git diff --stat`, not whole diffs. Open a hunk only when a report flags it, a check fails, or the stat shows a file outside the item's list.
     - Trim command output (`2>&1 | tail -30`).
     - Run the full `verify` once per phase, after the merge ([commits](#commits)), with no `npm test` before it: its `test` job runs the same suite. Each unit is committed on its own scoped check ([step 5](#running-with-subagents)). Never repeat a green run: rerun only after the conductor's own edits (such as `AGENTS.md` Owns lines) or a fix.
 12. **Ask for short, fixed-field reports** that hold only what the conductor acts on: what moved (with ids), files touched as a count, registry edits, `AGENTS.md` Owns lines to change, the `verify` line, skips with reasons, lexicon choices, anything the conductor must run or fix, **left:** the steps not done when the worker stopped at its turn cap, **read:** beside it (the file ranges it read and the facts it found there, one line each, at most about 10, which a continuation's brief copies), and **inefficient:** anything about the run that looked wasteful ([AGENTS.md](../../../AGENTS.md), end of run). *Done* is one line. The report never narrates edits page by page, restates the brief, or lists file names: the diff and `git status` hold those. Keep it to about 150 words, plus any forms, ids or worklist a later unit is briefed from. Every later conductor turn pays for the report again. When a stopped worker's **left:** holds several subjects that read different code and do not depend on each other, the conductor briefs one continuation per subject under the sub-ids `<ID>-B`, `<ID>-C` … (`brief --as`, [step 2](#running-with-subagents)) and launches them all in one message, within the unit cap less the units still running. Each continuation writes its own worklist file, named in its notes, and the next units read them all; no step joins them into one file. This is the one way a conductor splits a unit.
+
+### Step 13: fresh contexts and style reviews
+<a id="fresh-contexts"></a>
+<!-- when: task=conduct-in-session -->
+
 13. **Pay for a fresh context where it buys something**: a new set of pages, an independent audit, or a rule about what a writer may have read. Scope an audit to what the plan changed, plus close neighbors.
     - **Batch style reviews.** A grammar edit made mid-run, such as the sentence that settles an open decision, never gets a style review of its own. It joins the plan's [style tail](planning.md#the-plan-section), which reviews every changed section in one pass. When the plan has no style tail left and the phase's grammar edits come to more than a few sentences or add a section, the conductor adds a style tail to that phase.
     - **Small edits get a self-check.** When the phase's grammar edits total a few sentences and add no section, the one who wrote them checks them against the [checklist](../doc-style.md#checklist) in `doc-style.md` and no `style-editor` runs. A brief that writes grammar prose names that checklist, so the prose is right when it lands.
-14. **Send failures back to the owner.** When a check fails, send it to the worker that made the change, if it is still under the turn and token limits in step 1. Otherwise start a fresh worker with the item, the failing `verify` lines, and the diff stat. A failure in the phase's full `verify` goes to the unit whose **May edit** list holds the file the error names. A failing test that names no file is narrowed by verifying the merge with half the units.
+
+### Step 14: failures go back to the owner
+<a id="failures-to-owner"></a>
+<!-- when: task=run-wave, merge-wave -->
+
+14. **Send failures back to the owner.** When a check fails, send it to the worker that made the change, if it is still under the turn and token limits in [step 1](#short-lived-workers). Otherwise start a fresh worker with the item, the failing `verify` lines, and the diff stat. A failure in the phase's full `verify` goes to the unit whose **May edit** list holds the file the error names. A failing test that names no file is narrowed by verifying the merge with half the units.
+
+### Step 15: one writer for `AGENTS.md` and `.claude/`
+<a id="one-writer"></a>
+<!-- when: task=conduct-in-session -->
+
 15. **Keep one writer for `AGENTS.md` and `.claude/`.** Workers never edit `AGENTS.md` or files under `.claude/`. They report each change those files need, such as an Owns line, as exact old and new text, and the conductor applies them at the end of the phase.
+
+### Step 16: probe in batches
+<a id="probe-in-batches"></a>
+<!-- when: task=brief-units -->
+
 16. **Probe in batches.** Research that tests many sentences (a triage of solver or parser gaps, a survey of what a construction reads as) costs turns, not reads, and every turn re-sends the context; a worker that probes one sentence at a time spends several calls per probe.
     - **The conductor probes what the workers share.** Before it splits the work, it runs every item through one `node scripts/reading.mjs probe` file, and pastes the compact result (each item's `left` reason or verdict) into the briefs. Items that two areas both touch go to one of them.
     - **The same for the engine code a unit must agree with.** When a code unit's rows or code must agree with engine code (spelling, parsing, a reader field, a solver or realizer site), whether or not the unit may edit it, the conductor runs one probe over 5 to 10 of the unit's samples before briefing it (for the realizer, `npm run realize -- spell` or `view`), and pastes the output into the brief. A failing probe on a layer the unit may not edit, or that is not built yet, makes the blocker its own unit, run first, instead of a discovery halfway through a worker's run. Before a brief names a fix's files from a research map, the conductor runs `npm run realize -- view` on one of its texts and checks that the `at` site it prints is in the unit's **May edit** list.
     - **The brief says to batch.** The worker writes all its probes into one `probe` file (cases separated by `---`), runs it once, and re-probes only what surprised it. It never adds `--program` to a batch: the program is for debugging one case or confirming a new row's terms, with `--case N` and `--terms a,b`. The brief asks `find.mjs` for `--all` only when the unit needs every example.
-    - **Split by the pages read**, as step 1 says: each research worker gets the grammar pages of one area, and the brief carries the shared context (the note it extends, the decisions already settled) as a digest, not as files to read in full.
+    - **Split by the pages read**, as [step 1](#short-lived-workers) says: each research worker gets the grammar pages of one area, and the brief carries the shared context (the note it extends, the decisions already settled) as a digest, not as files to read in full.
 
 ## Commits
+<!-- when: task=merge-wave, commit -->
 
 A plan carried out with workers is exempt from the usual rule that agents never commit. The conductor commits regularly, unless the plan forbids it:
 
@@ -295,10 +387,15 @@ For a phase's units ([step 9](#running-with-subagents)), the conductor commits e
 
 Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their branches.
 
-When the plan has a per-phase harness diff (`npm run engine-diff -- --diff --save`, or `npm run sweep -- --diff`), the conductor starts it in the background right before step 6's full verify and reads it after that verify; `--diff --save` writes the record only after a 0 diff, so on any difference the record stays at the phase's start. At the phase's start, after the commit that opens the phase and before `unit-worktree add`, it runs the start-of-phase save, `npm run engine-diff -- --save --reuse`, which keeps a record that ran clean on `HEAD` or on the same engine-inputs key, or takes one from the clone's shared store, and otherwise saves. It runs that save on a clean tree: it starts it after the start baseline has ended, and first runs `git status --short` and restores a generated file the baseline's build rewrote (`git checkout -- <file>`). A save on a tree with a tracked change records `clean: false`, so no unit can reuse it, and the first unit's `--save --reuse` then runs the engines under the conductor's lock while the other units wait. When a unit of the phase runs `engine-diff`, it runs the save in the foreground (Bash timeout 600000 ms) before `add`; otherwise it starts the save in the background and creates the worktrees and launches the units without waiting on it. A unit with no record of its own reads the parent checkout's, after waiting for a running save there (its `--save --reuse` first waits for the parent's lock), and its `--diff` refuses one that did not run on the commit the worktrees fork from. A continuation's notes say not to run `engine-diff -- --save --reuse`: once the conductor commits the first worker's edits in the worktree, `HEAD` is no longer the fork commit, so that command saves a new record and `--diff` refuses it. The conductor never waits on a background run with a loop: to block until a background harness diff ends, it runs `npm run engine-diff -- --wait` (or `npm run sweep -- --wait`) in the foreground.
+### The harness diff
+<a id="harness-diff"></a>
+<!-- when: task=run-wave, merge-wave -->
+
+When the plan has a per-phase harness diff (`npm run engine-diff -- --diff --save`, or `npm run sweep -- --diff`), the conductor starts it in the background right before the full verify of [commits](#commits), step 6, and reads it after that verify; `--diff --save` writes the record only after a 0 diff, so on any difference the record stays at the phase's start. At the phase's start, after the commit that opens the phase and before `unit-worktree add`, it runs the start-of-phase save, `npm run engine-diff -- --save --reuse`, which keeps a record that ran clean on `HEAD` or on the same engine-inputs key, or takes one from the clone's shared store, and otherwise saves. It runs that save on a clean tree: it starts it after the start baseline has ended, and first runs `git status --short` and restores a generated file the baseline's build rewrote (`git checkout -- <file>`). A save on a tree with a tracked change records `clean: false`, so no unit can reuse it, and the first unit's `--save --reuse` then runs the engines under the conductor's lock while the other units wait. When a unit of the phase runs `engine-diff`, it runs the save in the foreground (Bash timeout 600000 ms) before `add`; otherwise it starts the save in the background and creates the worktrees and launches the units without waiting on it. A unit with no record of its own reads the parent checkout's, after waiting for a running save there (its `--save --reuse` first waits for the parent's lock), and its `--diff` refuses one that did not run on the commit the worktrees fork from. A continuation's notes say not to run `engine-diff -- --save --reuse`: once the conductor commits the first worker's edits in the worktree, `HEAD` is no longer the fork commit, so that command saves a new record and `--diff` refuses it. The conductor never waits on a background run with a loop: to block until a background harness diff ends, it runs `npm run engine-diff -- --wait` (or `npm run sweep -- --wait`) in the foreground.
 
 ### Rebasing onto main
 <a id="rebasing-onto-main"></a>
+<!-- when: task=rebase -->
 
 Other work that lands on `main` meets a plan's work before the plan merges, not after it. Who rebases depends on what sits above the phase:
 
@@ -314,15 +411,18 @@ After a conductor's rebase, the check runs as usual. Its baseline predates the r
 
 ### Fence automated rewrites
 <a id="fence-automated-rewrites"></a>
+<!-- when: task=commit -->
 
 When a script or tool is about to make a large automated change (`retie-docs --write`, `rename-language --write`, `find.mjs … --write` with `--map`, `--replace`, `--order`, `--insert-before`, `--insert-after` or `--delete` (and `--from REV`), `convert-word --all`, `peel-band --write`, `cheat-sheet-blocks --write`, a codemod), commit the hand-made work first, then commit the tool's output on its own, then continue by hand. The tool's commit holds only what the tool wrote, so a reviewer can skim it as mechanical and anyone can revert or rerun it without losing hand edits. Name the command in that commit's message. Hand fixes the tool's review list asks for go in the next commit, not the tool's.
 
 ## Resuming
+<!-- when: task=resume -->
 
 A run resumes from the git log and the plan's Status line, either at the next phase or at the point where a stop left it. After each unit's commit, the conductor records the finished unit IDs on the plan's Status line, and after each phase, the finished phase. The next session reads the consolidated plan, the epic only through the sections its units cite, and a decision settled in a run under **Open decisions** in the story's body (`docs/backlog/stories/<id>.md`), with its **User decision** line; it saves a fresh `npm run verify -- --baseline` and starts the next unit with a fresh worker.
 
 ### Consolidate
 <a id="consolidate"></a>
+<!-- when: task=end-phase -->
 
 At the end of each [phase](#phases), and when the user says to stop partway, the conductor rewrites the plan before the session ends, so the next session reads only what it still needs. Consolidation applies to the plan only: the epic changes only by a user decision and by its Status line.
 
@@ -336,6 +436,10 @@ At the end of each [phase](#phases), and when the user says to stop partway, the
 A plan has no Background section: its problem and goals are the epic's, and the plan does not copy them.
 
 Commit the consolidated plan as the phase's last commit when the run commits ([commits](#commits)); otherwise leave it in the tree.
+
+#### A plan that lands
+<a id="a-plan-that-lands"></a>
+<!-- when: task=land-plan -->
 
 **When a plan lands**, its last phase adds *plan `x.md` landed <date>* to the epic's Status line, deletes the plan, and removes the plan's run-state folder, `docs/plans/run-state/<plan>/`, if it has one: `git rm` both in the phase's last commit, even where the plan's *Commits* section names *the consolidated plan*. The last phase does not consolidate the plan to a stub, and a run's conductor puts what the plan's Status line would have held in its phase report. The git log keeps them. The plan's *Decided by agent* entries the user has not reviewed move first to the epic's Status line, beside the *landed* clause, as they stand, under *Decided by agent* with the plan's filename, so the user still finds them. When nothing of the epic is left unplanned, it deletes the epic too; the grammar and meta docs then own the result. In a queue run the runner deletes the epic, not the conductor: it does so in the done commit of the epic's last story ([finished epics](backlog.md#finished-epics)). Unreviewed entries on a deleted epic's Status line move to the [agent decisions](backlog.md#agent-decisions) log in the same commit, and never keep the epic. In a queue run the runner also removes a plan that its last phase left behind ([the loop](queues.md#the-loop)), so the conductor's rule is unchanged; for a lone story there is no epic Status line, so the unreviewed entries go in the phase report and, when the plan is removed, to the agent decisions log.
 

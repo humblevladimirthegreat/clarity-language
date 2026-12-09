@@ -235,7 +235,7 @@
     "reads": []
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "be491d03a671",
+    "hash": "fce863930a55",
     "reads": [
       "docs/.git",
       "docs/meta/.git",
@@ -243,7 +243,7 @@
     ]
   },
   "scripts/hooks/guard-long-read.test.ts": {
-    "hash": "122367a3d7a4",
+    "hash": "25c5191d1f27",
     "reads": [
       "docs/.git",
       "docs/meta/.git",

@@ -10,8 +10,16 @@ Executable editor policy: add or replace end-of-stage checkpoints on learner gra
 
 This page owns **path allowlist** (with each checkpoint's [setting](#settings)), **example root bank**, item counts, **generation procedure**, and the [level review](#level-review) procedure. Drill *shape* (spoiler template, decision items, bank, house names, [checkpoint setting](../translation-exercises.md#checkpoint-setting)) stays in [translation-exercises.md](../translation-exercises.md). Stages: [learning-levels.md](../learning-levels.md#cross-doc-path). Example prose: [grammar-docs.md](../grammar-docs.md). Grammar pages must **not** link here.
 
+| Task | Load it with `npm run -s procedure -- drill-generation <task>` when you |
+|------|------|
+| `write-checkpoint` | write, top up or replace the checkpoint that ends a grammar sitting |
+| `write-level-review` | write or replace a level's review page |
+| `edit-allowlist` | add a row to the checkpoint allowlist, or move or change rows other than the row of a checkpoint you are writing |
+| `review-drills` | review the drills a page already has |
+
 ## Execute
 <a id="execute"></a>
+<!-- when: task=write-checkpoint -->
 
 Run these steps in order. Stop if a step says stop.
 
@@ -21,7 +29,7 @@ Parse the user’s file/stage from their message. Accept `joins`, `joins.md`, `d
 
 | Target | Action |
 |--------|--------|
-| One grammar file, no stage | Generate **every missing** checkpoint for that file (table below), **Beginner then Intermediate then Advanced** |
+| One grammar file, no stage | Generate **every missing** checkpoint for that file (its [allowlist](#allowlist) rows), **Beginner then Intermediate then Advanced** |
 | One file + one stage | Generate **only** that stage’s checkpoint |
 | Several files or “all pages” | Work through them in [path](../learning-levels.md#cross-doc-path) order, one file at a time |
 | No file | List the [generate](#allowlist) files that still lack a checkpoint, and the drill-coverage findings from the lint. Stop |
@@ -107,6 +115,7 @@ When replacing a legacy checkpoint, retarget its `core` cells and any links to `
 A sitting past **10** taught sections is too long. Split that **job** onto a sibling grammar page, each a full sitting with its own checkpoint. One band per file (peel with `npm run peel-band`); sibling splits by job when *S* > 10 still apply. Do not add an allowlist **split** row (a second checkpoint on the same sitting) unless one page must stay together. Do not add an H3 to a sitting already at 10 without splitting first. Which headings may share a sitting at all: [what one sitting holds](../grammar-docs.md#one-sitting). `npm run page-lines` counts a page's lines and each taught H3's span: headings are the split rule; line counts show whether a few long H3s are carrying the sitting.
 
 ### 6. Self-check, then lint
+<!-- when: task=write-checkpoint, write-level-review -->
 
 Run the [review checklist](#review) on your own spoilers, and `npm run core-vocabulary` for this checkpoint's new and review counts. Parse each **Pick one** form, **Fix it** correction, **What changes** sentence, and **Also correct:** variant with `node scripts/parse.mjs`, and compare each variant's morph reading to the main answer. Then run `npm test` (it checks `core` cells) and `npm run build`. The build fails when a family taught in a page band (parser-built or data) is not used by that band’s checkpoint. If it fails, fix it in the same file (usually slash-joined emphasis: write `*a* / *b*`, not `*a*/*b*`).
 
@@ -114,23 +123,25 @@ Reply with: which checkpoints you added, replaced, or skipped, the new and revie
 
 ## Level review
 <a id="level-review"></a>
+<!-- when: task=write-level-review -->
 
 One level per agent, once every stage checkpoint of that level is a `### Practice`. Shape and rules: [level reviews](../translation-exercises.md#level-reviews).
 
 1. **Target.** The level's review file ([review.md](/review), `review-intermediate.md`, `review-advanced.md`): `### Practice {#<band>-practice}`, last in that sidebar group. Add the file to that group in `docs/grammar/.vitepress/lib/reading-order.ts`, and to the review sentence in [introduction.md How to learn](../../grammar/introduction.md#how-to-learn).
-2. **Read.** Each stage checkpoint of the level in path order (`npm run core-vocabulary` lists them), its allowlist **Introduces** cell, and the teaching section that owns its main decision. Do not open later levels.
+2. **Read.** Each stage checkpoint of the level in path order (`npm run core-vocabulary` lists them), its [allowlist](#allowlist) **Introduces** cell, and the teaching section that owns its main decision. Do not open later levels.
 3. **Vocabulary.** `npm run core-vocabulary -- --for review.md:beginner` (or `review-intermediate.md:intermediate` / `review-advanced.md:advanced`); prefer the roots unused longest. Every root goes under **Review**.
 4. **Write.** One item per checkpoint, in path order within each H4, aimed at the page's main decision with words and packaging its checkpoint did not use. Choose the item type per page to meet the mix; end every answer with its **Rule:** link.
 5. **Check.** Parse every form as in [step 6](#6-self-check-then-lint), then `npm test` and `npm run build`. The build fails on a missing or wrong **Rule:** link, an uncovered page, the counts, a **New words** row, and any form taught after the level.
 
 ## Recycle
 <a id="recycle"></a>
+<!-- when: task=write-checkpoint, review-drills -->
 
 Drills depend on **what has been taught**, not on other files’ drill text.
 
 | This checkpoint | Recycle |
 |-----------------|--------|
-| **Beginner** at path *N* | All **Introduces** from **Beginner** rows with a **smaller** path number — except [same-slot siblings](#slots) |
+| **Beginner** at path *N* | All **Introduces** from **Beginner** [allowlist](#allowlist) rows with a **smaller** path number — except [same-slot siblings](#slots) |
 | **Intermediate** at path *N* | All **Beginner** Introduces on the beginner path (productive pages), **plus** **Intermediate** Introduces with a **smaller** path number, except [same-slot siblings](#slots) |
 | **Advanced** at path *N* | That Intermediate recycle, **plus** this file’s Intermediate Introduces, **plus** Advanced Introduces with a **smaller** path number, except siblings |
 
@@ -154,6 +165,7 @@ Later path numbers **may** recycle both siblings (e.g. joins Beginner may use pr
 
 ## Settings
 <a id="settings"></a>
+<!-- when: task=write-checkpoint, edit-allowlist, review-drills -->
 
 Every stage checkpoint's **Setting:** phrase is the **Setting** cell of its [allowlist](#allowlist) row. Uniqueness is **global**: no two checkpoints may share a named setting (same occasion under a different article or synonym counts). A **skip** row has **—** and does not occupy a name.
 
@@ -165,6 +177,7 @@ The build checks this (`checkpoint-inventory` in `npm run lint:ageben`): every s
 
 ### Recipe track
 <a id="recipe-track-settings"></a>
+<!-- when: task=write-checkpoint, review-drills -->
 
 Practice blocks on `say-*.md` pages are recipe-track blocks, not stage checkpoints. **Practice** is the block's H3 id. A block that holds items moved out of a stage checkpoint keeps that checkpoint's setting and names the stage file in **From**; any other block needs a setting no checkpoint or block uses. New track practice follows the same drill principles; its allowlist is the recipe's **Needs:** sections.
 
@@ -185,6 +198,7 @@ Practice blocks on `say-*.md` pages are recipe-track blocks, not stage checkpoin
 
 ## Example root bank
 <a id="root-bank"></a>
+<!-- when: task=write-checkpoint, review-drills -->
 
 Default people: [house cast](../grammar-docs.md#house-cast) — `zazozon` / `zalazun` / `zahelan` (`azozo` / `alazu` / `ahela` + **-n**). Morph: `z-Azozon` / `z-Alazun` / `z-Ahelan`.
 
@@ -221,8 +235,9 @@ A teach line may add roots that already appear in that stage’s worked examples
 
 ## Allowlist
 <a id="allowlist"></a>
+<!-- when: task=edit-allowlist -->
 
-Path numbers match [learning-levels.md](../learning-levels.md#cross-doc-path). **Introduces** = what this checkpoint may *test*. Recycle is computed from path + slots, plus **Sibling OK**.
+Path numbers match [learning-levels.md](../learning-levels.md#cross-doc-path). **Introduces** = what this checkpoint may *test*. [Recycle](#recycle) is computed from path + [slots](#slots), plus **Sibling OK**.
 
 Status: **exists** = do not overwrite; **generate** = to write (the build fails until it exists); **skip** = no checkpoint, with the reason in the notes cell. **Setting** is the checkpoint's [setting](#settings). One row per sidebar sitting, by file.
 
@@ -323,7 +338,7 @@ Read **all** Beginner first, then Intermediate in the same file order, then Adva
 | 14 | `spans-as-words.md` | Intermediate | **exists** | a courtroom | Written spans; mention marker **`glegol`** / **`glegon`**; a span as a noun (`dwuder` points back at it); spans before the noun (`gl`); one of a title **`^@`** | Top up the existing checkpoint: its quoted-question, topic-span, and act-word Fix it items moved off with their H3s to `quote-contents.md` and were dropped, so it is one decision item short, and Review *topic*, *lie*, and *walk* are unused. Scope islands are Intermediate on `scope-islands.md` |
 | 14 | `quote-contents.md` | Intermediate | **exists** | a hair salon | Act words in a quote (`d[yel …]`); topics in a quote (a cite starts with no topic; a span as an `/x/` topic word, `x@[…]`, `glegol x[…]`) | Split off `spans-as-words.md`: pick a new setting. Its courtroom items (*Does Alazun lie?*, *about the word “alede”*, `x@[onuren alazun]`, the act-word Fix it) were dropped with the split. Recycle `spans-as-words.md` (mention marker, `@`) and `topic.md` |
 | 14 | `scope-islands.md` | Intermediate | **exists** | a news ticker | **`{ … }`** scope islands | Mention is Intermediate on `spans-as-words.md` |
-| 14 | `span-nesting.md` | Advanced | **exists** | a code review | Close forms (editorial `#]` / close-all `\|]`); nesting | ]`) |
+| 14 | `span-nesting.md` | Advanced | **exists** | a code review | Close forms (editorial `#]` / close-all `\|]`); nesting | — |
 | 15 | `number-markers.md` | Intermediate | **exists** | a sports stadium | PoS on numbers; markers; endings; letter codes (`_` with letters); **one of** measure / range / percent / time if you can keep the item to that decision (ranges live on **`ranges.md`**, clock / calendar time on Beginner **`digit-strings.md`**, measures and percent on **`measures-and-percent.md`**) | Do not dump the whole Intermediate. Digitless, exponents, bare OoM, and the spoken comma live on **`digitless-exponents.md`** |
 | 15 | `digitless-exponents.md` | Intermediate | **exists** | a grain elevator | Digitless amounts (`gram` / `gral` / `grar`); *how many?* / *how big?*; exponents; bare OoM; ambient magnitude (`Ne0`); group separator | No Beginner slot. Recycle = all Beginner + numbers Intermediate (markers, endings, PoS, number as verb) |
 | 15 | `measures-and-percent.md` | Intermediate | **exists** | a pharmacy | Percent vs points; fractions; measure phrases — as taught in this stage | Top up the existing checkpoint: its letter-code and range items moved off, so it is short of Ageben → English and decision items and of review roots. Digit-string labels and clock / calendar time are Beginner on `digit-strings.md`. One topic per item |
@@ -366,6 +381,7 @@ Read **all** Beginner first, then Intermediate in the same file order, then Adva
 
 ## Leak index
 <a id="leak-index"></a>
+<!-- when: task=write-checkpoint, review-drills -->
 
 First-taught checkpoint for **morphology** agents leak most often. If this checkpoint’s path/stage is **earlier**, the form is illegal. Content roots for a [setting](../translation-exercises.md#checkpoint-setting) are not in this table.
 
@@ -457,6 +473,7 @@ First-taught checkpoint for **morphology** agents leak most often. If this check
 
 ## Review
 <a id="review"></a>
+<!-- when: task=write-checkpoint, write-level-review, review-drills -->
 
 Use this after generating, or when asked only to review a file’s drills.
 
@@ -464,12 +481,12 @@ For each spoiler token family:
 
 1. **Morph** tokens: **Introduces**, **Recycle**, or this stage’s examples. Content tokens: a row in **New words** or **Review** (legacy: **Roots used here**). Else **fail**. A bank row no item uses → **fail**. Missing from the [example root bank](#root-bank) is **not** a fail for checkpoint content.
 2. Check [leak index](#leak-index) for **morphology**: first-taught later than this checkpoint → **fail**. Content roots are not leak-indexed.
-3. Same-slot sibling novelty not in **Sibling OK** → **fail**.
+3. [Same-slot sibling](#slots) novelty not in **Sibling OK** → **fail**.
 4. English *I* / *you* (`uwen` / `awan`) on a page earlier in the path than pronouns.md → **fail**. A greeting or bid with the **`SELF`** slot is fine anywhere from word-endings Beginner on.
 5. Most items test **this** stage’s decision, not a prior quiz → else rewrite.
 6. Missing morph in a translation item, or morph that only repeats loose English when it should have been omitted → **fail**.
 7. Unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md), or a form `npm run unassigned-rows -- --taken FORM` finds in a reservation row → **fail**.
-8. No **Setting** line, the phrase matches any **other** **Setting** cell ([settings](#settings), including synonym / article variants), or the allowlist row's cell was not updated → **fail** (when replacing or generating; do not fail a pre-policy checkpoint until replace).
+8. No **Setting** line, the phrase matches any **other** **Setting** cell ([settings](#settings), including synonym / article variants), or the [allowlist](#allowlist) row's cell was not updated → **fail** (when replacing or generating; do not fail a pre-policy checkpoint until replace).
 
 Converted (`### Practice`) checkpoints only:
 
@@ -486,6 +503,7 @@ Converted (`### Practice`) checkpoints only:
 16. A **Rule:** link to a section that does not teach the decision the item tests → **fail**.
 
 ## Related meta
+<!-- when: task=write-checkpoint, write-level-review, review-drills -->
 
 | Page | Owns |
 |------|------|

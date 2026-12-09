@@ -2,8 +2,16 @@
 
 How an idea becomes an epic, an epic splits into stories, and each story becomes a plan someone can build: what each holds, when each is ready and when it is done, and how a plan's work splits into phases and units. Ideas and the folders each document sits in are [ideas.md](ideas.md). Stories, and the product backlog that ranks them for the runner, are [the backlog](backlog.md). The rule against linking to an epic, a story or a plan is [folder and links](conducting.md#folder-and-links). Carrying a plan out (workers, checks, commits, resuming, consolidating) is [conducting.md](conducting.md). A plan that runs through workers also follows [running with subagents](conducting.md#running-with-subagents), which sets how units are sized and briefed.
 
+| Task | Load it with `npm run -s procedure -- planning <task>` when you |
+|------|------|
+| `write-epic` | write an epic, or edit its header lines, its design or its open decisions |
+| `write-plan` | write a plan's header, body and units, or revise one |
+| `size-phases` | choose between one session and workers, cut a plan into phases, or size a phase against the unit cap |
+| `check-ready` | check whether an epic, a story or a plan is ready, or whether a story or an epic is done |
+
 ## What an epic holds
 <a id="what-an-epic-holds"></a>
+<!-- when: task=write-epic; edits=docs/backlog/epics/** -->
 
 An **epic** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Its **stories** split it into parts, and each story is built by one plan ([what a plan holds](#what-a-plan-holds)): one story for the whole epic, or one for each part.
 
@@ -28,6 +36,7 @@ When a plan lands, its last phase adds its clause to the epic's Status line. An 
 
 ## What a plan holds
 <a id="what-a-plan-holds"></a>
+<!-- when: task=write-plan -->
 
 A **plan** builds one story: a part of a ready epic, or a lone story. It breaks that work into phases and units. The agent writes it, and changes it often: it trims it to fit the usage window, revises it when the runner's plan check finds an issue, and consolidates it at each phase end ([consolidate](conducting.md#consolidate)). It sits in `docs/plans/ready/`, moves to `docs/plans/active/` with `git mv` when its first phase starts, and is deleted with its run state, `docs/plans/run-state/<plan>/`, when its run merges.
 
@@ -57,8 +66,13 @@ A change too small for an epic is a **lone story**: a story outside any epic, wh
 
 ## Definition of Ready
 <a id="definition-of-ready"></a>
+<!-- when: task=check-ready, write-epic, write-plan -->
 
 An epic, a story and a plan each pass their own gate before the next step builds on them.
+
+### A ready epic
+<a id="a-ready-epic"></a>
+<!-- when: task=check-ready, write-epic -->
 
 An **epic** is ready, and sits in `docs/backlog/epics/ready/`, when all of these hold:
 
@@ -67,16 +81,24 @@ An **epic** is ready, and sits in `docs/backlog/epics/ready/`, when all of these
 
 The agent writes the epic and its missing header lines; the user settles its decisions.
 
+### A ready story
+<a id="a-ready-story"></a>
+<!-- when: task=check-ready -->
+
 A **story** is ready to run when all of these hold:
 
 - Its status is `todo`, and it has a priority, which only the user, the runner or the auditor sets ([who sets a priority](backlog.md#who-sets-a-priority)).
 - Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
 - For a story in an epic: the epic is in `ready/` with a **Priority:** line, and every epic on the epic's **Depends on:** line has landed.
-- For a lone story: its body has a **Design authority:** line and no open decision the user must settle.
+- For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
 
-A **plan** is written only from a ready story, once the user wants it built. It is ready, and sits in `docs/plans/ready/`, when all of these hold:
+### A ready plan
+<a id="a-ready-plan"></a>
+<!-- when: task=check-ready, write-plan -->
 
-- Its **Epic:** line names an epic in `ready/` and the part, or its **Story:** line names the lone story.
+A **plan** is written only from a [ready story](#a-ready-story), once the user wants it built. It is ready, and sits in `docs/plans/ready/`, when all of these hold:
+
+- Its **Epic:** line names an epic in `ready/` and the part, or its **Story:** line names the [lone story](#a-plan-for-a-lone-story).
 - The plan section is complete per [the plan section](#the-plan-section).
 - Every plan or epic named under **Depends on:** has landed.
 
@@ -88,6 +110,7 @@ A planner that meets a decision the user must settle writes it into the epic's *
 
 ## Definition of Done
 <a id="definition-of-done"></a>
+<!-- when: task=check-ready, write-epic -->
 
 A **story** is done when all of these hold:
 
@@ -99,6 +122,7 @@ An **epic** is done when every part of it is planned and its last story is done.
 
 ## One session or several workers
 <a id="one-session-or-several-subagents"></a>
+<!-- when: task=size-phases -->
 
 The **conductor** is the Claude Code session that carries out a plan. It reads the plan, writes each worker's brief, reads reports, runs the checks, commits, and talks to the user. It is a role, not a model. A **worker** is the subagent that carries out one unit.
 
@@ -117,6 +141,7 @@ Use workers when any of these holds:
 Subagents cost tokens, and most of the cost is context carried from turn to turn, so the plan keeps each worker short and its context small ([running with subagents](conducting.md#running-with-subagents)). Either way, a run too long for one conductor session splits into [phases](#phases).
 
 ## Phases
+<!-- when: task=size-phases -->
 
 A **phase** is the part of a plan that one conductor session carries out; what the conductor does at a phase's end is [phases](conducting.md#phases) on the conducting page.
 
@@ -139,8 +164,9 @@ Cut between phases where:
 Never cut inside a unit or where the tree is not green.
 
 ### The unit cap
+<!-- when: task=size-phases; edits=scripts/lib/unit-cap.ts; runs=unit-cap -->
 
-A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` environment variable, or the tools' default when it is unset or empty. `npm run -s unit-cap` prints the cap the tools will use, so check it with that, not by reading the variable. A tail does not count, because it runs after the merge. The cap is set by memory. A full `verify` takes several times the memory of a scoped check (`verify --changed`), and the heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of one full verify and its units' scoped checks. Heavy builds (a full verify, a build, a full `npm test`, an `engine-diff` run that does not reuse its record, and the `npm ci` the [queue runner](queues.md#the-loop) runs when a checkout's packages are out of step) also share `HEAVY_SLOTS` slots (default 1) across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once, plus each phase's scoped checks; a further one waits for a slot to free. The default is one, because two full verifies beside several stories' phases ran the machine nearly out of memory.
+A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` environment variable, or the tools' default when it is unset or empty. `npm run -s unit-cap` prints the cap the tools will use, so check it with that, not by reading the variable. A [tail](#phases) does not count, because it runs after the merge. The cap is set by memory. A full `verify` takes several times the memory of a scoped check (`verify --changed`), and the heavy lock keeps scoped checks from running beside a full verify in the same checkout, so one phase peaks at the larger of one full verify and its units' scoped checks. Heavy builds (a full verify, a build, a full `npm test`, an `engine-diff` run that does not reuse its record, and the `npm ci` the [queue runner](queues.md#the-loop) runs when a checkout's packages are out of step) also share `HEAVY_SLOTS` slots (default 1) across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once, plus each phase's scoped checks; a further one waits for a slot to free. The default is one, because two full verifies beside several stories' phases ran the machine nearly out of memory.
 
 A runner with `parallel` above `1` ([the settings file](queues.md#the-settings-file)) runs up to 5 stories at once and gives each the whole cap, so the machine may run that many phases' scoped checks at once, but still no more than `HEAVY_SLOTS` full verifies. It logs that worst case; lowering `MAX_WORKERS` in `.env` is the lever when memory is short, and the `HEAVY_SLOTS` environment variable caps the full verifies.
 
@@ -157,6 +183,7 @@ Set it in the main checkout's `.env` (`.env.example` shows the line), or in the 
 So a plan with a phase of eight, made on the desktop, stops in the cloud: run it where the cap allows it, or replan the phase.
 
 ## Where the tokens go
+<!-- when: task=size-phases -->
 
 - **Every turn re-sends the whole context.** A subagent's earlier turns are a cached prefix, billed at a discount while the cache is warm, but they are still sent again on every turn. So a subagent's input grows with the square of its turn count: each turn costs its current context, and the context grows each turn. So several short subagents cost less input than one long one doing the same work.
 - **A cold start is paid in full, but once.** Each new worker loads `AGENTS.md`, its brief, and the [procedure](../agents-md.md#procedures) files its task names before its first edit. That costs less than carrying a long context through dozens of later turns.
@@ -170,6 +197,7 @@ So a plan with a phase of eight, made on the desktop, stops in the cloud: run it
 - **Measure it.** `npm run token-report` reports the spend of this project's transcripts, and narrows to one unit, session or story's run down to its single tool calls; `npm run -s token-report -- --help` states its flags and holds the last baseline. It writes nothing but a long `--calls` listing, to `tmp/logs/token-report-calls.txt`. Name each unit's launch by its ID, so `--agent` can pick out its transcript.
 
 ## The plan section
+<!-- when: task=write-plan -->
 
 A plan that runs in more than one session states its phases: each phase's ID, its units and its tail, its checks, and its commits, and the cut points chosen per [phases](#phases). Each phase also says why its units share no file and need none of each other's output.
 
@@ -191,9 +219,9 @@ A plan that runs through workers also states:
 ### When a unit splits
 <a id="when-a-unit-splits"></a>
 
-A unit with more than two items over more than one file outside the editor notes (`docs/meta/`, `docs/backlog/`, `docs/plans/`) splits into units that share no file, launched in one phase ([step 1](conducting.md#running-with-subagents)); the command warns `split` on it. A unit marked *conductor* names its one page and the slice it reads. A code unit that adds solver or reader rows, or realizer rules, holds one of them (one reproduction line). Two rows go to two units in one phase when their lists share no file, or to two units in phases one after the other, with the first's diff in the second's notes; the command warns `split` on a unit with two or more reproduction lines and more than five files outside the editor notes. A read-only survey or census is sized by the code it reads, not by the one worklist file it writes. When its items cover subjects that read different code (shapes, row ranges, modules) and do not depend on each other, it splits into one unit per subject, each with its own worklist file, and the next phase's units read them all. Items that depend on each other (one item reads what another writes) stay one unit. The command warns `survey` on a unit of two or more items whose items each name `src/` or `scripts/` files that no other item names, when its **May edit** line holds none of them. A row brief names [solver.md § Adding a row](../solver.md#adding-a-row).
+A unit with more than two items over more than one file outside the editor notes (`docs/meta/`, `docs/backlog/`, `docs/plans/`) splits into units that share no file, launched in one phase ([step 1](conducting.md#running-with-subagents)); `npm run brief` warns `split` on it. A unit marked *conductor* names its one page and the slice it reads. A code unit that adds solver or reader rows, or realizer rules, holds one of them (one reproduction line). Two rows go to two units in one phase when their lists share no file, or to two units in phases one after the other, with the first's diff in the second's notes; the command warns `split` on a unit with two or more reproduction lines and more than five files outside the editor notes. A read-only survey or census is sized by the code it reads, not by the one worklist file it writes. When its items cover subjects that read different code (shapes, row ranges, modules) and do not depend on each other, it splits into one unit per subject, each with its own worklist file, and the next phase's units read them all. Items that depend on each other (one item reads what another writes) stay one unit. The command warns `survey` on a unit of two or more items whose items each name `src/` or `scripts/` files that no other item names, when its **May edit** line holds none of them. A row brief names [solver.md § Adding a row](../solver.md#adding-a-row).
 
 ### The edit list
 <a id="the-edit-list"></a>
 
-A unit that adds a file under `src/`, `scripts/` or `docs/grammar/.vitepress/` that names a grammar path also lists `scripts/page-readers.ts` (for `WHOLE_SITE`), or names the contract it imports from `src/page-contracts.ts` ([read-by blocks](../grammar-docs.md#read-by-blocks)). A code unit that makes a stage act on something new names the field or type its change reads, and the plan greps once to confirm that the value reaches the files listed. When it doesn't, the plan also lists the files that carry it there (a type in `src/parse/types.ts`, the resolver that fills it). A parser or reader unit names directories (`src/parse/`, which holds `grammar/`, and its tests) rather than single files, since a list of single files misses the grammar rules and lints a change reaches. Where two units of one phase both touch the parser, each lists single files instead, checked against the code per [step 2](conducting.md#running-with-subagents). A unit whose list holds `src/interpret/read*.ts`, `src/interpret/translate*.ts` or `src/grammar/joins/` changes what the realizer is handed, so its list also names the `src/realize/` file that renders the key it changes, and its items end with `npm run round-trip -- --check` before it reports; the command warns `realize` on such a unit with no `src/realize/` path. A unit that adds an overlay kind or a word slot copies the list in [adding an overlay kind](../parser-pipeline.md#adding-an-overlay-kind). When that list runs past one worker's cap, the plan splits the unit by layer (parser, reader, realizer, teaching) across phases, as for a solver row ([solver.md § Adding a row](../solver.md#adding-a-row)).
+A unit that adds a file under `src/`, `scripts/` or `docs/grammar/.vitepress/` that names a grammar path also lists `scripts/page-readers.ts` (for `WHOLE_SITE`), or names the contract it imports from `src/page-contracts.ts` ([read-by blocks](../grammar-docs.md#read-by-blocks)). A code unit that makes a stage act on something new names the field or type its change reads, and the plan greps once to confirm that the value reaches the files listed. When it doesn't, the plan also lists the files that carry it there (a type in `src/parse/types.ts`, the resolver that fills it). A parser or reader unit names directories (`src/parse/`, which holds `grammar/`, and its tests) rather than single files, since a list of single files misses the grammar rules and lints a change reaches. Where two units of one phase both touch the parser, each lists single files instead, checked against the code per [step 2](conducting.md#running-with-subagents). A unit whose list holds `src/interpret/read*.ts`, `src/interpret/translate*.ts` or `src/grammar/joins/` changes what the realizer is handed, so its list also names the `src/realize/` file that renders the key it changes, and its items end with `npm run round-trip -- --check` before it reports; `npm run brief` warns `realize` on such a unit with no `src/realize/` path. A unit that adds an overlay kind or a word slot copies the list in [adding an overlay kind](../parser-pipeline.md#adding-an-overlay-kind). When that list runs past one worker's cap, the plan splits the unit by layer (parser, reader, realizer, teaching) across phases, as for a solver row ([solver.md § Adding a row](../solver.md#adding-a-row)).

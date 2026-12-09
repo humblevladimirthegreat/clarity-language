@@ -4,7 +4,13 @@
 
 Editors only. What a lexicon retie still leaves to a person, and how to find each case. The procedure itself is in [lexicon editing § respelling a row](lexicon.md#respelling-a-row); this page lists its limits. `npm run retie-docs -- --help` gives what it walks and each flag.
 
+| Task | Load it with `npm run -s procedure -- retie <task>` when you |
+|------|------|
+| `retie` | run `retie-docs` after a respelling, or read what its run leaves to a person |
+| `write-lexicon-test` | write a test that spells a root or rests on the lexicon |
+
 ## Before the retie {#before}
+<!-- when: task=retie; runs=retie-docs -->
 
 - **Seams the new spellings open.** After `convert-word --lexicon` and before the retie, run `npm test`: it runs the holder check (`src/root-tails.test.ts`), listed compounds (`check-compounds`), and `glossCollisions` over the whole lexicon (`lexicon-published-lint.test.ts`). A seam no rule names yet shows there as two forms with one gloss label. Fix it in placement, then rerun `convert-word --lexicon`.
 - **Spelling-rule passes** (`j` → `y`) go before `convert-word --lexicon` or after the retie, never between: the map's old spellings must still parse.
@@ -13,12 +19,14 @@ Editors only. What a lexicon retie still leaves to a person, and how to find eac
 - **Only lexicon respellings retie.** A map that was already applied stops the run before any collision check. A respelling of closed grammar in `src/` (the digit syllables, closed forms) makes no map. Series-letter examples (join vowels, hook forms, number-marker speech, say slots, scope / stance / pointer / locus) are not a retie: [rewrite them with `find.mjs`](read-ageben.md#rewrite-examples).
 
 ## The language name {#language-name}
+<!-- when: task=retie; runs=rename-language -->
 
 The name is the 👓 root + **-n**. `retie-docs` never respells it: not `ageben`, not *Ageben*, not the `ageben` fence tag, `lint:ageben`, file names or URLs. When 👓 moves, the dry run prints a language-name line. Then run **`npm run rename-language`** (dry run), then **`npm run rename-language -- --write`**, in the same change as the retie: `introduction.md` names the root beside the name, so until then it shows the new root beside the old name. The script respells the name in every tracked text file, the old root only in [language-name.md](../language-name.md), and moves every tracked path that carries the name except published grammar pages, whose slugs stay name-stable; `--help` gives the casings, the paths and each flag, including the one that catches stragglers after the rename.
 
 A moved grammar page gets a `pageMoves` row in `scripts/site-redirects.json`, retargeting older rows so redirects never chain; paste the new Amplify JSON afterward ([site redirects](../site-redirects.md)).
 
 ## Pages the retie skips {#skipped}
+<!-- when: task=retie -->
 
 These keep their spellings on purpose and go stale after every retie. Never copy an example from one into a grammar page.
 
@@ -34,6 +42,7 @@ These keep their spellings on purpose and go stale after every retie. Never copy
 A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe writing](../grammar-docs.md#retie-safe-writing)). Proposals and plans are retied.
 
 ## Docs: what to read after `--write` {#docs}
+<!-- when: task=retie -->
 
 - **Review items** are text the retie could not classify: a CLI call in code, coined forms in an epic or plan. Collisions found only in epics and plans are warnings, not blocks.
 - **Forms that do not parse.** A rejected or reserved form (`gorxawahal`) is never rewritten: the map's new roots are often other rows' old roots, so a rewrite inside a word the parser cannot split could hit the wrong boundary. When one spells an old root, in a doc, a fixture, a comment or a string literal, the run lists it as a review item; respell it by hand. In a code span of solver encoding (`holds(`, `isa(`, `:-`), a token that is exactly an old root is a root id and is rewritten; a root inside a longer token is not.
@@ -48,6 +57,7 @@ A page opts out with `<!-- retie: skip -->` on a line of its own ([retie-safe wr
 - **Letter names.** A line in a fence after `<!-- retie: letter-names -->` is respelled from its word ([phonology.md § letter names](/letter-names#letter-names)); an inline spelling is the bullet above. Any other spelled-out word must be marked or fixed by hand.
 
 ## Tests {#tests}
+<!-- when: task=retie, write-lexicon-test -->
 
 `retie-docs` rewrites string literals, template pieces and regex literals in code, and tests that read the real lexicon move as a whole (fixture rows with their uses). It reties the solver and Spec fixtures like doc examples, each Ageben line a code span. A source file with `// retie: skip` on a line of its own is left out. A test takes it when it reads no lexicon and its spellings test closed grammar or word shapes, not roots: IPA (`src/tts/phonemes.test.ts`, `src/tts/plan.test.ts`), whose expectations are derived from the spelling; digit and number speech (`src/tts/numbers.test.ts`, `src/lint/number-speech-docs.test.ts`), which is closed grammar; span expansion (`src/tts/spans.test.ts`); and the word grammar (`src/parse/word.test.ts`). A test that parses or classifies against the lexicon never takes it. Tests whose case rests on the lexicon (an unpublished spelling, a possible compound split) pick their roots from it, so they pass after a retie. Only the retie tool's own tests on real roots (`src/retie/drift.test.ts`, parts of `src/retie/retie-tokens.test.ts`) still need a hand pass after `npm test`: `src/retie/` is never retied, so their fixtures stay put.
 
@@ -56,6 +66,7 @@ The `--write` run also lists test literals that spell an old root and that it on
 A new test that rests on the lexicon should pick its roots and build its expectation from it (`CLOSED`, `loadDefaultTables()`, as `src/parse/lexicon-check.test.ts` picks an unlisted compound stem) or use its own tables (`createClassifyTablesFromRows`), so the next retie leaves it passing.
 
 ## After the retie {#after}
+<!-- when: task=retie; runs=retie-docs -->
 
 1. `npm run build`, `npm test`, `npm run grammar-check`. `--write` already respelled the agent summaries with their pages and regenerated the generated blocks.
 2. Read the review list and warnings from the `--write` run.

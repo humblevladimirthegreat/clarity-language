@@ -1,5 +1,25 @@
 {
   "pages": {
+    "docs/meta/code-layout.md": {
+      "(core)": 50,
+      "add-browser-entry": 350,
+      "split-file": 1250,
+      "split-grammar": 250,
+      "write-script": 250,
+      "write-test": 450
+    },
+    "docs/meta/grammar-docs.md": {
+      "(core)": 500,
+      "add-links": 1850,
+      "change-page-shape": 2550,
+      "place-content": 3300,
+      "write-agent-summary": 1350,
+      "write-cues": 2900,
+      "write-examples": 3850,
+      "write-page": 6250,
+      "write-prose": 5600,
+      "write-tables": 3350
+    },
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 600,
@@ -11,6 +31,154 @@
       "set-priority": 1000,
       "turn-down": 500,
       "write-story": 2650
+    },
+    "docs/meta/procedures/cheat-sheets.md": {
+      "(core)": 100,
+      "add-sheet": 1250,
+      "change-sheet": 1150,
+      "set-print-breaks": 750
+    },
+    "docs/meta/procedures/cloud-runs.md": {
+      "(core)": 250,
+      "change-run-story": 750,
+      "handle-held-launch": 1400,
+      "launch-story": 1100,
+      "run-in-cloud": 500,
+      "watch-and-land": 1550
+    },
+    "docs/meta/procedures/conducting.md": {
+      "(core)": 700,
+      "apply-user-decision": 2100,
+      "audited-epic": 3550,
+      "brief-units": 3200,
+      "commit": 2000,
+      "conduct-in-session": 3350,
+      "end-phase": 2300,
+      "land-plan": 1900,
+      "log-decision": 1900,
+      "merge-wave": 3100,
+      "rebase": 1500,
+      "resume": 1500,
+      "run-wave": 4500,
+      "settle-decision": 3950,
+      "size-units": 1300
+    },
+    "docs/meta/procedures/drill-generation.md": {
+      "(core)": 350,
+      "edit-allowlist": 12700,
+      "review-drills": 5100,
+      "write-checkpoint": 8100,
+      "write-level-review": 2000
+    },
+    "docs/meta/procedures/english-helper-eval.md": {
+      "(core)": 100,
+      "run-eval": 800
+    },
+    "docs/meta/procedures/english-helper.md": {
+      "(core)": 300,
+      "fix-helper": 2450,
+      "plan-round": 1850,
+      "revisit-decision": 1150,
+      "score-helper": 2100,
+      "suggest": 400
+    },
+    "docs/meta/procedures/ideas.md": {
+      "(core)": 100,
+      "move-document": 950,
+      "write-idea": 600
+    },
+    "docs/meta/procedures/lexicon.md": {
+      "(core)": 100,
+      "add-compound": 2950,
+      "add-root": 4150,
+      "edit-core": 450,
+      "edit-senses": 800,
+      "move-overlay": 1650,
+      "respell-root": 2550,
+      "retitle-root": 4250,
+      "set-number-pegs": 150,
+      "set-root-tail": 3350,
+      "write-placeholder": 200
+    },
+    "docs/meta/procedures/optimizations.md": {
+      "(core)": 150,
+      "apply-fixes": 3450,
+      "apply-verdicts": 2150,
+      "edit-ledger": 1750,
+      "record-opportunities": 1350,
+      "run-optimize": 1150,
+      "write-fixes": 2300
+    },
+    "docs/meta/procedures/planning.md": {
+      "(core)": 250,
+      "check-ready": 1200,
+      "size-phases": 2900,
+      "write-epic": 1500,
+      "write-plan": 4100
+    },
+    "docs/meta/procedures/queues.md": {
+      "(core)": 150,
+      "change-runner": 2550,
+      "edit-settings": 3000,
+      "handle-stop": 1150,
+      "merge-run": 1850,
+      "plan-beside-slot": 1400,
+      "plan-story": 2150,
+      "read-costs": 850,
+      "read-window": 800,
+      "run-cloud-story": 250,
+      "run-retro": 1100,
+      "set-parallel": 1250,
+      "settle-park": 1400,
+      "start-runner": 2250,
+      "use-runner-ui": 600
+    },
+    "docs/meta/procedures/read-ageben.md": {
+      "(core)": 100,
+      "find-form": 200,
+      "grammar-check": 200,
+      "parse": 550,
+      "rewrite-examples": 800,
+      "search-examples": 450,
+      "translate": 300
+    },
+    "docs/meta/procedures/restructure-sittings.md": {
+      "(core)": 150,
+      "measure-sittings": 200,
+      "move-anchor": 600,
+      "move-h3": 500,
+      "peel-band": 550,
+      "peel-h3s": 550,
+      "split-h3": 600
+    },
+    "docs/meta/procedures/retie.md": {
+      "(core)": 100,
+      "retie": 2750,
+      "write-lexicon-test": 600
+    },
+    "docs/meta/procedures/runs.md": {
+      "(core)": 200,
+      "conduct-phase": 2050,
+      "end-run": 1500,
+      "resume-run": 850,
+      "run-plan": 4150,
+      "run-retro": 700,
+      "stop-run": 850
+    },
+    "docs/meta/procedures/standing-epics.md": {
+      "(core)": 350,
+      "audit-story": 900,
+      "write-refill": 950,
+      "write-refill-plan": 1500,
+      "write-standing-epic": 1100
+    },
+    "docs/meta/translation-exercises.md": {
+      "(core)": 500,
+      "build-bank": 2100,
+      "pick-setting": 1300,
+      "place-checkpoint": 1950,
+      "write-checkpoint": 3950,
+      "write-level-review": 4350
     }
   }
 }

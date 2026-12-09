@@ -2,12 +2,27 @@
 
 What a cheat sheet holds, how it prints, and what the build checks ([cheat sheets](#cheat-sheets)), then the steps for adding a sheet or changing a sheet's tables or page breaks.
 
+| Task | Load it with `npm run -s procedure -- cheat-sheets <task>` when you |
+|------|------|
+| `add-sheet` | add a cheat sheet |
+| `change-sheet` | change a sheet's rows or tables, or a grammar table a sheet takes its forms from |
+| `set-print-breaks` | place a `<PageBreak />`, or run the print check or fix what it fails on |
+
 ## Cheat sheets {#cheat-sheets}
+<!-- when: task=add-sheet, change-sheet; edits=docs/grammar/cheat-sheets/*.md -->
 
 Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per learner-facing subsystem, grouped the way a learner looks forms up, not one per stage page. Printing may use several Letter sheets; there is no page-count cap. They add no forms, restate no rule the owning page does not teach, and are never the source for a form. A sheet that needs a sentence the owning page lacks means the owning page needs it first.
 
 - **Shape:** front matter `pageClass: cheat-sheet` and `outline` set to `false`, then `<PrintButton />`, then the H1 *… cheat sheet*. Rows are a word or two of English per form: no practice, gap stories, or worked examples.
+
+### Print rules {#print-rules}
+<!-- when: task=set-print-breaks -->
+
 - **Print:** `@page` is Letter with 0.4in margins (Letter is shorter than A4, so a table that fits the lint fits A4 with leftover; do not switch `@page` to A4 to grow tables). Every sheet after the first starts with `<PageBreak />` in the markdown (not a CSS `break-before`). Put the marker **before the heading** that introduces the next table, so heading, lead, and table share a sheet; never between a heading and its table. Pack a shorter later block into leftover space when it fits; do not leave a sheet half empty just because Chromium first overflowed there. Extra blank space at the bottom of a short sheet is expected. Do not split a table across sheets: put a marker before it, move a shorter block into the leftover space, or split a too-tall table into two tables with a marker between. Do not lower type below 9pt to squeeze a slice. Print as light paper and dark text even when the site is in dark mode. Claritish uses the same `pageClass: cheat-sheet` and the same markers. The [print check](#print-breaks) tests a sheet against these rules.
+
+### Sidebar, rows and what the build checks {#rows-and-checks}
+<!-- when: task=add-sheet, change-sheet; edits=docs/grammar/cheat-sheets/*.md -->
+
 - **Sidebar:** the **Cheat Sheets** group, in reading order (sounds first, then letter meanings; Ageben → English last). **Ageben → English** is the spelling index for short closed words (shape table, pronouns, overlays, sakes). Ordinary roots and dictionary compounds stay on [Lexicon](../../grammar/lexicon.md); English-job production stays on the [recipe track](../grammar-docs.md#recipe-track). The ending exception list (words that read an ending against its trait) lives on [Consonants](../../grammar/cheat-sheets/consonants.md#ending-exceptions), beside the trait table.
 - **Links:** every row links to the section that teaches it. Stage pages never link to a sheet (as with the [recipe track](../grammar-docs.md#recipe-track)); [how to learn](../../grammar/introduction.md#how-to-learn) may name the group once.
 - **Stage tags:** **B** / **I** / **A** per row, or per section when the whole section is one stage: the stage of the section the row links to.
@@ -21,6 +36,7 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 **Opting an owning table in.** Put `<!-- cheat-sheet: ID -->` on the line right before a table on a grammar page, where ID is the sheet's key in the lint's `SHEETS` map. Every form in that table, outside a **Cue** column, must then be on the sheet; cue letters are memory aids, so put them in backticks like any letter. Mark tables that list a subsystem's forms in backticks; leave example-only tables unmarked. A change to a marked table updates its sheet in the same change.
 
 ## Adding a sheet {#adding-a-sheet}
+<!-- when: task=add-sheet -->
 
 1. Create it in `docs/grammar/cheat-sheets/`, in the shape [cheat sheets](#cheat-sheets) gives.
 2. Register it in `SHEETS` in `scripts/lint-cheat-sheets.ts`.
@@ -30,12 +46,14 @@ Grammar cheat sheets live in `docs/grammar/cheat-sheets/`, one lookup page per l
 6. Run `npm run build`.
 
 ## Changing a sheet {#changing-a-sheet}
+<!-- when: task=change-sheet; edits=docs/grammar/cheat-sheets/*.md -->
 
 1. When a sheet holds generated blocks, run `npm run cheat-sheet-blocks -- --write` after the data changes; never edit inside the markers.
 2. When a table grew, a block moved, or a `<PageBreak />` moved, run the [print check](#print-breaks) on that sheet.
 3. Run `npm run build`.
 
 ## Print breaks {#print-breaks}
+<!-- when: task=set-print-breaks; runs=lint:cheat-sheet-print -->
 
 `npm run lint:cheat-sheet-print` prints Chromium's PDF of the sheets and fails on a page break that is not a `<PageBreak />` a table split across pages, or a table taller than one page; `--help` lists its flags. It is not part of `npm run build`, `npm test` or `npm run verify`, so run it yourself.
 

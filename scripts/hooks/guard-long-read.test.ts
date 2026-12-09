@@ -66,6 +66,60 @@ describe("guard-long-read", () => {
   });
 });
 
+describe("guard-long-read: a page with a task table", () => {
+  const table = "# Page\n\n| Task | Load it when you |\n| --- | --- |\n| `write` | write one |\n\n";
+  const body = "## Section\n\n" + "line\n".repeat(200);
+  /** A temporary checkout holding these pages (path from its root to text), passed to `run`. */
+  const withCheckout = (pages: Record<string, string>, run: (wt: string) => void): void => {
+    const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
+    try {
+      writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
+      for (const [path, text] of Object.entries(pages)) {
+        mkdirSync(dirname(join(wt, path)), { recursive: true });
+        writeFileSync(join(wt, path), text);
+      }
+      run(wt);
+    } finally {
+      rmSync(wt, { recursive: true, force: true });
+    }
+  };
+  const message = (wt: string, path: string): string => refusal({ file_path: join(wt, path) }, "worker", wt, root);
+
+  it("names the resolver by the page's bare name, and no outline", () => {
+    withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
+      const text = message(wt, "docs/meta/procedures/demo.md");
+      assert.match(text, /^Blocked: docs\/meta\/procedures\/demo\.md has \d+ lines/);
+      assert.match(text, /npm run -s procedure -- demo\n/);
+      assert.match(text, /npm run -s procedure -- demo TASK…/);
+      assert.match(text, /npm run -s procedure -- demo#ID/);
+      assert.match(text, /Read it again with limit: \d+\.\n$/);
+      assert.doesNotMatch(text, /outline/);
+    });
+  });
+
+  it("names a meta page by its bare name unless a procedure shadows it, and any other page by its path", () => {
+    const page = table + body;
+    withCheckout({ "docs/meta/alone.md": page, "docs/meta/both.md": page, "docs/meta/procedures/both.md": page, "docs/reference/far.md": page }, (wt) => {
+      assert.match(message(wt, "docs/meta/alone.md"), /npm run -s procedure -- alone\n/);
+      assert.match(message(wt, "docs/meta/both.md"), /npm run -s procedure -- docs\/meta\/both\.md\n/);
+      assert.match(message(wt, "docs/meta/procedures/both.md"), /npm run -s procedure -- both\n/);
+      assert.match(message(wt, "docs/reference/far.md"), /npm run -s procedure -- docs\/reference\/far\.md\n/);
+    });
+  });
+
+  it("keeps the outline for a table after the first section, in a fence, or with another first cell", () => {
+    const fenced = "# Page\n\n```\n| Task | Load it when you |\n| --- | --- |\n```\n\n";
+    const other = "# Page\n\n| Job | Load it when you |\n| --- | --- |\n\n";
+    withCheckout({ "docs/meta/procedures/late.md": "# Page\n\n" + body + table, "docs/meta/procedures/fenced.md": fenced + body, "docs/meta/procedures/other.md": other + body }, (wt) => {
+      for (const name of ["late", "fenced", "other"]) {
+        const text = message(wt, `docs/meta/procedures/${name}.md`);
+        assert.match(text, new RegExp(`npm run -s outline -- docs/meta/procedures/${name}\\.md\\n`));
+        assert.doesNotMatch(text, /procedure --/);
+      }
+    });
+  });
+});
+
 describe("guard-long-read: fire log", () => {
   it("logs one line for a block and none for a pass-through", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));

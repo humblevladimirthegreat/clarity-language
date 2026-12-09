@@ -9,7 +9,11 @@
  *
  * A Read that passes `limit` goes through, so a whole read stays possible on purpose. The main
  * session (no `agent_type` in the hook input) and the types in EXEMPT go through: `style-editor`
- * rewords whole lesson pages, and `conductor` reads conducting.md in full.
+ * rewords whole lesson pages, and `conductor` reads the sections of conducting.md and runs.md that
+ * its definition lists.
+ *
+ * The refusal names the outline. For a page that opens with a task table it names the resolver
+ * (`npm run -s procedure`) in its place.
  *
  * Exit 2 with a message on stderr blocks the call and shows the message to the model; exit 0 lets
  * it run. Any internal error lets the call run.
@@ -19,7 +23,7 @@ import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
-import { checkoutOf, guarded, LIMIT, lineCount } from "./guard-long-output.mjs";
+import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg } from "./guard-long-output.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
 const EXEMPT = new Set(["style-editor", "conductor"]);
@@ -35,11 +39,15 @@ export function refusal(toolInput, agentType, cwd, root) {
   const lines = lineCount(file);
   if (lines <= LIMIT) return null;
   const rel = relative(own, file);
+  const head = `Blocked: ${rel} has ${lines} lines, and a Read with no limit carries all of it for the rest of your task. `;
+  const whole = `If you really need the whole page, Read it again with limit: ${lines}.\n`;
+  const arg = procedureArg(file, own);
+  if (arg !== null) return `${head}${procedureAdvice(arg)} ${whole}`;
   return (
-    `Blocked: ${rel} has ${lines} lines, and a Read with no limit carries all of it for the rest of your task. ` +
+    head +
     `List the headings with line ranges first: npm run -s outline -- ${rel}\n` +
     `Then Read the sections you need with offset and limit, each when the step that needs it starts. ` +
-    `If you really need the whole page, Read it again with limit: ${lines}.\n`
+    whole
   );
 }
 
