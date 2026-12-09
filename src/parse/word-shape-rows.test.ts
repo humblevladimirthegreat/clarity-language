@@ -99,6 +99,17 @@ describe("wordShapeHit", () => {
   it("names the three-letter-root row for its cite form, which has no PoS letter", () => {
     assert.equal(wordShapeHit("analul", { miss: true })?.id, "reserved.hookCompound.threeLetterRoot");
   });
+  it("answers a swap's rows inside it and the grammar's after it, never from the other's memo", () => {
+    const grammarHit = (text: string) => withWordShapeRows(wordShapeRowsOf(GRAMMAR_FILES), () => wordShapeHit(text))?.id;
+    withWordShapeRows(ROWS, () => assert.equal(wordShapeHit("geaxavuvul")?.id, "fixture.twoHookVowels"));
+    const after = wordShapeHit("geaxavuvul")?.id;
+    assert.notEqual(after, "fixture.twoHookVowels");
+    assert.equal(after, grammarHit("geaxavuvul"));
+    const before = wordShapeHit("vanalul")?.id;
+    assert.notEqual(before, "fixture.threeLetterRoot");
+    withWordShapeRows(ROWS, () => assert.equal(wordShapeHit("vanalul")?.id, "fixture.threeLetterRoot"));
+    assert.equal(wordShapeHit("vanalul")?.id, before);
+  });
 });
 
 describe("attaching the hit where a word fails", () => {

@@ -43,24 +43,42 @@ function shapeRows(): readonly WordShapeRow[] {
   return override ?? (loaded ??= wordShapeRowsOf(GRAMMAR_FILES));
 }
 
+// Hits by `miss` flag and text, a miss kept as `null` so it is not laid again. Cleared past the cap, for the long-lived
+// browser game and editor, and whenever `withWordShapeRows` swaps the rows, so a test's rows are never answered from it.
+const hitMemo = new Map<string, WordShapeHit | null>();
+const HIT_MEMO_CAP = 50_000;
+
 /** Run `run` with `rows` in place of the grammar's shape rows (tests: no grammar row has a shape yet). */
 export function withWordShapeRows<T>(rows: readonly WordShapeRow[], run: () => T): T {
   const before = override;
   override = rows;
+  hitMemo.clear();
   try {
     return run();
   } finally {
     override = before;
+    hitMemo.clear();
   }
 }
 
 /**
  * The first row, in file order, whose shape lays over `text`; undefined when none does. A row with `wordShapeMiss`
  * is laid only when the caller says the word parses and misses the lexicon (`{ miss: true }`); a word error or a
- * sentence error's words never see it.
+ * sentence error's words never see it. The hit is memoized and shared between callers, so a caller must not mutate it.
  */
 export function wordShapeHit(text: string, options: { miss?: boolean } = {}): WordShapeHit | undefined {
-  const row = shapeRows().find((candidate) => (options.miss || !candidate.wordShapeMiss) && wordShapeMatches(text, [candidate]).length > 0);
+  const key = `${options.miss ? "1" : "0"}${text}`;
+  const memo = hitMemo.get(key);
+  if (memo !== undefined) return memo ?? undefined;
+  const hit = layRows(text, options.miss === true);
+  if (hitMemo.size >= HIT_MEMO_CAP) hitMemo.clear();
+  hitMemo.set(key, hit ?? null);
+  return hit;
+}
+
+/** The first row whose shape lays over `text`, as its hit (unmemoized). */
+function layRows(text: string, miss: boolean): WordShapeHit | undefined {
+  const row = shapeRows().find((candidate) => (miss || !candidate.wordShapeMiss) && wordShapeMatches(text, [candidate]).length > 0);
   if (!row) return undefined;
   const { id, status, note, decision, advice, site } = row;
   return { id, ...hitFields({ status, note, decision, advice, site }) };

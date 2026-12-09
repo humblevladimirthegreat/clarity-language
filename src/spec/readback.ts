@@ -1,8 +1,10 @@
 /**
  * The read-back (ageben-spec.md#implementation-and-read-back, step 3): the implementer's own Ageben summary of what it
  * built, held against the spec. Both are spec files. Pairing follows the matcher (docs/meta/interpreter.md#matching):
- * each spec sentence, in file order, pairs with the first summary sentence not yet paired whose claims its own claims
- * match as the query (`match` binds for each reading, in order); a summary claim pairs at most once. The matcher reads
+ * a spec sentence pairs with a summary sentence not yet paired whose claims its own claims match as the query (`match`
+ * binds for each reading, in order); a summary claim pairs at most once. Two passes, each over the spec in file order:
+ * first each spec sentence takes a summary sentence of the same text (trimmed) whose claims match, so an earlier spec
+ * sentence cannot take a later one's copy; then each one still unpaired takes the first that matches. The matcher reads
  * only the claim, so a ban turned permission, or a rule that lost its condition, stays one pair, and the pair's
  * `diffCanonical` over the two sides' `canonicalReadings` names what changed (the `say` frame, the condition's frame).
  * A spec sentence with no pair is *missing*, a summary sentence with none *extra*. Then the solver's `clashes` runs on
@@ -76,25 +78,27 @@ const unique = <T>(items: T[]): T[] => [...new Set(items)];
 
 /** The summary held against the spec: its pairs and their diffs, what is missing and extra, and the conflicts. */
 export async function readback(spec: SpecFile, summary: SpecFile): Promise<Readback> {
-  const pairs: ReadbackPair[] = [];
-  const missing: SpecSentence[] = [];
+  const paired = new Map<SpecSentence, ReadbackPair>();
   const used = new Set<SpecSentence>();
-  for (const sentence of spec.sentences) {
+  /** Pairs `sentence` with the first unused summary sentence `accepts` and whose claims match; false if none. */
+  const pairFirst = (sentence: SpecSentence, accepts: (other: SpecSentence) => boolean): boolean => {
     const mine = readingsOf(spec, sentence);
-    let paired = false;
     for (const other of summary.sentences) {
-      if (used.has(other)) continue;
+      if (used.has(other) || !accepts(other)) continue;
       const theirs = readingsOf(summary, other);
       const bindings = pairOf(mine, theirs);
       if (!bindings) continue;
       const diff = diffCanonical(canonicalReadings(mine, spec.tables), canonicalReadings(theirs, summary.tables));
-      pairs.push({ spec: sentence, summary: other, bindings, diff });
+      paired.set(sentence, { spec: sentence, summary: other, bindings, diff });
       used.add(other);
-      paired = true;
-      break;
+      return true;
     }
-    if (!paired) missing.push(sentence);
-  }
+    return false;
+  };
+  for (const sentence of spec.sentences) pairFirst(sentence, (other) => other.text.trim() === sentence.text.trim());
+  for (const sentence of spec.sentences) if (!paired.has(sentence)) pairFirst(sentence, () => true);
+  const pairs = spec.sentences.flatMap((s) => paired.get(s) ?? []);
+  const missing = spec.sentences.filter((s) => !paired.has(s));
   const extra = summary.sentences.filter((s) => !used.has(s));
 
   const offset = turnsOf(spec).length;

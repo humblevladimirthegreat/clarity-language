@@ -204,6 +204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -372,6 +373,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, 0 Bash calls ran to their timeout in the 3 conductors, and the 3 matched `$f` calls had their variable set
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -474,6 +476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, the one continuation (N1's second run) ran no `engine-diff`; only T1, a first run, saved and diffed
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -516,6 +519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, no unit corrected a move target or anchor from its plan; the 13 `forward-links` calls were routine checks, and B2's 5 calls (11 to 15) went on the `--from/--to` page-key format (0 of 8 units)
   - realizer-tidy-order 2026-12-08: not exercised, no unit spent 5 calls on a target or anchor; the P1 conductor fixed D1's one broken anchor (`#pointing-back`) in 2 calls
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -557,6 +561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, the planner applied no change in its worktree (its matched call was `move-decl --help`)
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -676,6 +681,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, all 3 phases had units, and the planner's 2 `brief --phase` loops and the conductor's 1 printed no *no units to brief*
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -708,6 +714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, no unit edited `data/`; the probe matched M2's `format-json` on `scripts/site-redirects.json` (0 of 8 units)
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -740,6 +747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, the 3 matched worker greps of `verify-last.log` (T1 twice, S2 once) looked for tsc errors and test files; no `no verdict` line came up
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, no unit looked for a no-verdict sentence in the verify log; the 5 matched calls looked for `read-by`, `tsc vitepress` and `--render` lines
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -769,6 +777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, a queue run has no runner session; the planner read `queues.md` by its outline and one 34-line slice
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, a queue run has no runner session (4 sessions: the planner and 3 conductors)
   - realizer-tidy-order 2026-12-08: not exercised, a run-queue run with no runner session
+  - parse-solve-spec-fixes 2026-12-08: not exercised, no runner session ran (a `run-queue` run); the 2 planners read `queues.md` by outline and one 34-line range
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -799,6 +808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -865,6 +875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, D2 and one research unit read only 2 ranges (17 and 13 lines) of the 1,156-line `src/interpret/read.ts`
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -890,6 +901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: helped, the P1 conductor ran `git status --short` (call 14) before its start save (86.7 s), and T1's `--save --reuse` printed `record reused` at once
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -914,6 +926,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, the planner's `brief --phase` runs printed no `split` warning (call 47's stderr filter printed nothing)
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -948,6 +961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -966,6 +980,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, no `large` advice line on the planner's 2 `brief --phase` loops
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -984,6 +999,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: no effect, 2 consolidations (the P1 conductor's calls 67 to 69, the P2 conductor's calls 41 to 43) were committed with 0 `plan-check` runs; the later conductors found no unit paragraphs missing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-037 Name one owner for a mapping that two units of a phase both need
 
@@ -1001,6 +1017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-038 Workers cap a flake reproduction at 3 runs
 
@@ -1016,6 +1033,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1029,3 +1047,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /git worktree add --detach/` or `planner: bash /git worktree add --detach/`
 - **Status:** deferred: a later retro finds another unit or planner that builds a worktree at an earlier commit and writes scratch scripts to compare round-trip runs with the current tree's
 - **Runs:**
+  - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing

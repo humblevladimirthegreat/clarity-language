@@ -261,14 +261,14 @@ function circularJson(value: unknown): string {
 /**
  * The turns of a conversation file: one per line, `Name:` sets the speaker, which carries to the lines after it. A `+`
  * line gives the turn before it its witnesses (`parseWitnesses` in probe.ts); a malformed one, or one before any turn,
- * throws.
+ * throws. A spec file's `@ id` and `= English` lines are skipped, as in a probe file.
  */
 export function parseConversation(text: string): { turns: (Turn & { line: number })[] } {
   const turns: (Turn & { line: number })[] = [];
   let speaker = "speaker";
   text.split("\n").forEach((raw, i) => {
     let line = raw.trim();
-    if (!line || line.startsWith("#")) return;
+    if (!line || line.startsWith("#") || line.startsWith("@") || line.startsWith("=")) return;
     if (line.startsWith("+")) return addWitnesses(turns.at(-1), line, i + 1);
     const named = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/.exec(line);
     if (named) {

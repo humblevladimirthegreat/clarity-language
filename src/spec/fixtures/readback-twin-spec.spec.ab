@@ -1,0 +1,11 @@
+# Spec fixture for the read-back (src/spec/readback.test.ts): a rule with a condition and the same claim without it, so
+# both claims match one summary sentence. readback-twin.spec.ab is its read-back. Format: "@ <id>", one Ageben
+# sentence, "= <English>".
+
+@ x1
+zanaxohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
+= If a member extends a loan, the library sends them a reminder.
+
+@ x2
+zanaxohahan begayaxeyel dunom voboham.
+= The library sends a member a reminder.

@@ -58,7 +58,7 @@ export function parseWord(input: string): MorphWord {
   }
   if (parsed instanceof PeggySyntaxError) {
     const error = new WordParseError(parsed, surface);
-    // The rows are not memoized here: a test's `withWordShapeRows` swaps them between calls.
+    // The hit is memoized in word-shape-rows.ts, and cleared there when a test's `withWordShapeRows` swaps the rows.
     const shape = wordShapeHit(surface);
     if (shape) error.shape = shape;
     throw error;

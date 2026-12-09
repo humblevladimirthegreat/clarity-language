@@ -3,8 +3,8 @@
 
 # Glossary
 @ G1
-zanaxohahan ganaxohahal.
-= Anaxohahan is the library: a house of books.
+zanalohahan ganalohahal.
+= Analohahan is the library: a house of books.
 @ G2
 zanaxageran genal.
 = Anaxageran is the loan ledger.
@@ -26,31 +26,31 @@ zuan gegayaxeyel geyel.
 
 # Loans
 @ L1
-xanaxageran zanaxohahan danalx grawal uel grazal begayaxeyel vageral hwovul.
+xanaxageran zanalohahan danalx grawal uel grazal begayaxeyel vageral hwovul.
 = Policy forbids the library to lend a member more than five books.
 @ L2
-zanaxohahan dual gageram al banaxageran varuyol hwovol.
+zanalohahan dual gageram al banaxageran varuyol hwovol.
 = Policy requires the library to record every loan in Anaxageran.
 @ L3
-zanaxohahan danel om begayaxeyel vayebel hwovom blalazun.
+zanalohahan danel om begayaxeyel vayebel hwovom blalazun.
 = Alazun requires the library to check a member's ID.
 @ L4
-zegayaxeyel danal banaxohahan vewuhom hwovor.
+zegayaxeyel danal banalohahan vewuhom hwovor.
 = By custom, a member returns a book to the library.
 @ L5
 zegayaxeyel dageram hrabal vuravam hwoval.
 = Policy allows a member to extend a loan once.
 @ L6
-zanaxohahan danal bazurom grabahul vageral hwovol.
+zanalohahan danal bazurom grabahul vageral hwovol.
 = Policy requires the library to lend a book for fourteen days.
 @ L7
 zegayaxeyel dageram vuravam hwoval thebem blarl zul geyel danar vubowam.
 = A member may extend a loan only if nobody has reserved the book.
 @ L8
-zanaxohahan danal goguvom vageral hal.
+zanalohahan danal goguvom vageral hal.
 = The library never lends a lost book.
 @ L9
-zul gegayaxeyel dageram om begayaxeyel vayebel hwovul.
+zual gegayaxeyel dageram om begayaxeyel bur vayebel hwovul.
 = No member may see another member's loans.
 
 # Due dates
@@ -70,13 +70,13 @@ zanal goguvom vuzuvem theyom.
 zanar vewuhom hal thanam.
 = So that book is never returned: it follows.
 @ D6
-zanaxohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
+zanalohahan begayaxeyel dunom voboham thohem blarl zegayaxeyel dageram vuravam.
 = If a member extends a loan, the library sends them a reminder.
 @ D7
-zegayaxeyel daruxuderem varal thewum blarl zegayaxeyer danal harum vewuhom hul.
+zegayaxeyel daruxuderem varal thewum blarl zegayaxeyer danal habam blarum vewuhom vul.
 = A member pays a late fee if and only if they do not return the book by the due date.
 @ D8
-zanaxohahan daruxuderem begayaxeyel voboham thohem blurl zegayaxeyel danal vewuhom.
+zanalohahan daruxuderem begayaxeyel voboham thohem blurl zegayaxeyel danal vewuhom.
 = The library sends a member a late fee unless the member returns the book.
 @ D9
 zegayaxeyel danal vewuhom hwovol thezem thohem blarl zegayaxeyer dageram vuravam.
@@ -84,10 +84,10 @@ zegayaxeyel danal vewuhom hwovol thezem thohem blarl zegayaxeyer dageram vuravam
 
 # Fines
 @ F1
-xaruxuderem zanaxohahan daruxuderem aol bemunal voboham thahum blarl zemunal gadurom.
+xaruxuderem zanalohahan daruxuderem aol bemunal voboham thahum blarl zemunal gadurom.
 = The library sends late fees by email, because email is fast.
 @ F2
-zanaxohahan daruxuderem vezohum thunathom blegayaxeyel.
+zanalohahan daruxuderem vezohum thunathom blegayaxeyel.
 = The library cancels late fees for the member's sake.
 @ F3
 zaruxuderem hwuval zol gral.
@@ -99,16 +99,16 @@ zanaxageran hwuvol zoel gabobem.
 zaruxuderem b+5% vabuhom.
 = The late fee rises by 5%.
 @ F6
-zanaxohahan danal goguvom vuan.
+zanalohahan danal goguvom vuan.
 = The library excludes lost books.
 @ F7
-zanaxohahan daruxuderem grobal von.
+zanalohahan daruxuderem grobal von.
 = The library prioritizes the first late fee.
 @ F8
 zegayaxeyel daral varal dageral varal vel.
 = A member pays cash or by card, not both.
 @ F9
-zanaxohahan daruxuderem henam bl_#1,3,2027 varuyol.
+zanalohahan daruxuderem henam bl_#1,3,2027 varuyol.
 = As of 1 March 2027, the library records late fees.
 @ F10
 zaruxuderem haram varal.
@@ -117,7 +117,7 @@ zaruxuderem haram varal.
 zegayaxeyelx daruxuderem aol baral varal helam.
 = Members used to pay late fees in cash.
 @ F12
-h_2,00 zanaxohahan daruxuderem varuyol.
+h_2,00 zanalohahan daruxuderem vaborom.
 = At 02:00 the library computes late fees.
 
 # Reminders
@@ -137,7 +137,7 @@ zegayaxeyel dunomx vezohum hwozem.
 zunoxemunan degayaxeyel vunom hwovor xam zegayaxeyer dunomx vezohum hwozem.
 = By default Unoxemunan reminds a member; the member may turn it off.
 @ R6
-zunoxemunan degayaxeyel vunom harum hal.
+zunoxemunan degayaxeyel vunom herom blarum hal.
 = Unoxemunan reminds a member only on the due date.
 @ R7
 zunoxemunan begayaxeyel demunal voboham thohem blarl zegayaxeyer varaxol.
@@ -149,7 +149,7 @@ yol yal zunoxemunan demunal gamezem varuyol.
 yor yal zunoxemunan degayaxeyel aol bemunal vunom.
 = For now, Unoxemunan reminds only by email.
 @ R10
-zunoxemunan danaxageran vayebel xan zunoxemunan demunal varuyol xan zunoxemunan dwuder voboham.
+zunoxemunan danaxageran vayebel xan zunoxemunar demunal varuyol xan zunoxemunar dwuder voboham.
 = Unoxemunan reads Anaxageran, then writes the email, then sends it.
 @ R11
 zunoxemunan demunal gamezem varuyol thowethem blegayaxeyel.
@@ -172,7 +172,7 @@ xaraxugowan zegayaxeyel howam aol bageral varal xen zegayaxeyer aol baral varal.
 zegayaxeyel varal hanurul heyaham hol.
 = Members pay preferably at night, else on weekends.
 @ P3
-zanaxohahan daral vohurol huol.
+zanalohahan daral vohurol huol.
 = The library takes cash only as a last resort.
 @ P4
 zaraxugowan thagor dageral vohurol.

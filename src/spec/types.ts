@@ -35,8 +35,11 @@ export type SpecFile = {
   tables: ClassifyTables;
 };
 
-/** The topic a sentence is said under: the root and ending of the topic word that set it. */
-export type SpecTopic = { root: string; ending: string };
+/**
+ * The topic a sentence is said under: the root and ending of the topic word that set it, and the English the morph
+ * gloss gives that root (the root itself when it has none).
+ */
+export type SpecTopic = { root: string; ending: string; gloss: string };
 
 /** The IR: one record per sentence (ageben-spec.md#the-ir). */
 export type SpecRecord = {

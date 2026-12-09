@@ -54,7 +54,7 @@ describe("specPrompt", () => {
     assert.equal(tp1.english, "As for a dog: it walks.");
     assert.equal(tp1.gloss, "x-dog | z-TOPIC | v-walk");
     assert.equal(tp1.ageben, source.trip.ageben);
-    assert.deepEqual(tp1.topic, { root: "odoze", ending: "l" });
+    assert.deepEqual(tp1.topic, { root: "odoze", ending: "l", gloss: "dog" });
     assert.deepEqual(tp1.meaning, JSON.parse(JSON.stringify(source.meaning)));
     const nr1 = ir.find((r) => r.id === "nr1")!;
     assert.deepEqual(nr1.kind, ["norm", "requirement"]);
