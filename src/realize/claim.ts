@@ -21,6 +21,7 @@ import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
+import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
@@ -210,7 +211,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const verbShared = view.links.filter((link) => link.kind === "verbShared");
   const shared = verbShared.find((link) => link.values?.part !== "h")?.values?.part as Role | undefined;
   const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.part === "h").flatMap((link) => link.details ?? []));
-  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !standIns.role(claim.roles[r]!, r));
+  // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
+  // as a short reply (`zazozon vayebel dorn.`).
+  const bare = claim.verb ? ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
+  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -294,7 +298,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const [d, z] = [front.indexOf("d"), front.indexOf("z")];
     if (d > z && z >= 0) groups.splice(z, 0, ...groups.splice(d, 1));
   }
-  const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
+  const after = [...bare.flatMap(piece), ...placed.filter((_, i) => roles[i] === "b").flatMap(piece)];
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
   const withShared = (words: string): string => {

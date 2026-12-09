@@ -26,4 +26,10 @@ describe("realizer: stand-in words with no clause in their sentence", () => {
       assert.deepEqual(realized(text).join(" "), text, text);
     }
   });
+
+  it("writes a bare named stand-in in a role right after the verb", () => {
+    for (const text of ["zazozon vayebel dorn.", "zazozon vayebel dorl.", "zazozon vayebel duern."]) {
+      assert.deepEqual(realized(text).join(" "), text, text);
+    }
+  });
 });
