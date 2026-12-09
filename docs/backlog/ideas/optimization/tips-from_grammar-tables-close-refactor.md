@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-close-refactor run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-close-refactor.md`: one planner with no revision or trim, then phases P1 to P11.
-**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [grammar-tables.md](../../../meta/grammar-tables.md#batch-checks), [engine-diff.ts](../../../../scripts/engine-diff.ts)
+**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [grammar-tables.md](../../../meta/grammar-tables.md), [engine-diff.ts](../../../../scripts/engine-diff.ts)
 
 ## Problem
 
