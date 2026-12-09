@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { bashReadPaths, matchProbe, parseProbe, repoPath, storyEvidence, type Probe, type ProbeEvidence } from "./ledger-probe.ts";
+import { bashReadPaths, bashSimpleCommands, matchProbe, parseProbe, repoPath, sedPrintPaths, storyEvidence, type Probe, type ProbeEvidence } from "./ledger-probe.ts";
 import type { Analysis } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
@@ -147,6 +147,14 @@ describe("bashReadPaths and repoPath", () => {
     assert.deepEqual(bashReadPaths("sed -n '1,40p' 'docs/meta/x.md' 2>&1; sed -n -e 5p src/y.ts"), ["docs/meta/x.md", "src/y.ts"]);
     assert.deepEqual(bashReadPaths("sed -i 's/a/b/' src/z.ts && cat > tmp/scratch/s.mjs <<'EOF'"), []);
     assert.deepEqual(bashReadPaths("grep -n foo scripts/a.ts && head scripts/b.ts"), []);
+  });
+
+  it("splits a command into its simple commands, without their redirects", () => {
+    assert.deepEqual(bashSimpleCommands("cd /wt && cat 'docs/b.md' 2>&1 | head -5; git show HEAD:a.md > tmp/x"), [["cd", "/wt"], ["cat", "docs/b.md"], ["head", "-5"], ["git", "show", "HEAD:a.md"]]);
+    assert.deepEqual(sedPrintPaths(["sed", "-n", "1,40p", "docs/a.md"]), ["docs/a.md"]);
+    assert.deepEqual(sedPrintPaths(["sed", "-n", "-e", "5p", "-e", "9p", "docs/a.md"]), ["docs/a.md"]);
+    assert.deepEqual(sedPrintPaths(["sed", "-i", "-n", "5p", "docs/a.md"]), []);
+    assert.deepEqual(sedPrintPaths(["cat", "-n", "docs/a.md"]), []);
   });
 
   it("makes a path relative to the checkout it was in", () => {
