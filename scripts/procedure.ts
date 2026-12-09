@@ -31,7 +31,7 @@ export const USAGE = [
   "       npm run -s procedure -- PAGE#ID…             those sections with their subsections; the ids may be on more than one page",
   "       npm run -s procedure -- --edits FILE… --runs SCRIPT…",
   "                                                    across every tagged page, the sections whose `edits` glob matches a file or whose `runs` names a script",
-  "  PAGE                a bare name (`backlog` is docs/meta/procedures/backlog.md, else docs/meta/backlog.md), or a path from the repo root",
+  "  PAGE                a bare name (docs/meta/procedures/<name>.md, else docs/meta/<name>.md), or with a slash or `.md` a path from the repo root",
   "  --edits FILE…       the files a unit may edit, as paths from the repo root",
   "  --runs SCRIPT…      the `npm run` scripts a unit's items or checks name",
   "  -h, --help          print this and exit",
