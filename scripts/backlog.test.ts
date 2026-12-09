@@ -113,6 +113,21 @@ describe("backlog: parseArgs", () => {
     assert.match(lines.join("\n"), /Usage: npm run backlog -- next/);
   });
 
+  it("prints the header for `--help` or `-h` and exits 0 before any other check", () => {
+    for (const argv of [["--help"], ["bogus", "-h"], ["next", "--parallel", "9", "--help"]]) {
+      const { lines, code } = run(argv, "/nonexistent");
+      assert.equal(code, 0);
+      const help = lines.join("\n");
+      assert.doesNotMatch(help, /^\/\*\*|^ \*/m);
+      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write"]) {
+        assert.ok(help.includes(flag), flag);
+      }
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune"]) {
+        assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
+      }
+    }
+  });
+
   it("exits 1 with the refusal when `refill` names no standing epic", () => {
     try {
       checkout([]);

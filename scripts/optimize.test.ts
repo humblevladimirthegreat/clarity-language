@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import type { AgentLaunch, AgentRun, GitResult } from "./lib/run-queue-procs.ts";
-import { TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
+import { HELP, TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
 const RESULT: ApplierResult = {
@@ -94,6 +94,11 @@ describe("optimize", () => {
     mkdirSync(join(root, TIPS_DIR), { recursive: true });
     for (const name of names) writeFileSync(join(root, TIPS_DIR, name), "tips\n");
   }
+
+  it("`--help` prints the header comment, naming every flag", () => {
+    assert.doesNotMatch(HELP, /^\/\/|^import /m);
+    for (const flag of ["--in-place", "--model MODEL", "--help, -h", "<name>", "<tips path>"]) assert.ok(HELP.includes(flag), flag);
+  });
 
   it("prints nothing to apply, naming the file it looked for, and exits 0 when a name has no tips file", async () => {
     const fake = new Fake(root);

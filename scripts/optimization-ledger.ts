@@ -3,21 +3,26 @@
  * Reads docs/meta/optimization-ledger.md, the record of applied optimizations and of the
  * opportunities retros have found (`optimizations.md#ledger`).
  *
- *   npm run -s optimization-ledger -- --open           one line per entry in trial, deferred or regressed, and per open opportunity
- *   npm run -s optimization-ledger -- --opportunities  one line per open opportunity
- *   npm run -s optimization-ledger -- --check          the format: unique ids, every field, a known status, known commits
- *                                                       (in a shallow clone, a note line in place of the commit lookup)
- *   npm run -s optimization-ledger -- --set <key> <status>  rewrites that entry's or opportunity's Status line
- *                                                       (an entry takes any entry status but `dormant`)
- *   npm run -s optimization-ledger -- --dormant        sets `dormant` each trial or deferred entry with a probe and 10
- *                                                       trailing `not exercised` runs, and brings a dormant one whose last
- *                                                       run says otherwise back to its earlier status
- *   npm run -s optimization-ledger -- --triage <id>    runs each trial, deferred, regressed or dormant entry's probe over
- *                                                       story <id>'s run: the entries to judge, then a ready
- *                                                       `not exercised` line per entry its probe ruled out
+ * Run: npm run -s optimization-ledger -- [--ledger FILE] <flag>
+ *   --open              one line per entry in trial, deferred or regressed, and per open opportunity
+ *   --opportunities     one line per open opportunity
+ *   --check             the format: unique ids, every field, a known status, a well-formed probe, known commits
+ *                       (in a shallow clone, a note line in place of the commit lookup)
+ *   --dormant           sets `dormant` each trial or deferred entry with a probe and 10 trailing `not exercised`
+ *                       runs, and brings a dormant one whose last run says otherwise back to its earlier status
+ *   --set <key> <status>
+ *                       rewrites that entry's or opportunity's Status line; the words after the key are the status
+ *                       (an entry takes any entry status but `dormant`); stands alone
+ *   --triage <story id> runs each trial, deferred, regressed or dormant entry's probe over that story's run: the
+ *                       entries to judge, then a ready `not exercised` line per entry its probe ruled out; stands alone
+ *   --ledger FILE       reads and writes FILE in place of the ledger page; anywhere on the line
+ *   --help, -h          prints this comment
+ * `--open`, `--opportunities`, `--check` and `--dormant` combine; `--dormant` runs first.
  *
- * `--check` prints one line per problem and exits 1 when there is any. The page has an
- * `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
+ * Exits 0 on success; 1 when `--check` finds a problem (one line each), the ledger file is missing, or `--set`,
+ * `--triage` or `--dormant` is refused; 2 on bad usage, with the usage line. All output goes to stdout.
+ *
+ * The page has an `## Opportunities` and an `## Entries` section; each item is an H3 with one `- **Field:** value`
  * line per field, and an entry's `**Runs:**` field holds one sub-item per observed run. HTML
  * comments (the format templates) are skipped.
  */
@@ -649,14 +654,19 @@ function readStoryEvidence(id: string): ProbeEvidence {
   return storyEvidence(run, storyAnalyses(run), mainRoot);
 }
 
+/** The `--help` text: this file's header comment. */
+export const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n\/\*\*\n|^ \* ?/gm, "").trimEnd();
+
 /**
- * Runs the CLI: prints each flag's lines, and returns 1 when `--check` finds a problem, 2 on bad usage.
- * `--set <key> <status>` stands alone; the key is an entry id or an opportunity key (`setLedgerStatus`),
- * and the words after it are the status, so `queued: <id>` and `reverted <commit> <date>: <reason>` need no quotes.
- * `--ledger FILE`, anywhere on the line, reads and writes FILE instead of the ledger page (over `options.file`).
+ * Runs the CLI as the header comment says and returns its exit code. `--set`'s key goes to `setLedgerStatus`, so
+ * `queued: <id>` and `reverted <commit> <date>: <reason>` need no quotes; `--ledger FILE` wins over `options.file`.
  */
 export function main(argv: string[], options: MainOptions = {}): number {
   const print = options.print ?? ((line: string) => console.log(line));
+  if (argv.includes("--help") || argv.includes("-h")) {
+    print(HELP);
+    return 0;
+  }
   const at = argv.indexOf("--ledger");
   let file = options.file ?? LEDGER_PATH;
   if (at >= 0) {

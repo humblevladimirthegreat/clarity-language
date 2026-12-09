@@ -1,11 +1,14 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
 // (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
 //
-// Run: npm run optimize -- [--in-place] <name>         the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in
-//                                          the ideas folder's optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the
-//                                          one with the highest -N suffix
-//      npm run optimize -- <tips path>    that tips file: a path with a `/`, repo-relative or absolute, or a bare
-//                                          tips-from_<name>[-N].md in that folder
+// Run: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>   (the flags come first, in either order)
+//   <name>          the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in the ideas folder's
+//                   optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the one with the highest -N suffix
+//   <tips path>     that tips file: a path with a `/`, repo-relative or absolute, or a bare tips-from_<name>[-N].md in
+//                   that folder
+//   --in-place      run in the checkout the command starts in (a run worktree); see below
+//   --model MODEL   the model the applier agent runs on; default opus
+//   --help, -h      prints this comment and exits 0
 //
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
 // gone is taken); finds the tips file (none for a name: prints `optimize: nothing to apply (no <the file looked
@@ -65,7 +68,7 @@ export type Deps = {
   sleep(ms: number): Promise<void>;
 };
 
-/** The applier's result file (`docs/meta/procedures/optimizations.md`, *The applier*, step 7). */
+/** The applier's result file (`docs/meta/procedures/optimizations.md`, *The applier*, step 6). */
 export type ApplierResult = {
   applied: string[];
   reverted: string[];
@@ -268,6 +271,9 @@ export async function optimize(arg: string, deps: Deps): Promise<number> {
 
 const USAGE = "Usage: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>";
 
+/** The `--help` text: this file's header comment. */
+export const HELP = readFileSync(new URL(import.meta.url), "utf8").split(/\nimport /)[0]!.replace(/^\/\/ ?/gm, "").trimEnd();
+
 /** The main checkout, from any checkout of the repository. */
 function mainCheckout(): string {
   const common = git(REPO_ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir");
@@ -285,6 +291,10 @@ function alive(pid: number): boolean {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(HELP);
+    return;
+  }
   // `--in-place` and `--model MODEL` come before the positional, in either order.
   let inPlace = false;
   let model = "opus";
