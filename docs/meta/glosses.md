@@ -96,8 +96,9 @@ A free English line is a loose sentence, then at most one note:
 
 The note is the careful reading written as a fact, not as an awkward second sentence. Do not add a second free English line.
 
-<a id="inside-parentheses"></a>
-**Parentheses inside the quotes** have three jobs and no others. Anything else is a note and goes after the closing quote.
+### Parentheses inside the quotes {#inside-parentheses}
+
+Parentheses inside the quotes have three jobs and no others. Anything else is a note and goes after the closing quote.
 
 | Job | Example | Allowed |
 |-----|---------|---------|
@@ -136,8 +137,9 @@ Grouping that English can say does not use parentheses: *either Azozon walks or 
 
 When the sentence already says it (*as I remember*, *I gather*, *exactly one of*), add no note.
 
-<a id="sentence-first"></a>
-**Sentence first.** When English has a natural phrase for the marking, put it in the sentence and add no note: *I can see it*, *as I remember*, *it looks like*, *going by the pattern*, *by definition*, *used to*. Take the phrase from the English column of the owning table, and use the same phrase for the same marking across the page. A note is for what the sentence cannot say without turning awkward: *strong clues*, *the singing is hearsay too*, *not something else*.
+### Sentence first {#sentence-first}
+
+When English has a natural phrase for the marking, put it in the sentence and add no note: *I can see it*, *as I remember*, *it looks like*, *going by the pattern*, *by definition*, *used to*. Take the phrase from the English column of the owning table, and use the same phrase for the same marking across the page. A note is for what the sentence cannot say without turning awkward: *strong clues*, *the singing is hearsay too*, *not something else*.
 
 - **Nothing the gloss lacks.** Neither the sentence nor the note adds a source, reason, or time the gloss does not have: a bare CLUES channel is *it looks like*, not *from the clouds*.
 - **No restating.** Drop a note that repeats the sentence (*Maybe Azozon thinks Alazun left.* needs no *a guess about Azozon's view*).
@@ -246,9 +248,7 @@ Lexicon search indexes those lemmas. Morph uses the packed lemma for that role l
 ### Search aliases (`english_aliases`)
 <a id="english-aliases"></a>
 
-`english_aliases` is a separate column of **search-only** English cues, `;`-separated and lowercase (`say; speak`). Lexicon search indexes them, so a learner who types *speak* finds the root glossed *tell*. They never reach a morph gloss, they carry no part of speech, and they do not claim a second meaning.
-
-Aliases are consulted by the lexicon search page and `npm run lexicon-search` (shown as *synonyms*), by `find-english` (`--kind root`, marked as a lexicon synonym), and by `frequency-coverage.ts` (tag `alias`, separate from a real `root` sense match).
+`english_aliases` is a separate column of **search-only** English cues, `;`-separated and lowercase (`say; speak`). Lexicon search indexes them, so a learner who types *speak* finds the root glossed *tell*. They never reach a morph gloss, they carry no part of speech, and they do not claim a second meaning: the search tools and `frequency-coverage.ts` mark an alias match as a synonym, apart from a sense match.
 
 Do not use `english_by_pos` for this. That column is role English: one lemma per role letter per sense, used in glosses (`v-see`). A cue that repeats the concrete or abstract sense, repeats another cue on the row, or is empty is an error in the loader.
 
@@ -317,14 +317,14 @@ A morph line corresponds **one-to-one** with its Ageben. From the gloss alone yo
 - **One label per form.** Each (PoS, root, ending) maps to one English label. Two roots never share an English sense: when they would, reword one row in the lexicon. `npm run lint:lexicon` checks this, and `npm test` round-trips every glossed example in `docs/grammar/`.
 - **Form suffixes** record surface choices the sense label does not: `.open` on open joins and hooks, `.abstract` on the hostless ability word on **-m** (`wodaxam` → `w-ABIL-able.abstract`, `hodaxam` → `h-ABIL-able.abstract`; `hodaxal` stays `h-ABIL-able`), and on number words `.about` (`~`, **-m**), `.named` (`@`, **-n**), `.again` (`=`, **-r**), and a surface mark when a number word is not in its [preferred writing](/number-markers#writing-style-numeric-vs-spelled): `.spelled` on a spelled-out word that prefers shorthand (`grabadol` → `g-twelve.spelled`; `g+12` → `g-twelve`), `.short` on shorthand that prefers spelling — no digit or one digit (`g+3` → `g-three.short`; `gragel` → `g-three`; `g+` → `g-more-than-one.short`).
 - **Ordinals use digits** (`grodol` → `g-2nd`, `gruodol` → `g-2nd-from-end`), so they never share a label with a lexicon sense such as the time unit *second*.
-- **Dates and digitless labels.** A calendar date keeps its `#` after the `_`, so it never shares a label with a clock time: `h_#22,7` → `h-_#22,7`, `hroenal` → `h-_#9.spelled`, beside `h_9` → `h-_9`. A digitless `re` is `some-label` (`g_` → `g-some-label`, `grel` → `g-some-label.spelled`, `henam blrel` → `[h-as-of.ledger | bl-some-label.spelled]`), apart from `some-code` on **-r** (`drer`); a digitless `ruo` is `some-rank-from-end` (`gruol`; `g#-` → `g-some-rank-from-end.short`), apart from `some-place-from-end` on **-r** (`gruor`).
-- **Role words** gloss the reach after **`w`**, then the part, then the stem, joined with `-`: `zwuzeduyol` → `z-episode-agent-teach`, `gwozeduyol` → `g-role-agent-teach`, `hwozeduyol` → `h-role-agent-teach` (*as a teacher*), `dwubezuyol` → `d-episode-recipient-tell`, `dwuhowurol` → `d-episode-manner-walk`. Reach takes the label-reach labels (`episode`, `role`, `pair`, `type`, and the stacked labels); the part is `agent` (**`z`**), `patient` (**`d`**), `recipient` (**`b`**), or a quality of the event: `manner` (**`h`**), `state` (**`g`**), `stance` (**`th`**), `extent` (**`w`**), `move` (**`y`**), `outcome` (**`x`**), `event` (**`v`**, pointers only). The stem is an event, so its last root takes the root's verb sense when the root has one: `zwudayebel` → `z-episode-patient-see` (*someone seen*), not `-eye`. A stem compound keeps its `-x-` (`zwuzodozexowurol` → `z-episode-agent-dog-x-walk`), and ability follows the stem (`gwudayebexal` → `g-episode-patient-see-able`).
-- **Hook prefixes** gloss the hook as its extra-noun label, then `-x-`, then the stem: `guoxuvuvul` → `g-against-x-fight`, `guomxawulol` → `g-contrary-to-x-wind` (the **`mx`** zone is the hook's **-m** label), `guoxohahaxowurol` → `g-against-x-house-x-walk`. A hook-compound stem glosses as the fused verb (`guoxowurolul` → `g-against-x-leave`), and label reach keeps its `-th-` joiner (`zuoxuvuvuthol` → `z-against-x-fight-th-role`).
-- **Hooked joins** gloss the hook's label from the [extra-noun grid](/extra-noun-hooks#extra-noun-intermediate) (the zone label on hook **-m**, the point-back label on hook **-r**), then `-x-`, then the join's label, with `.open` for join **-m**; the landmark rides in the bracket: `zexual blohahal` → `[z-at-x-everything | bl-house]`, `zemxuam bluwen` → `[z-near-x-everything.open | bl-speaker]`, `doxar` under a question → `d-for-x-wh`, `zerxual` → `z-there-x-everything`, `daorxar` → `d-with.it-x-something`. On `/h/`, a point-back names a time: `hurxal` → `h-since.then-x-never` (`ar` `within.then`, `er` `at.then`).
-- **Numeric prefixes** gloss the number body's kind label, then `-x-`, then the stem in the sense its ending picks: `zrawaxolamal` → `z-infinity-x-love`, `zruwuxahuyayel` → `z-quasi-x-friend`, `zragexezuyol` → `z-three-x-speech`, `drobaxobewom` → `d-1st-x-draft`. A body with a digit or an exponent glosses its kind in words, not its shorthand (`zramowaxaram` → `z-total-null-x-debt`, `zrabawaxazulam` → `z-gazillion-x-disorder`), and a prefix keeps one label on every role letter (`thragexezuyol` → `th-three-x-speech`). The **`mx`** seam adds `.about` to the number (`dragemxezuyol` → `d-three.about-x-speech`).
-- **Role-compound resumes** keep their reach and part: `dwuzaruyor` → `d-←episode-agent-write`, `dwudaruyor` → `d-←episode-patient-write`. A bare `d-←write` would merge the doer, undergoer, and extra party of one event. With no antecedent the arrow stays, as on a plain noun, so the inverse spells **-r**: `zwuzoguyor` → `z-←episode-agent-construct`.
-- **Role pointers** gloss their reach, part, and pointer vowel, never the referent: `zwuzer` → `z-←episode-agent.same`, `dwudar` → `d-←episode-patient.other`, `dwuzor` → `d-←episode-agent.self`, `zwuzur` → `z-←episode-agent.unsaid`, `zwozer` → `z-←role-agent.same`, `dwuher` → `d-←episode-manner.same`, `dwuver` → `d-←episode-event.same`. **-l** adds `.new` and **-m** adds `.part` (`dwudel` → `d-←episode-patient.same.new`, `zwuzem` → `z-←episode-agent.same.part`, `zwubam` → `z-←episode-recipient.other.part`, `zwuzum` → `z-←episode-agent.unsaid.part`).
-- **Say words** gloss reach, whose say, the answer, and the ending, joined with `-`: `hwuvam` → `h-episode-event-ALLOW-said`, `hwudum` → `h-episode-patient-FORBID-said`, `hwezal` → `h-pair-agent-ALLOW-rule`. Reach takes the label-reach labels; whose say is `agent` / `patient` / `recipient` / `event`; the answer is `ALLOW` / `FORBID` / `REQUIRE` / `CHOICE`; the ending is `rule` (**-l**), `said` (**-m**), or `tacit` (**-r**).
+- **Dates and digitless labels.** A calendar date keeps its `#` after the `_`, so it never shares a label with a clock time: `h_#22,7` → `h-_#22,7`, beside `h_9` → `h-_9`. A digitless number word glosses a `some-` label (`g_` → `g-some-label`).
+- **Role words** gloss reach, part, and stem, joined with `-`, the stem in its verb sense: `zwuzeduyol` → `z-episode-agent-teach`.
+- **Hook prefixes** gloss the hook's extra-noun label, `-x-`, then the stem: `guoxuvuvul` → `g-against-x-fight`.
+- **Hooked joins** gloss the hook's label from the [extra-noun grid](/extra-noun-hooks#extra-noun-intermediate), `-x-`, then the join's label; the landmark rides in the bracket: `zexual blohahal` → `[z-at-x-everything | bl-house]`.
+- **Numeric prefixes** gloss the number body's kind label in words, `-x-`, then the stem in the sense its ending picks: `zrawaxolamal` → `z-infinity-x-love`.
+- **Role-compound resumes** keep their reach and part, since a bare `d-←write` would merge the doer, undergoer, and extra party of one event: `dwuzaruyor` → `d-←episode-agent-write`. With no antecedent the arrow stays, as on a plain noun.
+- **Role pointers** gloss reach, part, and pointer vowel, never the referent, with `.new` on **-l** and `.part` on **-m**: `zwuzer` → `z-←episode-agent.same`.
+- **Say words** gloss reach, whose say, the answer, and the ending (`rule`, `said`, `tacit`), joined with `-`: `hwuvam` → `h-episode-event-ALLOW-said`.
 - **Unknown words fail.** A content word the lexicon cannot gloss has no morph line: a root missing from the lexicon, or **-m** on a root with no abstract sense (unless a closed overlay defines that **-m** form). `lint:ageben` reports it.
 - **Quoted pass-through.** Raw payloads (opaque interiors, and a resume stem with no known antecedent) go in straight double quotes: `z-OPAQUE["kimchi"]`. A `"` inside the payload is written `""`.
 
@@ -364,9 +364,7 @@ Ageben does not mark English tense or progressive aspect on the root. Conjugatio
 
 **Keep *-ing*** only when that string is not a verb lemma — a kind English names that way (`hearing-aid`, `lightning`, `wedding`), a closed tag the grammar already froze, or when stripping it would collide with another published literal (`fishing` vs `fish`, `cooking` vs `cook`, `partying` vs `party`). Do not append *-ing* to mark “this row is used as `/v/`.”
 
-When you retie a published literal (`dancing` → `dance`), morph lines that copied the old string follow (`v-walking` → `v-walk`, `v-walking-unable-temporary` → `v-walk-unable-temporary`).
-
-**Lexicon CSV:** On each published row, **concrete** and **abstract** must not share a citation form on the **whole** hyphenated lemma (exact match or inflectional alternate such as `stressed` / `stress`). Reusing a **hyphen segment** alone (e.g. `credit-card` / `credit`, flag place name / demonym) is allowed. Checked by `npm run lint:lexicon`. Demonyms on **-m** are a listed exception to “unobservable,” not an exception to this collision rule.
+A row's concrete and abstract never share a citation lemma (`npm run lint:lexicon` owns the rule).
 
 ### Anaphors (`-r`)
 <a id="anaphors-r"></a>
@@ -386,9 +384,9 @@ A [resume](/pronouns#resume-r) spells its antecedent's whole stem, so the antece
 | Resume of one of a name (**-ln**) | `zazozor` after `dazozoln` | `z-←Azozon.instance` |
 | Resume of a prior content word | | `z-←someone` / `d-←tea` |
 | No antecedent, stem not in the lexicon | | `z-←"…"` (the stem itself) |
-| Fill-ask / unspecified member | `zar` | `z-wh` / `z-something` (as the docs require for that form) |
-| [Tag pronoun](/tag-pronouns#naming-with-a-tag) | `zwal` / `zwar` / `dwam` | `z-tag.A` (assign) / `z-←tag.A` (recall) / `d-←tag.A.part` (share) / `z-tag.A.name` (**-n**, a pseudonym: a name, so no arrow, whether it assigns, introduces, or recalls; a pair is `z-tag.A+O.name`, and with associates `z-tag.A.name-x`, the same on first use as on a recall): the letter name, never the referent. An assigning tag rides in its phrase's bracket: `[z-dog \| z-tag.A]`, or after a fence's bracket for the whole group. A tag bound by a `zual` / `zuam` / `zul` fence ([bound tags](/universals-domains#bound-tags)) glosses the same way, `[[z-everything \| g-cat] \| z-tag.A]`: the fence carries the binding, and the free English says *each one A* or puts the letter after the quantified noun ("Every dog A sees a cat O."). A pair joins the letters with `+`: `z-←tag.A+O` |
-| [Role pointer](/pronouns#role-pointers) | `zwuzer` / `zwuzar` / `dwuzor` | `z-←episode-agent.same` / `z-←episode-agent.other` / `d-←episode-agent.self` / `z-←episode-agent.unsaid` (reach, part, and event, never the person's name); `d-←episode-patient.same.new` (**-l**), `z-←episode-agent.same.part` (**-m**) |
+| Fill-ask / unspecified member | `zar` | `z-wh` / `z-something` (as the docs require for that form), never `z-ar`. `wh` is role-neutral (*who*, *what*, *where*, …), so the gloss never contradicts the translation; `wh-else` for **u** |
+| [Tag pronoun](/tag-pronouns#naming-with-a-tag) | `zwal` / `zwar` / `dwam` | `z-tag.A` (assign) / `z-←tag.A` (recall) / `d-←tag.A.part` (share): the letter name, never the referent. An assigning tag rides in its phrase's bracket: `[z-dog \| z-tag.A]` |
+| [Role pointer](/pronouns#role-pointers) | `zwuzer` | `z-←episode-agent.same` ([role pointers](#round-trip)) |
 
 Do not write `z-←microphone` for a speaker antecedent.
 
@@ -413,15 +411,10 @@ Gloss each piece by **family** ([compounds.md](/compounds)) — English only. Dr
 | Ordinary (three roots) | `zogudaxedudaxowulan` | `z-Uguda-x-Ududa-x-Owulan` |
 | Ability / values stance | `vowuroxol` | `v-walk-unable-temporary` |
 | Values stance on need | `thuwathom` | `th-competence-motive-for-a-while` |
-| Role compound | `zwuzuvuvul` | `z-episode-agent-fight` ([role words](#round-trip)) |
-| Acting as | `hwozeduyol` | `h-role-agent-teach` ([role words](#round-trip)) |
-| Hook prefix | `guoxuvuvul` / `guomxawulol` | `g-against-x-fight` / `g-contrary-to-x-wind` ([hook prefixes](#round-trip)) |
-| Hooked join | `zexual blohahal` / `hurxal` | `[z-at-x-everything \| bl-house]` / `h-since.then-x-never` ([hooked joins](#round-trip)) |
-| Numeric prefix | `zrawaxolamal` / `dragemxezuyol` / `zramowaxaram` | `z-infinity-x-love` / `d-three.about-x-speech` / `z-total-null-x-debt` ([numeric prefixes](#round-trip)) |
 | Span | `th(hugowul)` | `th-ASIDE[h-quiet]` ([labeled bracket](#phrase-brackets)) |
 | Number / enumeration | `xrowul` | `x-starting-with` |
 
-For **hyphenated names**, gloss each piece (`y-Abodun-x-Ezalan`, `z-Uguda-x-Ududa-x-Owulan`). Mid-word **`x`** stays visible as `-x-`. Do not put Ageben letters in the english slot, except [opaque interiors](#span-interiors).
+Role words, hook and numeric prefixes, and hooked joins follow [Round trip](#round-trip). Mid-word **`x`** stays visible as `-x-`: a hyphenated name glosses each piece, never one fused English label. Do not put Ageben letters in the english slot, except [opaque interiors](#span-interiors).
 
 ### Mention marker and opaque interiors
 <a id="span-interiors"></a>
@@ -450,50 +443,7 @@ Speech/writing reports (*said “X,”* *sang “X,”* *don’t “halt”*) ar
 
 ### Underspecification and joins
 
-Bake join / hook **job** into the English label (including open vs closed when it matters). Do not re-attach sense-picking endings:
-
-| Ageben | Morph gloss |
-|---------|-------------|
-| `zam` | `z-and.open` |
-| `zal` | `z-and` |
-| `vam` | `v-and.open` |
-| `del` | `d-or-exactly-one` |
-| `zel` | `z-or-exactly-one` |
-| `zol` | `z-rank/more` |
-| `zoel` | `z-equal-rank` |
-| `zoem` | `z-equal-rank.open` |
-| `zar` | `z-wh` / `z-something` |
-| `zarx` | `z-wh-x` / `z-something-x` |
-| `thaor` (fill-ask) | `th-what-settles-it` |
-| `thuar` (fill-ask) | `th-what-overall-take` |
-| `thuor` (fill-ask) | `th-what-objection` |
-| `thaer` (fill-ask) | `th-how-to-take-it` |
-| `thoer` (fill-ask) | `th-torn-between-what` |
-| `thuer` (fill-ask) | `th-ruled-out-what` |
-| `zweyer` | `z-←pair-move.same` |
-| `zul` / `gul` | `z-not` / `g-not` |
-| `zual` | `z-everything-but` |
-| `xal.` (alone) | `x-none` |
-| `xam.` (alone) | `x-none.open` |
-| `xual.` (alone) | `x-everything` |
-| `xan` | `x-and-then` |
-| `xuon` | `x-and-before-that` |
-| `el` | `instead` |
-| `am` | `including.open` |
-| `al` | `additionally` (discourse) / `including` (in-clause closed) |
-| `ol` | `in.other.words` |
-| `ul` | `except` |
-| `hal` (listed) | `h-only-when` |
-| `hal` (bare) | `h-never` |
-| `hual` (bare) | `h-always` |
-| `hor` (statement / fill-ask) | `h-preferred-time` |
-| `ven` | `v-choose` |
-| `gragel` | `g-three` |
-| `grodol` | `g-2nd` |
-| `g+3` (shorthand) | `g-three.short` |
-| `g+12` | `g-twelve` |
-| `g+e` | `g-plus-infinity` |
-| `gral` | `g-more-than-one` |
+Bake join / hook **job** into the English label (including open vs closed when it matters). Do not re-attach sense-picking endings. The header comment of `src/parse/morph-gloss.ts` holds the canonical label of each join, hook and fill-ask word (`zam` → `z-and.open`, `zal` → `z-and`).
 
 ## Worked examples
 
@@ -506,19 +456,9 @@ Bake join / hook **job** into the English label (including open vs closed when i
 | `yaol` | `y-yes` | *Yes.* |
 | `yoel` | `y-decline-to-answer` | *I won't answer.* (`yoem` `y-decline-to-answer-soft`, `yoer` `y-decline-to-answer-for-now`) |
 | `yel` | `y-question` | *(yes/no or fill-ask)* |
-| `zuwel` | `z-microphone` | *a microphone* |
-| `zuwen` | `z-speaker` | *I* / *the speaker* |
-| `zawan` | `z-listener` | *you* / *the listener* |
-| `zazozon` | `z-Azozon` | *Azozon* |
-| `zayan` | `z-interlocutors` | *we* (speaker ∪ address set) |
-| `zuwenx` | `z-speaker-x` | *I and associates* |
-| `zawanx` | `z-listener-x` | *you-all* (address set) |
-| `guzemel` | `g-sleepy` | *sleepy* |
-| `thevum` | `th-MEMORY` | *per memory* |
 | `thugem` | `th-LIVE` | *from the scene* |
 | `thagor` | `th-plan-sketch` | *as a sketch plan* |
 | `gorel` | `g-IDENTITY` | *identical to* (identity host) |
-| `ven` | `v-choose` | *chooses (exactly one)* |
 
 ### Dialogue turn (morph + loose free)
 
@@ -581,34 +521,6 @@ When teaching the join morphology in the same table, add morph:
 | `… zol g<big>l` | `[… \| z-rank/more \| g-big]` | *… is bigger …* |
 
 Foreign `<>` roots: use the donor sense as the English label (`g-big`).
-
-## Anti-patterns
-
-| Avoid | Why | Prefer |
-|-------|-----|--------|
-| `z-ugobo(speaker)-n` | Ageben letters + redundant ending | `z-speaker` |
-| `z-grace@` / `g-volume~` / `z-grace-proper` | Writing glyphs or the word *proper* in the gloss | `z-Azozon` / `g-sleepy` |
-| `zam` / `hal` / `am` as the whole morph | Ageben letters where the job belongs | `z-and.open` / `h-only-when` / `including.open` |
-| `z-microphone-l` | Ending already chose the literal root | `z-microphone` |
-| `z-microphone→speaker` | Etymology chain | `z-speaker` |
-| `v-see` for `vayebel` with no `v:see` cell | Invented PoS lemma | Fill `english_by_pos` first, then morph follows |
-| Morph line that is only idiomatic English | Confuses layers | Morph + separate quoted free line |
-| Morph gloss that matches the quoted English | Redundant; the quote already is the sense | Omit that line when `lint:ageben` agrees ([example block](#example-block)). Keep it when it unpacks **`x`**, PoS, several words, … |
-| `gloss:` + per-token backticks inside a code fence | Markdown renders raw; Ageben and gloss look the same | Blockquote; backticks on Ageben only |
-| Free English packed with cast letters / join footnotes / value endings | Duplicates morph; not “what you’d say” | Idiomatic sentence; a [note](#note-required) only for what a careful reader needs |
-| A note inside the quotes, or a second free English line | Two places for the same job | `"sentence."` (note) |
-| English *he* / *she* inside morph for **-r** | Hides Ageben binding | `z-←Antecedent` |
-| New synonym every example for the same overlay | Unstable inventory | Fixed labels (`witnessed`, `MAY`, …) |
-
-## Checklist
-
-1. English senses only — no Ageben root spellings, except [mention / opaque interiors](#span-interiors). Verb senses are the uninflected lemma (`dance`, not `dancing`).
-2. No `→` etymology chains.
-3. No **-l** / **-m** / **-n**, and no **`@`** / **`~`**, when they only selected the sense-root. Named **-n** is the English name (`z-Azozon`), not `-n`, `@`, or `-proper`.
-4. Compounds / stance / role / span `x` pieces are always hyphenated segments (`y-Abodun-x-Ezalan`). Do not fuse a name into one unsegmented English label.
-5. **-r** uses `←…` (no trailing `-r`); **-x** stays as `-x`. Resume of a house name is `z-←Azozon`, not `z-r`. Fill-ask is `z-wh`, not `z-ar`. `wh` is role-neutral (*who*, *what*, *where*, …), so the gloss never contradicts the translation; `wh-else` for **u**.
-6. Multi-word units are in [phrase brackets](#phrase-brackets), nested by attachment; packages use labeled brackets (`NAME[…]`, `CITE[…]`, `SCOPE[…]`). The line [round-trips](#round-trip) to the exact Ageben.
-7. Free English is on its own **quoted** line (or grammar-table Gloss column, or italic in a checkpoint): a loose sentence (or [alternatives or dialogue turns](#inside-parentheses)) plus at most one note after the closing quote, required when the section teaches the marking the sentence drops ([sentence and note](#free-english-sentence-and-note)). Example blocks follow [example block layout](#example-block) (blockquote; skip a morph line only when `lint:ageben` treats parser output as redundant with that loose line).
 
 ## See also
 
