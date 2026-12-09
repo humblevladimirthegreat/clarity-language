@@ -102,7 +102,10 @@ export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b"
     if (role === "z") return [];
     const term = step.claim.roles[role];
     const leaf = term ? answerLeaf(term, role, tables) : undefined;
-    return leaf ? [leaf] : [];
+    if (!leaf) return [];
+    // A common noun takes *the* (*I didn't open the box*); a pronoun or a named thing stays bare.
+    const end = throughAntecedent(term!);
+    return [end.kind === "thing" && !end.named ? { ...leaf, english: `the ${leaf.english}` } : leaf];
   });
   const english = [verbLeaf.replace(/^v-/, ""), ...leaves.map((l) => l.english)].join(" ");
   return {

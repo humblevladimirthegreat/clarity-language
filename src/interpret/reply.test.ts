@@ -80,6 +80,10 @@ describe("shared shapes", () => {
     assert.match(draft.gloss, /\| \[v-pay \| v-not\] \| b-/);
     assert.equal(draft.english, "I didn't pay Azozon.");
     assert.ok(spell(draft, tables), draft.gloss);
+    const [open] = readQuestion(emptyLog(), ageben("y-command | d-box | v-open"), tables);
+    const refused = stepRefusedDraft(open!, ["d"], tables)!;
+    assert.equal(refused.english, "I didn't open the box.");
+    assert.ok(spell(refused, tables), refused.gloss);
   });
 
   it("a cascade's two stops spell, and name the orders by key (bounded-evaluator: standing orders, cascades)", () => {
