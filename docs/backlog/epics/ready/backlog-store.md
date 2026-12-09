@@ -1,6 +1,6 @@
 # Backlog store: the backlog's state in one local database, and a runner that writes `main` only by merging
 
-**Status:** READY, 2026-12-09. Replaces the lone story `backlog-state-ref.md`, deleted with this epic's first commit; its design (a git ref as the store) is not built. User decisions, 2026-12-09: the store is a local SQLite database under the clone's shared git folder, with a snapshot pushed to `origin` as backup, not a git ref (decision 1); a park's decisions and their answers live in the store and the runner UI, and the `parked` frontmatter flag goes (decision 2); the work is this epic's four stories, not one story (decision 3); a merge that raises the store's version reloads the runner by itself, the one exception to *a code change never reloads the runner* (decision 4); a cloud session keeps its story's state in a file on its run branch and never touches the store (decision 5).
+**Status:** READY, 2026-12-09. Replaces the lone story `backlog-state-ref.md`, deleted with this epic's first commit; its design (a git ref as the store) is not built. User decisions, 2026-12-09: the store is a local SQLite database under the clone's shared git folder, with a snapshot pushed to `origin` as backup, not a git ref (decision 1); a park's decisions and their answers live in the store and the runner UI, and the `parked` frontmatter flag goes (decision 2); the work is this epic's five stories, not one story, with Part 1 in two so that no budget cut falls inside the switch to the store (decision 3); a merge that raises the store's version reloads the runner by itself, the one exception to *a code change never reloads the runner* (decision 4); a cloud session keeps its story's state in a file on its run branch and never touches the store (decision 5).
 
 **Priority:** 1
 
@@ -112,13 +112,34 @@ Until Part 3, a park still commits the story file (or the epic's move to `refini
 
 `npm run backlog -- migrate [--write]` builds the first database from every story's frontmatter, every state file and every epic's **Priority:** line, fills `priority.by` from the last commit that set each priority by the rule `backlog-refine.ts` uses today, and fills `created` from each file's first commit. Then, in one commit on `main`, it strips the moved fields and lines and deletes the state files. Without `--write` it prints counts and any value it could not carry over. With it, it checks itself: it saves the output of `next --explain`, `next --count 10`, `refine` and the runner's `--status` before it starts, compares them after the strip, and on any difference deletes the database, leaves the files as they were, and stops naming the difference. It refuses while a cloud record or an `origin/run/*` branch exists, since such a branch holds an old-format state file and would bring the fields back when it lands.
 
-The story that lands Part 1 is `global` and `reload`, so nothing else is under way when it merges. Its own run crosses over on old code: the runner in memory still writes `done` to the story's frontmatter after the merge, and `setStoryStatus` throws when the `status` key is gone. So the run branch must not strip the fields or delete the state files. The reloaded runner finds the version file on `main`, no store and old-format fields, and runs `migrate --write` as its first act.
+The story that makes the switch ([two stories](#two-stories)) is `global` and `reload`, so nothing else is under way when it merges. Its own run crosses over on old code: the runner in memory still writes `done` to the story's frontmatter after the merge, and `setStoryStatus` throws when the `status` key is gone. So the run branch must not strip the fields or delete the state files. The reloaded runner finds no store and old-format fields, and runs `migrate --write` as its first act.
 
-**If the part is cut.** When the planner's budget holds less than this part, the cut goes before the switch. The first plan lands only what nothing calls yet: the store module, the commands, the contract test, and `migrate` as a command. The carryover lands the switch in one plan: every reader and writer moved to the store, the version file, and the runner's `migrate --write` at startup. With no version file on `main`, the reload after the first plan migrates nothing. The carryover needs `global` and `reload` as much as its parent does, and `writeCarryover` (`run-queue-state.ts`) copies neither to a carryover today. That fix is owed before this story is given a priority.
+#### Two stories
+
+Part 1 is two stories, so that no merge leaves `main` between the old files and the store.
+
+- **`backlog-store-core`: the store, with nothing using it.** It builds and tests:
+  - the store module, with its database-file and in-memory implementations and the contract test;
+  - the record schema, the commands, the one function that applies them, the backlog-wide checks and the event rows;
+  - the store's version, its upgrade steps, and what code of another version does on opening a store;
+  - the snapshot's export, commit, push and rebuild, as functions tested in a temporary repo with a remote;
+  - `migrate` without `--write`, which builds the database in memory from the live files, prints its report and changes nothing.
+
+  No loop, CLI or runner UI code reads or writes the store yet, and the state files and their readers are untouched. It changes no behaviour, so it has neither `global` nor `reload`, and a budget cut anywhere inside it is safe.
+- **`backlog-store-switch`: everything moves at once.** The rest of this part, `global` and `reload`. Its first plan holds the switch whole:
+  - the story file's type split from the record's, and the old readers and writers deleted;
+  - the loop, the CLI and the runner UI on the store, with one write per step and the test world on the in-memory store;
+  - the `priority`, `skip-retro` and `show` commands and the runner UI's writes;
+  - what a status change used to commit, moved onto the run branch;
+  - the no-store messages, the version check after a merge and the reload it forces;
+  - `migrate --write`, and the runner's call to it at startup;
+  - the cloud launch's refusal.
+
+  Only these may go to a carryover: the backup after a push with the `backup` and `restore` commands, `state-log`, and the docs. When the switch itself does not fit the planner's budget, the planner cuts nothing: it reports `blocked`, naming the phases it needs, and the story waits for a window with that room. A carryover keeps its parent's `global` and `reload` (`writeCarryover`, `scripts/lib/run-queue-state.ts`).
 
 #### Cloud runs between Part 1 and Part 2
 
-Until Part 2 lands, `npm run run-story -- <id> --cloud` refuses with one line naming Part 2's story. Stories marked `cloud` still run locally.
+From the switch until Part 2 lands, `npm run run-story -- <id> --cloud` refuses with one line naming Part 2's story. Stories marked `cloud` still run locally.
 
 #### Docs
 
@@ -126,15 +147,26 @@ Update every procedure that names a moved field or a state file: `backlog.md` (t
 
 #### Proof
 
-- The contract test passes on the database file and in memory: two processes writing at once both land; a refused command leaves every row as it was; a command that breaks a backlog-wide rule is refused whichever process sends it; each `priority.by` is recorded, and refinement's agent-set list reads it.
-- A record its status does not allow (a `planned` one with no `phases`) is refused by `--status`, `/api/status`, `backlog show` and the launch check, each naming the record.
+Of `backlog-store-core`:
+
+- The contract test passes on the database file and in memory: two processes writing at once both land; a refused command leaves every row as it was; a command that breaks a backlog-wide rule is refused whichever process sends it; each `priority.by` is recorded.
+- A record its status does not allow (a `planned` one with no `phases`) is refused when the store reads it, naming the record.
+- Opening a store of another version writes nothing and reports both versions; an upgrade step that throws leaves the store as it was.
+- In a temporary repo with a remote: a snapshot, then a database rebuilt from it, holds the same records and events; a second snapshot pushes as a fast-forward; a push from a diverged copy is refused and reported.
+- `migrate` with no `--write`, on a fixture backlog (stories in both folders, state files, an epic with a **Priority:** line and one without), builds a store that holds every value and changes no file. On the live backlog it prints its counts, makes no database and leaves `git status` as it was.
+- A scan test passes: `node:sqlite` is imported only by the store module, and the store module only by its tests and `migrate`. The switch drops the second half.
+- `npm run verify -- --changed` passes.
+
+Of `backlog-store-switch`:
+
+- A record its status does not allow is refused by `--status`, `/api/status`, `backlog show` and the launch check, each naming the record.
 - After a full run in the test world, every state the event log passed through parses with the schema, and one phase added exactly two events.
-- `migrate` on a fixture backlog (stories in both folders, state files, an epic with a **Priority:** line and one without) carries every value over and strips the files; it refuses with a cloud record present.
+- `migrate --write` on the fixture backlog carries every value over and strips the files; it refuses with a cloud record present.
 - A missing database stops `next` with each of the three messages.
 - Backup, then delete the database, then `restore`: `next --explain` and `refine` print the same as before.
 - `migrate --write` on a copy of the live backlog passes its own before-and-after comparison; on a fixture where one value cannot be carried over, it restores the files and stops.
 - In the test world, a pass over one small story with a carryover leaves no commit on `main` but the run's merge, and the event log shows its lifecycle and its `spent`.
-- A priority set in the runner UI and one set with `backlog priority` each add an event and no commit, with `by` `ui` and `agent`.
+- A priority set in the runner UI and one set with `backlog priority` each add an event and no commit, with `by` `ui` and `agent`, and refinement's agent-set list reads them.
 - A merge that raises the version file makes the runner drain, reload and upgrade; a command from a worktree on the old code is refused with the rebase message.
 - `/api/backlog` answers in under 200 ms on the live backlog (it takes several seconds today).
 - `npm run verify -- --changed` passes.
@@ -286,6 +318,6 @@ None open. Settled, 2026-12-09:
 
 1. **The store.** A local SQLite database with a pushed snapshot, or a git ref written with plumbing (the design of `backlog-state-ref.md`). **User decision (2026-12-09):** SQLite. A transaction replaces the ref's hand-built compare-and-swap, the runner's tests run the real store in memory, and a cloud session could not push the ref in any case.
 2. **Parks.** Decision text and answers in the store and the runner UI, or the `parked` flag and the text in the story file on `main`. **User decision (2026-12-09):** in the store; an answer is written to the file on `main` by the answering act.
-3. **Shape.** One story the planner splits by carryover, or an epic. **User decision (2026-12-09):** an epic.
+3. **Shape.** One story the planner splits by carryover, or an epic. **User decision (2026-12-09):** an epic. A story cut by the planner's budget merges in pieces at whatever point the budget ran out, so the cuts are this epic's stories. **User decision (2026-12-09):** Part 1 is [two stories](#two-stories), so that no cut falls inside the switch.
 4. **Old code and a newer store.** **User decision (2026-12-09):** a merge that raises the store's version reloads the runner by itself, after the stories under way finish; code that meets another version anyway writes nothing.
 5. **Cloud.** **User decision (2026-12-09):** the session keeps state in a file on its run branch; the watcher copies it into the store.

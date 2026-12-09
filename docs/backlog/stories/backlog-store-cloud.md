@@ -4,7 +4,7 @@
   "epic": "backlog-store.md",
   "priority": 2,
   "after": [
-    "backlog-store-core"
+    "backlog-store-switch"
   ],
   "related": [],
   "size": 3,
