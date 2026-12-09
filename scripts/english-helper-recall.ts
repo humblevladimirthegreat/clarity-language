@@ -4,11 +4,12 @@
  * the reference the helper suggests and how much of it the prompt actually shows.
  *
  * Run: npm run english-helper-recall
- *      npm run english-helper-recall -- --set doc|checkpoint|wild|all   (default all)
- *      npm run english-helper-recall -- --json
+ *      npm run english-helper-recall -- --set doc|checkpoint|wild|all   (score only that set; default all)
+ *      npm run english-helper-recall -- --json             (print the per-set summary as JSON on stdout)
  *      npm run english-helper-recall -- --check            (fail when a headline metric fell past tolerance)
  *      npm run english-helper-recall -- --write-baseline   (save this run's headline metrics)
  *      npm run english-helper-recall -- --wait             (wait for a running --check or --write-baseline, then exit 0)
+ *      npm run english-helper-recall -- --help             (print this comment and exit)
  *
  * `--check` and `--write-baseline` hold the checkout's recall lock (scripts/lib/heavy-lock.mjs), so
  * two of them never overlap and `unit-worktree merge` waits for them; `--wait` takes it shared.
@@ -114,6 +115,10 @@ const REFERENCE_SETS: readonly SetName[] = ["doc", "checkpoint"];
 const WILD_TSV = join(REPO_ROOT, "src", "english-helper", "wild.tsv");
 
 const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, ""));
+  process.exit(0);
+}
 const json = args.includes("--json");
 const check = args.includes("--check");
 const writeBaseline = args.includes("--write-baseline");

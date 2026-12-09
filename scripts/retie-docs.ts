@@ -2,16 +2,11 @@
  * Retie Ageben in the docs, AGENTS.md / README.md, source string literals, and solver and Spec fixtures
  * from the map dumped by convert-word --lexicon (which already retied the lexicon CSVs).
  *
- * Run: npm run retie-docs
- *      npm run retie-docs -- --write
- *      npm run retie-docs -- --map tmp/state/lexicon-retie-map.json --write
+ * Run and flags: printUsage below (`npm run retie-docs -- --help`).
  *
  * Only spans the doc lint reads as Ageben are rewritten (plus emphasised prose runs that parse
  * as an Ageben sentence or phrase); other hits are listed for review. English copies follow
  * their Ageben: named-word names, quoted payloads, morph lines, and heading anchors.
- * A rewrite that stops parsing, moves an unmapped root, rebinds a resume, or splits a
- * marked shared short cut blocks `--write`, as does a map whose old spellings the word
- * grammar cannot read or that was already applied.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
@@ -91,6 +86,10 @@ function parseArgs(argv: string[]): CliOptions {
   let mapPath = join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH);
   let write = false;
   let force = false;
+  if (argv.includes("--help") || argv.includes("-h")) {
+    printUsage();
+    process.exit(0);
+  }
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -110,10 +109,6 @@ function parseArgs(argv: string[]): CliOptions {
       mapPath = value;
       continue;
     }
-    if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
-    }
     throw new Error(`Unknown argument: ${arg}`);
   }
 
@@ -121,15 +116,27 @@ function parseArgs(argv: string[]): CliOptions {
 }
 
 function printUsage(): void {
-  console.error(`Usage: npm run retie-docs -- [--map PATH] [--write] [--force]
+  console.log(`Usage: npm run retie-docs -- [--map PATH] [--write] [--force]
 
-Reads ${RETIE_MAP_RELATIVE_PATH} (from convert-word --lexicon) and reties Ageben in
-docs/grammar/, docs/examples/, docs/meta/, ${BACKLOG_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals
-under src/ (tests included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt;
-their solve-*.lp goldens are rebuilt), Spec fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.
-convert-word --lexicon already retied the lexicon CSVs; this only checks them.
-Default is a dry-run. --write refuses on a blocking finding (map collision, unreadable old
-spelling, map already applied, parse or resume-bind change), unless --force.`);
+Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs;
+this only checks them) in docs/grammar/, docs/examples/, docs/meta/, ${BACKLOG_ROOT} (not
+${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals under src/ (tests
+included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt), Spec
+fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.
+
+  (no flag)    dry run: prints each retie (file:line old → new, and english, morph and anchor
+               lines), each review, warning and blocking line, a language-name line when 👓
+               moves (then run rename-language), and a summary; writes nothing
+  --map PATH   the retie map (default ${RETIE_MAP_RELATIVE_PATH})
+  --write      writes the reties and stamps the map as applied, then rebuilds the solve-*.lp
+               golden of each retied solver fixture and regenerates the cheat-sheet blocks, the
+               English-helper WordNet index and the row blocks (grammar-rows --render --write)
+  --force      writes despite blocking findings: a rewrite that stops parsing, moves an
+               unmapped root, rebinds a resume or splits a marked shared short cut, a map
+               collision, an old spelling the word grammar cannot read, a lint finding the
+               retie would add, or a map already applied (which, without --force, also stops
+               the dry run)
+  --help, -h   print this help`);
 }
 
 function listSource(dir: string): string[] {

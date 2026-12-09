@@ -7,9 +7,8 @@
  *
  * Indexes example English, per-word glosses, table rows with an Ageben and an
  * English column, and translation practice (src/find/english.ts), plus the
- * English cues of published roots (senses and `english_aliases` synonyms;
- * `--kind root`). Hits are grouped by section, best first. Paths default to docs/grammar;
- * --include-examples adds docs/examples.
+ * English cues of published roots (senses and `english_aliases` synonyms).
+ * Hits are grouped by section, best first. The flags are in USAGE below (`--help`).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -22,9 +21,22 @@ import { listMarkdown } from "../markdown-files.js";
 import { BANDS, type Band } from "../lint/learning-order.js";
 import { collectEnglishEntries, collectRootEntries, ENTRY_KINDS, plainText, searchEnglish, type EntryKind, type SectionHit } from "../find/english.js";
 
-function usage(message: string, code = 2): never {
-  console.error(`${message}\nusage: find-english.mjs <phrase> [<phrase>…] [--json|--count] [--stage ${BANDS.join("|")}] [--kind ${ENTRY_KINDS.join("|")}] [--include-examples] [--limit N] [paths…]`);
-  process.exit(code);
+const USAGE = `usage: find-english.mjs <phrase> [<phrase>…] [flags] [paths…]
+Search the docs by English phrase and print the taught Ageben form, grouped by section, best first.
+  paths…              search these files or folders instead of docs/grammar (the default); the
+                      published roots are searched only with no path
+  --include-examples  add docs/examples to the default docs/grammar
+  --stage BAND        only sections of one stage: ${BANDS.join(", ")}
+  --kind KIND         only one entry kind: ${ENTRY_KINDS.join(", ")} (root: a published root's
+                      senses and english_aliases synonyms)
+  --limit N           sections shown per phrase (default 8)
+  --json              print the hits as JSON
+  --count             print only the number of sections per phrase
+  --help, -h          print this help`;
+
+function usage(message: string): never {
+  console.error(`${message}\n${USAGE}`);
+  process.exit(2);
 }
 
 const phrases: string[] = [];
@@ -35,6 +47,10 @@ let kind: EntryKind | undefined;
 let limit = 8;
 let includeExamples = false;
 const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 for (let i = 0; i < args.length; i++) {
   const arg = args[i]!;
   if (arg === "--json") output = "json";
@@ -51,8 +67,7 @@ for (let i = 0; i < args.length; i++) {
   } else if (arg === "--limit") {
     limit = Number(args[++i]);
     if (!Number.isInteger(limit) || limit < 1) usage("--limit needs a positive integer");
-  } else if (arg === "--help" || arg === "-h") usage("Search the docs by English phrase.", 0);
-  else if (arg.startsWith("--")) usage(`unknown flag ${arg}`);
+  } else if (arg.startsWith("--")) usage(`unknown flag ${arg}`);
   else if (existsSync(arg)) paths.push(arg);
   else phrases.push(arg);
 }
