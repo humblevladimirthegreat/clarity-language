@@ -44,6 +44,16 @@ export function sameReadings(textA: string, textB: string, tables: ClassifyTable
   return compareCanonical(sides[0]!, sides[1]!);
 }
 
+/** `sameReadings(text, text)` with the text read once: `same`, or `different` with its error when it does not read. */
+export function sameText(text: string, tables: ClassifyTables): EqualResult {
+  try {
+    canonicalReadings(readText(text.normalize("NFC").trim(), tables), tables);
+  } catch (error) {
+    return { verdict: "different", error: `${text}: ${(error instanceof Error ? error.message : String(error)).split("\n")[0]}` };
+  }
+  return { verdict: "same" };
+}
+
 /** Compare two canonical forms: an unordered pair in different text order first, then the sentences. */
 export function compareCanonical(a: CanonicalReadings, b: CanonicalReadings): EqualResult {
   const pairs: [string, string][] = [];

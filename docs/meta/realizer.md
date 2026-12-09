@@ -211,7 +211,7 @@ A gap is filed under the key of the reading's first part: its first frame's key,
 
 | Verdict | Means |
 |---------|-------|
-| `ok` | equal readings finds the original and the realized text the same, and realizing the realized text again gives the same gloss |
+| `ok` | equal readings finds the original and the realized text the same, and realizing the realized text again gives the same gloss; a realized text that is the source text byte for byte is read once and not realized again, since the text it would read back is the one it was read from |
 | `different` | equal readings finds them different; the trip keeps the first path where the two canonical forms differ, or `idempotence` when realizing again gives another gloss |
 | `unsettled` | equal readings finds an unordered pair in the other text order |
 | `gap:<kind>` | the realizer returned a gap for one of the readings |
