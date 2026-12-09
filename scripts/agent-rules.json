@@ -248,7 +248,7 @@
     },
     {
       "id": "brief-names-procedure",
-      "text": "Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first; when the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` and take the file the unit's task names.",
+      "text": "A brief from `npm run brief` carries, under *Procedure*, the procedure sections its unit cites or matches, so your notes name no procedure page for the worker to open; a `procedure` warning on a brief's summary line goes into the phase report.",
       "agents": [
         "conductor"
       ]

@@ -171,9 +171,9 @@ describe("the command", () => {
     const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
     assert.deepEqual(named(REFERENCE_RULES, "references"), ["paths", "commands", "flags", "identifiers", "code-cites"]);
     assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading", "section-size", "file-size"]);
-    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "task-size"]);
+    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "task-size", "procedure-calls"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
-    assert.equal(RULES.length, 15);
+    assert.equal(RULES.length, 16);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
     const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };
@@ -357,7 +357,7 @@ describe("the tasks group", () => {
       "2 change(s) to scripts/lib/meta-docs-task-sizes.json",
     ]);
     assert.ok(Object.hasOwn(recorded.records!.files, FILE));
-    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 4 rules, 0 warning(s)"], err: [] });
+    assert.deepEqual(lint(options(), ctx(TEXT, recorded.taskRecords!), TASK_RULES), { exitCode: 0, out: ["OK: 2 pages, 5 rules, 0 warning(s)"], err: [] });
   });
   it("--record FILE sets the named page's task records and leaves another page's alone", () => {
     const two = ctx(TEXT, { pages: { "docs/meta/y.md": { "(core)": 10, "write-story": 10 } } });
@@ -378,14 +378,16 @@ describe("the tasks group", () => {
     assert.deepEqual(raised.out.slice(-2), [`${FILE}: tasks write-story 200 → 300`, "1 change(s) to scripts/lib/meta-docs-task-sizes.json"]);
     assert.equal(lint(options(), ctx(grown, raised.taskRecords!), TASK_RULES).exitCode, 0);
   });
-  it("fails on each rule of the group: an undeclared task, a dead glob, a misplaced tag and a size with no record", () => {
-    const bad = TEXT.replace("task=write-story; edits=docs/backlog/stories/**", "task=write-story, close-story; edits=docs/gone/**").replace("## Steps\n", "## Steps\n\n<!-- when: task=write-story -->\n");
+  it("fails on each rule of the group: an undeclared task, a dead glob, a misplaced tag, a size with no record and a call that names no page", () => {
+    const call = "npm run -s procedure -- no-such-page write-story";
+    const bad = `${TEXT}\nLoad it with \`${call}\`.\n`.replace("task=write-story; edits=docs/backlog/stories/**", "task=write-story, close-story; edits=docs/gone/**").replace("## Steps\n", "## Steps\n\n<!-- when: task=write-story -->\n");
     const failed = lint(options(), ctx(bad, { pages: {} }), RULES.filter((rule) => rule.group === "tasks"));
     assert.equal(failed.exitCode, 1);
     assert.deepEqual(
       failed.err.map((line) => line.replace(/^[^ ]+ ([a-z-]+): .*$/, "$1")),
-      ["task-size", "task-size", "tag-shape", "tag-targets", "task-names", FIX_LINES.tasks],
+      ["task-size", "task-size", "tag-shape", "tag-targets", "task-names", "procedure-calls", FIX_LINES.tasks],
     );
+    assert.ok(failed.err[5]!.startsWith(`${FILE}:${bad.split("\n").length - 1}: procedure-calls: ${call} (No page no-such-page (`), failed.err[5]);
     assert.match(failed.err[0]!, /holds no record for it: set it with --record docs\/meta\/procedures\/x\.md\)$/);
   });
   it("--tasks prints the cost table of the tagged pages and exits 0, whatever the rules would find", () => {

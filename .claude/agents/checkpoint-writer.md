@@ -11,7 +11,7 @@ A conductor launches you to write or top up the translation checkpoint on one to
 
 ## Read first
 
-- The pack. Then follow `docs/meta/procedures/drill-generation.md#execute` for each sitting, one file at a time, in the order given.
+- The pack. Then run `npm run -s procedure -- drill-generation write-checkpoint` once and follow its *Execute* steps for each sitting, one file at a time, in the order given.
 - Skip `docs/meta/procedures/conducting.md`, the plan and the epic: this file and your prompt carry what you need.
 
 ## Reading
@@ -27,13 +27,13 @@ A conductor launches you to write or top up the translation checkpoint on one to
 
 - A top-up keeps the existing setting and adds only what its notes cell and the pack's baseline errors ask for. If a direction is already at its item cap, extend or replace an existing item instead of exceeding the cap, and say so.
 - Check every Ageben span you write with one call, `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …`: it prints each input's morph gloss or a one-line error. Batch all a sitting's spans, since each call takes a few seconds to start.
-- Make edits with the Edit tool, since a checkpoint's changes are short; a change that replaces a whole section goes in a script file under `tmp/scratch/` (`docs/meta/procedures/conducting.md#running-with-subagents`, step 10).
+- Make edits with the Edit tool, since a checkpoint's changes are short; a change that replaces a whole section goes in a script file under `tmp/scratch/` (`docs/meta/procedures/conducting.md#script-bulk-work`).
 
 ## Verify
 
 - The conductor saved the baseline. Do not re-save it.
 - Check: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file.
-- Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another: a call past the five-minute prompt cache makes the next one write your whole context again (`docs/meta/procedures/conducting.md#running-with-subagents`, step 5).
+- Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another: a call past the five-minute prompt cache makes the next one write your whole context again (`docs/meta/procedures/conducting.md#quiet-verification`).
 - Your change touches a Practice section, so the check runs `lint ageben` over the whole corpus: it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.
 
 ## Repo rules

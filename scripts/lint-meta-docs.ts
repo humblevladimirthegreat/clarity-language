@@ -37,6 +37,7 @@ import {
 import {
   loadTaskSizeRecords,
   loadTrackedFiles,
+  procedureCalls,
   recordTaskSizes,
   tagShape,
   tagTargets,
@@ -47,6 +48,7 @@ import {
   type TaskSizeRecords,
 } from "./lib/meta-docs-tasks.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
+import { runProcedure } from "./procedure.ts";
 
 export const RULE_GROUPS = ["references", "shape", "tasks", "content"] as const;
 export type RuleGroup = (typeof RULE_GROUPS)[number];
@@ -112,12 +114,16 @@ export const SHAPE_RULES: MetaRule[] = [
   { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
   { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
 ];
-/** The rules of the tasks group, over the pages whose sections say when they apply: a finding fails the lint. */
+/**
+ * The rules of the tasks group: a finding fails the lint. The first four read the pages whose sections say when they
+ * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root.
+ */
 export const TASK_RULES: MetaRule[] = [
   { rule: "task-names", group: "tasks", run: (ctx) => taskNames(ctx.pages) },
   { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(ctx.pages, Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
   { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(ctx.pages) },
   { rule: "task-size", group: "tasks", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
+  { rule: "procedure-calls", group: "tasks", run: (ctx) => procedureCalls(ctx.pages, (args) => runProcedure(args, ctx.root)) },
 ];
 /** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a warning on any other page. */
 export const CONTENT_RULES: MetaRule[] = [
@@ -134,7 +140,7 @@ export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${C
 export const FIX_LINES: Record<RuleGroup, string> = {
   references: FIX_LINE,
   shape: `Fix: trim the page, or raise its record with --record FILE in the same commit; an agent definition's cap is not raised (${CHECKS_ANCHOR})`,
-  tasks: `Fix: correct the tag or the task table, or trim the sections; a core or a load grows only when --record FILE raises its record in the same commit (${CHECKS_ANCHOR})`,
+  tasks: `Fix: correct the tag, the task table or the call, or trim the sections; a core or a load grows only when --record FILE raises its record in the same commit (${CHECKS_ANCHOR})`,
   content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
 };
 const REPORT_NAME = "meta-docs-report.txt";
@@ -148,9 +154,11 @@ const USAGE = [
   `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
   `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
   `              agent definition, to ${CAPS_FILE}`,
-  "  tasks       task-names, tag-targets, tag-shape, task-size: a finding fails. They read the pages whose sections carry",
-  `              a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each task's load are held to`,
-  `              ${TASK_SIZES_FILE} (pages: page to (core) and each task to tokens)`,
+  "  tasks       task-names, tag-targets, tag-shape, task-size, procedure-calls: a finding fails. The first four read the",
+  `              pages whose sections carry a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each`,
+  `              task's load are held to ${TASK_SIZES_FILE} (pages: page to (core) and each task to`,
+  "              tokens). procedure-calls reads every page: each `npm run -s procedure -- …` call in a code span or a fenced",
+  "              block names a page, and tasks or ids, that exist; a call with a placeholder or a flag is skipped",
   "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
   "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
   "",

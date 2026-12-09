@@ -1,13 +1,15 @@
 // The `--retro` view's pieces on synthetic analyses and a synthetic main checkout built here (no real transcripts):
-// each section's cap, the phase reports' lines, and the epic's stories that skipped their retro.
+// each section's cap, the procedure misses over a page built here, the phase reports' lines, and the epic's stories
+// that skipped their retro.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
-import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
+import { keepCostliest, reportLines, retroCallLines, retroLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
 import { resolveStory } from "./token-report-story.ts";
 
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
@@ -79,6 +81,63 @@ describe("token-report --retro caps", () => {
   });
 });
 
+describe("token-report --retro procedure misses", () => {
+  const FILE = ["docs", "meta", "procedures", "things.md"].join("/");
+  const THINGS = [
+    "# Things",
+    "",
+    "| Task | When |",
+    "|------|------|",
+    "| `write` | You write a thing. |",
+    "| `sort` | You sort things. |",
+    "",
+    "## Writing",
+    "<!-- when: task=write -->",
+    "",
+    "Short.",
+    "",
+    "## Sorting",
+    "<!-- when: task=sort -->",
+    "",
+    "How to sort things, said twice. ".repeat(2),
+    "",
+    "## Filing",
+    "<!-- when: task=sort -->",
+    "",
+    "How to file things, said six times. ".repeat(6),
+    "",
+  ].join("\n");
+  const tokens = Object.fromEntries(parsePage(FILE, THINGS).sections.map((s) => [s.id, s.tokens]));
+  const procedure = (n: number, args: string): ToolCallRow => call(n, 0, { input: { command: `npm run -s procedure -- ${args}` } });
+  let root = "";
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "retro-misses-"));
+    mkdirSync(dirname(join(root, FILE)), { recursive: true });
+    writeFileSync(join(root, FILE), THINGS);
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it("lists each miss with its transcript, call, section, size, read and what left it out, the largest up to the cap", () => {
+    const worker = fake("a", { toolCalls: [procedure(1, "things write"), procedure(2, "things#sorting"), procedure(3, "things#filing")] });
+    const main = fake("b", { sub: false, session: "0123456789abcdef", toolCalls: [procedure(1, "things sort"), call(2, 0, { name: "Read", input: { file_path: join(root, FILE), offset: 8, limit: 4 } })] });
+    assert.ok(tokens.writing! < tokens.sorting! && tokens.sorting! < tokens.filing!);
+    assert.deepEqual(retroMissLines([worker, main], root), [
+      "\n## Procedure misses (3): agent, call, page and section, size, how it was read, what left it out",
+      `  worker unit a · #2 · ${FILE}#sorting · ~${tokens.sorting}t · procedure things#sorting · left out by procedure things write`,
+      `  worker unit a · #3 · ${FILE}#filing · ~${tokens.filing}t · procedure things#filing · left out by procedure things write`,
+      `  main 01234567 · #2 · ${FILE}#writing · ~${tokens.writing}t · Read lines 8-11 · left out by procedure things sort`,
+    ]);
+    const capped = retroMissLines([main, worker], root, 2);
+    assert.deepEqual(capped.slice(1).map((l) => l.split(" · ")[2] ?? l), [`${FILE}#sorting`, `${FILE}#filing`, "  … 1 more left out"]);
+  });
+
+  it("is one line when there is no miss", () => {
+    const lines = retroMissLines([fake("a", { toolCalls: [procedure(1, "things#sorting"), call(2, 0)] })], root);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!, /^\n## Procedure misses: none /);
+  });
+});
+
 describe("token-report --retro reports and skipped stories", () => {
   let root = "";
   let projects = "";
@@ -140,9 +199,13 @@ describe("token-report --retro reports and skipped stories", () => {
 
   it("follows the gaps between calls with the gaps between the run's sessions", () => {
     const run = resolveStory(root, "current", projects);
-    const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root });
+    const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot: root });
     const gaps = lines.findIndex((l) => l.startsWith("\n## Gaps over 2 min between calls"));
     assert.deepEqual(lines.slice(gaps + 1, gaps + 4), ["  none", "  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over 2 min (0): length, from, the sessions before and after", "  none"]);
+    // The procedure misses follow the hook fires and come before the phase reports.
+    const hooks = lines.indexOf("\n## Hook fires");
+    assert.match(lines[hooks + 2]!, /^\n## Procedure misses: none /);
+    assert.match(lines[hooks + 3]!, /^\n## Phase reports/);
   });
 
   it("prints no skipped section for a lone story", () => {

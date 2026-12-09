@@ -281,11 +281,13 @@ export function resolveSection(text: string, id: string): LinkedSection | null {
     const heading = headingText(head.raw.replace(/\s*\{#[^}]+\}\s*$/, ""));
     return { id, heading, text: shifted.join("\n").trim(), start: head.line, end: next ? next.line : lines.length };
   };
-  const byHeading = heads.findIndex((h) => headingIds(h.raw).includes(id));
-  if (byHeading >= 0) return sectionAt(byHeading);
+  // An `<a id>` is looked for first: a page that gives one section the id another heading's slug spells means the one it names.
   const tag = new RegExp(`<a id=["']${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["']\\s*/?>(?:</a>)?`);
   const at = lines.findIndex((line) => tag.test(line));
-  if (at < 0) return null;
+  if (at < 0) {
+    const byHeading = heads.findIndex((h) => headingIds(h.raw).includes(id));
+    return byHeading >= 0 ? sectionAt(byHeading) : null;
+  }
   if (lines[at]!.replace(tag, "").trim() === "") {
     const near = (step: number): number => {
       let i = at + step;

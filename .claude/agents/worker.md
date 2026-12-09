@@ -10,7 +10,7 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 ## Read first
 
 - Do not read the whole plan or the epic, and do not read `docs/meta/procedures/conducting.md`: it is for the conductor, and your brief and this file carry what you need.
-- Before you start, read any other procedure file the brief names, or that the *Procedures* table of `AGENTS.md` names for the task (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`). Read a procedure's sections when the item that needs them starts.
+- Your brief's *Procedure* part holds your unit's procedure sections, so open no procedure page. When an item needs a section that one of the part's left-out lists names, pull it with `npm run -s procedure -- PAGE#ID`. Launched with no brief, follow the *Procedures* rule of `AGENTS.md` (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
 
 ## Scope
 

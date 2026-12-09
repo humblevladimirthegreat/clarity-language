@@ -1,19 +1,21 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
-// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, the phase reports' Outcome and
-// Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
+// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, the phase reports'
+// Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
 // token-report.mjs loads this module through tsx's `tsImport`.
 import fs from "node:fs";
 import path from "node:path";
 
 import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
+import type { ProcedurePage } from "./procedure-sections.ts";
+import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
 import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
-export const RETRO_CAPS = { gapMinutes: 2, gaps: 30, transcripts: 5, calls: 10, flags: 40, shapes: 15, hooks: 20 } as const;
+export const RETRO_CAPS = { gapMinutes: 2, gaps: 30, transcripts: 5, calls: 10, flags: 40, shapes: 15, hooks: 20, misses: 20 } as const;
 
 /** The line a capped section ends with when it left rows out. */
 export const leftOut = (n: number): string => `  … ${n} more left out`;
@@ -65,6 +67,25 @@ export function retroHookLines(fires: HookFire[], all: Analysis[], cap: number =
   const rows = lines.slice(1, end);
   if (rows.length <= cap) return lines;
   return [lines[0]!, ...rows.slice(0, cap), leftOut(rows.length - cap), ...lines.slice(end)];
+}
+
+/**
+ * The Procedure misses section: each section of a meta page that a transcript pulled by id, or read from the page's
+ * file, after a brief or a resolver call for tasks left it out (token-report-misses.ts), the `cap` largest. A line
+ * names the transcript, the call's number, the page and id, the section's size, how it was read and what left it
+ * out. The pages are read under `mainRoot`. With no miss it is one line.
+ */
+export function retroMissLines(all: Analysis[], mainRoot: string, cap: number = RETRO_CAPS.misses): string[] {
+  const pages = new Map<string, ProcedurePage | null>();
+  const rows = all.flatMap((x) => transcriptMisses(x.toolCalls, { mainRoot, pages }).map((m) => ({ x, m })));
+  if (!rows.length) return ["\n## Procedure misses: none (no section pulled by id or read from its page after a brief or a task call left it out)"];
+  const { kept, left } = keepCostliest(rows, cap, (r) => r.m.tokens);
+  const who = (x: Analysis): string => (x.sub ? `${x.type || "unknown"} ${x.desc || x.id.slice(0, 8)}` : `main ${x.session.slice(0, 8)}`);
+  return [
+    `\n## Procedure misses (${rows.length}): agent, call, page and section, size, how it was read, what left it out`,
+    ...kept.map(({ x, m }) => `  ${who(x)} · #${m.n} · ${m.page}${m.id === null ? " (whole page)" : `#${m.id}`} · ~${m.tokens}t · ${m.how} · left out by ${m.by}`),
+    ...(left ? [leftOut(left)] : []),
+  ];
 }
 
 /** Each phase report's **Outcome** and *Inefficient* line. */
@@ -164,7 +185,7 @@ export function skippedLines(run: StoryRun, skipped: SkippedStory[]): string[] {
 }
 
 /** What `retroLines` prints from. */
-export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string };
+export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string };
 
 /** The whole `--retro` view, in its order. */
 export function retroLines(input: RetroInput): string[] {
@@ -180,6 +201,7 @@ export function retroLines(input: RetroInput): string[] {
     ...retroFlagLines(all),
     ...retroShapeLines(all),
     ...retroHookLines(input.fires, all),
+    ...retroMissLines(all, input.mainRoot),
     ...reportLines(run.reports),
     ...skippedLines(run, input.skipped),
   ];

@@ -12,7 +12,7 @@ import { buildPrompt, claudeArgs, claudeEnv, finishOutput, helpText, isLastPhase
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 const LAST_SENTENCE =
-  "This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`conducting.md`, *When a plan lands*).";
+  "This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`npm run -s procedure -- conducting#a-plan-that-lands` prints the rule).";
 
 /** A plan of two phases with units. */
 const TWO = ["### Phases", "", "- **P1, part 1.** Units: A1, A2.", "- **P2, part 2.** Units: B1.", ""].join("\n");

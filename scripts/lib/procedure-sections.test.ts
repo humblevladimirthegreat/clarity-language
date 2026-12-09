@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { tokensOf } from "../outline.ts";
-import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
+import { type ProcedurePage, type Selection, isSelectionError, joinSelections, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
 
 const PAGE = [
   "# Page",
@@ -228,6 +228,12 @@ describe("selectIds", () => {
     assert.deepEqual(sound(selectIds(page, ["tools", "extra"])).lines, ["### Extra", "", "Sorting detail of the steps.", "", "## Tools", "", "Tool notes."]);
   });
 
+  it("takes an `<a id>` over an earlier heading whose slug spells the same id", () => {
+    const twice = parsePage("p.md", ["# P", "", "## One", "", "### Tools", '<a id="one-tools"></a>', "", "The first.", "", "## Tools", '<a id="tools"></a>', "", "The second."].join("\n"));
+    assert.deepEqual(sound(selectIds(twice, ["tools"])).lines, ["## Tools", '<a id="tools"></a>', "", "The second."]);
+    assert.equal(sound(selectIds(twice, ["one-tools"])).lines[0], "### Tools");
+  });
+
   it("fails on an unknown id with the page's section ids", () => {
     const result = selectIds(page, ["tools", "nowhere"]);
     assert.ok(isSelectionError(result));
@@ -254,6 +260,23 @@ describe("matchSections", () => {
     assert.equal(headings(all).includes("Steps"), false);
     assert.equal(all.lines.includes("Lead words."), false);
     assert.deepEqual(matchSections(page, {}).lines, []);
+  });
+});
+
+describe("joinSelections", () => {
+  it("joins a task's selection and sections by id into one, in page order, a shared section once", () => {
+    const sort = sound(selectTasks(page, ["sort"]));
+    const joined = joinSelections(page, [sound(selectIds(page, ["tools", "order"])), sort, matchSections(page, { runs: ["sorter"] })]);
+    assert.deepEqual(joined.lines, [...sort.lines, "", "## Tools", "", "Tool notes."]);
+    assert.deepEqual(joined.printed.map((k) => page.sections[k]!.heading), ["Steps", "Extra", "Order", "Tools"]);
+    assert.equal(joined.tokens, tokensOf(joined.lines.join("\n")));
+    assert.deepEqual(joinSelections(page, [joined, sort]).lines, joined.lines);
+  });
+
+  it("gives the empty selection for none, and refuses a selection it did not make for the page", () => {
+    assert.deepEqual(joinSelections(page, []), { lines: [], printed: [], tokens: 0 });
+    assert.throws(() => joinSelections(page, [{ lines: ["## Tools"], printed: [5], tokens: 2 }]), /things\.md: joinSelections takes the selections this module made for the page/);
+    assert.throws(() => joinSelections(page, [sound(selectTasks(tagged("<!-- when: task=a -->"), []))]), /joinSelections/);
   });
 });
 

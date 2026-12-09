@@ -68,6 +68,11 @@
 //                      then those between the run's sessions;
 //                      the 5 costliest transcripts, each with its 10 costliest calls in --calls row format;
 //                      Flags (the 40 costliest); Recurring shapes (15); Hook fires (20 hook and kind rows);
+//                      Procedure misses (the 20 largest): each section of a meta page that a transcript pulled
+//                      by id (npm run procedure -- PAGE#ID) or read from the page's file (a Read, sed -n or
+//                      cat) after its brief or a procedure call for tasks left it out, with the transcript,
+//                      the call's number, the page and id, the section's size, how it was read and what left
+//                      it out, or one line saying there is none;
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
@@ -78,8 +83,11 @@
 //                      are split among the pages it prints. Per agent type it prints the share of the type's
 //                      weighted cost that went to meta reads (their carry cost over the type's weighted cost)
 //                      and the type's largest pages, each with its calls, its result tokens, its carry cost
-//                      and whether it was read whole or as a range; --top N sets the rows per type (default
-//                      10). A subagent's type is its agent type, or unknown when its transcript names none. A
+//                      and how it was read: whole, as a range, as sections (an `npm run procedure` call with
+//                      tasks or ids, counted for each page it names) or as an outline (`npm run outline`, or
+//                      `npm run procedure -- PAGE`, which prints the page's task table); a `procedure` call
+//                      with --edits or --runs names no page and is not counted. --top N sets the rows per
+//                      type (default 10). A subagent's type is its agent type, or unknown when its transcript names none. A
 //                      main session's type is its role in the main checkout's tmp/state/full-runs.jsonl (a
 //                      phase line reads as conductor; with --story, its role in the story's run), or session
 //                      when no run line names it: a session a user ran. Without --dir, --session or --story
@@ -335,8 +343,10 @@ if (opts.metaReads) {
   const roles = sessionRoles(mainRoot);
   const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
   const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
-  // Loaded here, not at the top: no other view needs it.
-  const { metaReadLines } = await import("./lib/token-report-meta-reads.ts");
+  // Loaded here, not at the top: no other view needs it. It resolves a `procedure` call's page with
+  // scripts/procedure.ts, whose imports plain node cannot load: tsx loads it.
+  const { tsImport } = await import("tsx/esm/api");
+  const { metaReadLines } = await tsImport("./lib/token-report-meta-reads.ts", import.meta.url);
   print(metaReadLines(all, { typeOf, mainRoot, top: opts.top }));
   process.exit(0);
 }
@@ -354,6 +364,7 @@ if (opts.retro) {
       fires: hookFires(hookFireLog, storySessions),
       skipped: skippedStories(mainRoot, run),
       root,
+      mainRoot,
     }),
   );
   process.exit(0);

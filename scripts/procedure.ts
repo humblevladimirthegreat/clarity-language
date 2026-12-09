@@ -47,7 +47,7 @@ export const PRINT_TOKEN_LIMIT = 20_000;
 const PAGE_DIRS = ["docs/meta/procedures", "docs/meta"] as const;
 
 /** The repo-relative file a page argument names, whether or not it exists. */
-function pageFile(root: string, name: string): string {
+export function pageFile(root: string, name: string): string {
   if (name.includes("/") || name.endsWith(".md")) return name.replace(/^\.\//, "");
   const [procedures, meta] = PAGE_DIRS.map((dir) => `${dir}/${name}.md`) as [string, string];
   return existsSync(join(root, procedures)) ? procedures : meta;
@@ -62,7 +62,7 @@ function pageNames(root: string): string[] {
 }
 
 /** The shortest argument that names the page: its bare name when that resolves to it, else its path. */
-function pageArg(root: string, file: string): string {
+export function pageArg(root: string, file: string): string {
   const bare = /^docs\/meta\/(?:procedures\/)?([^/]+)\.md$/.exec(file)?.[1];
   return bare !== undefined && pageFile(root, bare) === file ? bare : file;
 }
@@ -70,7 +70,7 @@ function pageArg(root: string, file: string): string {
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /** The left-out list of a page: a line naming the page and how to pull a section by id, then one line per entry. */
-function leftOutLines(root: string, page: ProcedurePage, selection: Selection): string[] {
+export function leftOutLines(root: string, page: ProcedurePage, selection: Selection): string[] {
   const left = leftOut(page, selection);
   if (left.length === 0) return [`${page.file}: no section left out`];
   const total = left.reduce((sum, entry) => sum + entry.tokens, 0);
@@ -81,7 +81,7 @@ function leftOutLines(root: string, page: ProcedurePage, selection: Selection): 
 }
 
 /** One page's part of a call that prints sections: a line naming the page and what follows, the sections, then the left-out list. */
-function printed(root: string, page: ProcedurePage, selection: Selection, what: string): string[] {
+export function printed(root: string, page: ProcedurePage, selection: Selection, what: string): string[] {
   return [`${page.file}: ${what}, ~${selection.tokens}t of ~${page.tokens}t`, "", ...selection.lines, "", ...leftOutLines(root, page, selection)];
 }
 

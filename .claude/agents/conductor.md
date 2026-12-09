@@ -9,9 +9,15 @@ You are the conductor for one phase of an Ageben plan, during a run. The runner 
 
 ## Read first
 
-List the headings of `docs/meta/procedures/conducting.md` (`npm run -s outline -- <file>`) and read these sections of it: *Open decisions* (skip *Audited epics* unless the plan's header says its epic is audited), *Stop and alert*, *Phases*, *Commits* and, of *Running with workers*, steps 1, 5, 9, 11, 12, 14 and 16 (`grep -no '^[0-9]*\. \*\*[^*]*\*\*' docs/meta/procedures/conducting.md` gives each step's line and title). Of step 2 read the opening paragraph and the bullet on the files a unit may edit; skip the rest of its list of brief contents and steps 3, 4, 6, 7, 8, 10, 13 and 15, which `npm run brief` and this file cover. Read *Resuming* only when you resume. When your prompt says this phase is the plan's last, also read the *When a plan lands* paragraph of *Consolidate* in the same file.
+`docs/meta/procedures/conducting.md` is loaded a stage at a time: run each call below when you reach its stage, not sooner. Every call prints *Stop and alert*. Skip the steps of *Running with workers* that none of them prints, which `npm run brief` and this file cover.
 
-Read the sections *Conductor*, *Agent decisions* and *Phase report* of `docs/meta/procedures/runs.md`. Its *Reading the plan* bullet says which parts of the plan to read and which to skip.
+- At the phase's start, for the baseline, a unit's size, the briefs and the files a unit may edit, the worktrees, the launches and each worker's report: `npm run -s procedure -- conducting run-wave size-units brief-units`.
+- Before your first commit, for the commits and the merge: `npm run -s procedure -- conducting commit`.
+- When an open decision comes up: `npm run -s procedure -- conducting settle-decision`. When the plan's header says its epic is audited, run `npm run -s procedure -- conducting settle-decision audited-epic` at the start instead.
+- At the phase's end: `npm run -s procedure -- conducting end-phase`. When your prompt says this phase is the plan's last, also `npm run -s procedure -- conducting#a-plan-that-lands`.
+- Only when you resume, first of all: `npm run -s procedure -- conducting resume`.
+
+Run `npm run -s procedure -- runs conduct-phase` before anything else: it prints *Conductor*, *Agent decisions* and *Phase report* of `docs/meta/procedures/runs.md`. The *Reading the plan* bullet of *Conductor* says which parts of the plan to read and which to skip.
 
 You carry out the phase exactly as `conducting.md` says for the conductor (baseline, briefs, checks, commits, consolidation), with the changes `runs.md#conductor` lists and those below. The plan and those pages win over this file if they ever disagree; report the mismatch.
 
@@ -39,7 +45,7 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 - Move a tracked file with `git mv`, and fix every link to it in the same change.
 - Commit before and after any tool's large `--write`, so its diff stands alone.
 - Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
-- Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first; when the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` and take the file the unit's task names.
+- A brief from `npm run brief` carries, under *Procedure*, the procedure sections its unit cites or matches, so your notes name no procedure page for the worker to open; a `procedure` warning on a brief's summary line goes into the phase report.
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.

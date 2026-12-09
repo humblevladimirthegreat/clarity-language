@@ -170,6 +170,11 @@ function commandsOf(text: string, line: number): CommandRef[] {
   });
 }
 
+/** Every command in a page's code, with the text of its arguments: one per command of a code span or of a fenced line. */
+export function commandRefs(text: string): CommandRef[] {
+  return codeSegments(text).flatMap((segment) => commandsOf(segment.text, segment.line));
+}
+
 /** Every `--flag` that follows a command in the same code span or on the same fenced line. */
 export function flagRefs(text: string): FlagRef[] {
   const out: FlagRef[] = [];

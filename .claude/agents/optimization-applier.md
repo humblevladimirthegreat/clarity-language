@@ -11,7 +11,12 @@ You apply the optimizations one retro found, after its run. `npm run optimize` s
 
 ## Read first
 
-Read `docs/meta/procedures/optimizations.md` in full: it owns the tiers and the envelope, the watch verdicts and the lifecycle, the ledger's format and the opportunities bar, and your steps (`docs/meta/procedures/optimizations.md#applier`), which you follow in order. It wins over this file if they ever disagree; say so in your final message. Then read the tips file, and run `npm run -s optimization-ledger -- --open`.
+Run `npm run -s procedure -- optimizations apply-fixes`: it prints the tiers and the envelope, the ledger's entry format, and your steps (*The applier*), which you follow in order. Then read the tips file, and run `npm run -s optimization-ledger -- --open`. Two steps are printed only when you reach them, and only when the tips file has their input:
+
+- Step 4, ledger watch lines: `npm run -s procedure -- optimizations#watch-verdicts optimizations#applier-watch-lines`, for the watch verdicts and the lifecycle.
+- Step 5, `opportunity` sketches: `npm run -s procedure -- optimizations#ledger-opportunities optimizations#opportunities optimizations#applier-opportunities`, for the opportunities bar.
+
+The page wins over this file if they ever disagree; say so in your final message.
 
 ## Checks
 

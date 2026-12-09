@@ -2,17 +2,18 @@
  * The scripted plan check of `npm run run-queue` (docs/meta/procedures/queues.md#the-plan-check): what a plan must
  * hold before its first phase starts, checked with no model. Every phase's units have a paragraph, an agent line with
  * `model` and effort and a **May edit** line; no two units of one wave share a file; and each same-page link and
- * each cite of the plan's epic or story resolves. A repo path the plan names that is neither in the worktree nor one
- * a unit may edit is a note, not an issue.
+ * each cite of the plan's epic or story resolves, as does each procedure cite of a unit's agent line. A repo path the
+ * plan names that is neither in the worktree nor one a unit may edit is a note, not an issue.
  *
  * Usage: npm run -s plan-check -- PLAN   (prints each issue and note, or `ok`; exits 1 on an issue)
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BriefError, citedSections, jobsFor, linkedSections, unitWarnings } from "../brief.ts";
 import { parsePlan, type PlanUnit } from "./brief-plan.ts";
+import { procedurePart } from "./brief-procedure.ts";
 import { isNoLinkPath } from "./plan-paths.ts";
 
 /** A backticked repo path: under a tracked top folder, with no placeholder or glob; a `:LINE` or `#id` after it is dropped. */
@@ -55,6 +56,7 @@ export function planIssues(root: string, planFile: string): PlanCheck {
   const text = readFileSync(planFile, "utf8");
   const plan = parsePlan(text);
   const issues: string[] = [];
+  const planDir = posix.dirname(relative(root, planFile).split("\\").join("/"));
   for (const phase of plan.phases) {
     let jobs;
     try {
@@ -71,6 +73,7 @@ export function planIssues(root: string, planFile: string): PlanCheck {
         if (w.startsWith("shape") || /^shared \S+[^/\s] \(/.test(w)) issues.push(`${where}: ${w.replace(/^shape: /, "").replace(/^shared (\S+) \((\S+)\)$/, "shares `$1` with unit $2 of the same wave")}`);
       for (const id of linkedSections(text, job.unit).missing) issues.push(`${where}: the same-page link \`#${id}\` resolves to no section of the plan`);
       for (const cite of citedSections(text, job.unit, root).missing) issues.push(`${where}: cite ${cite}`);
+      for (const cite of procedurePart(job.unit.agentLine, planDir, null, root).missing) issues.push(`${where}: cite ${cite}`);
     }
   }
   const notes = missingPaths(text, plan.units, root).map((path) => `\`${path}\` is not in the worktree and on no unit's **May edit** line: name the path that exists, or add it to the unit that creates it`);

@@ -6,6 +6,7 @@
  * Pure: data in, rules out.
  */
 import type { PlanUnit } from "./brief-plan.ts";
+import { npmRunRefs } from "./meta-docs-commands.ts";
 
 /** What a rule's matcher reads: the unit, the plan's *Checks* section and rule digest, and the brief's stub files. */
 export type RuleContext = {
@@ -33,8 +34,9 @@ export function itemText(unit: RuleContext["unit"]): string {
     .join("\n");
 }
 
-const paths = (ctx: RuleContext): readonly string[] => ctx.unit.mayEdit ?? [];
-const anyPath = (ctx: RuleContext, test: (path: string) => boolean): boolean => paths(ctx).some(test);
+/** The unit's **May edit** paths, as its line writes them. */
+export const editPaths = (ctx: RuleContext): readonly string[] => ctx.unit.mayEdit ?? [];
+const anyPath = (ctx: RuleContext, test: (path: string) => boolean): boolean => editPaths(ctx).some(test);
 
 /** `text` names `pattern` other than right after *no*, *not* or *without* (`there is no \`engine-diff\``). */
 export function names(text: string, pattern: RegExp): boolean {
@@ -47,6 +49,15 @@ const itemsName = (ctx: RuleContext, pattern: RegExp): boolean => names(itemText
 /** Items, the plan's checks or its digest name `pattern`. */
 const planNames = (ctx: RuleContext, pattern: RegExp): boolean =>
   itemsName(ctx, pattern) || names(ctx.checks ?? "", pattern) || names(ctx.digest ?? "", pattern);
+
+/**
+ * The `npm run` scripts the unit's items and the plan's *Checks* section name, each once, in the order they are first
+ * named. A placeholder (`npm run NAME`) is no script. The digest is left out: it names scripts to forbid them.
+ */
+export function runScripts(ctx: RuleContext): string[] {
+  const refs = npmRunRefs(`${itemText(ctx.unit)}\n${ctx.checks ?? ""}`);
+  return [...new Set(refs.filter((ref) => !ref.placeholder).map((ref) => ref.name))];
+}
 
 const grammarMarkdown = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");
 

@@ -21,7 +21,7 @@
  * briefs the unit under the id ID: the brief file, the notes file and the worktree path use ID, the
  * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. The summary
  * line per brief holds the path, its size in lines, and its
- * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `checks`), which go on that line only, never into the brief. After those lines
+ * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `procedure`, `checks`), which go on that line only, never into the brief. After those lines
  * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). The stdout
  * brief is for a person; a conductor never prints a finished brief.
  *
@@ -36,12 +36,23 @@
  * refining, and a lone story with `storyFile`, which resolves only the **Story:** line's own file; a backtick anchor
  * whose file it does not find, other than the header line's, is not a cite and is left alone; a cite to a missing
  * section, or to a missing epic or story file, gets the warning `cite`). A tooling-only plan with neither line has
- * none. Then the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
- * digest; under *Rules for this unit*, each conditional rule of scripts/lib/brief-rules.ts that the unit's items,
+ * none. Then, under *Procedure*, the procedure sections its agent line cites (scripts/lib/brief-procedure.ts): a cite
+ * is a backticked span that holds the arguments of one `npm run -s procedure --` call, a page and tasks
+ * (`` `backlog write-story` ``) or sections by id (`` `planning#cites` ``), and a link to a meta page with an anchor
+ * is an id cite. The part also holds the matched sections: those of every tagged meta page whose `when:` tag has an
+ * `edits` glob that matches a **May edit** path (a folder on that list matches through the files git tracks under
+ * it) or a `runs` name that is an `npm run` script the unit's items or the plan's *Checks* section name. The part
+ * holds one block per page, the cited pages first, as that command prints it: the page's cited and matched sections,
+ * read from the checkout the plan is in and each printed once, then the list of the sections it left out. The
+ * block's first line names what was cited, then, after *matched*, the matched sections. A page named with no task
+ * and no id gets one line and no section, and with no cite and no matched section the part is one line. A cite
+ * whose page, task or id does not resolve gets the warning `cite`, and a part over 4,000 tokens of sections, cited
+ * or matched, the warning `procedure`. Then the
+ * **Reserved** list; the turn cap; the rule digest; under *Rules for this unit*, each conditional rule of scripts/lib/brief-rules.ts that the unit's items,
  * **May edit** paths, or the plan's *Checks* section and digest trigger (no heading when none does); and
  * `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,7 +66,8 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
-import { briefRules } from "./lib/brief-rules.ts";
+import { PROCEDURE_WARN_TOKENS, procedurePart } from "./lib/brief-procedure.ts";
+import { briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
@@ -187,61 +199,6 @@ export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[
   }
   if (!unit.conductor && tellsToCommit(unit.paragraph)) out.push("shape: an item tells the worker to commit");
   return out;
-}
-
-/** The repo paths of the files named `name` under `docs/meta/` of `root`, at any depth. */
-function metaFiles(root: string, name: string): string[] {
-  const dir = join(root, "docs/meta");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .map((path) => path.split("\\").join("/"))
-    .filter((path) => posix.basename(path) === name)
-    .map((path) => `docs/meta/${path}`);
-}
-
-/**
- * The procedure part from an agent line: each linked file (as a repo path, from `planDir`) with the
- * headings written after its link, and each `` `name.md` `` in backticks that no link covers and that names
- * exactly one file under `root`'s `docs/meta/`, with the headings written after it; or the line's own text when
- * it names none (*No procedure.*).
- */
-export function procedureLines(agentLine: string, planDir: string, wt: string | null, root: string): string[] {
-  const effort = /\beffort\b[^.]*\.\s*/i.exec(agentLine);
-  const rest = (effort ? agentLine.slice(effort.index + effort[0].length) : agentLine.replace(/^[^.]*\.\s*/, "")).trim();
-  const links = [...rest.matchAll(/\[[^\]]*\]\(([^)#\s]+\.md)(#[^)\s]*)?\)/g)];
-  const linked = new Set(links.map((link) => posix.basename(link[1]!)));
-  type Named = { index: number; length: number; file: string; anchor?: string };
-  const named: Named[] = links.map((link) => ({
-    index: link.index!,
-    length: link[0].length,
-    file: posix.normalize(posix.join(planDir, link[1]!)),
-    ...(link[2] ? { anchor: link[2] } : {}),
-  }));
-  for (const name of rest.matchAll(/`([^`/\s]+\.md)`/g)) {
-    if (linked.has(name[1]!)) continue;
-    const found = metaFiles(root, name[1]!);
-    if (found.length === 1) named.push({ index: name.index!, length: name[0].length, file: found[0]! });
-  }
-  named.sort((a, b) => a.index - b.index);
-  if (!named.length) {
-    if (rest) return [rest];
-    return ["The agent line names none: take the file from `AGENTS.md`'s *Procedures* table (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`)."];
-  }
-  const lines = named.map((link, i) => {
-    const file = link.file;
-    const end = i + 1 < named.length ? named[i + 1]!.index : rest.length;
-    let what = rest
-      .slice(link.index + link.length, end)
-      .trim()
-      .replace(/^[,;:]\s*/, "")
-      .replace(/(\s*(\band\b|\bor\b|[,;.]))+$/, "")
-      .trim();
-    what = what.replace(/^\(([^()]*)\)/, "$1").trim();
-    if (!what && link.anchor) what = `\`${link.anchor}\``;
-    const outline = `\`npm run -s outline -- ${wt ? "<wt>/" : ""}${file}\``;
-    return `- \`${file}\`${what ? `, ${what}` : ""}: list its headings with ${outline}, then read only the ranges you need, when the item that needs it starts.`;
-  });
-  return lines;
 }
 
 /** The **Reserved** part: the other wave units' files, then the digest's *Reserved* line or the defaults. */
@@ -492,6 +449,9 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
       const base = wt && existsSync(wt) ? wt : root;
       const { sections, missing } = linkedSections(planText, job.unit);
       const cited = citedSections(planText, job.unit, root);
+      const stubs = stubFiles(job.unit.mayEdit ?? [], base);
+      const ctx: RuleContext = { unit: job.unit, checks: checksText, digest: plan.digest?.text ?? null, stubs };
+      const procedure = procedurePart(job.unit.agentLine, posix.dirname(planPath), wt, root, { edits: editPaths(ctx), runs: runScripts(ctx) });
       const notesFile = args.notes ? resolve(cwd, args.notes, `${id}.md`) : null;
       const text = briefText({
         planName: planPath.replace(/^.*\//, "").replace(/\.md$/, ""),
@@ -500,19 +460,21 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         unit: job.unit,
         ...(args.as !== null ? { as: args.as } : {}),
         worktree: wt,
-        stubs: stubFiles(job.unit.mayEdit ?? [], base),
+        stubs,
         linked: sections,
         cited: cited.kind ? { kind: cited.kind, sections: cited.sections } : undefined,
-        procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt, root),
+        procedure: procedure.lines,
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
-        digest: plan.digest?.text ?? null,
-        checks: checksText,
+        digest: ctx.digest,
+        checks: ctx.checks,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
       const warnings = [
         ...unitWarnings(job.unit, job.wave),
         ...missing.map((id) => `link #${id} not found`),
         ...cited.missing.map((cite) => `cite ${cite}`),
+        ...procedure.missing.map((cite) => `cite ${cite}`),
+        ...(procedure.tokens > PROCEDURE_WARN_TOKENS ? [`procedure ~${procedure.tokens}t`] : []),
         ...checks,
       ];
       if (warnings.includes("large")) advice.push(largeAdvice(job.unit));
