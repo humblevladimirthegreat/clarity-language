@@ -104,13 +104,13 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 ### Procedures (`docs/meta/procedures/`, not published)
 
-Before doing one of these tasks, read its file in full, alone, with the Read tool, and follow it. Each file is the authority for its steps; nothing here restates them.
+Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print. Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
 
 A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/ready/`) or a lone story, becomes a plan (`docs/plans/ready/`, then `docs/plans/active/`) once it has a priority and is next in the product backlog, and a run builds the plan ([what a plan holds](docs/meta/procedures/planning.md#what-a-plan-holds)).
 
-| Task | Read first |
-|------|------------|
-| Parse an Ageben sentence, work out what one means, search examples by construction, rewrite doc examples after a grammar change, find a form from an English cue, `grammar-check` after a parser rule change | `read-ageben.md` |
+| Task | Page |
+|------|------|
+| Reading Ageben: parsing, meaning, doc examples by construction, a form from an English cue, `grammar-check` | `read-ageben.md` |
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
 | Run a paid model eval of the English helper | `english-helper-eval.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
@@ -118,13 +118,13 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |
 | Write or top up a checkpoint or level review, edit the drill allowlist | `drill-generation.md` |
 | Write down an idea: a loose spec nobody has designed yet | `ideas.md` |
-| Turn an idea into an epic, and a story into a plan: what each holds, cites, the Definition of Ready and of Done, phases and units, the plan section | `planning.md` |
-| Conduct a plan as the session the user talks to: which decisions an agent may settle, workers, checks, commits, phases, resuming, consolidating. A worker running one unit skips it; its brief is complete | `conducting.md` |
-| Run a whole plan in one session, only when the user asks: runner, conductors, phase budget check, agent decisions | `runs.md` |
-| Write or edit a story, set an epic's or a story's priority, ask `npm run backlog -- next`, hold a refinement, turn down a story (`npm run backlog -- turn-down`), add a small follow-up (`docs/backlog/follow-ups.md`): the product backlog | `backlog.md` |
+| Epics and plans: what each holds, the Definition of Ready and of Done, phases and units | `planning.md` |
+| Conducting a plan as the session the user talks to: open decisions, workers, checks, commits, phases, resuming. A worker running one unit skips it; its brief is complete | `conducting.md` |
+| A whole plan in one session, only when the user asks: runner, conductors, phase reports | `runs.md` |
+| The product backlog: stories, priorities, which story is next, refinement, turning down, follow-ups | `backlog.md` |
 | Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
-| Run the backlog's stories unattended with `npm run run-queue`, or watch and drive the runner from a local page with `npm run runner-ui`: starting, stopping and resuming, the settings file and the ceiling, stops | `queues.md` |
-| Run one story in the cloud with `npm run run-story`: the routine, the launch, a held launch, the watcher and the landing | `cloud-runs.md` |
+| The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), the settings file, the ceiling, stops | `queues.md` |
+| One story in the cloud with `npm run run-story` | `cloud-runs.md` |
 | Apply a retro's optimizations, or read or edit the optimization ledger | `optimizations.md` |
 
 ## Tooling notes

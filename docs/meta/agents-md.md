@@ -11,7 +11,7 @@ A summary in `AGENTS.md` is a second copy of what the grammar docs say, and noth
 1. **Invariants that apply everywhere and rarely change**: the language name, present-the-current-language-only, orthography basics, the `SELF` slot (its spelling and what it is for).
 2. **A routing table**: each source file and one line of *topic nouns* saying what it owns. It tells an agent which file to open, not what the file says.
 3. **Workflow and tooling that applies to most tasks**: build and test, build exceptions, the commit tag, never-by-hand rules, how to handle large output.
-4. **One pointer row per procedure**: a task named in a few words and the [procedure file](#procedures) to read in full before doing it.
+4. **One pointer row per procedure**: a task named in a few words and the [procedure page](#procedures) whose task table and sections `npm run -s procedure` prints.
 5. **Judgment rules that are not grammar**, such as how to weigh dev effort, or that the parser is not design authority.
 
 ## Exclude
