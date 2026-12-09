@@ -1,3 +1,5 @@
+# Removed from `checkpoint-writer.md`
+
 | Old line | Text | Carrier |
 |----------|------|---------|
 | `checkpoint-writer.md:23` | A hook refuses a Read of a Markdown page over 150 lines | hook `scripts/hooks/guard-long-read.mjs` |
@@ -13,4 +15,8 @@
 | `checkpoint-writer.md:45` | Write `*a* / *b*`, not `*a*/*b*`; in bold text | rules file `slash-spacing-bold` |
 | `checkpoint-writer.md:46` | When a result says *Output too large … saved to*, grep | rules file `large-output-saved` |
 | `checkpoint-writer.md:47` | If a Bash call fails because the auto-mode classifier gave | rules file `classifier-retry` (its last step stays under *Stop and report*) |
+| `checkpoint-writer.md:35` | or repeats in many places, use a script that finds the section by its headings; … (the Write tool, or a quoted `<<'EOF'` heredoc) …; avoid `node -e` and `python -c` for code that edits files | `docs/meta/procedures/conducting.md#running-with-subagents`, lines 255 and 257 (step 10) |
+| `checkpoint-writer.md:52` | the conductor runs the one full verify after the merge | `docs/meta/procedures/conducting.md#commits`, line 294 (step 6) |
+| `checkpoint-writer.md:52` | A job under baseline only failed before the phase began and has no new error | `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 |
 | `checkpoint-writer.md:53` | A hook blocks the chain | hook `scripts/hooks/guard-long-output.mjs` |
+| `checkpoint-writer.md:55` | (about 50 s in all) | deleted: a figure the output shows |

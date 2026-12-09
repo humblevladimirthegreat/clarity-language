@@ -52,7 +52,6 @@ Old lines are of `.claude/agents/optimization-applier.md` at `18991fb91`. Lines 
 | `optimization-applier.md:43` | Grep with -l or -c first. | rules file `grep-l-first` |
 | `optimization-applier.md:44` | Tests: npm test -- FILE, never a bare tsx --test | rules file `npm-test-only` |
 | `optimization-applier.md:44` | npm test ends with a failure footer (file:line, the fix | rules file `failure-footer` |
-| `optimization-applier.md:45` | Checks: npm run verify -- --changed, never the full npm run verify | rules file `verify-quiet` |
 | `optimization-applier.md:45` | npm run verify -- --last prints the last run's new errors | rules file `verify-quiet` |
 | `optimization-applier.md:46` | A hook that denies or nudges calls logFire from scripts/hooks/fire-log.mjs | rules file `hook-fire-log` |
 | `optimization-applier.md:47` | Never run prettier (a hook denies it): match the surrounding code's | rules file `no-prettier` |

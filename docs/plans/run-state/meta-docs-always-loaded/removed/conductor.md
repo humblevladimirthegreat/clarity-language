@@ -12,7 +12,7 @@ Line numbers are of `.claude/agents/conductor.md` at `18991fb91`; carrier lines 
 | `conductor.md:17` | Commit before and after any tool's large `--write` … | rules file `commit-around-write` |
 | `conductor.md:18` | `npm test` and `npm run build` end with a failure footer … | rules file `failure-footer` |
 | `conductor.md:18` | `npm run round-trip` names its saved log on its last line … | `docs/meta/procedures/conducting.md#commits`, line 291 (step 3, moved there) |
-| `conductor.md:18` | `npm run verify` prints only errors new since the baseline … `rerun:` line … | rules file `verify-quiet`; `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 |
+| `conductor.md:18` | `npm run verify` prints only errors new since the baseline … `rerun:` line … | rules file `verify-quiet`; `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 (the size clause *about 20 lines of them* deleted: the output shows it) |
 | `conductor.md:18` | `npm run verify -- --last` prints every new error of the last run … | rules file `verify-quiet`; `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 |
 | `conductor.md:18` | Full log in `tmp/logs/verify-last.log`. | rules file `verify-quiet`; `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 |
 | `conductor.md:18` | A job under baseline only failed before the phase began … | `docs/meta/procedures/conducting.md#running-with-subagents`, line 248 |
@@ -79,11 +79,13 @@ Line numbers are of `.claude/agents/conductor.md` at `18991fb91`; carrier lines 
 | `conductor.md:54` | At the phase's end … write and return the report instead of naming the next prompt. | `docs/meta/procedures/runs.md#conductor`, line 67 |
 | `conductor.md:54` | If you end the phase early on budget, report `PARTIAL` … | `docs/meta/procedures/runs.md#conductor`, line 67 |
 | `conductor.md:54` | Your prompt names your start time: the process is killed 2 hours after it … | `docs/meta/procedures/runs.md#conductor`, line 67 |
+| `conductor.md:55` | (feelings-topic, after P2) | deleted: an incident citation |
+| `conductor.md:55` | a script that deleted the finished units up to the next heading once took the later phases' units with it (runner-one-stop, phase 1) | deleted: an incident citation; the plan-check rule keeps its reason, *since `verify` does not read the plan* |
 | `conductor.md:56` | When your prompt says the phase you finish is the plan's last, the plan lands: do not consolidate it to a stub. | `docs/meta/procedures/conducting.md#consolidate`, line 340 (*When a plan lands*, the stub clause moved there) |
 | `conductor.md:56` | Move any *Decided by agent* entries … then `git rm` the plan and its run-state folder … | `docs/meta/procedures/conducting.md#consolidate`, line 340 (the *Commits* and report clauses moved there) |
 | `conductor.md:56` | A plan left in the tree after its last phase once stopped the runner … | deleted: an incident citation; the runner's removal of a plan left behind is stated at `docs/meta/procedures/conducting.md#consolidate`, line 340 |
 | `conductor.md:57` | In the consolidated plan's commit, append to `docs/backlog/follow-ups.md` each small fix … | `docs/meta/procedures/conducting.md#phases`, line 192 |
-| `conductor.md:57` | Not a fix the plan still needs, a design question, or a waste of tokens or time … | `docs/meta/procedures/conducting.md#phases`, line 192 |
+| `conductor.md:57` | Not a fix the plan still needs, a design question, or a waste of tokens or time … | `docs/meta/procedures/conducting.md#phases`, line 192 (the destinations clause added there) |
 | `conductor.md:61` | The worker that met one writes it up … and skips the item. | `docs/meta/procedures/conducting.md#open-decisions`, lines 30-32 |
 | `conductor.md:61` | Sort it into a class and settle it per *Decision classes* and *Settling a decision* … | `docs/meta/procedures/conducting.md#open-decisions`, line 30; `docs/meta/procedures/runs.md#agent-decisions`, line 77 |
 | `conductor.md:63` | Autonomous: settle it; it lands in the commit of the item it unblocks. | `docs/meta/procedures/conducting.md#settling-a-decision`, line 96 |

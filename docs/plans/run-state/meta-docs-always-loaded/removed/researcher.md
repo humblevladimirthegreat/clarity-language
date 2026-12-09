@@ -1,9 +1,11 @@
+# Removed from `researcher.md`
+
 | Old line | Text | Carrier |
 |----------|------|---------|
 | `researcher.md:18` | The language is **Ageben**. Report current spellings and English names | rules file `ageben-current-only` |
-| `researcher.md:19` | **Agent summaries first.** For a grammar section's rules, read its | rules file `agent-summaries` |
+| `researcher.md:19` | **Agent summaries first.** For a grammar section's rules, read its | rules file `agent-summaries` (the clause *prints each heading's summary with its `form` and `family` lines* deleted: the output shows them) |
 | `researcher.md:19` | Read the prose only where the summary leaves a question | rules file `agent-summaries` |
-| `researcher.md:20` | List a long file's headings with `npm run -s outline -- FILE` | rules file `outline-long-files` |
+| `researcher.md:20` | List a long file's headings with `npm run -s outline -- FILE` | rules file `outline-long-files` (the `--exports` clause stays under *Research tools*) |
 | `researcher.md:20` | A hook refuses a Read of a Markdown file over 150 | rules file `hook-long-md` |
 | `researcher.md:20` | Run a repo-wide grep with `-l` or `-c` first | rules file `grep-l-first` |
 | `researcher.md:20` | When a result says *Output too large … saved to*, grep | rules file `large-output-saved` |

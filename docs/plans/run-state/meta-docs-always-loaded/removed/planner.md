@@ -32,7 +32,7 @@
 | `planner.md:41` | When your prompt names the plans under way in other slots and their footprints | `docs/meta/procedures/queues.md#the-planner`, line 172 (the prompt states it too) |
 | `planner.md:41` | (`HUB_PATHS` in `scripts/lib/run-queue-slots.ts`) | `docs/meta/procedures/queues.md#footprints`, line 145 |
 | `planner.md:41` | `AGENTS.md` and the `merge=union` files of `.gitattributes` never overlap | `docs/meta/procedures/queues.md#merge-safe-paths`, line 157 |
-| `planner.md:41` | Name grammar pages one by one; list the folder `docs/grammar/` only when | `docs/meta/procedures/queues.md#footprints`, line 145 |
+| `planner.md:41` | Name grammar pages one by one; list the folder `docs/grammar/` only when | `docs/meta/procedures/queues.md#the-planner`, line 172 |
 | `planner.md:41` | When the story cannot be done without them, plan it anyway and report | `docs/meta/procedures/queues.md#the-planner`, line 172 |
 | `planner.md:42` | in the file where it is in `docs/backlog/epics/ready/` | `docs/meta/procedures/planning.md#definition-of-ready`, line 87 (the prompt names the folder) |
 | `planner.md:42` | the runner moves the epic to `docs/backlog/epics/refining/` on `main` itself | `docs/meta/procedures/planning.md#definition-of-ready`, line 87 |

@@ -8,14 +8,14 @@
 | `worker.md:14` | Pages show only the current language: current spellings and English names | `rules file ageben-current-only` |
 | `worker.md:15` | Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx` | `rules file tsx-not-node` |
 | `worker.md:15` | Tests: `npm test` (one file `npm test -- FILE`, one test `--test-name-pattern=NAME`) | `rules file npm-test-only` |
-| `worker.md:15` | Run one file as `timeout 90 npm test -- FILE`, since a test file | `brief rule npm-test-file` |
+| `worker.md:15` | Run one file as `timeout 90 npm test -- FILE`, since a test file | `brief rule npm-test-file` (the figure *the slowest about 30 s* deleted: the run shows it) |
 | `worker.md:15` | A run that reaches the limit, or that Bash moves to the background | `brief rule npm-test-file` |
 | `worker.md:15` | `npm test` and `npm run build` end with a failure footer | `brief rule npm-test-file` |
 | `worker.md:15` | `npm run round-trip` names its saved log on its last line | `brief rule round-trip` |
-| `worker.md:16` | After editing Markdown under `docs/grammar/`, the build checks it | `brief rule grammar-markdown` |
+| `worker.md:16` | After editing Markdown under `docs/grammar/`, the build checks it | `brief rule grammar-markdown` (the clause *other Markdown edits need no build* deleted: the rule binds only units that edit grammar Markdown) |
 | `worker.md:16` | Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only | `brief rule grammar-markdown` |
-| `worker.md:17` | After adding or moving a link on a stage page, run `npm run -s lint:forward-links` | `brief rule forward-links` |
-| `worker.md:18` | After writing or rewording prose on a page under `docs/grammar/`, run | `brief rule grammar-rows-prose` |
+| `worker.md:17` | After adding or moving a link on a stage page, run `npm run -s lint:forward-links` | `brief rule forward-links` (the figure *under a second* deleted) |
+| `worker.md:18` | After writing or rewording prose on a page under `docs/grammar/`, run | `brief rule grammar-rows-prose` (the figure *about 2 s* deleted) |
 | `worker.md:18` | When its line says *(judged)* and counts a sentence *with no verdict* | `brief rule grammar-rows-prose` |
 | `worker.md:18` | A reworded sentence also breaks the noise entry that quotes it | `brief rule grammar-rows-prose` |
 | `worker.md:18` | When verify fails on `grammar rows`, grep its log with `-A5` | `brief rule grammar-rows-prose` |
@@ -63,7 +63,7 @@
 | `worker.md:50` | Your prompt cache lasts five minutes, and a call that runs past | `hook scripts/hooks/guard-long-output.mjs` |
 | `worker.md:50` | A hook blocks the chain | `hook scripts/hooks/guard-long-output.mjs` |
 | `worker.md:50` | When your brief names `npm run engine-diff`, run `--save --reuse` | `brief rule engine-diff` |
-| `worker.md:50` | For the check, run `npm run verify -- --changed`, then `engine-diff -- --diff` | `brief rule engine-diff` |
+| `worker.md:50` | For the check, run `npm run verify -- --changed`, then `engine-diff -- --diff` | `brief rule engine-diff` (the figure *about a minute* deleted) |
 | `worker.md:50` | Run `engine-diff` and `sweep` in the foreground, never in the background | `brief rule engine-diff` |
 | `worker.md:50` | If `--diff` refuses the record as a stale copy | `brief rule engine-diff` |
 | `worker.md:51` | When a check fails and then passes on a rerun with no edit | `brief rule flaky` |

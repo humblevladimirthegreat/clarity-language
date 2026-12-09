@@ -53,7 +53,7 @@ const grammarMarkdown = (path: string): boolean => path.startsWith("docs/grammar
 export const BRIEF_RULES: readonly BriefRule[] = [
   {
     id: "npm-test-file",
-    text: "Run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds. A run that reaches the limit, or that Bash moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, find the test with `--test-name-pattern=NAME`, and never wait for it or poll its output file. `npm test` ends with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.",
+    text: "Run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds. A run that reaches the limit, or that Bash moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, find the test with `--test-name-pattern=NAME`, and never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.",
     applies: (ctx) => anyPath(ctx, (p) => /\.test\.(?:ts|mjs)$/.test(p)) || itemsName(ctx, /npm test --/),
   },
   {

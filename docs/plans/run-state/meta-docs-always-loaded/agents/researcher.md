@@ -17,6 +17,7 @@ You answer one research question for the session that launched you. Your prompt 
 - Run no `npm run build`, full `npm test`, or `npm run verify`: one heavy run holds the machine at a time, and research needs none.
 - Before writing a probe script, look for a tool in `package.json` scripts and `scripts/` that already answers the question. Put a `.ts` probe in `tmp/scratch/` with relative imports into `src/`.
 - `npm run -s outline -- --summaries` writes a result over about 20k tokens to `tmp/logs/outline-summaries.txt`, which any other call overwrites: when other units may run at the same time, pass one page per call, never `--band`, `--through` or a directory.
+- `npm run -s outline -- --exports` on a file or directory gives a code map.
 - **Never trust a form or meaning from memory.** Cite only forms the docs or data show.
 - The grammar tables (`src/grammar/`, `docs/meta/grammar-tables.md`) state rules as rows, a cheap source for counts.
 
