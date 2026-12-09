@@ -86,6 +86,28 @@ An agent definition holds:
 
 A rule that only some launches meet goes in the brief. A hook's rule is restated only when the refused call is costly or the hook's message does not name the fix.
 
+## Sections by task
+<a id="sections-by-task"></a>
+
+A procedure serves several tasks, and a reader with one task needs only some of its sections. A tag is one comment line under a section's heading and its `<a id>` line, and it says which readers need the section:
+
+```
+<!-- when: task=write-story, set-priority; edits=docs/backlog/stories/**; runs=backlog -->
+```
+
+| Key | The section is needed |
+|-----|-----------------------|
+| `task` | for a task that the page's task table names |
+| `edits` | by a unit that may edit a file the glob matches |
+| `runs` | by a unit that runs that `npm run` script |
+
+A reader that matches no key may skip the section. A subsection takes its parent's tag unless it has its own.
+
+- **The task table declares the names.** A tagged page opens with a table of its tasks: each one's short name, and the words that tell a reader the task is theirs. A task name is declared nowhere else.
+- **The core is what every reader must meet.** A section with no tag, its own or a parent's, is core, and every task gets it. It holds the ordered steps and the stop conditions that bind every reader of the page, and anything else gets a tag. No tag means core because a forgotten tag then delivers too much and never too little.
+- **A tagged section stands alone.** It is read without its neighbours, so it links to what it relies on and never says *as above* or *the next section*.
+- **Not tagged:** the [engine pages](#engine-pages), [doc-style.md](doc-style.md) and the [record files](#record-files), which are read whole.
+
 ## What the build checks
 
 `npm run lint:meta-docs` runs three groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references or shape finding fails the build. A content finding fails on `AGENTS.md` and an agent definition, and on any other page prints as a warning.
