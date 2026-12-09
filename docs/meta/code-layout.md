@@ -2,7 +2,16 @@
 
 Editors only. How large hand-written source files stay small, and how to split one.
 
+| Task | Load it with `npm run -s procedure -- code-layout <task>` when you |
+|------|------|
+| `split-file` | have a source file near or past the size ceiling, or split one |
+| `split-grammar` | split a Chevrotain grammar class by rule family |
+| `write-test` | write a test file, or add or speed up a slow one |
+| `write-script` | write a script that prints a lot, or one that runs git or npm |
+| `add-browser-entry` | add a browser entry, or change what `src/parse` or `src/interpret` imports or how data reaches them |
+
 ## Limits
+<!-- when: task=split-file; runs=lint:source-size -->
 
 - **Soft target: about 800 lines** for hand-written source. Past it, a file marks its sections with `// ── Title ──` banners, so `outline` and `deps` see the seams.
 - **Ceiling: 1500 lines** for hand-written `.ts` and `.mjs` under `src/` and `scripts/`, tests included. `src/generated/` is exempt. The ceiling is a warning, not a failure.
@@ -11,15 +20,18 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **Realizer families.** A new realizer or gloss-leaf family goes in a file of its own that exports an entry, so the files that dispatch to it do not grow. `npm run realizer-tables -- --write` lists the entry in a `*.generated.ts` table, a file only that tool writes ([the realizer's code](realizer.md#code)).
 
 ## Unread results
+<!-- when: task=write-script; runs=lint:unused-results -->
 
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
 
 ## Script output
+<!-- when: task=write-script -->
 
 A script that can print a lot prints a summary on stdout and writes the full output to a file under `tmp/logs/`, named in the summary. It builds that path with `tmpPath()` from `src/tmp-paths.ts`, and caps long lines with `clip()` from `scripts/lib/build-output.ts`.
 
 ## Test hooks
+<!-- when: task=write-test; runs=test-times, lint:test-hooks -->
 
 `npm test` runs each shard's test files in one process (`--test-isolation=none`), so the sentence parser is built once per shard. In that mode a hook registered at a file's top level belongs to the whole process: a top-level `beforeEach` or `afterEach` runs around every test of every file in the shard.
 
@@ -29,6 +41,7 @@ A script that can print a lot prints a summary on stdout and writes the full out
 - **Shard groups.** A shard is one process, so a per-process cache (the helper data, the editor data, the doc example index) is built once per shard that loads a file using it. Test files that share such a cache name a group on a line of their own after their imports, `// test-shard-group: NAME`, and the packer keeps a group's files in one shard. Group only files that pay for the same expensive build at load; a group is packed as one unit, so a large group costs balance.
 
 ## Browser entries
+<!-- when: task=add-browser-entry; edits=src/*/browser.ts -->
 
 The docs site bundles some `src/` files for the browser: each alias in `docs/grammar/.vitepress/config.ts` that points into `src/` (`@parse-browser` for `src/parse/browser.ts`, `@interpret-browser` for `src/interpret/browser.ts`, and the others). Nothing such an entry reaches may import a Node API: no `node:*` module, and not `src/repo-paths.ts` or a `load*()` helper that reads a file through it, such as `loadClosedWords()` or `loadDefaultTables()`.
 
@@ -36,11 +49,12 @@ The docs site bundles some `src/` files for the browser: each alias in `docs/gra
 - **The check:** `src/browser-entries.test.ts` bundles every entry with esbuild for the browser and fails on any import the browser cannot load, naming the file that makes it. `npm run verify -- --changed` runs it on any `src/` code change.
 
 ## Splitting a file
+<!-- when: task=split-file; runs=deps, move-decl -->
 
 1. **Measure.** `npm run -s outline -- FILE` lists the declarations, and `npm run -s outline -- DIR --exports` prints a code map of header and doc comments. The map is only as good as the comments: a file's header says what the file is for, and an export's doc comment opens with one sentence on what it returns or does. `npm run -s deps -- FILE` prints the edges between the file's groups, which default to its banners.
 2. **Check the mapping.** `npm run -s deps -- --split FILE "new-a.ts:a-b,c-d;new-b.ts:e-f"` prints the import graph the split would give. Cycles among function-only code are allowed. A **load-time read** is a top-level initializer (a `const`, a static field, a top-level call) that reads an imported binding while the module loads; across a cycle it is not allowed, so move the const with what it reads. A type-only import never makes a cycle.
 3. **Move bodies by a tool**, never by retyping. `npm run -s move-decl` moves top-level declarations, each with the comment lines directly above it, and writes the imports in every file it touches; it refuses, writing nothing, a move it cannot make safely, and runs the step 5 comparison itself. A banner stays in the old file: move it by hand with the code under it. A new file gets a leading doc comment (one or two lines on what it holds). Methods of a class move as functions ([methods to functions](#methods-to-functions)).
-   **Fallback**, for what the tool refuses: a script under `tmp/scratch/` that copies line ranges and asserts that each range starts and ends where expected; then fix imports from the `tsc` errors. Never edit a moved body, except for the methods-to-functions change below. Keep each new file's leading doc comment and keep banners with the code under them.
+   **Fallback**, for what the tool refuses: a script under `tmp/scratch/` that copies line ranges and asserts that each range starts and ends where expected; then fix imports from the `tsc` errors. Never edit a moved body, except for the [methods-to-functions](#methods-to-functions) change. Keep each new file's leading doc comment and keep banners with the code under them.
 4. **Apply the renames rule.** A file that keeps its public path keeps its name, and new files are new. A split that moves most of a file's content to a new name is the exception: commit the `git mv` alone with importers repointed, then make the new file at the old path and repoint importers back, so history follows the class. Never re-export a moved name from its old file; repoint the importers.
 5. **Check the move.** `npm run -s deps -- --check-move REV:FILE NEWFILES…` compares the old file at REV with the union of the new files, ignoring imports, blank lines and indentation; a pure move prints nothing. The one blind spot is whitespace inside a multi-line template literal, where indentation is content; check such a literal by eye if a move reindents it.
 6. **Verify.** Run `npm run verify`; the file's size warning is gone. For parser files also run `npm run grammar-check`.
@@ -50,6 +64,7 @@ The docs site bundles some `src/` files for the browser: each alias in `docs/gra
 A class that grows past the ceiling can hand methods to plain functions in a new file, by `move-decl`'s `--method`. Each method becomes a function that takes the instance as its first parameter in place of `this`, and the new file imports the class as a type only, so there is no runtime cycle. Only the signature, call-site and `this` lines change.
 
 ### Chevrotain rule families
+<!-- when: task=split-grammar -->
 
 A Chevrotain grammar class splits by rule family: each family is a definer function in its own file under `src/parse/grammar/`, called from the constructor of `src/parse/sentence-grammar.ts` before `performSelfAnalysis()`. The DSL methods (`RULE`, `SUBRULE`, …) are `protected` in `CstParser`, so the handle `dsl` returns `this` cast once to `GrammarParser`, the class's public members plus each DSL method the rules use; a DSL method no rule uses yet is added to that type before a rule can use it.
 

@@ -6,8 +6,17 @@ Worked **examples** use the everyday [example root bank](procedures/drill-genera
 
 Grammar pages must **not** link here or mention `meta/` — editors follow this privately. Prose / example style: [grammar-docs.md](grammar-docs.md). Learning stages: [learning-levels.md](learning-levels.md). Visible morph glosses in worked examples and checkpoint spoilers: [glosses.md](glosses.md). Generating missing checkpoints: [drill-generation.md](procedures/drill-generation.md).
 
+| Task | Load it with `npm run -s procedure -- translation-exercises <task>` when you |
+|------|------|
+| `place-checkpoint` | decide where a checkpoint or a practice block goes on a page, or lay one out to the template |
+| `pick-setting` | pick or check a checkpoint's setting |
+| `build-bank` | choose a checkpoint's new and review words, or write its word bank |
+| `write-checkpoint` | write, top up or replace a checkpoint's items and answers |
+| `write-level-review` | write or replace a level's review page |
+
 ## Default placement
 <a id="placement"></a>
+<!-- when: task=place-checkpoint -->
 
 **Prefer end-of-stage (or end-of-page-stage) checkpoints, not after every feature.**
 
@@ -28,6 +37,7 @@ To **replace** a checkpoint, follow [drill-generation.md](procedures/drill-gener
 
 ## What belongs where
 <a id="what-belongs-where"></a>
+<!-- when: task=place-checkpoint -->
 
 | Material | Place |
 |----------|--------|
@@ -38,6 +48,7 @@ To **replace** a checkpoint, follow [drill-generation.md](procedures/drill-gener
 
 ## Drill principles
 <a id="principles"></a>
+<!-- when: task=write-checkpoint, write-level-review -->
 
 1. **One new stack per item** — recycle prior stage **morphology**; do not introduce a *construction* the section has not taught. **Content** roots follow the [core vocabulary](#core-vocabulary): at most 5 new, at least 3 review. They do not have to appear in teaching examples.
 2. **Both directions** — English → Ageben (production) and Ageben → English (parsing). Production is harder; keep those items shorter / fewer if the set grows.
@@ -56,8 +67,9 @@ To **replace** a checkpoint, follow [drill-generation.md](procedures/drill-gener
 
 ## Decision items
 <a id="item-types"></a>
+<!-- when: task=write-checkpoint, write-level-review -->
 
-Three item types aimed straight at the stage's decision. Each sits under its own H4 after the two translation directions. Add them in the range in [drill-generation.md](procedures/drill-generation.md#execute); every form in them follows the same recycle and leak rules as the translation items.
+Three item types aimed straight at the stage's decision. Each sits under its own H4 after the two translation directions. Add them in the range in [drill-generation.md](procedures/drill-generation.md#execute); every form in them follows the same [recycle](procedures/drill-generation.md#recycle) and [leak](procedures/drill-generation.md#leak-index) rules as the translation items.
 
 | Type | Prompt | Answer |
 |------|--------|--------|
@@ -73,6 +85,7 @@ Three item types aimed straight at the stage's decision. Each sits under its own
 
 ## Core vocabulary
 <a id="core-vocabulary"></a>
+<!-- when: task=build-bank; runs=core-vocabulary -->
 
 The `core` column of the lexicon CSVs orders the learner's content roots by the checkpoint that introduces each one ([core vocabulary column](procedures/lexicon.md#core-vocabulary-column)). `npm run core-vocabulary` reports the column per checkpoint and lists one checkpoint's choices (`--help`).
 
@@ -100,6 +113,7 @@ Root spellings are placed without regard to learning order ([root tails](procedu
 
 ## Checkpoint setting
 <a id="checkpoint-setting"></a>
+<!-- when: task=pick-setting -->
 
 One **setting** per `### Practice` block (each stage checkpoint is its own block). Name it in one short learner line under the heading (e.g. **Setting:** a bank). Do not write a story paragraph.
 
@@ -117,6 +131,7 @@ Worked examples on the grammar page stay in the [example root bank](procedures/d
 
 ## House scene (checkpoints)
 <a id="house-scene"></a>
+<!-- when: task=write-checkpoint, write-level-review -->
 
 Checkpoint English and Ageben **imply** this cast. Do not lecture it in spoilers or captions. Do not put this paragraph on grammar pages (those still use names only).
 
@@ -134,6 +149,7 @@ When a drill needs only one person, prefer a beat that still fits the setting an
 
 ## Shape (template)
 <a id="template"></a>
+<!-- when: task=place-checkpoint, write-checkpoint, write-level-review -->
 
 Use a stable heading and anchor at the **end** of the sitting (before `## See also` / end of file). The heading text repeats on every sitting, so pin a stage-prefixed id on each heading (`{#beginner-…}`, `{#intermediate-…}`, `{#advanced-…}`); ids must be unique on a page ([one id per heading](grammar-docs.md#unique-ids)). Each sitting has **one** checkpoint: when a sitting teaches several topics, fold their items into that one section (the lint fails on a second checkpoint heading in a sitting).
 
@@ -215,12 +231,13 @@ The difference in plain English.
 :::
 ````
 
-Number items from **1** under each H4. Keep the two translation directions first; the decision-item H4s follow in this order and appear only when used. **Also correct:** comes last in an English → Ageben answer, with variants comma-separated; omit the line when no likely variant exists. Omit **Review** on a checkpoint with no earlier core roots.
+Number items from **1** under each H4. Keep the two translation directions first; the [decision-item](#item-types) H4s follow in this order and appear only when used. **Also correct:** comes last in an English → Ageben answer, with variants comma-separated; omit the line when no likely variant exists. Omit **Review** on a checkpoint with no earlier core roots.
 
 Omit recoverable **`yal`** unless the drill is teaching speech act. Match role letters and sense endings to the grammar page ([clause.md](/clause#role-letters), [word ending](/word-endings)). English items that need a person use house names (*Azozon waits*), not *I* / *you*. English *they* / *he* / *she* only when the Ageben is a pronoun ([house scene](#house-scene)).
 
 ### Vocab table
 <a id="vocab-table"></a>
+<!-- when: task=build-bank -->
 
 | Group | Columns | Rows |
 |-------|---------|------|
@@ -231,18 +248,19 @@ Omit recoverable **`yal`** unless the drill is teaching speech act. Match role l
 - **English** is the published lemma for that spelling (literal, metaphor, or packed role English); `build` checks it against the lexicon. Do not put an inflected English word in the bank (*running*, *hasty*, *the lie*) when the lemma is *run* / *haste* / *lie*; prompts may still use the obvious related form. SI nicknames (*gram*, *liter*) stay in **Cue** until that unit has its own published lemma. English is not an ending tag (`(**-m**)`). House people use the nativized name (`*Azozon*`). Overlay **English** is the overlay gloss (`*MEMORY*`). Role compounds use the morph sense (`*agent-building*`). Named **`x`** stems use the hyphenated host lemmas (`*hospital-bed*`). Speaker/listener specials use *I* / *you* or *speaker* / *listener*.
 - **Ageben** is the [citation](/word-endings#citation-forms) of the English sense (`odozel`, `ugowum` *volume*), ending on, not a bare stem (`odoze`). It is the in-clause word only when the English matches only with a role or `/x/` / `/h/` / `/w/` letter (`vayebel` *see*, `vehohel` *sit*, `vezuyol` *tell*, `xahom` *therefore*, `hadurom` *haste*). Closed specials use their default ending (`ugobon`). Inner **`x`** pieces and other exceptions: [citation in tables](grammar-docs.md#citation-in-tables).
 - Every **New words** row has a **Cue**. When **Ageben** is not the citation of the English, the cue names the citation sense (`👁️ from *eye*`, `🔈 from *quiet*`). When a root has no useful cue, give the emoji alone. A cue is never the English to produce, and never a mid-dot prose list.
-- `lint:ageben` enforces the columns, the English, the cues, one row per root across both groups, and that the bank lists exactly the content roots the drills use. The **Fix it** wrong form is not a use.
+- `lint:ageben` enforces the columns, the English, the cues, one row per root across both groups, and that the bank lists exactly the content roots the drills use. The [**Fix it**](#item-types) wrong form is not a use.
 
 **Caption and legend:** the captions are **`New words:`** and **`Review:`**. Only the [clause.md](/clause#beginner-practice) and [word-endings.md](/word-endings#beginner-practice) Beginner banks spell out what the columns mean; the [How to learn](../grammar/introduction.md#cues) legend explains them for every page.
 
 ## Level reviews
 <a id="level-reviews"></a>
+<!-- when: task=write-level-review; edits=docs/grammar/*/review*.md -->
 
-Each level ends with a review: [review.md](/review) for Beginner, [review-intermediate.md](/review-intermediate), [review-advanced.md](/review-advanced), last in that sidebar group, outside the stage pages. The docs lint reads each review after every sitting of its band: the learning-order check and the [core vocabulary](#core-vocabulary) rules see it at the end of its level. Stage pages do not link to it. A review follows the [template](#template) and every drill principle except where this table differs.
+Each level ends with a review: [review.md](/review) for Beginner, [review-intermediate.md](/review-intermediate), [review-advanced.md](/review-advanced), last in that sidebar group, outside the stage pages. The docs lint reads each review after every sitting of its band: the learning-order check and the [core vocabulary](#core-vocabulary) rules see it at the end of its level. Stage pages do not link to it. A review follows the [template](#template) and every [drill principle](#principles) except where this table differs.
 
 | Rule | Detail |
 |------|--------|
-| **Coverage** | One item per stage checkpoint of the level, aimed at that page's main decision (its allowlist **Introduces** cell). Up to 5 extra items may revisit a page |
+| **Coverage** | One item per stage checkpoint of the level, aimed at that page's main decision (its [allowlist](procedures/drill-generation.md#allowlist) **Introduces** cell). Up to 5 extra items may revisit a page |
 | **Mix** | Mostly **Pick one** and short translation: **Pick one** at least a third of the items, at least 3 items per translation direction, **Fix it** + **What changes** at most a quarter |
 | **Rule link** | Every answer ends with `**Rule:** [Section title](page.md#id)` after **Also correct:**, linking the stage section that teaches the decision (not its checkpoint), in the same level |
 | **Vocabulary** | **Review** only (English · Ageben): no **New words**, house names and `SELF` included. Prefer roots unused longest (`npm run core-vocabulary -- --for review.md:beginner`) |
@@ -253,8 +271,9 @@ Each level ends with a review: [review.md](/review) for Beginner, [review-interm
 
 ## Legacy checkpoints
 <a id="legacy-checkpoints"></a>
+<!-- when: task=place-checkpoint, write-checkpoint -->
 
-A checkpoint headed `### Translation practice {#<band>-translation-practice}`, with one **Roots used here** bank and translation items only, predates this standard; the lint still checks it by its own bank rules. Do not write one. **Replace** converts it to `### Practice` and retargets its `core` cells and links to the old anchor in the same change; `npm test` fails on a `core` cell that names no checkpoint.
+A checkpoint headed `### Translation practice {#<band>-translation-practice}`, with one **Roots used here** bank and translation items only, predates this standard; the lint still checks it by its own bank rules. Do not write one. [**Replace**](procedures/drill-generation.md#execute) converts it to `### Practice` and retargets its `core` cells and links to the old anchor in the same change; `npm test` fails on a `core` cell that names no checkpoint.
 
 ## Related meta
 
