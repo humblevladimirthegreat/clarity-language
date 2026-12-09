@@ -144,7 +144,7 @@ describe("every and pointing back", () => {
     const engine = await called();
     const books = booksInHall(engine);
     // With three books in the hall, *the book* alone would ask which one: the resume takes the one just carried.
-    const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-present | d-←book | b-speaker]"));
+    const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-give | d-←book | b-speaker]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     const given = books.filter((id) => heldBy(engine, id) === engine.world.player);
     assert.equal(given.length, 1, JSON.stringify(result.lines));
