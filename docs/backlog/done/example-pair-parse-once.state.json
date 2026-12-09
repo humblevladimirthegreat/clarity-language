@@ -2,8 +2,6 @@
   "phases": [
     "P1"
   ],
-  "phase": "P1",
-  "rest": false,
   "small": true,
   "costs": [
     {
@@ -32,6 +30,17 @@
       "points": 0,
       "usd": 0.67,
       "model": "opus"
+    },
+    {
+      "step": "retro",
+      "points": 0,
+      "usd": 0,
+      "skipped": "small story, no incident"
+    },
+    {
+      "step": "rebase",
+      "points": 0,
+      "usd": 0
     }
   ],
   "sessions": [
