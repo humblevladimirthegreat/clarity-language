@@ -13,7 +13,8 @@
  *   and no `view` step comes before that step (a holder's view states only the holder's view).
  *
  * A telling or a seeing counts only when its own reading is `plain` (standing.ts): the content is reached through it,
- * never by `plain` on the content, since a `darl` content has no standing step of its own. A quote's `told` step names
+ * never by `plain` on the content, since a `darl` content's path steps only the telling's frames with a `content` row
+ * (a denied, MAY or asked telling), not every frame that keeps the telling from being plain. A quote's `told` step names
  * no party, so a quoted telling's parties come from the telling's roles. Nothing marks belief.
  *
  * Browser-safe: no Node APIs.
