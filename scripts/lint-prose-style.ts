@@ -1,10 +1,5 @@
 // Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks).
-// Exact rules fail. Heuristic rules print one `warning:` count each, and fail when a page's count
-// for a rule rises above src/lint/prose-style-baseline.json (the ratchet).
-// Usage: tsx scripts/lint-prose-style.ts [--report] [--update-baseline] [paths under docs/grammar/...]
-//   paths              grammar pages only: a path outside docs/grammar/ exits 2 before any rule runs
-//   --report          list every heuristic warning with file:line
-//   --update-baseline  write the current warning counts to the baseline (only the given pages, if any)
+// What it checks, its arguments and flags: USAGE below, which `--help` prints.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +14,22 @@ import {
   type ProseRule,
   type WarningCounts,
 } from "../src/lint/prose-style.js";
+
+const USAGE = `Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks).
+Exact rules fail. Heuristic rules print one \`warning:\` count each, and fail when a page's count
+for a rule rises above src/lint/prose-style-baseline.json (the ratchet).
+
+Usage: npm run lint:prose -- [--report] [--update-baseline] [paths under docs/grammar/…]
+  paths              grammar pages only (default: every page under docs/grammar/); a path outside
+                     docs/grammar/ exits 2 before any rule runs
+  --report           list every heuristic warning with file:line (default: one count per rule)
+  --update-baseline  write the current warning counts to the baseline (only the given pages, if any)
+                     instead of comparing against it
+  --help, -h         print this help and exit`;
+if (process.argv.slice(2).some((a) => a === "--help" || a === "-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const grammarDir = join(root, "docs", "grammar");

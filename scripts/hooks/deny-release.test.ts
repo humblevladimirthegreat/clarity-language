@@ -62,6 +62,8 @@ describe("deny-release", () => {
       "git tag --points-at HEAD",
       "git tag -v v2026.12.07",
       "npm run release -- --dry-run",
+      "npm run release -- --help",
+      "npm run -s release -- -h",
       "npm test -- scripts/release.test.ts",
       "git push origin main",
       "git push -u origin feature/release-notes",

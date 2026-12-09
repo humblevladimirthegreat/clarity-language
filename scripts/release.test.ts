@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 
 import { blockingMarker, nextTagName, tagMessage } from "./release.ts";
@@ -22,5 +23,14 @@ describe("release", () => {
     assert.equal(tagMessage("v2026.12.07", null, ""), "Release v2026.12.07\n");
     const long = Array.from({ length: 65 }, (_, i) => `h${i} c`).join("\n");
     assert.match(tagMessage("v1", "v0", long), /h59 c\n… and 5 more\n$/);
+  });
+
+  it("prints its help and exits before any git call", () => {
+    for (const flag of ["--help", "-h"]) {
+      // The unknown argument would exit 1: a pass shows the help runs before the argument check.
+      const run = spawnSync(process.execPath, ["--import", "tsx", "scripts/release.ts", flag, "--bogus"], { encoding: "utf8" });
+      assert.equal(run.status, 0, run.stderr);
+      for (const word of ["--dry-run", "--at", "--help"]) assert.ok(run.stdout.includes(word), word);
+    }
   });
 });
