@@ -1,0 +1,286 @@
+/**
+ * The commands that change the backlog's records (`backlog-record.ts`), and the one pure function that applies them.
+ * A command is one step of the runner or of a person: a story planned, a phase ended, a priority set. `applyCommand`
+ * takes every record and a command and gives back the records after it, or a refusal that changes nothing. A story's
+ * lifecycle moves only through the transitions of `run-queue-life.ts`; the result is parsed by the record schema,
+ * and then the rules across stories are checked (`backlogProblems`), refusing only a problem the command added.
+ * `backlogRules` is what a store is opened with: the two parsers and `applyCommand`.
+ */
+import { z } from "zod";
+
+import { assertNever } from "./assert-never.ts";
+import { HOLD_WHYS, MERGE_STEPS, phaseCostSchema, stepCostSchema } from "./backlog.ts";
+import { type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, priorityValueSchema, type StoryRecord, type Who, WHOS, whoSchema } from "./backlog-record.ts";
+import {
+  addCloudLog,
+  addCost,
+  addFinished,
+  addSession,
+  addSpent,
+  asOpen,
+  backlogProblems,
+  clearStop,
+  holdFor,
+  liftHold,
+  markStarted,
+  markTrimmed,
+  narrow,
+  recordStop,
+  setRefill,
+  type StoryRun,
+  type StorySpec,
+  takeUp,
+  toDone,
+  toFinishing,
+  toMergeStep,
+  toPhase,
+  toPlanned,
+  toRunning,
+} from "./run-queue-life.ts";
+
+// ---------------------------------------------------------------------------
+// The commands
+
+/** What a command is about: a story, by its id, or an epic, by its file name with `.md`. */
+const subjectSchema = z.strictObject({ kind: z.enum(["story", "epic"]), id: z.string().min(1) });
+export type BacklogSubject = z.infer<typeof subjectSchema>;
+
+/** The story a command is about, by its id. */
+const id = z.string().min(1);
+/** The phase a running story runs next, as a fresh phase; null leaves its phase as it is, to be resumed. */
+const next = z.string().nullable();
+
+/**
+ * Every change to the backlog's records, one variant per step. A time a step records is the time the command is
+ * applied at, never a field, but for `taken-up`, whose time is the order stamp the runner gave the story.
+ */
+export const commandSchema = z.discriminatedUnion("kind", [
+  /** A todo story planned, or a planned one planned again: its phases, whether the plan is small, the carryover story handed back. */
+  z.strictObject({ kind: z.literal("planned"), id, phases: z.array(z.string()), small: z.boolean(), carryover: z.string().optional() }),
+  /** A planned story's plan cut by the plan budget check. */
+  z.strictObject({ kind: z.literal("plan-trimmed"), id }),
+  /** A planned story started. */
+  z.strictObject({ kind: z.literal("run-started"), id }),
+  /** A running story's phase started, so a later pass resumes it; `session` is the claude session it started. */
+  z.strictObject({ kind: z.literal("phase-started"), id, session: z.string().optional() }),
+  /**
+   * A running story's phase ended: the step's whole usage entry, the phase's cost when the window measured it, the
+   * phase's name when it ended finished, and the phase to run next.
+   */
+  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: z.string().optional(), next }),
+  /** A phase the plan no longer lists counted as finished, and the phase to run next. */
+  z.strictObject({ kind: z.literal("phase-skipped"), id, finished: z.string(), next }),
+  /** A running story's phases done, its merge to start. */
+  z.strictObject({ kind: z.literal("finishing"), id }),
+  /** A step of a finishing story's merge ended. */
+  z.strictObject({ kind: z.literal("merge-step"), id, step: z.enum(MERGE_STEPS) }),
+  /** A finishing story merged. Each priority it staged becomes that story's own. */
+  z.strictObject({ kind: z.literal("done"), id }),
+  /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
+  z.strictObject({ kind: z.literal("spend-recorded"), id, spent: stepCostSchema }),
+  /** A claude session the story started, outside a phase. */
+  z.strictObject({ kind: z.literal("session-added"), id, session: z.string() }),
+  /** A refill story's outcome: the stories it wrote, and how many of those it labelled `auto`. */
+  z.strictObject({ kind: z.literal("refill-recorded"), id, written: z.number(), auto: z.number() }),
+  /** An open story held for story `for` to merge, on `paths`. */
+  z.strictObject({ kind: z.literal("held"), id, for: z.string().min(1), paths: z.array(z.string()), why: z.enum(HOLD_WHYS) }),
+  z.strictObject({ kind: z.literal("hold-lifted"), id }),
+  /** An open story stopped; `parked` for a blocking decision the runner passes over. */
+  z.strictObject({ kind: z.literal("stopped"), id, reason: z.string(), parked: z.boolean().optional() }),
+  z.strictObject({ kind: z.literal("stop-cleared"), id }),
+  /** An open story taken up by the runner, with the order stamp `at`; a story taken up before keeps its stamp. */
+  z.strictObject({ kind: z.literal("taken-up"), id, at: z.iso.datetime() }),
+  /** A cloud run's log lines, of which the story keeps the last `max`. */
+  z.strictObject({ kind: z.literal("cloud-log-added"), id, lines: z.array(z.string()).min(1), max: z.number().int().positive() }),
+  /** A story's or an epic's priority set, or taken away (`null`). */
+  z.strictObject({ kind: z.literal("priority-set"), subject: subjectSchema, value: priorityValueSchema.nullable() }),
+  /**
+   * A priority for story `story`, whose file is only on story `id`'s run branch so far: kept on `id`'s record until
+   * `id` is done. `null` takes the staged one away.
+   */
+  z.strictObject({ kind: z.literal("priority-staged"), id, story: z.string().min(1), value: priorityValueSchema.nullable() }),
+  z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
+  /** A story's or an epic's record deleted: a story turned down, an epic closed. One with no record stays so. */
+  z.strictObject({ kind: z.literal("removed"), subject: subjectSchema }),
+]);
+export type Command = z.infer<typeof commandSchema>;
+
+/** Every command's `kind`, in the union's order. */
+export const COMMAND_KINDS: readonly Command["kind"][] = commandSchema.options.map((option) => option.shape.kind.value);
+
+/** What `command` is about: its `subject`, or the story it names. */
+export function subjectOf(command: Command): BacklogSubject {
+  return "subject" in command ? command.subject : { kind: "story", id: command.id };
+}
+
+// ---------------------------------------------------------------------------
+// Applying one
+
+/** Every record of the backlog, stories by id and epics by file name. */
+export type BacklogRecords = { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord> };
+
+/** The records after a command with what it was about, or why it was refused. */
+export type BacklogApplied = { ok: true; records: BacklogRecords; subject: BacklogSubject } | { ok: false; refusal: string };
+
+/** Who applies a command and when (an ISO time), checked. */
+type Ctx = { by: Who; at: string };
+
+/** No transition reads a run's story file, so a record's life is wrapped with this in its place. */
+const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
+
+function runOf(id: string, record: StoryRecord): StoryRun {
+  return { id, spec: NO_SPEC, life: record.life };
+}
+
+/** Story `id`'s record, or the one a story with none reads as. */
+function storyOf(records: BacklogRecords, id: string, at: string): StoryRecord {
+  return Object.hasOwn(records.stories, id) ? records.stories[id]! : newStoryRecord(at);
+}
+
+function withStory(records: BacklogRecords, id: string, record: StoryRecord): BacklogRecords {
+  return { stories: { ...records.stories, [id]: record }, epics: records.epics };
+}
+
+/** `records` with story `id`'s life changed by `change`, a transition; the rest of its record stays. */
+function withLife(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
+  const record = storyOf(records, id, at);
+  return withStory(records, id, { ...record, life: change(runOf(id, record)).life });
+}
+
+/** `of` without key `key`. */
+function without<T>(of: Record<string, T>, key: string): Record<string, T> {
+  return Object.fromEntries(Object.entries(of).filter(([k]) => k !== key));
+}
+
+/** The records after `c`, unchecked. Throws when a transition does: a story in the wrong status, a hold for itself. */
+function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords {
+  const life = (story: string, change: (run: StoryRun) => StoryRun): BacklogRecords => withLife(records, story, ctx.at, change);
+  switch (c.kind) {
+    case "planned":
+      return life(c.id, (r) => toPlanned(narrow(r, "todo", "planned"), { phases: c.phases, small: c.small, carryover: c.carryover }));
+    case "plan-trimmed":
+      return life(c.id, (r) => markTrimmed(narrow(r, "planned")));
+    case "run-started":
+      return life(c.id, (r) => toRunning(narrow(r, "planned")));
+    case "phase-started":
+      return life(c.id, (r) => {
+        const started = markStarted(narrow(r, "running"));
+        return c.session === undefined ? started : addSession(started, c.session);
+      });
+    case "phase-ended":
+      return life(c.id, (r) => {
+        let run = addSpent(narrow(r, "running"), c.spent);
+        if (c.cost) run = addCost(run, c.cost);
+        if (c.finished !== undefined) run = addFinished(run, c.finished);
+        return c.next === null ? run : toPhase(run, c.next);
+      });
+    case "phase-skipped":
+      return life(c.id, (r) => {
+        const run = addFinished(narrow(r, "running"), c.finished);
+        return c.next === null ? run : toPhase(run, c.next);
+      });
+    case "finishing":
+      return life(c.id, (r) => toFinishing(narrow(r, "running")));
+    case "merge-step":
+      return life(c.id, (r) => toMergeStep(narrow(r, "finishing"), c.step));
+    case "done": {
+      const record = storyOf(records, c.id, ctx.at);
+      const stories: Record<string, StoryRecord> = { ...records.stories, [c.id]: { ...record, life: toDone(narrow(runOf(c.id, record), "finishing")).life, staged: {} } };
+      // A staged story's file is on main now: its priority goes on a record of its own.
+      for (const [staged, priority] of Object.entries(record.staged)) stories[staged] = { ...storyOf(records, staged, ctx.at), priority };
+      return { stories, epics: records.epics };
+    }
+    case "spend-recorded":
+      return life(c.id, (r) => addSpent(r, c.spent));
+    case "session-added":
+      return life(c.id, (r) => addSession(r, c.session));
+    case "refill-recorded":
+      return life(c.id, (r) => setRefill(narrow(r, "running", "finishing"), { at: ctx.at.slice(0, 10), written: c.written, auto: c.auto }));
+    case "held":
+      return life(c.id, (r) => holdFor(asOpen(r), c.for, c.paths, c.why, new Date(ctx.at)));
+    case "hold-lifted":
+      return life(c.id, (r) => liftHold(asOpen(r)));
+    case "stopped":
+      return life(c.id, (r) => recordStop(asOpen(r), c.reason, new Date(ctx.at), c.parked ?? false));
+    case "stop-cleared":
+      return life(c.id, (r) => clearStop(asOpen(r)));
+    case "taken-up":
+      return life(c.id, (r) => (r.life.takenUp !== undefined ? r : takeUp(asOpen(r), c.at)));
+    case "cloud-log-added":
+      return life(c.id, (r) => c.lines.reduce((run, line) => addCloudLog(run, line, c.max), r));
+    case "priority-set": {
+      const priority: Priority | null = c.value === null ? null : { value: c.value, by: ctx.by, at: ctx.at };
+      const { kind, id: name } = c.subject;
+      if (kind === "story") return withStory(records, name, { ...storyOf(records, name, ctx.at), priority });
+      const epic = Object.hasOwn(records.epics, name) ? records.epics[name]! : newEpicRecord(ctx.at);
+      return { stories: records.stories, epics: { ...records.epics, [name]: { ...epic, priority } } };
+    }
+    case "priority-staged": {
+      const record = storyOf(records, c.id, ctx.at);
+      const staged = c.value === null ? without(record.staged, c.story) : { ...record.staged, [c.story]: { value: c.value, by: ctx.by, at: ctx.at } };
+      return withStory(records, c.id, { ...record, staged });
+    }
+    case "skip-retro-set":
+      return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), skipRetro: c.on });
+    case "removed":
+      return c.subject.kind === "story" ? { stories: without(records.stories, c.subject.id), epics: records.epics } : { stories: records.stories, epics: without(records.epics, c.subject.id) };
+    default:
+      return assertNever(c, "command");
+  }
+}
+
+/** `after` with each record that `before` does not hold as the same value parsed by its schema. Throws what the parsers throw. */
+function parsed(before: BacklogRecords, after: BacklogRecords): BacklogRecords {
+  const stories = Object.fromEntries(Object.entries(after.stories).map(([name, record]) => [name, Object.hasOwn(before.stories, name) && before.stories[name] === record ? record : parseStory(name, record)]));
+  const epics = Object.fromEntries(Object.entries(after.epics).map(([name, record]) => [name, Object.hasOwn(before.epics, name) && before.epics[name] === record ? record : parseEpic(name, record)]));
+  return { stories, epics };
+}
+
+/** What is wrong across the open stories of `records`. */
+function problems(records: BacklogRecords): string[] {
+  return backlogProblems(Object.entries(records.stories).map(([name, record]) => runOf(name, record)));
+}
+
+/** zod's issues as `path: message`, the path's parts joined with dots. */
+function issueLines(issues: readonly { path: PropertyKey[]; message: string }[]): string {
+  return issues.map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`).join("; ");
+}
+
+/** What a value that did not parse as a command was about, as far as it says. */
+function named(command: unknown): string {
+  const c = typeof command === "object" && command !== null ? (command as { id?: unknown; subject?: { kind?: unknown; id?: unknown } | null }) : {};
+  if (typeof c.id === "string") return `story ${c.id}: `;
+  if (typeof c.subject === "object" && c.subject !== null && typeof c.subject.id === "string") return `${c.subject.kind === "epic" ? "epic" : "story"} ${c.subject.id}: `;
+  return "";
+}
+
+/**
+ * `records` after `command`, applied by `ctx.by` at `ctx.at` (an ISO time), with what the command was about; or why it
+ * is refused, naming the story or epic. Pure: `records` is left as it was, and nothing is thrown. Refused are a value
+ * that is no command, a `by` that is none of `WHOS`, an `at` that is no time, a transition that throws, a record its
+ * schema refuses, and a problem across the open stories that was not there before.
+ */
+export function applyCommand(records: BacklogRecords, command: Command, ctx: { by: string; at: string }): BacklogApplied {
+  const read = commandSchema.safeParse(command);
+  if (!read.success) return { ok: false, refusal: `${named(command)}not a command: ${issueLines(read.error.issues)}` };
+  const c = read.data;
+  const subject = subjectOf(c);
+  const name = `${subject.kind} ${subject.id}`;
+  const refuse = (why: string): BacklogApplied => ({ ok: false, refusal: `${name}: ${c.kind} refused: ${why.startsWith(`${name}: `) ? why.slice(name.length + 2) : why}` });
+  const by = whoSchema.safeParse(ctx.by);
+  if (!by.success) return refuse(`by ${JSON.stringify(ctx.by)} is not one of ${WHOS.join(", ")}`);
+  if (!z.iso.datetime().safeParse(ctx.at).success) return refuse(`at ${JSON.stringify(ctx.at)} is not an ISO time`);
+  let after: BacklogRecords;
+  try {
+    after = parsed(records, changed(records, c, { by: by.data, at: ctx.at }));
+  } catch (e) {
+    return refuse(e instanceof Error ? e.message : String(e));
+  }
+  const before = new Set(problems(records));
+  const added = problems(after).filter((p) => !before.has(p));
+  if (added.length) return refuse(added.join("; "));
+  return { ok: true, records: after, subject };
+}
+
+/** What the backlog's store is opened with: the parser of each kind of record, and the function that applies a command. */
+export const backlogRules = { story: parseStory, epic: parseEpic, apply: applyCommand };

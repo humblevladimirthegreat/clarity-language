@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
+import type { Life } from "./run-queue-life.ts";
+
+const AT = "2026-12-07T10:00:00.000Z";
+const priority: Priority = { value: 2, by: "user", at: AT };
+const record = (life: unknown, more: Record<string, unknown> = {}): Record<string, unknown> => ({ life, priority: null, skipRetro: false, created: AT, staged: {}, ...more });
+const refusal = (parse: () => unknown): string => {
+  try {
+    parse();
+  } catch (e) {
+    return (e as Error).message;
+  }
+  return "";
+};
+
+describe("a story's record", () => {
+  const lives: Life[] = [
+    { status: "todo" },
+    { status: "planned", phases: ["1", "2"], phase: "1", rest: false, small: true },
+    { status: "running", phases: ["1", "2"], phase: "2", rest: true, finished: ["1"], costs: [{ phase: "1", units: 2, delta: 1.5, model: "opus" }] },
+    { status: "finishing", phases: ["1"], phase: "1", finished: ["1"], merge: "rebased", spent: [{ step: "phase 1", points: 1.2, usd: 3 }] },
+    { status: "done", phases: ["1"], finished: ["1"], sessions: ["s1"], takenUp: AT },
+  ];
+
+  for (const life of lives) {
+    it(`parses a ${life.status} record`, () => {
+      const parsed = parseStory("s", record(life, { priority, skipRetro: true }));
+      assert.deepEqual(parsed, { life, priority, skipRetro: true, created: AT, staged: {} });
+    });
+  }
+
+  it("parses a record with no priority and no creation time, and reads a missing `staged` as none", () => {
+    const parsed = parseStory("s", { life: { status: "todo" }, priority: null, skipRetro: false, created: null });
+    assert.deepEqual(parsed, { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} });
+  });
+
+  it("fills the defaults of a running life", () => {
+    const parsed = parseStory("s", record({ status: "running", phases: ["1"], phase: "1" }));
+    assert.deepEqual(parsed.life, { status: "running", phases: ["1"], phase: "1", rest: false, finished: [] });
+  });
+
+  it("refuses a planned life with no phases, naming the record", () => {
+    const message = refusal(() => parseStory("the-story", record({ status: "planned", phase: "1" })));
+    assert.match(message, /^story the-story: life\.phases: /);
+  });
+
+  it("lists every issue as `path: message`", () => {
+    const message = refusal(() => parseStory("s", { life: { status: "todo" }, priority: { value: "2", by: "user", at: AT }, skipRetro: "no", created: AT }));
+    assert.match(message, /^story s: priority\.value: [^;]+; skipRetro: /);
+  });
+
+  it("refuses an unknown `by`", () => {
+    const message = refusal(() => parseStory("s", record({ status: "todo" }, { priority: { value: 2, by: "planner", at: AT } })));
+    assert.match(message, /^story s: priority\.by: /);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { staged: { other: { value: 2, by: "planner", at: AT } } }))), /^story s: staged\.other\.by: /);
+  });
+
+  it("takes each known `by`", () => {
+    for (const by of WHOS) assert.equal(parseStory("s", record({ status: "todo" }, { priority: { value: 1, by, at: AT } })).priority?.by, by);
+  });
+
+  it("refuses an unknown key, on the record and in its life", () => {
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { status: "todo" }))), /^story s: \(root\): Unrecognized key: "status"/);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo", phase: "1" }))), /^story s: life: Unrecognized key: "phase"/);
+  });
+
+  it("refuses a priority no file could write", () => {
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { priority: { value: 1e21, by: "user", at: AT } }))), /^story s: priority\.value: priority must be a plain decimal number/);
+    assert.equal(parseStory("s", record({ status: "todo" }, { priority: { value: -1.5, by: "user", at: AT } })).priority?.value, -1.5);
+  });
+
+  it("refuses a hold for the story itself and a priority it stages for itself", () => {
+    const held = { by: "s", paths: ["a.ts"], why: "footprint", at: "2026-12-07" };
+    assert.equal(refusal(() => parseStory("s", record({ status: "todo", held }))), "story s: life.held.by: s is held for itself");
+    assert.equal(refusal(() => parseStory("s", record({ status: "todo" }, { staged: { s: priority } }))), "story s: staged.s: s stages its own priority");
+    assert.deepEqual(parseStory("t", record({ status: "todo", held }, { staged: { s: priority } })).staged, { s: priority }, "the same record under another id is fine");
+  });
+
+  it("refuses a staged priority on a done story", () => {
+    assert.equal(refusal(() => parseStory("s", record({ status: "done" }, { staged: { other: priority } }))), "story s: staged: a done story stages no priority, and this one stages other");
+  });
+
+  it("reads a story with no record as todo, with no priority, created at its first write", () => {
+    const fresh: StoryRecord = newStoryRecord(AT);
+    assert.deepEqual(fresh, { life: { status: "todo" }, priority: null, skipRetro: false, created: AT, staged: {} });
+    assert.deepEqual(parseStory("s", fresh), fresh);
+  });
+});
+
+describe("an epic's record", () => {
+  it("parses with a priority and with none", () => {
+    assert.deepEqual(parseEpic("e.md", { priority, created: AT }), { priority, created: AT });
+    assert.deepEqual(parseEpic("e.md", { priority: null, created: null }), { priority: null, created: null });
+    assert.deepEqual(parseEpic("e.md", newEpicRecord(AT)), { priority: null, created: AT });
+  });
+
+  it("refuses an unknown `by` and an unknown key, naming the epic's file", () => {
+    assert.match(refusal(() => parseEpic("e.md", { priority: { value: 1, by: "nobody", at: AT }, created: AT })), /^epic e\.md: priority\.by: /);
+    assert.match(refusal(() => parseEpic("e.md", { priority: null, created: AT, status: "ready" })), /^epic e\.md: \(root\): Unrecognized key: "status"/);
+  });
+});
