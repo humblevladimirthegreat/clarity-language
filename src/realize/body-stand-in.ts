@@ -63,7 +63,8 @@ export type StandInWords = {
  */
 export function standInWords(view: MeaningReading, write: (reading: MeaningReading) => string): StandInWords {
   const links = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
-  const backs = view.links.filter((link) => link.kind === "standInBack" && link.to !== undefined && link.values?.gloss);
+  // A point-back with no earlier clause to tie to (`zazozon vaorn darth.` alone) is still its word; reading it ties none.
+  const backs = view.links.filter((link) => link.kind === "standInBack" && link.values?.gloss);
   const trailing: string[] = [];
   const written = new Set<string>();
   let word = "";
@@ -108,7 +109,11 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       return true;
     },
     verb: (term, tables) => {
-      if (term.kind !== "thing" || term.details.length !== 1) return undefined;
+      if (term.kind !== "thing") return undefined;
+      // A speech-act verb with no following-sentence detail (`zazozon vaorn darth`, `varn darth`) is its speech-act
+      // gloss all the same, not a join on `-rn`.
+      if (!term.details.length && !term.frames?.length && term.values?.ending === "rn" && term.values.series) return speechActGloss(`v${term.values.series}rn`, tables);
+      if (term.details.length !== 1) return undefined;
       const [detail] = term.details;
       const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
       const link = reading && links.find((one) => one.to === reading.id);

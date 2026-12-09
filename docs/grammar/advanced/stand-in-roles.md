@@ -99,7 +99,13 @@ In both of these, `zazozon` appears twice where English says only *to sit*. The 
 
 `vuarn` rejects the premise behind a question or claim, the thing it takes for granted: `zazozon vuarn zalazun vehohel.` is *Azozon disputes the premise that Alazun sits.*
 
-When the content has already been said, put [`darth`](/stand-in-vowels#stand-in-back) after the verb, where English says *it*: `zazozon vaorn darth.` is *Azozon confirms it.*
+When the content has already been said, put [`darth`](/stand-in-vowels#stand-in-back) after the verb, where English says *it*:
+
+> `zazozon vaorn darth.`
+>
+> z-Azozon | v-confirm | d-that-same-claim
+>
+> "Azozon confirms it."
 
 Use the same vowels with another role letter when the following sentence fills that role: a subject, an object or a recipient (`/z/`, `/d/` or `/b/`). The stand-in then becomes a fixed word for that kind of content. As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*. Watch the ending of the `/d/` word in this pair:
 
