@@ -16,6 +16,7 @@
     "lint:ageben": "tsx scripts/lint-ageben-docs.ts",
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",
     "lint:anchors": "tsx scripts/lint-anchors.ts",
+    "lint:meta-docs": "tsx scripts/lint-meta-docs.ts",
     "lint:source-size": "tsx scripts/lint-source-size.ts",
     "lint:unused-results": "tsx scripts/lint-unused-results.ts",
     "lint:test-hooks": "tsx scripts/lint-test-hooks.ts",
