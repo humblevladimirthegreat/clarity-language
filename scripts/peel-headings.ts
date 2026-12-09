@@ -4,13 +4,21 @@
  * Run: npm run peel-headings -- --parent more-turn-words.md --ids speech-act --to firm-soft.md --title "Firm and soft" --band beginner
  *      npm run peel-headings -- --parent more-turn-words.md --ids speech-act --to firm-soft.md --title "Firm and soft" --band beginner --write
  *
- * The sidebar row goes directly after the parent sitting, in the parent's unit.
- * `--unit "<title>"` puts it at the end of that unit of the band instead; it is
- * required when the parent sits in another band.
+ * --parent <page>   required: the one-sitting grammar page that holds the H3s (any folder or .md/.html is dropped).
+ * --ids <a,b>       required: the H3 ids to peel, comma-separated; each takes its cluster.
+ * --band <band>     required: the new sitting's band, beginner, intermediate or advanced; the file goes in its folder.
+ * --to <page>       required: the new sitting's filename; it must not exist yet.
+ * --title "<text>"  required: the new sitting's H1 and sidebar text.
+ * --h1-id <id>      the H1's {#id}; default the first free of the title's slug, the page stem, `<slug>-sitting`.
+ * --unit "<title>"  put the sidebar row at the end of that unit of the band; default right after the parent.
+ * --write           apply the changes; default a dry run that only prints them.
+ * -h, --help        print this help.
  *
- * Dry run prints the new sitting, moved ids, sidebar row, hash rows, and construction homes.
- * `--write` applies them. Split Practice by hand. Then:
- * `npm run cheat-sheet-blocks -- --write` and `npm run build`.
+ * The dry run prints the new sitting, moved ids, sidebar row, hash rows, and construction homes.
+ * `--write` writes the new sitting, the parent, the sidebar row, a **generate** row in the drill
+ * allowlist, the hash-redirect.ts rows, and link rewrites repo-wide. The sidebar row's default
+ * place is in the parent's unit, so a parent in another band needs `--unit`. Split Practice by
+ * hand. After `--write`, run `npm run cheat-sheet-blocks -- --write` and `npm run build`.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -142,6 +150,11 @@ function main(): void {
     console.log(`Rewrote ${file} (${changes.length || "links"})`);
   }
   console.log(`Wrote ${relative(REPO_ROOT, sittingPath)} and updated ${options.parent}.`);
+}
+
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd());
+  process.exit(0);
 }
 
 try {
