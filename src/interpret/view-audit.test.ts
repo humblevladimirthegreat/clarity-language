@@ -112,8 +112,10 @@ describe("view audit: dialogue access", () => {
   it("channel chain: each retelling is one hand deeper", () => {
     assert.deepEqual(summary("channel chain"), [
       "azozon ?1 t:1.0 [0] said from azozon, evidence own",
+      "azozon ?1 t:3.0 [1] said from azozon, evidence own",
       "alazun ?1 t:1.0 [0] addressed from azozon, evidence REPORTED from azozon #2",
       "alazun ?1 t:3.0 [1] said from alazun, evidence own",
+      "alazun ?1 t:5.0 [2] said from alazun, evidence own",
       "ahelan ?1 t:3.0 [1] addressed from alazun, evidence REPORTED from alazun #3",
       "ahelan ?1 t:5.0 [2] said from ahelan, evidence own",
       "abodun ?1 t:5.0 [2] addressed from ahelan, evidence REPORTED from ahelan #4",
