@@ -188,7 +188,7 @@ export type OverlayMirativeMember = "emel" | "emem" | "emer";
 export type OverlayNotionalMember = "eyul" | "eyum" | "eyur";
 
 // overlay.ofRelation
-export type OverlayOfRelationMember = "adam" | "aham" | "ehugom" | "obom" | "ulom" | "uvam";
+export type OverlayOfRelationMember = "adam" | "aham" | "ehugom" | "obom" | "ozowum" | "ulom" | "uvam";
 
 // overlay.pairing
 export type OverlayPairingMember = "ubam";
@@ -874,7 +874,7 @@ export const GRAMMAR_SETS = {
     members: ["eyul", "eyum", "eyur"],
   },
   "overlay.ofRelation": {
-    members: ["adam", "aham", "ehugom", "obom", "ulom", "uvam"],
+    members: ["adam", "aham", "ehugom", "obom", "ozowum", "ulom", "uvam"],
   },
   "overlay.pairing": {
     members: ["ubam"],
