@@ -80,7 +80,6 @@ Add an item as one bullet at the end of `## Items`: the date, where it was found
 - 2026-12-09 (`meta-docs-procedures.md` P2): `npm run machine-load` has no `--help`, so `queues.md` keeps what `--since` and `--history` mean.
 - 2026-12-09 (`meta-docs-procedures.md` P2): `npm run run-queue -- --help` names only part of what `--status` prints.
 - 2026-12-09 (`meta-docs-procedures.md` P2): `planning.md` line 26 links `queues.md#a-blocked-epic` for a parked story; check whether `#a-parked-story` is the right target.
-- 2026-12-09 (`meta-docs-procedures.md` P3): in `drill-generation.md` *Allowlist*, *Intermediate then Advanced*, the `span-nesting.md` Advanced row's notes cell ends in an unbalanced backtick, which hides the rest of the page from `lint:meta-docs` (so *Leak index* is not measured on its own).
 - 2026-12-09 (`meta-docs-procedures.md` P3): `npm run lint:cheat-sheet-print -- --help` says `npx playwright install chromium`, while `cheat-sheets.md` says `--with-deps`; bring them into line.
 - 2026-12-09 (`meta-docs-procedures.md` P3): `retie.md` and `rename-language --help` say published grammar pages never move, yet describe the `pageMoves` row a moved grammar page gets; check whether that sentence is dead.
 - 2026-12-09 (`meta-docs-procedures.md` P3): `english-helper-eval --help` says to run the oracle variants with the same `--n` and `--seed`, while `english-helper-eval.md` says to run them with `--only` on a stored plain run's items; bring them into line.
