@@ -2,7 +2,7 @@
 
 Wording policies for editors writing the **Claritish** track under **`docs/grammar/claritish/`**. What the track is, the lesson shape, what counts as a drop-in, placement, endings, and the link rules: [Claritish track](grammar-docs.md#claritish-track).
 
-[doc-style.md](doc-style.md) applies here: run its [checklist](doc-style.md#checklist) on a lesson as on any grammar page. One group of its rules is replaced. The lead rules under [explain before you slogan](doc-style.md#explain-before-you-slogan) were written for a section that teaches a grammar feature, and a lesson has no such lead: [`## The gap`](#the-gap) does that job.
+[doc-style.md](doc-style.md) and its [checklist](doc-style.md#checklist) apply to a lesson, less the lead rules, which [`## The gap`](#the-gap) replaces ([which rules apply to which page](doc-style.md#which-page)).
 
 Claritish is the same voice aimed at a reader who has not opened the grammar and may never. This page adds only what is different, and owns the [hyphenated English host](#hyphenated-host), which exists in Claritish and nowhere in Ageben.
 
@@ -71,27 +71,23 @@ The failure is psychological, not structural. A gap is a thinking trap the reade
 ## Forms, then placement, then endings
 <a id="forms"></a>
 
-`## The forms` leads with the small table, then one sentence on where the drop-in goes in the English sentence, then the endings.
+`## The forms` leads with the small table, then one sentence on where the drop-in goes in the English sentence, then the endings. It and any further inventory section (`## The sakes`, `## The marks`) pass the [newcomer tests](grammar-docs.md#newcomer), and the rules below hold for both. In a lesson the tests look like this:
 
-- **Give a default, and an escape.** Say which form to use when the reader cannot tell which fits ("when you are not sure which ending fits, use `thomam`").
-- **Help the reader learn a long list.** After an inventory of more than about five drop-ins (urges, channels, sakes), give the reader a way to hold it: group the rows, or point out a pattern in their meanings. Do not tell the reader they need not memorize it. A drop-in is only useful once it comes to mind as you speak or write.
-- **A further inventory section follows these rules.** A lesson section that is neither the gap nor the forms, such as `## The sakes` or `## The marks`, is held to the same rules as `## The forms`. When it lists a long inventory, it helps the reader learn it the same way.
+- **The default:** "when you are not sure which ending fits, use `thomam`".
+- **A long list** of urges, channels or sakes is grouped, or a pattern in its meanings pointed out.
+- **Say when to leave it out.** Every lesson marks at least one place the drop-in is unnecessary, and none of them implies that plain English is a mistake: *none of the three is the "right" one*; *leave the suffix off when the reach doesn't matter*.
 - **Explanatory sections.** Between `## The forms` and `## Practice`, a lesson may add H2s that explain what the table alone cannot: a contrast section with one H3 per pair of drop-ins that get confused (*Telling channels apart* in *How do you know?*), a section on what the ending grades (*How strong the evidence is*), and a section on how the drop-in carries across sentences (*In a story*). `## Examples` sits among them where it reads best. Each one passes the [newcomer tests](#newcomer) and opens with an [agent summary](#agent-summaries).
 - **No bold run-in labels.** When the forms section adds several things, introduce each with a sentence that says how it connects to what came before, not under a bold label at the start of a paragraph. Bold stays for a term where it is defined. Do not number the sentences (*First, … Second, …*), which reads like a school essay. When the parts are parallel and each takes a paragraph, give each a short H3 instead.
-- **Say when to leave it out.** Every lesson marks at least one place the drop-in is unnecessary, and none of them implies that plain English is a mistake: *none of the three is the "right" one*; *leave the suffix off when the reach doesn't matter*.
-- **Rule out the near miss.** Where the obvious English reading is wrong, say what the near miss is and how it differs, with an example. A bare denial (*the urge is not a plan*) tells the reader what to avoid but not how to tell the two apart.
 - **Endings.** Which scale each lesson teaches, and its cue, is in [Claritish track](grammar-docs.md#claritish-track); this page adds nothing to it. A [hyphenated suffix](#hyphenated-host) takes no ending.
 - **Pronunciation** is taught once, in *How sure are you?*, in English keywords. Later lessons do not repeat it.
 
 ## Explaining for a newcomer
 <a id="newcomer"></a>
 
-A lesson is read once, by someone who has never met the drop-in, and it must leave them able to use it. The newcomer tests are shared with the grammar pages and live in [explaining for a newcomer](grammar-docs.md#newcomer): show each distinction, use every form, explain the near miss with an example, say the default and when to leave the drop-in out, give a long list a shape, and restate what you point back to. Run them on every lesson, and let them set its length; there is no length cap. Two parts differ for lessons:
+A lesson is read once, by someone who has never met the drop-in, and it must leave them able to use it. The newcomer tests are shared with the grammar pages and live in [explaining for a newcomer](grammar-docs.md#newcomer). Run them on every lesson, and let them set its length; there is no length cap. Two parts differ for lessons:
 
 - **Contrast H3s.** When several pairs of drop-ins get confused, give each pair an H3 in a contrast section ([explanatory sections](#forms)). A grammar page keeps its contrasts inside the H3 that teaches the form.
 - **Practice as contrast pairs.** Practice may grow to about eight items. Add them only as contrast pairs: the same English with two different notes, each pointing to a different drop-in.
-
-Lessons state the near miss, the default and the place to leave the drop-in out in [forms](#forms), and point back to earlier lessons per [back-references](#back-references).
 
 ## The hyphenated English host
 <a id="hyphenated-host"></a>
@@ -111,7 +107,7 @@ After the block, one short paragraph unpacks two or three of the examples, not a
 
 Practice items give the English sentence in italics, then a parenthesized note saying **what the speaker means**, never which form to write ("(could be; you'll call and check)", not "(use `thomal`)"). A note may name the parts when the word is composed, as in *Wants and plans*. Answers go in `::: details Show answer`.
 
-Each answer reads exactly as the journal editor would place its drop-in: from the lesson's own cue in the prompt, or by command where the prompt has none. In *Labels* and *What a feeling wants*, each example sentence must place the same way. Some cues drop their words, as *should* does (`drop_cue` in `data/claritish-triggers.csv`), so *We should eat together more* is answered *Eat together more `thawether`*, not *We should eat together more `thawether`*. The build checks this (`src/claritish-editor/data.test.ts`), and a failure names the cue and its placement.
+Each answer reads exactly as the journal editor would place its drop-in: from the lesson's own cue in the prompt, or by command where the prompt has none. In *Labels* and *What a feeling wants*, each example sentence must place the same way. Some cues drop their words, as *should* does, so *We should eat together more* is answered *Eat together more `thawether`*, not *We should eat together more `thawether`*. The build checks this.
 
 ## No Ageben sentences, no glosses
 <a id="no-glosses"></a>
@@ -121,7 +117,7 @@ Lessons carry no full Ageben sentences and no morph gloss lines. Explain a drop-
 ## Back-references
 <a id="back-references"></a>
 
-Lessons carry no numbers. A lesson may name an earlier lesson by title, in italics, when it reuses its form ("start from a thanks or sorry word from *Thanks and sorry*"). It also says the reused idea in plain words, in a clause, so a reader who has forgotten the lesson still follows ("the *could be* word `thomam` from *How sure are you?*"). That clause is a reminder, not a recap. No links between lessons, no links into the grammar, and no previews of lessons ahead outside the list on the intro page.
+Lessons carry no numbers. A lesson may name an earlier lesson by title, in italics, when it reuses its form ("start from a thanks or sorry word from *Thanks and sorry*"). It also [restates what it points back to](grammar-docs.md#newcomer): "the *could be* word `thomam` from *How sure are you?*". No links between lessons, no links into the grammar, and no previews of lessons ahead outside the list on the intro page.
 
 ## Agent summaries
 <a id="agent-summaries"></a>
@@ -144,11 +140,9 @@ A keyword must pass four tests:
 
 **In a lesson:** the lesson that first teaches a form (the one its flashcard is filed under) gives that form's table a **Sounds like** column. The cell is exactly the keyword in italics, a colon, and the scene: `*every room*: you walked through every room yourself, and you remember it` for `thevum`. A row that holds only an ending variant of a keyed form gets that form's cell, a row whose form has no keyword gets an empty cell, and no other lesson's table has the column. The intro page says in one short paragraph what the column is and how to use it: say the drop-in, hear the keyword, picture the scene; a keyword the reader makes up works as well.
 
-**On a card:** the back of a keyed form's note, or of one of its ending variants, adds a muted line below the meanings: *sounds like* the keyword in italics, a colon, and the scene ([Claritish notes](flashcards.md#claritish-notes)).
+**On a card:** [Claritish notes](flashcards.md#claritish-notes).
 
 **Not *Cue*:** the column header is *Sounds like*. On this track *cue* and *card* name parts of the journal editor ([editor cues and cards](#editor-cards)), so a lesson column called *Cue* would point the reader at the wrong thing.
-
-**Checks:** `scripts/lint-claritish-keywords.ts` runs in the build and fails when a form in the file is not on the cheat sheet, when forms in one row differ in stem, when a keyword or scene repeats (case and punctuation ignored), when a cell is empty, or when a keyed form's lesson table lacks the column with the exact cell, or another lesson table has it.
 
 ## Editor cues and cards
 <a id="editor-cards"></a>
@@ -158,7 +152,7 @@ The [journal editor](grammar-docs.md#claritish-track) is for private journaling:
 ### What counts as a cue
 <a id="what-counts-as-a-cue"></a>
 
-A cue is an English habit that a lesson's gap names. Every italic phrase in a cued lesson's gap must raise one of that lesson's cues or be marked exempt; the build checks it.
+A cue is an English habit that a lesson's gap names; the build ties a cued gap's italics to its cues ([cues](claritish-editor-data.md#cues)).
 
 - **A cue has a drop-in to offer.** A habit with no fitting drop-in is not a cue: it goes to the grammar gap process, not into the editor.
 - **Exclude the common uses that are not the trap** (*I think so*, *thanks to the rain*, *sorry to hear*).
