@@ -98,7 +98,7 @@ A rule that only some launches meet goes in the brief. A hook's rule is restated
 | `identifiers` | references | A backticked span shaped like code (a camel-case name before a parenthesis, an upper-case name with underscores, a dotted name) that nothing under `src/` or `scripts/` declares |
 | `code-cites` | references | A meta page, or an id on one, that a comment, string or test name under `src/` or `scripts/` names and that does not exist |
 | `anchor-on-heading` | shape | An `<a id>` that is not on its own line right under its heading |
-| `section-size` | shape | A stretch between two headings over 1,500 tokens. One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
+| `section-size` | shape | A stretch between two headings over `SECTION_TOKEN_CAP` tokens (`scripts/lib/meta-docs-shape.ts`). One that is listed in `scripts/lib/meta-docs-sizes.json` may shrink but not grow |
 | `file-size` | shape | A page over its record in `scripts/lib/meta-docs-sizes.json`. A page grows past it only when `npm run lint:meta-docs -- --record FILE` raises the record in the same commit. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
