@@ -20,7 +20,7 @@ import type { Detail, Frame, FrameFamily, Reading, ReadingId, StanceList, Term }
 export type FamilyTerm = { term: string; anchor: string };
 
 /**
- * The learner term for each frame family (interpreter.md#frame-families), from a heading or closed label in
+ * The learner term for each frame family (interpreter.md#terms), from a heading or closed label in
  * `docs/grammar/terminology.md`. A family absent here has no term on that page yet; its notes carry no `term`.
  */
 export const FAMILY_TERMS: Readonly<Partial<Record<FrameFamily, FamilyTerm>>> = {

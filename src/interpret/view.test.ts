@@ -151,7 +151,7 @@ describe("askView", () => {
   });
 });
 
-describe("view: the access the text states (interpreter.md#narrated-shapes)", () => {
+describe("view: the access the text states (interpreter.md#knowledge-views)", () => {
   const actions = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
 
   /** Each party's view of a one-turn narration, `turn:access<from@reading` per entry. */

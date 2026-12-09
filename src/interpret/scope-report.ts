@@ -107,7 +107,7 @@ const side = (family: string): PairSide => {
   return { family: name as FrameFamily, ...(member ? { member } : {}), ...(seam ? { holderHost: true as const } : {}) };
 };
 
-/** For every two frames of a reading, the rule that decides the pair (`explainPair`, interpreter.md#family-profiles). */
+/** For every two frames of a reading, the rule that decides the pair (`explainPair`, interpreter.md#pair-table). */
 const pairRules = (r: ReadingRecord): string[] =>
   r.families.flatMap((a, i) => r.families.slice(i + 1).map((b) => explainPair(side(a), side(b)))).filter((rule) => rule !== "never");
 
