@@ -5,7 +5,7 @@ band: intermediate
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
-- #counting-from-now: 3 rejections, 1 discourse slot cell, 1 canonical choice, 16 grammar row cites (src/grammar/)
+- #counting-from-now: 3 rejections, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
 - #now: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->

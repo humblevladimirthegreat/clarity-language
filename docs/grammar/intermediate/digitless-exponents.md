@@ -6,9 +6,9 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (4): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #a-number-with-no-digits: 2 canonical choices, 9 grammar row cites (src/grammar/)
-- #how-many: 2 canonical choices, 1 grammar row cite (src/grammar/)
-- #how-big: 2 canonical choices, 2 grammar row cites (src/grammar/)
+- #a-number-with-no-digits: 9 grammar row cites (src/grammar/)
+- #how-many: 1 grammar row cite (src/grammar/)
+- #how-big: 2 grammar row cites (src/grammar/)
 - #exponents: 2 construction homes, 4 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 4 grammar row cites (src/grammar/)
 - #exponent-the-conversation-sets: 3 grammar row cites (src/grammar/)

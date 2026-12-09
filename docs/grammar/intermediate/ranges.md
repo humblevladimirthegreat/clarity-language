@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 1 canonical choice, 13 grammar row cites (src/grammar/)
+- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 13 grammar row cites (src/grammar/)
 - #number-ranges: 7 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- ranges.md

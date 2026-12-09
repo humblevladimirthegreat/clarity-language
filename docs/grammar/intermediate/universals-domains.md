@@ -9,7 +9,7 @@ Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
 - #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 10 grammar row cites (src/grammar/)
 - #not-every: 14 grammar row cites (src/grammar/)
-- #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 1 canonical choice, 6 grammar row cites (src/grammar/)
+- #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 6 grammar row cites (src/grammar/)
 - #generic-neighbors: 3 grammar row cites (src/grammar/)
 - #kind-domains: 2 grammar row cites (src/grammar/)
 - #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 15 grammar row cites (src/grammar/)

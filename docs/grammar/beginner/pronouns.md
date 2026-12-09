@@ -6,12 +6,12 @@ band: beginner
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #resume-r: 3 construction homes, 1 rejection, 4 interpreter classes, 1 canonical choice, 14 grammar row cites (src/grammar/)
-- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 1 canonical choice, 19 grammar row cites (src/grammar/)
+- #resume-r: 3 construction homes, 1 rejection, 4 interpreter classes, 14 grammar row cites (src/grammar/)
+- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 19 grammar row cites (src/grammar/)
 - #themself: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 2 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 4 grammar row cites (src/grammar/)
-- #a-new-one: 1 construction home, 2 rejections, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #a-new-one: 1 construction home, 2 rejections, 8 grammar row cites (src/grammar/)
 - #share: 1 construction home, 2 rejections, 4 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 grammar row cite (src/grammar/)
 - #generic-pronoun: 1 rejection, 1 closed word, 2 grammar row cites (src/grammar/)

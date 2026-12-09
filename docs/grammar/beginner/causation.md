@@ -5,7 +5,7 @@ band: beginner
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
-- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 3 canonical choices, 15 grammar row cites (src/grammar/)
+- #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 15 grammar row cites (src/grammar/)
 - #only-if: 3 overlay rows, 1 pair-table rule, 11 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)

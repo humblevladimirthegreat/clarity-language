@@ -17,7 +17,6 @@ Sections named by data:
 - #body: 1 grammar row cite (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
 - #writing-style: 1 grammar row cite (src/grammar/)
-- #writing-style-numeric-vs-spelled: 1 canonical choice
 - #letter-codes: 1 construction home, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-markers.md
 -->

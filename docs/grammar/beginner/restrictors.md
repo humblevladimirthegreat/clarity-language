@@ -7,11 +7,11 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
-- #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 1 canonical choice, 8 grammar row cites (src/grammar/)
+- #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 8 grammar row cites (src/grammar/)
 - #always-hual: 1 construction home, 8 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 2 construction homes, 5 grammar row cites (src/grammar/)
 - #again: 1 grammar row cite (src/grammar/)
-- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 1 canonical choice, 3 grammar row cites (src/grammar/)
+- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 3 grammar row cites (src/grammar/)
 - #listed-occasions-open: 3 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 5 grammar row cites (src/grammar/)
