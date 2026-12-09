@@ -1,0 +1,514 @@
+/**
+ * The backlog's store: one SQLite database of records and the commands that changed them. This is the only file
+ * under `scripts/` that imports `node:sqlite` or holds SQL. It knows nothing of stories: a record is JSON it hands
+ * to the caller's rules, which parse what is read and decide what a command changes. Every command is one
+ * transaction and one event, so the records and the event log never disagree.
+ */
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import { DatabaseSync, type StatementSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
+
+import { git } from "./run-queue-procs.ts";
+
+/** What a command was about: a story by its id, an epic by its file name, with `.md`. */
+export type Subject = { kind: "story" | "epic"; id: string };
+export type Records<S, E> = { stories: Record<string, S>; epics: Record<string, E> };
+export type Applied<S, E> = { ok: true; records: Records<S, E>; subject: Subject } | { ok: false; refusal: string };
+/** What the store asks of its caller: a parser per record kind, and the pure function that applies a command. */
+export type StoreRules<S, E, C> = {
+  /** Parses one stored record; throws when the value is not one. */
+  story(id: string, value: unknown): S;
+  epic(file: string, value: unknown): E;
+  /** The records after `command`, or why it is refused. Pure: it changes nothing it is given. */
+  apply(records: Records<S, E>, command: C, ctx: { by: string; at: string }): Applied<S, E>;
+};
+export type StoreEvent<C = unknown> = { seq: number; at: string; by: string; subject: Subject; command: C };
+/** A whole store as plain values: its version, every record as stored, and every event in `seq` order. */
+export type StoreDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; events: StoreEvent[] };
+export interface Store<S, E, C> {
+  /** One story, parsed by the rules, or `null` when the store has none of that id. */
+  story(id: string): S | null;
+  epic(file: string): E | null;
+  /** Every record, parsed by the rules. */
+  all(): Records<S, E>;
+  /** Runs one command: the records it changed and its event land together, or nothing does. */
+  apply(command: C, by: string): { ok: true; event: StoreEvent<C> } | { ok: false; refusal: string };
+  /** The event log in `seq` order, or only the events about `of`. */
+  events(of?: Subject): StoreEvent<C>[];
+  /** The records and events as stored, unparsed. */
+  dump(): StoreDump;
+  close(): void;
+}
+
+/** What a caller may set when it opens a store: the clock, and (in tests) the version this code speaks. */
+export type StoreOptions = { now?: () => Date; version?: number };
+/** What an upgrade step may do to a store. It runs inside the upgrade's transaction. */
+export type StoreUpgrade = {
+  /** Every record as stored, unparsed. */
+  records(): { stories: Record<string, unknown>; epics: Record<string, unknown> };
+  put(subject: Subject, value: unknown): void;
+  remove(subject: Subject): void;
+  /** One or more SQL statements, for a step that changes the tables. */
+  sql(text: string): void;
+};
+/** The upgrade steps by the version each starts from: step `n` takes a store from version `n` to `n + 1`. */
+export type UpgradeSteps = Readonly<Record<number, (store: StoreUpgrade) => void>>;
+export type UpgradeOptions = { steps?: UpgradeSteps; version?: number };
+
+const VERSION_FILE = join(import.meta.dirname, "backlog-store-version.json");
+
+function readVersionFile(): number {
+  const version = (JSON.parse(readFileSync(VERSION_FILE, "utf8")) as { version?: unknown }).version;
+  if (typeof version !== "number" || !Number.isInteger(version) || version < 1) {
+    throw new Error(`${VERSION_FILE}: "version" must be a whole number from 1, got ${JSON.stringify(version)}`);
+  }
+  return version;
+}
+
+/** The store version this code reads and writes: the number in `backlog-store-version.json`. */
+export const STORE_VERSION: number = readVersionFile();
+
+/** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
+const UPGRADE_STEPS: UpgradeSteps = {};
+
+/** How long a connection waits for another process's write to end before SQLite reports the file busy. */
+const BUSY_TIMEOUT_MS = 5000;
+
+/** Thrown when the store's file does not exist. Nothing here creates one except `createStore`. */
+export class StoreMissingError extends Error {
+  readonly file: string;
+  constructor(file: string) {
+    super(`there is no store at ${file}`);
+    this.name = "StoreMissingError";
+    this.file = file;
+  }
+}
+
+/** Thrown when a store (or a dump) is at another version than the code: `stored` is its version, `expected` the code's. */
+export class StoreVersionError extends Error {
+  readonly stored: number;
+  readonly expected: number;
+  constructor(stored: number, expected: number, what = "the store") {
+    super(`${what} is at version ${stored} and this code is at version ${expected}`);
+    this.name = "StoreVersionError";
+    this.stored = stored;
+    this.expected = expected;
+  }
+}
+
+/** Thrown when a record is not what the rules accept. `subject` names the record. */
+export class StoreRecordError extends Error {
+  readonly subject: Subject;
+  constructor(subject: Subject, cause: unknown) {
+    super(`the stored ${subject.kind} ${subject.id} is not valid: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+    this.name = "StoreRecordError";
+    this.subject = subject;
+  }
+}
+
+/**
+ * Where the clone's store lives: `backlog/store.db` under the git folder every worktree of the clone shares, so each
+ * of them names the same file and no working tree holds it. Throws when `cwd` is not in a git checkout.
+ */
+export function storePath(cwd: string): string {
+  const r = git(cwd, "rev-parse", "--git-common-dir");
+  if (!r.ok) throw new Error(`cannot find the git folder of ${cwd} (${r.reason}): ${r.out}`);
+  return join(isAbsolute(r.out) ? r.out : resolve(cwd, r.out), "backlog", "store.db");
+}
+
+// --- Rows ---
+
+type Kind = Subject["kind"];
+type RecordRow = { kind: Kind; id: string; json: string };
+type EventRow = { seq: number; at: string; by: string; kind: Kind; id: string; command: string };
+
+const KINDS: readonly Kind[] = ["story", "epic"];
+const GROUP = { story: "stories", epic: "epics" } as const;
+
+const SCHEMA = `
+  CREATE TABLE records (
+    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic')),
+    id TEXT NOT NULL,
+    json TEXT NOT NULL,
+    PRIMARY KEY (kind, id)
+  ) WITHOUT ROWID;
+  CREATE TABLE events (
+    seq INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,
+    by TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('story', 'epic')),
+    id TEXT NOT NULL,
+    command TEXT NOT NULL
+  );
+  CREATE INDEX events_by_subject ON events (kind, id, seq);
+`;
+
+function rows<T>(statement: StatementSync, ...params: (string | number)[]): T[] {
+  return statement.all(...params) as unknown as T[];
+}
+
+function userVersion(db: DatabaseSync): number {
+  return (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
+}
+
+function setUserVersion(db: DatabaseSync, version: number): void {
+  if (!Number.isInteger(version)) throw new Error(`a store version is a whole number, got ${version}`);
+  db.exec(`PRAGMA user_version = ${version}`);
+}
+
+/** Runs `run` in one write transaction: it commits when `run` returns and rolls back when it throws. */
+function inWrite<T>(db: DatabaseSync, run: () => T): T {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const out = run();
+    db.exec("COMMIT");
+    return out;
+  } catch (e) {
+    if (db.isTransaction) db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+/** Opens a database file that exists. SQLite's `mode=rw` never creates one, so a missing file stays missing. */
+function openExisting(file: string): DatabaseSync {
+  if (!existsSync(file)) throw new StoreMissingError(file);
+  const url = pathToFileURL(resolve(file));
+  url.search = "?mode=rw";
+  try {
+    return new DatabaseSync(url);
+  } catch (e) {
+    if (!existsSync(file)) throw new StoreMissingError(file);
+    throw e;
+  }
+}
+
+/** The settings of a connection to a database file: wait for a busy file, and write-ahead logging. */
+function tuneFile(db: DatabaseSync): void {
+  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  db.exec("PRAGMA journal_mode = WAL");
+}
+
+function toEvent<C>(row: EventRow): StoreEvent<C> {
+  return { seq: row.seq, at: row.at, by: row.by, subject: { kind: row.kind, id: row.id }, command: JSON.parse(row.command) as C };
+}
+
+/** A value as the JSON text the store keeps. Throws on a value JSON cannot hold. */
+function toJson(value: unknown, what: string): string {
+  const text = JSON.stringify(value) as string | undefined;
+  if (text === undefined) throw new Error(`${what} is not a JSON value`);
+  return text;
+}
+
+// --- The store over one connection ---
+
+class SqliteStore<S, E, C> implements Store<S, E, C> {
+  private readonly db: DatabaseSync;
+  private readonly rules: StoreRules<S, E, C>;
+  private readonly now: () => Date;
+  private readonly oneRecord: StatementSync;
+  private readonly allRecords: StatementSync;
+  private readonly putRecord: StatementSync;
+  private readonly deleteRecord: StatementSync;
+  private readonly allEvents: StatementSync;
+  private readonly subjectEvents: StatementSync;
+  private readonly lastSeq: StatementSync;
+  private readonly addEvent: StatementSync;
+
+  constructor(db: DatabaseSync, rules: StoreRules<S, E, C>, now: () => Date) {
+    this.db = db;
+    this.rules = rules;
+    this.now = now;
+    this.oneRecord = db.prepare("SELECT kind, id, json FROM records WHERE kind = ? AND id = ?");
+    this.allRecords = db.prepare("SELECT kind, id, json FROM records ORDER BY kind, id");
+    this.putRecord = db.prepare(
+      "INSERT INTO records (kind, id, json) VALUES (?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET json = excluded.json",
+    );
+    this.deleteRecord = db.prepare("DELETE FROM records WHERE kind = ? AND id = ?");
+    this.allEvents = db.prepare("SELECT seq, at, by, kind, id, command FROM events ORDER BY seq");
+    this.subjectEvents = db.prepare("SELECT seq, at, by, kind, id, command FROM events WHERE kind = ? AND id = ? ORDER BY seq");
+    this.lastSeq = db.prepare("SELECT coalesce(max(seq), 0) AS seq FROM events");
+    this.addEvent = db.prepare("INSERT INTO events (seq, at, by, kind, id, command) VALUES (?, ?, ?, ?, ?, ?)");
+  }
+
+  /** One record's JSON text through the rules. Text that is not JSON, or that the rules refuse, is a `StoreRecordError`. */
+  private parse(kind: Kind, id: string, json: string): S | E {
+    try {
+      const value: unknown = JSON.parse(json);
+      return kind === "story" ? this.rules.story(id, value) : this.rules.epic(id, value);
+    } catch (e) {
+      throw new StoreRecordError({ kind, id }, e);
+    }
+  }
+
+  private one(kind: Kind, id: string): S | E | null {
+    const row = rows<RecordRow>(this.oneRecord, kind, id)[0];
+    return row ? this.parse(kind, id, row.json) : null;
+  }
+
+  story(id: string): S | null {
+    return this.one("story", id) as S | null;
+  }
+
+  epic(file: string): E | null {
+    return this.one("epic", file) as E | null;
+  }
+
+  all(): Records<S, E> {
+    const records: Records<S, E> = { stories: {}, epics: {} };
+    for (const row of rows<RecordRow>(this.allRecords)) {
+      if (row.kind === "story") records.stories[row.id] = this.parse("story", row.id, row.json) as S;
+      else records.epics[row.id] = this.parse("epic", row.id, row.json) as E;
+    }
+    return records;
+  }
+
+  apply(command: C, by: string): { ok: true; event: StoreEvent<C> } | { ok: false; refusal: string } {
+    const commandJson = toJson(command, "the command");
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const before = this.all();
+      // Taken before the rules run, so a record the rules changed in place still counts as changed.
+      const beforeJson: Record<Kind, Map<string, string>> = { story: new Map(), epic: new Map() };
+      for (const kind of KINDS) {
+        for (const [id, value] of Object.entries(before[GROUP[kind]])) beforeJson[kind].set(id, JSON.stringify(value));
+      }
+      const at = this.now().toISOString();
+      const applied = this.rules.apply(before, command, { by, at });
+      if (!applied.ok) {
+        this.db.exec("ROLLBACK");
+        return applied;
+      }
+      for (const kind of KINDS) {
+        const after = applied.records[GROUP[kind]] as Record<string, unknown>;
+        for (const [id, value] of Object.entries(after)) {
+          const json = toJson(value, `the ${kind} ${id} the command made`);
+          if (beforeJson[kind].get(id) === json) continue;
+          // A changed record is checked the way a read will check it, so no command stores one a read refuses.
+          this.parse(kind, id, json);
+          this.putRecord.run(kind, id, json);
+        }
+        for (const id of beforeJson[kind].keys()) {
+          if (!Object.hasOwn(after, id)) this.deleteRecord.run(kind, id);
+        }
+      }
+      const seq = rows<{ seq: number }>(this.lastSeq)[0]!.seq + 1;
+      const { subject } = applied;
+      this.addEvent.run(seq, at, by, subject.kind, subject.id, commandJson);
+      this.db.exec("COMMIT");
+      return { ok: true, event: { seq, at, by, subject: { kind: subject.kind, id: subject.id }, command } };
+    } catch (e) {
+      if (this.db.isTransaction) this.db.exec("ROLLBACK");
+      throw e;
+    }
+  }
+
+  events(of?: Subject): StoreEvent<C>[] {
+    const found = of ? rows<EventRow>(this.subjectEvents, of.kind, of.id) : rows<EventRow>(this.allEvents);
+    return found.map((row) => toEvent<C>(row));
+  }
+
+  dump(): StoreDump {
+    // One read transaction, so the records and the events are of the same moment.
+    this.db.exec("BEGIN");
+    try {
+      const dump: StoreDump = { version: userVersion(this.db), stories: {}, epics: {}, events: [] };
+      for (const row of rows<RecordRow>(this.allRecords)) dump[GROUP[row.kind]][row.id] = JSON.parse(row.json) as unknown;
+      dump.events = rows<EventRow>(this.allEvents).map((row) => toEvent<unknown>(row));
+      return dump;
+    } finally {
+      if (this.db.isTransaction) this.db.exec("COMMIT");
+    }
+  }
+
+  close(): void {
+    if (this.db.isOpen) this.db.close();
+  }
+}
+
+// --- Making and opening ---
+
+type DumpRows = { records: RecordRow[]; events: EventRow[] };
+
+/**
+ * A dump as the rows to write, checked first: it is at the code's version, the rules accept every record, and each
+ * event has its fields and a `seq` of its own. Throws on the first thing wrong, before any file is touched.
+ */
+function dumpRows<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump, version: number): DumpRows {
+  if (dump.version !== version) throw new StoreVersionError(dump.version, version, "the dump");
+  const out: DumpRows = { records: [], events: [] };
+  for (const kind of KINDS) {
+    for (const [id, value] of Object.entries(dump[GROUP[kind]])) {
+      try {
+        if (kind === "story") rules.story(id, value);
+        else rules.epic(id, value);
+      } catch (e) {
+        throw new StoreRecordError({ kind, id }, e);
+      }
+      out.records.push({ kind, id, json: toJson(value, `the dump's ${kind} ${id}`) });
+    }
+  }
+  const seen = new Set<number>();
+  for (const event of dump.events) {
+    const subject = event.subject as Subject | undefined;
+    const good =
+      Number.isSafeInteger(event.seq) &&
+      event.seq >= 1 &&
+      typeof event.at === "string" &&
+      typeof event.by === "string" &&
+      subject !== undefined &&
+      KINDS.includes(subject.kind) &&
+      typeof subject.id === "string";
+    if (!good || !subject) throw new Error(`the dump's event ${JSON.stringify(event)} is not an event`);
+    if (seen.has(event.seq)) throw new Error(`the dump has two events with seq ${event.seq}`);
+    seen.add(event.seq);
+    out.events.push({ seq: event.seq, at: event.at, by: event.by, kind: subject.kind, id: subject.id, command: toJson(event.command, `the command of the dump's event ${event.seq}`) });
+  }
+  return out;
+}
+
+/** Writes the tables, the version and a dump's rows to an empty database, in one transaction. */
+function fill(db: DatabaseSync, dump: DumpRows | null, version: number): void {
+  inWrite(db, () => {
+    db.exec(SCHEMA);
+    setUserVersion(db, version);
+    if (!dump) return;
+    const putRecord = db.prepare("INSERT INTO records (kind, id, json) VALUES (?, ?, ?)");
+    for (const r of dump.records) putRecord.run(r.kind, r.id, r.json);
+    const putEvent = db.prepare("INSERT INTO events (seq, at, by, kind, id, command) VALUES (?, ?, ?, ?, ?, ?)");
+    for (const e of dump.events) putEvent.run(e.seq, e.at, e.by, e.kind, e.id, e.command);
+  });
+}
+
+function clock(opts: StoreOptions): () => Date {
+  return opts.now ?? (() => new Date());
+}
+
+/**
+ * Opens the store at `file`. Throws `StoreMissingError` when there is no file, and never makes one. Throws
+ * `StoreVersionError` when the store is at another version than the code; the version is read before anything is
+ * set or written, so the file is left as it was.
+ */
+export function openStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, opts: StoreOptions = {}): Store<S, E, C> {
+  const expected = opts.version ?? STORE_VERSION;
+  const db = openExisting(file);
+  try {
+    const stored = userVersion(db);
+    if (stored !== expected) throw new StoreVersionError(stored, expected);
+    tuneFile(db);
+    return new SqliteStore(db, rules, clock(opts));
+  } catch (e) {
+    db.close();
+    throw e;
+  }
+}
+
+/**
+ * Makes the store at `file` from `dump` and returns it open. Refuses a file that exists. The rules parse every
+ * record of the dump first; then the tables, the version, the records and the events (each keeping its `seq`) are
+ * written in one transaction. When that fails, the file is removed again.
+ */
+export function createStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, dump: StoreDump, opts: StoreOptions = {}): Store<S, E, C> {
+  const exists = (): Error => new Error(`there is already a store at ${file}; createStore never replaces one`);
+  if (existsSync(file)) throw exists();
+  const version = opts.version ?? STORE_VERSION;
+  const checked = dumpRows(rules, dump, version);
+  mkdirSync(dirname(file), { recursive: true });
+  try {
+    // Made exclusively, so of two processes creating the store at once only one goes on.
+    closeSync(openSync(file, "wx"));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") throw exists();
+    throw e;
+  }
+  let db: DatabaseSync | null = null;
+  try {
+    db = new DatabaseSync(file);
+    tuneFile(db);
+    fill(db, checked, version);
+    return new SqliteStore(db, rules, clock(opts));
+  } catch (e) {
+    if (db?.isOpen) db.close();
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
+    throw e;
+  }
+}
+
+/** The same store on an in-memory database, holding `dump`'s records and events, or empty when `dump` is `null`. */
+export function memoryStore<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump | null, opts: StoreOptions = {}): Store<S, E, C> {
+  const version = opts.version ?? STORE_VERSION;
+  const checked = dump ? dumpRows(rules, dump, version) : null;
+  const db = new DatabaseSync(":memory:");
+  try {
+    fill(db, checked, version);
+    return new SqliteStore(db, rules, clock(opts));
+  } catch (e) {
+    db.close();
+    throw e;
+  }
+}
+
+/** The version the store at `file` is at. Throws `StoreMissingError` when there is no file; writes nothing. */
+export function storeVersion(file: string): number {
+  const db = openExisting(file);
+  try {
+    return userVersion(db);
+  } finally {
+    db.close();
+  }
+}
+
+/**
+ * Upgrades the store at `file` to the code's version: each step from the stored version up runs in turn, and the
+ * new version is set, all in one transaction. A step that throws, or a version with no step, leaves the store as it
+ * was. Returns the version it found and the version it left; a store already at the code's version is left alone.
+ * Throws `StoreVersionError` when the store is newer than the code.
+ */
+export function upgradeStore(file: string, opts: UpgradeOptions = {}): { from: number; to: number } {
+  const to = opts.version ?? STORE_VERSION;
+  const steps = opts.steps ?? UPGRADE_STEPS;
+  const db = openExisting(file);
+  try {
+    db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+    return inWrite(db, () => {
+      const from = userVersion(db);
+      if (from > to) throw new StoreVersionError(from, to);
+      if (from === to) return { from, to };
+      const handle = upgradeHandle(db);
+      for (let version = from; version < to; version++) {
+        const step = steps[version];
+        if (!step) throw new Error(`there is no upgrade step from store version ${version} to ${version + 1}`);
+        step(handle);
+      }
+      setUserVersion(db, to);
+      return { from, to };
+    });
+  } finally {
+    db.close();
+  }
+}
+
+function upgradeHandle(db: DatabaseSync): StoreUpgrade {
+  return {
+    records() {
+      const out: { stories: Record<string, unknown>; epics: Record<string, unknown> } = { stories: {}, epics: {} };
+      for (const row of rows<RecordRow>(db.prepare("SELECT kind, id, json FROM records ORDER BY kind, id"))) {
+        out[GROUP[row.kind]][row.id] = JSON.parse(row.json) as unknown;
+      }
+      return out;
+    },
+    put(subject, value) {
+      db.prepare("INSERT INTO records (kind, id, json) VALUES (?, ?, ?) ON CONFLICT (kind, id) DO UPDATE SET json = excluded.json").run(
+        subject.kind,
+        subject.id,
+        toJson(value, `the ${subject.kind} ${subject.id} an upgrade step wrote`),
+      );
+    },
+    remove(subject) {
+      db.prepare("DELETE FROM records WHERE kind = ? AND id = ?").run(subject.kind, subject.id);
+    },
+    sql(text) {
+      db.exec(text);
+    },
+  };
+}
