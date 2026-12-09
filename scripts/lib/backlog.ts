@@ -14,7 +14,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { z } from "zod";
 
 import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
-import { epicStanding, refillDue, refillId, type Standing } from "./backlog-standing.ts";
+import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
@@ -55,6 +55,8 @@ export type StoryFront = StoryLinks & {
   parked?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`backlog.md#standing-epics`). */
   kind?: string | undefined;
+  /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
+  standing?: string;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
   /** The optimization ledger's cause key the story acts on. */
@@ -164,7 +166,7 @@ export type StoryState = z.infer<typeof stateFileSchema>;
 
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
- * **Depends on:** names, and its **Standing:** numbers (null for an epic that is not standing, or not in `ready/`).
+ * **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`).
  */
 export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null };
 
@@ -227,6 +229,7 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
   if (raw.skipRetro !== undefined && typeof raw.skipRetro !== "boolean") fail("`skipRetro` must be true or false, or left out");
   if (raw.parked !== undefined && raw.parked !== true) fail("`parked` must be true, or left out");
   if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
+  if (raw.standing !== undefined && !(typeof raw.standing === "string" && raw.standing.endsWith(".md"))) fail("standing must be an epic file name");
   if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
   if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
   return {
@@ -242,8 +245,8 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"];
 
 /** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
 export function storyText(story: Story): string {
@@ -757,16 +760,14 @@ export type StoryReport = { id: string; priority: number | null; status: StorySt
 
 /**
  * A top-level item: an epic and its open stories, or a lone story. A standing epic's report has `standing`: how many of
- * its stories await review, and, when it was passed over with none ready, the condition that held its refill.
+ * its stories await review, and, when it was passed over with none ready, the reason (`standing, nothing ready`).
  */
 export type ItemReport = { kind: "epic" | "story"; name: string; priority: number | null; stories: StoryReport[]; standing?: { awaiting: number; reason?: string } };
 
 export type NextResult = {
-  /** The story to run next; null when no story anywhere is ready, or when a refill is next. */
+  /** The story to run next; null when no story anywhere is ready. */
   story: Story | null;
-  /** A standing epic due a refill, next in place of a story, and the refill story's id (`backlog.md#refill`). */
-  refill: { epic: string; id: string } | null;
-  /** The item `story` or `refill` belongs to, with every open story in it. */
+  /** The item `story` belongs to, with every open story in it. */
   item: ItemReport | null;
   /** The items with a priority passed over before it, in priority order, with each story's blocks. */
   passedOver: ItemReport[];
@@ -776,9 +777,9 @@ export type NextResult = {
 
 /**
  * What `next` is told beyond the backlog: `exclude` gives the reason a story may not run now (as when another slot's
- * story holds it), or null; a non-null `refill` is the reason no refill may be chosen now (`a story is under way`).
+ * story holds it), or null.
  */
-export type NextOptions = { exclude?: (s: Story) => string | null; refill?: string | null };
+export type NextOptions = { exclude?: (s: Story) => string | null };
 
 function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => string | null): StoryReport {
   const r = readiness(backlog, story);
@@ -804,13 +805,13 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
  * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
  * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
- * A standing epic is an item even with no open story; with none ready, it is next as a refill when `refillDue` says
- * so (`backlog.md#refill`), and is passed over with the reason when not. A story `options.exclude` gives a reason for is
- * not ready, the reason one of its blocks; a non-null `options.refill` passes a due refill over with that reason. Writes
- * nothing.
+ * A standing epic is an item even with no open story, ranked by its stories; with none ready, it is passed over with
+ * the reason `standing, nothing ready`. A refill story is a lone story, ranked by its own priority
+ * (`backlog.md#refill`). A story `options.exclude` gives a reason for is not ready, the reason one of its blocks.
+ * Writes nothing.
  */
 export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
-  const { exclude, refill } = options;
+  const { exclude } = options;
   const open = backlog.stories.filter((s) => s.status !== "done");
   const ages = commitAges(backlog.root);
   const order = storyOrder(backlog, ages);
@@ -841,27 +842,20 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   const age = (i: Item) => (i.file ? ages(i.file, i.kind === "epic") : null);
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || byAge(age(a), age(b)) || a.name.localeCompare(b.name));
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
-  const result: NextResult = { story: null, refill: null, item: null, passedOver: [], noPriority: [] };
+  const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };
   for (const item of items) {
     const standing = item.kind === "epic" ? (backlog.epics.get(item.name)?.standing ?? null) : null;
     if (item.priority === null) {
       result.noPriority.push({ ...report(item), ...(standing ? { standing: { awaiting: 0 } } : {}) });
       continue;
     }
-    if (result.story || result.refill) continue;
+    if (result.story) continue;
     const ready = item.stories.filter((s) => readiness(backlog, s).ready && (exclude?.(s) ?? null) === null).sort(order);
     if (ready.length) {
       result.story = ready[0]!;
       result.item = report(item);
     } else if (!standing) result.passedOver.push(report(item));
-    else {
-      const due = refillDue(backlog, item.name, standing);
-      if (due.due && refill != null) result.passedOver.push({ ...report(item), standing: { awaiting: due.awaiting, reason: refill } });
-      else if (due.due) {
-        result.refill = { epic: item.name, id: refillId(item.name, backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]) };
-        result.item = { ...report(item), standing: { awaiting: due.awaiting } };
-      } else result.passedOver.push({ ...report(item), standing: { awaiting: due.awaiting, reason: due.reason } });
-    }
+    else result.passedOver.push({ ...report(item), standing: { awaiting: awaitingReview(backlog, item.name).length, reason: "standing, nothing ready" } });
   }
   return result;
 }
@@ -870,8 +864,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
 /**
  * The `next --explain` log of a result: each passed-over item, the chosen one, then the items with no priority. A
- * standing epic's head says so; passed over, it names the condition that held its refill; next as a refill, it counts
- * its stories awaiting review and ends with the refill's line (`backlog.md#refill`).
+ * standing epic's head says so, and passed over with none ready it ends `standing, nothing ready`.
  */
 export function explainNext(result: NextResult): string {
   const out: string[] = [];
@@ -886,11 +879,7 @@ export function explainNext(result: NextResult): string {
     out.push(head(item, "passed over"));
     for (const r of item.stories) out.push(...blockLines(r));
   }
-  if (result.refill && result.item) {
-    out.push(`epic ${result.item.name} (${p(result.item.priority)}, standing): 0 ready, ${result.item.standing?.awaiting ?? 0} awaiting review`);
-    for (const r of result.item.stories) out.push(...blockLines(r));
-    out.push(`  ${result.refill.id.padEnd(32)} refill  <- next`);
-  } else if (result.item) {
+  if (result.item) {
     out.push(head(result.item, ""));
     for (const r of result.item.stories) {
       if (!r.blocks.length) {
@@ -929,7 +918,32 @@ export function validate(backlog: Backlog): string[] {
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
     if (s.status !== "done" && s.epic !== null && epicFile(backlog.root, s.epic) === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
   }
+  out.push(...refillChecks(backlog));
   out.push(...afterCycles(backlog));
+  return out;
+}
+
+/**
+ * The refill rules on each story that is not done: a refill story has no epic and names a standing epic in `ready/`, no
+ * other story has `standing`, and a standing epic has at most one refill story (`backlog.md#refill`).
+ */
+function refillChecks(backlog: Backlog): string[] {
+  const out: string[] = [];
+  const open = backlog.stories.filter((s) => s.status !== "done");
+  for (const s of open) {
+    if (s.kind !== "refill") {
+      if (s.standing !== undefined) out.push(`story \`${s.id}\`: only a refill story has standing`);
+      continue;
+    }
+    if (s.epic !== null) out.push(`story \`${s.id}\`: a refill story has no epic`);
+    if (s.standing === undefined) out.push(`story \`${s.id}\`: a refill story names its standing epic`);
+    else if (!epicInfo(backlog.root, s.standing).standing) out.push(`story \`${s.id}\`: standing names no standing epic in ready/`);
+  }
+  const openRefills = open.filter((s) => s.kind === "refill" && s.standing !== undefined);
+  for (const epic of [...new Set(openRefills.map((s) => s.standing!))]) {
+    const ids = openRefills.filter((s) => s.standing === epic).map((s) => s.id);
+    if (ids.length > 1) out.push(`story \`${ids[0]}\`: standing epic \`${epic}\` has more than one refill story not done: ${ids.map((id) => `\`${id}\``).join(", ")}`);
+  }
   return out;
 }
 

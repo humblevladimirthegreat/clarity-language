@@ -632,8 +632,9 @@ function spentLine(tr: QueueRun, id: string): string {
 
 /**
  * A refill's audit (`backlog.md#auditor`), after its phases and before the retro: the auditor, on the
- * stories the run branch added, then the refill's outcome in its story's state file for the back-off. An auditor
- * that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
+ * stories the run branch added, then the refill's outcome in its story's state file, for the refinement report's
+ * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
+ * An auditor that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
  */
 async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const story = narrow(tr.get(id), "running", "finishing");
@@ -646,7 +647,7 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
     await tr.checkStop(id, "the audit");
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
-    const run = await tr.deps.agent({ role: "auditor", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.epic ?? "", id, added, cwd) });
+    const run = await tr.deps.agent({ role: "auditor", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd) });
     queueRunSession(tr, id, run.session);
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     tr.spend(id);

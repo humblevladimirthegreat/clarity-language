@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story, type StoryStatus } from "./backlog.ts";
-import { REFILL_KIND, refillDue } from "./backlog-standing.ts";
+import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { isHeld, readCloudRecordChecked } from "./run-story-record.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
@@ -80,15 +80,18 @@ function openItems(backlog: Backlog): Item[] {
   return items;
 }
 
-/**
- * A standing epic's refill state, in the words of `next --explain`: the condition that holds its refill, or that it is
- * due; null for an epic that is not standing, has no priority, or holds a ready story.
- */
-function refillState(backlog: Backlog, item: Item): string | null {
-  const standing = item.kind === "epic" ? backlog.epics.get(item.name)?.standing : null;
-  if (!standing || item.priority === null || item.stories.some((s) => readiness(backlog, s).ready)) return null;
-  const due = refillDue(backlog, item.name, standing);
-  return due.due ? `0 ready, ${due.awaiting} awaiting review, refill due` : due.reason;
+/** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome. */
+export type RefillView = { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null };
+
+/** Standing epic `item`'s refill view (`backlog.md#refill`); null for an item that is not a standing epic. */
+function refillView(backlog: Backlog, item: Item): RefillView | null {
+  if (item.kind !== "epic" || !backlog.epics.get(item.name)?.standing) return null;
+  const last = lastRefill(backlog, item.name);
+  return {
+    open: openRefill(backlog, item.name)?.id ?? null,
+    refusal: refillRefusal(backlog, item.name),
+    last: last ? { at: last.at, written: last.written, auto: last.auto } : null,
+  };
 }
 
 /** One open story as the backlog view gives it: its front matter's status, priority and size, its state, readiness and spend. */
@@ -135,8 +138,8 @@ export type BacklogItemView = {
   name: string;
   priority: number | null;
   standing: boolean;
-  /** A standing epic's refill state, in the words of `next --explain`, or null. */
-  refill: string | null;
+  /** A standing epic's refill view; null for an item that is not a standing epic. */
+  refill: RefillView | null;
   /** Set when the item has no priority yet. */
   notReady: boolean;
   stories: BacklogStoryView[];
@@ -187,7 +190,7 @@ export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): Backlog
       name: item.name,
       priority: item.priority,
       standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
-      refill: refillState(backlog, item),
+      refill: refillView(backlog, item),
       notReady: item.priority === null,
       stories: item.stories.map((s) => storyView(backlog, s)),
     }),
@@ -253,7 +256,9 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   for (const item of view.items) {
     const notReady = item.notReady ? ", not ready yet" : "";
     const standing = item.standing ? ", standing" : "";
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${item.refill ? `, ${item.refill}` : ""}${notReady}`;
+    const open = item.refill?.open ? `, open refill ${item.refill.open}` : "";
+    const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${last}${notReady}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
     for (const s of item.stories) out.push(storyLine(s, step(s.id)));
   }

@@ -226,6 +226,14 @@ describe("backlog: story files", () => {
     }
   });
 
+  it("keeps a refill story's standing epic, written after kind, and rejects one that is not an epic file name", () => {
+    const front = { status: "todo", epic: null, priority: null, kind: "refill", standing: "opt.md" };
+    assert.equal(storyFront(front).standing, "opt.md");
+    const b = checkout([story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })]);
+    assert.match(readFileSync(storyFile(b.root, "a"), "utf8"), /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/);
+    for (const standing of ["opt", 3, ""]) assert.throws(() => storyFront({ ...front, standing }), /standing must be an epic file name/);
+  });
+
   it("reads and writes a refill's state", () => {
     const b = checkout([story("a")]);
     const state = { refill: { at: "2026-12-05", written: 3, auto: 1 } };
@@ -258,7 +266,7 @@ describe("backlog: story files", () => {
       [
         epic("e.md", "**Priority:** 1\n"),
         [`${EPICS_READY_DIR}/d.md`, "# d.md\n\n**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02.\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n## Problem\n"],
-        epic("s.md", "**Standing:** stories 1, back-off 2\n"),
+        epic("s.md", "**Standing:** stories 1\n"),
         [`${EPICS_REFINING_DIR}/r.md`, "# r.md\n\n**Status:** REFINING\n\n## Problem\n"],
         epic("n.md", "**Priority:** 1\n"),
       ],
@@ -525,14 +533,26 @@ describe("backlog: next", () => {
     assert.match(explainNext(n), /^ {2}aa +blocked in cloud$/m);
   });
 
-  it("passes over a due refill with the refill reason", () => {
-    const b = checkout([], [epic("opt.md", "**Priority:** 1\n**Standing:** stories 5, back-off 7\n")]);
-    assert.equal(next(b).refill?.epic, "opt.md");
-    const n = next(b, { refill: "a story is under way" });
-    assert.equal(n.refill, null);
+  it("passes over a standing epic with nothing ready, and names no refill", () => {
+    const b = checkout([], [epic("opt.md", "**Priority:** 1\n**Standing:** stories 5\n")]);
+    const n = next(b);
     assert.equal(n.story, null);
-    assert.equal(explainNext(n).split("\n")[0], "epic opt.md (p1, standing): passed over, a story is under way");
-    assert.equal(next(b, { refill: null }).refill?.epic, "opt.md");
+    assert.equal(n.passedOver[0]?.standing?.reason, "standing, nothing ready");
+    assert.equal(explainNext(n), ["epic opt.md (p1, standing): passed over, standing, nothing ready", "no story is ready"].join("\n"));
+    assert.doesNotMatch(explainNext(n), /refill/);
+  });
+
+  it("ranks a refill story at the top level by its own priority", () => {
+    const opt = epic("opt.md", "**Priority:** 3\n**Standing:** stories 5\n");
+    const refill = lone("opt-refill-2026-12-05", { priority: 1, kind: "refill", standing: "opt.md" });
+    const stories = [lone("first", { priority: 0.5 }), refill, story("e1", { epic: "e.md", priority: 1 })];
+    const b = checkout(stories, [opt, epic("e.md", "**Priority:** 2\n")]);
+    assert.equal(next(b).story?.id, "first");
+    const done = (ids: string[]): Backlog => ({ ...b, stories: b.stories.map((s) => (ids.includes(s.id) ? { ...s, status: "done" } : s)) });
+    const n = next(done(["first"]));
+    assert.equal(n.story?.id, "opt-refill-2026-12-05");
+    assert.equal(n.item?.kind, "story");
+    assert.equal(next(done(["first", "opt-refill-2026-12-05"])).story?.id, "e1");
   });
 });
 
@@ -586,5 +606,34 @@ describe("backlog: validate", () => {
       "story `b`: status `todo` belongs in `docs/backlog/stories/`, not `docs/backlog/done/` (move it and its state file with `git mv`)",
       "story `c`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`",
     ]);
+  });
+
+  const opt = epic("opt.md", "**Priority:** 1\n**Standing:** stories 5\n");
+  const refill = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, priority: null, kind: "refill", standing: "opt.md", ...spec });
+
+  it("passes a well-formed refill story, and a done one that still carries its epic", () => {
+    const b = checkout([refill("r"), refill("old", { status: "done", epic: "opt.md" }), refill("older", { status: "done", epic: "gone.md", standing: "gone.md" })], [opt]);
+    assert.deepEqual(validate(b), []);
+  });
+
+  it("reports a refill story with an epic, and one with no standing", () => {
+    const b = checkout([refill("r", { epic: "opt.md" }), refill("s", { standing: undefined })], [opt]);
+    assert.deepEqual(validate(b), ["story `r`: a refill story has no epic", "story `s`: a refill story names its standing epic"]);
+  });
+
+  it("reports a refill story whose standing names no standing epic in ready/", () => {
+    const refining: [string, string] = [`${EPICS_REFINING_DIR}/ref.md`, "# ref.md\n\n**Status:** REFINING\n**Standing:** stories 5\n\n## Problem\n"];
+    const b = checkout([refill("a", { standing: "e.md" }), refill("b", { standing: "ref.md" }), refill("c", { standing: "gone.md" })], [opt, epic("e.md", "**Priority:** 1\n"), refining]);
+    assert.deepEqual(validate(b), ["a", "b", "c"].map((id) => `story \`${id}\`: standing names no standing epic in ready/`));
+  });
+
+  it("reports standing on a story that is not a refill, unless it is done", () => {
+    const b = checkout([story("a", { standing: "opt.md" }), story("b", { kind: "fix", standing: "opt.md" }), story("c", { status: "done", standing: "opt.md" })], [opt, epic("e.md", "")]);
+    assert.deepEqual(validate(b), ["story `a`: only a refill story has standing", "story `b`: only a refill story has standing"]);
+  });
+
+  it("reports a standing epic with more than one refill story not done, naming each", () => {
+    const b = checkout([refill("r1"), refill("r2"), refill("r3", { status: "done" }), refill("r4")], [opt]);
+    assert.deepEqual(validate(b), ["story `r1`: standing epic `opt.md` has more than one refill story not done: `r1`, `r2`, `r4`"]);
   });
 });

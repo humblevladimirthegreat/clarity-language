@@ -354,7 +354,7 @@ describe("merge: a finished epic", () => {
   });
 
   it("bug Q: keeps an epic with another open story, and a standing epic", async () => {
-    const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1, back-off 2\n\n## Problem\n";
+    const standing = "# Epic\n\n**Status:** READY\n**Priority:** 1\n**Standing:** stories 1\n\n## Problem\n";
     for (const [text, others] of [[undefined, ["beta"]], [standing, []]] as const) {
       const { w, run, done } = finishing(text, [...others]);
       await run();

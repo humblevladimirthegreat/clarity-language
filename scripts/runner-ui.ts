@@ -8,7 +8,7 @@
 // `/api/story?id=ID` (a story's path, frontmatter and Markdown body); `/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,cloud,cancel}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel` and `fableOverride`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
@@ -17,7 +17,8 @@
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that file's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file, and commits that file alone; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
 // file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
-// when it names that story; `cloud` (`{ id, again? }`) runs
+// when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
+// (`backlog.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
 // and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
@@ -38,6 +39,7 @@ import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadBacklog, priorityProblem, readStory, readStoryState, setEpicPriority, setStoryPriority, setStorySkipRetro } from "./lib/backlog.ts";
+import { writeRefill } from "./lib/backlog-refill.ts";
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
@@ -69,7 +71,7 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "stop-after", "cloud", "cancel"];
+const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "cloud", "cancel"];
 /** An answer slower than this is logged. */
 const SLOW_MS = 3000;
 /** A request after this long without one is logged, with the gap: the page polls every 2 to 3 seconds. */
@@ -88,12 +90,16 @@ export type StartWatcher = (root: string, id: string) => number | null;
 export type CommitStory = (root: string, rel: string, message: string) => void;
 /**
  * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of a
- * backlog file the `priority` and `skip-retro` writes make; tests pass stubs.
+ * backlog file the `priority`, `skip-retro` and `refill` writes make; tests pass stubs.
  */
 type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; commitStory: CommitStory };
 
-/** The default `commitStory`: `git commit -m <message> -- <rel>` in `root`, which commits that file alone. */
+/**
+ * The default `commitStory`: `git add -- <rel>`, then `git commit -m <message> -- <rel>` in `root`, which commits that
+ * file alone; the add lets a new file (a refill story) commit, and changes nothing for a tracked one.
+ */
 const gitCommitStory: CommitStory = (root, rel, message) => {
+  execFileSync("git", ["add", "--", rel], { cwd: root, stdio: "pipe" });
   execFileSync("git", ["commit", "-m", message, "--", rel], { cwd: root, stdio: "pipe" });
 };
 
@@ -168,6 +174,12 @@ function control(root: string, action: string, body: Record<string, unknown>, de
       return skipRetro(root, body, deps.commitStory);
     case "stop-after":
       return stopAfter(root, body);
+    case "refill": {
+      const epic = body.epic;
+      if (typeof epic !== "string" || !STORY_ID.test(epic)) return refused(400, "epic must be an epic's file name");
+      const wrote = writeRefill(root, epic, { via: "runner UI", commit: deps.commitStory });
+      return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
+    }
     case "start":
       return replied(deps.launch(root, { resume: false }));
     case "resume":

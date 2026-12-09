@@ -88,6 +88,10 @@ describe("backlog: parseArgs", () => {
     assert.equal((parseArgs(["new", "s", "--reload"]) as { reload: boolean }).reload, true);
     assert.equal((parseArgs(["new", "s", "--global"]) as { global: boolean }).global, true);
     assert.equal((parseArgs(["new", "s", "--skip-retro"]) as { skipRetro: boolean }).skipRetro, true);
+    assert.deepEqual(parseArgs(["refill", "optimization"]), { command: "refill", epic: "optimization.md" });
+    assert.deepEqual(parseArgs(["refill", "optimization.md"]), { command: "refill", epic: "optimization.md" });
+    assert.throws(() => parseArgs(["refill"]), /`refill` takes one epic name/);
+    assert.throws(() => parseArgs(["refill", "e", "--epic", "f"]), /takes no `--epic`/);
   });
 
   it("refuses an unknown command, a stray flag, a missing value and a bad priority", () => {
@@ -107,6 +111,15 @@ describe("backlog: parseArgs", () => {
     const { lines, code } = run(["bogus"], "/nonexistent");
     assert.equal(code, 2);
     assert.match(lines.join("\n"), /Usage: npm run backlog -- next/);
+  });
+
+  it("exits 1 with the refusal when `refill` names no standing epic", () => {
+    try {
+      checkout([]);
+      assert.deepEqual(cli("refill", "e"), { lines: ["backlog: not a standing epic"], code: 1 });
+    } finally {
+      cleanup();
+    }
   });
 });
 
@@ -312,7 +325,7 @@ const STANDING_EPIC = [
   "# s.md",
   "",
   "**Priority:** 4",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Kinds",
   "",
@@ -349,13 +362,25 @@ const ledgerText = () => readFileSync(join(root, LEDGER_REL), "utf8");
 describe("backlog: standing epics", () => {
   afterEach(cleanup);
 
-  it("names a standing epic's refill as next", () => {
+  it("passes over a standing epic with nothing ready, and names no refill", () => {
     standingCheckout([]);
     rmSync(join(root, EPICS_READY_DIR, "e.md"));
-    assert.match(cli("next").lines[0]!, /^s-refill-\d{4}-\d\d-\d\d \(refill of s\.md, standing\)$/);
-    const explained = cli("next", "--explain").lines.join("\n");
-    assert.match(explained, /epic s\.md \(p4, standing\): 0 ready, 0 awaiting review/);
-    assert.match(explained, /s-refill-\S+ +refill +<- next/);
+    assert.deepEqual(cli("next").lines, ["no story is open"]);
+    const explained = cli("next", "--explain").lines;
+    assert.deepEqual(explained, ["epic s.md (p4, standing): passed over, standing, nothing ready", "no story is ready"]);
+  });
+
+  it("runs a written refill story by its priority, ends --count at it, and starts no story beside it", () => {
+    const refill = lone("s-refill-2026-12-05", { priority: 0.5, kind: "refill", standing: "s.md" });
+    standingCheckout([refill, lone("l", { priority: 2 })]);
+    rmSync(join(root, EPICS_READY_DIR, "e.md"));
+    assert.deepEqual(cli("next").lines, ["s-refill-2026-12-05 (lone, p0.5)"]);
+    assert.deepEqual(cli("next", "--count", "3").lines, ["1. s-refill-2026-12-05 (lone, p0.5)", "the list ends at the refill"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "3").lines, [
+      "parallel 2 (--parallel)",
+      "slot 1: s-refill-2026-12-05 (lone, p0.5) next",
+      "slot 2: free: no story starts beside a refill",
+    ]);
   });
 
   it("lists a standing epic with no priority under --explain when no story is open", () => {
@@ -458,6 +483,30 @@ describe("backlog: turn-down", () => {
     assert.match(cli("turn-down", "k", "no", "--reverted").lines[0]!, /names no kind/);
     assert.equal(epicText(), before);
   });
+
+  it("deletes a refill not started, with its state file, and writes no Turned down line; a plain story still gets its line", () => {
+    standingCheckout([standing("rf", { kind: "refill", priority: 0 }), standing("m")]);
+    writeStoryState(root, "rf", { phase: "P1" });
+    const before = epicText();
+    assert.deepEqual(cli("turn-down", "rf", "not needed"), { lines: ["deleted refill rf"], code: 0 });
+    assert.equal(existsSync(storyFile(root, "rf")), false);
+    assert.equal(existsSync(storyFile(root, "rf").replace(/\.md$/, ".state.json")), false);
+    assert.equal(epicText(), before);
+    assert.equal(cli("turn-down", "m", "no").code, 0);
+    assert.match(epicText(), /- \S+, `m`, `move`: no\n\n## Refill/);
+    assert.doesNotMatch(epicText(), /`rf`/);
+  });
+
+  it("refuses a refill that has started, by its status or its takenUp, and writes nothing", () => {
+    standingCheckout([standing("rr", { kind: "refill", status: "running" }), standing("rt", { kind: "refill" })]);
+    writeStoryState(root, "rt", { takenUp: "2026-12-01T00:00:00Z" });
+    const before = epicText();
+    for (const id of ["rr", "rt"]) {
+      assert.deepEqual(cli("turn-down", id, "no"), { lines: [`backlog: refill ${id} has started`], code: 2 });
+      assert.ok(existsSync(storyFile(root, id)), id);
+    }
+    assert.equal(epicText(), before);
+  });
 });
 
 describe("backlog: follow-ups-prune", () => {
@@ -490,7 +539,7 @@ describe("backlog: follow-ups-prune", () => {
         body: `The part.\n\n${ITEMS_LINE}\n\n- 2026-12-06 (retro of \`b.md\`): “a long item continued here”\n\nThen a paragraph.\n\n- 2026-12-07 (user): "quoted only outside a list"\n`,
       }),
     ]);
-    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), `# Follow-ups\n\n**Standing:** stories 40, back-off 7\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), `# Follow-ups\n\n**Standing:** stories 40\n**Source:** \`${SOURCE}\`\n\n## Problem\n`);
     writeFileSync(join(root, SOURCE), SOURCE_LINES.join("\n"));
     return root;
   }
@@ -526,7 +575,7 @@ describe("backlog: follow-ups-prune", () => {
   it("says so and exits 0 when the epic is missing or names no Source file", () => {
     checkout([]);
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["no standing epic `follow-ups.md` in `docs/backlog/epics/ready/`"], code: 0 });
-    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40, back-off 7\n\n## Problem\n");
+    writeFileSync(join(root, EPICS_READY_DIR, "follow-ups.md"), "# Follow-ups\n\n**Standing:** stories 40\n\n## Problem\n");
     assert.deepEqual(cli("follow-ups-prune"), { lines: ["epic `follow-ups.md` has no **Source:** line"], code: 0 });
   });
 });

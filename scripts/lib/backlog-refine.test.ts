@@ -189,7 +189,7 @@ describe("backlog-refine: the report", () => {
   });
 });
 
-const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5, back-off 7\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
+const STANDING = (priority: string) => `# s\n\n${priority}**Standing:** stories 5\n\n## Kinds\n\n| Kind | Tier | Rules |\n|---|---|---|\n| \`move\` | auto | x |\n`;
 
 /** Commits everything with message `subject`. */
 function commitAs(subject: string, trailer?: string): void {
@@ -202,7 +202,7 @@ const CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 describe("backlog-refine: standing epics and priorities", () => {
   afterEach(cleanup);
 
-  it("gives each standing epic's refill state and back-off", () => {
+  it("gives each standing epic's ready and awaiting counts, its open refill and its last refill's outcome", () => {
     repo();
     write(`${EPICS_READY_DIR}/s.md`, STANDING("**Priority:** 9\n"));
     write(`${EPICS_READY_DIR}/t.md`, STANDING("**Priority:** 8\n"));
@@ -210,13 +210,17 @@ describe("backlog-refine: standing epics and priorities", () => {
     write(`${EPICS_READY_DIR}/v.md`, STANDING("**Priority:** 7\n"));
     writeStory(root, story("r", { epic: "t.md", kind: "refill", priority: 0, status: "done" }));
     writeStoryState(root, "r", { refill: { at: "2026-12-01", written: 0, auto: 0 } });
+    writeStory(root, story("r2", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }));
+    writeStoryState(root, "r2", { refill: { at: "2026-12-03T10:00:00Z", written: 4, auto: 1 } });
+    writeStory(root, story("r3", { epic: null, standing: "t.md", kind: "refill", priority: null }));
+    writeStory(root, story("q", { epic: null, standing: "u.md", kind: "refill", priority: null }));
     writeStory(root, story("w", { epic: "v.md" }));
     for (const id of ["x", "y"]) writeStory(root, story(id, { epic: "u.md", priority: null }));
     assert.deepEqual(sectionOf(report(), "standing epics"), [
-      "s.md (p9): due a refill, 0 awaiting review; back-off 7 days, no back-off",
-      "t.md (p8): not due: back-off until 2026-12-08 (empty refill), 0 awaiting review; back-off 7 days, back-off until 2026-12-08 after an empty refill",
-      "u.md (no priority, never next until it has one): not due: 2 open stories (2 awaiting review), 2 awaiting review; back-off 7 days, no back-off",
-      "v.md (p7): 1 ready, no refill needed, 0 awaiting review; back-off 7 days, no back-off",
+      "s.md (p9): 0 ready, 0 awaiting review; no open refill; no refill yet",
+      "t.md (p8): 0 ready, 0 awaiting review; open refill r3; last refill 2026-12-03: 4 written, 1 auto",
+      "u.md (no priority, never next until it has one): 0 ready, 2 awaiting review; open refill q; no refill yet",
+      "v.md (p7): 1 ready, 0 awaiting review; no open refill; no refill yet",
     ]);
   });
 
@@ -233,7 +237,7 @@ describe("backlog-refine: standing epics and priorities", () => {
     assert.deepEqual(lines, ["a s.md, kind none, no audit label", "b s.md, kind move, auto"]);
   });
 
-  it("lists each open story whose priority an AI commit set last, other than the runner's and the auditor's", () => {
+  it("lists each open story whose priority an AI commit set last, other than the runner's carryover and the auditor's", () => {
     repo();
     write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
     const ids = ["user", "agent", "legacy", "runner", "refill", "audit", "carry", "body", "done", "none"];
@@ -255,9 +259,10 @@ describe("backlog-refine: standing epics and priorities", () => {
     commitAs("the user edits a part");
     set("done", "a slip on a done story", CLAUDE);
     const lines = sectionOf(report(), "agent-set priorities");
-    assert.equal(lines.length, 3, lines.join("\n"));
+    assert.equal(lines.length, 4, lines.join("\n"));
     assert.match(lines[0]!, /^agent \(p2\): [0-9a-f]+ refine: a suggestion$/);
     assert.match(lines[1]!, /^body \(p2\): [0-9a-f]+ planner: priorities$/);
     assert.match(lines[2]!, /^legacy \(p2\): [0-9a-f]+ an older AI commit \[skip-cd\]$/);
+    assert.match(lines[3]!, /^refill \(p0\): [0-9a-f]+ refill refill: written for e\.md$/, "a refill commit no longer sets a priority by rule");
   });
 });

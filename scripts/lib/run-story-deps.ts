@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { type Deps, QueueRun } from "../run-queue.ts";
 import { cloneCheckouts } from "./checkouts.ts";
 import { readStory } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
@@ -91,6 +92,15 @@ export function storyCloudSafe(root: string, id: string): boolean {
   }
 }
 
+/** True when story `id` of `root` is a refill (its `kind` is `REFILL_KIND`); a story file that does not parse is not. */
+export function storyRefill(root: string, id: string): boolean {
+  try {
+    return readStory(root, id).kind === REFILL_KIND;
+  } catch {
+    return false;
+  }
+}
+
 /** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */
 export type CloudRunDeps = {
   git: Deps["git"];
@@ -105,8 +115,8 @@ export type CloudRunDeps = {
 /**
  * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (run-story-in-cloud.md, section 3). The
  * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
- * backlog, else it is refused with `payload rejected` and exit 2; a story not marked cloud-safe (`"cloud": true`) is
- * refused with exit 2 too. Then `npm ci` when `node_modules` is missing or out of step with the lockfile, and
+ * backlog, else it is refused with `payload rejected` and exit 2; a refill (`storyRefill`), even one marked cloud-safe,
+ * and a story not marked cloud-safe (`"cloud": true`) are refused with exit 2 too. Then `npm ci` when `node_modules` is missing or out of step with the lockfile, and
  * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
  * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
  * after a lost session clears and logs a recorded stop and carries on from the branch.
@@ -117,6 +127,10 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
   const refusal = !PAYLOAD_PATTERN.test(line) ? "it does not match the payload's pattern" : !storyExists(root, id) ? `no story ${STORIES_DIR}/${id}.md` : null;
   if (refusal !== null) {
     deps.log(`run-story: payload rejected: ${JSON.stringify(line)}: ${refusal}`);
+    return 2;
+  }
+  if (storyRefill(root, id)) {
+    deps.log(`run-story: ${id}: a refill never runs in the cloud; not run`);
     return 2;
   }
   if (!storyCloudSafe(root, id)) {

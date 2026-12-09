@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { loadBacklog, next, writeStory, type Story } from "./backlog.ts";
+import { writeStory, type Story } from "./backlog.ts";
+import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { formatSettings, launchSettings, parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
 import { QueueRun } from "../run-queue.ts";
@@ -66,7 +67,7 @@ const STANDING_EPIC = [
   "",
   "**Status:** READY, 2026-12-01.",
   "**Priority:** 1",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Charter",
   "",
@@ -89,7 +90,7 @@ const STANDING_EPIC = [
 ].join("\n");
 
 /**
- * A world whose backlog holds only standing epic `opt.md`, due a refill whose phase writes story `opt-a`, so the
+ * A world whose backlog holds standing epic `opt.md` and its written refill story, priority 1, whose phase writes story `opt-a`, so the
  * refill's audit runs; the auditor writes a log ending in its result line. The refill's merge writes `stories` 0, so a
  * run with no cap ends there rather than taking the next refill. Returns the world and the refill's id.
  */
@@ -103,7 +104,8 @@ function refillWorld(): { w: World; refill: string } {
   const added: Story = storyOf("opt-a", { epic: "opt.md", priority: null, kind: "dead-code", audit: "auto" });
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-  const refill = next(loadBacklog(w.root)).refill!.id;
+  const refill = "opt-refill-2026-12-05";
+  writeStory(w.root, { ...refillFront("opt.md"), id: refill, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
   w.usage = [10];
   const { makeWorktree, phase, agent } = w.deps;
   w.deps.makeWorktree = (id) => {

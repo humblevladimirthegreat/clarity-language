@@ -15,6 +15,7 @@ import { dirname, join, relative } from "node:path";
 
 import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
 import { allUnderWay, underWayNow } from "./backlog-queue.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { storyFile } from "./plan-paths.ts";
 import type { GitResult, GitRun } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
@@ -106,7 +107,8 @@ function underWay(root: string, backlog: Backlog, candidate: Story): Story[] {
 export type LaunchBlock = { refuse: string } | { hold: { why: string; by: string[] } } | null;
 
 /**
- * Why story `id` may not be launched in the cloud now. It refuses no such story, one done, not marked cloud-safe
+ * Why story `id` may not be launched in the cloud now. It refuses no such story, one done, a refill (its `kind` is
+ * `REFILL_KIND`, even when marked cloud-safe), not marked cloud-safe
  * (`"cloud": true`), already in the cloud (or with `again`, not yet, or still held: a held record with no stop), or not
  * ready (the `cloudReadiness` blocks: a missing priority does not hold it back); it holds one that `slotBlockers` keeps
  * back beside a story under way. With `ownHeld` (the watcher's check), the story's own held record does not count as
@@ -117,6 +119,7 @@ export function launchBlock(root: string, backlog: Backlog, id: string, opts: { 
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return { refuse: `no story ${id}` };
   if (story.status === "done") return { refuse: `${id} is done` };
+  if (story.kind === REFILL_KIND) return { refuse: `${id}: a refill never runs in the cloud` };
   if (story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
   const record = readCloudRecord(root, id);
   const own = record !== null && opts.ownHeld === true && record.held !== undefined;

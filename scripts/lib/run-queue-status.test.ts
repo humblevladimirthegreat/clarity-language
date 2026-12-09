@@ -70,6 +70,35 @@ describe("run-queue status", () => {
     assert.deepEqual([e.standing, e.refill, e.notReady], [false, null, false]);
   });
 
+  it("gives a standing epic's open refill, refusal and last outcome, in the view and on its `--status` head", () => {
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    const standing = "**Standing:** stories 5\n";
+    for (const [rel, text] of [
+      epic("s.md", `**Priority:** 3\n${standing}`),
+      epic("t.md", `**Priority:** 4\n${standing}`),
+      epic("u.md", `**Priority:** 5\n${standing}**Source:** \`docs/items.md\`\n`),
+      ["docs/items.md", "# Items\n\n## Items\n\n"],
+    ] as const) {
+      mkdirSync(join(root, rel, ".."), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    }
+    writeStory(root, story("s-refill", { epic: null, standing: "s.md", kind: "refill", priority: null }));
+    writeStory(root, story("t-refill", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }));
+    writeStoryState(root, "t-refill", { refill: { at: "2026-12-03", written: 4, auto: 1 } });
+    const backlog = loadBacklog(root);
+    const view = backlogView(backlog, noLedger());
+    const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, [i.standing, i.stories.length, i.refill]]));
+    assert.deepEqual(refills, {
+      "s.md": [true, 0, { open: "s-refill", refusal: "open refill s-refill", last: null }],
+      "t.md": [true, 0, { open: null, refusal: null, last: { at: "2026-12-03", written: 4, auto: 1 } }],
+      "u.md": [true, 0, { open: null, refusal: "no follow-up items", last: null }],
+    });
+    assert.deepEqual(
+      statusLines(backlog, noLedger()).filter((l) => l.startsWith("epic ")),
+      ["epic s.md (p3, standing): 0 open, open refill s-refill", "epic t.md (p4, standing): 0 open, last refill 2026-12-03: 4 written, 1 auto", "epic u.md (p5, standing): 0 open"],
+    );
+  });
+
   it("carries a story's state and spend, and a blocked story's blocks", () => {
     const e = backlogView(checkout(), noLedger()).items[1]!;
     const [a, b] = e.stories as [BacklogStoryView, BacklogStoryView];

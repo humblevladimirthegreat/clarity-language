@@ -16,7 +16,7 @@ import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
-import { writeRefillStory, writeRefillPlan } from "./run-queue-standing.ts";
+import { writeRefillPlan } from "./run-queue-standing.ts";
 import { addSession, asOpen, finishedOf, heldOf, holdFor, liftHold, markTrimmed, narrow, RunError, storyOf, toPlanned, toRunning, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
 import { planPhases, phaseWave, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
@@ -332,21 +332,15 @@ async function checkReady(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * A refill story's planning (docs/meta/procedures/queues.md#the-loop, step 2): its story file, committed alone on main
- * when it starts; the run worktree; its plan from the epic's `## Refill` section, committed there; no planner and no
- * plan check. The story is then `planned` as any other. Until its story file is written the refill lives in
- * `QueueRun.refills`; once it is, the store holds it, and its `takenUp` is written.
+ * A refill story's planning (docs/meta/procedures/queues.md#the-loop, step 2), from its story file already on main:
+ * its `takenUp`; the run worktree; its plan from the epic's `## Refill` section, committed there; no planner and no
+ * plan check. The story is then `planned` as any other.
  */
 async function planRefill(tr: QueueRun, id: string): Promise<void> {
   const story = storyOf(tr.get(id));
-  const { written, refused } = await tr.onMain(() => {
-    const w = writeRefillStory(tr.deps.root, story);
-    return { written: w, refused: w ? commitOnMain(tr, w.message, [w.file]) : null };
-  });
-  if (refused !== null) await tr.stop(id, `committing the refill story on main failed: ${refused}`);
-  tr.refills.delete(id);
+  // A refill story written by the runner before the `standing` field names its epic in `epic`.
+  const standing = story.standing ?? story.epic;
   tr.writeTakenUp(id);
-  if (written) tr.deps.log(`run-queue: refill story ${id} written for ${story.epic}`);
   await tr.checkStop(id, "planning");
   await checkReady(tr, id);
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
@@ -359,7 +353,7 @@ async function planRefill(tr: QueueRun, id: string): Promise<void> {
   let pruned: { source: string; removed: number } | null;
   try {
     plan = writeRefillPlan(cwd, story, tr.deps.now().toISOString().slice(0, 10));
-    pruned = pruneRefillSource(cwd, story.epic);
+    pruned = pruneRefillSource(cwd, standing);
   } catch (e) {
     return tr.stop(id, `could not write the refill plan: ${(e as Error).message}`);
   }
@@ -368,7 +362,7 @@ async function planRefill(tr: QueueRun, id: string): Promise<void> {
   const add = tr.deps.git(cwd, "add", "--", ...paths);
   const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", plan.message, "--", ...paths) : add;
   if (!commit.ok) return tr.stop(id, `committing the refill plan in the run worktree failed: ${commit.out.trim()}`);
-  tr.deps.log(`run-queue: ${id} refill plan written from ${story.epic}; no planner, no plan check`);
+  tr.deps.log(`run-queue: ${id} refill plan written from ${standing}; no planner, no plan check`);
   await accept(tr, id, cwd, { outcome: "planned", carryover: null }, ", refill plan from the epic");
 }
 

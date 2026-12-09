@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { refillStoryFront } from "./backlog-standing.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
-import { auditLogLine, closeOpportunity, ledgerFile, refillAdded, refillStory, writeRefillStory } from "./run-queue-standing.ts";
+import { refillFront } from "./backlog-standing.ts";
+import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { auditLogLine, closeOpportunity, ledgerFile, refillAdded, writeRefillPlan } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {
   let root = "";
@@ -41,17 +41,23 @@ describe("run-queue standing", () => {
     assert.match(auditLogLine("r", { exit: 0, log: join(root, "missing.log") }), /^auditor for r exit 0 but no result line/);
   });
 
-  it("writes the refill story once, with the commit message that sets its priority by rule", () => {
+  it("writes the refill plan from the story's standing epic, which its epic stands in for on a story without one", () => {
     root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
-    const story = refillStory({ epic: "opt.md", id: "opt-refill-2026-12-05" });
-    assert.deepEqual({ ...story, body: "" }, { ...refillStoryFront("opt.md"), id: "opt-refill-2026-12-05", body: "" });
-    assert.deepEqual(writeRefillStory(root, story), { file: `${STORIES_DIR}/opt-refill-2026-12-05.md`, message: "refill opt-refill-2026-12-05: written for opt.md" });
-    assert.equal(writeRefillStory(root, story), null);
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_READY_DIR, "x.md"), ["# X", "", "**Standing:** yes", "", "## Refill", "", "Research {story} and write its stories.", ""].join("\n"));
+    const story = { ...refillFront("x.md"), id: "x-refill-2026-12-08", body: "The refill.\n" };
+    const plan = writeRefillPlan(root, story, "2026-12-08");
+    assert.deepEqual(plan, { file: `${PLANS_READY_DIR}/x-refill-2026-12-08.md`, message: "x-refill-2026-12-08: plan written from the Refill section of x.md" });
+    const text = readFileSync(join(root, plan.file), "utf8");
+    assert.match(text, /^\*\*Epic:\*\* `x\.md` \(refill\)$/m);
+    assert.match(text, /^Research x-refill-2026-12-08 and write its stories\.$/m);
+    const { standing: _, ...legacy } = { ...story, epic: "x.md" };
+    assert.match(readFileSync(join(root, writeRefillPlan(root, legacy, "2026-12-08").file), "utf8"), /^\*\*Epic:\*\* `x\.md` \(refill\)$/m);
   });
 
   it("closes a story's opportunity in the checkout's ledger, and says why when the ledger refuses", () => {
     root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
-    const story = { ...refillStory({ epic: "opt.md", id: "s" }), kind: undefined, opportunity: "slow-reads" };
+    const story = { ...refillFront("opt.md"), id: "s", body: "A story.\n", kind: undefined, opportunity: "slow-reads" };
     assert.deepEqual(closeOpportunity(root, { ...story, opportunity: undefined }), { files: [], line: null });
     const refused = closeOpportunity(root, story);
     assert.deepEqual(refused.files, []);

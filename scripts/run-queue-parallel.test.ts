@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { loadBacklog, writeStory, writeStoryState } from "./lib/backlog.ts";
+import { loadBacklog, writeStory, writeStoryState, type Story } from "./lib/backlog.ts";
+import { refillFront } from "./lib/backlog-standing.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { asOpen, holdFor, RunError } from "./lib/run-queue-life.ts";
@@ -127,13 +128,13 @@ function heldEpicWorld(): World {
   return w;
 }
 
-/** A standing epic due a refill, at priority 2 so a world's own stories come first. */
+/** A standing epic, at priority 2 so a world's own stories come first. */
 const STANDING_EPIC = [
   "# opt.md",
   "",
   "**Status:** READY, 2026-12-01.",
   "**Priority:** 2",
-  "**Standing:** stories 5, back-off 7",
+  "**Standing:** stories 5",
   "",
   "## Charter",
   "",
@@ -154,6 +155,9 @@ const STANDING_EPIC = [
   "(1) Write the stories the scout found.",
   "",
 ].join("\n");
+
+/** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, priority 2. */
+const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
 
 describe("run-queue parallel slots", () => {
   it("holds a gated phase until its release, then finishes the run", async () => {
@@ -257,13 +261,39 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0);
   });
 
-  it("passes over a due refill while a story is under way", async () => {
+  it("starts no story beside a refill story under way", async () => {
+    const w = parallelWorld([]);
+    const id = REFILL_STORY.id;
+    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    writeStory(w.root, { ...REFILL_STORY, priority: 1 });
+    addLone(w, "two", 3);
+    const { makeWorktree } = w.deps;
+    w.deps.makeWorktree = (story) => {
+      const made = makeWorktree(story);
+      mkdirSync(join(w.deps.worktree(story), EPICS_READY_DIR), { recursive: true });
+      writeFileSync(join(w.deps.worktree(story), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+      return made;
+    };
+    const release = w.gate(id, "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.lines.some((l) => l.includes(`${id} phase P1 of 1 starts`)));
+    assert.ok(w.started.every((s) => s.startsWith(`${id}:`)), "two waits for the refill");
+    // Ends the run once the refill has merged, before two could start.
+    w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual(w.merges, [id]);
+  });
+
+  it("holds a refill story while a story is under way", async () => {
     const w = parallelWorld(["one"]);
     mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    writeStory(w.root, REFILL_STORY);
     const release = w.gate("one", "P1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.lines.some((l) => l.includes("a story is under way")));
+    await until(() => w.lines.some((l) => l.includes(`${REFILL_STORY.id}`) && l.includes("a refill")));
     assert.ok(w.started.every((s) => s.startsWith("one:")), "the refill waits for one");
     // Ends the run once one has merged, before the refill could start.
     w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });

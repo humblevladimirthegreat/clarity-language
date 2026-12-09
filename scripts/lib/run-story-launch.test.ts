@@ -115,6 +115,12 @@ describe("run-story launch checks", () => {
     assert.deepEqual(w.fires, ["a"]);
   });
 
+  it("refuses a refill, marked cloud-safe or not, naming the refill", () => {
+    stories(lone("safe", { kind: "refill" }), lone("unsafe", { kind: "refill", cloud: false }));
+    const backlog = loadBacklog(root);
+    for (const id of ["safe", "unsafe"]) assert.deepEqual(launchBlock(root, backlog, id), { refuse: `${id}: a refill never runs in the cloud` }, id);
+  });
+
   it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
     for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n`);
     const held = { held: { by: "x", paths: ["src/a.ts"], why: "footprint" as const, at: "2026-12-07" } };

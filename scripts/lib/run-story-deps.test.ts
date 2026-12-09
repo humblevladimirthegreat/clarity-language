@@ -9,10 +9,10 @@ import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyExists } from "./run-story-deps.ts";
 
-/** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false. */
-function addStory(root: string, id: string, cloud = true): void {
+/** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
+function addStory(root: string, id: string, cloud = true, kind?: string): void {
   mkdirSync(join(root, "docs", "backlog", "stories"), { recursive: true });
-  const front = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}) };
+  const front = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}), ...(kind ? { kind } : {}) };
   writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), `---\n${JSON.stringify(front, null, 2)}\n---\nThe spec.\n`);
 }
 
@@ -161,6 +161,17 @@ describe("run-story cloud deps", () => {
     assert.deepEqual(calls.git, []);
     assert.equal(calls.install + calls.usage + calls.runs.length, 0);
     assert.match(calls.lines.join("\n"), /s is not marked cloud-safe \("cloud": true in its frontmatter\); not run/);
+  });
+
+  it("refuses a refill, marked cloud-safe or not, with no git call and no install", async () => {
+    for (const cloud of [true, false]) {
+      addStory(clone, "s", cloud, "refill");
+      const { calls, deps } = recording();
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, deps), 2);
+      assert.deepEqual(calls.git, []);
+      assert.equal(calls.install + calls.usage + calls.runs.length, 0);
+      assert.match(calls.lines.join("\n"), /run-story: s: a refill never runs in the cloud; not run/);
+    }
   });
 
   it("runs npm ci only when node_modules is missing", async () => {

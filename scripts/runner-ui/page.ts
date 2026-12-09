@@ -105,7 +105,8 @@ type BacklogItemView = {
   name: string;
   priority: number | null;
   standing: boolean;
-  refill: string | null;
+  /** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome; null for any other item. */
+  refill: { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null } | null;
   notReady: boolean;
   stories: BacklogStoryView[];
 };
@@ -651,6 +652,50 @@ function stopAfterButton(id: string, status: string | null): HTMLButtonElement |
   return button;
 }
 
+/** The id of story `id`'s row in the backlog column. */
+function storyRowId(id: string): string {
+  return `story-row-${id}`;
+}
+
+/**
+ * Standing epic `epic`'s refill controls on its head (`backlog.md#refill`): the **New refill** button, disabled and
+ * titled with the reason while a new refill is refused; the open refill as an **open** link to its row; and the last
+ * refill's outcome. A press posts `refill`, then polls the backlog, where the new story shows under **No priority**.
+ */
+function refillControls(epic: string, refill: NonNullable<BacklogItemView["refill"]>): Node[] {
+  const button = el("button", "small refill", "New refill");
+  button.type = "button";
+  button.disabled = refill.refusal !== null;
+  button.title = refill.refusal ?? `Write ${epic}'s refill story, with no priority, and commit it`;
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    void post("refill", { epic }).then(() => {
+      button.disabled = false;
+      void pollBacklog();
+    });
+  });
+  const parts: Node[] = [button];
+  if (refill.open !== null) {
+    const id = refill.open;
+    const link = el("a", "refill-open", `open ${id}`);
+    link.href = `#${storyRowId(id)}`;
+    link.title = `${id}, ${epic}'s open refill`;
+    link.addEventListener("click", (event) => {
+      // A row folded under **No priority** is not drawn: unfold the items with no priority first.
+      if (document.getElementById(storyRowId(id)) !== null || !noPriorityShut) return;
+      event.preventDefault();
+      noPriorityShut = false;
+      if (lastBacklog) renderBacklog(lastBacklog);
+      document.getElementById(storyRowId(id))?.scrollIntoView({ block: "center" });
+    });
+    parts.push(link);
+  }
+  if (refill.last !== null) {
+    parts.push(el("span", "muted", `last refill ${refill.last.at.slice(0, 10)}: ${refill.last.written} written, ${refill.last.auto} auto`));
+  }
+  return parts;
+}
+
 function renderBacklog(view: BacklogView): void {
   if (editingPriority()) return;
   const parts: Node[] = [];
@@ -686,10 +731,10 @@ function renderBacklog(view: BacklogView): void {
       badge(item.kind, epic ? "kind-epic" : "kind-story"),
       (item.notReady || item.priority === null) && badge("not ready", "warn"),
       item.standing && badge("standing"),
-      item.refill && badge(`refill ${item.refill}`),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "warn"),
     );
+    if (item.refill) badges.append(...refillControls(item.name, item.refill));
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
     const head = el("div", "item-head", el("div", "item-title", title, badges), label);
     if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, slots)));
@@ -731,6 +776,8 @@ function renderBacklog(view: BacklogView): void {
         el("td", undefined, spend(story.spent)),
         el("td", "warn", story.stop ? stopText(story.stop) : ""),
       );
+      // The anchor a standing epic's **open** link points at.
+      row.id = storyRowId(story.id);
       // The row's highlight marks a story under way.
       if (live) row.title = "under way";
       table.append(row);
