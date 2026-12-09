@@ -17,7 +17,10 @@
 //                      and numbers them as --show main:<from>-<to> does (any case: Main, MAIN)
 //   --session <ids>    only those sessions (a comma-separated list of id prefixes, such as a full run's
 //                      phase sessions from tmp/state/full-runs.jsonl) and their subagents; with --agent,
-//                      their matching subagents, or with --agent main their main transcripts only
+//                      their matching subagents, or with --agent main their main transcripts only. Without
+//                      --dir it searches every folder of this repo under ~/.claude/projects (the main
+//                      checkout's, and each run or unit worktree's, where a conductor's transcript lies), and
+//                      it prints "warning: no transcript for session <id>" on stderr for an id it finds nowhere
 //   --calls            one line per tool call of the selected transcripts: number, kind, result tokens,
 //                      context at that call, cost, carry cost (weighted, and its share of that transcript),
 //                      label. Cost is the weighted cost of the API call that issued the tool call; when one
@@ -110,7 +113,7 @@ import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
-import { mainCheckoutRoot, phaseLines, readHeavyRuns, resolveStory, sessionGapLines, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
+import { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, stepLines, storyAnalyses, storyReadings } from "./lib/token-report-story.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -158,6 +161,7 @@ function parseArgs(argv) {
     console.error("--story finds its own transcripts: give it without --dir and --session");
     process.exit(2);
   }
+  opts.explicitDir = explicitDir;
   if ((opts.agent || opts.session || opts.show || opts.story) && !explicitSince) opts.since = "";
   if (opts.top !== undefined) {
     opts.top = Number(opts.top);
@@ -192,15 +196,36 @@ const opts = parseArgs(process.argv.slice(2));
 
 // ---------- report ----------
 
+// --session without --dir reads every folder of the repo (the main checkout's, and each run or unit worktree's, where
+// a conductor's transcript lies); otherwise, or when none is found, the one folder --dir names.
+function sessionDirs() {
+  if (!opts.session || opts.explicitDir) return [opts.dir];
+  let dirs = [];
+  try {
+    dirs = repoProjectDirs(mainCheckoutRoot());
+  } catch {
+    /* not in a git checkout */
+  }
+  return dirs.length ? dirs : [opts.dir];
+}
+
 // --story reads its run from the main checkout of the checkout it is run in, and its transcripts from every folder of the repo.
 let mainRoot, run, inWindow;
+let readDirs = [opts.dir];
 try {
   if (opts.story) {
     mainRoot = mainCheckoutRoot();
     run = resolveStory(mainRoot, opts.story);
     inWindow = storyAnalyses(run).filter((x) => x.n > 0);
   } else {
-    const listed = listTranscripts(opts.dir, { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] });
+    const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
+    readDirs = sessionDirs();
+    const listed = readDirs.flatMap((dir) => listTranscripts(dir, window));
+    if (opts.session) {
+      for (const p of opts.session.split(",").map((s) => s.trim()).filter(Boolean)) {
+        if (!listed.some((x) => x.session.startsWith(p))) console.error(`warning: no transcript for session ${p}`);
+      }
+    }
     inWindow = listed.map(analyse).filter((x) => x.n > 0);
   }
 } catch (e) {
@@ -239,7 +264,7 @@ if (!total) {
     console.log(`No transcript of story ${opts.story} matches${opts.agent ? ` --agent ${opts.agent}` : ""}.`);
     if (run.missing.length) console.log(`No transcript: ${run.missing.join(", ")}`);
   } else {
-    console.log(opts.agent || opts.session ? `No transcript in ${opts.dir} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${opts.dir} between ${opts.since} and ${opts.until}.`);
+    console.log(opts.agent || opts.session ? `No transcript in ${readDirs.join(", ")} matches${opts.session ? ` --session ${opts.session}` : ""}${opts.agent ? ` --agent ${opts.agent}` : ""}.` : `No API calls in ${opts.dir} between ${opts.since} and ${opts.until}.`);
   }
   process.exit(0);
 }
