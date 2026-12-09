@@ -109,6 +109,7 @@ export function transformMarkdown(
 ): string {
   let out = "";
   let i = 0;
+  const nextAt: number[] = [];
   let comment: { body: string; end: number } | undefined;
   const markerAt = (at: number): string | undefined =>
     comment && input.slice(comment.end, at).trim() === "" ? comment.body : undefined;
@@ -208,7 +209,7 @@ export function transformMarkdown(
       }
     }
 
-    const next = nextMarkup(input, i);
+    const next = nextMarkup(input, i, nextAt);
     out += transformProse(input.slice(i, next), baseIndex + i);
     i = next;
   }
@@ -310,11 +311,16 @@ function closingBacktickRun(input: string, from: number, length: number): number
   return -1;
 }
 
-function nextMarkup(input: string, from: number): number {
+// `nextAt` caches each key's next position (-1 when absent); a key is rescanned only when unset or behind `from`.
+function nextMarkup(input: string, from: number, nextAt: number[]): number {
   const keys = ["```", "~~~", "<!--", "`", "![", "["] as const;
   let next = input.length;
-  for (const key of keys) {
-    const at = input.indexOf(key, from);
+  for (const [k, key] of keys.entries()) {
+    let at = nextAt[k];
+    if (at === undefined || (at >= 0 && at < from)) {
+      at = input.indexOf(key, from);
+      nextAt[k] = at;
+    }
     if (at >= 0 && at < next) {
       next = at;
     }
