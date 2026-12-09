@@ -168,13 +168,20 @@ describe("view audit: the access the text states", () => {
   });
 
   it("told counter-cases: a denied, MAY, NOTIONAL or asked telling, or a denied quote, gives no one access", () => {
-    assert.deepEqual(summary("told counter"), [
-      "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
-      "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
-      "narrator ?3 t:0.2/d [2] said from narrator, evidence own",
-      "narrator ?4 t:1.0/d [3] said from narrator, evidence own",
-      "narrator ?5 t:2.0/q29:0.0 [4] said from narrator, evidence own",
-    ]);
+    // The denied quote's reading id carries the quote's number, which moves with the case file: match it by shape.
+    const rows = summary("told counter");
+    assert.deepEqual(
+      rows.filter((row) => !row.startsWith("narrator ?5 ")),
+      [
+        "narrator ?1 t:0.0/d [0] said from narrator, evidence own",
+        "narrator ?2 t:0.1/d [1] said from narrator, evidence own",
+        "narrator ?3 t:0.2/d [2] said from narrator, evidence own",
+        "narrator ?4 t:1.0/d [3] said from narrator, evidence own",
+      ],
+    );
+    const quote = matchOf("told counter", "narrator", 5);
+    assert.deepEqual([quote.turn, quote.access, quote.from, evidenceText(quote.evidence)], [4, "said", "narrator", "own"]);
+    assert.match(quote.reading.id, /^t:\d+\.\d+\/q\d+:/);
   });
 
   it("REPORTED source: the source has the claim as said; not under MAY or a holder", () => {

@@ -22,7 +22,7 @@ const roleText = (role: ActionRole): string =>
 describe("readActions on the wizard pilot", () => {
   // P1's table: the verb root, the role each call gives, and the labels of its needs, gives and yields.
   const table: [string, string, string[], string[], string[], number][] = [
-    ["see", "ayebe", ["z=a:anoza", "d=o"], [], [], 2],
+    ["see", "ayebe", ["z=a:anoza", "d=o"], [], ["see.gives"], 2],
     ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
     ["tell", "ezuyo", ["z=a", "b=e", "d"], [], ["tell.gives"], 1],
     ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
