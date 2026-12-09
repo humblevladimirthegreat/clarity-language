@@ -7,6 +7,8 @@ import { statementKind, type StatementKind } from "../interpret/kinds.js";
 import type { Link, Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { rootSense } from "../parse/morph-gloss-labels.js";
+import type { Ending } from "../parse/types.js";
 import { project, type MeaningReading } from "../realize/meaning.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { NO_KEY, tripEntry, type Trip } from "../round-trip/round-trip.js";
@@ -17,13 +19,15 @@ const firstLine = (error: unknown): string => (error instanceof Error ? error.me
 /**
  * The topic a link sets, if it sets one: a topic word (`xodozel`, `xodozer`) is a `unit:linker` link that carries its
  * noun's `root` and `ending` (a sentence linker carries a `gloss` instead; docs/meta/interpreter.md, links), and the
- * mention marker before a topic span is a `topic` link with the marker's root and ending.
+ * mention marker before a topic span is a `topic` link with the marker's root and ending. Its gloss is the English
+ * the morph gloss gives the root (`rootSense`), so a reader who reads no Ageben can read the topic.
  */
-function topicOf(link: Link): SpecTopic | undefined {
+function topicOf(link: Link, tables: ClassifyTables): SpecTopic | undefined {
   const root = link.values?.root;
   const ending = link.values?.ending;
   if (root === undefined || ending === undefined) return undefined;
-  return link.kind === "topic" || link.key === "unit:linker" ? { root, ending } : undefined;
+  if (link.kind !== "topic" && link.key !== "unit:linker") return undefined;
+  return { root, ending, gloss: rootSense(root, ending as Ending, tables) };
 }
 
 /** Every kind the readings give, in order, without repeats. */
@@ -72,7 +76,7 @@ export function specRecords(spec: SpecFile): SpecRecord[] {
   let topic: SpecTopic | undefined;
   return spec.sentences.map((sentence) => {
     const readings = byTurn.get(sentence.turn)?.readings ?? [];
-    for (const reading of readings) for (const link of reading.links) topic = topicOf(link) ?? topic;
+    for (const reading of readings) for (const link of reading.links) topic = topicOf(link, spec.tables) ?? topic;
     let meaning: MeaningReading[] = [];
     try {
       meaning = project(readings, spec.tables);

@@ -47,7 +47,7 @@ describe("specRecords", () => {
   it("gives the topic from the latest topic word at or before the sentence", () => {
     const at = records.findIndex((r) => r.id === "tp1");
     assert.ok(records.slice(0, at).every((r) => r.topic === undefined));
-    for (const r of records.slice(at)) assert.deepEqual(r.topic, { root: "odoze", ending: "l" }, r.id);
+    for (const r of records.slice(at)) assert.deepEqual(r.topic, { root: "odoze", ending: "l", gloss: "dog" }, r.id);
   });
 
   it("carries the English, the morph gloss and a meaning view of each reading", () => {

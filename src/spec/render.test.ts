@@ -52,7 +52,7 @@ describe("renderSpec", () => {
     const headings = [...html.matchAll(/<h2>([\s\S]*?)<\/h2>/g)].map((m) => m[1]);
     assert.deepEqual(headings, [
       "No topic",
-      'Topic <code lang="x-ageben">odoze</code>, ending <code>l</code>',
+      'Topic <code lang="x-ageben">odoze</code> (dog), ending <code>l</code>',
       "Not in any sentence read",
     ]);
     const topicGroup = html.slice(html.indexOf("Topic <code"), html.indexOf("Not in any sentence read"));
@@ -81,11 +81,11 @@ describe("renderSpec", () => {
       english: "<b>bold</b>",
       gloss: "x & y",
       trip: { ...records[0]!.trip, ageben: "<i>" },
-      topic: { root: "<r>", ending: "&" },
+      topic: { root: "<r>", ending: "&", gloss: "<g>" },
     };
     const out = renderSpec([hostile], [{ check: "left", level: "note", ids: [`a"b`], message: "'q'" }], "<T>");
-    assert.ok(!/<b>|<i>|<r>|<T>/.test(out));
-    for (const text of ["&lt;b&gt;bold&lt;/b&gt;", "x &amp; y", "&lt;i&gt;", "&lt;r&gt;", "a&quot;b", "&#39;q&#39;", "&lt;T&gt;"]) {
+    assert.ok(!/<b>|<i>|<r>|<g>|<T>/.test(out));
+    for (const text of ["&lt;b&gt;bold&lt;/b&gt;", "x &amp; y", "&lt;i&gt;", "&lt;r&gt;", "(&lt;g&gt;)", "a&quot;b", "&#39;q&#39;", "&lt;T&gt;"]) {
       assert.ok(out.includes(text), text);
     }
   });
