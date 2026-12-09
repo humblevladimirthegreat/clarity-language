@@ -1,6 +1,6 @@
 # Meta docs trim: bring every agent-read page to the meta docs policy, and lint it
 
-**Status:** READY, 2026-12-09. User decisions, 2026-12-09, each in [decided](#decided): the policy and its scope; the engine pages are no longer specs, and what they lose is deleted, not moved; generated *Repo rules*; no incident citations; caps set from the trimmed sizes; where conditional rules go; the lint's three groups; the work as this epic's stories, at priority 0. The policy page, its `AGENTS.md` row and the carrier rule in the optimization tiers landed 2026-12-09 (`849e92b4c`), outside the stories.
+**Status:** READY, 2026-12-09. User decisions, 2026-12-09, each in [decided](#decided): the policy and its scope; the engine pages are no longer specs, and what they and the tool pages lose is deleted, not moved; generated *Repo rules*; no incident citations; caps set from the trimmed sizes; where conditional rules go; the lint's three groups; the work as this epic's stories, at priority 0. The policy page, its `AGENTS.md` row and the carrier rule in the optimization tiers landed 2026-12-09 (`849e92b4c`), outside the stories.
 
 **Priority:** 0
 
@@ -40,7 +40,7 @@ The pages agents read cost tokens on every read and drift from the code, and not
 Every trim story works the same way:
 
 1. **Classify.** Sort each section of the page by the policy's [keep](../../../meta/meta-docs.md#keep) list and [cut-or-move](../../../meta/meta-docs.md#cut-or-move) table. The lint's report ([part 1](#part-1-the-reference-lint)) lists the shape and content findings to start from.
-2. **Move before deleting.** Text that goes to a header comment, a doc comment, a row or `--help` lands there in the same unit that deletes it from the page. A hand-written note that exists nowhere else is never dropped: when a mirror table holds one, it moves onto its row first. The engine pages are the exception: [part 2](#part-2-the-engine-pages) deletes and moves nothing.
+2. **Move before deleting.** Text that goes to a header comment, a doc comment, a row or `--help` lands there in the same unit that deletes it from the page. A hand-written note that exists nowhere else is never dropped: when a mirror table holds one, it moves onto its row first. The engine pages and the tool pages are the exception: [part 2](#part-2-the-engine-pages) and the tool pages of [part 3](#part-3-procedures-and-notes) delete and move nothing.
 3. **Retarget.** Every link and cite into a moved or deleted section is pointed at what now holds the content: links from other pages, cites in code comments and test names, rows in `AGENTS.md`, mentions in agent definitions, and the registry targets in `scripts/page-readers.ts`. `npm run lint:anchors` and the reference lint find the leftovers. Edits to `AGENTS.md` and `.claude/` are the conductor's ([one session or several workers](../../../meta/procedures/planning.md#one-session-or-several-subagents)).
 4. **Report sizes.** The story's last phase report gives each page's token count before and after (`npm run -s outline`).
 
@@ -91,7 +91,7 @@ Three stories: the interpreter; the solver and the realizer; the grammar tables,
 The [method](#method) over the remaining pages, in two stories.
 
 - **Procedures:** every file under `docs/meta/procedures/`. Steps whose order matters stay, and so does each *Keeping in step* pointer from a procedure to the script that carries it out. A flag's meaning is cut from a page only once the script's `--help` states it. A section most readers skip becomes its own file with an `AGENTS.md` row. A long paragraph under a bold lead-in and an `<a id>` gets a heading. `conductor.md` reads steps of `conducting.md` by number, so a renumbering updates that reading list in the same commit.
-- **Notes:** the flat pages under `docs/meta/` other than the engine pages and the record files. The content policy pages for grammar writing are mostly *keep*; expect history, quoted output and restated rules to go. The pages that describe a generator or a tool ([flashcards.md](../../../meta/flashcards.md), [ageben-spec.md](../../../meta/ageben-spec.md), [wizard-game.md](../../../meta/wizard-game.md), [code-layout.md](../../../meta/code-layout.md)) take the engine page shape, and the method's step 2 holds for them as written.
+- **Notes:** the flat pages under `docs/meta/` other than the engine pages and the record files. The content policy pages for grammar writing are mostly *keep*; expect history, quoted output and restated rules to go. The pages that describe a generator or a tool ([flashcards.md](../../../meta/flashcards.md), [ageben-spec.md](../../../meta/ageben-spec.md), [wizard-game.md](../../../meta/wizard-game.md), [code-layout.md](../../../meta/code-layout.md)) take the engine page shape the way [part 2](#part-2-the-engine-pages) does ([decided](#decided) 10): what a page loses is deleted, nothing moves, and a cite of a deleted section is cut back to the page or removed. A section that `AGENTS.md` or a procedure cites keeps its id.
 
 **Proof**, each story: `npm run build` passes; `npm run lint:meta-docs` and `npm run lint:anchors` exit 0; the report's finding count for the story's pages, before and after; the sizes are reported.
 
@@ -145,7 +145,7 @@ User decisions, 2026-12-09:
 7. **Conditional rules** go to the brief generator for workers and to the conductor's procedures for the conductor.
 8. **The lint** has the three groups of parts 1 and 5, with their severities.
 9. **The policy lives** in [meta-docs.md](../../../meta/meta-docs.md), with `agents-md.md` as its special case.
-10. **Engine pages delete outright.** Decided after the stories were written, to make the epic smaller: what an engine page loses is deleted, not moved to rows, comments or `--help`, and git history keeps it. The cost the user accepted is that a note only the page held leaves the working tree. The three engine stories were resized from 4, 3 and 2 to 2, 2 and 1.
+10. **Engine pages and tool pages delete outright.** Decided after the stories were written, to make the epic smaller: what an engine page loses is deleted, not moved to rows, comments or `--help`, and git history keeps it. The cost the user accepted is that a note only the page held leaves the working tree. The three engine stories were resized from 4, 3 and 2 to 2, 2 and 1. The same holds for the four tool pages of part 3 (`flashcards.md`, `ageben-spec.md`, `wizard-game.md`, `code-layout.md`); the notes story keeps its size.
 
 ## Open decisions
 
