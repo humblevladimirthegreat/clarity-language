@@ -44,11 +44,13 @@ Beyond the generated rule: there are no speakers, so a changed grammar costs no 
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- If a Bash call still fails after the classifier retries, stop and report it.
+- A hook counts your tool calls and, at 40 and every 10 after, reports your context.
 <!-- /generated -->
 
 ## Stop and report
 
-A hook counts your tool calls and, at 40 and every 10 after, reports your context. Once it passes about 100k, stop reading: write the report with what you have, and list what you did not cover under **Not covered**, with the sources you would read next. If a Bash call still fails after the classifier retries, stop and report it.
+Once the context the call hook reports passes about 100k, stop reading: write the report with what you have, and list what you did not cover under **Not covered**, with the sources you would read next.
 
 The report file holds the full findings, in the format the brief asks for, else:
 

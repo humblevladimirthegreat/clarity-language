@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { contentFindings, history, restated, scriptNames, toolOutput } from "./meta-docs-content.ts";
+import { type ContentAllow, contentFindings, history, restated, scriptNames, toolOutput } from "./meta-docs-content.ts";
 
 const page = (text: string, file = "docs/meta/x.md") => ({ file, text });
 const spans = (found: readonly { span: string; note?: string }[]) => found.map((f) => [f.span, f.note]);
@@ -37,6 +37,26 @@ describe("history", () => {
   it("skips a number that is no marker", () => {
     assert.deepEqual(history([page("Rules 6 to 8 hold for 3 pages, 12 words and stage 4; see P3 and E2.")]), []);
   });
+  it("drops an allowlisted span on its page only, and an entry with no files on any page", () => {
+    const allow: ContentAllow[] = [
+      { rule: "history", span: "100k", files: ["a.md"], why: "a stop line" },
+      { rule: "history", span: "625 s", why: "a backoff" },
+      { rule: "tool-output", span: "45 minutes", why: "another rule" },
+    ];
+    const text = "Stop at 100k; retry after 625 s; it took 45 minutes.";
+    assert.deepEqual(spans(history([page(text, "a.md")], allow)), [["45 minutes", "duration"]]);
+    assert.deepEqual(
+      history([page(text, "b.md")], allow).map((f) => [f.file, f.span]),
+      [
+        ["b.md", "100k"],
+        ["b.md", "45 minutes"],
+      ],
+    );
+  });
+  it("keeps the real allowlist to the pages its entries name", () => {
+    assert.deepEqual(history([page("Stop at 100k; retry after 625 s.", ".claude/agents/worker.md")]), []);
+    assert.deepEqual(spans(history([page("Stop at 100k; retry after 625 s.", "docs/meta/x.md")])), [["100k", "token count"]]);
+  });
 });
 
 describe("tool-output", () => {
@@ -63,6 +83,23 @@ describe("tool-output", () => {
   it("skips a span with another prefix, a bare name, a prefix later in the span, and a fence", () => {
     const md = ["Set `model: opus`, run `verify`, `npm run verify: PASS` and `verify:x`.", "", "```", "verify: PASS", "```"].join("\n");
     assert.deepEqual(toolOutput([page(md)], names), []);
+  });
+  it("drops an allowlisted span on its page only, and an entry with no files on any page", () => {
+    const allow: ContentAllow[] = [
+      { rule: "tool-output", span: "verify: PASS", files: ["a.md"], why: "a waited line" },
+      { rule: "tool-output", span: "round-trip: saved log", why: "a named log" },
+    ];
+    const text = "Wait for `verify: PASS`, then `round-trip: saved log`.";
+    assert.deepEqual(toolOutput([page(text, "a.md")], names, allow), []);
+    assert.deepEqual(
+      toolOutput([page(text, "b.md")], names, allow).map((f) => [f.file, f.span]),
+      [["b.md", "verify: PASS"]],
+    );
+  });
+  it("keeps the worker's waited line to the worker", () => {
+    const text = "Wait for its `verify: (PASS|FAIL)` line.";
+    assert.deepEqual(toolOutput([page(text, ".claude/agents/worker.md")], names), []);
+    assert.equal(toolOutput([page(text)], names).length, 1);
   });
 });
 

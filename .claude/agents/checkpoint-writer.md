@@ -32,9 +32,8 @@ A conductor launches you to write or top up the translation checkpoint on one to
 ## Verify
 
 - The conductor saved the baseline. Do not re-save it.
-- Check: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file. A job under baseline only is not yours to check (`docs/meta/procedures/conducting.md#running-with-subagents`, step 5).
+- Check: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file.
 - Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another: a call past the five-minute prompt cache makes the next one write your whole context again (`docs/meta/procedures/conducting.md#running-with-subagents`, step 5).
-- When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls.
 - Your change touches a Practice section, so the check runs `lint ageben` over the whole corpus: it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.
 
 ## Repo rules
@@ -49,11 +48,15 @@ A conductor launches you to write or top up the translation checkpoint on one to
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- If a Bash call still fails after the classifier retries, stop and report it.
+- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a lot is left (more than a few edits, or pages you have not read yet), stop at a clean point with the tree green and report what is done and what is left, as steps.
+- A job under baseline only is not yours to check: it failed before the phase began and has no new error.
+- When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.
 <!-- /generated -->
 
 ## Stop and report
 
-At about 25 tool calls, check what is left. If it is small, finish. If a lot is left (more than a few edits, or pages not yet read), stop at a clean point with the tree green and report what is done and what is left, as steps. A hook counts your tool calls and reminds you at 40 and every 10 after; at a reminder, stop at the next item boundary unless what is left is a few edits on pages you have already read. If a Bash call still fails after the classifier retries, stop and report it.
+A hook counts your tool calls and reminds you at 40 and every 10 after; at a reminder, stop at the next item boundary unless what is left is a few edits on pages you have already read.
 
 Report at most 10 lines, these fields only:
 

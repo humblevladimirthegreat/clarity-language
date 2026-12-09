@@ -44,6 +44,7 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
 <!-- /generated -->
 
 ## Stop and report
@@ -56,5 +57,5 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 ## Harness
 
 - Under the runner's `fableOverride`, a hook (`scripts/hooks/fable-override.mjs`) runs an Agent call on `fable` when its `model` is `opus`. Pass the model the plan names regardless; never write `fable` for a unit yourself.
-- The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back, or make a WIP commit.
+- Besides the copy under `tmp/scratch/` of *Repo rules*, a WIP commit also sets changes aside.
 - A command whose file list is a variable (`grep … $f`) reads stdin when the variable is empty, and hangs until the Bash timeout: guard it with `[ -n "$f" ] &&`, or add `</dev/null`. When a call times out and is moved to the background, stop that task by the ID in the timeout message before you go on. Otherwise it keeps your `claude -p` process alive after your final report until it is killed.
