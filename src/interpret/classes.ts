@@ -181,7 +181,7 @@ export function classOf(key: string): ClassRow | undefined {
   return CLASSES[key];
 }
 
-// ── Construction ids → table keys (interpreter.md#construction-ids) ─────────
+// ── Construction ids → table keys (interpreter.md#classification-table) ─────
 
 /** Overlay rows a construction id names: `overlay.<senseForm>.<pos>` → its kind, PoS and gloss. */
 export type OverlayRef = { senseForm: string; pos: string; kind: string; gloss: string };
@@ -196,7 +196,7 @@ export function overlayClassKey(overlay: { kind: string; pos: string; gloss: str
 const ID_KEYS = rowIdKeys();
 
 /**
- * The table key a construction id maps to (interpreter.md#construction-ids), or undefined when none does.
+ * The table key a construction id maps to (interpreter.md#classification-table), or undefined when none does.
  * `overlays` names each overlay id's row (`loadDefaultTables().overlays.values()`).
  */
 export function constructionKey(id: string, overlays: Iterable<OverlayRef>): string | undefined {

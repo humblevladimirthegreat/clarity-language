@@ -208,7 +208,7 @@ function callsOf(entry: LogEntry, turn: number): Addressee[] {
 /**
  * Each turn's addressees, in log order (D16): its own calls; else its speaker's last call; else, with two speakers in
  * the log so far, the other one. A turn outside the window keeps the addressees it had. A goodbye by anyone ends every
- * speaker's last call (the `listener` row, interpreter.md#discourse-slots): a turn that holds one (`goodbyes`, the parse's
+ * speaker's last call (interpreter.md#discourse-slots): a turn that holds one (`goodbyes`, the parse's
  * `utterance.body` keys) reads only its own calls, and no later turn reads a call from before it.
  */
 function addressed(entries: LogEntry[], goodbyes: ReadonlySet<string> = new Set()): LogEntry[] {
@@ -297,7 +297,7 @@ function ownEdge(parse: ParseResult, index: ReadonlyMap<string, number>, before:
  * force frame (`values.ask`), a `supposition` link from it `to` the latest stated NOTIONAL reading whose frame is still in
  * force at the end of the log's window (`ResolveInfo.suppositions`), `frame` that reading's NOTIONAL frame. Either
  * speaker's supposition counts, and it ends with its owner's frame: the owner's new channel or supposition, written
- * statement word or *by the way*, or anyone's goodbye (the `supposition` row, interpreter.md#discourse-slots). With
+ * statement word or *by the way*, or anyone's goodbye (interpreter.md#discourse-slots). With
  * none, there is no link. Choosing it is link resolution, like a carried frame's, so the reader does it and the solver
  * and `ask` read the link. The log's own parse chooses it: the question's re-read context is cut by the window.
  */

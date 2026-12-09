@@ -182,8 +182,8 @@ describe("readQuestion: a NOTIONAL question's supposition link (reader-solver bo
     assert.deepEqual(supposition(["zazozon theyum vowurol."], "yel zazozon vowurol."), []);
   });
 
-  // The supposition ends with its owner's NOTIONAL frame, and stays shared (notional.md#notional-as-if-framing, the
-  // `supposition` row of interpreter.md#discourse-slots).
+  // The supposition ends with its owner's NOTIONAL frame, and stays shared (notional.md#notional-as-if-framing,
+  // interpreter.md#discourse-slots).
   const SUPPOSE = "z-Azozon | th-NOTIONAL-suppose | g-role-agent-teach";
   const ASK = spell("y-question | z-Azozon | th-NOTIONAL-suppose | v-teach");
   /** The reading index the question's supposition link points to, or undefined with no link. */
