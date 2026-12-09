@@ -108,6 +108,12 @@ describe("scopedJobs", () => {
     assert.deepEqual(LINT_JOBS.find((j) => j.label === "lint meta docs")!.args, ["scripts/lint-meta-docs.ts"]);
   });
 
+  it("checks the agent-rules blocks on every scoped run, after page readers, without writing", () => {
+    const labels = scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label);
+    assert.equal(labels[labels.indexOf("page readers") + 1], "agent rules");
+    assert.deepEqual(LINT_JOBS.find((j) => j.label === "agent rules")!.args, ["scripts/agent-rules.ts"]);
+  });
+
   it("runs only the lints when nothing is scoped", () => {
     assert.deepEqual(
       scopedJobs(full({ pages: [], tests: [], corpus: false })).map((j) => j.label),

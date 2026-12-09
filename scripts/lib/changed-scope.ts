@@ -65,6 +65,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     // Check mode: without `--write` it only reports stale blocks.
     ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
     ["page readers", "scripts/page-readers.ts"],
+    ["agent rules", "scripts/agent-rules.ts"],
     ["grammar rows", "scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"],
   ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
 ];

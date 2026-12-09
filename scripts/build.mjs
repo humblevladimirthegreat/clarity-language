@@ -163,6 +163,7 @@ const jobs = [
   run("lint game", bin("tsx"), ["scripts/lint-game.ts"]),
   run("cheat sheet blocks", bin("tsx"), ["scripts/cheat-sheet-blocks.ts"]),
   run("page readers", bin("tsx"), ["scripts/page-readers.ts"]),
+  run("agent rules", bin("tsx"), ["scripts/agent-rules.ts"]),
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).
