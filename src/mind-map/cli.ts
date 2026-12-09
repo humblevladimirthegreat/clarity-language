@@ -11,7 +11,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
-import { mindMap, type Bracket, type MapNode } from "./map.js";
+import { mindMap, type Badge, type Bracket, type MapNode } from "./map.js";
 
 /** Outlines longer than this many lines go to a log file. */
 const LONG_LINES = 80;
@@ -45,6 +45,11 @@ function allNodes(node: MapNode): MapNode[] {
   return [node, ...node.children.flatMap(allNodes), ...node.brackets.flatMap((b) => b.shared.flatMap(allNodes))];
 }
 
+/** A badge in brackets, the frames nested in it bracketed inside: `[contrary to [plan]]`. */
+function badgeText(badge: Badge): string {
+  return `[${[badge.text, ...(badge.inner ?? []).map(badgeText)].join(" ")}]`;
+}
+
 /** ① for 1, ② for 2, up to ⑳. */
 function circled(n: number): string {
   return n >= 1 && n <= 20 ? String.fromCodePoint(0x2460 + n - 1) : `(${n})`;
@@ -62,7 +67,7 @@ export function printMap(root: MapNode, options: PrintOptions = {}): string[] {
     if (node.emoji) parts.push(node.emoji);
     if (node.label) parts.push(node.label);
     if (node.gloss && node.gloss !== node.label) parts.push(`(${node.gloss})`);
-    for (const badge of node.badges) parts.push(`[${badge.text}]`);
+    for (const badge of node.badges) parts.push(badgeText(badge));
     for (const [a, b] of node.unordered) parts.push(`{order not settled: ${node.badges[a]?.text} / ${node.badges[b]?.text}}`);
     for (const link of node.crossLinks) {
       // The target is folded away when a node above it on its path is folded.

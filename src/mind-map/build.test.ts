@@ -98,6 +98,23 @@ describe("buildMap", () => {
     assert.deepEqual(clause.unordered, [[1, 0]]);
   });
 
+  it("nests a frame held by another frame in that frame's badge", () => {
+    const clause = build("zazozon vowurol uom thagom.").root.children[0]!;
+    assert.deepEqual(
+      clause.badges.map((b) => [b.text, b.inner?.map((i) => i.text)]),
+      [["contrary to", ["plan"]]],
+    );
+  });
+
+  it("drops an unordered pair whose frame is nested in another", () => {
+    const readings = readText("zazozon vowurol uom thagom.", tables);
+    const outer = readings[0]!.frames[0]!;
+    readings[0]!.frames.push(frame("unknown"));
+    readings[0]!.unordered = [[outer, readings[0]!.frames[1]!], [outer.inner![0]!, readings[0]!.frames[1]!]];
+    const clause = buildMap([stretch(readings)], [], tables).root.children[0]!;
+    assert.deepEqual(clause.unordered, [[0, 1]]);
+  });
+
   it("draws a list's members as siblings under a join bracket with its badges", () => {
     const readings = readText("zazozon zalazun zam vowurol.", tables);
     const list = readings[0]!.claim.roles.z as Extract<Term, { kind: "list" }>;

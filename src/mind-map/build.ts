@@ -13,7 +13,7 @@ import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { UnknownWordError, type MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { RANK_SERIES } from "../parse/series.js";
 import type { LexWord } from "../parse/types.js";
-import type { Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
+import type { Badge, Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
 
 /** Nodes at this depth and deeper start folded: the default view shows two layers below the root. */
 const DEFAULT_DEPTH = 2;
@@ -113,6 +113,12 @@ function sharedWords(reading: Reading): LexWord[] {
   const lists = Object.values(reading.claim.roles).filter((t): t is ListTerm => t?.kind === "list");
   const words = lists.flatMap((l) => (l.sharedDetails ?? []).flatMap((d) => d.words));
   return words.sort((a, b) => wordAt(a) - wordAt(b));
+}
+
+/** A frame's badge, with the frames it holds nested in `inner`, recursively. */
+function frameBadge(frame: Frame): Badge {
+  const inner = frame.inner?.map(frameBadge) ?? [];
+  return { family: frame.family, text: frameLabel(frame), ...(inner.length ? { inner } : {}) };
 }
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
@@ -247,15 +253,15 @@ class Builder {
 
   private frameBadges = new Map<MapNode, Frame[]>();
 
-  /** A frame and the frames it holds, as badges on the node. */
+  /** A frame as a badge on the node, the frames it holds nested in that badge's `inner`. */
   private badges(node: MapNode, frame: Frame): void {
     const frames = this.frameBadges.get(node) ?? [];
     this.frameBadges.set(node, frames);
     frames.push(frame);
-    node.badges.push({ family: frame.family, text: frameLabel(frame) });
-    frame.inner?.forEach((f) => this.badges(node, f));
+    node.badges.push(frameBadge(frame));
   }
 
+  /** A top-level frame's index in the node's badges, or -1 (a frame nested in another has no index of its own). */
   private badgeIndex(node: MapNode, frame: Frame): number {
     return this.frameBadges.get(node)?.indexOf(frame) ?? -1;
   }

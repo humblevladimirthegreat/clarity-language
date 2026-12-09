@@ -145,7 +145,7 @@ describe("mind-map audit: depth 2 outlines", () => {
   it("contrary to a plan, a question, and a reported reply", () => {
     assert.deepEqual(outline("zazozon vowurol uom thagom. yel zalazun varuyol. thebam."), [
       "root passage",
-      "  clause vowurol (walk) [contrary to] [plan]",
+      "  clause vowurol (walk) [contrary to [plan]]",
       "    role z zazozon (Azozon)",
       "  clause varuyol (write) [question]",
       "    role z zalazun (Alazun)",
