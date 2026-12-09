@@ -2,7 +2,8 @@
  * Restrictors for the realizer (restrictors.md#restrictors, more-occasions.md): a `/h/` restrictor with its occasions,
  * the run of `/h/` words right before it (restrictors.md#only-when-never-hal), written after the verb as the pages write
  * it (`zazozon vowurol herulal hal`), or first in the body when it covers another frame (restrictors.md#always-hual:
- * `hual zazozon vowurol thomam`) or when it is asked (fill-ask-jobs.md#when: `yel har zahelan vowurol`).
+ * `hual zazozon vowurol thomam`) or when it is asked. An asked `har` (fill-ask-jobs.md#when: `yel har zahelan vowurol`)
+ * is no restrictor but a blank in the occasion place (claim.ts).
  */
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
@@ -66,7 +67,7 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
 /**
  * The `occasion` family's frame realizer (frames.ts): a restrictor and its occasions, first in the body when the
  * restrictor covers another frame (the earlier word covers the later, clause.md#which-covers-which) or is asked
- * (fill-ask-jobs.md#when: `yel har zahelan vowurol`, as a fill-ask blank goes first), else in the position its row names
+ * (`values.ask`, as a fill-ask blank goes first), else in the position its row names
  * (`word.reading.restrictor`'s `preferSlot`: after the verb). A `/w/` one
  * stands in the clause only as a reply's answer to an asked one (replies.ts: `yel war guzemel zazozon. wal.`).
  */

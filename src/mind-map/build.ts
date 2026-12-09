@@ -117,6 +117,15 @@ function seriesBadge(series: string | undefined): string[] {
   return [RANK_SERIES.has(series) ? "rank" : "set"];
 }
 
+/**
+ * A list's bracket badges: its frames' labels, then *open list* when the join ends in -m (drawn from the list's own
+ * values, once even when a binder frame already gives it), then its series badge.
+ */
+function listBadges(list: ListTerm, frameBadges: string[]): string[] {
+  const open = list.values.series && list.values.ending === "m" && !frameBadges.includes("open list");
+  return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values.series)];
+}
+
 // ── The builder ─────────────────────────────────────────────────────────────
 
 class Builder {
@@ -315,7 +324,7 @@ class Builder {
       from: 0,
       to: 0,
       join: list.join?.raw ?? "",
-      badges: [...frames, ...(list.frames ?? [])].map(frameLabel).concat(seriesBadge(list.values.series)),
+      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map(frameLabel)),
       shared: [],
     };
     this.bracketOf.set(list, bracket);

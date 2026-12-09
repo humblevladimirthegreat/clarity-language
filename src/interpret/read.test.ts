@@ -942,7 +942,21 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
     assert.equal(reading.claim.details[0]?.hosted?.kind, "blank");
   });
 
-  it("fill-ask-jobs.md#when: the asked `har` / `war` restrictor carries the question type; `har` *sometimes* does not", () => {
+  it("fill-ask-jobs.md#when: an asked `har` is a blank in the occasion place, and the reply's `/h/` word answers it", () => {
+    const [question, reply] = readText("yel har zahelan vowurol. hanurul.", tables);
+    assert.equal(question!.frames.some((f) => f.key.startsWith("lexReading:restrictor")), false);
+    const blank = question!.claim.details.find((d) => d.key === "unit:h");
+    assert.deepEqual([blank?.kind, blank?.words[0]?.raw, blank?.hosted?.kind], ["adverb", "har", "blank"]);
+    const answer = reply!.links.find((l) => l.kind === "answer");
+    assert.deepEqual([answer?.words[0]?.raw, answer?.to], ["har", question!.id]);
+    assert.deepEqual(reply!.claim.details.map((d) => [d.key, d.words[0]?.raw]), [["unit:h", "hanurul"]]);
+    // In a statement `har` is *sometimes*, the restrictor frame, with no blank.
+    const [statement] = readText("har zahelan vowurol.", tables);
+    assert.deepEqual(statement!.frames.map((f) => f.key), ["lexReading:restrictor"]);
+    assert.deepEqual(statement!.claim.details, []);
+  });
+
+  it("fill-ask-jobs.md#when: the asked `war` restrictor carries the question type; `har` *sometimes* does not", () => {
     const asked = (text: string, at: number): (string | undefined)[] => {
       const frames: Frame[] = [];
       const walk = (value: unknown, seen = new Set<object>()): void => {
@@ -955,7 +969,7 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
       walk(readText(text, tables)[at]);
       return frames.map((f) => f.values.ask);
     };
-    assert.deepEqual(asked("yel har zahelan vowurol.", 0), ["fillAsk"]);
+    assert.deepEqual(asked("yel har zahelan vowurol.", 0), []);
     assert.deepEqual(asked("yel war guzemel zazozon.", 0), ["fillAsk"]);
     assert.deepEqual(asked("zahelan vowurol har.", 0), [undefined]);
     // A short reply's `har` is a statement's *sometimes*, not the question's blank.

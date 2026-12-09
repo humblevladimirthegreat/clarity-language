@@ -93,6 +93,36 @@ export const grammar = {
         ["zahelan th{member} vozuyel.", "zahelan vozuyel."],
       ],
     },
+    {
+      // A later bare statement keeps the NOTIONAL frame set on an earlier one: the reader gives it a `carriedFrame` link
+      // (`carry:notional`) `to` the reading that set it, never a copied frame (`CARRY_ANCHOR`, read.ts; the
+      // `carriedFrame` discourse slot, src/parse/discourse-slots.ts).
+      id: "resolve.carry.notional",
+      shape: "reach",
+      summary: "NOTIONAL carried to a later bare statement",
+      reach: "priorSentence",
+      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      reads: { class: "link", classKey: "carry:notional", classNote: "A later bare statement keeps an earlier NOTIONAL: a link `to` the reading that set it (see [links](#links))" },
+      status: "allowed",
+      cite: { anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." },
+      accept: ["zazozon theyum vowurol. zazozon vehohel.", "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel."],
+      reject: [],
+    },
+    {
+      // A question with NOTIONAL asks inside the latest stated NOTIONAL reading still in force: the log gives it a
+      // `supposition` link (`link:supposition`) `to` that reading (`suppositionLink`, src/interpret/log.ts; the
+      // `supposition` discourse slot, src/parse/discourse-slots.ts).
+      id: "resolve.supposition",
+      shape: "reach",
+      summary: "a NOTIONAL question asks inside an earlier supposition",
+      reach: "priorSentence",
+      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      reads: { class: "link", classKey: "link:supposition", classNote: "A NOTIONAL question: a link `to` the latest stated NOTIONAL reading still in force (see [links](#links))" },
+      status: "allowed",
+      cite: { anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends." },
+      accept: ["zazozon theyum vowurol. yel theyum vozuyel zazozon.", "zazozon theyum vowurol. yel zazozon theyum vehohel."],
+      reject: [],
+    },
   ],
   families: [
     {

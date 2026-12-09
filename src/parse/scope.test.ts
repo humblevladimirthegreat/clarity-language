@@ -70,6 +70,19 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(scope!.frames.map((f) => f.key), ["edge:force"]);
   });
 
+  it("`yel` or `yem` with no body is a bare question; another act or a body keeps the act edge (questions.md#question)", () => {
+    for (const gloss of ["y-question", "y-soft-question"]) {
+      const [bare] = scopeOf(gloss);
+      assert.deepEqual(bare!.frames.map((f) => f.key), ["reading:bareQuestion"], gloss);
+    }
+    const [working] = scopeOf("y-working-question");
+    assert.deepEqual(working!.frames.map((f) => f.key), ["edge:force"]);
+    const [doubled] = scopeOf("y-question | y-question");
+    assert.deepEqual(doubled!.frames.map((f) => `${f.key} ${f.member ?? ""}`), ["reading:bareQuestion repeat", "edge:force repeat"]);
+    const [asked] = scopeOf("y-question | z-Azozon | v-walk");
+    assert.deepEqual(asked!.frames.map((f) => f.key), ["edge:force"]);
+  });
+
   it("a standalone /th/ join and MAY pair by text order, both ways (the stance text-order rows)", () => {
     const words = (scope: ClauseScope) => scope.order.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors[0]}`);
     const [before] = scopeOf("th-MAY | z-Azozon | v-walk | th-and");

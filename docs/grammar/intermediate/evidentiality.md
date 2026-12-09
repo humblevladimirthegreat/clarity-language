@@ -12,7 +12,7 @@ Sections named by data:
 - #source: 1 canonical choice
 - #forecast: 1 canonical choice, 6 grammar row cites (src/grammar/)
 - #evidence-clause: 1 interpreter class, 4 pair-table rules, 2 canonical choices, 11 grammar row cites (src/grammar/)
-- #carry-forward: 1 rejection, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 3 canonical choices, 17 grammar row cites (src/grammar/)
+- #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 3 canonical choices, 18 grammar row cites (src/grammar/)
 - #deduction: 7 grammar row cites (src/grammar/)
 - #deduced: 1 canonical choice
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -576,7 +576,7 @@ To say both that you inferred it and that it was caused, use a channel and a cau
 ### Carrying a channel forward {#carry-forward}
 <!-- Agent summary: frame = a channel on your claim that your later claims with no channel keep: `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard). The frame is yours: it covers only your own claims; another speaker's reply neither inherits nor ends it. Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol.`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands). Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting. An order takes one channel, REPORTED (`yol vowurol thebam.` = someone else's order, passed on; a hand count may follow), which neither starts nor ends a frame; to soften an order use a soft act word. Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`). Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY. A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone. Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye, which ends every speaker's frame. A quote keeps its speaker's frame; yours resumes after it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-rows: 1 (src/grammar/knowing/channels.ts)
+rows: 2 (src/grammar/knowing/channels.ts)
 form thevum = MEMORY | set overlay.evidential
 form thevul = MEMORY.strong | set overlay.evidential
 form thevur = MEMORY.weak | set overlay.evidential
@@ -598,6 +598,11 @@ form thebar = REPORTED.weak | set overlay.evidential
 form thabem = INTUITION | set overlay.evidential
 form thabel = INTUITION.strong | set overlay.evidential
 form thaber = INTUITION.weak | set overlay.evidential
+row resolve.carry.channel | reach | allowed
+  slot: th {overlay.evidential}
+  reach: priorSentence
+  reads: link | key carry:channel
+  accept: zazozon thebam vowurol. xalazun zalen vehohel.
 row directiveChannel | predicate | closed | rejects directiveChannel
   slot: th {overlay.evidential}
   predicate: enforceDirectiveRemarks (kept as code)

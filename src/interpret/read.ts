@@ -39,7 +39,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -55,6 +55,26 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
     if (inner) return inner;
   }
   return undefined;
+}
+
+/**
+ * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
+ * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's stimulus (feelings.md#how-strong: "right
+ * before the feeling word"); any other detail no frame holds is unread, not dropped.
+ */
+function frameDetails(frame: Frame, details: Detail[], here: Here): void {
+  for (const d of details) {
+    if (frame.family === "sake" && d.key === "slot:w" && d.kind === "degree") frame.details = [...(frame.details ?? []), d];
+    else unread(here, "unplaced", d.key, d.words[0]);
+  }
+}
+
+/**
+ * A sentence's act frame: its act word's `edge:force`, or a bare question's `reading:bareQuestion` (a turn with no body,
+ * `yel.`; src/parse/scope.ts), which carries the question's type and point-back vowel as an act word does.
+ */
+function isActFrame(f: Frame): boolean {
+  return f.key === "edge:force" || f.key === "reading:bareQuestion";
 }
 
 /**
@@ -108,6 +128,14 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     here.reading.claim.details.push(detailOf(key, word, "adverb"));
     return;
   }
+  // An asked `har` (`yel har zahelan vowurol.`) is the *when?* blank: a blank in the occasion place, where an `/h/`
+  // adverb such as `hanurul` sits, and no restrictor frame (fill-ask-jobs.md#when). One with occasions before it keeps
+  // the frame the scope stage filed (scope.ts `clauseFrames`).
+  const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
+  if (word.pos === "h" && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
+    here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb"), hosted: buildHeadTerm(word, here, clause) });
+    return;
+  }
   const restrictor = occasionOf(word, here, clause);
   if (restrictor) {
     // An occasion is an `/h/` word on its restrictor's list (restrictors.md#only-when-never-hal): a detail of the claim the
@@ -132,6 +160,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
       modifier(w, here, holder);
       unpick(holder, [frame]);
       frame.inner = [...(frame.inner ?? []), ...(holder.frames ?? [])];
+      frameDetails(frame, holder.details ?? [], here);
     }
     const hosted = hostedTerm(unit.hosted, here, clause, frame);
     // A holder seam word's `bl-` word is its host channel's source, not the holder (holder.md#naming-a-holder: "The
@@ -882,11 +911,12 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     // Every question has an act word (R6b), so its force frame carries the type; a later sentence of the utterance,
     // after a linker, keeps that act and its type (sentence-linkers.md#past-a-period).
     for (const reading of out.filter((r) => r.source.utterance === ask.utteranceIndex)) {
-      const act = reading.frames.find((f) => f.key === "edge:force");
+      const act = reading.frames.find(isActFrame);
       if (act) act.values.ask = ask.kind;
     }
   }
-  // The asked restrictor (`yel har …`, fill-ask-jobs.md#when) is the blank: its frame carries the question type too.
+  // The asked `/w/` restrictor (`yel war guzemel …`, fill-ask-jobs.md#when) is the blank: its frame carries the question
+  // type too. An asked `har` is a blank detail, no frame (readH).
   const gaps = new Map((info?.asks ?? []).flatMap((ask) => (ask.kind === "fillAsk" || ask.kind === "rhetorical" ? ask.gaps.map((gap) => [gap, ask.kind] as const) : [])));
   if (gaps.size) markAsked(out, gaps);
   for (const answer of info?.answers ?? []) {
@@ -958,7 +988,7 @@ function hookVowels(word: LexWord | undefined): string {
 function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], goodbyes: ReadonlySet<ReadingId> = new Set()): void {
   const byId = new Map(allReadings(sentences).map((r) => [r.id, r]));
   const contents = (sentence: Reading): { vowel: string; id: ReadingId }[] => {
-    const act = sentence.frames.find((f) => f.key === "edge:force");
+    const act = sentence.frames.find(isActFrame);
     const dependents = sentence.links
       .filter((l) => l.kind === "standIn" && l.to && byId.has(l.to))
       .sort((a, b) => (b.words[0]?.at ?? 0) - (a.words[0]?.at ?? 0))

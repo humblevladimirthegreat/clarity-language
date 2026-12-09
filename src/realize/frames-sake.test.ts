@@ -29,4 +29,8 @@ describe("realizer: sake words", () => {
   it("spells a /ɡ/ feeling word with whose stake it is, and one with no bl- word", () => {
     for (const text of ["zonal gawethumam blalazun.", "zonal gawethumem."]) assert.deepEqual(realized(text), [text], text);
   });
+
+  it("spells a /th/ feeling word's degree word right before it (feelings.md#how-strong)", () => {
+    for (const text of ["wamezem thawethumem.", "wohalal thawethumoem.", "zazozon wamezem thawethumem vowurol."]) assert.deepEqual(realized(text), [text], text);
+  });
 });

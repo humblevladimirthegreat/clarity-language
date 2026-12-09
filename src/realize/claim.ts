@@ -9,7 +9,7 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
-import { actOrder, isStatementAct } from "./acts.js";
+import { actOrder, isActKey, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
 import { offsetGroundsDetails } from "./grounds-offset.js";
 import { placeHinges, type ClauseTerm } from "./frames-hinge.js";
@@ -21,6 +21,7 @@ import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
+import { blankTerm } from "./terms-blank.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
@@ -131,7 +132,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const holders = holderHosts(view);
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
-  const acts = view.frames.filter((frame) => frame.key === "edge:force");
+  const acts = view.frames.filter((frame) => isActKey(frame.key));
   return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], early: [] };
 }
 
@@ -234,7 +235,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // (digitless-exponents.md#how-big: `yel wrar hadurom zodozel veruvol`).
   const hostsBlank = (detail: MeaningDetail): boolean =>
     detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
-  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, (detail) => adverb(detail, tables), writers);
+  // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
+  const adverbOrBlank = (detail: MeaningDetail): string =>
+    detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : adverb(detail, tables);
+  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetails(view);

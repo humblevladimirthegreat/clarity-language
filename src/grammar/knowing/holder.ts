@@ -96,6 +96,22 @@ export const grammar = {
       ],
     },
     {
+      // A later bare statement keeps the holder set on an earlier one: the reader gives it a `carriedFrame` link
+      // (`carry:holder`, beside its host's `carry:channel`) `to` the reading that set the holder, never a copied frame
+      // (`CARRY_ANCHOR`, read.ts; the `carriedFrame` discourse slot, src/parse/discourse-slots.ts). On MAY the holder
+      // carries and the MAY does not (the pending cite below).
+      id: "resolve.carry.holder",
+      shape: "reach",
+      summary: "a holder carried to a later bare statement",
+      reach: "priorSentence",
+      slots: [{ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }],
+      reads: { class: "link", classKey: "carry:holder", classNote: "A later bare statement keeps an earlier holder: a link `to` the reading that set it (see [links](#links))" },
+      status: "allowed",
+      cite: { anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." },
+      accept: ["zalazun theyomazozon vudurul. zalazun vehohel.", "zalazun thomamazozon vudurul. zalazun vehohel."],
+      reject: [],
+    },
+    {
       id: "holderSeamW",
       shape: "word",
       rejection: "holderSeamW",

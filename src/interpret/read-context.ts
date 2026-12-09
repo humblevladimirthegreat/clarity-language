@@ -545,8 +545,8 @@ export function termValues(word: LexWord): Record<string, string> {
  * frame missing from the scope record is an `unread` entry, never placed here (interpreter.md#reader-rules, rule 3).
  */
 export function placeFrame(key: string, word: LexWord, here: Here): Frame {
-  // The resolve stage may file the word under another key of the same family (`lexReading:ability` for an
-  // `xFamily:ability` word): one word, one frame of that family.
+  // The resolve stage may file the word under another key of the same family (`overlay:ability:h` for the
+  // `xFamily:ability` word `hodaxol`): one word, one frame of that family.
   const family = classOf(key)?.cls.slice("frame:".length);
   const existing = here.reading.frames.find((f) => f.words[0] === word && (f.key === key || f.family === "holder" || f.family === family));
   if (existing) return existing;

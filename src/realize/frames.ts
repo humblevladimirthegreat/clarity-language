@@ -16,7 +16,7 @@ import { FRAME_ENTRIES } from "./tables.generated.js";
 export type FrameSlots = {
   view: MeaningReading;
   tables: ClassifyTables;
-  /** The reading's act frames (`edge:force`), in its order. */
+  /** The reading's act frames (`edge:force`, and `reading:bareQuestion` with no body), in its order. */
   acts: readonly MeaningFrame[];
   /** The frames another word writes: a holder in its stance word, a stance list's members in the list. */
   written: Set<number>;

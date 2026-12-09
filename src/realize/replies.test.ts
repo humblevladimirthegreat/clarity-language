@@ -61,7 +61,7 @@ describe("realizer: short replies", () => {
     }
   });
 
-  it("writes an asked restrictor by its fill-ask gloss, first in the body, and the reply after it", () => {
+  it("writes the asked `har` blank by its fill-ask gloss, first in the body, and the reply after it", () => {
     for (const text of ["yel har zahelan vowurol. hanurul.", "yel har zahelan vowurol. hal.", "yel hor zayan vowurol.", "yel her zawan havem vowurol."]) {
       assert.equal(trip(text).verdict, "ok", text);
     }

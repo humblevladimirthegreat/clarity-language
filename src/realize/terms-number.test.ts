@@ -51,6 +51,12 @@ describe("realizer: the number term entry", () => {
     }
   });
 
+  // measures-and-percent.md#measure-phrases: the amount the reader nests under a `/ɡ/` unit is written right after it.
+  it("spells a `/ɡ/` unit's amount after the unit", () => {
+    assert.deepEqual(realized("zazozon dodozel gozerom gradol vayebel.").out, ["zazozon dodozel gozerom gradol vayebel."]);
+    assert.deepEqual(realized("zazozon dodozel gozerom g+2 vayebel.").out, ["zazozon dodozel gozerom gradol vayebel."]);
+  });
+
   // digit-strings.md, initials.md, measures-and-percent.md#percent-and-percentage-points, special-values.md, generations.md.
   it("spells digit strings, codes, percents, exponents, rays, places and a rank's party as they read", () => {
     const texts = [

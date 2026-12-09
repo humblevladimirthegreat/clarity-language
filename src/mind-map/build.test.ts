@@ -99,7 +99,6 @@ describe("buildMap", () => {
   it("draws a list's members as siblings under a join bracket with its badges", () => {
     const readings = readText("zazozon zalazun zam vowurol.", tables);
     const list = readings[0]!.claim.roles.z as Extract<Term, { kind: "list" }>;
-    list.frames = [frame("binder", { ending: "m" })];
     const { root, bracketOf, nodeOf } = buildMap([stretch(readings)], [], tables);
     const clause = root.children[0]!;
     assert.deepEqual(labels(clause), ["zazozon", "zalazun"]);

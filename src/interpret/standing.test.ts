@@ -84,6 +84,7 @@ describe("standing: one case per row", () => {
   const CASES: [string, string, number, string[], "yes" | "denial" | "no"][] = [
     ["force.statement", "yal zazozon vowurol.", 0, [], "yes"],
     ["force.question", "yel zazozon vowurol.", 0, ["asked"], "no"],
+    ["force.bare-question", "yel.", 0, ["asked"], "no"],
     ["force.command", "yol vowurol.", 0, ["directed"], "no"],
     ["force.command", "yul vowurol.", 0, ["directed"], "no"],
     ["force.later", "yol yal vowurol.", 0, ["directed"], "no"],
@@ -114,7 +115,8 @@ describe("standing: one case per row", () => {
     ["intention.plan", "zazozon thagom vowurol.", 0, ["aimed"], "no"],
     ["intention.decision", "zuwen thogem vozuyel.", 0, ["aimed"], "no"],
     ["intention.attempt", "zazozon howam varuyol.", 0, ["aimed"], "no"],
-    ["ability.clause", "zazozon hodaxol dodozel vowurol.", 0, ["possible"], "no"],
+    ["ability.fallback", "zazozon hodaxol vowurol.", 0, ["possible"], "no"],
+    ["ability.fallback", "zazozon hodaxol dodozel vowurol.", 0, ["possible"], "no"],
     ["ability.verb", "zalazun vovodaxol.", 0, ["possible"], "no"],
     ["phase.already-still", "zazozon hawum vowurol.", 0, [], "yes"],
     ["phase.already-still", "zazozon hawur vowurol.", 0, [], "yes"],
@@ -156,22 +158,8 @@ describe("standing: one case per row", () => {
     });
   }
 
-  // No sentence reads these two keys today: the bare question and the ability fallback read as `edge:force` and
-  // `lexReading:ability`. The rows stand for the grammar rows that name the keys.
-  const SYNTHETIC: [string, FrameFamily, string][] = [
-    ["force.bare-question", "force", "reading:bareQuestion"],
-    ["ability.fallback", "ability", "overlay:ability:h"],
-  ];
-  for (const [name, family, key] of SYNTHETIC) {
-    it(`${name}: a ${key} frame takes the row`, () => {
-      const frame = { family, key, values: {}, words: [] } as unknown as Frame;
-      const reading = { frames: [frame], order: [] } as unknown as Reading;
-      assert.equal(standingRow(frame, reading), rowNamed(name));
-    });
-  }
-
   it("every row has a case", () => {
-    const cased = new Set([...CASES.map(([n]) => n), ...SYNTHETIC.map(([n]) => n)]);
+    const cased = new Set(CASES.map(([n]) => n));
     assert.deepEqual(STANDING.map((r) => r.name).filter((n) => !cased.has(n)), []);
   });
 });

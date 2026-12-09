@@ -112,6 +112,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `goval` | SO-THAT clause hinge closed (B is the whole aim: only so that) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `govam` | SO-THAT clause hinge (the speaker's aim for the thing; NP for-goal) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `goyom` | stimulus (sake about a noun you do not possess) | [Personal possession](/sakes#personal-possession) | B |
+| `gozowum` | of-relation piece-of (a portion cut from a whole) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
 | `guan` | join-relation without or excluding (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `guen` | join-relation open to anything but (adjective) | [Join-relations](/join-relations#join-relations) | I |
 | `gulom` | of-relation material (constitution) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |

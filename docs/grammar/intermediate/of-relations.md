@@ -6,7 +6,7 @@ band: intermediate
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 Sections named by data:
-- #of-relations: 11 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
+- #of-relations: 12 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- of-relations.md
 -->
 
@@ -23,6 +23,7 @@ form gulom / hulom = material | set overlay.ofRelation
 form gaham / haham = origin | set overlay.ofRelation
 form guvam / huvam = depiction | set overlay.ofRelation
 form gehugom = about | set overlay.ofRelation
+form gozowum = piece-of | set overlay.ofRelation
 row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:g
@@ -129,7 +130,7 @@ For *a piece of* a mass, put the substance first and `gozowum` right after it. W
 
 > `zazozon dobodel gozowum vayebel.`
 >
-> z-Azozon | [d-bread | g-division] | v-see
+> z-Azozon | [d-bread | g-piece-of] | v-see
 >
 > "Azozon sees a piece of bread."
 
@@ -290,7 +291,7 @@ z-Azozon | [d-hand | [g-part-of | bl-Alazun]] | v-see
 **2.** `zalazun dobodel gozowum vonebel.`
 
 ::: details Show answer
-z-Alazun | [d-bread | g-division] | v-smell
+z-Alazun | [d-bread | g-piece-of] | v-smell
 
 *Alazun smells a piece of bread.*
 :::

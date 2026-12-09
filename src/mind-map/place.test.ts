@@ -106,7 +106,7 @@ describe("placeLinks", () => {
   });
 
   it("points an answer whose blank has no node at the question's clause", () => {
-    const map = place("yel har zahelan vowurol. hanurul.");
+    const map = place("yel heyaham hanurul hor zayan vowurol. hanurul.");
     assert.deepEqual(map.markers(), ["answer vowurol -> vowurol [passage / vowurol]"]);
   });
 
