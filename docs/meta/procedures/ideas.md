@@ -9,7 +9,7 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | ideas: a problem, a sketch, open questions | `IDEA` |
-| `docs/backlog/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)); the `optimization-applier` trims these files as it applies them and deletes a file once nothing is left in it ([optimizations.md](optimizations.md)) | `IDEA` |
+| `docs/backlog/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)), applied and trimmed per [optimizations.md](optimizations.md) | `IDEA` |
 | `docs/backlog/epics/refining/` | epics with a user decision still open ([Definition of Ready](planning.md#definition-of-ready)) | `REFINING` |
 | `docs/backlog/epics/ready/` | epics with no user decision open | `READY` |
 | `docs/backlog/rejected/` | ideas and epics turned down, kept as they were | `REJECTED` |
@@ -53,5 +53,5 @@ Add **Non-goals** or **Not yet** only when they head off a likely misreading. Ke
 
 - Grammar decisions belong to the user. An idea may leave them open; it never settles one by writing it into a grammar page.
 - Do not write a design or an implementation plan into an idea. When the user wants it built, it becomes an epic per [planning.md](planning.md#what-an-epic-holds): it moves with `git mv` to `docs/backlog/epics/ready/` when no user decision is open, otherwise to `docs/backlog/epics/refining/`. Its stories and their plans follow only once it is ready.
-- To drop an idea, `git mv` it to `rejected/` and put `REJECTED`, the date, and the reason on its Status line. A reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
+- To drop an idea, `git mv` it to `rejected/` and put `REJECTED`, the date, and the reason on its Status line. A reason beyond *no reading yet* is also logged per [open decisions](conducting.md#open-decisions).
 - When a run stops for good with part of an epic left that nobody will plan (a later version, a deferred item), the epic is cut back to an idea here ([consolidate](conducting.md#consolidate)): it keeps Problem, Sketch, and Open questions for what is left, and moves to `ideas/` with `git mv`. The landed part is owned by its grammar or meta doc; the idea keeps only the one Status clause naming it.
