@@ -50,3 +50,4 @@ Add an item as one bullet at the end of `## Items`: the date, where it was found
 - 2026-12-09 (`reader-fixes.md` P2): the ability frame has no solver class row: `sweep` shows `noRow overlay:ability:h` (before, `noRow lexReading:ability`) on the `hodaxol` sentences; give it one.
 - 2026-12-09 (`reader-fixes.md` P3): the mind map draws a blank asked `har` as `detail har (sometimes) +1` with a nested `har` node, so the answer reads `answer har (also in: vowurol > har)` (`yel har zahelan vowurol. hanurul.`); label it as a blank (*when?*) in one node, as `gar (something)` is.
 - 2026-12-09 (`reader-fixes.md` P3): `scripts/run-queue.ts` (1514 lines) and `scripts/run-queue.test.ts` (1675 lines) are over the 1500-line ceiling `verify` warns about; split them.
+- 2026-12-09 (`mind-map-gloss-fixes.md` P1): the header comment of `src/parse/morph-gloss.ts` lists `yol` (an `-l` act word) in the row it notes as `-m` act words; give `yol` its own row or reword the row note.
