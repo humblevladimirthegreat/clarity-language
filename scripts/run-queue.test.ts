@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { loadBacklog, next, readStory, writeStory, writeStoryState, type Story } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -26,6 +26,7 @@ import {
   writeCarryover,
 } from "./lib/run-queue-state.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
+import { refillFront } from "./lib/backlog-standing.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
@@ -1181,16 +1182,21 @@ const STANDING_EPIC = [
 
 type StandingWorld = World & { refill: string; lines: string[]; auditorExit: number };
 
+/** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, given priority 1. */
+const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
+
 /**
- * A world whose backlog holds only standing epic `opt.md`, due a refill. The run worktree is made with the epic in it,
- * as a checkout of main has; the refill's phase writes `added` there, and git answers the run branch's added files with
- * them; the auditor writes a log ending in its result line and exits `auditorExit`. Runs one plan.
+ * A world whose backlog holds standing epic `opt.md` and its written refill story (`REFILL_STORY`). The run worktree
+ * is made with the epic in it, as a checkout of main has; the refill's phase writes `added` there, and git answers the
+ * run branch's added files with them; the auditor writes a log ending in its result line and exits `auditorExit`.
+ * Runs one plan.
  */
 function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   const w = world([], opts) as StandingWorld;
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-  w.refill = next(loadBacklog(w.root)).refill!.id;
+  writeStory(w.root, REFILL_STORY);
+  w.refill = REFILL_STORY.id;
   w.lines = [];
   w.auditorExit = 0;
   w.limits = limitsOf({ ceiling: 98, stories: 1 }, opts.settings);
@@ -1228,14 +1234,22 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
 const written = (id: string, audit: "auto" | "review"): Story => storyOf(id, { epic: "opt.md", priority: null, kind: "dead-code", audit });
 
 describe("run-queue standing epics", () => {
-  it("writes a refill alone on main, plans it from the epic's Refill section with no planner or check, audits what it added, and records the outcome", async () => {
+  it("a refill story with a priority is picked at the top level by it, planned from the epic's Refill section with no planner and no plan check, and audited", async () => {
     const w = standingWorld([written("opt-a", "auto"), written("opt-b", "review")], { settings: { checker: { model: "fable", effort: "medium" } } });
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const id = w.refill;
-    const file = `${STORIES_DIR}/${id}.md`;
-    assert.deepEqual(w.mainGit[0], ["add", "--", file]);
-    assert.deepEqual(w.mainGit[1], ["commit", "-m", `refill ${id}: written for opt.md`, "--", file], "the refill story is committed alone, before its run");
+    assert.equal(next(loadBacklog(w.root)).story?.id, id, "next names the refill story at the top level");
+    const plans: string[] = [];
+    const hook = w.gitHook!;
+    w.gitHook = (cwd, args) => {
+      const plan = planFile(cwd, id);
+      if (cwd !== w.root && args[0] === "commit" && plan !== null) plans.push(readFileSync(plan, "utf8"));
+      return hook(cwd, args);
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a[2]?.startsWith(`refill ${id}: written`)), "the runner writes no refill story");
+    assert.equal(readStory(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
     assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md`));
+    assert.match(plans[0] ?? "", /^\*\*Epic:\*\* `opt\.md` \(refill\)$/m, "the plan names the standing epic");
     assert.ok(w.commits.includes(`${id}: planned: 1 phase(s), refill plan from the epic`), w.commits.join("\n"));
     assert.deepEqual(w.phases, [`${id}:P1`]);
     assert.deepEqual(

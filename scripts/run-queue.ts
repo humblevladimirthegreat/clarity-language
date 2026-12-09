@@ -25,8 +25,8 @@
 //   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
 //              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
 //   --parallel N  how many stories may be under way at once, 1 (the default) to 4: another starts in its own slot when
-//              `next` finds one that shares no epic and no `after` path with any story under way, and no refill runs
-//              beside another story. Each slot gets the whole unit cap; the slots' writes in the main checkout and their
+//              `next` finds one that shares no epic and no `after` path with any story under way, and no refill story
+//              runs beside another story. Each slot gets the whole unit cap; the slots' writes in the main checkout and their
 //              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
@@ -140,7 +140,6 @@ import {
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
 import { Mutex, carried, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
-import { refillStory } from "./lib/run-queue-standing.ts";
 import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
@@ -501,8 +500,6 @@ export class QueueRun {
   private cloudLines: string[] = [];
   /** The one store every run is read and written through. */
   readonly store: RunStore;
-  /** A refill `pick` chose, by id, until `planRefill` writes its story file: its run reads as `todo` (`get`). */
-  readonly refills = new Map<string, Story>();
 
   /**
    * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
@@ -617,12 +614,9 @@ export class QueueRun {
     if (this.cloudLines.length > CLOUD_LOG_LINES) this.cloudLines.splice(0, this.cloudLines.length - CLOUD_LOG_LINES);
   }
 
-  /** Story `id`'s run as the store holds it; a refill `pick` chose whose story file is not written yet, as `todo`. */
+  /** Story `id`'s run as the store holds it. */
   get(id: string): StoryRun {
-    const refill = this.refills.get(id);
-    if (!refill) return this.store.get(id);
-    const { status: _status, ...spec } = refill;
-    return { id, spec, life: { status: "todo" } };
+    return this.store.get(id);
   }
 
   /**
@@ -641,7 +635,7 @@ export class QueueRun {
 
   /** Writes the cloud story's log lines since its last write, at a boundary where the story ends its slot. */
   flush(id: string): void {
-    if (id === this.mode.logStory() && this.cloudLines.length && !this.refills.has(id)) this.update(id, (run) => run);
+    if (id === this.mode.logStory() && this.cloudLines.length) this.update(id, (run) => run);
   }
 
   /**
@@ -857,14 +851,15 @@ export class QueueRun {
    * The story to run: one already under way (past `todo`, or stopped) and not in a slot first, so a stop or a reload
    * carries on where it was, and `--resume` takes up each of several; then a story a phase's `BLOCKED` parked whose
    * decisions are settled on main, and with `--resume` also one parked before planning whose readiness holds; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
-   * `slotBlock` holds back is passed over with its reason, and so is a due refill. A global story is passed over while
+   * `slotBlock` holds back is passed over with its reason: no story starts beside a refill story under way, and a refill
+   * story waits while any story is under way, a held one that waits included. A global story is passed over while
    * `parallel` is above 1 (`parallelBlock`), whatever is busy. A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
    * A held cloud record (the record's `held`, not the state file's) counts as under way too, but never holds back a
    * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
    * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
-   * up; any other, a refill included, is a start, which `fill` holds back while a stop holds (`takenUp`).
+   * up; any other, a refill story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
    */
   pickNext(backlog: Backlog): string | null {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));
@@ -892,15 +887,9 @@ export class QueueRun {
     // one parked before planning comes through `next`.
     const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r));
     if (back) return back.id;
-    const result = next(backlog, { exclude: held, refill: busy.length || waiting.size ? "a story is under way" : null });
+    const result = next(backlog, { exclude: held });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
-    if (result.story || result.refill || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
-    // A refill's story is written when it starts (`planRefill`), so a run that ends before it leaves nothing behind.
-    if (result.refill) {
-      const refill = refillStory(result.refill);
-      this.refills.set(refill.id, refill);
-      return refill.id;
-    }
+    if (result.story || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
     return result.story?.id ?? null;
   }
 
@@ -1025,9 +1014,8 @@ export class QueueRun {
 
   /**
    * The order story `id` was first taken up: its state file's `takenUp`, in milliseconds, kept across a reload and
-   * `--resume`. A story with none is given one now and written through the store; a refill not written yet keeps it
-   * here until `planRefill` writes its story file (`writeTakenUp`). Only a story the mode may write
-   * the state of is written (`RunMode.mayWriteState`).
+   * `--resume`. A story with none is given one now and written through the store (`writeTakenUp`). Only a story the
+   * mode may write the state of is written (`RunMode.mayWriteState`).
    */
   seqOf(id: string): number {
     const known = this.seqs.get(id);
@@ -1043,10 +1031,10 @@ export class QueueRun {
     return seq;
   }
 
-  /** Writes story `id`'s `seq` as its `takenUp`, once its story file is written; a story with a `takenUp` keeps it. */
+  /** Writes story `id`'s `seq` as its `takenUp`; a story with a `takenUp` keeps it. */
   writeTakenUp(id: string): void {
     const seq = this.seqs.get(id);
-    if (seq === undefined || this.refills.has(id)) return;
+    if (seq === undefined) return;
     const at = new Date(seq).toISOString();
     this.update(id, (run) => (run.life.takenUp !== undefined ? run : takeUp(asOpen(run), at)));
   }

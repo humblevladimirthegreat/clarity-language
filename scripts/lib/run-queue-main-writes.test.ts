@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { loadBacklog, next, readStory, writeStory } from "./backlog.ts";
+import { readStory, writeStory } from "./backlog.ts";
+import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { addLone, world, limitsOf, type World } from "./run-queue-world.ts";
@@ -55,7 +56,7 @@ const STANDING_EPIC = [
   "",
 ].join("\n");
 
-/** A world whose backlog holds only standing epic `opt.md`, due a refill; returns it with the refill's id. */
+/** A world whose backlog holds standing epic `opt.md` and its written refill story, priority 1; returns it with the story's id. */
 function refillWorld(): { w: World; id: string } {
   const w = world([]);
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
@@ -69,7 +70,9 @@ function refillWorld(): { w: World; id: string } {
     writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
-  return { w, id: next(loadBacklog(w.root)).refill!.id };
+  const id = "opt-refill-2026-12-05";
+  writeStory(w.root, { ...refillFront("opt.md"), id, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+  return { w, id };
 }
 
 describe("run-queue writes on main", () => {
@@ -124,12 +127,7 @@ describe("run-queue writes on main", () => {
     assert.ok(w.mainGit.some((a) => a.join(" ") === `reset -q -- ${STORIES_DIR}/solo.md`), "the story file is unstaged");
   });
 
-  it("bug D: a refused commit of a refill story on main, or of its plan in the run worktree, stops with git's message", async () => {
-    const main = refillWorld();
-    refusing(main.w, (cwd, args) => cwd === main.w.root && args[0] === "commit" && args[2] === `refill ${main.id}: written for opt.md`);
-    assert.equal(await new QueueRun(main.w.deps, { resume: false }).run(), 3);
-    assert.match(main.w.story(main.id).stop!.reason, new RegExp(`committing the refill story on main failed: ${REFUSED}`));
-    assert.equal(main.w.agents.length, 0);
+  it("bug D: a refused commit of a refill story's plan in the run worktree stops with git's message", async () => {
     const run = refillWorld();
     refusing(run.w, (cwd, args) => cwd !== run.w.root && args[0] === "commit");
     assert.equal(await new QueueRun(run.w.deps, { resume: false }).run(), 3);

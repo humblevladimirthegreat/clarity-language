@@ -9,32 +9,13 @@ import { basename, dirname, join, relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
-import { parseStoryText, writeStory, type Story, type StoryState } from "./backlog.ts";
-import { REFILL_COMMIT_PREFIX, refillPlanText, refillStoryFront } from "./backlog-standing.ts";
+import { parseStoryText, type Story, type StoryState } from "./backlog.ts";
+import { refillPlanText } from "./backlog-standing.ts";
 import { epicFile, newPlanFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { changedFiles, type GitResult } from "./run-queue-procs.ts";
 
-/** A refill `next` names: the standing epic and the refill story's id. */
-export type Refill = { epic: string; id: string };
-
 /** A refill's outcome, as its story's state file keeps it for the refinement report's last-refill line and the runner UI. */
 export type RefillOutcome = NonNullable<StoryState["refill"]>;
-
-/** The refill story `next` names, before it is written: the frontmatter of `refillStoryFront` and a one-line body. */
-export function refillStory(refill: Refill): Story {
-  const body = `The refill of the standing epic \`${refill.epic}\`: research it and write its next stories. Its plan comes from the epic's \`## Refill\` section.\n`;
-  return { ...refillStoryFront(refill.epic), id: refill.id, body };
-}
-
-/**
- * Writes the refill story's file in the main checkout `root`, and returns its repo-relative path with the message of
- * the commit that holds it alone (`refill <id>: written for <epic>`); null when the file is already there.
- */
-export function writeRefillStory(root: string, story: Story): { file: string; message: string } | null {
-  if (existsSync(storyFile(root, story.id))) return null;
-  writeStory(root, story);
-  return { file: relative(root, storyFile(root, story.id)), message: `${REFILL_COMMIT_PREFIX}${story.id}: written for ${story.epic}` };
-}
 
 /**
  * Writes the refill story's plan in the run worktree `cwd`, from its standing epic's `## Refill` section
