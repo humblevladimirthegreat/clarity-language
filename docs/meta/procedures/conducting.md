@@ -244,7 +244,7 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    - `shape`: no **May edit** line, an agent line without `model` or effort, or an item that tells the worker to commit
    - `link`: a same-page link in the unit's paragraph to a section the plan does not have
    - `cite`: a cite that names no epic file or no section of it, or a procedure cite on the agent line whose page, task or id does not resolve ([cites](planning.md#cites))
-   - `procedure`: a *Procedure* part over the size the brief generator allows; the planner cites by id where a task is too much
+   - `procedure`: a *Procedure* part over `PROCEDURE_WARN_TOKENS` in `scripts/lib/brief-procedure.ts`; the planner cites by id where a task is too much
    - `checks`: a step of the plan's *Checks* that runs `round-trip -- --check` after `--lower` of the same kind, or `npm test --` before the full `verify`: both repeat a check of the [commit order](#commits)
 
 #### Step 2, what the brief carries: the item and its files
