@@ -39,7 +39,7 @@ import { throughAntecedent } from "./steps.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
+import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -126,6 +126,14 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // adverb detail, before its series' row: "Every vowel takes `-r` there" (verb-and-stance-joins.md#standalone-stance-joins).
   if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "r" && !standalone && here.ctx.blanks.has(word)) {
     here.reading.claim.details.push(detailOf(key, word, "adverb"));
+    return;
+  }
+  // An asked `har` (`yel har zahelan vowurol.`) is the *when?* blank: a blank in the occasion place, where an `/h/`
+  // adverb such as `hanurul` sits, and no restrictor frame (fill-ask-jobs.md#when). One with occasions before it keeps
+  // the frame the scope stage filed (scope.ts `clauseFrames`).
+  const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
+  if (word.pos === "h" && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
+    here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb"), hosted: buildHeadTerm(word, here, clause) });
     return;
   }
   const restrictor = occasionOf(word, here, clause);
@@ -907,7 +915,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (act) act.values.ask = ask.kind;
     }
   }
-  // The asked restrictor (`yel har …`, fill-ask-jobs.md#when) is the blank: its frame carries the question type too.
+  // The asked `/w/` restrictor (`yel war guzemel …`, fill-ask-jobs.md#when) is the blank: its frame carries the question
+  // type too. An asked `har` is a blank detail, no frame (readH).
   const gaps = new Map((info?.asks ?? []).flatMap((ask) => (ask.kind === "fillAsk" || ask.kind === "rhetorical" ? ask.gaps.map((gap) => [gap, ask.kind] as const) : [])));
   if (gaps.size) markAsked(out, gaps);
   for (const answer of info?.answers ?? []) {

@@ -306,7 +306,8 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
       if (pos === "h") found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:h" : "lexReading:ability", word);
       break;
     case "restrictor":
-      found = pos === "h" ? frame("lexReading:restrictor", word) : undefined;
+      // Under a question a bare `har` asks *when?*: the blank, no frame (fill-ask-jobs.md#when, more-occasions.md).
+      found = pos === "h" && !blanks.has(word) ? frame("lexReading:restrictor", word) : undefined;
       break;
     case "number":
       // A numeric prefix on `/th/` is a stance word built on its root (speech-manner.md#speech-manner), not a number.
@@ -483,7 +484,9 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   const listed = new Set([...occasions.values()].flat());
   clause.units.forEach((unit) => {
     if (unit.kind === "h" && !listed.has(unit.unit.word)) {
-      for (const found of wordFrames(unit.unit, tables, blanks)) {
+      // An asked restrictor with occasions before it (`yel heyaham hanurul hor zayan vowurol.`, more-occasions.md) keeps
+      // its frame, which holds the list the listener picks from; a bare one is the blank.
+      for (const found of wordFrames(unit.unit, tables, occasions.has(unit.unit.word) ? NO_BLANKS : blanks)) {
         const list = occasions.get(found.word);
         frames.push(list && found.key === "lexReading:restrictor" ? { ...found, occasions: list } : found);
       }
