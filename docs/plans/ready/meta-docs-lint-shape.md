@@ -1,6 +1,6 @@
 # The shape and content lint fails the build
 
-**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, `AGENTS.md` is held as an agent definition is: its content findings fail and its size is held to its cap in `scripts/lib/meta-docs-agent-caps.json` (medium, not flagged).
+**Status:** READY, 2026-12-09, planned by the run queue. *Decided by agent:* 2026-12-09, `AGENTS.md` is held as an agent definition is: its content findings fail and its size is held to its cap in `scripts/lib/meta-docs-agent-caps.json` (medium, not flagged); 2026-12-09, the eleven `CONTENT_ALLOW` entries of L2, each a threshold or timeout a rule states, with its `why` (high, not flagged).
 
 **Epic:** `meta-docs-trim.md`, part 5, the shape and content lint (story `meta-docs-lint-shape.md`, all of it)
 
