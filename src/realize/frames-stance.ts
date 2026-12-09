@@ -252,7 +252,8 @@ function coverPairs(view: MeaningReading): (readonly [number, number])[] {
 
 /**
  * A stance list (verb-and-stance-joins.md#stance-joins): its stance words or hinges (each with its condition), then its `/th/` join right after them, with
- * nothing between (verb-and-stance-joins.md#stance-join-reach). The join's polarity frame is the join word itself.
+ * nothing between (verb-and-stance-joins.md#stance-join-reach). The join's polarity frame, or a ranking join's own scope
+ * frame (`binder`, on the list's key: `thuol`), is the join word itself; any other frame on the join has no rule.
  * Each member's index in `frames` goes into `members`, so the claim does not write it again. Given `clauses`, a hinge
  * whose condition is a clause is written bare, and its clause goes into `clauses` for the caller to write its stand-in
  * word after the join (verb-and-stance-joins.md#stance-join-before-barl: `thahum thul blarl`).
@@ -260,7 +261,7 @@ function coverPairs(view: MeaningReading): (readonly [number, number])[] {
 export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, tables: ClassifyTables, members: Set<number>, clauses?: ClauseTerm[]): string {
   const held: ClauseTerm[] = [];
   if (list.details?.length) throw new Unrealized("noRule", "a stance list with a /w/ word before its join");
-  if (list.inner?.some((frame) => frame.key !== list.key || frame.family !== "polarity")) throw new Unrealized("noRule", "a stance list with a frame on its join");
+  if (list.inner?.some((frame) => frame.key !== list.key || (frame.family !== "polarity" && frame.family !== "binder"))) throw new Unrealized("noRule", "a stance list with a frame on its join");
   const words = list.members.map((member) => {
     const index = "family" in member ? view.frames.indexOf(member) : -1;
     if (index >= 0 && isHinge(member as MeaningFrame)) {
