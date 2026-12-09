@@ -63,6 +63,14 @@ describe("realizer: the pronoun term entry", () => {
     assert.ok("ageben" in out && out.ageben === "zahelan dwuder varuyol.", JSON.stringify(out));
   });
 
+  it("writes a new one on -l after a literal span as the pointer (spans-as-words.md#span-noun)", () => {
+    const [cite, view] = project(readTurn("zazozon d<kimchi> vayebel. zalazun dwudel vayebel.", tables), tables);
+    const before = realize(cite!, tables);
+    assert.ok("ageben" in before && before.ageben === "zazozon d<kimchi> vayebel.", JSON.stringify(before));
+    const out = realize(view!, tables, { context: [before] });
+    assert.ok("ageben" in out && out.ageben === "zalazun dwudel vayebel.", JSON.stringify(out));
+  });
+
   it("writes a role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was)", () => {
     for (const text of [
       "zazozon vowurol. zwozer vehohel.",

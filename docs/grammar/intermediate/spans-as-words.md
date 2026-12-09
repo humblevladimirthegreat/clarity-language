@@ -152,7 +152,13 @@ A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) 
 
 The same holds for a loan word or any other span. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwuder vayebel.</code> (*Azozon saw kimchi. Alazun saw it.*), `dwuder` is the kimchi.
 
-With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again. In <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code> (*Azozon saw kimchi. Alazun saw some too.*), `dwudel` is different kimchi.
+With `-l` in place of `-r`, `dwudel` is [another one](/pronouns#a-new-one) of what the span holds: a new thing of that kind, where `dwuder` is the same one again. Here `dwudel` is different kimchi:
+
+> <code>zazozon d&lt;kimchi&gt; vayebel. zalazun dwudel vayebel.</code>
+>
+> z-Azozon | d-OPAQUE["kimchi"] | v-see . z-Alazun | d-←episode-patient.same.new | v-see
+>
+> "Azozon saw kimchi. Alazun saw some too."
 
 An aside gives role pointers nothing to point back to. A [tag](tag-pronouns.md#naming-with-a-tag), the label you choose for a person or thing, does not hold outside a cite or an aside it was assigned in, and a pointer outside never reaches a word inside one.
 

@@ -104,6 +104,9 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   }
   if (values.ending === "l") {
     const copied = term.antecedent;
+    // A role pointer on **-l** after a literal span (spans-as-words.md#span-noun: `dwudel`) is a new one of what the
+    // pointer names, glossed as the pointer and `.new`, since the span has no noun to copy.
+    if (copied.kind === "literal" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.new`;
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
     return thingLeaf(copied, pos, ending, tables);
   }
