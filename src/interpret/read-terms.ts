@@ -9,6 +9,7 @@ import { type Here, link, thing, termValues, unread, frameOf, detailOf, wordValu
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame } from "./types.js";
+import { detailNumber, isUnitWord } from "./value.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -278,8 +279,25 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   const details: Detail[] = [];
   if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount"));
   for (const adj of hosted.adjs ?? []) details.push(adjDetail(adj, here, clause));
-  addDetails(term, details);
+  addDetails(term, unitAmounts(details));
   return term;
+}
+
+/**
+ * A `/ɡ/` stock unit word on a noun with a number right after it: the number counts the unit, not the noun
+ * (`zodozel gozerom g+2`, *a two-meter dog*; measures-and-percent.md#measure-phrases), so it nests as the unit's own
+ * detail. The parser lists both as sibling adjectives; a number after any other adjective stays a sibling.
+ */
+function unitAmounts(details: Detail[]): Detail[] {
+  const out: Detail[] = [];
+  for (const detail of details) {
+    const unit = out.at(-1);
+    const word = unit?.words.length === 1 ? unit.words[0]! : undefined;
+    if (unit && word && word.pos === "g" && isUnitWord(word) && !unit.hosted && !unit.details?.some((d) => detailNumber(d)) && detailNumber(detail)) {
+      unit.details = [...(unit.details ?? []), detail];
+    } else out.push(detail);
+  }
+  return out;
 }
 
 /** A `/ɡ/` on a noun or a clause-level adjective: a detail, or a frame nested under the adjective (rule 2). */
@@ -327,7 +345,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
   const predicate = predicateAdjs(clause, pkg.adjs);
   const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
-  const details = unpickStandIn([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause)), pkg.head, here);
+  const details = unpickStandIn(unitAmounts([...(pkg.glAdj ? [pkg.glAdj] : []), ...own].map((adj) => adjDetail(adj, here, clause))), pkg.head, here);
   if (predicate.length) {
     const claim = thing(predicate.at(-1)!.word);
     if (claim.kind === "thing") resumedRelation(predicate.at(-1)!.word, here, claim.values);

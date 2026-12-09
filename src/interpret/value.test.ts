@@ -58,6 +58,13 @@ describe("measureValue", () => {
     assert.equal(measure.unit, meter.kind === "thing" ? meter.root : "");
     assert.equal(measureValue(readText("zazozon bozerom vowurol.", tables)[0]!.claim.roles.b!), undefined);
   });
+
+  it("measures-and-percent.md#measure-phrases: a `/ɡ/` unit on a noun is the measure, not the noun", () => {
+    const dog = readText("zazozon dodozel gozerom g+2 vayebel.", tables)[0]!.claim.roles.d!;
+    assert.equal(measureValue(dog), undefined);
+    const meter = dog.kind === "thing" ? dog.details[0]! : undefined;
+    assert.deepEqual(measureValue(meter!), { unit: "ozero", amount: { kind: "scalar", value: 2 } });
+  });
 });
 
 describe("samePayload", () => {

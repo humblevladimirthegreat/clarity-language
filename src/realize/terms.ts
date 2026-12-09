@@ -357,9 +357,14 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
 
 /** A term's plain adjectives, each with its degree words, after the head (clause.md#adjectives-ɡ). */
 export function adjectives(details: readonly MeaningDetail[] | undefined, tables: ClassifyTables, plainNoun = false): string[] {
-  return (details ?? []).map((detail, i, all) =>
-    attempt(detail.key, () => adjective(detail, all[i - 1], plainNoun, tables), PLACEHOLDER),
-  );
+  return (details ?? []).flatMap((detail, i, all) => {
+    // A stock unit holding its amount (measures-and-percent.md#measure-phrases: `zodozel gozerom g+2`, *a two-meter
+    // dog*): the unit, then its number right after it, both among the noun's adjectives.
+    const amount = unitAmount(detail);
+    if (!amount) return [attempt(detail.key, () => adjective(detail, all[i - 1], plainNoun, tables), PLACEHOLDER)];
+    const bare = { ...detail, details: detail.details!.filter((d) => d !== amount) };
+    return [attempt(detail.key, () => adjective(bare, all[i - 1], plainNoun, tables), PLACEHOLDER), attempt(amount.key, () => adjective(amount, bare, false, tables), PLACEHOLDER)];
+  });
 }
 
 /** The grammar row that places a time hinge on a noun, by the hinge's key (dependents.md#time-hinges, as-of.md#as-of). */
@@ -367,6 +372,16 @@ const TIME_HINGE_ROWS: Readonly<Record<string, string>> = {
   "overlay:clause_hinge:*:as-of.ledger": "overlay.enam.g",
   "overlay:clause_hinge:*:after": "overlay.alam.g",
 };
+
+/**
+ * The amount a `/ɡ/` stock unit word holds as its own detail (measures-and-percent.md#measure-phrases), if it holds one:
+ * the reader nests a number as an adjective under an adjective only there; a `/w/` number on it is a degree.
+ */
+function unitAmount(detail: MeaningDetail): MeaningDetail | undefined {
+  if (detail.key !== "slot:adj" || detail.values.ending !== "m") return undefined;
+  const amounts = (detail.details ?? []).filter((d) => d.key === "lexReading:number" && d.kind === "adjective");
+  return amounts.length === 1 ? amounts[0] : undefined;
+}
 
 /** One of a term's adjectives, after `prev`, the one before it. */
 function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plainNoun: boolean, tables: ClassifyTables): string {
@@ -407,7 +422,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   }
   // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).
   if (detail.key === "lexReading:joinRelation") return joinRelationWord(detail, tables);
-  if (detail.key !== "slot:adj" && detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
+  if (detail.key !== "slot:adj" &&detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values.root, tables);
 }
 

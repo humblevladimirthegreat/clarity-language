@@ -140,17 +140,40 @@ export function termValue(term: Term): NumberValue | undefined {
   return word ? wordValue(word) : undefined;
 }
 
+/** The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`) are not units. */
+const STOCK_UNIT_ROOTS: ReadonlySet<string> = new Set([
+  "ozero", "ubere", "azero", "umuro", "umuda", "ogava", "uzule", "omowe", "owe", "ugoru",
+  "azuro", "ogoro", "amalo", "ovuva", "ebuvu", "evobo", "unoba", "awoba", "overo", "oduru",
+]);
+
+/** A stock unit word: a stock unit's root on **-m** (`ozerom`, *meter*; measures-and-percent.md#stock-units). */
+export function isUnitWord(word: LexWord): boolean {
+  return word.ending === "m" && word.reading === "ordinary" && word.family.kind === "content" && STOCK_UNIT_ROOTS.has(word.family.roots.join(""));
+}
+
 /**
- * The value of a measure phrase: a unit noun carrying one number word as a detail (measures-and-percent.md#measure-phrases).
- * Undefined when the term is not a noun with exactly one number detail of known value.
+ * The value of a measure phrase: a unit noun carrying one number word as a detail, or a `/ɡ/` unit word on a noun
+ * holding its amount as its own detail (`zodozel gozerom g+2`; measures-and-percent.md#measure-phrases).
+ * Undefined when it is neither, or has not exactly one number detail of known value.
  */
-export function measureValue(term: Term): MeasureValue | undefined {
-  if (term.kind !== "thing" || wordStem(term.head)) return undefined;
-  const numbers = term.details.map(detailNumber).filter((w): w is LexWord => w !== undefined);
+export function measureValue(term: Term | Detail): MeasureValue | undefined {
+  let unit: string;
+  let details: Detail[];
+  if ("construction" in term) {
+    const word = term.words.length === 1 ? term.words[0]! : undefined;
+    if (!word || !isUnitWord(word) || word.family.kind !== "content") return undefined;
+    unit = word.family.roots.join("");
+    details = term.details ?? [];
+  } else {
+    if (term.kind !== "thing" || wordStem(term.head)) return undefined;
+    unit = term.root;
+    details = term.details;
+  }
+  const numbers = details.map(detailNumber).filter((w): w is LexWord => w !== undefined);
   if (numbers.length !== 1) return undefined;
   const amount = wordValue(numbers[0]!);
   if (!amount) return undefined;
-  return { unit: term.root, amount, ...(approx(numbers[0]!) ? { approx: true as const } : {}) };
+  return { unit, amount, ...(approx(numbers[0]!) ? { approx: true as const } : {}) };
 }
 
 /** Two number words are the same kind of number: the same marker identity (a count, a rank, ...; numbers.md#markers). */
