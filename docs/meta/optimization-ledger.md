@@ -1100,3 +1100,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
+
+### OPT-041 The conductor passes on earlier phases' Inefficient lines
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `f32b1fd9e`, `tips-from_standing-refill-on-demand.md` #1a
+- **Cause:** a refill story fixture with no **Design authority:** line fails `next`'s readiness check; P3's C1 found it from failing tests and named it under *Inefficient*, but P4's conductor did not pass it on in E1's notes, and E1 found it again (about 40k weighted tokens); nothing told a conductor to read the *Inefficient* lines of earlier phases
+- **Change:** `.claude/agents/conductor.md`: in the bullet that says *write only the notes*, the conductor reads the *Inefficient* line of each earlier phase report of the plan and copies into a unit's notes any that touches its files, fixtures or checks
+- **Expected:** about 40k weighted tokens per run whose later phase repeats a cost an earlier phase's report named
+- **Watch:** conductors of a phase after one whose report's *Inefficient* line is not *none*: whether they read the earlier reports before the notes, whether a unit's notes carry a lesson that touches it, and whether a worker paid again for a cost an earlier report named
+- **Harm:** notes padded with lessons unrelated to the unit, or a conductor that spends more reading earlier reports than the notes save
+- **Probe:** `report /Inefficient: (?!none)/`
+- **Status:** trial
+- **Runs:**
