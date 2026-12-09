@@ -228,6 +228,12 @@ describe("selectIds", () => {
     assert.deepEqual(sound(selectIds(page, ["tools", "extra"])).lines, ["### Extra", "", "Sorting detail of the steps.", "", "## Tools", "", "Tool notes."]);
   });
 
+  it("takes an `<a id>` over an earlier heading whose slug spells the same id", () => {
+    const twice = parsePage("p.md", ["# P", "", "## One", "", "### Tools", '<a id="one-tools"></a>', "", "The first.", "", "## Tools", '<a id="tools"></a>', "", "The second."].join("\n"));
+    assert.deepEqual(sound(selectIds(twice, ["tools"])).lines, ["## Tools", '<a id="tools"></a>', "", "The second."]);
+    assert.equal(sound(selectIds(twice, ["one-tools"])).lines[0], "### Tools");
+  });
+
   it("fails on an unknown id with the page's section ids", () => {
     const result = selectIds(page, ["tools", "nowhere"]);
     assert.ok(isSelectionError(result));
