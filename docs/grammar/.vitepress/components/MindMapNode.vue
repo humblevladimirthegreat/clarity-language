@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineComponent, h, type PropType, type VNode } from 'vue'
 
-import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
+import type { Badge, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import type { LinkView } from '../lib/mind-map-layout.ts'
 
 const props = defineProps<{
@@ -32,7 +32,29 @@ function pairGlyph(n: number): string {
 }
 const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
 
-type BadgeItem = { order: false; family: string; text: string } | { order: true; text: string; name: string }
+type BadgeItem = { order: false; family: string; text: string; inner: Badge[] } | { order: true; text: string; name: string }
+
+/**
+ * The frames nested in a badge, each a chip inside its outer badge's chip, recursively. Its elements carry no
+ * scope id, so the style block reaches them through `:deep(.inner-badge)`.
+ */
+const InnerBadges = defineComponent({
+  name: 'InnerBadges',
+  props: { badges: { type: Array as PropType<Badge[]>, required: true } },
+  setup(innerProps): () => VNode {
+    return () =>
+      h(
+        'ul',
+        { class: 'inner-badges' },
+        innerProps.badges.map((badge, i) =>
+          h('li', { key: i, class: `inner-badge family-${badge.family}`, title: badge.family }, [
+            badge.text,
+            badge.inner?.length ? h(InnerBadges, { badges: badge.inner }) : null,
+          ]),
+        ),
+      )
+  },
+})
 
 /**
  * The badges in their order, with an *order not settled* marker after the later badge of each `unordered` pair:
@@ -42,7 +64,7 @@ const badgeItems = computed<BadgeItem[]>(() => {
   const { badges, unordered } = props.node
   const items: BadgeItem[] = []
   badges.forEach((badge, i) => {
-    items.push({ order: false, family: badge.family, text: badge.text })
+    items.push({ order: false, family: badge.family, text: badge.text, inner: badge.inner ?? [] })
     for (const [a, b] of unordered) {
       const first = Math.min(a, b)
       const last = Math.max(a, b)
@@ -111,7 +133,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
         :title="item.order ? item.name : item.family"
       >
         <template v-if="item.order"><span aria-hidden="true">{{ item.text }}</span><span class="sr-only">{{ item.name }}</span></template>
-        <template v-else>{{ item.text }}</template>
+        <template v-else>{{ item.text }}<InnerBadges v-if="item.inner.length" :badges="item.inner" /></template>
       </li>
     </ul>
     <ul v-if="node.crossLinks.length" class="links" aria-label="links">
@@ -239,6 +261,28 @@ function linkName(link: CrossLink, label: string, where: string): string {
   font-weight: 400;
 }
 .badges li.family-unknown {
+  border-color: var(--vp-c-warning-1);
+  background: var(--vp-c-warning-soft);
+}
+.badges :deep(.inner-badges) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin: 0 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  vertical-align: baseline;
+}
+.badges :deep(.inner-badge) {
+  margin: 0;
+  padding: 0 0.3rem;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 0.68rem;
+}
+.badges :deep(.inner-badge.family-unknown) {
   border-color: var(--vp-c-warning-1);
   background: var(--vp-c-warning-soft);
 }
