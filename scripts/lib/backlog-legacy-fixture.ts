@@ -1,0 +1,135 @@
+/**
+ * A small backlog in a git repository of its own, for the tests that read today's backlog files: stories in both story
+ * folders, state files, two epics, a cloud record and a run branch on the remote, committed in dated commits by each
+ * kind of author a priority can have. `legacyFixture` builds it in a new temp folder and returns what a reader should
+ * find there; the caller removes the folder.
+ */
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { type Story, storyText } from "./backlog.ts";
+import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { writeCloudRecord } from "./run-story-record.ts";
+
+/** A priority a reader should find: its value, who set it, and the ISO time of the commit that set it. */
+export type FixturePriority = { value: number; by: string; at: string };
+
+/** What a reader should find for one story of the fixture. */
+export type FixtureStory = { folder: string; status: string; priority: FixturePriority | null; skipRetro: boolean; created: string };
+
+/** The fixture: its root, and the values a reader of it should return. */
+export type LegacyFixture = {
+  /** The repository's root, a new folder under the system's temp folder. */
+  root: string;
+  /** Each story by id. */
+  stories: Record<string, FixtureStory>;
+  /** Each epic by file name. */
+  epics: Record<string, { folder: string; priority: FixturePriority | null; created: string }>;
+  /** The story whose state file does not fit its status, and that state file's repo-relative path. */
+  misfit: { id: string; file: string };
+  /** The ids with a cloud record, and the `origin/run/*` branches. */
+  blocking: { cloud: string[]; branches: string[] };
+};
+
+/** The commit times, one a day, as the ISO strings a reader returns. */
+const DAY = (n: number): string => `2026-01-${String(n).padStart(2, "0")}T10:00:00.000Z`;
+
+// Long enough that a change of one frontmatter line leaves the file a rename of itself.
+const BODY = ["# The story", "", "The first paragraph says what the story is for, in a full line of text.", "", "The second paragraph names what is in scope and what is left out of it.", "", "The third paragraph says how the work is checked before it is merged.", ""].join("\n");
+
+/** Builds the fixture repository and returns it with the values a reader should find. */
+export function legacyFixture(): LegacyFixture {
+  const root = mkdtempSync(join(tmpdir(), "backlog-legacy-"));
+  const git = (args: string[], env: Record<string, string> = {}): void => {
+    execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
+  };
+  const write = (rel: string, text: string): void => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  };
+  const story = (dir: string, id: string, front: Partial<Story>): void => {
+    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id, body: BODY }));
+  };
+  const state = (dir: string, id: string, value: unknown): void => write(`${dir}/${id}.state.json`, `${JSON.stringify(value, null, 2)}\n`);
+  const epic = (dir: string, name: string, priority: number | null): void => {
+    write(`${dir}/${name}`, [`# ${name}`, "", ...(priority === null ? [] : [`**Priority:** ${priority}`]), "**Depends on:** nothing", "", "## Summary", "", "What the epic is for.", ""].join("\n"));
+  };
+  /** Commits everything at `at`, with a Claude co-author trailer when `ai`. */
+  const commit = (at: string, subject: string, ai = false): void => {
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", ai ? `${subject}\n\nCo-Authored-By: Claude <noreply@anthropic.com>` : subject], { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at });
+  };
+
+  git(["init", "-q", "-b", "main"]);
+  git(["config", "user.name", "t"]);
+  git(["config", "user.email", "t@t"]);
+  git(["config", "commit.gpgsign", "false"]);
+  git(["config", "core.hooksPath", "/dev/null"]);
+
+  // Day 5, the user: two open stories, one that will be done, and both epics.
+  write(".gitignore", "tmp/\n");
+  story(STORIES_DIR, "alpha", { epic: "paced.md", priority: 2 });
+  story(STORIES_DIR, "bare", {});
+  story(STORIES_DIR, "finished", { priority: 7 });
+  epic(EPICS_READY_DIR, "paced.md", 3);
+  epic(EPICS_REFINING_DIR, "open.md", null);
+  commit(DAY(5), "backlog: the first stories");
+
+  // Day 6, an agent: a planned story with its state file, and a new priority for the epic.
+  story(STORIES_DIR, "planned", { status: "planned", priority: 1 });
+  state(STORIES_DIR, "planned", { phases: ["1", "2"], phase: "1" });
+  epic(EPICS_READY_DIR, "paced.md", 1.5);
+  commit(DAY(6), "refine the backlog", true);
+
+  // Day 7, the auditor: a story it gave a priority, with `skipRetro`.
+  story(STORIES_DIR, "audited", { priority: 4, skipRetro: true });
+  commit(DAY(7), `${PRIORITY_COMMIT_PREFIX.audit}audited: auto, priority 4`);
+
+  // Day 8, the runner: a carryover story.
+  story(STORIES_DIR, "carried", { priority: 2.5, from: "alpha" });
+  commit(DAY(8), `alpha: planned: 2 phase(s), ${CARRYOVER_COMMIT_NOTE}carried`);
+
+  // Day 9, the runner UI: a new priority for the story that will be done.
+  story(STORIES_DIR, "finished", { priority: 5 });
+  commit(DAY(9), "finished.md: priority 5 (runner UI)");
+
+  // Day 10, the runner: that story done, moved to the done folder with a state file. Its priority is still day 9's.
+  mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+  renameSync(join(root, STORIES_DIR, "finished.md"), join(root, DONE_STORIES_DIR, "finished.md"));
+  story(DONE_STORIES_DIR, "finished", { status: "done", priority: 5 });
+  state(DONE_STORIES_DIR, "finished", { phases: ["1"], finished: ["1"], sessions: ["s1"] });
+  commit(DAY(10), "finished: done");
+
+  // Day 11, the runner: a `todo` story whose state file holds a planned story's fields.
+  story(STORIES_DIR, "misfit", {});
+  state(STORIES_DIR, "misfit", { phases: ["1"], phase: "1" });
+  commit(DAY(11), "misfit: stopped: the plan check failed");
+
+  // Not in the history: a cloud record (under the ignored `tmp/`) and remote branches, one of them a run's.
+  writeCloudRecord(root, "planned", { session: null, url: null, fired: null, watcher: null });
+  git(["update-ref", "refs/remotes/origin/main", "HEAD"]);
+  git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
+
+  const open = (status: string, priority: FixturePriority | null, created: string, skipRetro = false): FixtureStory => ({ folder: STORIES_DIR, status, priority, skipRetro, created });
+  return {
+    root,
+    stories: {
+      alpha: open("todo", { value: 2, by: "user", at: DAY(5) }, DAY(5)),
+      bare: open("todo", null, DAY(5)),
+      planned: open("planned", { value: 1, by: "agent", at: DAY(6) }, DAY(6)),
+      audited: open("todo", { value: 4, by: "auditor", at: DAY(7) }, DAY(7), true),
+      carried: open("todo", { value: 2.5, by: "runner-carryover", at: DAY(8) }, DAY(8)),
+      finished: { folder: DONE_STORIES_DIR, status: "done", priority: { value: 5, by: "ui", at: DAY(9) }, skipRetro: false, created: DAY(5) },
+      misfit: open("todo", null, DAY(11)),
+    },
+    epics: {
+      "paced.md": { folder: EPICS_READY_DIR, priority: { value: 1.5, by: "agent", at: DAY(6) }, created: DAY(5) },
+      "open.md": { folder: EPICS_REFINING_DIR, priority: null, created: DAY(5) },
+    },
+    misfit: { id: "misfit", file: `${STORIES_DIR}/misfit.state.json` },
+    blocking: { cloud: ["planned"], branches: ["origin/run/planned"] },
+  };
+}

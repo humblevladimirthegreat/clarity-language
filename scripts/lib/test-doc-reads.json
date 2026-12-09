@@ -57,7 +57,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "4b0a3145451b",
+    "hash": "e31977812557",
     "reads": []
   },
   "scripts/brief.test.ts": {
@@ -275,6 +275,18 @@
       "docs/grammar/"
     ]
   },
+  "scripts/lib/backlog-commands.test.ts": {
+    "hash": "cf569d3aefa7",
+    "reads": []
+  },
+  "scripts/lib/backlog-legacy.test.ts": {
+    "hash": "e00698440cf3",
+    "reads": []
+  },
+  "scripts/lib/backlog-migrate.test.ts": {
+    "hash": "e8642f79a0f7",
+    "reads": []
+  },
   "scripts/lib/backlog-queue.test.ts": {
     "hash": "13ba4f659e8a",
     "reads": [
@@ -288,6 +300,10 @@
       "docs/backlog/stories/r.md"
     ]
   },
+  "scripts/lib/backlog-record.test.ts": {
+    "hash": "f949d4e49fb8",
+    "reads": []
+  },
   "scripts/lib/backlog-refill.test.ts": {
     "hash": "cdea36a48539",
     "reads": []
@@ -296,8 +312,36 @@
     "hash": "075d0387f075",
     "reads": []
   },
+  "scripts/lib/backlog-snapshot.test.ts": {
+    "hash": "0970e3581d64",
+    "reads": []
+  },
   "scripts/lib/backlog-standing.test.ts": {
     "hash": "b3221e1e550e",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-contract.test.ts": {
+    "hash": "0a64d5938431",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-procs.test.ts": {
+    "hash": "d87941a3871f",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-scan.test.ts": {
+    "hash": "9c18c3a7979e",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-snapshot.test.ts": {
+    "hash": "e71ccfd527c3",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-wiring.test.ts": {
+    "hash": "b687647efc6d",
+    "reads": []
+  },
+  "scripts/lib/backlog-store.test.ts": {
+    "hash": "68480b37bed1",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {

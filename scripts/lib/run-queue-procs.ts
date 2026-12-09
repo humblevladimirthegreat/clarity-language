@@ -362,6 +362,16 @@ export function gitRaw(cwd: string, ...args: string[]): GitResult {
   return { ok: false, out: (stderr.trim() || stdout.trim() || r.error?.message) ?? "", reason: classifyGit(exit, stderr, stdout) };
 }
 
+/** `gitRaw` with `input` on git's stdin: for the commands that read their work from it (`hash-object --stdin-paths`, `mktree`). */
+export function gitInput(cwd: string, input: string, ...args: string[]): GitResult {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8", input });
+  const stdout = r.stdout ?? "";
+  const stderr = r.stderr ?? "";
+  if (r.status === 0) return { ok: true, out: stdout };
+  const exit = r.error ? null : (r.status ?? 128);
+  return { ok: false, out: (stderr.trim() || stdout.trim() || r.error?.message) ?? "", reason: classifyGit(exit, stderr, stdout) };
+}
+
 /** One git command in `cwd`. */
 export function git(cwd: string, ...args: string[]): GitResult {
   const r = gitRaw(cwd, ...args);
