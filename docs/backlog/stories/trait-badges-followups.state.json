@@ -5,6 +5,7 @@
   "phase": "1",
   "rest": false,
   "small": true,
+  "finished": [],
   "spent": [
     {
       "step": "planning",
