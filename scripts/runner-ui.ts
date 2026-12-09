@@ -255,7 +255,7 @@ function priority(root: string, body: Record<string, unknown>, commitStory: Comm
 
 /**
  * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`), then commits its file alone through
- * `commitStory`, as `docs/meta/procedures/queues.md#the-runner-ui` says. Refused once the story's `spent` has a `retro`
+ * `commitStory`, its subject ending `(runner UI)`. Refused once the story's `spent` has a `retro`
  * entry, recorded or skipped, since the field no longer changes anything; a value the file already holds is no change
  * and no commit.
  */
@@ -286,7 +286,7 @@ function skipRetro(root: string, body: Record<string, unknown>, commitStory: Com
 
 /**
  * Sets (`on` true) or clears the settings file's `stopAfter` for story `name` (`{ name, on }`), as
- * `docs/meta/procedures/queues.md#the-runner-ui` says: a set writes `name`, moving the mark off any other story; a clear
+ * `docs/meta/procedures/queues.md#the-settings-file` says: a set writes `name`, moving the mark off any other story; a clear
  * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
  * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
  */

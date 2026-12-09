@@ -59,7 +59,7 @@ When the ceiling stops a run, the runner tells the user the reading, the forecas
 ## Conductor
 <a id="conductor"></a>
 
-The conductor reads the sections of [conducting.md](conducting.md) a conductor uses (*Open decisions*, with *Audited epics* only for an audited epic's plan; *Stop and alert*; *Phases*; *Running with subagents*; *Commits*; *Resuming* only when it resumes) and conducts the phase: baseline, briefs, checks, commits, consolidation. These things change, the first four because no user is there to answer:
+The conductor reads the sections of [conducting.md](conducting.md) its agent file, `.claude/agents/conductor.md`, lists, and conducts the phase: baseline, briefs, checks, commits, consolidation. These things change, the first four because no user is there to answer:
 
 - **No questions.** It never waits for the user. Where [conducting.md](conducting.md) says to tell the user something, it puts it in the [phase report](#phase-report).
 - **Stop and alert.** A [stop-and-alert](conducting.md#stop-and-alert) finding still stops the run. The conductor carries out the steps there up to telling the user, but moves no epic and edits no epic's or story's Open decisions; it returns `BLOCKED`, with the finding and the options it sees under the report's `## Open decisions` ([phase report](#phase-report)).
