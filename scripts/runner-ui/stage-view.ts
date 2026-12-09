@@ -124,15 +124,15 @@ export function itemReadiness(item: ReadinessItem): "no priority" | "not ready" 
 }
 
 /**
- * One line for an epic's head: its story count, its stories by stage (a story under way under its stage word, any
- * other under its file's status: `1 retro, 2 todo`), its total forecast phases and its spend.
+ * One line for an epic's head: its story count, its stories by status (any story in progress, under way or with a
+ * file's status past `todo`, counts as `running`: `1 running, 2 todo`), its total forecast phases, `~` before them as an
+ * estimate, and its spend.
  */
 export function epicSummary(stories: readonly SummaryStory[], live: readonly LiveStory[]): string {
   if (stories.length === 0) return "no open stories";
   const byStage = new Map<string, number>();
   for (const story of stories) {
-    const under = live.find((s) => s.id === story.id);
-    const word = under ? liveStage(under).word : story.status;
+    const word = story.status !== "todo" || live.some((s) => s.id === story.id) ? "running" : story.status;
     byStage.set(word, (byStage.get(word) ?? 0) + 1);
   }
   const stages = [...byStage].map(([word, n]) => `${n} ${word}`).join(", ");
@@ -143,6 +143,6 @@ export function epicSummary(stories: readonly SummaryStory[], live: readonly Liv
   const sized = stories.filter((story) => story.size !== null);
   const total = sized.reduce((sum, story) => sum + (story.size ?? 0), 0);
   const unsized = stories.length - sized.length;
-  const phases = `${total} phase${total === 1 ? "" : "s"}${unsized ? ` (${unsized} unsized)` : ""}`;
+  const phases = `~${total} phase${total === 1 ? "" : "s"}${unsized ? ` (${unsized} unsized)` : ""}`;
   return `${count} · ${stages} · ${phases} · spend ${spend({ points, unmeasured })}`;
 }

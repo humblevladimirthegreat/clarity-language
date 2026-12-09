@@ -737,7 +737,9 @@ describe("runner-ui page", () => {
     assert.equal(statusCellText(statusCell({ status: "planned" }, null, "held")), "planned (in cloud, held)");
     assert.equal(statusCellText(statusCell({ status: "todo" }, null, null)), "todo");
     const todo = { ...backlog, id: "t", status: "todo", size: null };
-    assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 retro, 2 todo · 2 phases (2 unsized) · spend 3");
+    assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 phases (2 unsized) · spend 3");
+    // A story in progress counts as running whatever its stage, under way or not.
+    assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 phases (1 unsized) · spend 3");
   });
 
   it("shows a stopped or held slot story in its backlog cell as its card does, not by its phase alone", () => {
