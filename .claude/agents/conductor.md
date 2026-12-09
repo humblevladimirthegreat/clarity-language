@@ -64,6 +64,8 @@ The worker that met one writes it up (problem, options, **Recommendation:** with
 - Review later: settle it, give it its own commit, *`name.md`: decide <topic> (agent, <confidence>)* with the plan's filename, and add it under *Decided by agent:* on the plan's Status line.
 - Blocking: never settle it, however sure you are. It is a stop-and-alert finding: write it up only under your report's `## Open decisions` ([Report](#report)). Run no `git mv`, set no `REFINING`, and edit neither the epic nor the story: the runner records the decision in the story's body on `main`, and the epic stays in `ready/`. Do the stop steps in `conducting.md` up to telling the user, and return `BLOCKED`.
 
+When the settled answer is a value the next worker can measure and you have not (a split point, a size, a count), settle the rule and its bounds, and let the worker pick the value by trying it. In `browser-checks` P1, a split point named without measuring failed and cost a continuation.
+
 When the plan's header has **Decisions:** *audited* (an audited epic), read *Audited epics* in `conducting.md` first: fewer decisions are blocking, and each one you settle that was blocking or review later gets a line in `src/grammar/agent-rulings.tsv` in the commit of the item that carries it out, with no commit of its own and no Status entry. Check the file with `npm run grammar-rows -- --rulings`.
 
 ## Report
