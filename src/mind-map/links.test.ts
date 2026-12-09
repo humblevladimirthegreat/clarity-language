@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { buildLog, readQuestion } from "../interpret/log.js";
 import { readText } from "../interpret/read.js";
 import type { Term } from "../interpret/types.js";
 import { loadDefaultTables } from "../parse/index.js";
@@ -63,6 +64,17 @@ describe("linkLayer", () => {
       "linker t:0.1 -> t:0.0",
       "linker t:0.2 -> t:0.1",
     ]);
+  });
+
+  it("links a later bare statement to the reading that set the holder it carries", () => {
+    assert.deepEqual(links("zalazun theyomazozon vudurul. zalazun vehohel."), ["carriedFrame t:0.1 -> t:0.0"]);
+  });
+
+  it("links a NOTIONAL question to the supposition it asks inside", () => {
+    const log = buildLog([{ speaker: "a", at: 0, text: "zazozon theyum vowurol." }], tables);
+    const question = readQuestion(log, "yel theyum vozuyel zazozon.", tables);
+    const drawn = linkLayer([...log.readings, ...question]).links.map((l) => `${l.kind} ${name(l.from)} -> ${name(l.to)}`);
+    assert.deepEqual(drawn, ["supposition q:1.0 -> t:0.0"]);
   });
 
   it("keeps a link that points back into its own reading", () => {

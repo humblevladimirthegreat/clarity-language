@@ -197,6 +197,22 @@ export const grammar = {
 
     // ---- carrying a channel forward (evidentiality.md#carry-forward) ----
     {
+      // A later bare statement keeps the channel set on an earlier one: the reader gives it a `carriedFrame` link
+      // (`carry:channel`) `to` the reading that set the channel, never a copied frame (`CARRY_ANCHOR`, read.ts; what
+      // sets, reads and ends it is the `carriedFrame` discourse slot, src/parse/discourse-slots.ts). A holder's host
+      // channel carries the same way, beside its `carry:holder`.
+      id: "resolve.carry.channel",
+      shape: "reach",
+      summary: "a channel carried to a later bare statement",
+      reach: "priorSentence",
+      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
+      status: "allowed",
+      cite: { anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." },
+      accept: ["zazozon thebam vowurol. xalazun zalen vehohel.", "zalazun theyom vudurul. zazozon vehohel.", "zalazun theyomazozon vudurul. zalazun vehohel."],
+      reject: [],
+    },
+    {
       // A channel other than REPORTED on the clause of a directive act (`parser.DIRECTIVE_ACTS`, `yur` included). A
       // holder's seam is exempt (`theyomalazun`), and no slot field leaves out the REPORTED members or a holder's host
       // (F2), so the rule stays code, shared with `directiveMay` and `directiveMirative` (enforceDirectiveRemarks,
