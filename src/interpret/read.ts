@@ -424,7 +424,7 @@ function isNumberAdj(pkg: GPackage): boolean {
 /**
  * A range on a counted noun (ranges.md#number-ranges, open-ranges.md#rays): `zodozel gragel oel grazal` puts both ends on
  * the noun. The span is a `detail:range` of the noun's number detail, the first end that detail's own word and the second
- * the range's hosted number term, as `zragel oel zrazal` hosts its second end (interpreter.md `hookJob:span`).
+ * the range's hosted number term, as `zragel oel zrazal` hosts its second end (`hookJob:span`).
  */
 function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boolean {
   const hook = units[i];
@@ -660,7 +660,7 @@ function stackedHinge(reading: Reading): void {
 
 /**
  * A binder reaches the sentence a stand-in in its reach points to (joins.md#everything-ua): each binder before a `blarl`
- * takes a `grounds` link of its own to that next sentence, where there is one, by the `grounds` row's `binder` cell
+ * takes a `grounds` link of its own to that next sentence, where there is one
  * (interpreter.md#boundaries).
  */
 function groundsBinders(reading: Reading): void {
@@ -905,7 +905,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     if (own) pairing.list = own;
   }
 
-  // Question type: a value of the act word's force frame (interpreter.md#classification-table, `ask`).
+  // Question type: a value of the act word's force frame (interpreter.md#classification-table).
   for (const ask of info?.asks ?? []) {
     if (ask.kind === "none") continue;
     // Every question has an act word (R6b), so its force frame carries the type; a later sentence of the utterance,
@@ -1074,7 +1074,7 @@ function pointBackLinks(sentences: Reading[], speakers: readonly string[] = [], 
   });
 }
 
-/** The frame family each carried kind's frame is read as (interpreter.md#frame-families). */
+/** The frame family each carried kind's frame is read as (interpreter.md#terms). */
 const CARRY_FAMILY: Readonly<Record<CarryKind, Frame["family"]>> = { channel: "stance", holder: "holder", notional: "notional" };
 
 /** The section that says each kind carries. */

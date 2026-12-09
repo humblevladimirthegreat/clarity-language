@@ -1,5 +1,5 @@
 /**
- * Step conditions (docs/meta/interpreter.md, matcher rules): when the matcher's `widen` and `infer` switches may take a
+ * Step conditions (docs/meta/interpreter.md#matching): when the matcher's `widen` and `infer` switches may take a
  * step beyond the claim as said. Each condition reads one claim, its reading's pairing links, or the lexicon, nothing
  * across readings, so any engine that chains these steps calls the same functions.
  *

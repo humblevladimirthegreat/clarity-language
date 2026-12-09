@@ -511,7 +511,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   const joins = parts.map((p) => p.join);
   const join = [...joins].reverse().find((j) => j !== undefined);
   const members = parts.flatMap((p) => p.members);
-  // A fill-ask join with no items is the blank itself (questions.md#fill-ask; interpreter.md `ask:fillAsk`).
+  // A fill-ask join with no items is the blank itself (questions.md#fill-ask; `ask:fillAsk`).
   if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
   // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
   for (const part of parts) if (part.join) part.values = wordValues(part.join);
@@ -564,8 +564,8 @@ function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term 
 
 /**
  * The kind itself (universals-domains.md#kind-reference): standalone `zuan` + the kind on shared `/ɡ/` names the kind
- * as one individual, so it reads as a named thing on the kind word, not a list and binding nothing (interpreter.md
- * `reading:kind`, kept in `values.reading`). Further shared words are the kind's own details; a tag after it names it.
+ * as one individual, so it reads as a named thing on the kind word, not a list and binding nothing
+ * (`reading:kind`, kept in `values.reading`). Further shared words are the kind's own details; a tag after it names it.
  */
 function kindReference(coord: NpCoord, here: Here, clause: Clause): Term | undefined {
   const part = coord.parts.length === 1 ? coord.parts[0]! : undefined;

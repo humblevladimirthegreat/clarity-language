@@ -243,7 +243,7 @@ class Canon {
     const all = [...view.frames, ...carried.frames];
     const frames = all.map((f) => this.frame(f));
     const at = (index: number): Json => frames[index]!;
-    // An entry over a denial on a term (`termOrder`, interpreter.md#polarity) follows from the frames and the claim alone
+    // An entry over a denial on a term (`termOrder`, interpreter.md#pair-table) follows from the frames and the claim alone
     // (rule 2), which compare already, so it is left out: the act sits over it written or omitted, and a clause join's
     // denial compares as its member's.
     const order: Json[] = [...view.order, ...carried.order].map((o) => ({ over: at(o.over), under: at(o.under), kind: o.kind }));
@@ -531,7 +531,7 @@ class Canon {
 }
 
 /**
- * The families that are never in a pair (interpreter.md#pair-table, "Never in a pair"): a written act word gets no pair
+ * The families that are never in a pair (interpreter.md#pair-table): a written act word gets no pair
  * with them (`scope.ts`), so the omitted one gets none either (`yal zalazun v[vezohul].` is `zalazun v[vezohul].`).
  */
 const NEVER_PAIRS = new Set(["bar", "quote", "unknown"]);

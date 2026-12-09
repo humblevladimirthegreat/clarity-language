@@ -213,7 +213,7 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
  * Whether `later` is a frame copied from a scope record into a clause-join member, from the reading of `earlier`: the
  * same frame key, in a member reading, reached from the earlier place's reading only through clause-join members (the
  * reading around the join, or an earlier member). The turn's act word reaches each member, and a binder reaches the
- * members after its own (interpreter.md#boundaries, joins.md#everything-ua).
+ * members after its own (joins.md#everything-ua).
  */
 function memberCopy(earlier: Placement, later: Placement): boolean {
   if (!earlier.frame || !later.frame || earlier.place !== later.place) return false;

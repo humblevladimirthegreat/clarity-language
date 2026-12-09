@@ -44,7 +44,7 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
     );
   });
 
-  it("maps every construction id to a row (interpreter.md#construction-ids)", () => {
+  it("maps every construction id to a row (interpreter.md#classification-table)", () => {
     const unmapped = [...constructionRegistry(overlays).keys()].filter((id) => {
       const key = constructionKey(id, overlays);
       return !key || !CLASSES[key];

@@ -1,7 +1,7 @@
 /**
  * Scope order of whole-clause frames (clause.md#which-covers-which).
  *
- * Two tables from `docs/meta/interpreter.md`:
+ * Two tables:
  * - {@link FRAME_KEYS}: the frame rows of the classification table (key → family, and whether the form reaches the
  *   whole clause), copied as data, with the entries a family row in `src/grammar/` states joined in (scope-rows.ts).
  * - {@link PAIR_ROWS}: the pair table, one row per pair of families, with the anchor of its rule, derived from the family
@@ -178,13 +178,13 @@ export type ClauseScope = {
 };
 
 /**
- * The pair table (interpreter.md#pair-table), derived from the family profiles (interpreter.md#family-profiles). Same-family
+ * The pair table (interpreter.md#pair-table), derived from the family profiles. Same-family
  * pairs other than those with a row follow the scope statements: tone marks commute (never on the tree). Any other pair
  * with no row takes the decided rule, text order.
  */
 export const PAIR_ROWS: readonly PairRow[] = derivePairRows();
 
-/** Families that never pair (interpreter.md#pair-table, "Never in a pair"). */
+/** Families that never pair (interpreter.md#pair-table). */
 const NEVER_PAIRS = new Set<FrameFamily>(["bar", "quote", "unknown"]);
 
 function pairKey(a: FrameFamily, b: FrameFamily): string {
@@ -509,7 +509,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {
-          // *No K* (`zul` + kind) binds as *every K* does; its denial rides in the binder (interpreter.md `joinSeries:u:kind`).
+          // *No K* (`zul` + kind) binds as *every K* does; its denial rides in the binder.
           const binder = frame("joinSeries:u:kind", join);
           if (binder) frames.push(binder);
         }

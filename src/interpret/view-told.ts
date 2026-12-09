@@ -1,5 +1,5 @@
 /**
- * The access the text states (interpreter.md#narrated-shapes): a narrated telling gives its receiver the content, a
+ * The access the text states (interpreter.md#knowledge-views): a narrated telling gives its receiver the content, a
  * REPORTED source said the claim, and a perception verb's doer saw the content. Each entry reaches one reading of a turn,
  * the content, never the whole turn; `view` (view.ts) adds the ones a party has.
  *

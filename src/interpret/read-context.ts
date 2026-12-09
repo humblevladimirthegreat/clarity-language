@@ -493,8 +493,8 @@ export function nextSentence(here: Here): ReadingId | undefined {
 
 /**
  * The sentence before this one, if any: what a sentence linker, a discourse hook or a polar word reads
- * (sentence-linkers.md#past-a-period). A goodbye ends the conversation, so the sentence after one has none (the
- * `sentenceBefore` row's goodbye cell, interpreter.md#discourse-slots).
+ * (sentence-linkers.md#past-a-period). A goodbye ends the conversation, so the sentence after one has none
+ * (interpreter.md#discourse-slots).
  */
 export function previousSentence(here: Here): ReadingId | undefined {
   const at = here.ctx.sentences.findIndex((s) => s.utterance === here.utterance && s.body === here.body);

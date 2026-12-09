@@ -1,5 +1,5 @@
 /**
- * The matcher (docs/meta/interpreter.md, the matcher in the interpreter plan): does a query claim fit a target claim,
+ * The matcher (docs/meta/interpreter.md#matching): does a query claim fit a target claim,
  * and under which frames does the target sit.
  *
  * It compares readings only; it never walks the parse tree, never decides that a framed claim holds (the host's verdict

@@ -10,7 +10,7 @@
  * - Starts: a whole-clause channel, NOTIONAL or holder seam on a statement's main clause, never one in a dependent or on
  *   one clause-join member, which neither starts nor ends a frame (evidentiality.md#carry-forward,
  *   notional.md#notional-as-if-framing, holder.md#naming-a-holder). The boundary table's `carryStart` and `carryEnd`
- *   cells say so (interpreter.md#boundaries). A holder seam carries with the channel or NOTIONAL it sits on.
+ *   cells say so. A holder seam carries with the channel or NOTIONAL it sits on.
  *   A dated channel keeps its offset (dated-channel.md#counting-from-now).
  * - Takes it: a statement with no such frame of its own, including one after a call, a reaction or an answer word, one
  *   with a linker or a topic word, and one with MAY or MIRATIVE (evidentiality.md#carry-forward, mirative.md#mirative).
@@ -22,8 +22,7 @@
  *   how-you-feel.md#feeling-word). `BodyCarry.coveredBy` names those words.
  * - Ends: a new channel, NOTIONAL or holder (it replaces the frame); a written statement word as the real act;
  *   *by the way* (`xavedam`); a goodbye (word-endings.md#greeting, as the resolve stage tells it from a hello).
- *   The end events and the per-speaker rule are the discourse slot table's `carriedFrame` row
- *   (interpreter.md#discourse-slots).
+ *   The end events and the per-speaker rule are the discourse slot table's `carriedFrame` row.
  */
 import { fillsStandIn } from "./classify.js";
 import { offsetSign } from "./enforce-structure.js";

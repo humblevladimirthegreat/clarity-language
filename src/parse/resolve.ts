@@ -770,7 +770,7 @@ function isQuantifierFence(join: LexWord): boolean {
 
 /**
  * A bound reach ends with its sentence, unless the sentence ends on a forward stand-in, whose sentence is still inside it
- * (universals-domains.md#bound-tags): the `grounds` row's `boundTag` cell (interpreter.md#boundaries). Clause-join members,
+ * (universals-domains.md#bound-tags): the `grounds` row's `boundTag` cell. Clause-join members,
  * dependents and islands sit inside the sentence, so the walk keeps the reach open across them, as their cells say. Every
  * tag assigned inside it goes back to its earlier holder; one with none is free.
  */
@@ -810,8 +810,8 @@ function isAside(word: LexWord): boolean {
 }
 
 /**
- * Note an aside's context. A bound reach passes only where the `aside` row's `boundTag` cell says so
- * (interpreter.md#boundaries); where it blocks, the aside sees the tags as they are once the reach ends. The topic passes
+ * Note an aside's context. A bound reach passes only where the `aside` row's `boundTag` cell says so;
+ * where it blocks, the aside sees the tags as they are once the reach ends. The topic passes
  * where the `topic` slot's `aside` cell says so (interpreter.md#discourse-slots).
  */
 function noteAside(ctx: Ctx, word: LexWord): void {

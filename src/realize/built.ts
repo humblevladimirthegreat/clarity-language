@@ -1,7 +1,7 @@
 /**
  * Built words (docs/meta/realizer.md#round-trip): a word built on a stem, written as its front, the seam and the stem's
  * label, as the morph gloss names it (glosses.md#round-trip). The reader records how the word was built in `values`
- * (`built` and its fields, interpreter.md#terms); the stem's label on the word's ending comes from the caller,
+ * (`built`, interpreter.md#terms); the stem's label on the word's ending comes from the caller,
  * which reads it from the gloss index. A role word is its reach and part, then its stem (roles.md#role-compounds:
  * `z-episode-agent-teach`); a hook prefix its hook, `-x-`, then its stem (hook-compounds.md#hook-prefixes:
  * `z-against-x-fight`); a numeric prefix its number, `-x-`, then its stem (numeric-derivation.md: `d-two-x-commitment`,

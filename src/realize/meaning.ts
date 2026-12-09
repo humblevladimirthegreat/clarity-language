@@ -22,7 +22,7 @@ export type MeaningReading = {
   /** Which frame covers which, as indices into `frames`. */
   order: { over: number; under: number; kind: PairKind }[];
   /**
-   * Which whole-clause frame covers a polarity frame on a term of the claim (rule 2, interpreter.md#polarity): `over`
+   * Which whole-clause frame covers a polarity frame on a term of the claim (rule 2, interpreter.md#pair-table): `over`
    * indexes `frames`; `term` names the term by its place in the claim (`verb`, a role letter `z` / `d` / `b`,
    * `predicate.N` or `clauses`, then `.members.N` for each list member down), and `frame` indexes that term's `frames`.
    */
