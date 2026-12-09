@@ -1,6 +1,6 @@
 # Bring the always-loaded files to the meta docs policy
 
-**Status:** IN PROGRESS, planned by the run queue 2026-12-09. Phase 1 (the carriers and the drafts: R1, B1, DC1, DW1, DP1, DR1, DS1, TN1, tail AU1) done 2026-12-09: the rules file holds 34 rules; `scripts/lib/brief-rules.ts` holds the 18 brief rules; the ten drafts, their tables, `AGENTS-draft.md` and `audit.md` (21 findings) are under `docs/plans/run-state/meta-docs-always-loaded/`. Settled in phase 1 (autonomous, high): the rules file is `scripts/agent-rules.json` with `npm run agent-rules`; every rule keeps its current holders but the worker rules that moved to the brief; the paused recall check's last line and report fields are deleted; `scripts/lib/brief-rules.ts` joins `WHOLE_SITE` in `scripts/page-readers.ts`, as `changed-scope.ts` did, since it sorts paths under `docs/grammar/`. The full verify's build still stops at the missing `node_modules/.bin/vue-tsc`; a full `npm test` passed.
+**Status:** IN PROGRESS, planned by the run queue 2026-12-09. Phase 1 (the carriers and the drafts: R1, B1, DC1, DW1, DP1, DR1, DS1, TN1, tail AU1) done 2026-12-09: the rules file holds 34 rules; `scripts/lib/brief-rules.ts` holds the 18 brief rules; the ten drafts, their tables, `AGENTS-draft.md` and `audit.md` (21 findings) are under `docs/plans/run-state/meta-docs-always-loaded/`. Settled in phase 1 (autonomous, high): the rules file is `scripts/agent-rules.json` with `npm run agent-rules`; every rule keeps its current holders but the worker rules that moved to the brief; the paused recall check's last line and report fields are deleted; `scripts/lib/brief-rules.ts` joins `WHOLE_SITE` in `scripts/page-readers.ts`, as `changed-scope.ts` did, since it sorts paths under `docs/grammar/`. The full verify's build still stops at the missing `node_modules/.bin/vue-tsc`; a full `npm test` passed. Phase 2 (the audit's fixes and the help texts: F1, TH1; then the conductor edits, the move, `agent-rules --write` and the `AGENTS.md` cut) done 2026-12-09: all 21 audit findings fixed or closed; `npm test`, `npm run build` and `outline` print `--help`; the ten definitions and `AGENTS.md` are in place with their generated *Repo rules* blocks (auditor 952, checkpoint-writer 1,826, conductor 1,839, optimization-applier 990, planner 1,745, researcher 1,461, retro 3,036, run-merger 459, style-editor 1,523, worker 2,767 tokens; `AGENTS.md` 6,953). The full verify's build still stops at the missing `node_modules/.bin/vue-tsc`; a full `npm test` passed.
 
 **Epic:** `meta-docs-trim.md`, part 4, the always-loaded files (story `meta-docs-always-loaded.md`, all of it)
 
@@ -24,7 +24,6 @@ What the survey found:
 
 So the story is three phases:
 
-- **Phase 2:** fixes what the audit found and adds the missing `--help` texts. The conductor then moves the drafts into place and writes the generated blocks.
 - **Phase 3:** wires the stale-block check into the build and records the caps, once the blocks exist.
 
 At the end of each phase, and if the user says to stop partway, the conductor consolidates the plan before the session ends.
@@ -132,27 +131,9 @@ Every current holder keeps each rule. The one exception is `worker`: it does not
 
 ### Phases
 
-- **Phase 2, the audit's fixes and the help texts.** Units: F1, TH1. Then [after phase 2](#after-phase-2) moves the drafts into place. F1 needs AU1's audit. TH1's `--help` texts must exist before `AGENTS.md` cuts the flags they state. F1 edits drafts and carriers, and TH1 three scripts, so they share no file.
 - **Phase 3, the build check and the caps.** Units: W1, CP1. Then [after phase 3](#after-phase-3), which ends the story. W1's job fails on a definition with no markers, so it waits for the move. CP1 measures the definitions as moved and generated. They share no file.
 
 ### Units
-
-**F1 Fix the audit's findings** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: no procedure; [the draft rule](#the-draft-rule), [the removed-lines table](#the-removed-lines-table).
-(1) Fix each finding of `docs/plans/run-state/meta-docs-always-loaded/audit.md`:
-   - in the drafts and tables;
-   - in a procedure carrier, adding the sentence to the section the table names;
-   - in a `scripts/lib/brief-rules.ts` text, keeping the tests of `scripts/brief.test.ts` passing;
-   - in a `scripts/agent-rules.json` holder.
-   Mark each finding fixed in `audit.md`. Its high finding: the `optimization-applier.md` draft lost old line 45 (run only `npm run verify -- --changed`, never the full verify, `npm run build` or a bare `npm test`) and has no role-delta heading; put the sentence back under one. The `planner.md` line 41 finding is fixed in `queues.md` *The planner* (line 172), which this unit may edit. The brief-rule matchers ignore a mention after *no*, *not* or *without*, so the plan's own Checks line triggers no rule; keep that when you edit a text.
-(2) Check every reference of the ten drafts and of `AGENTS-draft.md`'s Tooling notes: each path with `ls`, each `npm run NAME` against `package.json`, each flag against its script's source, each anchor against `npm run -s outline`. Fix each dead one. Then `npm test -- scripts/brief.test.ts scripts/agent-rules.test.ts` and `npm run verify -- --changed`.
-**May edit:** `docs/plans/run-state/meta-docs-always-loaded/`, `scripts/lib/brief-rules.ts`, `scripts/agent-rules.json`, `docs/meta/procedures/conducting.md`, `docs/meta/procedures/runs.md`, `docs/meta/procedures/planning.md`, `docs/meta/procedures/queues.md`, `docs/meta/procedures/standing-epics.md`, `docs/meta/procedures/optimizations.md`, `docs/meta/procedures/drill-generation.md`, `docs/meta/doc-style.md`.
-
-**TH1 Help texts: tests, build, outline** (phase 2).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: no procedure.
-(1) `scripts/test.mjs` and `scripts/build.mjs`: `--help` and `-h` print usage to stdout and exit 0 before any other work (no lock, no shard, no build). `npm test` states running one file (`npm test -- FILE`), one test (`--test-name-pattern=NAME`), the failure footer and `tmp/logs/test-last.log`; it also states that a bare `tsx --test` is refused and that Vitest is not installed. `npm run build` states `BUILD_VERBOSE=1` and `tmp/logs/build-last.log`. Behavior without `--help` does not change. Take the meanings from `AGENTS.md` line 133 and the scripts' code; where they disagree, the code decides, and you report it.
-(2) `scripts/outline.ts`: `--help` prints every flag its header comment states (`--min-tokens`, `--exports`, `--summaries` with `--band` / `--through`, directory mode), one line each, with a case in `scripts/outline.test.ts`. Check: each `--help` exits 0 and names those flags; `npm test -- scripts/outline.test.ts`; `npm run verify -- --changed`. Never run `npm test` or `npm run build` without `--help`.
-**May edit:** `scripts/test.mjs`, `scripts/build.mjs`, `scripts/outline.ts`, `scripts/outline.test.ts`.
 
 **W1 The stale-block check in the build** (phase 3).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: no procedure.
@@ -170,22 +151,6 @@ Agent `worker`, `model: opus`, effort `medium`. Procedure: no procedure; `meta-d
 2. `npm run -s lint:meta-docs` prints `OK`, and `npm run -s lint:anchors` exits 0.
 3. `npm run -s test-doc-reads`: record each test it lists with `npm run -s test-doc-reads -- --write <file>`, and commit `scripts/lib/test-doc-reads.json` alone.
 4. The full `npm run verify` against the phase's baseline. If the build stops at a missing `node_modules/.bin/vue-tsc` before the tests (as in the last stories' runs), also run a full `npm test` and report the build as blocked.
-
-### After phase 2
-
-1. Apply the conductor edits the units reported (exact old and new text) to their drafts or pages, in one commit. Phase 1 reported one, from DR1, in `docs/meta/procedures/queues.md` line 104: old `and each step's cost, so it covers planning as well as the phases`, new `and each step's cost in dollars, planning first, so it covers planning as well as the phases`; then drop that clause from the `retro.md` draft's role paragraph.
-2. **The move.** Before copying, run `git diff 18991fb91 HEAD -- .claude/agents AGENTS.md`. Any change there since the plan was written is carried into the draft first; when it cannot be, stop and alert. Then copy each `docs/plans/run-state/meta-docs-always-loaded/agents/<name>.md` over `.claude/agents/<name>.md`, and `AGENTS-draft.md` over `AGENTS.md`. Commit that alone (`meta-docs-always-loaded phase 2: the drafts into place`).
-3. Run `npm run agent-rules -- --write`, then `npm run -s agent-rules`, which must exit 0. Commit that alone, as a fenced rewrite (`conducting.md#fence-automated-rewrites`).
-4. Cut `AGENTS.md` lines 133 and 153 (as they stand in the draft) to the one-line texts TN1 reported, now that TH1's `--help` texts state the flags, adjusting each `--help` mention to what TH1 made. Commit. The texts:
-   - 133: `- Tests run with **\`npm test\`** (\`npm test -- --help\` prints its flags), never a bare \`tsx --test\`, \`npx vitest\` (not installed) or \`npx <tool>\` for a tool the repo does not depend on; read the failure footer of \`npm test\` and \`npm run build\` instead of rerunning.`
-   - 153: `- **Large output:** grep or slice a file that a result says was saved as *Output too large*, list a long page's headings with \`npm run -s outline -- <file>\` (\`--help\` prints its flags) and read only the ranges you need, read a changed file's \`git diff\` instead of the file, and run a repo-wide grep with \`-l\` or \`-c\` first; a script's own output follows [script output](docs/meta/code-layout.md#script-output).`
-   - 154 still names the `--summaries` scopes (`--band NAME`, `--through PAGE`); cut them to *(`outline --help`)* once TH1's `--help` states them.
-5. Steps 2 to 4 of [after phase 1](#after-phase-1).
-6. The phase report gives:
-   - each definition's tokens after the move;
-   - the `--report` summary lines of `AGENTS.md` and the ten definitions;
-   - what F1 fixed;
-   - what each `--help` now states.
 
 ### After phase 3
 
@@ -237,7 +202,6 @@ Agent `worker`, `model: opus`, effort `medium`. Procedure: no procedure; `meta-d
 
 The conductor commits each unit in its own worktree after its scoped check, then merges it with `unit-worktree merge`. Messages start `meta-docs-always-loaded R1:` and so on (`meta-docs-always-loaded phase N:` for the conductor's own), then the co-author line. `scripts/lib/test-doc-reads.json` is committed alone. A review-later decision gets its own commit before the edit that carries it out.
 
-- **Phase 2:** F1 and TH1, then the conductor's edits, the move, the fenced `agent-rules --write` and the `AGENTS.md` cut, each in a commit of its own.
 - **Phase 3:** W1 and CP1, then the landing.
 
 ## Open decisions
