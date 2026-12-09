@@ -153,7 +153,7 @@ export const grammar = {
       differ: [["zazozon dogozelx grazal vayebel.", "zazozon dogozelx grazal gruabal vayebel."]],
     },
 
-    // ---- the reservations of unassigned-reserved.md § Number markers on `/w/`, `/th/`, and stacks ----
+    // ---- the reservations of unassigned-reserved.md § Numbers — free forms: number markers on `/w/`, `/th/`, and stacks ----
     {
       // `degreeNumber` (enforceDegreeNumber, enforce-word.ts, its count half): a `/w/` number passes as a rank (its
       // checks are the row `number.reserved.degreeRank`), the blank (`-r`, no digit or code group, no tail: `wrer`,

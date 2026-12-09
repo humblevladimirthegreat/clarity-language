@@ -36,7 +36,7 @@ export const specialPronoun = closedDerived(
   }),
 );
 
-/** The topic and generic pronouns gloss in capitals on `/z/` `/d/` `/b/` only (glosses.md § Specials). */
+/** The topic and generic pronouns gloss in capitals on `/z/` `/d/` `/b/` only (glosses.md § Senses are separate roots, *Special pronouns*). */
 export const markedPronoun = closedDerived(
   (): Record<string, string> => ({
     [CLOSED.star]: "TOPIC",

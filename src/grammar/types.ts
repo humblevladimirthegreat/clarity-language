@@ -49,7 +49,7 @@ export type RowStatus = "allowed" | "unruled" | "open" | "closed";
 export type RejectionStatus = {
   /** Why there is no reading yet (status `open`). */
   note?: string;
-  /** The `design-decisions.md` anchor that rules the form out (status `closed`): `design-decisions.md#id`, `#id` or `id`. */
+  /** The `design-decisions.md` anchor that rules the form out (status `closed`): `design-decisions.md#<id>`, `#<id>` or `<id>`. */
   decision?: string;
   /** The rule has no spelling to write down (it rejects a shape, not a form), so the row has no witness. */
   noSpelling?: true;

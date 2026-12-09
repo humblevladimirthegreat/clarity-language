@@ -466,7 +466,7 @@ export function sensePieces(
     if (word.ending === "n") return [`${name}.name`];
     return [word.ending === "l" ? name : `←${name}${word.ending === "m" ? ".part" : ""}`];
   }
-  // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Say words).
+  // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Round trip, *Say words*).
   if (family.kind === "say") {
     return [[REACH_VOWEL[family.reach] ?? "reach", SAY_PART[family.part], SAY_ANSWER[family.answer], SAY_ENDING[word.ending ?? ""] ?? "say"].join("-")];
   }
