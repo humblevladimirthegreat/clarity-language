@@ -26,8 +26,7 @@ const SPEAKER = "A";
 
 /**
  * True when a text is a phrase: its last sentence has no end mark (`ael bonam`, `zragel oel zrazal`). The realizer spells
- * that sentence with none (docs/meta/realizer.md#canonical-choices), since with a period a verbless phrase is a short
- * reply (fill-ask-jobs.md#short-replies).
+ * that sentence with none, since with a period a verbless phrase is a short reply (fill-ask-jobs.md#short-replies).
  */
 export const isPhrase = (text: string): boolean => !/[.?!]$/.test(text.trim());
 
