@@ -365,7 +365,7 @@ function cloudCard(record: CloudView): HTMLElement {
   const story = action === "again" ? backlogStory(record.id) : null;
   const button = action === "cancel" ? actionButton(cancelAction(record.id)) : story ? cloudButton(story) : null;
   const card = el("div", `slot cloud${toneClass(stage.tone)}`);
-  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyIdCell(record.id, button)), fields([["status", stageBadge(stage)], ...rows]));
+  card.append(el("div", "slot-head", el("span", "slot-label", "cloud"), storyOpen(record.id)), ...cardActions(button), fields([["status", stageBadge(stage)], ...rows]));
   return card;
 }
 
@@ -403,9 +403,9 @@ function slotCards(status: RunnerStatus): HTMLElement {
 }
 
 /**
- * A card for a story under way: `label`, its id and its `reload` mark, then its epic, its stage badge as the `status`
- * row (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner runs), its stop and hold. Its id
- * carries the **Skip retro** and **Stop after** buttons.
+ * A card for a story under way: `label` and its id, which opens it, on one line; under them its **Skip retro** and
+ * **Stop after** buttons and its `reload` mark; then its epic, its stage badge as the `status` row (`storyCardView`; an
+ * `idle` one has no slot, and `running` says whether a runner runs), its stop and hold.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
@@ -413,7 +413,8 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   const [epic, ...rest] = rows.map(([name, parts]): [string, Child | Child[]] => [name, parts.map(cardText)]);
   const reload = reloadMark(slot);
   card.append(
-    el("div", "slot-head", label, storyIdCell(slot.id, skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status)), reload && markBadge(reload)),
+    el("div", "slot-head", label, storyOpen(slot.id)),
+    ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), reload && markBadge(reload)),
     fields([...(epic ? [epic] : []), ["status", stageBadge(stage)], ...rest]),
   );
   return card;
@@ -724,7 +725,8 @@ function renderBacklog(view: BacklogView): void {
       continue;
     }
     const table = el("table");
-    const heads = ["story", "status", "", ...(epic ? ["priority"] : []), "est. size", "spend", "stop"];
+    // Each story takes a line of its own for its id, across the table, then a line of these columns under it.
+    const heads = ["status", "", ...(epic ? ["priority"] : []), "size", "spend", "stop"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
@@ -740,27 +742,35 @@ function renderBacklog(view: BacklogView): void {
       if (where && story.cloudError !== null) where.title = story.cloudError;
       const status = el("td", undefined, word, where);
       for (const mark of storyMarks(story)) status.append(" ", mark);
-      const row = el(
-        "tr",
-        [story.id === shownStory && "shown", live && "live"].filter(Boolean).join(" ") || undefined,
-        el("td", undefined, storyIdCell(story.id)),
-        status,
-        el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
-        epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
-        el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `${story.size} phase${story.size === 1 ? "" : "s"}`),
-        el("td", undefined, spend(story.spent)),
-        el("td", "warn", story.stop ? stopText(story.stop) : ""),
-      );
+      // The shown story and a story under way are highlighted on each of their lines.
+      const marks = [story.id === shownStory && "shown", live && "live"].filter(Boolean);
+      const line = (kind: string, ...cells: Child[]): HTMLTableRowElement => {
+        const tr = el("tr", [kind, ...marks].join(" "), ...cells);
+        if (live) tr.title = "under way";
+        return tr;
+      };
+      const name = el("td", "story-name", storyOpen(story.id));
+      name.colSpan = heads.length;
+      const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.
-      row.id = storyRowId(story.id);
-      // The row's highlight marks a story under way.
-      if (live) row.title = "under way";
-      table.append(row);
+      nameRow.id = storyRowId(story.id);
+      table.append(
+        nameRow,
+        line(
+          "story-data-row",
+          status,
+          el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
+          epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
+          el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
+          el("td", undefined, spend(story.spent)),
+          el("td", "warn", story.stop ? stopText(story.stop) : ""),
+        ),
+      );
       const blocks = shownBlocks(story.blocks);
       if (!story.ready && blocks.length > 0) {
         const cell = el("td", "blocks", blocks.join("\n"));
         cell.colSpan = heads.length;
-        table.append(el("tr", undefined, cell));
+        table.append(line("story-data-row", cell));
       }
     }
     card.append(el("div", "item-body", table));
@@ -823,13 +833,18 @@ const markdown = new Marked({
   },
 });
 
-/** A story id with the button that opens the story in the viewer. */
-function storyIdCell(id: string, ...after: Child[]): HTMLSpanElement {
-  const open = el("button", "small", "open");
+/** A story id as the button that opens the story in the viewer, on one line, cut with `…` when it does not fit. */
+function storyOpen(id: string): HTMLButtonElement {
+  const open = el("button", "story-open", id);
   open.type = "button";
   open.title = `Open ${id} in the story viewer`;
   open.addEventListener("click", () => openStory(id));
-  return el("span", "story-id", id, open, ...after);
+  return open;
+}
+
+/** A card's line of buttons and marks under its head, to spread into the card; none when it has neither. */
+function cardActions(...parts: Child[]): HTMLDivElement[] {
+  return parts.some(Boolean) ? [el("div", "slot-actions", ...parts)] : [];
 }
 
 /**
