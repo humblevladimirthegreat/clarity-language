@@ -17,7 +17,6 @@ import {
   linkedSections,
   main,
   planSource,
-  procedureLines,
   sourceCites,
   reservedLines,
   stubFiles,
@@ -25,6 +24,7 @@ import {
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS } from "./lib/brief-procedure.ts";
 import { BRIEF_RULES, briefRules, type RuleContext } from "./lib/brief-rules.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { unitPaths } from "./unit-worktree.ts";
@@ -460,32 +460,6 @@ describe("the brief's parts", () => {
     ]);
   });
 
-  it("procedure: each linked file with its headings, or the line's own words", () => {
-    const lines = procedureLines(a1.unit.agentLine, "docs/plans/active", "/wt", "/no-checkout");
-    assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^- `docs\/meta\/procedures\/conducting\.md`, \*Running with subagents\*, step 2: list its headings with `npm run -s outline -- <wt>\/docs\/meta\/procedures\/conducting\.md`/);
-    assert.match(lines[1]!, /^- `docs\/meta\/code-layout\.md`, `#browser-entries`: /);
-    assert.deepEqual(procedureLines(plan.units.find((u) => u.id === "S1")!.agentLine, "d", null, "/no-checkout"), ["No procedure."]);
-  });
-
-  it("procedure: a backticked file name that names one file under docs/meta/, or its own words", () => {
-    const root = mkdtempSync(join(tmpdir(), "brief-procedure-"));
-    for (const file of ["docs/meta/grammar-tables.md", "docs/meta/a/twice.md", "docs/meta/b/twice.md"]) {
-      mkdirSync(join(root, file, ".."), { recursive: true });
-      writeFileSync(join(root, file), "# X\n");
-    }
-    const agent = "Agent `worker`, `model: opus`, effort `high`. Procedure: `grammar-tables.md` (*Tables*) and [drills](../../meta/procedures/drill-generation.md), *Steps*.";
-    const lines = procedureLines(agent, "docs/plans/active", null, root);
-    assert.equal(lines.length, 2);
-    assert.match(lines[0]!, /^- `docs\/meta\/grammar-tables\.md`, \*Tables\*: list its headings with `npm run -s outline -- docs\/meta\/grammar-tables\.md`/);
-    assert.match(lines[1]!, /^- `docs\/meta\/procedures\/drill-generation\.md`, \*Steps\*: /);
-    const none = "Agent `worker`, `model: opus`, effort `high`. Procedure: `nowhere.md`, *Steps*.";
-    assert.deepEqual(procedureLines(none, "docs/plans/active", null, root), ["Procedure: `nowhere.md`, *Steps*."]);
-    const several = "Agent `worker`, `model: opus`, effort `high`. Procedure: `twice.md`.";
-    assert.deepEqual(procedureLines(several, "docs/plans/active", null, root), ["Procedure: `twice.md`."]);
-    rmSync(root, { recursive: true, force: true });
-  });
-
   it("puts the parts in order, with no worktree for a tail unit", () => {
     const text = briefText({
       planName: "a",
@@ -543,6 +517,149 @@ describe("the brief's parts", () => {
   it("names the plan's Open decisions heading line", () => {
     assert.equal(plan.openDecisionsLine, null);
     assert.equal(parsePlan("# P\n\nIntro.\n\n## Open decisions\n\n1. One.\n").openDecisionsLine, 5);
+  });
+});
+
+describe("the Procedure part", () => {
+  const THINGS = [
+    "# Things",
+    "",
+    "| Task | When |",
+    "|------|------|",
+    "| `write` | You write a thing. |",
+    "| `sort` | You sort things. |",
+    "",
+    "## Steps",
+    "",
+    "Always do this.",
+    "",
+    "## Writing",
+    '<a id="write-it"></a>',
+    "<!-- when: task=write -->",
+    "",
+    "How to write.",
+    "",
+    "### Fields",
+    "",
+    "Field rules.",
+    "",
+    "## Sorting",
+    "<!-- when: task=sort -->",
+    "",
+    "How to sort.",
+    "",
+  ].join("\n");
+  const PLAIN = "# Plain\n\n## One\n\nText.\n\n## Two\n\nMore.\n";
+  const BIG = `# Big\n\n## Short\n\nA few words.\n\n## Long\n\n${"Many words of one rule. ".repeat(800)}\n`;
+  const THINGS_FILE = "docs/meta/procedures/things.md";
+  const PLAIN_FILE = "docs/meta/plain.md";
+  const agentLines: Record<string, string> = {
+    T1: "Procedure: `things write`.",
+    T2: "Procedure: `plain#two`; [writing](docs/meta/procedures/things.md#write-it) (*Writing*).",
+    T3: "Procedure: `things.md` (*Steps*) and `plain.md`.",
+    T4: "No procedure.",
+    T5: "Procedure: `things wash`; `things#nowhere`; `docs/meta/gone.md sort`.",
+    T6: "Procedure: `big#long`.",
+  };
+  const PLAN = [
+    "# Procedure plan",
+    "",
+    "## Implementation plan",
+    "",
+    "### Phases",
+    "",
+    `- **P1, all of it.** Wave: ${Object.keys(agentLines).join(", ")}.`,
+    "",
+    "### Units",
+    "",
+    ...Object.entries(agentLines).flatMap(([id, line]) => [`**${id} A unit.**`, `Agent \`worker\`, \`model: opus\`, effort \`high\`. ${line}`, `**May edit:** \`src/${id}.ts\`.`, ""]),
+  ].join("\n");
+
+  /** Briefs the units in a temporary checkout that holds the plan and the pages: each brief's *Procedure* part, the summary lines and stderr. */
+  const briefs = (t: TestContext, ids: string[], write = true): { parts: string[][]; out: string[]; err: string[] } => {
+    const root = mkdtempSync(join(tmpdir(), "brief-procedure-"));
+    try {
+      spawnSync("git", ["init", "--quiet", "-b", "main"], { cwd: root });
+      for (const [file, text] of Object.entries({ "plan.md": PLAN, [THINGS_FILE]: THINGS, [PLAIN_FILE]: PLAIN, "docs/meta/big.md": BIG })) {
+        mkdirSync(join(root, file, ".."), { recursive: true });
+        writeFileSync(join(root, file), text);
+      }
+      const out: string[] = [];
+      const err: string[] = [];
+      const printed: string[] = [];
+      t.mock.method(console, "log", (line: string) => out.push(line));
+      t.mock.method(console, "error", (line: string) => err.push(line));
+      t.mock.method(process.stdout, "write", (text: string) => (printed.push(text), true));
+      assert.equal(main(["plan.md", ...ids, ...(write ? ["--write", "out"] : [])], root), 0);
+      t.mock.restoreAll();
+      const texts = write ? ids.map((id) => readFileSync(join(root, "out", `brief-${id}.md`), "utf8")) : printed;
+      const parts = texts.map((text) => text.slice(text.indexOf("\n## Procedure\n\n") + 15, text.indexOf("\n\n## Reserved\n")).split("\n"));
+      return { parts, out, err };
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  it("puts a page's core and the sections of a task its agent line cites into the brief", (t) => {
+    const { parts, out } = briefs(t, ["T1"]);
+    assert.equal(parts[0]![0], PROCEDURE_OPENER);
+    assert.match(parts[0]![2]!, /^docs\/meta\/procedures\/things\.md: the core and write, ~\d+t of ~\d+t$/);
+    assert.deepEqual(parts[0]!.filter((line) => line.startsWith("#")), ["### Things", "### Steps", "### Writing", "#### Fields"]);
+    assert.ok(parts[0]!.includes("How to write.") && !parts[0]!.includes("How to sort.") && !parts[0]!.some((line) => line.includes("when:")));
+    assert.match(out[0]!, /^out\/brief-T1\.md \d+ lines$/);
+  });
+
+  it("puts a section cited by id into the brief, as a span or as a link with an anchor, one block a page", (t) => {
+    const { parts, out } = briefs(t, ["T2"]);
+    const heads = parts[0]!.filter((line) => / of ~\d+t$/.test(line));
+    assert.equal(heads.length, 2);
+    assert.match(heads[0]!, /^docs\/meta\/plain\.md: #two, ~/);
+    assert.match(heads[1]!, /^docs\/meta\/procedures\/things\.md: #write-it, ~/);
+    assert.deepEqual(parts[0]!.filter((line) => line.startsWith("#")), ["### Two", "### Writing", "#### Fields"]);
+    assert.match(out[0]!, /^out\/brief-T2\.md \d+ lines$/);
+  });
+
+  it("closes each block, and so the part, with the page's left-out list", (t) => {
+    const { parts } = briefs(t, ["T1", "T2"]);
+    assert.match(parts[0]!.at(-2)!, /^docs\/meta\/procedures\/things\.md: 1 section left out, ~\d+t; read one with `npm run -s procedure -- things#ID`$/);
+    assert.match(parts[0]!.at(-1)!, /^  Sorting  #sorting  ~\d+t$/);
+    assert.match(parts[1]!.at(-1)!, /^  Sorting  #sorting  ~\d+t$/);
+    const two = parts[1]!.indexOf("More.");
+    assert.match(parts[1]![two + 2]!, /^docs\/meta\/plain\.md: 1 section left out, /);
+    assert.match(parts[1]![two + 3]!, /^  One  #one  ~\d+t$/);
+  });
+
+  it("gives a page named with no task and no id one line, by whether it has a task table", (t) => {
+    const { parts, out } = briefs(t, ["T3"]);
+    assert.deepEqual(parts[0], [
+      `- \`${THINGS_FILE}\`, *Steps*: print its task table with \`npm run -s procedure -- things\`, then your task's sections, when the item that needs it starts.`,
+      `- \`${PLAIN_FILE}\`: list its headings with \`npm run -s outline -- <wt>/${PLAIN_FILE}\`, then read only the ranges you need, when the item that needs it starts.`,
+    ]);
+    assert.match(out[0]!, /^out\/brief-T3\.md \d+ lines$/);
+  });
+
+  it("is one line for an agent line that cites nothing", (t) => {
+    assert.deepEqual(briefs(t, ["T4"]).parts[0], [NO_PROCEDURE]);
+  });
+
+  it("warns cite for a procedure cite that does not resolve, on the summary line or stderr and never in the brief", (t) => {
+    const cite = ["cite things wash: no such task wash", "cite things#nowhere: no such section #nowhere", "cite docs/meta/gone.md sort: no such page docs/meta/gone.md"];
+    const written = briefs(t, ["T5"]);
+    assert.match(written.out[0]!, /^out\/brief-T5\.md \d+ lines  /);
+    assert.equal(written.out[0]!.split("  ")[1], cite.map((w) => `[${w}]`).join(" "));
+    assert.deepEqual(written.parts[0], [NO_PROCEDURE]);
+    const printed = briefs(t, ["T5"], false);
+    assert.deepEqual(printed.err, [`warnings: ${cite.join("; ")}`]);
+    assert.deepEqual(printed.parts[0], [NO_PROCEDURE]);
+  });
+
+  it("warns procedure for a part over the size limit, with its size", (t) => {
+    const { parts, out } = briefs(t, ["T6", "T1"]);
+    const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
+    assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
+    assert.match(out[0]!, new RegExp(`^out/brief-T6\\.md \\d+ lines  \\[procedure ~${size}t\\]$`));
+    assert.match(out[1]!, /^out\/brief-T1\.md \d+ lines$/);
+    assert.ok(!parts[0]!.some((line) => line.includes("[procedure")));
   });
 });
 

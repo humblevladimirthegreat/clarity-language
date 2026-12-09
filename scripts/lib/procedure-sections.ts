@@ -198,6 +198,9 @@ export function parsePage(file: string, text: string): ProcedurePage {
 
 const blank = (line: string | undefined): boolean => line === undefined || line.trim() === "";
 
+/** The lines each selection was made from, by 0-based index, which `joinSelections` reads. */
+const KEPT = new WeakMap<Selection, readonly boolean[]>();
+
 /**
  * The selection of the lines `keep` marks (by 0-based index), without the tag lines. Lines that were apart on the page
  * are parted by one blank line, and the selection neither starts nor ends with one.
@@ -224,7 +227,9 @@ function select(page: ProcedurePage, keep: readonly boolean[]): Selection {
     return true;
   };
   const printed = page.sections.flatMap((s, k) => (whole(s) ? [k] : []));
-  return { lines: out, printed, tokens: tokensOf(out.join("\n")) };
+  const selection: Selection = { lines: out, printed, tokens: tokensOf(out.join("\n")) };
+  KEPT.set(selection, [...keep]);
+  return selection;
 }
 
 const mark = (keep: boolean[], from: number, to: number, value = true): void => void keep.fill(value, from, to);
@@ -288,6 +293,23 @@ export function matchSections(page: ProcedurePage, unit: { edits?: readonly stri
     if (!tag) continue;
     const byFile = tag.edits.some((glob) => files.some((file) => posix.matchesGlob(file, glob)));
     if (byFile || tag.runs.some((name) => scripts.includes(name))) mark(keep, s.start - 1, s.end);
+  }
+  return select(page, keep);
+}
+
+/**
+ * One selection that holds every line one of `selections` holds, in page order, so a section that two of them print
+ * is printed once. Each is a selection that `selectTasks`, `selectIds`, `matchSections` or this function made for
+ * `page`; any other throws. No selection gives the empty one.
+ */
+export function joinSelections(page: ProcedurePage, selections: readonly Selection[]): Selection {
+  const keep = page.lines.map(() => false);
+  for (const selection of selections) {
+    const kept = KEPT.get(selection);
+    if (!kept || kept.length !== keep.length) throw new Error(`${page.file}: joinSelections takes the selections this module made for the page`);
+    kept.forEach((on, i) => {
+      if (on) keep[i] = true;
+    });
   }
   return select(page, keep);
 }

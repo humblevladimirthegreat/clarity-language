@@ -60,6 +60,24 @@ describe("plan check", () => {
     assert.deepEqual(planIssues(c.root, c.plan).issues, ["unit A1 (phase 1): the same-page link `#digest` resolves to no section of the plan", "unit A1 (phase 1): cite thing.md#gone: no such section"]);
   });
 
+  it("names a procedure cite on an agent line that resolves to no page, task or section, and passes one that resolves", () => {
+    const agent = (cites: string) => `Agent \`worker\`, \`model: opus\`, effort \`high\`. Procedure: ${cites}.`;
+    const page = "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write. |\n\n## Steps\n\nDo this.\n\n## Writing\n<!-- when: task=write -->\n\nHow.\n";
+    const c = checkout(
+      planOf([
+        unit("A1", "Edit `src/a.ts`.", "`src/a.ts`", agent("`things write`; `things#steps`; [steps](../../meta/procedures/things.md#steps)")),
+        unit("A2", "Edit `src/b.ts`.", "`src/b.ts`", agent("`things wash`; `things#nowhere`; [gone](../../meta/gone.md#steps)")),
+      ]),
+      ["src/a.ts", "src/b.ts", "docs/meta/procedures/things.md"],
+    );
+    writeFileSync(join(c.root, "docs/meta/procedures/things.md"), page);
+    assert.deepEqual(planIssues(c.root, c.plan).issues, [
+      "unit A2 (phase 1): cite things wash: no such task wash",
+      "unit A2 (phase 1): cite things#nowhere: no such section #nowhere",
+      "unit A2 (phase 1): cite ../../meta/gone.md#steps: no such page docs/meta/gone.md",
+    ]);
+  });
+
   it("notes a path that is neither in the worktree nor on a May edit line, and nothing a unit may create", () => {
     const text = planOf([
       unit("A1", "Move `src/a.ts:12` to `src/new/a.ts`; read `src/gone.ts`, `docs/meta/x.md#id` and `docs/plans/ready/other.md`.", "`src/a.ts`, `src/new/`"),
