@@ -2,12 +2,22 @@
 
 How one session carries out a whole plan, every phase, without the user starting each one. This is optional. The default is one phase per session, per [conducting.md](conducting.md#phases), and every other procedure page assumes it. Run a plan this way only when the user asks for it (*Run all of `name.md`*); any `READY` or `IN PROGRESS` plan may run this way. A run never goes in `main` unless the user explicitly says to run it there. When the session is already on a branch other than `main`, run in that checkout; otherwise run in a worktree ([running in a worktree](#running-in-a-worktree)). Everything in [conducting.md](conducting.md) still holds except where this page says otherwise.
 
+| Task | Load it with `npm run -s procedure -- runs <task>` when you |
+|------|------|
+| `run-plan` | run every phase of a plan in one session, as the runner: launch each conductor and act on its report |
+| `conduct-phase` | conduct one phase of a run, as the conductor the runner started |
+| `end-run` | end a run whose last phase landed: merge its branch, remove its worktree, start the retro and tell the user |
+| `run-retro` | go over a finished run as its retro, and need to know what the runner hands you |
+| `stop-run` | stop a run before its plan is done, and save its run state |
+| `resume-run` | continue a stopped run once the user has settled its open decisions; load `run-plan` with it |
+
 ## Roles
+<!-- when: task=run-plan -->
 
 | Role | Who | Does |
 |------|-----|------|
 | **Runner** | the session the user talks to, or the queue script of [queues.md](queues.md) | runs the [phase budget check](#phase-budget-check), starts one conductor per phase, reads its [phase report](#phase-report), decides whether to go on |
-| **Conductor** | a top-level `claude -p` process that runs the `conductor` agent (`.claude/agents/conductor.md`), started by `npm run conduct`; a `conductor` subagent is the [fallback](#subagent-fallback) | the conductor of [conducting.md](conducting.md) for one phase, with the [changes below](#conductor) |
+| **Conductor** | a top-level `claude -p` process that runs the `conductor` agent (`.claude/agents/conductor.md`), started by `npm run conduct`; a `conductor` subagent is the [fallback](#subagent-fallback) | the conductor of [conducting.md](conducting.md) for one phase, with the changes under [conductor](#conductor) |
 | **Worker** | `worker`, `checkpoint-writer`, `style-editor`, `Explore`, started by the conductor | one unit, unchanged |
 
 A process conductor is a session of its own, so its workers sit one layer below it, and its prompt cache lasts an hour: a worker that runs past five minutes doesn't make it write its context again. Like its workers and a subagent conductor, it starts without `AGENTS.md`, and it waits for a running worker; the environment the launcher sets for both is in `npm run conduct -- --help`. An agent definition cannot limit which agent types it starts (a type list in its `tools` is ignored), so the agent file names the allowed types. The conductor passes each unit's `model` and `effort` from the plan as Agent tool parameters ([step 7](conducting.md#running-with-subagents)). The launcher refuses a `claude` too old to take `effort` on the Agent tool; upgrade the `claude` on `PATH`, then launch again.
@@ -15,7 +25,7 @@ A process conductor is a session of its own, so its workers sit one layer below 
 The runner stays lean so that it can last the whole run:
 
 - It reads the plan's Status line and phase list only (`npm run outline -- <plan>`, then that range), never the items, diffs, or worker reports.
-- It reads another procedure page only by its outline and the section it needs (`npm run -s outline -- <page>`, then that range), and never reads [queues.md](queues.md) whole, since a long read is paid again on every later turn. For a story with no plan, the section is [the planner](queues.md#the-planner).
+- It reads another procedure page only by the sections it needs: on a page with a task table, the sections of its task (`npm run -s procedure -- <page>` lists the tasks, `npm run -s procedure -- <page> <task>` prints one's sections); on any other page, its outline and the section (`npm run -s outline -- <page>`, then that range). It never reads [queues.md](queues.md) whole, since a long read is paid again on every later turn. For a story with no plan, the section is [the planner](queues.md#the-planner).
 - It never edits the plan, its epic, or any other file, with two exceptions: the move in [stopping early](#stopping-early), and recording the user's answers when a stopped run [resumes](#resuming-a-stopped-run).
 - It launches each conductor with `npm run conduct -- <plan> <phase>` in a background Bash call, where `<phase>` is the phase's name as the plan gives it: a number (`3`) or a label (`P5a`), never a number the runner makes up for a lettered phase (`<N>` and *phase N* on this page stand for that name). It adds `--rest` for the rest of a `PARTIAL` phase, and `--model` or `--effort` when the plan names values other than `opus` and `high` for the phase; `npm run conduct -- --help` lists every flag. The launcher gives the process a one-line prompt that names the phase and the staging path for its report, `tmp/state/full-runs/<name>-phase-<N>.md`. The runner then ends its turn and waits for the call's completion notice, never polling or sleeping.
 - When the process starts, the launcher appends the phase to the launch log, `tmp/state/full-runs.jsonl`, so a running or crashed conductor's session is on record, and at exit it adds the session's end, cost and commits to that line; `npm run conduct -- --help` lists what it writes, and `RunLine` in `scripts/lib/full-runs-line.ts` holds each field. The usage fields are the runner's: it writes them onto the line by session id after its after-reading, so a phase launched outside the runner has none. `npm run run-stats` reports over these lines. The launcher then prints one result line, which [after each phase](#after-each-phase) step 1 reads. The process's own output goes to a log of the plan and phase under `tmp/logs/`; the runner never reads the log whole.
@@ -29,6 +39,7 @@ The runner starts the conductor as a subagent instead when the plan names a suba
 
 ## Running in a worktree
 <a id="running-in-a-worktree"></a>
+<!-- when: task=run-plan -->
 
 A run goes in a worktree of its own, the run worktree, so the main checkout stays free for other work while it runs. Do this whenever the session is on `main` and the user has not explicitly said to run in `main`. Everything on this page holds as written, with *the main checkout* read as the run worktree; a session already on a branch runs in that checkout and skips steps 1 and 5.
 
@@ -36,7 +47,12 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
 2. **Seed it.** Link `node_modules` and `.venv` to the main checkout's, unless the worktree's `package-lock.json` needs packages of its own: the [queue runner](queues.md#the-loop) then removes the link and runs `npm ci` in the worktree. Copy `tmp/cache/` and `tmp/state/`; the copied `rate-limits.jsonl` and `full-runs.jsonl` give the [forecast](#phase-budget-check) its history.
 3. **Run from it.** The runner runs every command in the run worktree, `usage-window` and `conduct` included. The launcher starts the conductor in the worktree it runs from, so reports, logs and the launch log land in that worktree's `tmp/`. Unit worktrees still go under the main checkout's `tmp/worktrees/`, seeded from the run worktree, and merge onto the run branch. Their folder and branch are named `<name>.<ID>` (`<name>` being the run worktree's folder), so two runs can both have a `U1`; `unit-worktree` commands still take the plain ID, `list` shows only this run's units, and `path <ID>` prints the path a brief names. The run worktree has a heavy-build lock of its own, shared with its unit worktrees, so its builds never wait on the main checkout's or another run's. Several runs at once each run their own full build, which only a machine with the memory for them should do.
 4. **Stops.** A [stop](#stopping-early) commits its run state on the run branch. A `BLOCKED` stop also records the run state and the open decisions in one commit on `main`, so the user settles them in their own checkout and never edits the run worktree. A [resumed run](#resuming-a-stopped-run) continues in the same worktree, after the runner rebases the run branch onto `main`. The stop message names the branch and the worktree's path.
-5. **End.** When the run ends at [step 5](#after-each-phase), the runner merges the branch into `main` and removes the worktree, in this order, unless the user said not to:
+
+### Merging the run branch
+<a id="merging-the-run-branch"></a>
+<!-- when: task=end-run -->
+
+5. **End.** When the run ends at [step 5](#ending-the-run), the runner merges the branch into `main` and removes the worktree, in this order, unless the user said not to:
    1. Rebases the run branch onto `main` in the run worktree. It settles each conflict in a file a tool writes as [rebasing onto `main`](conducting.md#rebasing-onto-main) says: `main`'s side (`git checkout --ours FILE`, `git add FILE`, `git rebase --continue`), then, after the rebase, each such tool rerun and its output committed alone. Only on a conflict in a file written by hand does it run `git rebase --abort`, stop, and tell the user. Step 2's verify covers the result.
    2. When `main`'s new commits change anything the build reads (anything outside `docs/meta/`, `docs/backlog/`, `docs/plans/` and root Markdown), runs the full `npm run verify` in the run worktree, and stops on a failure.
    3. In the main checkout, checks that `main` is still an ancestor of `run/<name>` (`git merge-base --is-ancestor main run/<name>`), and stops if `main` moved after the rebase; then runs `git merge --no-ff --no-edit -m "<name>: merge run/<name>" run/<name>`. The merge commit groups the run on `main`: `git log --first-parent` shows one line per run and `git revert -m 1` undoes one. Unstaged changes in the main checkout do not block it: git moves the paths the merge changes and leaves every dirty path as it is. If git refuses because the merge would overwrite a dirty or untracked path, or because the index has staged changes, the runner stops and tells the user the paths; it never stashes, commits or discards another session's work to get past it.
@@ -48,6 +64,7 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
 
 ## Phase budget check
 <a id="phase-budget-check"></a>
+<!-- when: task=run-plan -->
 
 The 7-day usage window is account-wide. Before each phase the runner reads it with `npm run usage-window -- --label "before name.md phase N"`, with the phase's name from the plan, which saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in the window.
 
@@ -59,12 +76,13 @@ When the ceiling stops a run, the runner tells the user the reading, the forecas
 
 ## Conductor
 <a id="conductor"></a>
+<!-- when: task=conduct-phase -->
 
 The conductor reads the sections of [conducting.md](conducting.md) its agent file, `.claude/agents/conductor.md`, lists, and conducts the phase: baseline, briefs, checks, commits, consolidation. These things change, the first four because no user is there to answer:
 
 - **No questions.** It never waits for the user. Where [conducting.md](conducting.md) says to tell the user something, it puts it in the [phase report](#phase-report).
 - **Stop and alert.** A [stop-and-alert](conducting.md#stop-and-alert) finding still stops the run. The conductor carries out the steps there up to telling the user, but moves no epic and edits no epic's or story's Open decisions; it returns `BLOCKED`, with the finding and the options it sees under the report's `## Open decisions` ([phase report](#phase-report)).
-- **End of phase.** After the phase's last commit and the consolidated plan's commit, it writes the report to the staging path its prompt names, as its last act, and also returns it, instead of naming the next prompt. A subagent conductor, whose prompt names no path, only returns it. When it ends a phase early on budget ([phases](conducting.md#phases)), it reports `PARTIAL`, and the runner starts a fresh conductor for the rest (`--rest`), after the phase budget check. The launcher's background Bash call is killed 2 hours after it starts, so the prompt names the start time, and the conductor also returns `PARTIAL` at the first unit boundary 90 minutes or more after it.
+- **End of phase.** After the phase's last commit and the consolidated plan's commit, it writes the report to the staging path its prompt names, as its last act, and also returns it, instead of naming the next prompt. A subagent conductor, whose prompt names no path, only returns it. When it ends a phase early on budget ([phases](conducting.md#phases)), it reports `PARTIAL`, and the runner starts a fresh conductor for the rest (`--rest`), after the [phase budget check](#phase-budget-check). The launcher's background Bash call is killed 2 hours after it starts, so the prompt names the start time, and the conductor also returns `PARTIAL` at the first unit boundary 90 minutes or more after it.
 - **No rebase.** It never rebases, fetches or pulls: the runner rebases the run branch [between phases](#rebase-between-phases) and at the run's end, so the phase starts on `main` as it stood and its full verify runs on the branch it built.
 - **Open decisions.** It settles the autonomous and review-later ones; a blocking one stops the run, and the conductor writes it only into its report ([agent decisions](#agent-decisions)).
 - **All units at once.** It launches every unit of the phase in one message, each in its own worktree ([conducting.md](conducting.md#running-with-subagents), step 9), then ends its turn, never polling or sleeping. It handles each completion notice as it comes, by committing that unit in its worktree. After the last one it merges the units, regenerates, makes the registry edits, runs the tail, and runs the full verify ([commits](conducting.md#commits)).
@@ -73,6 +91,7 @@ The conductor reads the sections of [conducting.md](conducting.md) its agent fil
 
 ## Agent decisions
 <a id="agent-decisions"></a>
+<!-- when: task=conduct-phase -->
 
 The conductor sorts and settles open decisions as [decision classes](conducting.md#decision-classes) and [settling a decision](conducting.md#settling-a-decision) say, the same as in a one-phase session. Only blocking decisions change, because nobody answers until the run ends. A blocking decision found during a run:
 
@@ -83,6 +102,7 @@ For an [audited epic](conducting.md#audited-runs) fewer decisions are blocking, 
 
 ## Phase report
 <a id="phase-report"></a>
+<!-- when: task=conduct-phase -->
 
 The runner pays for every report on every later turn, so the conductor keeps it to these fields, in about 150 words:
 
@@ -101,11 +121,12 @@ The runner's [retro gate](queues.md#the-loop) reads **Outcome:** and **Incidents
 On `BLOCKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the shape an epic's Open decisions take ([open decisions](conducting.md#open-decisions)): each decision numbered, with the problem, its options lettered, and a **Recommendation:** line with its confidence. A stop-and-alert finding goes there too, as a decision with the options the conductor sees. The section does not count toward the 150 words, and the runner copies it into the story's body as it stands ([stopping early](#stopping-early)).
 
 ## After each phase
+<!-- when: task=run-plan -->
 
 The runner:
 
 1. Reads the launcher's `conduct:` line. On `FAIL report missing`, or on a nonzero exit, it stops the run and tells the user the line and the log's path, because a conductor that died can leave commits or half-made work behind. The one exception is `exit 127` with no report, where `claude` never started: the runner starts the [subagent fallback](#subagent-fallback) for the phase instead. Otherwise it reads the report at the path the line names.
-2. Runs the usage reading labeled `after`.
+2. Runs the usage reading labeled `after` ([phase budget check](#phase-budget-check)).
 3. Reads the checkout's status entries (`statusEntries`, `git status --porcelain=v1 -z` through the untrimmed `gitRaw`), each a two-letter code and a path, a rename's new one. If the tree is dirty, it stops and tells the user, because a conductor that crashed can leave half-made work. The one exception is a dirty path that looks like another session's work and that the build doesn't read. The runner goes on when every dirty path is all of these:
    - Markdown under `docs/meta/`, `docs/backlog/` or `docs/plans/`, which the build doesn't read (`npm run build` is skipped for them, per `AGENTS.md`)
    - not the running plan
@@ -116,7 +137,14 @@ The runner:
    - `DONE`: the [rebase between phases](#rebase-between-phases), the phase budget check, then the next phase.
    - `PARTIAL`: the phase budget check, then a fresh conductor for the rest (`--rest`). No rebase comes before the rest: its unit worktrees may still branch from the run branch's old commits.
    - `BLOCKED`: [stops](#stopping-early): records the run state and the report's open decisions in one commit on `main`, the decisions in the story's own body (`docs/backlog/stories/<id>.md`) under **Open decisions**, and leaves the epic in `ready/`. It tells the user what the report says and where the decisions are, and waits. When the user has settled them, it [resumes the run](#resuming-a-stopped-run).
-5. When the plan has been deleted (its last phase deletes it, [consolidate](conducting.md#consolidate)), ends the run. It starts the `retro` agent once, in the background, with the plan's filename, every session id of the run (its own, and each process conductor's from `tmp/state/full-runs.jsonl`), and each phase report's *Inefficient* line, and doesn't wait for it. A run in a worktree first merges and cleans up, and starts the retro last, in the main checkout ([running in a worktree](#running-in-a-worktree), step 5). It tells the user:
+
+### Ending the run
+<a id="ending-the-run"></a>
+<!-- when: task=run-plan, end-run, run-retro -->
+
+The runner:
+
+5. When the plan has been deleted (its last phase deletes it, [consolidate](conducting.md#consolidate)), ends the run. It starts the `retro` agent once, in the background, with the plan's filename, every session id of the run (its own, and each process conductor's from `tmp/state/full-runs.jsonl`), and each phase report's *Inefficient* line, and doesn't wait for it. A run in a worktree first merges and cleans up, and starts the retro last, in the main checkout ([running in a worktree](#merging-the-run-branch), step 5). It tells the user:
    - the phases run
    - the *Decided by agent* list, now on the epic's Status line, flagged entries first, or for an audited epic the ledger's count of unreviewed rulings
    - what the run cost in both windows (`--deltas`)
@@ -128,19 +156,20 @@ The runner:
 ### Rebase between phases
 <a id="rebase-between-phases"></a>
 
-The runner, never the conductor, brings `main`'s new work into the run. Before each new phase, when `main` has commits the run branch lacks, it rebases the branch onto them: in a run worktree onto local `main` (`git merge-base --is-ancestor main HEAD` fails, then `git rebase main`); in a checkout already on a branch onto `origin/main` after `git fetch origin main`, with `git push --force-with-lease` as that branch's next push when it was pushed before. It settles conflicts as [the run merger](queues.md#the-run-merger) does. No verify follows: the next conductor's start baseline takes `main`'s changes in, so that phase's verify shows only its own errors. When a dirty path from step 3 is still in the tree, the rebase waits for a later phase, and the run's end catches up in any case.
+The runner, never the conductor, brings `main`'s new work into the run. Before each new phase, when `main` has commits the run branch lacks, it rebases the branch onto them: in a run worktree onto local `main` (`git merge-base --is-ancestor main HEAD` fails, then `git rebase main`); in a checkout already on a branch onto `origin/main` after `git fetch origin main`, with `git push --force-with-lease` as that branch's next push when it was pushed before. It settles conflicts as [the run merger](queues.md#the-run-merger) does. No verify follows: the next conductor's start baseline takes `main`'s changes in, so that phase's verify shows only its own errors. When a dirty path from step 3 of [after each phase](#after-each-phase) is still in the tree, the rebase waits for a later phase, and the run's end catches up in any case.
 
 ## Stopping early
 <a id="stopping-early"></a>
+<!-- when: task=stop-run -->
 
-When the run terminates before completion, the runner moves the run state into the plan's run-state folder, so a later session can resume from git. This covers every stop above: the phase budget check's stops, `BLOCKED`, a failed launch or nonzero exit, a dirty tree, and a stop the user asks for. A run that ends at step 5 doesn't move anything.
+When the run terminates before completion, the runner moves the run state into the plan's run-state folder, so a later session can resume from git. This covers every stop of a run: the [phase budget check](#phase-budget-check)'s stops, `BLOCKED`, a failed launch or nonzero exit, a dirty tree, and a stop the user asks for. A run that ends at [step 5](#ending-the-run) doesn't move anything.
 
 1. Creates `docs/plans/run-state/<name>/` if it is missing.
 2. Moves each phase report, `tmp/state/full-runs/<name>-phase-<N>.md`, into it with `mv`. The files are untracked, so `git mv` doesn't apply.
 3. Copies this plan's lines from `tmp/state/full-runs.jsonl` into `docs/plans/run-state/<name>/full-runs.jsonl`. The shared log stays in `tmp/`, because it also holds other plans' lines and the token report reads it there.
 4. Commits the moved files, and nothing else: `git add` with only the new paths, then `git commit -m "run state of <name>.md, stopped at phase N" -- <paths>`, ending the message with the attribution line. The `-- <paths>` form keeps other dirty paths out of the commit, including any that caused the stop.
 5. On `BLOCKED` only, records the stop on `main`, in the main checkout, in one commit:
-   - copies `docs/plans/run-state/<name>/` from the run worktree into the same path, byte for byte, so that when the run branch later rebases onto `main`, git drops the run branch's copy as already applied;
+   - copies `docs/plans/run-state/<name>/` from the [run worktree](#running-in-a-worktree) into the same path, byte for byte, so that when the run branch later rebases onto `main`, git drops the run branch's copy as already applied;
    - copies the phase report's `## Open decisions` section into the story's own body, where [a parked story](queues.md#a-parked-story) has it;
    - commits those paths alone: `git commit -m "<id>: phase N BLOCKED, its open decisions and run state" -- <paths>`, ending the message with the attribution line.
 
@@ -151,8 +180,9 @@ A stop never moves a file that the build reads.
 
 ## Resuming a stopped run
 <a id="resuming-a-stopped-run"></a>
+<!-- when: task=resume-run -->
 
-A conductor learns a decision only from the story, its epic and the plan: the launcher passes no more than the phase and its flags, and a later session resumes from the plan and its Status line ([resuming](conducting.md#resuming)). So the answer to a blocking decision that stopped the run is written down on `main` before another conductor starts, and nothing in the run worktree is edited by hand:
+A conductor learns a decision only from the story, its epic and the plan: the launcher passes no more than the phase and its flags, and a later session resumes from the plan and its Status line ([resuming](conducting.md#resuming)). So the answer to a blocking decision that stopped the run is written down on `main` before another conductor starts, and nothing in the [run worktree](#running-in-a-worktree) is edited by hand:
 
 1. Under each decision the user settled, in the story's body on `main` (`docs/backlog/stories/<id>.md`, under **Open decisions**), the user adds a line that starts **User decision (date):** and names the option chosen, in a clause, and commits it. Once every decision has its line, the same commit deletes the story's `parked` frontmatter flag when it has one ([settling a parked story](conducting.md#open-decisions)). When the user answers the runner session instead, the runner adds the lines, and deletes the flag, in the main checkout and commits the story alone: `git commit -m "<id>: record the user's decisions on <topics>" -- <story path>`, ending the message with the attribution line.
 2. When a decision is still open, the run stays stopped.
@@ -163,6 +193,7 @@ A conductor learns a decision only from the story, its epic and the plan: the la
 The conductor then lands each decision the way any user decision lands ([settling a decision](conducting.md#settling-a-decision)). A decision the user leaves open keeps the run stopped.
 
 ## Keeping in step
+<!-- when: edits=docs/meta/procedures/runs.md -->
 
 A [run queue](queues.md) does the runner's steps in `scripts/run-queue.ts` instead of a session: the phase budget check, the checks [after each phase](#after-each-phase), [stopping early](#stopping-early) and step 5 of [running in a worktree](#running-in-a-worktree). When one of those changes here, change the script in the same commit.
 
