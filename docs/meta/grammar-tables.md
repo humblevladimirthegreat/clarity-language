@@ -85,8 +85,6 @@ Five rows name no `predicate`, yet their code is still the rule: `spanSlot.aside
 
 A row's `prefer.realize` names a realizer function the same way: `REALIZE_FNS` ([`src/realize/realize-fns.ts`](../../src/realize/realize-fns.ts)) ties each name to its function by import, with a reason (`label`, `condition` or `rewrite`) and a `why`, and `realize-fns.test.ts` fails a `realize` that is no key and a key no row names. The realizer calls its code directly ([realizer code](realizer.md#code)).
 
-The solver's functions with no template are on [the solver](solver.md#translation-table).
-
 ## Families with rows
 <a id="families"></a>
 

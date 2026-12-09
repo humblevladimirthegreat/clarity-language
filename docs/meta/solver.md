@@ -54,15 +54,19 @@ Membership and closed universal to instance always run in a solver job, since th
 
 ### Holders and say words
 
-- **A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`). The holder's own stated rules run inside the view, each term wrapped; your own rules and claims never reach a view.
-- **A say word** is `holds(say(Who, Part, Reach, Answer, Ending, T)) :- on(Id).` and no `holds(T)`: every say word is wrapped, consent too (`src/interpret/translate.test.ts`). The answers are `a` (permission), `o` (requirement), `u` (ban) and `e` (*their call*). Pair reach `e` on `z` / `d` / `b` keeps its `bl-` word as a seventh argument, `to(X)`.
-- **A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term.
-- **A say word over a hinge, because, MAY or a contrary zone** is data, one `say` term over the whole. No part holds, no MAY choice, no hinge rule.
-- **Which say words clash.** Same `Who`, `Part`, `Reach`, `Ending` and a fitting act, with answers `a` and `u`, or `o` and `u`: `clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T)).`, the `o` line, and the `fits` forms.
-- **Which say word holds.** The `sayStands` job ranks the say words on a fitting act that do not clash. A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing.
-- **A requirement gives permission.** `holds(say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T)).` (`fired` id `requires`).
-- **A ban denies the matching permission.** `holds(neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q).` and the plain form, `fired` id `bans`.
-- **An act against a stated say word.** `holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T)).` (`fired` id `against`): never a clash.
+Code and rows name these items by number (*Holders row 4*, *say row 6*).
+
+- **Row 1. A holder's view** is `holds(view(H, T))`, never `holds(T)`. One holder's views clash through the generic rules, wrapped: `clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).` and its `fits` form; two holders differ in `H` and never clash, and a view never clashes with your claim (`src/interpret/solve.test.ts`).
+- **Row 3. Who the holder is.** The reader gives the party (`Frame.party`), the term the word gets in a role, and the row switches on its kind.
+- **Row 4. Inference inside one view.** The holder's own stated rules run inside the view, each term wrapped; your own rules and claims never reach a view.
+- **Row 5. A say word** is `holds(say(Who, Part, Reach, Answer, Ending, T)) :- on(Id).` and no `holds(T)`: every say word is wrapped, consent too (`src/interpret/translate.test.ts`). The answers are `a` (permission), `o` (requirement), `u` (ban) and `e` (*their call*). Pair reach `e` on `z` / `d` / `b` keeps its `bl-` word as a seventh argument, `to(X)`.
+  - **A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term.
+  - **A say word over a hinge, because, MAY or a contrary zone** is data, one `say` term over the whole. No part holds, no MAY choice, no hinge rule.
+- **Row 6. Which say words clash.** Same `Who`, `Part`, `Reach`, `Ending` and a fitting act, with answers `a` and `u`, or `o` and `u`: `clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T)).`, the `o` line, and the `fits` forms.
+- **Row 6. Which say word holds.** The `sayStands` job ranks the say words on a fitting act that do not clash. A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing.
+- **Row 7. A requirement gives permission.** `holds(say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T)).` (`fired` id `requires`).
+- **Row 8. A ban denies the matching permission.** `holds(neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q).` and the plain form, `fired` id `bans`.
+- **Row 9. An act against a stated say word.** `holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T)).` (`fired` id `against`): never a clash.
 
 `requires`, `against`, `bans` and `widen` are the generic `fired` ids: each names a rule every program carries, not a reading.
 

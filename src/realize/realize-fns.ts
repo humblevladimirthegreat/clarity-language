@@ -35,7 +35,7 @@ import { barLeaf, joinRelationWord, plainWord, stemLabel, termHook, thingLeaf, v
 export type RealizeFn = (...args: never[]) => unknown;
 
 /**
- * Why a choice stays code, by the kind of its realizer.md line: `label`, the function writes the piece's word or
+ * Why a choice stays code: `label`, the function writes the piece's word or
  * bracket (a gloss line, one form with no alternative); `condition`, it decides whether or which, by a test no field
  * holds; `rewrite`, it rebuilds the term before it is written.
  */
