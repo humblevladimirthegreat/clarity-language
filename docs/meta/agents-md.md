@@ -34,9 +34,9 @@ A procedure is the step-by-step for one kind of task (parsing, respelling, peeli
 
 ## Custom agents {#custom-agents}
 
-What an agent definition holds is [always-loaded files](meta-docs.md#always-loaded-files). The custom agents under `.claude/agents/` work from a brief that names their pages, so they set `omitClaudeMd: true` and start without `AGENTS.md`: the routing tables and the rules they never use would otherwise cost every subagent call. Each restates, in its *Repo rules* section, only the `AGENTS.md` rules its task needs, and greps `AGENTS.md` when it needs a route its brief does not give.
+What an agent definition holds is [always-loaded files](meta-docs.md#always-loaded-files). The custom agents under `.claude/agents/` work from a brief that names their pages, so they set `omitClaudeMd: true` and start without `AGENTS.md`: the routing tables and the rules they never use would otherwise cost every subagent call. Each gets, in its *Repo rules* section, only the `AGENTS.md` rules its task needs, and greps `AGENTS.md` when it needs a route its brief does not give.
 
-When you change a rule in `AGENTS.md`, make the same change in every agent file whose *Repo rules* restates it (`grep -n '<rule words>' .claude/agents/*.md`). A new custom agent sets `omitClaudeMd: true` and gets its own *Repo rules* section, unless its task needs the routing tables.
+The *Repo rules* bullets are generated from `scripts/agent-rules.json`, which holds each rule once: an id, its one-line text, and the agents that get it. `npm run agent-rules -- --write` rewrites each definition's block between its `agent-rules` generated markers, and `npm run agent-rules` fails on a stale block. When you change a rule in `AGENTS.md`, change it in the rules file and run the generator. A new custom agent sets `omitClaudeMd: true` and gets its rules by being named in the rules file, with the markers in its *Repo rules* section, unless its task needs the routing tables.
 
 ## Size
 
