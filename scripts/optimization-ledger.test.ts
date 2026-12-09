@@ -10,11 +10,13 @@ import {
   checkLedger,
   dormantChanges,
   gitHasCommit,
+  gitIsShallow,
   LEDGER_PATH,
   main,
   openLines,
   opportunityLines,
   parseLedger,
+  setLedgerStatus,
   setOpportunityStatus,
   triageLines,
 } from "./optimization-ledger.ts";
@@ -376,11 +378,68 @@ describe("setOpportunityStatus", () => {
   });
 });
 
+describe("setLedgerStatus", () => {
+  let dir = "";
+  let file = "";
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "optimization-ledger-set-entry-"));
+    file = join(dir, "ledger.md");
+    writeFileSync(file, FIXTURE);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  const set = (...argv: string[]) => {
+    const out: string[] = [];
+    const code = main(["--set", ...argv], { file, print: (l) => out.push(l) });
+    return { code, out };
+  };
+
+  it("is --set on an entry id, which rewrites only that entry's Status line", () => {
+    assert.deepEqual(set("OPT-006", "kept"), { code: 0, out: ["OPT-006: kept"] });
+    const after = readFileSync(file, "utf8");
+    const before = FIXTURE.split("\n");
+    const changed = after.split("\n").flatMap((line, i) => (line === before[i] ? [] : [[before[i], line]]));
+    assert.deepEqual(changed, [["- **Status:** superseded by OPT-001", "- **Status:** kept"]]);
+    assert.equal(parseLedger(after).entries.find((e) => e.id === "OPT-006")!.status!.kind, "kept");
+    assert.equal(set("OPT-001", "reverted", "abc1234", "2026-12-05:", "no fewer outline calls").code, 0);
+    const reverted = parseLedger(readFileSync(file, "utf8")).entries[0]!.status!;
+    assert.deepEqual(reverted.kind === "reverted" && [reverted.commit, reverted.date], ["abc1234", "2026-12-05"]);
+  });
+
+  it("refuses dormant, a status missing its details, an unknown status or id, and leaves the page alone", () => {
+    const dormant = set("OPT-001", "dormant", "(was", "trial)");
+    assert.equal(dormant.code, 1);
+    assert.match(dormant.out[0]!, /only --dormant sets dormant/);
+    assert.match(set("OPT-001", "reverted").out[0]!, /reverted needs `reverted <commit> <YYYY-MM-DD>: <reason>`/);
+    assert.match(set("OPT-001", "superseded", "by", "OPT-009").out[0]!, /superseded by OPT-009, which is not another entry/);
+    const bogus = set("OPT-001", "bogus");
+    assert.equal(bogus.code, 1);
+    assert.deepEqual(bogus.out, ["OPT-001: unknown status `bogus` (known: trial, kept, deferred, reverted, regressed, superseded)"]);
+    assert.match(set("OPT-099", "kept").out[0]!, /no entry or opportunity OPT-099/);
+    assert.throws(() => setLedgerStatus("no-such-cause", "done", file), /no entry or opportunity no-such-cause/);
+    assert.throws(() => setLedgerStatus("double-build", "pending", file), /unknown status `pending` \(known: open, queued, dismissed, done\)/);
+    assert.throws(() => setLedgerStatus("double-build", "kept", file), /unknown status/);
+    assert.equal(readFileSync(file, "utf8"), FIXTURE);
+  });
+
+  it("refuses a key found twice, as an entry and an opportunity", () => {
+    writeFileSync(file, page([opportunity("OPT-001", "open")], [entry("OPT-001 One", "trial")]));
+    assert.throws(() => setLedgerStatus("OPT-001", "kept", file), /OPT-001 appears 2 times/);
+  });
+});
+
 describe("gitHasCommit", () => {
   it("knows HEAD and not a made-up commit", () => {
     const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
     assert.equal(gitHasCommit(head), true);
     assert.equal(gitHasCommit("0000000deadbeef"), false);
+  });
+});
+
+describe("gitIsShallow", () => {
+  it("agrees with git rev-parse --is-shallow-repository", () => {
+    const said = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).stdout.trim();
+    assert.equal(gitIsShallow(), said === "true");
   });
 });
 
@@ -454,7 +513,7 @@ describe("triageLines", () => {
 describe("main", () => {
   const run = (argv: string[], file?: string) => {
     const out: string[] = [];
-    const code = main(argv, { file, print: (line) => out.push(line), commitExists: known });
+    const code = main(argv, { file, print: (line) => out.push(line), commitExists: known, isShallow: () => false });
     return { code, out };
   };
 
@@ -462,6 +521,26 @@ describe("main", () => {
     const out: string[] = [];
     const code = main(["--check"], { file: LEDGER_PATH, print: (line) => out.push(line) });
     assert.equal(code, 0, out.join("\n"));
+  });
+
+  it("looks up no commit in a shallow clone, and says so in a note line", () => {
+    const dir = mkdtempSync(join(tmpdir(), "optimization-ledger-"));
+    try {
+      const file = join(dir, "ledger.md");
+      writeFileSync(file, page([], [entry("OPT-001 One", "kept")]));
+      const out: string[] = [];
+      const check = (isShallow: () => boolean) => main(["--check"], { file, print: (l) => out.push(l), isShallow, commitExists: () => false });
+      assert.equal(check(() => true), 0, out.join("\n"));
+      assert.equal(out.length, 2, out.join("\n"));
+      assert.match(out[0]!, /: commits not checked: shallow clone$/);
+      assert.match(out[1]!, /^OK .*: 1 entries, 0 opportunities$/);
+      out.length = 0;
+      assert.equal(check(() => false), 1);
+      assert.equal(out.length, 1, out.join("\n"));
+      assert.match(out[0]!, /OPT-001: Applied commit abc1234 is not a commit git knows$/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("exits 1 with one line per problem", () => {

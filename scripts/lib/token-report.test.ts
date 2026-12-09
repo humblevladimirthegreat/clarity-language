@@ -1,6 +1,6 @@
 // Runs scripts/token-report.mjs on a small synthetic transcript folder built here (no real transcripts).
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -327,5 +327,41 @@ describe("token-report --story and --retro", () => {
     const order = ["## Steps", "## Phases", "## Gaps over 2 min", "## The 1 costliest transcripts", "## Flags", "## Recurring shapes", "## Hook fires", "## Phase reports"].map((h) => out.indexOf(h));
     assert.ok(order.every((i, n) => i >= 0 && (n === 0 || i > order[n - 1]!)), String(order));
     assert.doesNotMatch(out, /## Spend by component|## Skipped since/);
+  });
+});
+
+describe("token-report --session without --dir", () => {
+  let root = "";
+  let projects = "";
+  before(() => {
+    root = realpathSync(mkdtempSync(join(tmpdir(), "session-cli-root-")));
+    projects = mkdtempSync(join(tmpdir(), "session-cli-projects-"));
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    const slug = root.replace(/[^A-Za-z0-9]/g, "-");
+    for (const [folder, session] of [[slug, "r1000000-1"], [`${slug}--claude-worktrees-demo`, "c1000000-1"]] as const) {
+      mkdirSync(join(projects, folder), { recursive: true });
+      writeFileSync(join(projects, folder, `${session}.jsonl`), transcript([bash("ls docs"), bash("ls src")]));
+    }
+  });
+  after(() => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(projects, { recursive: true, force: true });
+  });
+  const session = (ids: string) =>
+    spawnSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--session", ids], { cwd: root, encoding: "utf8", env: { ...process.env, TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(root, "none.jsonl") } });
+
+  it("reads every folder of the repo, so a conductor's transcript in a worktree's folder is found", () => {
+    const out = session("r1000000,c1000000");
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stdout, /^Token report[^\n]*\n2 sessions, 0 subagents/);
+    assert.doesNotMatch(out.stderr, /warning/);
+  });
+
+  it("warns on stderr for an id it finds no transcript for, and reports the others", () => {
+    const out = session("r1000000,zz000000");
+    assert.equal(out.status, 0, out.stderr);
+    assert.match(out.stderr, /^warning: no transcript for session zz000000$/m);
+    assert.doesNotMatch(out.stderr, /r1000000/);
+    assert.match(out.stdout, /1 sessions, 0 subagents/);
   });
 });
