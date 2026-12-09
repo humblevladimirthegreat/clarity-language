@@ -4,6 +4,19 @@ Read this page to write a refill, to audit the stories a refill wrote, or to wri
 
 A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its own stories: a [refill](#refill), a research story written on demand, finds work in its charter and writes it as stories of the epic. It carries a **Standing:** header line, and it is never done and never deleted. With no **Priority:** line it does nothing, as any epic. The backlog loads every epic in `ready/` with a **Standing:** line, even one no story names yet.
 
+| Task | Load it with `npm run -s procedure -- standing-epics <task>` when you |
+|------|------|
+| `write-standing-epic` | write a standing epic, or edit its header, its kinds or its lists |
+| `write-refill` | write a refill story for a standing epic, or ask why none was written |
+| `write-refill-plan` | write an epic's `## Refill` section, or work in a refill's plan |
+| `audit-story` | audit the stories a refill added |
+
+## The epic's file
+<a id="the-epic-file"></a>
+<!-- when: task=write-standing-epic, write-refill-plan; edits=docs/backlog/epics/ready/optimization.md, docs/backlog/epics/ready/follow-ups.md -->
+
+A standing epic's header carries its **Standing:** line:
+
 ```
 ## Optimization
 **Status:** READY, 2026-12-08.
@@ -19,10 +32,14 @@ The **Standing:** line's number is the most stories one refill writes. Nothing c
 - **`## Left out`**: one line per candidate a refill's synthesizer left out for rank, not for scope: date, proposed story id, kind, the change in one sentence, and the scout file that holds its evidence. The next refill's scouts start from it; its synthesizer removes what it writes, what a scout found stale and what it leaves out a second time. `optimization.md` keeps one.
 - **`## Refill`**: the refill story's plan body (`### Phases`, `### Units`, `### Rule digest`, `### Checks`, `### Commits`), with `{story}` where the refill story's id goes.
 
+## The stories' fields
+<a id="story-fields"></a>
+
 A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. Its refill story is not one of them: it is a lone story with `kind: "refill"` and `standing` naming the epic ([the refill](#refill)). The standing epics are `optimization.md` and `follow-ups.md` ([follow-ups](backlog.md#follow-ups)).
 
 ## The refill
 <a id="refill"></a>
+<!-- when: task=write-refill -->
 
 A **refill** is the research story that finds a standing epic's work. Nothing writes one by itself, and `next` never does: you write one on demand, with `npm run backlog -- refill <epic>` or the **New refill** button on the epic's head in [the runner UI](queues.md#the-runner-ui).
 
@@ -36,14 +53,19 @@ It writes nothing, and says why, when the first of these holds:
 
 So a standing epic has at most one open refill, and `npm test` checks that too ([commands and checks](backlog.md#commands-and-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI's **No priority** list, in refinement, or by hand. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no other story is under way, and no story starts beside it ([slots](queues.md#slots)).
 
+### The refill's plan
+<a id="refill-plan"></a>
+<!-- when: task=write-refill-plan -->
+
 When the runner starts the refill story, it writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan check ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
 
 The refill's plan finds the work and writes it down. In `optimization.md` it is one phase: read-only scouts in parallel, one per lens, each writing its candidates (evidence, kind, proof commands) to the run-state folder, starting from the lines of its kinds on `## Left out` and skipping anything on `## Turned down` or already an open story of the epic; then a synthesizer, the phase's tail, that writes at most `stories` story files with `npm run backlog -- new`, each with its whole spec, evidence, kind, `audit` label and proof commands, all with `priority: null`, and marks each story that meets the `cloud` field's rule ([stories](backlog.md#stories)) cloud-safe. It labels a story `auto` only for a kind whose tier is `auto`. A story for a ledger opportunity names it in `opportunity`, and the synthesizer sets the opportunity to `queued: <story id>`. A candidate it leaves out for rank gets a line on `## Left out`.
 
 ## The auditor
 <a id="auditor"></a>
+<!-- when: task=audit-story -->
 
-After a refill's phases, before the retro, the runner starts an **auditor** agent in the run worktree, on the stories the refill added. It is a fresh context and made none of them. For each story labeled `auto` it checks the story against its kind's row in `## Kinds` and the [always-review list](#kinds), re-running a measurement where the story gives a command:
+After a [refill](#refill)'s phases, before the retro, the runner starts an **auditor** agent in the run worktree, on the stories the refill added. It is a fresh context and made none of them. For each story labeled `auto` it checks the story against its kind's row in the epic's `## Kinds` table and the [always-review list](#kinds), re-running a measurement where the story gives a command:
 
 - A story that passes gets a priority, by expected benefit, after the epic's existing priorities, in a commit whose message starts `audit <id>:`.
 - A story that fails becomes `audit: "review"`, keeps `priority: null`, and gets one line saying why.
@@ -52,8 +74,9 @@ It never touches a `review` story: that one waits for the user at [refinement](b
 
 ## Kinds
 <a id="kinds"></a>
+<!-- when: task=audit-story, write-standing-epic, write-refill-plan -->
 
-A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules in `## Kinds`, and it touches nothing on the always-review list. An `auto` story runs once the auditor passes it; a `review` story runs once the user gives it a priority.
+A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules in the epic's `## Kinds` table ([the epic's file](#the-epic-file)), and it touches nothing on the always-review list. An `auto` story runs once [the auditor](#auditor) passes it; a `review` story runs once the user gives it a priority.
 
 **Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
 
