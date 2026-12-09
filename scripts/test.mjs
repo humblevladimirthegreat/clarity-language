@@ -27,6 +27,24 @@ import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
+const HELP = `Usage: npm test [-- [FLAG …] [FILE|DIR …]]
+  npm test                      every test file, in shards run in parallel (TEST_SHARDS=N, default 4); takes this
+                                checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides)
+  npm test -- FILE …            only these files (a DIR stands for the test files under it); never waits for the lock
+  --test-name-pattern=NAME      one test: add it to a file run; every other flag passes through to node's test runner,
+                                and env vars (UPDATE_GOLDEN=1) pass through too
+  -h, --help                    print this and exit
+On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's
+docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.
+Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.
+A bare \`tsx --test\` or \`node --test\` is refused by a hook when its output reaches the transcript (a failed
+assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run \`npx vitest\`.
+Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.`;
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tsx = join(root, "node_modules", ".bin", "tsx");
 const LOG = tmpRel("logs", "test-last.log");

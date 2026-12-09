@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { bandPages, deliverDump, dirPages, orderPages, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { HELP, bandPages, deliverDump, dirPages, orderPages, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -120,6 +120,28 @@ describe("summaries dump output", () => {
     assert.deepEqual(rest, []);
     assert.match(line!, /^Summaries of 2 pages, ~201 tokens, past ~100: written to .*long\.txt$/);
     assert.equal(readFileSync(file, "utf8"), `${dump.join("\n")}\n`);
+  });
+});
+
+describe("outline --help", () => {
+  it("names every flag and directory mode, one line each", () => {
+    const lines = HELP.split("\n").slice(1);
+    const flags = ["--depth", "--min-tokens", "--no-collapse", "--top", "--summaries", "--band", "--through", "--exports", "--tests", "--help", "DIR"];
+    for (const flag of flags) {
+      const owners = lines.filter((line) => line.trimStart().split(/\s+/)[0]!.replace(/,$/, "") === flag || line.includes(`-h, ${flag} `));
+      assert.equal(owners.length, 1, `${flag}: ${owners.length} lines`);
+    }
+    assert.match(HELP, /directory mode/);
+  });
+
+  it("prints the help and exits 0", async () => {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "--help"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    const code = await new Promise((done) => child.on("close", done));
+    assert.equal(code, 0);
+    assert.equal(out, `${HELP}\n`);
   });
 });
 

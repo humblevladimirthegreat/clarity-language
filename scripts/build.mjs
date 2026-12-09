@@ -21,6 +21,23 @@ import { fullRunRefusal } from "./lib/wave-active.ts";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
+const HELP = `Usage: npm run build
+  Generates the word parser when word.peggy changed, typechecks, pads exercise spoilers, then runs the tests, doc
+  lints, eslint and the site build in parallel. Runs under this checkout's heavy lock, one build at a time, and
+  refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides): check a unit with npm run verify -- --changed.
+  -h, --help          print this and exit
+  BUILD_VERBOSE=1     also print every job's full output
+  BUILD_SKIP_TEST=1   drop the test job (npm run verify -- --fast sets it)
+  BUILD_OFFLINE=1     build the site without downloading the CMU dictionary when it is not cached
+  TEST_SHARDS=N       test shard count (default 4)
+stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each
+failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).
+Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).`;
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bin = (name) => join(root, "node_modules", ".bin", name);
 
