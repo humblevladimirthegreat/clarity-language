@@ -603,6 +603,20 @@ describe("--as: a continuation under its own id", () => {
   });
 });
 
+describe("--help", () => {
+  it("prints the help to stdout and exits 0, before any argument check", (t) => {
+    for (const argv of [["--help"], ["-h", "--as"]]) {
+      const out: string[] = [];
+      const err: string[] = [];
+      t.mock.method(console, "log", (line: string) => out.push(line));
+      t.mock.method(console, "error", (line: string) => err.push(line));
+      assert.equal(main(argv, tmpdir()), 0);
+      assert.deepEqual(err, []);
+      for (const word of ["PLAN", "--phase", "UNIT…", "--as", "--write", "--notes", "--help"]) assert.ok(out.join("\n").includes(word), word);
+    }
+  });
+});
+
 describe("stubs", () => {
   it("lists the May edit files that exist with at most 20 lines", () => {
     const root = mkdtempSync(join(tmpdir(), "brief-"));

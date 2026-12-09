@@ -628,4 +628,13 @@ describe("unit-worktree CLI", () => {
     assert.equal(noPlan.status, 2);
     assert.match(noPlan.stderr, /--generate needs a value/);
   });
+
+  it("prints the help to stdout and exits 0 for --help or -h, before any argument check", async () => {
+    for (const argv of [["--help"], ["merge", "--generate", "-h"]]) {
+      const help = await cli(...argv);
+      assert.equal(help.status, 0, help.stderr);
+      assert.equal(help.stderr, "");
+      for (const word of ["`add", "`merge", "`remove", "`list", "`path", "--generate", "--trailer", "--help"]) assert.ok(help.stdout.includes(word), word);
+    }
+  });
 });

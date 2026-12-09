@@ -2,13 +2,14 @@
  * One quiet check per item: cheat-sheet blocks, build, and tests, compared with a saved baseline.
  *
  * Run: npm run verify -- --baseline          save the current errors to tmp/state/verify-baseline.json
- *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/ and tmp/ changed since
+ *      npm run verify -- --baseline --reuse  copy the last full run's keys instead, when only docs/backlog/, docs/plans/ and tmp/ changed since
  *      npm run verify                        print PASS/FAIL, errors new since the baseline, and a resolved count
  *      npm run verify -- --allow-generate    also treat checkpoint errors on allowlist **generate** rows as expected
  *      npm run verify -- --fast              skip tests (cheat-sheet blocks and build only)
  *      npm run verify -- --changed           check only this checkout's uncommitted change (see below)
  *      npm run verify -- --since REV         --changed, plus what the branch has committed since REV
  *      npm run verify -- --last              print the last run's new errors again, all of them, without building
+ *      npm run verify -- --help              print this comment and exit, before any other work (also -h)
  *
  * Steps: `cheat-sheet-blocks --write`, then `node scripts/build.mjs` (which runs `npm test` as one
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
@@ -21,12 +22,12 @@
  * finishes, so a run in the background shows progress; at the end the log holds the full output.
  *
  * A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw
- * keys and the HEAD it started on, unless tracked files outside docs/backlog/ and tmp/ were changed
+ * keys and the HEAD it started on, unless tracked files outside docs/backlog/, docs/plans/ and tmp/ were changed
  * then (it removes a stale record). --baseline records `head` too, and `ran`, the jobs its build
  * reached: it names the ones it did not, and a later verify notes the new keys from those jobs, which
  * may predate the change (it still fails on them). `--baseline --reuse` copies that
  * record's keys into the baseline when its commit still exists and the commits since it and the
- * tracked changes now touch only docs/backlog/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
+ * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
  * it prints why and runs the full baseline. --reuse needs --baseline.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
@@ -437,6 +438,11 @@ function main(): void {
   appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...(rerun ? [rerun] : [])].map((l) => `  ${l}`).join("\n")}\n`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);
+}
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
+  process.exit(0);
 }
 
 try {
