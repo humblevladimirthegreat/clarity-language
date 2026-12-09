@@ -50,7 +50,7 @@ describe("mind-map audit: depth 2 outlines", () => {
   it("a fill-ask on an adjective and its reply, linked to the blank", () => {
     assert.deepEqual(outline("yel gar zodozel. gelazem."), [
       "root passage",
-      "  clause gar (something) [question] [new member]",
+      "  clause gar (wh) [question] [new member]",
       "    role z zodozel (dog)",
       "  clause gelazem (big) [new member] -> answer gar",
       "    detail gelazem (big)",
@@ -61,7 +61,7 @@ describe("mind-map audit: depth 2 outlines", () => {
     assert.deepEqual(outline("yel dar zazozon vayebel. dodozel dalazun dal."), [
       "root passage",
       "  clause vayebel (see) [question]",
-      "    role d dar (something)",
+      "    role d dar (wh)",
       "    role z zazozon (Azozon)",
       "  clause vayebel (see) -> answer dar",
       "    bracket dal [set]: dodozel, dalazun",
@@ -161,7 +161,7 @@ describe("mind-map audit: builder fixes", () => {
       "root passage",
       "  clause vowurol (walk) [new member]",
       "    bracket zal [set] [distribute]: zodozel, zogozel",
-      "      shared detail om (rather.open) +1",
+      "      shared detail om (used-by) +1",
       "    role z zodozel (dog)",
       "    role z zogozel (cat)",
     ]);

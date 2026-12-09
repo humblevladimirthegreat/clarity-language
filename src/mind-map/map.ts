@@ -10,6 +10,7 @@
 import { readParse } from "../interpret/read.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { morphGlossContexts } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { lowerNative } from "../parse/span-scan.js";
 import { segmentUtterance } from "../parse/tokenize.js";
@@ -30,10 +31,10 @@ type Unparsed = { at: number; text: string };
  */
 export function mindMap(text: string, parsed: ParseResult | undefined, options: { tables?: ClassifyTables } = {}): MapNode {
   const { tables } = options;
-  if (parsed) return place(parsed, [], tables);
+  if (parsed) return place(text, parsed, [], tables);
   if (!tables) return buildMap([], sentences(text).map((s) => ({ at: 0, text: s }))).root;
   const whole = tryParse(text, tables);
-  if (whole) return place(whole, [], tables);
+  if (whole) return place(text, whole, [], tables);
 
   // Each sentence alone: a failure becomes a leaf; the rest are parsed together, in text order.
   const alone = sentences(text).map((s) => ({ text: s, result: tryParse(s, tables) }));
@@ -66,13 +67,17 @@ export function mindMap(text: string, parsed: ParseResult | undefined, options: 
     if (!kept.includes(sentence)) unparsed.push({ at: readings, text: sentence.text });
     else readings += sentence.result ? topCount(sentence.result) : 1;
   }
-  return place(rest ?? { utterances: [] }, unparsed, tables);
+  return place(rest ? join(kept) : "", rest ?? { utterances: [] }, unparsed, tables);
 }
 
-/** The placed tree of a parse, with the given leaves for the sentences left out of it. */
-function place(parsed: ParseResult, unparsed: Unparsed[], tables: ClassifyTables | undefined): MapNode {
+/**
+ * The placed tree of a parse of `text`, with the given leaves for the sentences left out of it. Its nodes are glossed
+ * with the morph line's word contexts, read from the same text and parse.
+ */
+function place(text: string, parsed: ParseResult, unparsed: Unparsed[], tables: ClassifyTables | undefined): MapNode {
   const readings = readParse(parsed, tables ? { tables } : {});
-  return placeLinks(buildMap(topicStretches(readings), unparsed, tables), linkLayer(readings));
+  const contexts = tables && text ? morphGlossContexts(text, tables, parsed) : [];
+  return placeLinks(buildMap(topicStretches(readings), unparsed, tables, contexts), linkLayer(readings));
 }
 
 function tryParse(text: string, tables: ClassifyTables): ParseResult | undefined {

@@ -10,7 +10,7 @@ import type { Detail, Frame, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
-import { UnknownWordError } from "../parse/morph-gloss-tables.js";
+import { UnknownWordError, type MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { RANK_SERIES } from "../parse/series.js";
 import type { LexWord } from "../parse/types.js";
 import type { Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
@@ -89,12 +89,16 @@ function isBuilt(word: LexWord): boolean {
   return word.reading === "unknown" || (word.family.kind === "content" && word.family.roots.length > 1);
 }
 
-/** A word's gloss: `senseLabel`, or for a built word `morphGlossFor`; empty without tables or for an unknown word. */
-function glossOf(word: LexWord, tables: ClassifyTables | undefined): string {
+/**
+ * A word's gloss: `senseLabel` read with the word's morph-line context (`ctx`, the label the morph line prints for it in
+ * its sentence), or with none when it has none; a built word is checked with `morphGlossFor` first. Empty without
+ * tables or for an unknown word.
+ */
+function glossOf(word: LexWord, tables: ClassifyTables | undefined, ctx: MorphGlossContext | undefined): string {
   if (!tables) return "";
   try {
     if (isBuilt(word)) morphGlossFor(word, tables);
-    return senseLabel(word, tables);
+    return ctx ? senseLabel(word, tables, ctx) : senseLabel(word, tables);
   } catch (error) {
     if (error instanceof UnknownWordError) return "";
     throw error;
@@ -138,7 +142,10 @@ class Builder {
   private readonly drawnTerms = new Set<Term>();
   private readonly drawnDetails = new Set<Detail>();
 
-  constructor(private readonly tables: ClassifyTables | undefined) {}
+  constructor(
+    private readonly tables: ClassifyTables | undefined,
+    private readonly contexts: MorphGlossContext[] = [],
+  ) {}
 
   node(kind: MapNode["kind"], label: string, gloss: string, role?: string): MapNode {
     const node: MapNode = {
@@ -167,7 +174,7 @@ class Builder {
   wording(words: LexWord[]): { label: string; gloss: string } {
     return {
       label: words.map((w) => w.raw).join(" "),
-      gloss: words.map((w) => glossOf(w, this.tables)).filter(Boolean).join(" "),
+      gloss: words.map((w) => glossOf(w, this.tables, w.at === undefined ? undefined : this.contexts[w.at])).filter(Boolean).join(" "),
     };
   }
 
@@ -390,9 +397,16 @@ class Builder {
  * The map's tree for a passage: a topic node per stretch (merged into the root when there is one), a clause node per
  * top-level reading, role nodes below, then details and nested readings. an `unparsed` leaf goes before the top-level
  * reading with sentence index `at` (top-level readings counted from 0 in text order, over every stretch), or last. Without `tables`, glosses are empty and topic nodes have no emoji.
+ * `contexts` are the morph line's word contexts by word index (`morphGlossContexts`), so a node's gloss is the morph
+ * line's label for its word; a word with none is glossed alone.
  */
-export function buildMap(stretches: MapStretch[], unparsed: { at: number; text: string }[], tables?: ClassifyTables): BuiltMap {
-  const b = new Builder(tables);
+export function buildMap(
+  stretches: MapStretch[],
+  unparsed: { at: number; text: string }[],
+  tables?: ClassifyTables,
+  contexts: MorphGlossContext[] = [],
+): BuiltMap {
+  const b = new Builder(tables, contexts);
   const stretchNodes = stretches.map((s) => b.topic(s));
   const stretchSinks = stretchNodes.map((n) => b.sink(n));
   const tops = stretches.map((s) => {

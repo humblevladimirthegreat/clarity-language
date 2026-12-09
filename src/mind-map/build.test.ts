@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
+import { morphGlossContexts } from "../parse/morph-gloss.js";
+import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readText } from "../interpret/read.js";
 import type { Frame, Reading, Term } from "../interpret/types.js";
@@ -117,6 +119,15 @@ describe("buildMap", () => {
     ]);
     assert.deepEqual(joined.root.brackets.map((b) => [b.from, b.to, b.join]), [[0, 1, "xun"]]);
     assert.equal(joined.nodeOf.get("t:0.0"), joined.root.id);
+  });
+
+  it("glosses a node with the morph line's label for its word in its sentence", () => {
+    const text = "zodozel zogozel zal om bahelan vowurol.";
+    const stretches = [stretch(readText(text, tables))];
+    const shared = (contexts?: MorphGlossContext[]) => buildMap(stretches, [], tables, contexts).root.children[0]!.brackets[0]!.shared[0]!;
+    assert.equal(shared(morphGlossContexts(text, tables)).gloss, "used-by");
+    // With no contexts, the word is glossed alone.
+    assert.equal(shared().gloss, "rather.open");
   });
 
   it("gives a topic node its root's emoji", () => {
