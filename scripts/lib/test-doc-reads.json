@@ -846,6 +846,10 @@
       "docs/meta/wizard-game.md"
     ]
   },
+  "scripts/lib/meta-docs-tasks.test.ts": {
+    "hash": "ff0c664214a0",
+    "reads": []
+  },
   "scripts/lib/metaphor-assign-data.test.ts": {
     "hash": "e9d48835a61f",
     "reads": []
@@ -1264,7 +1268,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "9757dbab8ca3",
+    "hash": "b617413bc5f6",
     "reads": [
       "AGENTS.md",
       "TODO.md",
