@@ -85,9 +85,11 @@ export const HELP = [
   "  -h, --help          print this and exit",
 ].join("\n");
 
-type Section = { level: number; title: string; start: number; end: number; tokens: number };
+/** A Markdown heading's section: its level, its title without a `{#id}`, and its 1-based lines down to the line before the next heading of the same or a higher level. */
+export type Section = { level: number; title: string; start: number; end: number; tokens: number };
 
-function outline(text: string, maxDepth: number): Section[] {
+/** The headings of a Markdown text down to `maxDepth`, outside code fences, in page order. */
+export function outline(text: string, maxDepth: number): Section[] {
   const lines = text.split("\n");
   const sections: Section[] = [];
   let fence: string | null = null;

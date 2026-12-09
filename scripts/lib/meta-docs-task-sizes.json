@@ -1,0 +1,16 @@
+{
+  "pages": {
+    "docs/meta/procedures/backlog.md": {
+      "(core)": 350,
+      "add-follow-up": 600,
+      "ask-next": 1800,
+      "audit-story": 2150,
+      "close-epic": 900,
+      "plan-story": 2350,
+      "refine": 4850,
+      "set-priority": 1000,
+      "turn-down": 500,
+      "write-story": 2650
+    }
+  }
+}

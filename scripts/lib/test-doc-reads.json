@@ -846,6 +846,10 @@
       "docs/meta/wizard-game.md"
     ]
   },
+  "scripts/lib/meta-docs-tasks.test.ts": {
+    "hash": "ff0c664214a0",
+    "reads": []
+  },
   "scripts/lib/metaphor-assign-data.test.ts": {
     "hash": "e9d48835a61f",
     "reads": []
@@ -880,6 +884,10 @@
   },
   "scripts/lib/plan-paths.test.ts": {
     "hash": "f99586b2b02a",
+    "reads": []
+  },
+  "scripts/lib/procedure-sections.test.ts": {
+    "hash": "633a0465ac81",
     "reads": []
   },
   "scripts/lib/retarget-id.test.ts": {
@@ -1260,7 +1268,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "9757dbab8ca3",
+    "hash": "b617413bc5f6",
     "reads": [
       "AGENTS.md",
       "TODO.md",
@@ -1370,6 +1378,10 @@
     "reads": [
       "docs/grammar/terminology.md"
     ]
+  },
+  "scripts/procedure.test.ts": {
+    "hash": "2d57d830561d",
+    "reads": []
   },
   "scripts/realizer-tables.test.ts": {
     "hash": "366969fcc6ad",

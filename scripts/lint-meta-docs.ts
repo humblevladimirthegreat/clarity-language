@@ -2,10 +2,11 @@
  * The meta-docs lint (docs/meta/meta-docs.md, *What the build checks*): the references, shape and content rules over the meta pages.
  *
  * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of {@link RULES}, in
- * one of three groups. A finding of the references or the shape group fails the lint, and so does a content finding
- * on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a warning. Each
- * finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
- * shape group reads two record files: the size records, which `--record` writes, and the agent caps, which no command writes.
+ * one of four groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
+ * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a warning.
+ * Each finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
+ * shape group reads two record files: the size records, which `--record` writes, and the agent caps, which no command
+ * writes. The tasks group reads the task size records, which `--record` writes too.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -33,17 +34,34 @@ import {
   type SizeRecords,
   SIZES_FILE,
 } from "./lib/meta-docs-shape.ts";
+import {
+  loadTaskSizeRecords,
+  loadTrackedFiles,
+  recordTaskSizes,
+  tagShape,
+  tagTargets,
+  TASK_SIZES_FILE,
+  taskCostLines,
+  taskNames,
+  taskSize,
+  type TaskSizeRecords,
+} from "./lib/meta-docs-tasks.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
 
-export const RULE_GROUPS = ["references", "shape", "content"] as const;
+export const RULE_GROUPS = ["references", "shape", "tasks", "content"] as const;
 export type RuleGroup = (typeof RULE_GROUPS)[number];
 
-/** What a rule reads: the repo root, to resolve against, and the scanned pages. `sizes` and `caps` stand in for the record files under the root. */
+/**
+ * What a rule reads: the repo root, to resolve against, and the scanned pages. `sizes`, `caps` and `taskSizes` stand
+ * in for the record files under the root, and `tracked` for the files git tracks there.
+ */
 export interface LintContext {
   root: string;
   pages: MetaPage[];
   sizes?: SizeRecords;
   caps?: AgentCaps;
+  taskSizes?: TaskSizeRecords;
+  tracked?: readonly string[];
 }
 
 export interface MetaRule {
@@ -68,8 +86,12 @@ const citeInputs = once(loadCodeCites);
 const scriptNames = once(loadScriptNames);
 const sizeRecords = once(loadSizeRecords);
 const agentCaps = once(loadAgentCaps);
+const taskSizeRecords = once(loadTaskSizeRecords);
+const trackedFiles = once(loadTrackedFiles);
 const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);
 const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
+const taskSizesOf = (ctx: LintContext): TaskSizeRecords => ctx.taskSizes ?? taskSizeRecords(ctx.root);
+const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root);
 
 /** The rules of the references group: a finding fails the lint. */
 export const REFERENCE_RULES: MetaRule[] = [
@@ -90,6 +112,13 @@ export const SHAPE_RULES: MetaRule[] = [
   { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
   { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
 ];
+/** The rules of the tasks group, over the pages whose sections say when they apply: a finding fails the lint. */
+export const TASK_RULES: MetaRule[] = [
+  { rule: "task-names", group: "tasks", run: (ctx) => taskNames(ctx.pages) },
+  { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(ctx.pages, Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
+  { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(ctx.pages) },
+  { rule: "task-size", group: "tasks", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
+];
 /** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a warning on any other page. */
 export const CONTENT_RULES: MetaRule[] = [
   { rule: "history", group: "content", run: (ctx) => history(ctx.pages) },
@@ -97,7 +126,7 @@ export const CONTENT_RULES: MetaRule[] = [
   { rule: "restated", group: "content", run: (ctx) => restated(ctx.pages) },
 ];
 /** Every rule, in group order: the default run. */
-export const RULES: MetaRule[] = [...REFERENCE_RULES, ...SHAPE_RULES, ...CONTENT_RULES];
+export const RULES: MetaRule[] = [...REFERENCE_RULES, ...SHAPE_RULES, ...TASK_RULES, ...CONTENT_RULES];
 
 const CHECKS_ANCHOR = "docs/meta/meta-docs.md#what-the-build-checks";
 export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${CHECKS_ANCHOR})`;
@@ -105,19 +134,23 @@ export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${C
 export const FIX_LINES: Record<RuleGroup, string> = {
   references: FIX_LINE,
   shape: `Fix: trim the page, or raise its record with --record FILE in the same commit; an agent definition's cap is not raised (${CHECKS_ANCHOR})`,
+  tasks: `Fix: correct the tag or the task table, or trim the sections; a core or a load grows only when --record FILE raises its record in the same commit (${CHECKS_ANCHOR})`,
   content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
 };
 const REPORT_NAME = "meta-docs-report.txt";
 
 const USAGE = [
-  "Usage: npm run lint:meta-docs -- [--report | --record] [--rule NAME] [FILE…]",
+  "Usage: npm run lint:meta-docs -- [--report | --record | --tasks] [--rule NAME] [FILE…]",
   "",
   "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
-  "Prints one line per finding, `file:line: rule: span`. The three groups of rules:",
+  "Prints one line per finding, `file:line: rule: span`. The four groups of rules:",
   "  references  paths, commands, flags, identifiers, code-cites: a finding fails (stderr, exit 1)",
   `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
   `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
   `              agent definition, to ${CAPS_FILE}`,
+  "  tasks       task-names, tag-targets, tag-shape, task-size: a finding fails. They read the pages whose sections carry",
+  `              a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each task's load are held to`,
+  `              ${TASK_SIZES_FILE} (pages: page to (core) and each task to tokens)`,
   "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
   "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
   "",
@@ -127,7 +160,11 @@ const USAGE = [
   `  --record     set the files record of each FILE (of every page no cap holds, when none is named) to its tokens times 1.1,`,
   `               rounded up to the next 50; drop the files entries of pages not scanned; lower each sections entry to its`,
   `               count and drop one gone or under the cap. It writes ${SIZES_FILE}, never adds or raises a sections entry,`,
-  `               and never writes ${CAPS_FILE}`,
+  `               and never writes ${CAPS_FILE}. It also sets, in ${TASK_SIZES_FILE}, the records of the core`,
+  "               and of each task of each tagged FILE (of every tagged page, when none is named) the same way, and drops",
+  "               there a record for a page that is not tagged or a task that is gone",
+  "  --tasks      print, for each tagged page (each tagged FILE, when any is named), its size, its core's size and each task's load,",
+  "               each with its share of the page, and exit 0; no rule runs",
   "  --help, -h   print this text",
 ];
 
@@ -135,6 +172,7 @@ export interface LintOptions {
   help: boolean;
   report: boolean;
   record: boolean;
+  tasks: boolean;
   rule?: string;
   /** Repo-relative, forward slashes. Empty keeps every file. */
   files: string[];
@@ -145,14 +183,15 @@ export function repoPath(arg: string, cwd: string, root: string): string {
   return relative(root, resolve(cwd, arg)).split(sep).join("/");
 }
 
-/** The options of a command line. Throws on an unknown flag, on `--rule` with no name, and on `--record` with `--report` or `--rule`. */
+/** The options of a command line. Throws on an unknown flag, on `--rule` with no name, and on `--record` or `--tasks` with each other, `--report` or `--rule`. */
 export function parseArgs(argv: readonly string[], cwd = process.cwd(), root = REPO_ROOT): LintOptions {
-  const options: LintOptions = { help: false, report: false, record: false, files: [] };
+  const options: LintOptions = { help: false, report: false, record: false, tasks: false, files: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--report") options.report = true;
     else if (arg === "--record") options.record = true;
+    else if (arg === "--tasks") options.tasks = true;
     else if (arg === "--rule" || arg.startsWith("--rule=")) {
       const name = arg === "--rule" ? argv[++i] : arg.slice("--rule=".length);
       if (!name || name.startsWith("-")) throw new Error("--rule needs a rule name");
@@ -161,6 +200,7 @@ export function parseArgs(argv: readonly string[], cwd = process.cwd(), root = R
     else options.files.push(repoPath(arg, cwd, root));
   }
   if (options.record && (options.report || options.rule !== undefined)) throw new Error("--record takes no --report and no --rule");
+  if (options.tasks && (options.record || options.report || options.rule !== undefined)) throw new Error("--tasks takes no --record, no --report and no --rule");
   return options;
 }
 
@@ -185,7 +225,7 @@ export function runLint(
     .sort(byFileAndLine);
 }
 
-/** Whether a finding of `group` fails the lint: every references and shape finding, and a content finding on `AGENTS.md` or an agent definition. */
+/** Whether a finding of `group` fails the lint: every references, shape and tasks finding, and a content finding on `AGENTS.md` or an agent definition. */
 export function failsBuild(finding: MetaFinding, group: RuleGroup | undefined): boolean {
   return group !== "content" || capKey(finding.file) !== undefined;
 }
@@ -223,6 +263,8 @@ export interface LintResult {
   report?: string[];
   /** With `--record`: the size records to write. */
   records?: SizeRecords;
+  /** With `--record`: the task size records to write. */
+  taskRecords?: TaskSizeRecords;
 }
 
 /** One run of the command, with nothing printed or written: {@link main} does both. */
@@ -230,8 +272,11 @@ export function lint(options: LintOptions, ctx: LintContext, rules: readonly Met
   if (options.help) return { exitCode: 0, out: USAGE, err: [] };
   if (options.record) {
     const { records, changes } = recordSizes(ctx.pages, sizesOf(ctx), options.files);
-    return { exitCode: 0, out: [...changes, `${changes.length} change(s) to ${SIZES_FILE}`], err: [], records };
+    const tasks = recordTaskSizes(ctx.pages, taskSizesOf(ctx), options.files);
+    const out = [...changes, `${changes.length} change(s) to ${SIZES_FILE}`, ...tasks.changes, `${tasks.changes.length} change(s) to ${TASK_SIZES_FILE}`];
+    return { exitCode: 0, out, err: [], records, taskRecords: tasks.records };
   }
+  if (options.tasks) return { exitCode: 0, out: taskCostLines(ctx.pages, options.files), err: [] };
   if (options.rule !== undefined && !rules.some((rule) => rule.rule === options.rule)) {
     const names = rules.map((rule) => rule.rule).join(", ") || "none";
     return { exitCode: 2, out: [], err: [`Unknown rule: ${options.rule}. Rules: ${names}.`] };
@@ -276,6 +321,7 @@ function main(): void {
     writeFileSync(file, result.report.map((line) => `${line}\n`).join(""));
   }
   if (result.records) writeFileSync(join(REPO_ROOT, SIZES_FILE), `${JSON.stringify(result.records, null, 2)}\n`);
+  if (result.taskRecords) writeFileSync(join(REPO_ROOT, TASK_SIZES_FILE), `${JSON.stringify(result.taskRecords, null, 2)}\n`);
   for (const line of result.out) console.log(line);
   for (const line of result.err) console.error(line);
   process.exitCode = result.exitCode;
