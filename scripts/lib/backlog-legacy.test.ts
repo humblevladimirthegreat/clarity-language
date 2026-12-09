@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import { firstCommit, storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 describe("readLegacy", () => {
   let fixture: LegacyFixture;
@@ -105,5 +106,50 @@ describe("readLegacy", () => {
     } finally {
       rmSync(join(fixture.root, rel));
     }
+  });
+});
+
+describe("readLegacy where git has no history", () => {
+  let root: string;
+  const git = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" });
+
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "backlog-legacy-bare-"));
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "todo", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: "lone", body: "A story.\n" }));
+    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n");
+  });
+  after(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Every priority the user's and undated, no first commit, and no branch. */
+  const unhistoried = (): void => {
+    const legacy = readLegacy(root);
+    assert.deepEqual(legacy.stories.map((s) => [s.id, s.priority, s.created]), [["lone", { value: 3, by: "user", at: null }, null]]);
+    assert.deepEqual(legacy.epics.map((e) => [e.file, e.priority, e.created]), [["paced.md", { value: 2, by: "user", at: null }, null]]);
+    assert.deepEqual(legacy.undated, [
+      { kind: "story", id: "lone" },
+      { kind: "epic", id: "paced.md" },
+    ]);
+    assert.deepEqual(legacy.blocking, { cloud: [], branches: [] });
+    assert.deepEqual(legacy.problems, []);
+  };
+
+  // The second test turns the first one's folder into a repository, so the two run in this order.
+  it("reads a folder that is no repository", () => {
+    assert.throws(() => git("rev-parse", "--is-inside-work-tree"), /not a git repository/);
+    unhistoried();
+  });
+
+  it("reads a repository with no commit yet", () => {
+    git("init", "-q", "-b", "main");
+    git("config", "user.name", "t");
+    git("config", "user.email", "t@t");
+    git("config", "commit.gpgsign", "false");
+    git("config", "core.hooksPath", "/dev/null");
+    unhistoried();
+    assert.throws(() => git("rev-parse", "--verify", "HEAD"), /Needed a single revision/);
   });
 });
