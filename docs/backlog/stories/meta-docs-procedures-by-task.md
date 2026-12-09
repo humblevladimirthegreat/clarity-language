@@ -8,8 +8,7 @@
   ],
   "related": [],
   "size": 3,
-  "defer_until": null,
-  "parked": true
+  "defer_until": null
 }
 ---
 Part 3 (meta-docs-by-task.md#part-3-the-procedures-and-sessions): a task table and tags on every procedure under `docs/meta/procedures/`, within the scope rule of part 1 (meta-docs-by-task.md#part-1-the-reads-report); the read-in-full rule in `AGENTS.md` replaced by the resolver calls, and its *Procedures* rows shortened; the long-read hook's message. Its proofs are the part's **Proof** line.
@@ -23,3 +22,5 @@ Part 3 (meta-docs-by-task.md#part-3-the-procedures-and-sessions): a task table a
    - d. Leave the page as it is, with the three sections in the core, and take the row and the lint's blanking as follow-ups (the blanking is already in `docs/backlog/follow-ups.md`).
 
    **Recommendation:** (high) a. It is the only option after which the lint and the resolver see the same headings and nothing in the page is cut for the lint's sake, and the entry it writes covers text the 10,004 record already allows, at a lower total. Option b damages a lookup table, c keeps the blindness and raises a record, and d costs `edit-allowlist` and `write-level-review` about 2,500 and 1,550 tokens on every load. The plan's unit T3-B carries out whichever is chosen; on d the conductor deletes it.
+
+   **User decision (2026-12-09):** a, as recommended. The hand-written `"## Leak index"` entry in `scripts/lib/meta-docs-sizes.json` is allowed for this unit.
