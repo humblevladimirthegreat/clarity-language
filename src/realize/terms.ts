@@ -18,7 +18,7 @@ import { joinRelationGloss } from "../interpret/read.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { hingeLabel, hingePair, isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { isSakeWord, sakeAdjective, sakeWordAlone, sakeWordGloss, stimulusAdjective } from "./frames-sake.js";
-import { holderLabel } from "./frames-stance.js";
+import { holderLabel, stanceWordGloss } from "./frames-stance.js";
 import { hostlessAbilityGloss, isHostlessAbility } from "./frames-ability.js";
 import { tableOf } from "./entries.js";
 import { TERM_ENTRIES } from "./tables.generated.js";
@@ -445,7 +445,8 @@ export function termHook(detail: MeaningDetail, tables: ClassifyTables): string 
 /**
  * A rank fence's bar (bars.md#bars): the `/th/` stance word or `/h/` intention adverb that stands where the second name
  * would go, on the ending its `slot:bar` frame records. The frame's gloss names the stance; its word is whichever of the
- * two letters the gloss index has a form of that gloss for. A bar that hosts a `/b/` party or holds a frame is a gap.
+ * two letters the gloss index has a form of that gloss for. A bar that holds one holder frame with one stance on its seam
+ * is that stance word, then the bar's own word. A bar that hosts a `/b/` party or holds any other frame is a gap.
  */
 export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
@@ -455,6 +456,12 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
   const { built, gloss, pos } = frame.values;
   if (built === "holder" && gloss && frame.party && !frame.hosted && !frame.content && !frame.inner?.length && !frame.details?.length && !term.details.length) {
     return `${pos ?? "th"}-${gloss}-${holderLabel(frame, tables)}`;
+  }
+  // A WANT or PLAN bar under a holder (stance-bars.md: `zanal theyomalazun thalom zuol garolem.`) is the holder's stance
+  // word with the holder on its seam, then the bar's own word, flat, as the parser glosses them.
+  const holder = frame.inner?.length === 1 ? frame.inner[0] : undefined;
+  if (holder?.family === "holder" && holder.key === "xFamily:holder" && holder.party && holder.inner?.length === 1 && !frame.party && !frame.hosted && !frame.content && !frame.details?.length && !term.details.length) {
+    return `${stanceWordGloss(holder.inner[0]!, tables, holder)} | ${barWord(frame, term, tables)}`;
   }
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || term.details.length) {
     throw noRule("a bar with a party or its own detail");

@@ -143,7 +143,15 @@ WANT takes no `/b/`. A bare WANT is your own, and for someone else's wants you p
 >
 > "I gather Alazun finds the book lighter than they wanted." (the ranking and the want are both Alazun's)
 
-To rank the book yourself against what Alazun wanted, write the holder word right before the WANT bar, inside the fence: `zanal theyomalazun thalom zuol garolem.` is *The book is lighter than Alazun wanted, as far as I can tell.* There the holder word is [not a second bar](/bars#bars). It covers only that pair, so the want is Alazun's and the ranking is still your claim. A PLAN bar takes a holder word the same way.
+To rank the book yourself against what Alazun wanted, write the holder word right before the WANT bar, inside the fence:
+
+> `zanal theyomalazun thalom zuol garolem.`
+>
+> [z-book | th-CLUES-Alazun | th-WANT-these-days | z-rank/less | g-heavy]
+>
+> "The book is lighter than Alazun wanted, as far as I can tell."
+
+There the holder word is [not a second bar](/bars#bars). It covers only that pair, so the want is Alazun's and the ranking is still your claim. A PLAN bar takes a holder word the same way.
 
 On PATTERN the `/b/` is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation. Compare Azozon with Azozon's own usual singing, and then with learners:
 
