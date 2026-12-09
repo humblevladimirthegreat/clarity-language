@@ -1,13 +1,14 @@
 /**
- * Fails on a dead reference in a meta page (docs/meta/meta-docs.md, *What the build checks*), and with `--report` lists the shape and content findings without failing.
+ * The meta-docs lint (docs/meta/meta-docs.md, *What the build checks*): the references, shape and content rules over the meta pages.
  *
- * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of
- * {@link REFERENCE_RULES} (run by default, and a finding fails the build) or of {@link REPORT_RULES}
- * (run only by `--report`). Each finding prints as `file:line: rule: span`, which `npm run verify`
- * and the build footer read as a path line.
+ * The scanned pages are `loadMetaPages` (scripts/lib/meta-docs-pages.ts). A rule is one entry of {@link RULES}, in
+ * one of three groups. A finding of the references or the shape group fails the lint, and so does a content finding
+ * on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a warning. Each
+ * finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
+ * shape group reads two record files: the size records, which `--record` writes, and the agent caps, which no command writes.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, relative, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
@@ -19,16 +20,30 @@ import { history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-
 import { identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { loadPaths, pathFindings } from "./lib/meta-docs-paths.ts";
-import { anchorOnHeading, fileSize, sectionSize } from "./lib/meta-docs-shape.ts";
+import {
+  type AgentCaps,
+  anchorOnHeading,
+  CAPS_FILE,
+  capKey,
+  fileSize,
+  loadAgentCaps,
+  loadSizeRecords,
+  recordSizes,
+  sectionSize,
+  type SizeRecords,
+  SIZES_FILE,
+} from "./lib/meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
 
 export const RULE_GROUPS = ["references", "shape", "content"] as const;
 export type RuleGroup = (typeof RULE_GROUPS)[number];
 
-/** What a rule reads: the repo root, to resolve against, and the scanned pages. */
+/** What a rule reads: the repo root, to resolve against, and the scanned pages. `sizes` and `caps` stand in for the record files under the root. */
 export interface LintContext {
   root: string;
   pages: MetaPage[];
+  sizes?: SizeRecords;
+  caps?: AgentCaps;
 }
 
 export interface MetaRule {
@@ -51,8 +66,12 @@ const commandInputs = once(loadCommandInputs);
 const declared = once((root) => loadDeclared(root));
 const citeInputs = once(loadCodeCites);
 const scriptNames = once(loadScriptNames);
+const sizeRecords = once(loadSizeRecords);
+const agentCaps = once(loadAgentCaps);
+const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);
+const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
 
-/** The rules of the references group: a finding of one fails the lint. */
+/** The rules of the references group: a finding fails the lint. */
 export const REFERENCE_RULES: MetaRule[] = [
   { rule: "paths", group: "references", run: (ctx) => pathFindings(ctx.pages, pathsEnv(ctx.root)) },
   { rule: "commands", group: "references", run: (ctx) => commandFindings(ctx.pages, commandInputs(ctx.root).scripts) },
@@ -65,34 +84,57 @@ export const REFERENCE_RULES: MetaRule[] = [
   // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
   { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
 ];
-/** The rules of the shape and content groups: run by `--report` only, and never a failure. */
-export const REPORT_RULES: MetaRule[] = [
+/** The rules of the shape group: a finding fails the lint. */
+export const SHAPE_RULES: MetaRule[] = [
   { rule: "anchor-on-heading", group: "shape", run: (ctx) => anchorOnHeading(ctx.pages) },
-  { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages) },
-  { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages) },
+  { rule: "section-size", group: "shape", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
+  { rule: "file-size", group: "shape", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
+];
+/** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a warning on any other page. */
+export const CONTENT_RULES: MetaRule[] = [
   { rule: "history", group: "content", run: (ctx) => history(ctx.pages) },
   { rule: "tool-output", group: "content", run: (ctx) => toolOutput(ctx.pages, scriptNames(ctx.root)) },
   { rule: "restated", group: "content", run: (ctx) => restated(ctx.pages) },
 ];
+/** Every rule, in group order: the default run. */
+export const RULES: MetaRule[] = [...REFERENCE_RULES, ...SHAPE_RULES, ...CONTENT_RULES];
 
-export const FIX_LINE = "Fix: correct the reference, or delete its sentence (docs/meta/meta-docs.md#what-the-build-checks)";
+const CHECKS_ANCHOR = "docs/meta/meta-docs.md#what-the-build-checks";
+export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${CHECKS_ANCHOR})`;
+/** The line printed after each group's failures. */
+export const FIX_LINES: Record<RuleGroup, string> = {
+  references: FIX_LINE,
+  shape: `Fix: trim the page, or raise its record with --record FILE in the same commit; an agent definition's cap is not raised (${CHECKS_ANCHOR})`,
+  content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
+};
 const REPORT_NAME = "meta-docs-report.txt";
 
 const USAGE = [
-  "Usage: npm run lint:meta-docs -- [--report] [--rule NAME] [FILE…]",
+  "Usage: npm run lint:meta-docs -- [--report | --record] [--rule NAME] [FILE…]",
   "",
-  "Checks the references in the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
-  "Prints one line per finding, `file:line: rule: span`, and exits 1 when there is one.",
+  "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
+  "Prints one line per finding, `file:line: rule: span`. The three groups of rules:",
+  "  references  paths, commands, flags, identifiers, code-cites: a finding fails (stderr, exit 1)",
+  `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
+  `              (files: page to tokens; sections: page to heading line to tokens) and, for AGENTS.md and each`,
+  `              agent definition, to ${CAPS_FILE}`,
+  "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
+  "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
   "",
   "  FILE…        keep only the findings in these files (paths from the repo root or from the current folder)",
   "  --rule NAME  run one rule only",
-  `  --report     run the shape and content rules too, print one line per page with its count per group, write every finding to ${tmpRel("logs", REPORT_NAME)}, and exit 0 whatever is found`,
+  `  --report     print one line per page with its count per group, write every finding to ${tmpRel("logs", REPORT_NAME)}, and exit 0 whatever is found`,
+  `  --record     set the files record of each FILE (of every page no cap holds, when none is named) to its tokens times 1.1,`,
+  `               rounded up to the next 50; drop the files entries of pages not scanned; lower each sections entry to its`,
+  `               count and drop one gone or under the cap. It writes ${SIZES_FILE}, never adds or raises a sections entry,`,
+  `               and never writes ${CAPS_FILE}`,
   "  --help, -h   print this text",
 ];
 
 export interface LintOptions {
   help: boolean;
   report: boolean;
+  record: boolean;
   rule?: string;
   /** Repo-relative, forward slashes. Empty keeps every file. */
   files: string[];
@@ -103,13 +145,14 @@ export function repoPath(arg: string, cwd: string, root: string): string {
   return relative(root, resolve(cwd, arg)).split(sep).join("/");
 }
 
-/** The options of a command line. Throws on an unknown flag and on `--rule` with no name. */
+/** The options of a command line. Throws on an unknown flag, on `--rule` with no name, and on `--record` with `--report` or `--rule`. */
 export function parseArgs(argv: readonly string[], cwd = process.cwd(), root = REPO_ROOT): LintOptions {
-  const options: LintOptions = { help: false, report: false, files: [] };
+  const options: LintOptions = { help: false, report: false, record: false, files: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--report") options.report = true;
+    else if (arg === "--record") options.record = true;
     else if (arg === "--rule" || arg.startsWith("--rule=")) {
       const name = arg === "--rule" ? argv[++i] : arg.slice("--rule=".length);
       if (!name || name.startsWith("-")) throw new Error("--rule needs a rule name");
@@ -117,6 +160,7 @@ export function parseArgs(argv: readonly string[], cwd = process.cwd(), root = R
     } else if (arg.startsWith("-")) throw new Error(`Unknown flag: ${arg}`);
     else options.files.push(repoPath(arg, cwd, root));
   }
+  if (options.record && (options.report || options.rule !== undefined)) throw new Error("--record takes no --report and no --rule");
   return options;
 }
 
@@ -141,16 +185,21 @@ export function runLint(
     .sort(byFileAndLine);
 }
 
+/** Whether a finding of `group` fails the lint: every references and shape finding, and a content finding on `AGENTS.md` or an agent definition. */
+export function failsBuild(finding: MetaFinding, group: RuleGroup | undefined): boolean {
+  return group !== "content" || capKey(finding.file) !== undefined;
+}
+
 /** One finding as an output line: `file:line: rule: span`, plus ` (note)`. Whitespace runs in the span become one space, so the line stays one line. */
 export function findingLine(finding: MetaFinding): string {
   const note = finding.note ? ` (${finding.note})` : "";
   return `${finding.file}:${finding.line}: ${finding.rule}: ${finding.span.replace(/\s+/g, " ").trim()}${note}`;
 }
 
-/** The failure output: one clipped line per finding, then the line that names the fix. Empty with no finding. */
-export function formatFindings(findings: readonly MetaFinding[]): string[] {
+/** The failure output of one group: one clipped line per finding, then the line that names the fix. Empty with no finding. */
+export function formatFindings(findings: readonly MetaFinding[], fix: string = FIX_LINE): string[] {
   if (!findings.length) return [];
-  return [...findings.map((finding) => clip(findingLine(finding))), FIX_LINE];
+  return [...findings.map((finding) => clip(findingLine(finding))), fix];
 }
 
 /** The `--report` summary: one line per scanned page with its count per group, then one per other file with a finding. */
@@ -172,26 +221,20 @@ export interface LintResult {
   err: string[];
   /** With `--report`: the lines of the findings file, one per finding, not clipped. */
   report?: string[];
-}
-
-export interface RuleLists {
-  reference: readonly MetaRule[];
-  report: readonly MetaRule[];
+  /** With `--record`: the size records to write. */
+  records?: SizeRecords;
 }
 
 /** One run of the command, with nothing printed or written: {@link main} does both. */
-export function lint(
-  options: LintOptions,
-  ctx: LintContext,
-  lists: RuleLists = { reference: REFERENCE_RULES, report: REPORT_RULES },
-): LintResult {
+export function lint(options: LintOptions, ctx: LintContext, rules: readonly MetaRule[] = RULES): LintResult {
   if (options.help) return { exitCode: 0, out: USAGE, err: [] };
-  const rules = options.report ? [...lists.reference, ...lists.report] : lists.reference;
+  if (options.record) {
+    const { records, changes } = recordSizes(ctx.pages, sizesOf(ctx), options.files);
+    return { exitCode: 0, out: [...changes, `${changes.length} change(s) to ${SIZES_FILE}`], err: [], records };
+  }
   if (options.rule !== undefined && !rules.some((rule) => rule.rule === options.rule)) {
-    const reportOnly = lists.report.some((rule) => rule.rule === options.rule);
     const names = rules.map((rule) => rule.rule).join(", ") || "none";
-    const err = reportOnly ? `Rule ${options.rule} runs only with --report.` : `Unknown rule: ${options.rule}. Rules: ${names}.`;
-    return { exitCode: 2, out: [], err: [err] };
+    return { exitCode: 2, out: [], err: [`Unknown rule: ${options.rule}. Rules: ${names}.`] };
   }
   const findings = runLint(rules, ctx, options);
   if (options.report) {
@@ -199,9 +242,21 @@ export function lint(
     const named = `${findings.length} finding(s) in ${tmpRel("logs", REPORT_NAME)}`;
     return { exitCode: 0, out: [...summary, named], err: [], report: findings.map(findingLine) };
   }
-  if (findings.length) return { exitCode: 1, out: [], err: formatFindings(findings) };
+  const groupOf = new Map(rules.map((rule) => [rule.rule, rule.group]));
+  const failing = findings.filter((finding) => failsBuild(finding, groupOf.get(finding.rule)));
+  const warnings = findings.filter((finding) => !failsBuild(finding, groupOf.get(finding.rule))).map((finding) => `warning: ${clip(findingLine(finding))}`);
+  if (failing.length) {
+    // A finding of a rule outside the lists fails, with the references fix line.
+    const err = RULE_GROUPS.flatMap((group) =>
+      formatFindings(
+        failing.filter((finding) => (groupOf.get(finding.rule) ?? "references") === group),
+        FIX_LINES[group],
+      ),
+    );
+    return { exitCode: 1, out: warnings, err };
+  }
   const ran = options.rule === undefined ? rules.length : 1;
-  return { exitCode: 0, out: [`OK: ${ctx.pages.length} pages, ${ran} rules`], err: [] };
+  return { exitCode: 0, out: [...warnings, `OK: ${ctx.pages.length} pages, ${ran} rules, ${warnings.length} warning(s)`], err: [] };
 }
 
 function main(): void {
@@ -220,6 +275,7 @@ function main(): void {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, result.report.map((line) => `${line}\n`).join(""));
   }
+  if (result.records) writeFileSync(join(REPO_ROOT, SIZES_FILE), `${JSON.stringify(result.records, null, 2)}\n`);
   for (const line of result.out) console.log(line);
   for (const line of result.err) console.error(line);
   process.exitCode = result.exitCode;
