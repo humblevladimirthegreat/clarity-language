@@ -1,6 +1,6 @@
 # The reads report: which meta pages each agent type reads
 
-**Status:** READY, 2026-12-09, planned by the run queue.
+**Status:** READY, 2026-12-09, planned by the run queue. Phase 1: M1, M2 and the conductor's test done. *Decided by agent:* 2026-12-09, the baseline's window: option C, the literal window since `370f230de` (`--since 2026-12-09T19:47:15Z`) as the baseline, with a reference window of the seven days before the trim (`--since 2026-12-02 --until 2026-12-09T15:13:00Z`) beside it, labelled *before the trim*; medium, not flagged.
 
 **Epic:** `meta-docs-by-task.md`, part 1, the reads report (story `meta-docs-reads-report.md`, all of it)
 
@@ -87,14 +87,4 @@ Each unit's scoped check is in its items. The story's proofs are the part's **Pr
 
 ## Open decisions
 
-### The baseline's window
-
-**Class:** review later (how a measurement the epic asks for is taken; later stories read it, so it is logged, though each can run the command again).
-
-The epic says the story runs the report *over the runs since the trim landed*. The trim's last story merged at `370f230de`, 2026-12-09 14:47 -0500, two minutes before this story was planned. So the runs since then are this story's own (a planner with three `Explore` units, a conductor, two workers) and whatever ran beside it. Most agent types have no transcript in that window.
-
-- **A.** The literal window alone. It is what the epic names, and it is too thin to rank pages or to show a share for most types.
-- **B.** A second window from when the procedures were trimmed (`9ca4b586b`, 2026-12-09T18:11:33Z). It adds three stories, all of the trim itself, whose workers read meta pages because trimming them was the work, so their shares run high.
-- **C.** The literal window as the baseline, and beside it a reference window of the seven days before the trim's first story started: `--since 2026-12-02 --until 2026-12-09T15:13:00Z` (`trait-badges-followups` merged at 15:12:56Z, and the trim's stories ran after it). It holds every agent type on ordinary stories. Its pages are at their sizes before the trim, so its shares are an upper bound for what the trimmed pages cost, and it is labelled *before the trim* wherever it is printed.
-
-**Recommendation:** C. The phase report gives both windows under *Baseline*, each labelled; the Status clause gives the literal window's shares with their transcript counts, and the reference window's share beside each type the literal window does not measure, marked *before the trim*.
+None. The baseline's window is settled on the Status line.
