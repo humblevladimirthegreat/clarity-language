@@ -1,5 +1,5 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
-// (`optimization-ledger.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
+// (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
 //
 // Run: npm run optimize -- [--in-place] <name>         the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in
 //                                          the ideas folder's optimization/ (IDEAS_DIR of scripts/lib/plan-paths.ts), the
