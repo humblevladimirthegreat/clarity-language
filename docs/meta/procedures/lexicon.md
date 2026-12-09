@@ -10,20 +10,18 @@ Never make up a root spelling by hand, whether for a new row, a respelling, or a
 npm run convert-word -- --lexicon --only LITERAL
 ```
 
-`--only` takes a concrete literal, emoji, or root (repeatable or comma-separated) and limits the run to those published rows; every other row keeps its root. `--lexicon` alone is refused; `--lexicon --all` re-places the whole lexicon.
-
-`--all` re-places every five-letter and place-name row (a five-letter row keeps its root unless moving meets its size or first consonant or saves a confusing pair, so a rerun respells nothing; [onset](#onset)), and rewrites three-letter last vowels and tail-suffix vowels from `kind` and `shape`, keeping the first vowel. Overlay uniqueness is the first two letters, so a last-vowel swap does not re-anneal short roots.
+`--lexicon --all` re-places the whole lexicon; `--help` gives each flag. Under `--all` a five-letter row keeps its root unless moving meets its size or first consonant or saves a confusing pair, so a rerun respells nothing ([onset](#onset)). Overlay uniqueness is the first two letters, so a last-vowel swap does not re-anneal short roots.
 
 A hand-picked spelling bypasses the checks that placement runs. Placement:
 
 - keeps a row's root length, and gives a new row three letters only when it is overlay-backed ([root length](#root-length))
-- builds a root's last two letters from the row's `kind` and `shape` ([root tails](#root-tails)); a five-letter root's first three letters keep same-kind roots apart ([onset](#onset)), and a three-letter root's first vowel is chosen so overlay-group members never share their first two letters ([root length](#root-length)). `--all` keeps that first vowel and only rewrites the last.
+- builds a root's last two letters from the row's `kind` and `shape` ([root tails](#root-tails)); a five-letter root's first three letters keep same-kind roots apart ([onset](#onset)), and a three-letter root's first vowel is chosen so overlay-group members never share their first two letters ([root length](#root-length)).
 - skips roots already held by other rows and stems used in [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv), and any root that would give a listed or hook compound a second split ([seams](#seams)). A new three-letter root also clears the holder check against the five-letter roots that stay put; five-letter rows placed in the same run are checked against the new three-letter spellings.
 - never spells a root with an English word the doc lint reads as English in code (*are*), since the retie refuses one
 - rewrites the overlay and compound rows that spell the old root, and writes `tmp/state/lexicon-retie-map.json` for `retie-docs`
-- prints the root-tails report (`npm run convert-word -- --report` prints it alone)
+- prints the root-tails report
 
-`npm run convert-word -- <english>` (no `--lexicon`) only prints a candidate: a three-letter root by English echo, or with `--kind` and `--shape` the five-letter root that word would take beside the lexicon. Use it to explore, not as a source for a hand edit.
+`npm run convert-word -- <english>` (no `--lexicon`) only prints a candidate. Use it to explore, not as a source for a hand edit.
 
 ## Seeds: concrete senses and pictographs
 
@@ -127,10 +125,9 @@ It's a placement preference, not a check, but it outranks everything else the pl
 
 The first consonant echoes the English label, the middle vowel follows the [size](#size), and the **first vowel** keeps roots apart. A **confusing pair** is two roots of the same kind whose first two letters match; placement adds 1 for each. Roots of different kinds cost nothing, since the tail tells them apart, and learning order plays no part. A first consonant that is not the English label's first consonant (p/b, t/d, k/g, s/z, f/v merged) costs 100 (150 on a [core](#core-vocabulary-column) row) and a middle vowel that isn't the size's costs 200, so distinctness moves only the first vowel. A cell (kind, shape, size, first consonant) holds four roots, one per first vowel; a fifth row gives up its English first consonant, never its size vowel, and a non-core row gives it up before a core one. When a cell is over-full, prefer retitling one of its rows to a synonym whose first consonant has room (*stadium* → *arena*), keeping the old label as an alias; a compound head keeps its label, since it names the category. Leaving a row's current root costs 0.5, so a row moves only to meet its size or first consonant or to save a pair. Ties go to the closer full English echo, then to fewer stops (`b d g`). A label CMU doesn't know only loses the English cost and the tie-breaks.
 
-**The `onset` column** records the English first consonant the placer aims for, as an Ageben letter (`g` for *glasses*, `n` for *knife*): the label's first consonant from CMU, with the merges above. It is filled only on five-letter tail rows, and stays empty when the label starts with a vowel (*eye*); `npm test` rejects it anywhere else, or as anything but one of `b d g h y l m n r v w z`. The placer reads the cell, not CMU, so the cell is the decision and flashcards read it without CMU ([letters](../flashcards.md#letters)). A root whose second letter differs from its onset gave the echo up in a full cell. Fill it with `convert-word`:
+**The `onset` column** records the English first consonant the placer aims for, as an Ageben letter (`g` for *glasses*, `n` for *knife*): the label's first consonant from CMU, with the merges above. It is filled only on five-letter tail rows, and stays empty when the label starts with a vowel (*eye*); `npm test` rejects it anywhere else, or as anything but one of `b d g h y l m n r v w z`. The placer reads the cell, not CMU, so the cell is the decision and flashcards read it without CMU ([letters](../flashcards.md#letters)). A root whose second letter differs from its onset gave the echo up in a full cell. Fill it with `convert-word -- --onsets` (`--lexicon` also fills the rows it places):
 
-- `npm run convert-word -- --onsets` fills every empty cell from CMU and lists each filled cell that differs from CMU (`DIFF`); a differing cell is kept, since it may correct CMU. A label CMU lacks stays empty and is listed: fill it by hand from the English sound.
-- `--lexicon` fills the empty cell of each row it places, before placing, and clears it on a row that lands on three letters.
+- A cell that differs from CMU is kept, since it may correct CMU. A label CMU lacks stays empty and is listed: fill it by hand from the English sound.
 - **Retitling a row** changes its English echo: clear the cell, then run `convert-word --lexicon --only` on the row, which refills it and may move the root to meet it (then the retie).
 
 Rows start on their current roots, new rows are placed greedily in CSV order, then all are annealed; the run is seeded, so the same data gives the same roots. Each kind has 48 first-two-letter prefixes, so past 48 rows some confusing pairs are unavoidable; the report prints each kind beside that floor.
@@ -148,7 +145,7 @@ Hook compounds are not a seam: only a five-letter root fuses with a hook (D-50),
 
 A retie changes the spelling of the same sense everywhere. Never bulk-replace old roots across Markdown, and code never spells a root as a string literal; use [`src/closed-roots.ts`](../../../src/closed-roots.ts).
 
-1. `npm run convert-word -- --lexicon --only LITERAL` (matching rows only) or `--all` (the whole lexicon); `--lexicon` requires one of them.
+1. `npm run convert-word -- --lexicon --only LITERAL`, or `--all`.
 2. `npm run retie-docs` (dry run). When it prints `language name 👓 old → new`, also run `npm run rename-language` (dry run), then `-- --write`, in the same change.
 3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
 4. `npm run build` and `npm test`, and read the review list and warnings.
@@ -157,7 +154,7 @@ What the retie still leaves to a person (the language name, skipped pages, tests
 
 ## Number pegs {#number-pegs}
 
-Run **`node scripts/pegs.mjs '<digits>'`** for the roots whose consonants spell each chunk, or `'<ageben>'` for the digits a word spells; `--check` lists any empty 0–9 / 00–99 cell. The method is taught on [pegs.md](../../grammar/pegs.md); `npm test` fails if a respelling empties a cell, so check it after any respelling.
+**`node scripts/pegs.mjs`** turns digits into the roots that spell them and words into digits (`--help` gives the flags). The method is taught on [pegs.md](../../grammar/pegs.md); `npm test` fails if a respelling empties a cell, so run `pegs.mjs --check` after any respelling.
 
 ## Moving an overlay to another row
 
@@ -199,13 +196,13 @@ When a needed head is missing, add it before writing its compounds, since moving
 
 ### Adding compounds
 
-`npm run compound-fill` drafts compounds one head at a time, naming roots by seed or English label, never by spelling:
+`npm run compound-fill` drafts compounds one head at a time, naming roots by seed or English label, never by spelling; `--help` gives each command and the draft CSV's header:
 
-1. `heads` lists heads by compound count; `heads 🐦 🐟` shows each head's row and compounds.
-2. `synsets <word>` lists WordNet noun senses; `candidates <synset> [--depth N --max-rank N]` lists hyponyms by frequency and hides covered senses.
-3. `check <word>…` reports exact hits on a root, alias, compound or overlay gloss. For near matches use `find-english --kind root` and `lexicon-search`.
-4. Write a draft CSV with the header `english,left,join,head,abstract,mnemonic`. The mnemonic opens *"<left> specifying <head> is …"*. `draft <file>` prints each stem, the validator's errors and extra warnings.
-5. `draft <file> --write` appends the rows, only when no row has an error. `compound-fill` drafts two-root rows only; write a tail-suffix row by hand. Then run `npm run check-compounds` and `npm test`.
+1. `heads` picks a head.
+2. `synsets` and `candidates` find the kinds under it in WordNet.
+3. `check` finds exact hits on an existing sense. For near matches use `find-english --kind root` and `lexicon-search`.
+4. Write a draft CSV and run `draft <file>` on it. The mnemonic opens *"<left> specifying <head> is …"*.
+5. `draft <file> --write` appends the rows. `compound-fill` drafts two-root rows only; write a tail-suffix row by hand. Then run `npm run check-compounds` and `npm test`.
 
 `check-compounds` rejects a stem that is not left + boundary + head, a bad boundary letter, a 3 + join + 3 stem (which would read as five letters + a suffix), a tail suffix that is not a legal kind + job or sits on a three-letter left, an unpublished or non-content root, a stem that is already a root or splits into published roots more than one way, the same root on both sides, a gloss that is already a published or compound sense, and a missing gloss or mnemonic. It does not catch an ending-plus-stem form that also reads as an overlay plus a root; the morph-gloss lint in `npm test` does. If a stem splits two ways, pick a different left root; never respell a root to make the split unique.
 
@@ -213,8 +210,6 @@ When a needed head is missing, add it before writing its compounds, since moving
 
 The `core` column in [`lexicon-published.csv`](../../../data/lexicon-published.csv) and [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv) names the stage checkpoint that introduces a core learner root, as `page.md#id` of its checkpoint heading: `### Practice` (`clause.md#beginner-practice`), or a legacy `### Translation practice` (`clause.md#beginner-translation-practice`). Replacing a legacy checkpoint retargets its cells by hand; `retie-docs` does not see a hand-renamed heading. An empty cell means the root is not core. The order of the core list is the path order of those checkpoints. House names, the `SELF` root, discourse-role specials, topic and generic pronouns, the nine [sake](/sakes#sake-inventory) roots, and closed overlay words are never core.
 
-- `npm run core-vocabulary` prints, for each checkpoint, the roots it introduces and how many bank roots are review, and flags checkpoints over the cap of 5 new roots.
-- `npm run core-vocabulary -- --for <page>.md:<band>` (or `--for page.md#id`) lists, for one checkpoint, the roots whose cell names it, the next later core roots, and the earlier core roots ranked by checkpoints since a bank last used them (`--limit` sets how many).
-- `npm run core-vocabulary -- --look-alikes` lists core roots that differ only in the middle vowel and are introduced too close together, with fix options ([look-alikes](../translation-exercises.md#look-alikes)).
-- `npm run core-vocabulary -- --write` seeded the column once from the stage banks: each root got the first checkpoint whose **Roots used here** table uses it. After that the column is edited by hand, and `--write` refuses to overwrite it unless `--force` is passed.
+- `npm run core-vocabulary` reports the column per checkpoint, against its cap of new roots; `--for` spaces one checkpoint and `--look-alikes` gives fix options for each [look-alike](../translation-exercises.md#look-alikes) pair (`--help` gives the flags).
+- The column is edited by hand; `core-vocabulary -- --write` only seeds an empty column from the stage banks.
 - `retie-docs` retargets `core` anchors when a heading id changes, as it does for overlay `anchor` cells. `npm test` fails when a `core` cell names no stage checkpoint.
