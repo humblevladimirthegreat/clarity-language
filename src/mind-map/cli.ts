@@ -80,15 +80,16 @@ export function printMap(root: MapNode, options: PrintOptions = {}): string[] {
     return `${indent}bracket ${bracket.join}${badges}: ${members.join(", ")}`;
   };
 
-  const walk = (node: MapNode, indent: string): void => {
-    lines.push(nodeLine(node, indent));
+  // prefix (`shared `) goes before this node's own line only; its children indent with spaces alone
+  const walk = (node: MapNode, indent: string, prefix = ""): void => {
+    lines.push(nodeLine(node, `${indent}${prefix}`));
     if (folded.has(node.id)) return;
     const inner = `${indent}  `;
     node.children.forEach((child, i) => {
       for (const bracket of node.brackets) {
         if (bracket.from !== i) continue;
         lines.push(bracketLine(bracket, node, inner));
-        for (const shared of bracket.shared) walk(shared, `${inner}  shared `);
+        for (const shared of bracket.shared) walk(shared, `${inner}  `, "shared ");
       }
       walk(child, inner);
     });
