@@ -368,14 +368,14 @@ Owner is whose the word is:
 - **speaker**: yours, even when the clause gives someone else's view: the speech-act word and a word that gives just your own feeling.
 - **view**: whoever's view the clause gives. That is yours by default, as `thevemem` is above, and the other person's when a whose-view word names someone.
 
-Carry is who can still use a word after the period, through the conversation, whatever its reach:
+Carry is who can still use a word in the later sentences of a conversation, whatever its reach:
 
 - **frame**: your later statements, until you write out the statement word (the speech-act word that makes a statement, which you can usually leave out), as with a word that says how you know the claim.
 - **thread**: either speaker can take it up, until a newer one, *next* or *by the way* ends it, as with a topic and the answer a question asks for.
 - **pointer**: either speaker can point back to it, and a goodbye sentence can still use it, as with a word that points back to an earlier sentence or noun.
 - **address**: each speaker has their own, as with who you're talking to, set by a word that calls them.
 
-A goodbye ends all four, writing out the statement word ends *frame* alone, and a quote starts with nothing carried in.
+A goodbye ends all four, a written-out statement word ends *frame* alone, and a quote starts with nothing carried in.
 
 Box is what a group of words set inside a sentence lets in and out:
 
