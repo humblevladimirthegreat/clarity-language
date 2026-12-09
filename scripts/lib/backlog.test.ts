@@ -533,14 +533,26 @@ describe("backlog: next", () => {
     assert.match(explainNext(n), /^ {2}aa +blocked in cloud$/m);
   });
 
-  it("passes over a due refill with the refill reason", () => {
+  it("passes over a standing epic with nothing ready, and names no refill", () => {
     const b = checkout([], [epic("opt.md", "**Priority:** 1\n**Standing:** stories 5\n")]);
-    assert.equal(next(b).refill?.epic, "opt.md");
-    const n = next(b, { refill: "a story is under way" });
-    assert.equal(n.refill, null);
+    const n = next(b);
     assert.equal(n.story, null);
-    assert.equal(explainNext(n).split("\n")[0], "epic opt.md (p1, standing): passed over, a story is under way");
-    assert.equal(next(b, { refill: null }).refill?.epic, "opt.md");
+    assert.equal(n.passedOver[0]?.standing?.reason, "standing, nothing ready");
+    assert.equal(explainNext(n), ["epic opt.md (p1, standing): passed over, standing, nothing ready", "no story is ready"].join("\n"));
+    assert.doesNotMatch(explainNext(n), /refill/);
+  });
+
+  it("ranks a refill story at the top level by its own priority", () => {
+    const opt = epic("opt.md", "**Priority:** 3\n**Standing:** stories 5\n");
+    const refill = lone("opt-refill-2026-12-05", { priority: 1, kind: "refill", standing: "opt.md" });
+    const stories = [lone("first", { priority: 0.5 }), refill, story("e1", { epic: "e.md", priority: 1 })];
+    const b = checkout(stories, [opt, epic("e.md", "**Priority:** 2\n")]);
+    assert.equal(next(b).story?.id, "first");
+    const done = (ids: string[]): Backlog => ({ ...b, stories: b.stories.map((s) => (ids.includes(s.id) ? { ...s, status: "done" } : s)) });
+    const n = next(done(["first"]));
+    assert.equal(n.story?.id, "opt-refill-2026-12-05");
+    assert.equal(n.item?.kind, "story");
+    assert.equal(next(done(["first", "opt-refill-2026-12-05"])).story?.id, "e1");
   });
 });
 

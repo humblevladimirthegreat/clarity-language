@@ -46,7 +46,7 @@ import {
   unblocks,
   writeStory,
 } from "./lib/backlog.ts";
-import { fillSlots, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
@@ -210,18 +210,16 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 function nextLines(backlog: Backlog, explain: boolean): string[] {
   const result = next(backlog, { exclude: inCloud(backlog.root) });
   const open = backlog.stories.some((s) => s.status !== "done");
-  const none = !open && !result.refill;
+  const none = !open;
   // With nothing open, `--explain` still lists the epics with no priority, standing ones included.
   if (explain) return explainNext(result).split("\n").map((l, i) => (i === 0 && none && l === "no story is ready" ? "no story is open" : l));
   if (none) return ["no story is open"];
-  if (result.refill) return [`${result.refill.id} (refill of ${result.refill.epic}, standing)`];
   if (!result.story) return ["no story is ready (`next --explain` says why)"];
   return [`${result.story.id} (${where(result.story)}, ${p(result.story.priority)})`];
 }
 
-/** The `next` view of a story the queue takes, as `nextLines` prints it, or a refill's. */
+/** The `next` view of a story the queue takes, as `nextLines` prints it. */
 function pickText(pick: QueuePick): string {
-  if (pick.kind === "refill") return `${pick.refill.id} (refill of ${pick.refill.epic}, standing)`;
   return `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})`;
 }
 
@@ -272,7 +270,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     });
     for (const story of heldOff) out.push(`off slot: ${pickText({ kind: "under-way", story })} held for ${waiting.get(story.id)}`);
     taken = [...slots.flatMap((s) => (s.kind === "under-way" || s.kind === "story" ? [s.story] : [])), ...heldOff];
-    if (slots.some((s) => s.kind === "refill")) return out;
+    if (slots.some(isRefillPick)) return out;
   } else for (const story of under) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
   const ahead = queueAhead(backlog, args.count, taken, inCloud(backlog.root));
@@ -282,7 +280,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     if (args.explain) out.push(...explainLines(pick));
   });
   const last = ahead.at(-1);
-  if (last?.kind === "refill") out.push("the list ends at the refill: its stories are not written yet");
+  if (last && isRefillPick(last)) out.push("the list ends at the refill");
   else if (ahead.length < args.count) out.push(ahead.length ? "then no story is ready" : "no story is ready (`next --explain` says why)");
   return out;
 }

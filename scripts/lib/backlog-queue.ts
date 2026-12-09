@@ -7,16 +7,17 @@
 // no runner.
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, next, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
 import { exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
 
 /**
- * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, a story or
- * a standing epic's refill, with the `next` result it came from (for `--explain`).
+ * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, with the
+ * `next` result it came from (for `--explain`).
  */
-export type QueuePick =
-  | { kind: "under-way"; story: Story }
-  | { kind: "story"; story: Story; result: NextResult }
-  | { kind: "refill"; refill: { epic: string; id: string }; result: NextResult };
+export type QueuePick = { kind: "under-way"; story: Story } | { kind: "story"; story: Story; result: NextResult };
+
+/** Whether `pick` is a refill story `next` picked (`backlog.md#refill`). */
+export const isRefillPick = (pick: SlotPick): boolean => pick.kind === "story" && pick.story.kind === REFILL_KIND;
 
 /** A free slot `next` found nothing for, with the result that says why. */
 export type EmptySlot = { kind: "none"; result: NextResult | null; reason: string };
@@ -97,7 +98,8 @@ export const allUnderWay = (u: UnderWay): Story[] => [...u.inSlot, ...u.waiting.
 /**
  * What each of the runner's `parallel` slots holds or would start now, as the runner fills them: the stories `busy`
  * first, one slot each (all of them, even past `parallel`), then for each free slot `next`'s pick with the slot
- * checks against every story in a slot (`slotBlock`), no refill while one is busy, no story beside a refill, and no
+ * checks against every story in a slot (`slotBlock`), no refill story while one is busy (`a story is under way`), no
+ * story beside a refill story picked, and no
  * global story while `parallel` is above 1 (`parallelBlock`).
  * Each held story that waits off a slot (`heldOff`) takes no slot, but counts for the slot checks as one in a slot does.
  * A story `exclude` gives a reason for (one under way in the cloud) is passed over, as plain `next` passes it over.
@@ -115,20 +117,22 @@ export function fillSlots(
   const slots: SlotPick[] = busy.map((story) => ({ kind: "under-way", story }));
   const held: Story[] = [...busy, ...heldOff];
   while (slots.length < parallel) {
-    if (slots.some((s) => s.kind === "refill")) {
+    if (slots.some(isRefillPick)) {
       slots.push({ kind: "none", result: null, reason: "no story starts beside a refill" });
       continue;
     }
     const inSlot = new Set(held.map((s) => s.id));
+    const refillBlock = held.length ? "a story is under way" : null;
     const result = next(backlog, {
-      exclude: (s) => exclude(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, exceptCloudHolders([...held, ...cloud.stories], cloud.heldBy, s))),
-      refill: held.length ? "a story is under way" : null,
+      exclude: (s) =>
+        exclude(s) ??
+        parallelBlock(s, parallel) ??
+        (inSlot.has(s.id) ? "under way in another slot" : s.kind === REFILL_KIND ? refillBlock : slotBlock(backlog, s, exceptCloudHolders([...held, ...cloud.stories], cloud.heldBy, s))),
     });
     if (result.story) {
       slots.push({ kind: "story", story: result.story, result });
       held.push(result.story);
-    } else if (result.refill) slots.push({ kind: "refill", refill: result.refill, result });
-    else slots.push({ kind: "none", result, reason: held.length ? "no story passes the slot checks" : "no story is ready" });
+    } else slots.push({ kind: "none", result, reason: held.length ? "no story passes the slot checks" : "no story is ready" });
   }
   return slots;
 }
@@ -136,7 +140,7 @@ export function fillSlots(
 /**
  * The next `count` stories after `taken`, in the order the runner would take them one at a time: `taken` and each
  * story picked count as merged (status `done`) before the next pick, so a story `after` one of them comes up once it
- * is. A refill ends the list, since its stories are not written yet; so does a pick with none ready. An epic is not
+ * is. A refill story ends the list, since the stories it writes are not written yet; so does a pick with none ready. An epic is not
  * counted as landed when its stories are all taken, so a story whose epic waits on it stays blocked. A story `exclude`
  * gives a reason for (one under way in the cloud) is passed over.
  */
@@ -146,13 +150,10 @@ export function queueAhead(backlog: Backlog, count: number, taken: readonly Stor
   while (out.length < count) {
     const view: Backlog = { ...backlog, stories: backlog.stories.map((s) => (done.has(s.id) ? { ...s, status: "done" } : s)) };
     const result = next(view, { exclude });
-    if (result.refill) {
-      out.push({ kind: "refill", refill: result.refill, result });
-      break;
-    }
     if (!result.story) break;
     const story = backlog.stories.find((s) => s.id === result.story!.id)!;
     out.push({ kind: "story", story, result });
+    if (story.kind === REFILL_KIND) break;
     done.add(story.id);
   }
   return out;

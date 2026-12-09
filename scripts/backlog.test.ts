@@ -362,13 +362,25 @@ const ledgerText = () => readFileSync(join(root, LEDGER_REL), "utf8");
 describe("backlog: standing epics", () => {
   afterEach(cleanup);
 
-  it("names a standing epic's refill as next", () => {
+  it("passes over a standing epic with nothing ready, and names no refill", () => {
     standingCheckout([]);
     rmSync(join(root, EPICS_READY_DIR, "e.md"));
-    assert.match(cli("next").lines[0]!, /^s-refill-\d{4}-\d\d-\d\d \(refill of s\.md, standing\)$/);
-    const explained = cli("next", "--explain").lines.join("\n");
-    assert.match(explained, /epic s\.md \(p4, standing\): 0 ready, 0 awaiting review/);
-    assert.match(explained, /s-refill-\S+ +refill +<- next/);
+    assert.deepEqual(cli("next").lines, ["no story is open"]);
+    const explained = cli("next", "--explain").lines;
+    assert.deepEqual(explained, ["epic s.md (p4, standing): passed over, standing, nothing ready", "no story is ready"]);
+  });
+
+  it("runs a written refill story by its priority, ends --count at it, and starts no story beside it", () => {
+    const refill = lone("s-refill-2026-12-05", { priority: 0.5, kind: "refill", standing: "s.md" });
+    standingCheckout([refill, lone("l", { priority: 2 })]);
+    rmSync(join(root, EPICS_READY_DIR, "e.md"));
+    assert.deepEqual(cli("next").lines, ["s-refill-2026-12-05 (lone, p0.5)"]);
+    assert.deepEqual(cli("next", "--count", "3").lines, ["1. s-refill-2026-12-05 (lone, p0.5)", "the list ends at the refill"]);
+    assert.deepEqual(cli("next", "--slots", "--parallel", "2", "--count", "3").lines, [
+      "parallel 2 (--parallel)",
+      "slot 1: s-refill-2026-12-05 (lone, p0.5) next",
+      "slot 2: free: no story starts beside a refill",
+    ]);
   });
 
   it("lists a standing epic with no priority under --explain when no story is open", () => {

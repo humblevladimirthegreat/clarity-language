@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, underWayNow } from "./backlog-queue.ts";
+import { allUnderWay, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
 
 /** A lone story with `status`, ready but for its status. */
 function story(id: string, status: StoryStatus): Story {
@@ -18,6 +18,15 @@ const ids = (stories: readonly Story[]): string[] => stories.map((s) => s.id).so
 const stateFrom = (states: Record<string, StoryState>) => (s: Story): StoryState => states[s.id] ?? {};
 const stopped = (parked: boolean): StoryState => ({ stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z", ...(parked ? { parked: true } : {}) } });
 const every = (state: StoryState): Record<string, StoryState> => Object.fromEntries(STORY_STATUSES.map((s) => [`s-${s}`, state]));
+
+/** A ready lone story at `priority`, a refill story of `opt.md` when `refill`; a running one with `running`. */
+function ready(id: string, priority: number, refill = false, running = false): Story {
+  const body = "The spec.\n\n**Design authority:** *none*.\n";
+  return { ...story(id, running ? "running" : "todo"), priority, body, ...(refill ? { kind: "refill", standing: "opt.md" } : {}) };
+}
+
+/** A backlog of `stories`, read from no checkout. */
+const of = (...stories: Story[]): Backlog => ({ ...backlog(), stories });
 
 describe("underWayNow", () => {
   it("carries on with each status past todo, never a todo story with no stop and never a done one", () => {
@@ -52,5 +61,33 @@ describe("underWayNow", () => {
       [["s-finishing", "s-holder"], ["s-planned", "s-holder"], ["s-running", "s-holder"], ["s-todo", "s-holder"]],
     );
     assert.deepEqual(ids(u.inSlot), ["s-holder"]);
+  });
+
+  it("fillSlots: starts no story beside a refill story it picks", () => {
+    const slots = fillSlots(of(ready("r", 1, true), ready("a", 2)), 2, []);
+    assert.deepEqual(
+      slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
+      ["r", "no story starts beside a refill"],
+    );
+  });
+
+  it("fillSlots: passes a refill story over while a story is under way", () => {
+    const busy = ready("b", 0.5, false, true);
+    const slots = fillSlots(of(busy, ready("r", 1, true), ready("a", 2)), 2, [busy]);
+    assert.deepEqual(
+      slots.map((s) => (s.kind === "none" ? s.reason : s.story.id)),
+      ["b", "a"],
+    );
+    const pick = slots[1]!;
+    assert.ok(pick.kind === "story");
+    assert.deepEqual(pick.result.passedOver.find((i) => i.name === "r")?.stories[0]?.blocks, ["a story is under way"]);
+  });
+
+  it("queueAhead: ends the list at a refill story", () => {
+    const ahead = queueAhead(of(ready("a", 0.5), ready("r", 1, true), ready("c", 2)), 3);
+    assert.deepEqual(
+      ahead.map((p) => (p.kind === "under-way" ? "" : p.story.id)),
+      ["a", "r"],
+    );
   });
 });

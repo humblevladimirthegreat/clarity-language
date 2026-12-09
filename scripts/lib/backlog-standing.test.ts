@@ -16,7 +16,6 @@ import {
   refillPlanText,
   refillRefusal,
   refillStoriesOf,
-  refillStoryFront,
   setsPriorityByRule,
 } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
@@ -108,7 +107,8 @@ function checkout(stories: Story[], priority: number | null = 9, states: Record<
   return backlog;
 }
 
-const refill = (id: string, status: Story["status"] = "done"): Story => story(id, { ...refillStoryFront("opt.md"), status });
+/** A done refill story of the old shape, its `epic` naming the standing epic. */
+const refill = (id: string): Story => story(id, { kind: "refill", status: "done" });
 const reason = (b: Backlog): string | undefined => next(b).passedOver.find((i) => i.name === "opt.md")?.standing?.reason;
 
 describe("backlog-standing: the epic", () => {
@@ -132,10 +132,9 @@ describe("backlog-standing: the epic", () => {
     assert.deepEqual(b.epics.get("opt.md")?.standing, { stories: 5 });
   });
 
-  it("builds the refill story's id and frontmatter", () => {
+  it("builds the refill story's id", () => {
     assert.equal(refillId("opt.md", "2026-12-05"), "opt-refill-2026-12-05");
     assert.equal(refillId("opt", "2026-12-05", ["opt-refill-2026-12-05", "opt-refill-2026-12-05-2"]), "opt-refill-2026-12-05-3");
-    assert.deepEqual(refillStoryFront("opt"), { status: "todo", epic: "opt.md", priority: 0, after: [], related: [], size: 1, defer_until: null, kind: "refill" });
   });
 
   it("writes a refill plan that npm run brief's parser reads", () => {
@@ -156,67 +155,49 @@ describe("backlog-standing: the epic", () => {
   });
 });
 
-describe("backlog-standing: the trigger", () => {
+describe("backlog-standing: next passes a standing epic over", () => {
   afterEach(cleanup);
 
-  it("refills an empty standing epic with a priority, and writes nothing", () => {
+  it("passes over an empty standing epic with a priority, names no refill, and writes nothing", () => {
     const b = checkout([]);
     const n = next(b);
     assert.equal(n.story, null);
-    assert.deepEqual(n.refill, { epic: "opt.md", id: "opt-refill-2026-12-05" });
-    assert.equal(explainNext(n), ["epic opt.md (p9, standing): 0 ready, 0 awaiting review", "  opt-refill-2026-12-05            refill  <- next"].join("\n"));
+    assert.equal(reason(b), "standing, nothing ready");
+    assert.equal(explainNext(n), ["epic opt.md (p9, standing): passed over, standing, nothing ready", "no story is ready"].join("\n"));
     assert.deepEqual(loadBacklog(root).stories, []);
   });
 
-  it("runs a ready story of a standing epic before any refill", () => {
+  it("runs a ready story of a standing epic", () => {
     const b = checkout([story("a")]);
-    const n = next(b);
-    assert.equal(n.story?.id, "a");
-    assert.equal(n.refill, null);
+    assert.equal(next(b).story?.id, "a");
+    assert.equal(reason(b), undefined);
   });
 
-  it("passes over a standing epic with an open refill", () => {
-    const b = checkout([refill("opt-refill-2026-12-04", "running")]);
-    assert.equal(next(b).refill, null);
-    assert.equal(reason(b), "refill opt-refill-2026-12-04 open (running)");
-  });
-
-  it("passes over a standing epic with any open story, one awaiting review or one blocked", () => {
+  it("passes over a standing epic with open stories but none ready, one awaiting review or one blocked", () => {
     const pile = [story("a", { priority: null }), story("b", { priority: null, after: ["a"] }), story("c", { priority: null })];
     const b = checkout(pile);
-    assert.equal(next(b).refill, null);
-    assert.equal(reason(b), "3 open stories (2 awaiting review)");
-    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, 3 open stories (2 awaiting review)");
-    const blocked = checkout([story("a", { after: ["elsewhere"] }), story("elsewhere", { epic: null })]);
-    assert.equal(next(blocked).refill, null);
-    assert.equal(reason(blocked), "1 open story (0 awaiting review)");
-    const done = checkout([story("a", { status: "done" })]);
-    assert.equal(next(done).refill?.epic, "opt.md");
+    assert.equal(next(b).story, null);
+    assert.equal(reason(b), "standing, nothing ready");
+    assert.equal(next(b).passedOver[0]?.standing?.awaiting, 2);
+    assert.equal(explainNext(next(b)).split("\n")[0], "epic opt.md (p9, standing): passed over, standing, nothing ready");
+    const blocked = checkout([story("a", { after: ["elsewhere"] }), story("elsewhere", { epic: null, priority: null })]);
+    assert.equal(reason(blocked), "standing, nothing ready");
   });
 
-  it("refills a standing epic the day after an empty refill, with no back-off", () => {
-    const b = checkout([refill("opt-refill-2026-12-04")], 9, { "opt-refill-2026-12-04": { at: "2026-12-04", written: 0, auto: 0 } });
-    assert.equal(reason(b), undefined);
-    assert.equal(next(b).refill?.epic, "opt.md");
+  it("runs a written refill story with a priority while its epic sorts first", () => {
+    const written = story("opt-refill-2026-12-05", { ...refillFront("opt"), priority: 2, body: "Refill opt.md.\n\n**Design authority:** none\n" });
+    const b = checkout([written], 1);
+    const n = next(b);
+    assert.equal(n.story?.id, "opt-refill-2026-12-05");
+    assert.equal(n.item?.kind, "story");
+    assert.equal(reason(b), "standing, nothing ready");
+    assert.doesNotMatch(explainNext(n), /refill {2}<- next/);
   });
 
-  it("passes over a standing epic whose Source file has no items, and refills it once an item is there", () => {
-    const source = "docs/backlog/follow-ups.md";
-    checkout([]);
-    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `**Priority:** 9\n${STANDING}\n**Source:** \`${source}\``));
-    const load = (): Backlog => Object.assign(loadBacklog(root), { today: "2026-12-05" });
-    assert.equal(load().epics.get("opt.md")!.standing!.source, source);
-    assert.equal(reason(load()), `no items in ${source}`, "a missing file holds no items");
-    writeFileSync(join(root, source), "# Follow-ups\n\nHow to add one.\n\n- an example outside the section\n\n## Items\n\n");
-    assert.equal(reason(load()), `no items in ${source}`);
-    writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): fix the dead link in `y.md`\n");
-    assert.equal(next(load()).refill?.epic, "opt.md");
-  });
-
-  it("lists a standing epic with no priority under no priority, and never refills it", () => {
+  it("lists a standing epic with no priority under no priority", () => {
     const b = checkout([], null);
     const n = next(b);
-    assert.equal(n.refill, null);
+    assert.equal(n.story, null);
     assert.deepEqual(
       n.noPriority.map((i) => i.name),
       ["opt.md"],

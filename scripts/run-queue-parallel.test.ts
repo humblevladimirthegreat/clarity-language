@@ -128,7 +128,7 @@ function heldEpicWorld(): World {
   return w;
 }
 
-/** A standing epic due a refill, at priority 2 so a world's own stories come first. */
+/** A standing epic, at priority 2 so a world's own stories come first. */
 const STANDING_EPIC = [
   "# opt.md",
   "",
@@ -267,7 +267,7 @@ describe("run-queue parallel slots", () => {
     mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     writeStory(w.root, { ...REFILL_STORY, priority: 1 });
-    addLone(w, "two", 1.5);
+    addLone(w, "two", 3);
     const { makeWorktree } = w.deps;
     w.deps.makeWorktree = (story) => {
       const made = makeWorktree(story);

@@ -1,8 +1,8 @@
 /**
  * Standing epics (`backlog.md#standing-epics`): an epic in `epics/ready/` with a **Standing:** header line, never
  * done, that writes its own stories through a **refill**, a research story. This module reads the **Standing:** line and
- * the `## Kinds` table, decides when a standing epic is due a refill (`backlog.md#refill`), and builds the
- * refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
+ * the `## Kinds` table, finds an epic's refill stories and whether a new one may be written (`backlog.md#refill`),
+ * builds the refill story's id, frontmatter and plan, and prunes the **Source:** items a story already quotes. `backlog.ts` calls it,
  * and it calls back only `loadBacklog` there, from inside functions, so the two modules load in
  * either order; no CLI.
  */
@@ -21,9 +21,6 @@ export type Standing = {
 
 /** One row of the `## Kinds` table: the kind, its tier, and the rules a story of that kind must meet to run unattended. */
 export type Kind = { kind: string; tier: StoryAudit; rules: string };
-
-/** Whether a standing epic is due a refill, or the condition that holds it, in the shape of the `next --explain` log. */
-export type RefillDue = { due: true; awaiting: number } | { due: false; awaiting: number; reason: string };
 
 /** The `kind` of a refill story. */
 export const REFILL_KIND = "refill";
@@ -203,20 +200,6 @@ export function awaitingReview(backlog: Backlog, epic: string): Story[] {
   return epicStories(backlog, epic).filter((s) => s.status !== "done" && s.priority === null && s.kind !== REFILL_KIND && !s.after.some((id) => open.has(id)));
 }
 
-/**
- * Whether standing epic `epic` is due a refill (`backlog.md#refill`): never while any of its stories is open, blocked
- * or awaiting review included.
- */
-export function refillDue(backlog: Backlog, epic: string, standing: Standing): RefillDue {
-  const awaiting = awaitingReview(backlog, epic).length;
-  const open = epicStories(backlog, epic).filter((s) => s.status !== "done");
-  const refill = open.find((s) => s.kind === REFILL_KIND);
-  if (refill) return { due: false, awaiting, reason: `refill ${refill.id} open (${refill.status})` };
-  if (open.length) return { due: false, awaiting, reason: `${open.length} open stor${open.length === 1 ? "y" : "ies"} (${awaiting} awaiting review)` };
-  if (standing.source !== undefined && sourceItems(backlog.root, standing.source) === 0) return { due: false, awaiting, reason: `no items in ${standing.source}` };
-  return { due: true, awaiting };
-}
-
 /** Standing epic `epic`'s refill stories, done ones included: those whose `standing` names it, and the old ones whose `epic` does. */
 export function refillStoriesOf(backlog: Backlog, epic: string): Story[] {
   const name = md(epic);
@@ -266,11 +249,6 @@ export function refillId(epic: string, date: string, taken: Iterable<string> = [
   let id = base;
   for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
   return id;
-}
-
-/** A refill story's frontmatter: in epic `epic`, kind `refill`, priority 0 and one phase. */
-export function refillStoryFront(epic: string): StoryFront {
-  return { status: "todo", epic: md(epic), priority: 0, after: [], related: [], size: 1, defer_until: null, kind: REFILL_KIND };
 }
 
 /**

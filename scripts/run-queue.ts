@@ -265,7 +265,7 @@ function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): strin
   });
   if (!passedOver.length) return [];
   // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
-  return explainNext({ story: null, refill: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
+  return explainNext({ story: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }
 
 /**
