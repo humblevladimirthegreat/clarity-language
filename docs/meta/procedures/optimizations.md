@@ -48,6 +48,7 @@ A sketch is `unattended` only when all of these hold:
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
   - registering a new nudge-only hook in `.claude/settings.json`
+- **Its carrier** is the first that can hold the fix, in the order of [where a new sentence goes](../meta-docs.md#where-a-new-sentence-goes): a sentence goes in an agent file or a procedure only when no hook, brief warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
 - **No conflicts:** it contradicts no rule the user set: in [design-decisions.md](../design-decisions.md), in an agent file, or in a *Not proposed* note of a tips file.

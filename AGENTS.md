@@ -89,6 +89,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `language-name.md` | Why the name is Ageben. |
 | `site-redirects.md` | Public URL remaps. |
 | `releases.md` | Deploying the site: release tags, `npm run release`, the `release` branch, and the hook that keeps AI sessions from releasing. |
+| `meta-docs.md` | What belongs on a meta page, a procedure, or an agent definition, and what goes to code, tests or tool output instead; engine pages, record files, where a new sentence goes. |
 | `agents-md.md` | What belongs in this file. |
 | `wizard-game.md` | Wizard sandbox engine (`src/game/`): what it reads from the docs, writing game content as morph gloss, and its checks. |
 | `interpreter.md` | Interpreter (`src/interpret/`): reading terms, frame families, family profiles, boundaries, discourse slots, classification table, pair table, reader rules, matcher rules, standing, statement kinds, evidence and labels, in force, action descriptions, host contract, knowledge views, the loop and its pass-through list, composing commands, which tools read readings and which the parse. |

@@ -45,12 +45,12 @@ You start without `AGENTS.md`; these are the parts of it a retro uses.
 
 ## Write
 
-- For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix: a tool or its flags, a hook, a procedure page, an agent file, or the wording of a brief. Check that the file you name exists and that the fix is not already in place.
+- For each finding, work out roughly what the step should have cost, in tokens, minutes or both, and a reasonably-costed fix, in the first of these that can carry it (*Where a new sentence goes* in `docs/meta/meta-docs.md`): a tool or its flags, a hook, a test, the brief generator, a procedure page, an agent file. Check that the file you name exists and that the fix is not already in place.
 - With no finding and no watch line other than `not exercised`, write no idea file and return *no findings*.
 - Otherwise write one file, `docs/backlog/ideas/optimization/tips-from_<plan filename>` (with `-2`, `-3` before `.md` if that exists), in the idea format, with these sections:
   1. **Problem**: one entry per finding, token findings first, then time findings, each group most costly first (a finding with both goes in the group where it costs more): the cause, each place it happened (phase, agent, call numbers), its total cost in tokens or minutes, roughly what it should have cost, and why.
   2. **Sketch**: the fix for each, naming the file it would touch, with its confidence (high, medium or low), a **Tier:** line, by the tiers in `docs/meta/procedures/optimizations.md`, and, beside the tier of each sketch other than an `opportunity`, a suggested `**Probe:**` in the page's probe grammar (*Entries*): what in a later run would show the fix's cause came up, as narrow as its watch allows; leave it out when no transcript, hook or report would show it:
-     - `**Tier:** unattended`, only when the fix is within the envelope: its kind, its size, medium confidence or higher, no conflict with a rule the user set, and no ledger entry for it reverted before
+     - `**Tier:** unattended`, only when the fix is within the envelope: its kind, its carrier, its size, medium confidence or higher, no conflict with a rule the user set, and no ledger entry for it reverted before
      - `**Tier:** needs-user: <reason>`
      - `**Tier:** deferred: <trigger>`, for a fix to make only once a later retro finds the cause again, or on another condition you name
      - `**Tier:** opportunity: <cause key>, <cost per run>`, with a stable kebab-case cause key (an open opportunity's key from *Measure* step 7 when it is the same cause) and the cause's cost per run, in weighted tokens, critical-path minutes or both

@@ -1,0 +1,87 @@
+# Meta docs policy
+
+Editors only. What belongs in the pages agents read to do their work: the notes under `docs/meta/`, the procedures under `docs/meta/procedures/`, `AGENTS.md`, and the agent definitions under `.claude/agents/`. [AGENTS.md policy](agents-md.md) adds the rules for `AGENTS.md` alone.
+
+## Why this policy exists
+
+A sentence on one of these pages has two costs. Every agent that reads the page pays for it, on every later turn of its session. And when the sentence describes code, nothing keeps it true: the code changes and the sentence stays.
+
+## The test
+
+Before you add or keep a paragraph, ask:
+
+1. **Can the reader get this from the code, a test, or a tool's output at the moment they need it?** Then it does not belong on the page.
+2. **Does a different reader need it than the rest of the page?** Then it belongs in a file or section of its own, behind a pointer.
+3. **Will anything fail when it goes stale?** If not, it must be something that rarely changes: a policy, a contract, a reason.
+
+## Keep
+
+- **Policy and boundaries:** who may run a thing, what it may write, what it never does.
+- **Contracts between parts:** file formats, data columns, what a tool reads and writes, and rules that span modules.
+- **Decisions and their reasons**, including why a form or a feature is absent.
+- **Steps whose order matters** and that no tool enforces.
+- **Shared terms** that code, tests, briefs and pages all use.
+- **Routing:** one line that names the file or command that owns a thing.
+
+## Cut or move
+
+| Content | Goes to |
+|---------|---------|
+| Presentation: badges, labels, layout, confirm wording | the code and its tests |
+| Quoted tool output, log lines, timings, measured numbers | the tool's own output |
+| A walk-through of how code works: which function calls which, how files are laid out | the file's header comment, which `npm run -s outline -- --exports` prints |
+| A function's signature, a type's fields | doc comments on the declaration |
+| A table that mirrors code or data: kinds, keys, defaults | a generated block, or the command that prints it |
+| A flag's meaning | the script's `--help`; the page keeps what the tool is for and what it writes |
+| A value that a command prints | no page |
+| A value no command prints | one owning page; other pages link to it |
+| Incident history, and what a thing used to be | the [optimization ledger](optimization-ledger.md) and git; the rule keeps a reason of one clause |
+| A rule another page owns | a link to that page |
+| A paused or dead instruction | deleted; git restores it |
+
+## Where a new sentence goes
+
+A fix or a lesson goes to the first of these that can carry it:
+
+1. a tool or a hook, which enforces it and says the fix in its message
+2. a test, which pins it
+3. the brief generator (`scripts/brief.ts`), when only some units need it
+4. a section of the procedure the task already reads
+5. an agent definition, when most launches of that agent need it
+
+A sentence added to a page under this policy replaces or tightens what is there when it can.
+
+## Shape
+
+- **One reader and one task per file.** A section that most readers of a page skip becomes a file of its own, with a pointer row where the page was routed from.
+- **Every anchor sits on a heading.** `npm run -s outline` lists a page by its headings, so a paragraph with only a bold lead-in and an `<a id>` cannot be read by range.
+
+## Engine pages
+
+An engine page describes one engine under `src/`: the parser, the interpreter, the solver, the realizer, the grammar tables, the mind map. The grammar pages and the grammar rows state what the engine must do, and the code states how. The engine page holds only what neither can:
+
+- **Purpose and limits:** what the engine is for and what it never does.
+- **Terms:** the words its rows, tests and briefs use.
+- **Invariants:** one sentence each, naming the test that pins it.
+- **Contracts** other code relies on.
+- **Engine decisions with their reasons**, where no grammar page owns the decision.
+- **How to change it:** a pointer to the steps and the commands.
+
+## Record files
+
+A record file is a log, not guidance: the [optimization ledger](optimization-ledger.md), [design-decisions.md](design-decisions.md), [unassigned-reserved.md](unassigned-reserved.md), [syntax-test-corpus.md](syntax-test-corpus.md), [syntax-test-results.md](syntax-test-results.md), [cool-features.md](cool-features.md), [cool-features-archive.md](cool-features-archive.md) and [lexicon-review.md](lexicon-review.md). Dates and history belong there, and the cut-or-move table does not apply to their entries. The procedure that writes a record file owns its format.
+
+## Always-loaded files
+
+`AGENTS.md` is loaded by every session, and an agent definition by every launch of its agent, so each line there meets one more test: **most sessions, or most launches of that agent, use it.**
+
+An agent definition holds:
+
+1. **The role:** who launches it, what its input is, what it may edit and decide, and what it never does.
+2. **A reading list:** the procedure sections to read first and those to skip, as pointers.
+3. **Role deltas:** where this role departs from what the procedure says.
+4. **Repo rules:** the `AGENTS.md` rules whose breach does silent damage in this role's work, one line each ([custom agents](agents-md.md#custom-agents)).
+5. **Stop conditions and the report format** its launcher reads.
+6. **Harness facts** that no page owns and that are costly to miss.
+
+A rule that only some launches meet goes in the brief. A hook's rule is restated only when the refused call is costly or the hook's message does not name the fix.
