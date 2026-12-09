@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "follow-ups.md",
   "priority": 13,
   "after": [],
