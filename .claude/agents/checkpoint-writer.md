@@ -18,7 +18,7 @@ You write translation checkpoints for Ageben grammar sittings. Your prompt names
 
 ## Reading
 
-- The path is the sidebar order in `docs/grammar/.vitepress/lib/reading-order.ts`: every Beginner sitting, then Intermediate, then Advanced. Read only your sittings and earlier ones; never a later sitting or `docs/examples/`.
+- The path is the sidebar order in `docs/grammar/.vitepress/lib/reading-order.ts`: every Beginner sitting, then Intermediate, then Advanced. Read only your sittings and earlier ones; never a later sitting.
 - For what earlier sittings teach, `npm run -s outline -- --summaries --through PAGE` (PAGE the sitting before yours) prints every earlier section's summary and checked forms in path order; read an earlier H3's prose only where its summary leaves a question open.
 - List headings first (`npm run -s outline -- <file>`), then read by line range; a hook refuses a Read of a Markdown page over 150 lines with no `limit`. Read your own sitting's band in full. From earlier sittings, read only the H3s your allowlist notes name under *Recycle* or that an item needs. Do not read whole earlier pages for vocabulary.
 - Vocabulary comes from the pack: its spacing block per page lists roots this checkpoint may introduce, pull-forward candidates, and review roots unused longest. For **New words**, grep `tmp/scratch/checkpoint-pack/free-roots.tsv` (roots with an empty `core` cell), e.g. `grep -i -E 'shop|candle|wax' tmp/scratch/checkpoint-pack/free-roots.tsv`. Grep the lexicon CSV only for one known root's row, with an anchored pattern (`grep -n ',agude,' data/lexicon-published.csv`).
