@@ -3,17 +3,20 @@
 // comment, outside what a question asks*. The headings are the anchors of every family row, member row and form
 // (badgeHeadings), but those BADGE_SKIP names. Each word at a heading has traits: a family row its own, a member row its
 // effective traits, a form those of the member it ties to (by the member's overlay kind or its `keys`), else its
-// family's; a form whose reach is not `clause` takes its own reach and order `none` (the epic's restatement 2). A
-// heading shows the traits all its words share, key by key, and no badge where they share none. A value links to its
+// family's; a form whose reach is not `clause` takes its own reach (its member's, where the member states one) and
+// order `none` (the epic's restatement 2). A
+// heading shows the traits all its words share, key by key, less those BADGE_OMIT leaves out of it, and no badge where
+// they share none. A value links to its
 // definition (the glossary, `clause.md#which-covers-which`; `evidentiality.md#carry-forward` for *frame*;
 // `word-reach.md` for *intensify*) only when that page is not later than the badge's in the reading order, nor the
 // section later on the badge's own page; otherwise it is plain words. The badge is a generated region of its own (BADGE_START, the line, BADGE_END) after the heading's
 // agent summary and its grammar-rows blocks; `npm run grammar-rows -- --render` places, writes and checks it beside the
 // row blocks.
 import { lessonPages, pageRelPath } from "../../docs/grammar/.vitepress/lib/reading-order.js";
+import { OVERLAY_MEMBER } from "../parse/scope.js";
 import { ANCHOR_LINE, BLOCK_END, BLOCK_START, SUMMARY_LINE, blockSite, headingLines } from "./render.js";
 import { effectiveTraits, type TraitReach, type Traits } from "./traits.js";
-import type { FamilyRow, FrameMember, FrameReach, GrammarFile, MemberRow } from "./types.js";
+import type { FamilyRow, FrameReach, GrammarFile, MemberRow } from "./types.js";
 
 export const BADGE_START = "<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->";
 export const BADGE_END = "<!-- /trait-badge -->";
@@ -23,6 +26,38 @@ export const BADGE_SKIP: readonly { anchor: string; why: string }[] = [
   {
     anchor: "evidentiality.md#carry-forward",
     why: "force.greeting, intention.aim and attitude.speaker-attitude cite it for how they carry, while each word is taught elsewhere; their traits share only order text",
+  },
+  {
+    anchor: "knowing.md#knowing",
+    why: "the H1 introduces MAY and the channels without teaching the stance family's traits, which #may teaches; its badge would repeat the #may badge word for word",
+  },
+];
+
+/**
+ * The trait keys a heading's badge leaves out, each with its reason: the section teaches no value for them, or the
+ * row's value (held to its other fields by traits.test.ts) says what the section denies. A heading added here names its
+ * reason the same way.
+ */
+export const BADGE_OMIT: readonly { anchor: string; traits: (keyof Traits)[]; why: string }[] = [
+  {
+    anchor: "speech-moves.md#vocative",
+    traits: ["layer"],
+    why: "the section teaches that a call only says who you're talking to and doesn't change what the sentence claims, while the act label says it makes the sentence a statement, a question or another act; the call row keeps layer act, held to its other fields",
+  },
+  {
+    anchor: "speech-moves.md#interjections-reactions",
+    traits: ["reach"],
+    why: "a reaction stands on its own and the section teaches no reach for it, while the attitude family's whole claim is a stance word's",
+  },
+  {
+    anchor: "tone-marks.md#showing-your-tone",
+    traits: ["reach"],
+    why: "a mark reaches a word, a span or the words after it up to the period, by where it sits, so no one reach is true of it",
+  },
+  {
+    anchor: "word-endings.md#greeting",
+    traits: ["carry", "doubling"],
+    why: "the section teaches the greeting's form only, and its form row says a greeting turn holds no other frame, so a carry or a doubling has nothing to stand on",
   },
 ];
 
@@ -39,9 +74,6 @@ export interface BadgeHeading {
   words: BadgeWord[];
   traits: Partial<Traits>;
 }
-
-/** The member an overlay kind's forms are (the parser's `overlayFrame`, src/parse/scope.ts). */
-const OVERLAY_MEMBER: Readonly<Record<string, FrameMember>> = { may: "may", evidential: "channel", residue: "residue", former_climate: "former" };
 
 /** A form's own reach where it is not `clause` (restatement 2); such a form takes no part in the order. */
 const FORM_REACH: Readonly<Record<Exclude<FrameReach, "clause">, TraitReach>> = {
@@ -70,7 +102,10 @@ function sharedTraits(words: readonly BadgeWord[]): Partial<Traits> {
   return out as Partial<Traits>;
 }
 
-/** Every heading that carries a badge, in row order: each family, member and form anchor but BADGE_SKIP's. */
+/**
+ * Every heading that carries a badge, in row order: each family, member and form anchor but BADGE_SKIP's, its traits
+ * those its words share less BADGE_OMIT's keys for it.
+ */
 export function badgeHeadings(files: readonly GrammarFile[]): BadgeHeading[] {
   const skip = new Set(BADGE_SKIP.map((s) => s.anchor));
   const words = new Map<string, BadgeWord[]>();
@@ -82,12 +117,20 @@ export function badgeHeadings(files: readonly GrammarFile[]): BadgeHeading[] {
     add(family.anchor, { name: family.family, traits: effectiveTraits(family) });
     for (const member of family.members ?? []) add(member.anchor, { name: `${family.family}.${member.id}`, traits: effectiveTraits(family, member) });
     for (const form of family.forms) {
-      const traits = effectiveTraits(family, formMember(family, form.key));
-      const own: Partial<Traits> = form.reach === "clause" ? traits : { ...traits, reach: FORM_REACH[form.reach], order: "none" };
+      const member = formMember(family, form.key);
+      const traits = effectiveTraits(family, member);
+      // A member that states its own reach keeps it on its form (the bar: its form nests, its badge reaches the ranking).
+      const own: Partial<Traits> =
+        form.reach === "clause" ? traits : { ...traits, reach: member?.traits?.reach ?? FORM_REACH[form.reach], order: "none" };
       add(form.anchor, { name: `${family.family}:${form.key}`, traits: own });
     }
   }
-  return [...words].map(([anchor, ws]) => ({ anchor, words: ws, traits: sharedTraits(ws) }));
+  const omit = new Map(BADGE_OMIT.map((o) => [o.anchor, o.traits]));
+  return [...words].map(([anchor, ws]) => {
+    const traits: Partial<Traits> = sharedTraits(ws);
+    for (const key of omit.get(anchor) ?? []) delete traits[key];
+    return { anchor, words: ws, traits };
+  });
 }
 
 const GLOSSARY = "clause.md#which-covers-which";
@@ -118,7 +161,7 @@ const LABELS: { [K in keyof Traits]-?: { name?: string; values: Record<NonNullab
     name: "Order",
     values: {
       text: label("the earlier covers the later"),
-      covers: label("covers all it owns, wherever it sits"),
+      covers: label("covers its whole clause, wherever it sits"),
       free: label("either order says the same"),
       none: label("takes no part"),
     },

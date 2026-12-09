@@ -166,7 +166,11 @@ describe("scope traits agree with the row fields", () => {
     assert.deepEqual(failures(rule(2), [call, contrary, bar]), []);
     assert.deepEqual(failures(rule(2), [{ ...call, order: "text" }]), ["call: traits.order is free, order is text"]);
     assert.deepEqual(failures(rule(2), [omit(contrary, "operand")]), ["contrary: traits.order is none, order is text"]);
-    assert.deepEqual(failures(rule(2), [{ ...bar, traits: { ...bar.traits!, order: "text" } }]), ["bar: traits.order is text, no form has reach clause (nested)"]);
+    // Its member (the badge's reach for the bar form) inherits the family's order, so it disagrees too.
+    assert.deepEqual(failures(rule(2), [{ ...bar, traits: { ...bar.traits!, order: "text" } }]), [
+      "bar: traits.order is text, no form has reach clause (nested)",
+      "bar.bar: traits.order is text, no form has reach clause (nested)",
+    ]);
   });
 
   it("rule 3 fails an owner that disagrees with the seat or escapes", () => {

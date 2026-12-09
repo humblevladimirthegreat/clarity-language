@@ -11,7 +11,7 @@ export const TRAIT_REACHES = ["word", "operand", "span", "clause", "onward", "se
 /** A reach value ({@link TRAIT_REACHES}). */
 export type TraitReach = (typeof TRAIT_REACHES)[number];
 
-/** How it orders with the other frame words: the earlier covers the later; covers all it owns; commutes; takes no part. */
+/** How it orders with the other frame words: the earlier covers the later; covers its whole clause; commutes; takes no part. */
 export const TRAIT_ORDERS = ["text", "covers", "free", "none"] as const;
 /** An order value ({@link TRAIT_ORDERS}). */
 export type TraitOrder = (typeof TRAIT_ORDERS)[number];
