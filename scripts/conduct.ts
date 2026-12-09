@@ -133,14 +133,17 @@ function phaseIndex(phases: RunPhase[], phase: string): number {
 }
 
 /**
- * The plan fields of a conductor's start line: `phase_index`, the phase's 1-based place among the plan's phases, and
- * `units_planned`, its units (wave and tail); empty when the plan does not list the phase.
+ * The plan fields of a conductor's start line: `phase_index`, the phase's 1-based place in the plan, and
+ * `units_planned`, its units (wave and tail); empty when the plan does not list the phase. Consolidation deletes each
+ * finished phase from the plan's list, so a numbered phase (`P<n>`, or a bare number) takes its place from its number,
+ * and only another label takes its place in the list.
  */
 export function planFields(text: string, phase: string): Record<string, unknown> {
   const phases = planPhases(text);
   const i = phaseIndex(phases, phase);
   if (i < 0) return {};
-  return { phase_index: i + 1, units_planned: phaseUnits(phases[i]!) };
+  const numbered = /^\s*(?:phase\s*|p)?(\d+)\s*$/i.exec(phase);
+  return { phase_index: numbered ? Number(numbered[1]) : i + 1, units_planned: phaseUnits(phases[i]!) };
 }
 
 /**

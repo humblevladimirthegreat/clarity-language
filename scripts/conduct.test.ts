@@ -199,6 +199,8 @@ describe("conduct run record", () => {
     assert.deepEqual(planFields(TWO, "P2"), { phase_index: 2, units_planned: 1 });
     assert.deepEqual(planFields(TWO, "1"), { phase_index: 1, units_planned: 2 });
     assert.deepEqual(planFields(TWO, "P9"), {});
+    const consolidated = TWO.replace(/^- \*\*P1[^\n]*\n(?: [^\n]*\n)*/m, "");
+    assert.deepEqual(planFields(consolidated, "P2"), { phase_index: 2, units_planned: 1 });
   });
 });
 
