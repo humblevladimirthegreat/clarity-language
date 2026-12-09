@@ -254,9 +254,12 @@ bars.md f8ac721b9f zedudal thudathal zol gral vuzuvem.
 bars.md faef899339 zazozon thagom zuol brel vavurol.
 bars.md fe1953189e zazozon thagom zuol brual vavurol.
 bars.md fe51f998a2 zazozon dodelx thagom dol gruel vozedal.
+because-and-iff.md 34eb07af10 zalazun vezuvel. thahum blerth thomam zazozon vowurol.
+because-and-iff.md 3de1de0b56 zalazun vezuvel. thahum blorth thomam zazozon vowurol.
 because-and-iff.md 68ce3668f5 zazozon vowurol thezem thohem blurl zalazun vezuvel.
 because-and-iff.md 8d807a68fe zazozon vowurol thoval blurl zalazun vezuvel.
 because-and-iff.md 9409a7c3eb thezem thohem blurl
+because-and-iff.md f6959578a5 zalazun vezuvel. thahum blurth thomam zazozon vowurol.
 can-and-cant.md 0df8bc922d zahelan vozuyexal.
 can-and-cant.md 28cc0bfde7 zalazun gwaezaruyoxam.
 can-and-cant.md 2d072f7a9d zazozon veruvoxol.
@@ -2758,8 +2761,10 @@ list-structure.md 3f83860c8e zazozon zodozel om bazozor zael vowurol.
 list-structure.md 41ec555dee zedudal zogudal zal zowulal zal
 list-structure.md 4748fc4087 zedudal zogudal zael zowulal zel
 list-structure.md 4fff507c94 zodozel zogozel zaom gegunum blazozon guzemel
+list-structure.md 5083f28933 zodozel zogozel zal ael bahelan vowurol.
 list-structure.md 51c5948f5b zedudal zogudal zal zowulal zael
 list-structure.md 531c4572fc zedudal zogudal zol zowulal zel
+list-structure.md 549ed42e88 zodozel zogozel zal al bahelan vowurol.
 list-structure.md 55edec25e1 zodozel zogozel ael bahelan zal vowurol.
 list-structure.md 5bbdb5a045 zazozon zalazun zol hahunom vowurol.
 list-structure.md 5f566e3ab0 gerulol gamezem gael gelazem gal
@@ -3436,14 +3441,20 @@ numeric-derivation.md fc16650894 zalazun druewuxonom varuyol.
 numeric-derivation.md fc5f7dac72 zahelan grawuxahuyayel.
 numeric-derivation.md fdf848ba5b zazozon dremomxaram vayebel.
 numeric-derivation.md fe1f3c1cf6 zalazun druwageyagexobeval vayebel.
+of-relations.md 06df4f44b9 zel ul banaham vowurol.
+of-relations.md 271a6d99a2 zual ael banaham vowurol.
 of-relations.md 28d79088dd zal gaham blanaham vowurol.
 of-relations.md 48baa446f5 zuwen dugewel guvam blayan vobohal hwuvam blalazun.
 of-relations.md 4ed8b7a709 zaol gobom bluvayal vezuvel.
+of-relations.md 5226ca4c41 zaol ul banaham vowurol.
+of-relations.md 5e7c398dd7 zal ul banaham vowurol.
 of-relations.md 6b198cc8f2 zuwen dugewel guvam blayan vobohal hwevom blalazun.
 of-relations.md 7999343aa6 zol gobom bluvayal vezuvel.
 of-relations.md 7e065663f5 zaol gaham blanaham vowurol.
 of-relations.md 9620528dbf zoel gaham blanaham vowurol.
+of-relations.md afb0af6569 zual al banaham vowurol.
 of-relations.md b7408605e2 zuwen dugewel guvam blayan vobohal hwevem blalazun.
+of-relations.md c87f0f89e3 zael ul banaham vowurol.
 of-relations.md ce325cce06 zoel gobom bluvayal vezuvel.
 of-relations.md d6a349b19e zol gaham blanaham vowurol.
 of-relations.md e2e4dce13d zuwen dugewel guvam blayan vobohal hwovam blalazun.
@@ -5385,6 +5396,7 @@ social-ties.md f1c174170d zodozel gelazem aom bazozon vezuvel.
 social-ties.md fcef3d2f2f zazozon dohahal al balazun vayebel.
 social-ties.md fd066879f6 zodozel gelazem aol bazozon vezuvel.
 spans-as-words.md 55e44141dc zalazun d[azozon] vezuyol. zahelan dwoder varuyol.
+spans-as-words.md 66f00e8799 zazozon d<kimchi> vayebel. zalazun dwodel vayebel.
 spans.md 05763713ce yal zazozon vowurol th(zalazun vezuvel).
 spans.md 2871a7f3f9 yoel zazozon vowurol th(zalazun vezuvel).
 spans.md 4145272ba8 zalazun varuyol derl zazozon vozuyel.
@@ -5696,6 +5708,7 @@ stance-bars.md fdb296e205 zazozon thubom zoel guzemel.
 stance-bars.md fe056b6305 zohahal hwevol zoel gabobem.
 stand-in-roles.md 011c8050fb zazozon vayebel durl zahelan vehohel.
 stand-in-roles.md 063b0baf4d gagugom zern zalazun vehohel.
+stand-in-roles.md 11b8d10fc4 zazozon vaern darth.
 stand-in-roles.md 15d856bb72 zazozon vern zalazun vehohel.
 stand-in-roles.md 2066e7a07a gagugom zerl zalazun vehohel.
 stand-in-roles.md 20a418d6f5 zazozon vayebel durn zahelan vehohel.
@@ -5704,14 +5717,19 @@ stand-in-roles.md 24b420c127 gamahum zurl zazozon vowurol.
 stand-in-roles.md 292a09341d gorovom zorl zazozon vowurol.
 stand-in-roles.md 2abb6759d1 zazozon vayebel duarn zahelan vehohel.
 stand-in-roles.md 2d388785e3 gamahum zorl zazozon vowurol.
+stand-in-roles.md 2e8f3bd328 zazozon varn darth.
 stand-in-roles.md 333cc01236 zazozon vayebel derl zahelan vehohel.
 stand-in-roles.md 3595ba85f9 gagugom zorn zalazun vehohel.
 stand-in-roles.md 46376ba2ca zazozon vayebel duorn zahelan vehohel.
 stand-in-roles.md 4b6538fa6e gagugom zaern zalazun vehohel.
+stand-in-roles.md 4d06ae801f zazozon vorn darth.
+stand-in-roles.md 508588433f zazozon vaorn derth.
 stand-in-roles.md 5f13ea90b5 gagugom zuarn zalazun vehohel.
+stand-in-roles.md 627ed4b350 zazozon vern darth.
 stand-in-roles.md 667c3b3abb gagugom zurn zalazun vehohel.
 stand-in-roles.md 68110ea238 zazozon vuern zalazun vehohel.
 stand-in-roles.md 6c9eb7d631 gagugom zorl zalazun vehohel.
+stand-in-roles.md 74b6d2c931 zazozon vaorn dorth.
 stand-in-roles.md 77a363b4d7 zazozon vayebel dorl zahelan vehohel.
 stand-in-roles.md 78a2d0a9d9 gagugom zurl zalazun vehohel.
 stand-in-roles.md 78ffd813d4 gorovom zurl zazozon vowurol.
@@ -5734,44 +5752,75 @@ stand-in-roles.md f808840d40 zazozon vorn zazozon vehohel.
 stand-in-roles.md f9d9e99302 zazozon vuarn zalazun vehohel.
 stand-in-roles.md fbaf4ef26d zazozon vayebel duern zahelan vehohel.
 stand-in-vowels.md 0262071daa zazozon vowurol xol zalazun vehohel.
+stand-in-vowels.md 0469a76b76 zazozon vowurol. zalazun vowurol hewem blerth.
+stand-in-vowels.md 09c703a0ec zazozon vowurol. zorth gunugem.
 stand-in-vowels.md 0a1b20dcdf yaol vehohel.
+stand-in-vowels.md 0de7aad472 zazozon vezuyol balazun durl vehohel. zalazun valom derth.
+stand-in-vowels.md 10a5d433a9 zalazun vezuyol. thahum blurth thagom zazozon vowurol.
+stand-in-vowels.md 12739cb508 zazozon vayebel derl zalazun vowurol. zahelan vayebel dorth.
+stand-in-vowels.md 1539bb44d8 zazozon vowurol. zalazun vowurol hewem blorth.
 stand-in-vowels.md 16618aa56b yal vehohel.
 stand-in-vowels.md 16a7d21a9d zazozon valom durl zazozon vehohel.
 stand-in-vowels.md 2dcf4cf862 zazozon vezuyol balazun derm vehohel.
 stand-in-vowels.md 2ff2d42407 zazozon vezuyol balazun darl zahelan vehohel.
+stand-in-vowels.md 324ecd9bb6 zodozel veruvol. zazozon vayebel derth.
+stand-in-vowels.md 390028f7a9 zazozon vezuyol balazun durl vehohel. zalazun valom dorth.
 stand-in-vowels.md 3cee3c29b5 zazozon vezuyol durl zalazun vehohel.
 stand-in-vowels.md 3db244aefc zazozon vezuyol balazun dorl vehohel. zalazun valom darth.
+stand-in-vowels.md 3dd6c5e972 zazozon vowurol. zurth gunugem.
 stand-in-vowels.md 3e98d72787 zazozon vezuyol balazun durl zahelan vehohel.
 stand-in-vowels.md 3f383bc845 yel vehohel.
 stand-in-vowels.md 3fb3f8e3a8 zazozon vezuyol balazun derl zahelan vehohel.
 stand-in-vowels.md 412da3cc35 zazozon vezuyol derm gohevem zalazun vehohel.
 stand-in-vowels.md 41f63d0b73 yol vehohel.
+stand-in-vowels.md 41ffd7cfb9 zalazun vezuyol. thahum blorth thagom zazozon vowurol.
+stand-in-vowels.md 4321379ba8 zalazun vezuyol. zazozon vowurol thahum blerth.
+stand-in-vowels.md 46d3cb426d zazozon vayebel durl zalazun vowurol. zahelan vayebel derth.
 stand-in-vowels.md 4aec537ce9 zazozon vowurol xaol zalazun vehohel.
 stand-in-vowels.md 4bcc7349d6 zazozon vezuyol balazun durm vehohel.
 stand-in-vowels.md 4bf61184e6 zazozon vayebel derl zalazun vowurol xal zahelan veruvol.
+stand-in-vowels.md 4f4962d7bf zazozon vowurol. zerth gunugem.
+stand-in-vowels.md 55309b7233 zalazun vezuyol. zazozon vowurol thahum blorth.
+stand-in-vowels.md 576a397130 zazozon vayebel derl zalazun vowurol. zahelan vayebel durth.
+stand-in-vowels.md 5889832c6d zodozel veruvol. zazozon vayebel dorth.
 stand-in-vowels.md 5a893b4cc8 zazozon vayebel dorl zalazun vowurol. xel zahelan veruvol.
 stand-in-vowels.md 5aa7e47d7e zazozon vezuyol balazun durl vehohel. zalazun valom darth.
 stand-in-vowels.md 5d9424db11 zazozon vayebel derl zalazun vowurol. xaol zahelan veruvol.
 stand-in-vowels.md 5dd982dfe7 zazozon vayebel derl zalazun vowurol. zahelan vayebel darth.
+stand-in-vowels.md 60d55e935b zodozel veruvol. zazozon vayebel durth.
 stand-in-vowels.md 635136135b zazozon valom derl zazozon vehohel.
+stand-in-vowels.md 649eeb2723 zazozon vezuyol balazun darl vehohel. zalazun valom durth.
 stand-in-vowels.md 64ffbc8ad1 zazozon vayebel derl zalazun vowurol xol zahelan veruvol.
+stand-in-vowels.md 6d994385fd zazozon vezuyol balazun dorl vehohel. zalazun valom derth.
 stand-in-vowels.md 707e602ce3 zazozon vezuyol dorm gohevem zalazun vehohel.
+stand-in-vowels.md 730c8b1717 zazozon vayebel darl zalazun vowurol. zahelan vayebel derth.
 stand-in-vowels.md 7d6638bbc9 zazozon vayebel derl zalazun vowurol xael zahelan veruvol.
+stand-in-vowels.md 8b14cce204 zalazun vehohel. zazozon vezuyol dorth.
 stand-in-vowels.md 8e1b42c676 zazozon vayebel darl zalazun vowurol. xel zahelan veruvol.
 stand-in-vowels.md 8f982c1c18 zazozon vayebel derl zalazun vowurol. xal zahelan veruvol.
 stand-in-vowels.md a17bf79973 zazozon vayebel derl zalazun vowurol xaol zahelan veruvol.
 stand-in-vowels.md a42f9331d3 zazozon vowurol xoel zalazun vehohel.
 stand-in-vowels.md a4a0928e42 zazozon vezuyol derl zalazun vehohel.
 stand-in-vowels.md aa0d54ed1f zazozon vezuyol balazun darm vehohel.
+stand-in-vowels.md b30536d92a zalazun vehohel. zazozon vezuyol durth.
+stand-in-vowels.md b369a2ced2 zazozon vezuyol balazun dorl vehohel. zalazun valom durth.
+stand-in-vowels.md baebdf024a zalazun vezuyol. zazozon vowurol thahum blurth.
 stand-in-vowels.md be3286f792 zazozon vowurol xael zalazun vehohel.
+stand-in-vowels.md c454c0e9cc zazozon vayebel dorl zalazun vowurol. zahelan vayebel derth.
 stand-in-vowels.md c52db3f4c1 zazozon vezuyol durm gohevem zalazun vehohel.
+stand-in-vowels.md ca741ee629 zazozon vowurol. zalazun vowurol hewem blurth.
 stand-in-vowels.md cf98a33501 zazozon vowurol xel zalazun vehohel.
 stand-in-vowels.md cfde6d45ae zazozon vowurol xul zalazun vehohel.
 stand-in-vowels.md d533c27ee2 zazozon valom darl zazozon vehohel.
+stand-in-vowels.md d74048b9a2 zazozon vezuyol balazun derl vehohel. zalazun valom dorth.
+stand-in-vowels.md d8c5f8d9de zalazun vehohel. zazozon vezuyol derth.
+stand-in-vowels.md db00d2742d zalazun vezuyol. thahum blerth thagom zazozon vowurol.
 stand-in-vowels.md e3174fba8a yoel vehohel.
 stand-in-vowels.md e326cb60f9 zazozon vayebel darl zalazun vowurol xel zahelan veruvol.
 stand-in-vowels.md e4a51bd4e0 zazozon vezuyol dorl zalazun vehohel.
+stand-in-vowels.md e4cc05dac3 zazozon vezuyol balazun derl vehohel. zalazun valom durth.
 stand-in-vowels.md ef0b5dab5d yael vehohel.
+stand-in-vowels.md f46007893e zazozon vezuyol balazun darl vehohel. zalazun valom dorth.
 stand-in-vowels.md f6696842b9 zazozon vayebel dorl zalazun vowurol xel zahelan veruvol.
 stand-in-vowels.md f723a8e1d3 zazozon vayebel derl zalazun vowurol. xol zahelan veruvol.
 stand-in-vowels.md ff3b0e0ea4 zazozon vayebel derl zalazun vowurol. xael zahelan veruvol.

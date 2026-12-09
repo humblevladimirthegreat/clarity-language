@@ -15,7 +15,7 @@
 
   "carry:channel": 0,
 
-  "claim": 52,
+  "claim": 34,
 
   "edge:force": 59,
 
@@ -71,9 +71,9 @@
 
   "lexReading:sake": 0,
 
-  "lexReading:standIn": 34,
+  "lexReading:standIn": 21,
 
-  "lexReading:standInBack": 34,
+  "lexReading:standInBack": 0,
 
   "overlay:cause:th": 2,
 
@@ -85,17 +85,17 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 41,
+  "overlay:clause_hinge:th": 32,
 
   "overlay:evidential:th": 35,
 
   "overlay:former_climate:h": 0,
 
-  "overlay:likeness:h": 7,
+  "overlay:likeness:h": 4,
 
   "overlay:locative:h": 0,
 
-  "overlay:may:th": 3,
+  "overlay:may:th": 0,
 
   "overlay:mirative:th": 0,
 
@@ -103,7 +103,7 @@
 
   "overlay:phasal:h": 0,
 
-  "overlay:plan:th": 6,
+  "overlay:plan:th": 3,
 
   "overlay:residue:h": 0,
 
@@ -129,7 +129,7 @@
 
   "slot:listener": 21,
 
-  "slot:newMember": 117,
+  "slot:newMember": 112,
 
   "slot:tag": 18,
 

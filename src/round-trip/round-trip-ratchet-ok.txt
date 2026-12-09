@@ -1188,6 +1188,7 @@ of-relations.md 95d411af2a zazozon vudurol hobom bleguval
 of-relations.md bd0124c165 zazozon dedodal gadam bledudal vayebel.
 of-relations.md de980e8e15 zazozon glehugom blezahem dugewel guvam blodozel vayebel.
 of-relations.md e055db3b03 zalazun gaham blazahol vowurol.
+of-relations.md e93d41daca zual ul banaham vowurol.
 open-ranges.md 101c45da90 zazozon dogozelx grawal uel grazal vayebel.
 open-ranges.md 3b898ad77b zrazal oel zrawal
 open-ranges.md 3f8dbd3b85 zragel uer zrazal
@@ -1916,6 +1917,7 @@ spans-as-words.md 3a272734dd zalazun d^@<iPhone> vayebel.
 spans-as-words.md 47af677596 zodozel gamezem.
 spans-as-words.md 47df795112 gl(gerulol) zodozel gamezem vowurol.
 spans-as-words.md 74271b7dfc zazozon glegon d[onuren] vegugum.
+spans-as-words.md 7c48fd970d zazozon d<kimchi> vayebel. zalazun dwudel vayebel.
 spans-as-words.md 952cde2493 gl<rouge> zodozel vowurol.
 spans-as-words.md 98125c5cb4 zazozon d@[onuren alazun] vegugum.
 spans-as-words.md b935c15052 zazozon donuren vegugum.
@@ -2048,6 +2050,7 @@ stand-in-roles.md 49d4a8b205 zazozon vayebel daorn zahelan vehohel.
 stand-in-roles.md 641aad0fc3 zazozon vuern zazozon vehohel.
 stand-in-roles.md 71f7c2f4fb gagugom zarn zalazun vehohel.
 stand-in-roles.md 737008fbb6 zazozon vayebel darn zahelan vehohel.
+stand-in-roles.md 7c89e8fa48 zazozon vaorn darth.
 stand-in-roles.md 8db615936c gorovom zarl zazozon vowurol.
 stand-in-roles.md b983ae5346 zazozon vayebel darl zahelan vehohel.
 stand-in-roles.md d817a66d82 zazozon vezuyol balazun darl zalazun vehohel.
