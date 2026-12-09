@@ -1048,3 +1048,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another unit or planner that builds a worktree at an earlier commit and writes scratch scripts to compare round-trip runs with the current tree's
 - **Runs:**
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
+
+### OPT-040 Workers save sweep before their first edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-08, `1148e3b93`, `tips-from_reader-fixes.md` #1
+- **Cause:** `npm run sweep -- --diff` compares against `tmp/state/sweep-accounting.json`, which carries no commit stamp and no start-of-phase save refreshes; in each unit worktree it was from an older tree, so `--diff` showed unrelated moves, and six workers and a conductor reran it with other filters, read `scripts/sweep.ts`, set their edits aside, saved and diffed again (about 170k weighted tokens); P3's B4, told to save first, needed no rerun
+- **Change:** `.claude/agents/worker.md`: in the harness bullet, a worker whose checks name `npm run sweep -- --diff` runs `npm run sweep -- --save` before its first edit, in the same call as `engine-diff --save --reuse`; `docs/meta/procedures/conducting.md` step 9 mirrors it in the worker paragraph
+- **Expected:** about 165k weighted tokens per run whose units run `sweep --diff`
+- **Watch:** workers whose checks name `sweep --diff`: whether they ran `sweep --save` before their first edit, and whether any reran `--diff`, read `scripts/sweep.ts` or set edits aside to resave
+- **Harm:** a worker that saves `sweep` after its first edit, so its `--diff` hides its own moves, or a sweep save that adds a long wait at the unit's start
+- **Probe:** `worker: bash /npm run (-s )?sweep -- --(diff|save)/`
+- **Status:** trial
+- **Runs:**
