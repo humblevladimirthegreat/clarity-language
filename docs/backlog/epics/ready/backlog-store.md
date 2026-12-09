@@ -1,6 +1,6 @@
 # Backlog store: the backlog's state in one local database, and a runner that writes `main` only by merging
 
-**Status:** READY, 2026-12-09. Replaces the lone story `backlog-state-ref.md`, deleted with this epic's first commit; its design (a git ref as the store) is not built. User decisions, 2026-12-09: the store is a local SQLite database under the clone's shared git folder, with a snapshot pushed to `origin` as backup, not a git ref (decision 1); a park's decisions and their answers live in the store and the runner UI, and the `parked` frontmatter flag goes (decision 2); the work is this epic's five stories, not one story, with Part 1 in two so that no budget cut falls inside the switch to the store (decision 3); a merge that raises the store's version reloads the runner by itself, the one exception to *a code change never reloads the runner* (decision 4); a cloud session keeps its story's state in a file on its run branch and never touches the store (decision 5).
+**Status:** READY, 2026-12-09. Replaces the lone story `backlog-state-ref.md`, deleted with this epic's first commit; its design (a git ref as the store) is not built. User decisions, 2026-12-09: the store is a local SQLite database under the clone's shared git folder, with a snapshot pushed to `origin` as backup, not a git ref (decision 1); a park's decisions and their answers live in the store and the runner UI, and the `parked` frontmatter flag goes (decision 2); the work is this epic's six stories, not one story, with Part 1 in two so that no budget cut falls inside the switch to the store (decision 3); a merge that raises the store's version reloads the runner by itself, the one exception to *a code change never reloads the runner* (decision 4); a cloud session keeps its story's state in a file on its run branch and never touches the store (decision 5); the text of ideas, epics, stories and plans stays in git, epics sit in one folder and plans in one folder per run, and a done story still moves to `done/` (decision 6).
 
 **Priority:** 1
 
@@ -23,6 +23,7 @@ The backlog's state (each story's status, priority and run record, each epic's p
 - Every write is one transaction, checked against the whole backlog's rules before it lands, and recorded with who made it and when.
 - The runner's loop writes to the main checkout only by merging a run branch.
 - A crash at any point leaves a state the next start can read and carry on from, and a check that says what is out of step.
+- A file's folder says what kind of thing it is, not what state it is in, with one exception, `done/`.
 - The classes of bug still open are caught by a type, a schema or a startup check, not by convention.
 
 ## Non-goals
@@ -31,7 +32,7 @@ The backlog's state (each story's status, priority and run record, each epic's p
 - Running the backlog from two machines at once. One clone writes the store; a second writer fails loudly ([backup](#backup-and-restore)).
 - A separate integration checkout for merges. The merge still lands in the user's main checkout.
 - The runner's lock, settings and limits files under `tmp/state/`: they are process and configuration state, and stay.
-- Type-aware ESLint for `scripts/`, which `runner-hardening.md` decided against. Part 4 extends the existing lint.
+- Type-aware ESLint for `scripts/`, which `runner-hardening.md` decided against. Part 5 extends the existing lint.
 - How often a cloud session pushes or the watcher polls.
 
 ## Design
@@ -44,6 +45,7 @@ Names, table layouts and command spellings below are a starting point, and a pla
 4. A cloud session needs no store and pushes only its run branch.
 5. Code never writes a store whose version is not its own.
 6. After Part 3, the runner's loop writes to the main checkout only by merging.
+7. After Part 4, no folder but `docs/backlog/done/` says what state a file is in.
 
 ### Part 1: the store
 
@@ -258,7 +260,43 @@ The user's acts that still commit a file on `main` (an answer, a refill story, a
 - A full run in the test world with a park, an answer and a carryover leaves `main`'s log with the run's merge and the answer's commit only.
 - The runner UI's **Accept recommendation** on a parked story's only decision takes the story up at its next pick.
 
-### Part 4: types
+### Part 4: folders
+
+After Parts 1 to 3, three folder moves still restate what the store or a file's own **Status:** line says. Over the 30 days to 2026-12-09, `main` took 161 moves of a story to `done/`, 21 of an epic between `refining/` and `ready/`, and 5 of a plan from `ready/` to `active/`, with more of the last on run branches. This part drops the second and the third. The text of ideas, epics, stories and plans stays Markdown in git (decision 6): a cloud session and every worktree read it with no store, a story written during a run reaches `main` in the merge that carries its code, and a person reviews it as a diff.
+
+#### Epics in one folder
+
+- Every epic is `docs/backlog/epics/<name>.md`. `ready/` and `refining/` go.
+- An epic is ready when its **Status:** keyword is `READY`, it has a priority, and the store holds no park on it. `REFINING` is its author's word that a user decision is still open. Settling the last one is an edit to that line, with no `git mv`.
+- One schema parses the keyword. `next --explain`, the refinement report and the runner UI name the block *epic refining*, and none reads a folder for it.
+- `docs/backlog/ideas/` and `docs/backlog/rejected/` stay: each says what a file is, and a file does not come back from `rejected/`.
+
+#### One folder per run
+
+- A plan is `docs/plans/<id>/plan.md`, written there by the planner. Its phase reports and unit notes, and a cloud run's record file, sit beside it: what `docs/plans/run-state/<id>/` holds today. The folder is deleted whole before the merge.
+- A plan never moves. `ready/`, `active/` and `run-state/` go, with the `git mv` at the first phase. The plan's **Status:** line keeps what it says about the phases and units done.
+
+#### Stories keep done/
+<a id="stories-keep-done"></a>
+
+A done story still moves to `docs/backlog/done/` in its run's merge ([what a status change used to commit](#what-a-status-change-used-to-commit)). In one folder the open stories would sit among several times as many done ones, and every search of the folder would read those too. It is the one fact still stated twice, and [the doctor](#the-doctor) checks it.
+
+#### Moving the files
+
+- `scripts/lib/plan-paths.ts` names the new places. Until Part 5 it still finds an epic or a plan in the old ones, so a run branch cut before this part works through to its merge.
+- The files move in one commit on `main`, made by an upgrade step that changes no table. This part raises the store's version, so the runner drains, reloads and runs the step with no story under way ([versions and reloads](#versions-and-reloads)). The step moves each epic, and each plan and run-state folder that is on `main`; run again, it moves nothing. The story's own run moves no file.
+- Docs: `ideas.md`'s folder table, `planning.md`, `backlog.md`, `queues.md`, `conducting.md`, `runs.md`, `AGENTS.md`, and each file under `.claude/agents/` that names one of these folders. A plan and a finished epic are still deleted and a story still moves, so the rule against linking into `docs/backlog/` or `docs/plans/` stays.
+
+#### Proof
+
+- In the test world: an epic whose Status is `REFINING` makes its stories not ready, and `next --explain` says *epic refining*; changing the keyword to `READY` makes them ready, with no file moved.
+- A planner's plan lands at `docs/plans/<id>/plan.md`. A full run leaves no rename of a plan in the branch's log, and no `docs/plans/<id>/` on `main` after the merge.
+- A run branch whose plan is in `docs/plans/active/` runs its next phase and merges on the new code.
+- The upgrade step on a fixture (epics in both folders, a plan in `active/` with a run-state folder) leaves one commit, every file in its new place, and `next --explain` printing what it printed before; a second run of the step adds no commit.
+- A scan test: under `scripts/`, only `plan-paths.ts` names an epic folder or a plan folder.
+- `npm run verify -- --changed` passes.
+
+### Part 5: types
 
 - **Parse-once ids.** Branded `StoryId`, `EpicFile`, `RunBranch` and `PhaseName`, each with one constructor in `scripts/lib/plan-paths.ts`. `epicFile` normalises `.md` and replaces the eight copies of `md()`; `runBranch(id)` replaces about 30 template strings; `PhaseName` is what `planPhases` returns and what `phase`, `phases` and `finished` hold, with one formatter, which ends `"2"` against `"P2"` and indexes taken from list position (`482281ed9`, `48cc3d19b`). The store's keys take `StoryId` or `EpicFile`.
 - **A closed step name.** `spent[].step` is a union of the fixed steps and the `phase <PhaseName>` and rebase forms. `stepDone`, `nextEndStep`, `landable` and the runner UI's refusal take it. Older entries are widened on read by an upgrade step, not in the write schema.
@@ -266,6 +304,7 @@ The user's acts that still commit a file on `main` (an answer, a refill story, a
 - **One API module for the runner UI.** `scripts/lib/runner-api.ts`, free of Node imports, with zod schemas for the GET bodies and each control action's body, and an action union the server switches on with `assertNever`. The page imports the inferred types and drops its own copy (`scripts/runner-ui/page.ts`, the types near its top). A body of the wrong type gets a 400 naming the field.
 - **Schemas for what is still cast.** The settings file (as the lock and the cloud record are), and `full-runs.jsonl` lines, one schema used by `scripts/lib/run-queue-lines.ts`, `token-report-story.ts` and `scripts/conduct.ts`.
 - **Dropped promises.** `lint:unused-results` also flags an expression statement whose value is a promise from a `QueueRun` method or from `plan`, `runPhases` or `merge`. `stop`, `blocked`, `halt` and `yieldSlot` are always `return tr.stop(...)`, so `tsc` narrows after them.
+- **The old folders.** `plan-paths.ts` stops looking in `epics/ready/`, `epics/refining/`, `plans/ready/` and `plans/active/` ([moving the files](#moving-the-files)). The doctor reports a run branch whose plan is still in one of them, with the `git mv` that settles it.
 - **Compiler flags.** `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch` and `noImplicitOverride` on.
 - **The clock.** `loadBacklog` takes today's date from its caller, so readiness against `defer_until` uses the runner's injected clock.
 
@@ -287,17 +326,17 @@ From two read-only audits of 2026-12-09, at commit `41486b76e`. Line numbers dri
 | Class | Bugs | Examples | Still open | Part |
 |-------|------|----------|------------|------|
 | The main checkout as a shared workspace | ~12 | `4b20e9df0`, `090880e1a`, bug D, three logged merge refusals | every write but the merge | 1, 3 |
-| The cloud's single checkout | ~7 | `476eacb4d`, `5abf674b3`, `a084abbb4`, `33666ba57` | the brand is an unchecked cast | 2, 4 |
-| One fact, several spellings | ~14 | `bb438cc96`, `59b36c2c8`, bugs L, M, O, P, Q | park in two places; folder against status | 1, 3 |
+| The cloud's single checkout | ~7 | `476eacb4d`, `5abf674b3`, `a084abbb4`, `33666ba57` | the brand is an unchecked cast | 2, 5 |
+| One fact, several spellings | ~14 | `bb438cc96`, `59b36c2c8`, bugs L, M, O, P, Q | park in two places; folder against status | 1, 3, 4 |
 | Unhandled lifecycle combinations | ~15 | `c293cb785`, `647319e45`, `f1a7ba0bc`, `841fcca25`, `3438ab15d` | stop, park and hold | 3 |
 | Resume after a stop mid-sequence | ~12 | bugs A, B, C, F, I, `c529a97ea` | two-file writes, commit after write, no record of the step under way | 1, 3 |
 | Process results dropped or hand-parsed | ~9 | bugs D, E, O, `160390e45` | the runner UI's bare git calls | 3 |
-| A file parsed with no schema | ~8 | `runner-fixes.md` Part 1 item 4, Part 2 item 5 | frontmatter, run-stat lines, UI bodies, settings | 1, 4 |
+| A file parsed with no schema | ~8 | `runner-fixes.md` Part 1 item 4, Part 2 item 5 | frontmatter, run-stat lines, UI bodies, settings | 1, 5 |
 | Pid and lock liveness | ~8 | `60f756258`, `08f7bba6d`, bug H | none known | none |
-| Stringly-typed ids, phases, roots | ~9 | bug G, `482281ed9`, `48cc3d19b` | no id or phase type | 4 |
+| Stringly-typed ids, phases, roots | ~9 | bug G, `482281ed9`, `48cc3d19b` | no id or phase type | 5 |
 | Environment drift | ~6 | `runner-dependency-sync.md`, `ab0527fd7` | the store's version across a reload | 1 |
-| Runner UI and server contract | ~6 | bug K, `306ca0093`, `3ce9ac606` | the contract spelled twice | 4 |
-| Clocks | ~5 | `41ce930de`, bug M | `loadBacklog`'s own clock | 4 |
+| Runner UI and server contract | ~6 | bug K, `306ca0093`, `3ce9ac606` | the contract spelled twice | 5 |
+| Clocks | ~5 | `41ce930de`, bug M | `loadBacklog`'s own clock | 5 |
 | Test fakes that differ from real git | ~6 | `550516bcf`, `160390e45` | a fake store would add one | 1 |
 
 **In the code now:**
@@ -321,3 +360,4 @@ None open. Settled, 2026-12-09:
 3. **Shape.** One story the planner splits by carryover, or an epic. **User decision (2026-12-09):** an epic. A story cut by the planner's budget merges in pieces at whatever point the budget ran out, so the cuts are this epic's stories. **User decision (2026-12-09):** Part 1 is [two stories](#two-stories), so that no cut falls inside the switch.
 4. **Old code and a newer store.** **User decision (2026-12-09):** a merge that raises the store's version reloads the runner by itself, after the stories under way finish; code that meets another version anyway writes nothing.
 5. **Cloud.** **User decision (2026-12-09):** the session keeps state in a file on its run branch; the watcher copies it into the store.
+6. **Files.** Whether the text of ideas, epics, stories and plans leaves Markdown in git, and whether a folder keeps saying what state a file is in. **User decision (2026-12-09):** the text stays in git; epics sit in one folder and plans in one folder per run ([Part 4](#part-4-folders)); a done story still moves to `done/`. Turned down: deleting a done story's file and keeping only its record, since the link checks in `npm test` run with no store and done lone stories hold specs still read; and an epic's stories as a table inside the epic, since a standing epic's stories have bodies of their own.
