@@ -59,6 +59,11 @@ export const BADGE_OMIT: readonly { anchor: string; traits: (keyof Traits)[]; wh
     traits: ["carry", "doubling"],
     why: "the section teaches the greeting's form only, and its form row says a greeting turn holds no other frame, so a carry or a doubling has nothing to stand on",
   },
+  {
+    anchor: "for-a-sake.md#whose-stake",
+    traits: ["doubling"],
+    why: "the section teaches whose stake a sake word names on the clause, on /ɡ/ and on /w/, and never puts two sake words together, so a doubling has nothing to stand on",
+  },
 ];
 
 /** One word at a heading: the row or form it is, and its traits. */
