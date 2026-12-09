@@ -8,7 +8,7 @@ import { after, before, describe, it } from "node:test";
 import { firstCommit, storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 describe("readLegacy", () => {
   let fixture: LegacyFixture;
@@ -32,6 +32,7 @@ describe("readLegacy", () => {
     }
     assert.deepEqual(legacy.unparsed, []);
     assert.deepEqual(legacy.problems, []);
+    assert.deepEqual(legacy.twins, []);
   });
 
   it("gives each priority its value, who set it and when", () => {
@@ -151,5 +152,46 @@ describe("readLegacy where git has no history", () => {
     git("config", "core.hooksPath", "/dev/null");
     unhistoried();
     assert.throws(() => git("rev-parse", "--verify", "HEAD"), /Needed a single revision/);
+  });
+});
+
+describe("readLegacy on a file found in two folders", () => {
+  let root: string;
+  let legacy: Legacy;
+
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "backlog-legacy-twin-"));
+    for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
+    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
+    writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
+    writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), story("done", 8));
+    writeFileSync(join(root, STORIES_DIR, "single.md"), storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, id: "single", body: "A story.\n" }));
+    const epic = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
+    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epic(2));
+    writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epic(7));
+    legacy = readLegacy(root);
+  });
+  after(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("reads a story from the open folder and names the done folder's file as its twin", () => {
+    assert.deepEqual(legacy.stories.map((s) => [s.id, s.folder, s.priority?.value ?? null]), [
+      ["both", STORIES_DIR, 3],
+      ["single", STORIES_DIR, null],
+    ]);
+    const both = legacy.stories[0]!.run;
+    assert.ok(both.ok && both.run.life.status === "todo");
+    assert.deepEqual(legacy.twins.filter((t) => t.kind === "story"), [{ kind: "story", id: "both", file: `${DONE_STORIES_DIR}/both.md`, kept: `${STORIES_DIR}/both.md` }]);
+  });
+
+  it("reads an epic from the ready folder and names the refining folder's file as its twin", () => {
+    assert.deepEqual(legacy.epics.map((e) => [e.file, e.folder, e.priority?.value ?? null]), [["paced.md", EPICS_READY_DIR, 2]]);
+    assert.deepEqual(legacy.twins.filter((t) => t.kind === "epic"), [{ kind: "epic", id: "paced.md", file: `${EPICS_REFINING_DIR}/paced.md`, kept: `${EPICS_READY_DIR}/paced.md` }]);
+  });
+
+  it("keeps a twin out of the problems", () => {
+    assert.equal(legacy.twins.length, 2);
+    assert.deepEqual(legacy.problems, []);
   });
 });

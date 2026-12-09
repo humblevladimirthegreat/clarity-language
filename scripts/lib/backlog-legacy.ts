@@ -10,7 +10,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { epicPriority, firstCommit, loadBacklog } from "./backlog.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS, storyFile } from "./plan-paths.ts";
 import { loadRun, type RunResult } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
 import { cloudRecords } from "./run-story-record.ts";
@@ -30,6 +30,12 @@ export type LegacyStory = { id: string; folder: string; run: RunResult; priority
 /** One epic file: its name with `.md`, its folder (repo-relative), its priority, and its first commit's time. */
 export type LegacyEpic = { file: string; folder: string; priority: LegacyPriority | null; created: string | null };
 
+/**
+ * A second file of a story or an epic that has one in an earlier folder. Only the first is read, so the values of
+ * `file` are in no story and no epic of the result; `kept` is the file that was read. Both paths are repo-relative.
+ */
+export type LegacyTwin = { kind: "story" | "epic"; id: string; file: string; kept: string };
+
 /** What `readLegacy` returns. */
 export type Legacy = {
   /** Every story that parsed, in `loadBacklog`'s order. */
@@ -38,8 +44,10 @@ export type Legacy = {
   epics: LegacyEpic[];
   /** Ids of story files that did not parse. */
   unparsed: string[];
-  /** `loadBacklog`'s problems, then each epic file found in two folders. */
+  /** `loadBacklog`'s problems, but for a file found in two folders, which is in `twins`. */
   problems: string[];
+  /** Each story file and each epic file that was not read, since an earlier folder has one of its name. */
+  twins: LegacyTwin[];
   /** Each priority no commit was found for: it reads as the user's, dated by the file's first commit. */
   undated: LegacySubject[];
   /** What a move out of the files must wait for: the ids with a cloud record, and the `origin/run/*` branches. */
@@ -100,6 +108,25 @@ function remoteRunBranches(root: string): string[] {
     .sort();
 }
 
+type Listed = { first: Map<string, string>; twins: { name: string; kept: string; dir: string }[] };
+
+/**
+ * The `.md` files of the folders `dirs` (repo-relative), read in that order: each name with the first folder that has
+ * it, and each later file of a name already met, with the folder that was first (`kept`) and its own (`dir`).
+ */
+function listed(root: string, dirs: readonly string[]): Listed {
+  const out: Listed = { first: new Map(), twins: [] };
+  for (const dir of dirs) {
+    const folder = join(root, dir);
+    for (const name of existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".md")).sort() : []) {
+      const kept = out.first.get(name);
+      if (kept === undefined) out.first.set(name, dir);
+      else out.twins.push({ name, kept, dir });
+    }
+  }
+  return out;
+}
+
 /** What git says of a folder that is in no repository. */
 const NO_REPOSITORY = /not a git repository/i;
 
@@ -122,13 +149,18 @@ function history(root: string): "none" | "empty" | "commits" {
 /**
  * The backlog of the checkout at `root` as its files and its history hold it. A story in the open folder is dated and
  * its priority traced at its own path, as `next` and `refine` do; a done story and an epic are followed across the
- * folders they moved between. Never throws on a file's content. A folder in no repository, or in one with no commit
- * yet, has no history to read: every priority there is the user's and undated, and no file has a first commit. Throws
- * when a git command fails for any other reason.
+ * folders they moved between. A file whose name an earlier folder has is not read: it is a twin. Never throws on a
+ * file's content. A folder in no repository, or in one with no commit yet, has no history to read: every priority
+ * there is the user's and undated, and no file has a first commit. Throws when a git command fails for any other
+ * reason.
  */
 export function readLegacy(root: string): Legacy {
   const backlog = loadBacklog(root);
-  const problems = [...backlog.problems];
+  // `loadBacklog` reads the first file of a story id and reports each later one in these words: here it is a twin.
+  const storyTwins = listed(root, STORY_DIRS).twins;
+  const twinLines = new Set(storyTwins.map((t) => `story \`${t.name.slice(0, -3)}\`: a file in both \`${t.kept}/\` and \`${t.dir}/\``));
+  const problems = backlog.problems.filter((line) => !twinLines.has(line));
+  const twins = storyTwins.map((t): LegacyTwin => ({ kind: "story", id: t.name.slice(0, -3), file: `${t.dir}/${t.name}`, kept: `${t.kept}/${t.name}` }));
   const undated: LegacySubject[] = [];
   const held = history(root);
   const traced = (pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> => (held === "commits" ? priorityCommits(root, pattern, rels, moves) : new Map());
@@ -158,15 +190,9 @@ export function readLegacy(root: string): Legacy {
   });
 
   // An epic's name once, in the folder `epicPriority` reads it from: the first of the epic folders that has it.
-  const epicFolders = new Map<string, string>();
-  for (const dir of EPIC_DIRS) {
-    const folder = join(root, dir);
-    for (const name of existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".md")).sort() : []) {
-      const twin = epicFolders.get(name);
-      if (twin === undefined) epicFolders.set(name, dir);
-      else problems.push(`epic \`${name}\`: a file in both \`${twin}/\` and \`${dir}/\``);
-    }
-  }
+  const epicFiles = listed(root, EPIC_DIRS);
+  const epicFolders = epicFiles.first;
+  for (const t of epicFiles.twins) twins.push({ kind: "epic", id: t.name, file: `${t.dir}/${t.name}`, kept: `${t.kept}/${t.name}` });
   const epicCommits = traced("^\\*\\*Priority:\\*\\*",[...epicFolders.keys()].flatMap((name) => EPIC_DIRS.map((dir) => `${dir}/${name}`)), true);
   const epics = [...epicFolders].map(([file, folder]): LegacyEpic => {
     const created = iso(firstCommit(root, join(root, folder, file), true));
@@ -175,5 +201,5 @@ export function readLegacy(root: string): Legacy {
 
   // A repository with no commit can still have fetched a remote's branches, so only a folder in none is not asked.
   const blocking = { cloud: cloudRecords(root).map((r) => r.id), branches: held === "none" ? [] : remoteRunBranches(root) };
-  return { stories, epics, unparsed: [...backlog.unparsed], problems, undated, blocking };
+  return { stories, epics, unparsed: [...backlog.unparsed], problems, twins, undated, blocking };
 }

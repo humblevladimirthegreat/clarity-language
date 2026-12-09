@@ -48,8 +48,9 @@ const paren = (text: string): string => (text ? ` (${text})` : "");
  * The dry run of the migration on the checkout at `root`. Every story gets a record: the life its story file and
  * state file gave, its priority with who set it and when, its `skipRetro` and its first commit's time. An epic gets
  * one only when it has a priority. A priority no commit dates gets the clock's time and is still reported as undated.
- * A story whose run did not parse, a record the rules refuse and a story file that did not parse get no record: each
- * is a line `file: issue` of the report and makes the code 1. Throws only when a git command fails (`readLegacy`).
+ * A story whose run did not parse, a record the rules refuse and a story file that did not parse get no record, and a
+ * file found in a second folder is not read: each is a line `file: issue` of the report and makes the code 1. Throws
+ * only when a git command fails (`readLegacy`).
  */
 export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migration {
   const now = (opts.now ?? (() => new Date()))().toISOString();
@@ -115,6 +116,9 @@ export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migratio
     const why = at < 0 ? "the story file did not parse" : problems.splice(at, 1)[0]!.slice(prefix.length);
     lost.push(`${posix(relative(root, storyFile(root, id)))}: ${why}`);
   }
+
+  // A second file of a story or an epic was not read, so whatever it holds is in no record.
+  for (const twin of legacy.twins) lost.push(`${twin.file}: not read, so its values are dropped: the ${twin.kind} was read from ${twin.kept}`);
 
   const store = memoryStore(backlogRules, dump, { now: () => new Date(now) });
   const subjects = (list: readonly LegacySubject[]): string[] => list.map((s) => `${s.kind} ${s.id}`);

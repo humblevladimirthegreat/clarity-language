@@ -9,7 +9,7 @@ import { storyText } from "./backlog.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
 import { type Migration, migrateDryRun } from "./backlog-migrate.ts";
 import { STORE_VERSION } from "./backlog-store.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 /** The time the migration's clock gives, which is no commit's time in either checkout. */
 const NOW = "2026-02-01T00:00:00.000Z";
@@ -167,6 +167,43 @@ describe("migrateDryRun where git has no history", () => {
       assert.ok(at >= 0, lines.join("\n"));
       assert.ok(lines[at + 1]!.startsWith(`  ${STORIES_DIR}/broken.md: `), lines[at + 1]);
       assert.ok(lines.includes("backlog problems, not counted above: 0"), lines.join("\n"));
+      assert.equal(code, 1);
+    } finally {
+      store.close();
+    }
+  });
+});
+
+describe("migrateDryRun on a file found in two folders", () => {
+  let root: string;
+
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "backlog-migrate-twin-"));
+    for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
+    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
+    writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
+    writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), story("done", 8));
+    writeFileSync(join(root, DONE_STORIES_DIR, "both.state.json"), `${JSON.stringify({ phases: ["1"], finished: ["1"] })}\n`);
+    const epic = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
+    writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epic(2));
+    writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epic(7));
+  });
+  after(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("lists each file it did not read as a value it could not carry over, and exits 1", () => {
+    const { store, lines, code } = migrateDryRun(root, { now });
+    try {
+      assert.deepEqual(store.story("both"), { life: { status: "todo" }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
+      assert.deepEqual(store.epic("paced.md"), { priority: { value: 2, by: "user", at: NOW }, created: null });
+      const at = lines.indexOf("could not carry over: 2");
+      assert.ok(at >= 0, lines.join("\n"));
+      assert.ok(lines[at + 1]!.startsWith(`  ${DONE_STORIES_DIR}/both.md: `), lines[at + 1]);
+      assert.ok(lines[at + 1]!.includes(`${STORIES_DIR}/both.md`), lines[at + 1]);
+      assert.ok(lines[at + 2]!.startsWith(`  ${EPICS_REFINING_DIR}/paced.md: `), lines[at + 2]);
+      assert.equal(lines[at + 3], "backlog problems, not counted above: 0");
+      assert.ok(lines.includes("records: 1 stories, 1 epics"), lines.join("\n"));
       assert.equal(code, 1);
     } finally {
       store.close();
