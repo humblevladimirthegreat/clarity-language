@@ -1167,3 +1167,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /lint.ageben/` or `report /lint ageben.*(baseline|new)/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-043 brief warns when a plan's checks repeat a check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `e076a9cd5`, `tips-from_realizer-gaps-stances-joins.md` #1
+- **Cause:** the plan's `### Checks` told each conductor to run `round-trip -- --check` and `--variants --check` right after `--lower` and `--variants --lower`, which make the same comparison, and `npm test -- src/realize` before the full verify, whose test job runs it; the three conductors made 10 extra calls (about 75k weighted tokens, about 4.9 critical-path minutes)
+- **Change:** `scripts/brief.ts`: `checksWarnings()` reads the plan's *Checks* section once per run and adds a `checks` warning to each brief line for a top-level step that runs `round-trip -- (--variants )?--check` after `--lower` of the same kind, or `npm test --` before the full `verify` (conducting.md#commits, steps 3 and 6); `docs/meta/procedures/conducting.md` step 2 lists the warning
+- **Expected:** about 75k weighted tokens and about 5 critical-path minutes per run whose plan writes such a step
+- **Watch:** planner `brief --phase` runs that print a `checks` warning: whether the planner dropped the step; and conductors after the merge: whether they still run `round-trip -- --check` after `--lower`, or `npm test --` before the full verify
+- **Harm:** a `checks` warning on a step that repeats nothing, after which a planner drops a check the phase needed, or a planner that spends calls rewording Checks to clear a misfire
+- **Probe:** `bash /round-trip -- (--variants )?--lower/`
+- **Status:** trial
+- **Runs:**
