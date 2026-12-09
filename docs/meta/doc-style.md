@@ -43,7 +43,7 @@ The lead rules were written for a section that teaches a grammar feature. Other 
 | An orientation page (`purpose.md`, `introduction.md`) | [orientation-style.md](orientation-style.md). The lead rules and the slogan test do not apply; the rest of this page does, as that page lists |
 | The glossary (`terminology.md`) | Exempt from the specialist-term check, since defining those terms is its job |
 | A recipe page (`english.md`, `say-*.md`) | The heading already names the English job, and a **Needs:** line comes first. The lead restates the job in a clause at most, often as the English example, then gives the Ageben shape, and still ends with the consequence. A recipe is looked up, not read in order, so each section treats its answer form as introduced there: that form may be bold once in the section. Everything else applies |
-| A cheat sheet (`cheat-sheets/`) or level review (`review*.md`) | Lookup and practice. Only [punctuation](#punctuation), [link text](#link-text), [plain language](#plain-language-no-assumed-linguistics), and voice apply to their prose, and bare letters and endings go in backticks, not bold, as on the lesson pages ([voice and length](#voice-and-length)). Generated tables and Practice are not edited for style |
+| A cheat sheet (`cheat-sheets/`) or level review (`review*.md`) | Lookup and practice. Only [punctuation](#punctuation), [link text](#link-text), [plain language](#plain-language-no-assumed-linguistics), and voice apply to their prose, and bare letters and endings go in backticks, not bold, as on the lesson pages ([voice and length](#voice-and-length)). A cue-column letter in a `<!-- cheat-sheet: … -->` table that the cheat-sheet lint rejects as a code span stays bold; a style pass reports it. Generated tables and Practice are not edited for style |
 
 ## What the build checks
 <a id="what-the-build-checks"></a>
@@ -65,6 +65,8 @@ Two commands support a style review. Neither runs in the build, and each one's `
 | `npm run changed-sections` | Find the sections to review: those whose text changed since a revision, and the section after each |
 | `npm run wording-only` | Prove an edit since a revision changed wording only |
 
+A code span you add in a new page lead fails `wording-only` as a new span. That is expected: a style pass lists those spans in its report.
+
 ## Punctuation
 <a id="punctuation"></a>
 
@@ -83,7 +85,7 @@ Em dashes are banned in published and root Markdown, and the build fails on them
 - Keep a paragraph to five sentences or fewer. When a paragraph runs long, split it where the idea divides, not by clipping sentences. When a paragraph lists parallel items (controls, cases, options), use a table.
 - Do not clear your throat ("In this section…", "It is important to note…"). An extra sentence must add mechanism or consequence, or show how two ideas connect: a linking sentence is not filler ([tone](#tone)).
 - Bold sparingly: a term at the point it is defined, and a control's label. Put Ageben forms in backticks, not italics.
-- Treat a form like a term. An Ageben form may be bold where the page introduces it, and is plain backticks after that, so bold tells the learner *this is where it is taught*. Bare letters and endings always go in backticks (`` `-l` ``, never **-l**). A paragraph that introduces more than four forms still trips `bold-density`; the fix is usually a table. A heading that spells a content root pins an English `{#id}` ([retie-safe writing](grammar-docs.md#retie-safe-writing)).
+- Treat a form like a term. An Ageben form may be bold where the page introduces it, and is plain backticks after that, so bold tells the learner *this is where it is taught*. Bare letters and endings always go in backticks (`` `-l` ``, never **-l**), one span per letter: the Ageben lint rejects a letter group in one code span (`b d g`). A paragraph that introduces more than four forms still trips `bold-density`; the fix is usually a table. A heading that spells a content root pins an English `{#id}` ([retie-safe writing](grammar-docs.md#retie-safe-writing)).
 
 ### Warmth
 <a id="warmth"></a>
@@ -230,7 +232,7 @@ Some house labels look like ordinary English. If a heading or a table column use
 | body | The clause after any opening `/y/` words |
 | glue, linker | A word that connects one sentence to the next |
 
-Three table headers are defined once in [How to learn](../grammar/introduction.md#cues) and are not unpacked again on each page: **Use**, **Cue** (a memory aid), and **Same root as** (the everyday kind of that root, in its citation form).
+Three table headers are defined once in [How to learn](../grammar/introduction.md#cues) and are not unpacked again on each page: **Use**, **Cue** (a memory aid), and **Same root as** (the everyday kind of that root, in its citation form). A label that a style brief lists as already glossed by earlier pages is not glossed again either.
 
 A column whose cells hold whole example phrases or sentences (*like a duck*, *Not Azozon?*), and not the English word that calls for the form, is headed **Example**, not **English** ([which table columns give cues](procedures/english-helper.md#cue-columns)).
 
