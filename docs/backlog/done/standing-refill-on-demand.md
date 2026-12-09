@@ -5,7 +5,7 @@
   "priority": 0,
   "after": [],
   "related": [
-    "backlog-state-ref"
+    "backlog-store-core"
   ],
   "size": 3,
   "defer_until": null,
