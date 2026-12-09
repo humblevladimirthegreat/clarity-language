@@ -8,13 +8,22 @@
  *   npm run run-stats -- --exclusive                   only runs whose every line ran alone
  *   npm run run-stats -- --json                        the figures as JSON
  *   npm run run-stats -- --root DIR                    read DIR's logs (default this checkout's)
+ *   npm run run-stats -- --backfill [--write]          count (or, with --write, write) the schema 2 fields the
+ *                                                      older lines can still give; --write keeps full-runs.jsonl.bak
  *
- * The figures are `scripts/lib/run-stats.ts`'s; this file only reads the logs and formats.
+ * The figures are `scripts/lib/run-stats.ts`'s and the backfill `scripts/lib/run-stats-backfill.ts`'s; this file
+ * only reads the logs, the story files and the plans in git, and formats.
  */
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { readRunLines } from "./lib/full-runs-line.ts";
+import { parseStoryText } from "./lib/backlog.ts";
+import { readRunLines, type RunLine } from "./lib/full-runs-line.ts";
+import { planPhases } from "./lib/run-queue-state.ts";
+import { backfill } from "./lib/run-stats-backfill.ts";
 import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
+import { readHeavyRuns } from "./lib/token-report-story.ts";
 import { history } from "./lib/usage-window-deltas.ts";
 
 const argv = process.argv.slice(2);
@@ -64,12 +73,87 @@ function format(s: RunStats): string[] {
   return out;
 }
 
-function main(): void {
-  if (argv.includes("--backfill")) {
-    console.log("--backfill: not yet");
+/** The fields `--backfill` reports, in the order of the schema. */
+const BACKFILL_FIELDS = ["schema", "role", "phase", "phase_index", "story", "epic", "run_id", "step", "usage", "points_7d", "points_5h", "concurrent", "exclusive", "wall_ms", "lines", "commits"];
+/** The day from which every line should carry `role`, `story` and `usage`: the backfill reports those still without. */
+const SCHEMA_2_SINCE = "2026-12-08";
+
+/** The story's `epic` from its file under `docs/backlog/stories/` or `docs/backlog/done/` of `root`; undefined when neither holds it. */
+function storyEpic(root: string, story: string): string | null | undefined {
+  for (const dir of ["stories", "done"]) {
+    const file = join(root, "docs", "backlog", dir, `${story}.md`);
+    if (!existsSync(file)) continue;
+    try {
+      const epic = parseStoryText(readFileSync(file, "utf8")).front.epic;
+      return typeof epic === "string" || epic === null ? epic : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
+/** The phase names of the story's plan as its `<id>.md: planned` commit holds it; undefined when git has none. */
+function gitPlanPhases(root: string, story: string): string[] | undefined {
+  const git = (args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 });
+  const pattern = `^${story.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.md: planned`;
+  const log = git(["log", "--all", "--format=%h", "-1", `--grep=${pattern}`]);
+  const hash = log.status === 0 ? log.stdout.trim() : "";
+  if (!hash) return undefined;
+  const show = git(["show", `${hash}:docs/plans/ready/${story}.md`]);
+  if (show.status !== 0) return undefined;
+  try {
+    const names = planPhases(show.stdout).map((p) => p.name);
+    return names.length ? names : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** `--backfill [--write]`: the counts per field, and with `--write` the file rewritten (its old copy kept as `.bak`). */
+function runBackfill(root: string): void {
+  const state = join(root, "tmp", "state");
+  const file = join(state, "full-runs.jsonl");
+  // Every line is kept, in its place: one that `readRunLines` would skip is written back as it was.
+  const raw = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.trim()) : [];
+  const parsed = raw.map((l) => {
+    try {
+      const o = JSON.parse(l) as RunLine;
+      return o && typeof o === "object" && typeof o.session === "string" ? o : null;
+    } catch {
+      return null;
+    }
+  });
+  const lines = parsed.filter((o): o is RunLine => o !== null);
+  if (!lines.length) {
+    console.log(`no lines in ${file}`);
     return;
   }
+  const { lines: out, filled } = backfill(lines, {
+    readings: history(join(state, "rate-limits.jsonl")),
+    heavyRuns: readHeavyRuns(root),
+    repo: root,
+    storyEpic: (s) => storyEpic(root, s),
+    planPhases: (s) => gitPlanPhases(root, s),
+  });
+  for (const f of BACKFILL_FIELDS) console.log(`${f}: ${filled[f] ?? 0} of ${lines.length} lines`);
+  const recent = out.filter((l) => typeof l.start === "string" && l.start >= SCHEMA_2_SINCE);
+  const lacking = recent.filter((l) => l.role === undefined || l.story === undefined || l.usage === undefined).length;
+  console.log(`lines from ${SCHEMA_2_SINCE} on still without role, story or usage: ${lacking} of ${recent.length}`);
+  if (!argv.includes("--write")) return;
+  copyFileSync(file, `${file}.bak`);
+  let next = 0;
+  const text = raw.map((l, i) => (parsed[i] === null ? l : JSON.stringify(out[next++])));
+  writeFileSync(file, `${text.join("\n")}\n`);
+  console.log(`wrote ${file} (the old file is ${file}.bak)`);
+}
+
+function main(): void {
   const root = value("--root") ?? REPO_ROOT;
+  if (argv.includes("--backfill")) {
+    runBackfill(root);
+    return;
+  }
   const story = value("--story");
   const sel: Selection = {
     since: value("--since"),
