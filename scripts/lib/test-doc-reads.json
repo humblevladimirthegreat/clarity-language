@@ -61,7 +61,7 @@
     "reads": []
   },
   "scripts/brief.test.ts": {
-    "hash": "4554f7af09a5",
+    "hash": "65e79b0df8d1",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -346,6 +346,10 @@
   },
   "scripts/lib/backlog.test.ts": {
     "hash": "9024d570278f",
+    "reads": []
+  },
+  "scripts/lib/brief-procedure.test.ts": {
+    "hash": "234685f6d4f5",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {
@@ -891,7 +895,7 @@
     ]
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
-    "hash": "ff0c664214a0",
+    "hash": "9c6e600305a8",
     "reads": []
   },
   "scripts/lib/metaphor-assign-data.test.ts": {
@@ -923,7 +927,7 @@
     "reads": []
   },
   "scripts/lib/plan-check.test.ts": {
-    "hash": "b0b9cc49f217",
+    "hash": "e2b8e255e3f9",
     "reads": []
   },
   "scripts/lib/plan-paths.test.ts": {
@@ -931,7 +935,7 @@
     "reads": []
   },
   "scripts/lib/procedure-sections.test.ts": {
-    "hash": "633a0465ac81",
+    "hash": "121bac22bdb7",
     "reads": []
   },
   "scripts/lib/retarget-id.test.ts": {
@@ -1133,7 +1137,11 @@
     "reads": []
   },
   "scripts/lib/token-report-meta-reads.test.ts": {
-    "hash": "61b7d1d84941",
+    "hash": "3057b9c61d6a",
+    "reads": []
+  },
+  "scripts/lib/token-report-misses.test.ts": {
+    "hash": "8a7bd8054349",
     "reads": []
   },
   "scripts/lib/token-report-parse.test.ts": {
@@ -1141,7 +1149,7 @@
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "eb1c25b2d263",
+    "hash": "7c934efcc40d",
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
@@ -1312,7 +1320,7 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "b617413bc5f6",
+    "hash": "f72cf8f70c2e",
     "reads": [
       "AGENTS.md",
       "TODO.md",
@@ -1347,56 +1355,7 @@
       "docs/grammar/wizard.md",
       "docs/grammar/{beginner,intermediate,advanced}",
       "docs/meta",
-      "docs/meta/ageben-spec.md",
-      "docs/meta/agents-md.md",
-      "docs/meta/claritish-editor-data.md",
-      "docs/meta/claritish-style.md",
-      "docs/meta/code-layout.md",
-      "docs/meta/cool-features-archive.md",
-      "docs/meta/cool-features.md",
-      "docs/meta/design-decisions.md",
-      "docs/meta/doc-style.md",
-      "docs/meta/feature-criteria.md",
-      "docs/meta/flashcards.md",
-      "docs/meta/glosses.md",
-      "docs/meta/grammar-docs.md",
-      "docs/meta/grammar-tables.md",
-      "docs/meta/interpreter.md",
-      "docs/meta/language-name.md",
-      "docs/meta/learning-levels.md",
-      "docs/meta/lexicon-review.md",
-      "docs/meta/meta-docs.md",
-      "docs/meta/mind-map.md",
-      "docs/meta/optimization-ledger.md",
-      "docs/meta/orientation-style.md",
-      "docs/meta/parser-pipeline.md",
-      "docs/meta/procedures",
-      "docs/meta/procedures/backlog.md",
-      "docs/meta/procedures/cheat-sheets.md",
-      "docs/meta/procedures/cloud-runs.md",
-      "docs/meta/procedures/conducting.md",
-      "docs/meta/procedures/drill-generation.md",
-      "docs/meta/procedures/english-helper-eval.md",
-      "docs/meta/procedures/english-helper.md",
-      "docs/meta/procedures/ideas.md",
-      "docs/meta/procedures/lexicon.md",
-      "docs/meta/procedures/optimizations.md",
-      "docs/meta/procedures/planning.md",
-      "docs/meta/procedures/queues.md",
-      "docs/meta/procedures/read-ageben.md",
-      "docs/meta/procedures/restructure-sittings.md",
-      "docs/meta/procedures/retie.md",
-      "docs/meta/procedures/runs.md",
-      "docs/meta/procedures/standing-epics.md",
-      "docs/meta/realizer.md",
-      "docs/meta/releases.md",
-      "docs/meta/site-redirects.md",
-      "docs/meta/solver.md",
-      "docs/meta/syntax-test-corpus.md",
-      "docs/meta/syntax-test-results.md",
-      "docs/meta/translation-exercises.md",
-      "docs/meta/unassigned-reserved.md",
-      "docs/meta/wizard-game.md"
+      "docs/meta/"
     ]
   },
   "scripts/lint-unused-results.test.ts": {
