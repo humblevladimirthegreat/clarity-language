@@ -470,8 +470,17 @@ td.story-name {
   max-width: 0;
 }
 
-td.story-name button.story-open {
-  display: block;
+/* A backlog story's first line: its status, never wrapped, then its id in the room left. */
+.story-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.story-status {
+  flex: none;
+  white-space: nowrap;
 }
 
 .item-body tr.story-data-row td:first-child {

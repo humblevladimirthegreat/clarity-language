@@ -587,7 +587,7 @@ function readinessBadge(readiness: ReturnType<typeof itemReadiness>): HTMLSpanEl
   if (readiness === null) return null;
   const span = badge(readiness, readiness === "not ready" ? "warn" : undefined);
   span.title =
-    readiness === "not ready" ? "Has a priority, but every waiting story is blocked; each story's block row says why" : "Has no priority, so the runner never picks it; set one to queue it";
+    readiness === "not ready" ? "Has a priority, but every waiting story is blocked; the last line under each story says why" : "Has no priority, so the runner never picks it; set one to queue it";
   return span;
 }
 
@@ -725,8 +725,8 @@ function renderBacklog(view: BacklogView): void {
       continue;
     }
     const table = el("table");
-    // Each story takes a line of its own for its id, across the table, then a line of these columns under it.
-    const heads = ["status", "", ...(epic ? ["priority"] : []), "size", "spend", "stop"];
+    // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.
+    const heads = ["", ...(epic ? ["priority"] : []), "size", "spend"];
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
@@ -740,7 +740,7 @@ function renderBacklog(view: BacklogView): void {
       // A cloud record that is not usable shows as an error, titled with why.
       const where = cell.where !== null && el("span", story.cloud === "unusable" ? "error" : "muted", ` (${cell.where})`);
       if (where && story.cloudError !== null) where.title = story.cloudError;
-      const status = el("td", undefined, word, where);
+      const status = el("span", "story-status", word, where);
       for (const mark of storyMarks(story)) status.append(" ", mark);
       // The shown story and a story under way are highlighted on each of their lines.
       const marks = [story.id === shownStory && "shown", live && "live"].filter(Boolean);
@@ -749,7 +749,8 @@ function renderBacklog(view: BacklogView): void {
         if (live) tr.title = "under way";
         return tr;
       };
-      const name = el("td", "story-name", storyOpen(story.id));
+      // The status first, never wrapped, then the id, cut with `…` in what room is left.
+      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id)));
       name.colSpan = heads.length;
       const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.
@@ -758,19 +759,19 @@ function renderBacklog(view: BacklogView): void {
         nameRow,
         line(
           "story-data-row",
-          status,
           el("td", undefined, el("span", "story-actions-cell", cloudButton(story), skipRetroButton(story.id, story.skipRetro, story.status), stopAfterButton(story.id, story.status))),
           epic && el("td", undefined, priorityInput("story", story.id, story.priority)),
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
           el("td", undefined, spend(story.spent)),
-          el("td", "warn", story.stop ? stopText(story.stop) : ""),
         ),
       );
-      const blocks = shownBlocks(story.blocks);
-      if (!story.ready && blocks.length > 0) {
-        const cell = el("td", "blocks", blocks.join("\n"));
-        cell.colSpan = heads.length;
-        table.append(line("story-data-row", cell));
+      // A third line, when there is one: a stopped story's stop, in amber, in the place of the block line; else the
+      // blocks of a story not ready.
+      const blocks = story.ready ? [] : shownBlocks(story.blocks);
+      const more = story.stop ? el("td", "warn", `stop: ${stopText(story.stop)}`) : blocks.length > 0 ? el("td", "blocks", blocks.join("\n")) : null;
+      if (more) {
+        more.colSpan = heads.length;
+        table.append(line("story-data-row", more));
       }
     }
     card.append(el("div", "item-body", table));
