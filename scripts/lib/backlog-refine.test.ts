@@ -202,7 +202,7 @@ const CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 describe("backlog-refine: standing epics and priorities", () => {
   afterEach(cleanup);
 
-  it("gives each standing epic's refill state, due again after an empty refill", () => {
+  it("gives each standing epic's ready and awaiting counts, its open refill and its last refill's outcome", () => {
     repo();
     write(`${EPICS_READY_DIR}/s.md`, STANDING("**Priority:** 9\n"));
     write(`${EPICS_READY_DIR}/t.md`, STANDING("**Priority:** 8\n"));
@@ -210,13 +210,17 @@ describe("backlog-refine: standing epics and priorities", () => {
     write(`${EPICS_READY_DIR}/v.md`, STANDING("**Priority:** 7\n"));
     writeStory(root, story("r", { epic: "t.md", kind: "refill", priority: 0, status: "done" }));
     writeStoryState(root, "r", { refill: { at: "2026-12-01", written: 0, auto: 0 } });
+    writeStory(root, story("r2", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }));
+    writeStoryState(root, "r2", { refill: { at: "2026-12-03T10:00:00Z", written: 4, auto: 1 } });
+    writeStory(root, story("r3", { epic: null, standing: "t.md", kind: "refill", priority: null }));
+    writeStory(root, story("q", { epic: null, standing: "u.md", kind: "refill", priority: null }));
     writeStory(root, story("w", { epic: "v.md" }));
     for (const id of ["x", "y"]) writeStory(root, story(id, { epic: "u.md", priority: null }));
     assert.deepEqual(sectionOf(report(), "standing epics"), [
-      "s.md (p9): due a refill, 0 awaiting review",
-      "t.md (p8): due a refill, 0 awaiting review",
-      "u.md (no priority, never next until it has one): not due: 2 open stories (2 awaiting review), 2 awaiting review",
-      "v.md (p7): 1 ready, no refill needed, 0 awaiting review",
+      "s.md (p9): 0 ready, 0 awaiting review; no open refill; no refill yet",
+      "t.md (p8): 0 ready, 0 awaiting review; open refill r3; last refill 2026-12-03: 4 written, 1 auto",
+      "u.md (no priority, never next until it has one): 0 ready, 2 awaiting review; open refill q; no refill yet",
+      "v.md (p7): 1 ready, 0 awaiting review; no open refill; no refill yet",
     ]);
   });
 
