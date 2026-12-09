@@ -226,10 +226,10 @@ describe("view: the access the text states (interpreter.md#narrated-shapes)", ()
       "zalazun thebam blazozon vudurul vul.",
       // Only Ahelan's view is stated.
       "zalazun theyomahelan thebam blazozon vudurul.",
-      // evidentiality.md#hand-depth: th#N has no standing row, so no commitment (a reader finding, not this view's).
-      "zalazun thebam blazozon throdol vudurul.",
     ])
       assert.deepEqual(told(text), none, text);
+    // evidentiality.md#hand-depth: a hand count after the source is transparent, so the source counts.
+    assert.deepEqual(told("zalazun thebam blazozon throdol vudurul."), { ...none, azozon: ["0:said<azozon@t:0.0"] });
   });
 
   it("askView: the receiver has the content, REPORTED from the teller with the content's own channel, never the telling", () => {

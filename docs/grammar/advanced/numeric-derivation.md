@@ -909,7 +909,7 @@ z-Alazun | d-three-x-factory | v-see
 **4.** `zalazun vrumoxavulul.`
 
 ::: details Show answer
-z-Alazun | v-minus-zero-x-fire
+z-Alazun | v-minus-zero-x-burn
 
 *Alazun refuses to let the fire go to zero.*
 :::

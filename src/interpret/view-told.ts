@@ -7,13 +7,16 @@
  *   *talking to E makes E hear A*): the role that party sits in is the receiver (`told`, from the teller), the doer the
  *   teller (`said`). The content is a `darl` clause or a quote in a role the description fills with a clause or the
  *   object tag O.
- * - **see**: the verb of the description labelled `see`, whose call's doer A is the one who sees (`saw`), the content a
- *   `darl` clause in its O role. The records carry no rule that marks a verb as perceiving, so the label names it.
+ * - **see**: a verb whose description's *gives* makes the act's doer have done the act on its content (`see.gives`,
+ *   *seeing O makes A have seen O*): the doer is the one who sees (`saw`), the content a `darl` clause in a role the
+ *   description fills with a clause or the object tag O. A give whose result is another verb (`find.gives-seen`) makes
+ *   no seeing shape.
  * - **REPORTED source** (`thebam blazozon`): the source `said` the claim, when `commitment` is `yes` for its `told` owner
  *   and no `view` step comes before that step (a holder's view states only the holder's view).
  *
  * A telling or a seeing counts only when its own reading is `plain` (standing.ts): the content is reached through it,
- * never by `plain` on the content, since a `darl` content has no standing step of its own. A quote's `told` step names
+ * never by `plain` on the content, since a `darl` content's path steps only the telling's frames with a `content` row
+ * (a denied, MAY or asked telling), not every frame that keeps the telling from being plain. A quote's `told` step names
  * no party, so a quoted telling's parties come from the telling's roles. Nothing marks belief.
  *
  * Browser-safe: no Node APIs.
@@ -33,9 +36,6 @@ export type TextAccess = { party: string; access: "told" | "said" | "saw"; from:
 
 /** A term of a turn as a log speaker key; undefined when it names no one the log knows. */
 export type PartyOf = (term: Term, entry: LogEntry) => string | undefined;
-
-/** The label of the action description whose call's doer is the one who sees. */
-const SEE = "see";
 
 /** A verb that gives access, with the role letters of its parties and of the content. */
 type Shape = { verb: string; kind: "tell" | "see"; doer: string; receiver?: string; content: string[] };
@@ -63,14 +63,14 @@ export function accessShapes(actions: readonly ActionRecord[]): Shape[] {
       if (verbRoot(give.act) !== record.verb) continue;
       const act = Object.entries(give.act.claim.roles);
       const roleOf = (tag: string | undefined) => (tag === undefined ? undefined : act.find(([, t]) => tagOf(t) === tag)?.[0]);
-      const receiver = roleOf(tagOf(give.result.claim.roles.z));
-      const doer = roleOf(tagOf(give.result.claim.roles.d));
-      if (!receiver || doer !== "z" || receiver === doer) continue;
-      out.push({ verb: record.verb, kind: "tell", doer, receiver, content: content.filter((r) => r !== doer && r !== receiver) });
-    }
-    if (record.name === SEE) {
-      const doer = record.roles.find((r) => r.tag === "a" && "role" in r.place)?.place;
-      if (doer && "role" in doer) out.push({ verb: record.verb, kind: "see", doer: doer.role, content: content.filter((r) => r !== doer.role) });
+      const z = roleOf(tagOf(give.result.claim.roles.z));
+      const d = roleOf(tagOf(give.result.claim.roles.d));
+      if (z === "z" && d && content.includes(d) && verbRoot(give.result) === record.verb) {
+        out.push({ verb: record.verb, kind: "see", doer: z, content: content.filter((r) => r !== z) });
+        continue;
+      }
+      if (!z || d !== "z" || z === d) continue;
+      out.push({ verb: record.verb, kind: "tell", doer: d, receiver: z, content: content.filter((r) => r !== d && r !== z) });
     }
   }
   return out;

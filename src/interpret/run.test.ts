@@ -432,6 +432,20 @@ describe("run: a framed command fails closed", () => {
     assert.equal(t.calls.length, 0);
   });
 
+  it("a command under a false condition carries the condition, with its no verdict, in its result", async () => {
+    const t = toy({ accepts: () => [], holds: (): Held[] => [{ holds: false, source: "ledger" }] });
+    const r = await run(spell("y-command | v-sit | [th-if | bl-that-clause] | z-Abodun | v-departure"), createSession(t.host, tables));
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
+    assert.equal(t.calls.length, 0);
+    const done = r.readings.find((x) => x.force === "command")!;
+    assert.deepEqual(done.steps, []);
+    assert.deepEqual(done.replies, []);
+    assert.deepEqual(
+      done.conditions?.map((c) => c.verdict.kind),
+      ["no"],
+    );
+  });
+
   it("the pass-through and composing lists cite a grammar section on every row; pass-through holds none of these families", () => {
     for (const row of [...PASS_THROUGH, ...COMPOSES]) assert.ok(row.anchors.length > 0 && row.anchors.every((a) => /^[a-z-]+\.md#[a-z-]+$/.test(a)), row.family);
     for (const [family] of FRAMED) assert.ok(!PASS_THROUGH.some((row) => row.family === family && !row.key && !row.when), family);

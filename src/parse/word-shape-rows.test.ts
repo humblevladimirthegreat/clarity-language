@@ -11,7 +11,7 @@ import { parseWithTables } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { unknownWordsWith } from "./unknown-words.js";
 import { WordParseError } from "./word.js";
-import { type WordShapeRow, wordShapeHit, wordShapeRowsOf, withWordShapeRows } from "./word-shape-rows.js";
+import { type WordShapeRow, wordShapeHit, wordShapeRowsOf, withWordShapeRows, withWordShapeRowsAsync } from "./word-shape-rows.js";
 
 const tables = loadDefaultTables();
 
@@ -109,6 +109,16 @@ describe("wordShapeHit", () => {
     assert.notEqual(before, "fixture.threeLetterRoot");
     withWordShapeRows(ROWS, () => assert.equal(wordShapeHit("vanalul")?.id, "fixture.threeLetterRoot"));
     assert.equal(wordShapeHit("vanalul")?.id, before);
+  });
+  it("keeps an async run's rows swapped across an await, and restores the grammar's once it settles", async () => {
+    const grammar = wordShapeHit("geaxavuvul")?.id;
+    assert.notEqual(grammar, "fixture.twoHookVowels");
+    const inside = withWordShapeRowsAsync(ROWS, async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return wordShapeHit("geaxavuvul")?.id;
+    });
+    assert.equal(await inside, "fixture.twoHookVowels");
+    assert.equal(wordShapeHit("geaxavuvul")?.id, grammar);
   });
 });
 

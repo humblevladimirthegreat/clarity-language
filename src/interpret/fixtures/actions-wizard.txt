@@ -26,6 +26,10 @@ yel dar zwal vayebel.
 yel gar zwol.
 = What kind of thing is O?
 
+@ see.gives
+zwal havem dwol vayebel thewom thohem blarl zwar dwor vayebel.
+= If A sees O, that makes A have seen O.
+
 # find: the magnify root. The object is something searched for.
 @ find.call
 theyul zanozal zwal dwol vumewel.

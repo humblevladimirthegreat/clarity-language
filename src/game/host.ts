@@ -208,8 +208,8 @@ const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "p
 
 export type GameHost = Host<EntityId>;
 
-/** The roles of a command step the evaluator already referred. */
-type Given = Partial<Record<RoleLetter, EntityId>>;
+/** The roles of a command step the evaluator already referred, and its first place detail's landmark when it gave one. */
+type Given = Partial<Record<RoleLetter, EntityId>> & { place?: EntityId };
 
 /** The wizard's host over the current turn's context (`ctx()` gives the world and the lines being written). */
 export function createGameHost(ctx: () => Ctx): GameHost {
@@ -311,7 +311,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
 
   /**
    * Resolve the rest of the clause from the actor's view and run the verb's handler. `given` holds the roles the
-   * evaluator already referred (a member of an *every* or an and-list, a role pointing back): those are not resolved again.
+   * evaluator already referred (a member of an *every* or an and-list, a role pointing back), and the first place
+   * detail's landmark when it gave one (`given.place`): those are not resolved again.
    */
   function doVerb(c: Ctx, reading: Reading, actor: EntityId | undefined, forced?: EntityId, given: Given = {}): Outcome {
     const { world } = c;
@@ -335,7 +336,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const recipient = find(roles.b, "visible", given.b);
     if (!recipient.ok) return recipient.outcome;
     const first = placeDetails(reading.claim)[0];
-    const landmark = find(first?.hosted, "visible");
+    const landmark = find(first?.hosted, "visible", given.place);
     if (!landmark.ok) return landmark.outcome;
     if (handler.needsPatient && !patient.id && handler.patientScope !== "create") {
       return refuse(c, `${capitalize(handler.english[0])} what? Name it as the object, with \`/d/\`.`);
@@ -391,7 +392,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       if (!handler.creature) return refuse(c, `${name} cannot do that.`);
       return doVerb(c, reading, actor, undefined, given);
     }
-    if (handler.selfPatient && !reading.claim.roles.d) return doVerb(c, reading, undefined, actor);
+    if (handler.selfPatient && !reading.claim.roles.d) return doVerb(c, reading, undefined, actor, given);
     return refuse(c, `${name} cannot do that.`);
   }
 
@@ -485,9 +486,11 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       const why = term && unreadableInRole(term, isCommand);
       if (why) out.push(why);
     }
-    for (const term of [...claim.predicate, ...placeDetails(claim).map((d) => d.hosted)]) {
+    // The first place detail's landmark runs per member as a role does (the evaluator's `eachRoles`); the others do not.
+    const places = placeDetails(claim).map((d) => d.hosted);
+    for (const [i, term] of [...claim.predicate, ...places].entries()) {
       if (!term) continue;
-      const why = unreadable(term);
+      const why = i === claim.predicate.length ? unreadableInRole(term, isCommand) : unreadable(term);
       if (why) out.push(why);
     }
     // A command's clause join is the evaluator's (`xan`, `xen`): the loop names a join it cannot run. Other joins are not read.
@@ -526,7 +529,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     handler(root) {
       if (!handlerFor(ctx(), root)) return undefined;
       return (action) => {
-        const out = command(ctx(), action.reading, action.prohibition, action.roles.z, action.roles);
+        const given: Given = { ...action.roles, ...(action.place !== undefined ? { place: action.place } : {}) };
+        const out = command(ctx(), action.reading, action.prohibition, action.roles.z, given);
         return out === "ok" ? { ok: true } : { ok: false, reason: out };
       };
     },

@@ -140,13 +140,13 @@ function actOf(reading: Reading, riders: Riders = {}): Claim {
 type Placed = { reading: Reading; entry: LogEntry; turn: number; site: TermSite; act: Claim; move?: Move };
 
 function placed(log: Log, riders?: Riders): Placed[] {
-  return log.entries.flatMap((entry, turn) =>
-    entry.readings.map((reading) => {
-      const move = moveOf(reading, riders);
-      const site = { reading, ...turnPersons(entry, turn), person: youOf(reading, turn) };
-      return { reading, entry, turn, site, act: actOf(reading, riders), ...(move ? { move } : {}) };
-    }),
-  );
+  return log.entries.flatMap((entry, turn) => entry.readings.map((reading) => place(reading, entry, turn, riders)));
+}
+
+function place(reading: Reading, entry: LogEntry, turn: number, riders?: Riders): Placed {
+  const move = moveOf(reading, riders);
+  const site = { reading, ...turnPersons(entry, turn), person: youOf(reading, turn) };
+  return { reading, entry, turn, site, act: actOf(reading, riders), ...(move ? { move } : {}) };
 }
 
 // ── Sameness, through the matcher ───────────────────────────────────────────
@@ -278,4 +278,14 @@ export function inForceReport(log: Log, pick: (reading: Reading, entry: LogEntry
 /** The top-level readings of the log that `pick` selects and no later reading withdraws, in log order. */
 export function inForce(log: Log, pick: (reading: Reading, entry: LogEntry) => boolean, options: InForceOptions = {}): Reading[] {
   return inForceReport(log, pick, options).inForce;
+}
+
+/**
+ * Does a reading of the log after turn `turn` withdraw `reading`, said in `entry` (`log.entries[turn]`), as `inForce`
+ * matches a withdrawal to what it withdraws? For a reading its caller kept from when its turn was in the log's window:
+ * outside the window the log gives that turn no readings, so `inForce` no longer sees it.
+ */
+export function withdrawnIn(log: Log, reading: Reading, entry: LogEntry, turn: number, options: InForceOptions = {}): boolean {
+  const earlier = place(reading, entry, turn, options.riders);
+  return placed(log, options.riders).some((later) => later.turn > turn && withdrawsBy(earlier, later, options) !== undefined);
 }

@@ -84,15 +84,22 @@ describe("standing: one case per row", () => {
   const CASES: [string, string, number, string[], "yes" | "denial" | "no"][] = [
     ["force.statement", "yal zazozon vowurol.", 0, [], "yes"],
     ["force.question", "yel zazozon vowurol.", 0, ["asked"], "no"],
+    ["force.question.content", "yel zazozon vezuyol balazun darl zodozel veruvol.", 1, ["asked"], "no"],
     ["force.bare-question", "yel.", 0, ["asked"], "no"],
     ["force.command", "yol vowurol.", 0, ["directed"], "no"],
     ["force.command", "yul vowurol.", 0, ["directed"], "no"],
     ["force.later", "yol yal vowurol.", 0, ["directed"], "no"],
     ["polarity.negation", "zazozon vowurol vul.", 0, ["denied"], "denial"],
+    ["polarity.negation.content", "zazozon vezuyol vul balazun darl zodozel veruvol.", 1, ["unsaid"], "no"],
     ["polarity.standalone", "zazozon vowurol thul.", 0, [], "yes"],
     ["say", "zalazun vowurol hwuvam.", 0, ["ruled"], "no"],
     ["stance.may", "zalazun thomam vudurul.", 0, ["possible"], "no"],
+    ["stance.may.content", "zazozon thomam vezuyol balazun darl zodozel veruvol.", 1, ["possible"], "no"],
     ["stance.sourced", "zazozon vowurol thebam blazozon.", 0, ["told"], "no"],
+    ["stance.hand-depth", "zalazun thebam blazozon throdol vudurul.", 0, ["told"], "no"],
+    ["stance.grounds", "zalazun vabuvul theyom blarl zazozon vozumul.", 1, [], "yes"],
+    ["stance.grounds", "zalazun vabuvul thubom blarl zazozon vozumul.", 1, [], "yes"],
+    ["stance.grounds", "zalazun vabuvul thanam blarl zazozon vozumul.", 1, [], "yes"],
     ["stance.channel", "zazozon vowurol thebam.", 0, [], "yes"],
     ["holder", "zazozon vowurol thebamalazun.", 0, ["view"], "no"],
     ["hinge.if.outcome", "zazozon vowurol thohem blarl zalazun vezuyol.", 0, ["conditional"], "no"],
@@ -171,6 +178,15 @@ describe("standing: owners, stacks and frames never asserted", () => {
     return step;
   };
 
+  it("a hand count after a source: the source tells the claim; with no source it stays unclassified", () => {
+    const steps = standingOf(read("zalazun thebam blazozon throdol vudurul.")[0]!.path);
+    assert.deepEqual(steps.map(label), ["told"]);
+    const told = ownerStep(steps, "told");
+    assert.equal(told.party?.kind === "thing" && told.party.root, "azozo");
+    assert.equal(commitment(steps, { kind: "told", party: told.party }).value, "yes");
+    assert.deepEqual(standingOf(read("zalazun throdol vudurul.")[0]!.path).map(label), ["?lexReading:number:th"]);
+  });
+
   it("a denial inside a report: the speaker is not committed, the source denies", () => {
     const steps = standingOf(read("zazozon vowurol vul thebam blazozon.")[0]!.path);
     assert.deepEqual(steps.map(label), ["told", "denied"]);
@@ -222,6 +238,16 @@ describe("standing: owners, stacks and frames never asserted", () => {
     const steps = standingOf(read("banozel vowurol.")[0]!.path);
     assert.deepEqual(steps.map(label), ["?lexReading:unknown"]);
     assert.deepEqual(commitment(steps), { value: "no", why: "unclassified", step: steps[0] });
+  });
+
+  it("a darl content: a denied telling says nothing about it, a plain one passes it on as said", () => {
+    const denied = standingOf(read("zazozon vezuyol vul balazun darl zodozel veruvol.")[1]!.path);
+    assert.deepEqual(denied.map(label), ["unsaid"]);
+    assert.deepEqual(commitment(denied), { value: "no", why: "mode", step: denied[0] });
+    const both = standingOf(read("zazozon vezuyol vul balazun darl zodozel veruvol vul.")[1]!.path);
+    assert.deepEqual(both.map(label), ["unsaid", "denied"]);
+    assert.equal(commitment(both).value, "no");
+    assert.deepEqual(standingOf(read("zazozon vezuyol balazun darl zodozel veruvol.")[1]!.path), []);
   });
 
   it("two denials flip back", () => {

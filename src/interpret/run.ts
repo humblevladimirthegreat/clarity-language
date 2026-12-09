@@ -17,7 +17,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ask, type Match } from "./ask.js";
-import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type Referred, type StepResult } from "./evaluate.js";
+import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
 import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion } from "./log.js";
 import { allReadings } from "./read.js";
@@ -71,6 +71,8 @@ export type ReadingResult = {
   verdict?: Verdict;
   /** A command's handler calls, in run order (evaluate.ts). */
   steps?: StepResult[];
+  /** A command's conditions, each with the verdict it was asked to (evaluate.ts): a `no` is why it ran nothing. */
+  conditions?: ConditionResult[];
 };
 
 export type TurnResult = {
@@ -197,7 +199,7 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.plural === "x") {
-    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.role}` });
+    for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
   }
   if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;
@@ -268,6 +270,7 @@ async function command<E>(
     effects: done.effects,
     replies: done.replies,
     steps: done.steps,
+    conditions: done.conditions,
   };
 }
 

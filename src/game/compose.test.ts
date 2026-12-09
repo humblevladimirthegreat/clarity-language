@@ -68,6 +68,13 @@ describe("clause joins", () => {
     assert.match(steps[2]!, /falls asleep/);
   });
 
+  it("says *Sure.* once for a three-step sequence", async () => {
+    const engine = await called();
+    const result = await engine.turn(spell("y-command | [v-open | d-box | x-and-then | v-sit | x-and-then | v-sleep]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    assert.equal(said(result).filter((line) => line === "Sure.").length, 1, JSON.stringify(said(result)));
+  });
+
   it("stops at a refused middle step, and the first step stays done", async () => {
     const engine = await called();
     // Pay with no one to pay is refused.
@@ -119,6 +126,18 @@ describe("every and pointing back", () => {
     const result = await engine.turn(spell("y-command | v-carry | [d-everything | g-book]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     assert.equal(heldBy(engine, "book"), undefined);
+    // No condition failed: the command ran over nothing.
+    assert.ok(!narrated(result).some((line) => /the condition does not hold/.test(line)), JSON.stringify(narrated(result)));
+  });
+
+  it("runs *go to every book* once per book, each as the place", async () => {
+    const engine = await called();
+    const books = booksInHall(engine);
+    const result = await engine.turn(spell("y-command | v-go | [at | [b-everything | g-book]]"));
+    assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
+    const landmarks = engine.world.events.filter((e) => e.agent === "guard" && e.place).map((e) => e.place!.landmark);
+    assert.deepEqual(landmarks, books);
+    assert.equal(narrated(result).filter((line) => /goes to the book/.test(line)).length, 3);
   });
 
   it("leaves out the leftover of *every book but the red book*", async () => {
@@ -135,7 +154,7 @@ describe("every and pointing back", () => {
     const engine = await called();
     const books = booksInHall(engine);
     // With three books in the hall, *the book* alone would ask which one: the resume takes the one just carried.
-    const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-present | d-←book | b-speaker]"));
+    const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-give | d-←book | b-speaker]"));
     assert.equal(result.outcome, "ok", JSON.stringify(result.lines));
     const given = books.filter((id) => heldBy(engine, id) === engine.world.player);
     assert.equal(given.length, 1, JSON.stringify(result.lines));
