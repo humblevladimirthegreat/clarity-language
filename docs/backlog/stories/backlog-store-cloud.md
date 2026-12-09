@@ -2,7 +2,7 @@
 {
   "status": "todo",
   "epic": "backlog-store.md",
-  "priority": null,
+  "priority": 2,
   "after": [
     "backlog-store-core"
   ],
