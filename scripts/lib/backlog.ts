@@ -932,7 +932,32 @@ export function validate(backlog: Backlog): string[] {
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
     if (s.status !== "done" && s.epic !== null && epicFile(backlog.root, s.epic) === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
   }
+  out.push(...refillChecks(backlog));
   out.push(...afterCycles(backlog));
+  return out;
+}
+
+/**
+ * The refill rules on each story that is not done: a refill story has no epic and names a standing epic in `ready/`, no
+ * other story has `standing`, and a standing epic has at most one refill story (`backlog.md#refill`).
+ */
+function refillChecks(backlog: Backlog): string[] {
+  const out: string[] = [];
+  const open = backlog.stories.filter((s) => s.status !== "done");
+  for (const s of open) {
+    if (s.kind !== "refill") {
+      if (s.standing !== undefined) out.push(`story \`${s.id}\`: only a refill story has standing`);
+      continue;
+    }
+    if (s.epic !== null) out.push(`story \`${s.id}\`: a refill story has no epic`);
+    if (s.standing === undefined) out.push(`story \`${s.id}\`: a refill story names its standing epic`);
+    else if (!epicInfo(backlog.root, s.standing).standing) out.push(`story \`${s.id}\`: standing names no standing epic in ready/`);
+  }
+  const refills = open.filter((s) => s.kind === "refill" && s.standing !== undefined);
+  for (const epic of [...new Set(refills.map((s) => s.standing!))]) {
+    const ids = refills.filter((s) => s.standing === epic).map((s) => s.id);
+    if (ids.length > 1) out.push(`story \`${ids[0]}\`: standing epic \`${epic}\` has more than one refill story not done: ${ids.map((id) => `\`${id}\``).join(", ")}`);
+  }
   return out;
 }
 

@@ -595,4 +595,33 @@ describe("backlog: validate", () => {
       "story `c`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`",
     ]);
   });
+
+  const opt = epic("opt.md", "**Priority:** 1\n**Standing:** stories 5\n");
+  const refill = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, priority: null, kind: "refill", standing: "opt.md", ...spec });
+
+  it("passes a well-formed refill story, and a done one that still carries its epic", () => {
+    const b = checkout([refill("r"), refill("old", { status: "done", epic: "opt.md" }), refill("older", { status: "done", epic: "gone.md", standing: "gone.md" })], [opt]);
+    assert.deepEqual(validate(b), []);
+  });
+
+  it("reports a refill story with an epic, and one with no standing", () => {
+    const b = checkout([refill("r", { epic: "opt.md" }), refill("s", { standing: undefined })], [opt]);
+    assert.deepEqual(validate(b), ["story `r`: a refill story has no epic", "story `s`: a refill story names its standing epic"]);
+  });
+
+  it("reports a refill story whose standing names no standing epic in ready/", () => {
+    const refining: [string, string] = [`${EPICS_REFINING_DIR}/ref.md`, "# ref.md\n\n**Status:** REFINING\n**Standing:** stories 5\n\n## Problem\n"];
+    const b = checkout([refill("a", { standing: "e.md" }), refill("b", { standing: "ref.md" }), refill("c", { standing: "gone.md" })], [opt, epic("e.md", "**Priority:** 1\n"), refining]);
+    assert.deepEqual(validate(b), ["a", "b", "c"].map((id) => `story \`${id}\`: standing names no standing epic in ready/`));
+  });
+
+  it("reports standing on a story that is not a refill, unless it is done", () => {
+    const b = checkout([story("a", { standing: "opt.md" }), story("b", { kind: "fix", standing: "opt.md" }), story("c", { status: "done", standing: "opt.md" })], [opt, epic("e.md", "")]);
+    assert.deepEqual(validate(b), ["story `a`: only a refill story has standing", "story `b`: only a refill story has standing"]);
+  });
+
+  it("reports a standing epic with more than one refill story not done, naming each", () => {
+    const b = checkout([refill("r1"), refill("r2"), refill("r3", { status: "done" }), refill("r4")], [opt]);
+    assert.deepEqual(validate(b), ["story `r1`: standing epic `opt.md` has more than one refill story not done: `r1`, `r2`, `r4`"]);
+  });
 });
