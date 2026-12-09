@@ -338,7 +338,7 @@ Read **all** Beginner first, then Intermediate in the same file order, then Adva
 | 14 | `spans-as-words.md` | Intermediate | **exists** | a courtroom | Written spans; mention marker **`glegol`** / **`glegon`**; a span as a noun (`dwuder` points back at it); spans before the noun (`gl`); one of a title **`^@`** | Top up the existing checkpoint: its quoted-question, topic-span, and act-word Fix it items moved off with their H3s to `quote-contents.md` and were dropped, so it is one decision item short, and Review *topic*, *lie*, and *walk* are unused. Scope islands are Intermediate on `scope-islands.md` |
 | 14 | `quote-contents.md` | Intermediate | **exists** | a hair salon | Act words in a quote (`d[yel …]`); topics in a quote (a cite starts with no topic; a span as an `/x/` topic word, `x@[…]`, `glegol x[…]`) | Split off `spans-as-words.md`: pick a new setting. Its courtroom items (*Does Alazun lie?*, *about the word “alede”*, `x@[onuren alazun]`, the act-word Fix it) were dropped with the split. Recycle `spans-as-words.md` (mention marker, `@`) and `topic.md` |
 | 14 | `scope-islands.md` | Intermediate | **exists** | a news ticker | **`{ … }`** scope islands | Mention is Intermediate on `spans-as-words.md` |
-| 14 | `span-nesting.md` | Advanced | **exists** | a code review | Close forms (editorial `#]` / close-all `\|]`); nesting | ]`) |
+| 14 | `span-nesting.md` | Advanced | **exists** | a code review | Close forms (editorial `#]` / close-all `\|]`); nesting | — |
 | 15 | `number-markers.md` | Intermediate | **exists** | a sports stadium | PoS on numbers; markers; endings; letter codes (`_` with letters); **one of** measure / range / percent / time if you can keep the item to that decision (ranges live on **`ranges.md`**, clock / calendar time on Beginner **`digit-strings.md`**, measures and percent on **`measures-and-percent.md`**) | Do not dump the whole Intermediate. Digitless, exponents, bare OoM, and the spoken comma live on **`digitless-exponents.md`** |
 | 15 | `digitless-exponents.md` | Intermediate | **exists** | a grain elevator | Digitless amounts (`gram` / `gral` / `grar`); *how many?* / *how big?*; exponents; bare OoM; ambient magnitude (`Ne0`); group separator | No Beginner slot. Recycle = all Beginner + numbers Intermediate (markers, endings, PoS, number as verb) |
 | 15 | `measures-and-percent.md` | Intermediate | **exists** | a pharmacy | Percent vs points; fractions; measure phrases — as taught in this stage | Top up the existing checkpoint: its letter-code and range items moved off, so it is short of Ageben → English and decision items and of review roots. Digit-string labels and clock / calendar time are Beginner on `digit-strings.md`. One topic per item |
@@ -381,6 +381,7 @@ Read **all** Beginner first, then Intermediate in the same file order, then Adva
 
 ## Leak index
 <a id="leak-index"></a>
+<!-- when: task=write-checkpoint, review-drills -->
 
 First-taught checkpoint for **morphology** agents leak most often. If this checkpoint’s path/stage is **earlier**, the form is illegal. Content roots for a [setting](../translation-exercises.md#checkpoint-setting) are not in this table.
 
@@ -472,6 +473,7 @@ First-taught checkpoint for **morphology** agents leak most often. If this check
 
 ## Review
 <a id="review"></a>
+<!-- when: task=write-checkpoint, write-level-review, review-drills -->
 
 Use this after generating, or when asked only to review a file’s drills.
 
@@ -479,12 +481,12 @@ For each spoiler token family:
 
 1. **Morph** tokens: **Introduces**, **Recycle**, or this stage’s examples. Content tokens: a row in **New words** or **Review** (legacy: **Roots used here**). Else **fail**. A bank row no item uses → **fail**. Missing from the [example root bank](#root-bank) is **not** a fail for checkpoint content.
 2. Check [leak index](#leak-index) for **morphology**: first-taught later than this checkpoint → **fail**. Content roots are not leak-indexed.
-3. Same-slot sibling novelty not in **Sibling OK** → **fail**.
+3. [Same-slot sibling](#slots) novelty not in **Sibling OK** → **fail**.
 4. English *I* / *you* (`uwen` / `awan`) on a page earlier in the path than pronouns.md → **fail**. A greeting or bid with the **`SELF`** slot is fine anywhere from word-endings Beginner on.
 5. Most items test **this** stage’s decision, not a prior quiz → else rewrite.
 6. Missing morph in a translation item, or morph that only repeats loose English when it should have been omitted → **fail**.
 7. Unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md), or a form `npm run unassigned-rows -- --taken FORM` finds in a reservation row → **fail**.
-8. No **Setting** line, the phrase matches any **other** **Setting** cell ([settings](#settings), including synonym / article variants), or the allowlist row's cell was not updated → **fail** (when replacing or generating; do not fail a pre-policy checkpoint until replace).
+8. No **Setting** line, the phrase matches any **other** **Setting** cell ([settings](#settings), including synonym / article variants), or the [allowlist](#allowlist) row's cell was not updated → **fail** (when replacing or generating; do not fail a pre-policy checkpoint until replace).
 
 Converted (`### Practice`) checkpoints only:
 
@@ -501,6 +503,7 @@ Converted (`### Practice`) checkpoints only:
 16. A **Rule:** link to a section that does not teach the decision the item tests → **fail**.
 
 ## Related meta
+<!-- when: task=write-checkpoint, write-level-review, review-drills -->
 
 | Page | Owns |
 |------|------|
