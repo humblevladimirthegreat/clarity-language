@@ -3,7 +3,7 @@
  * and realized, the realized sentences joined in order and judged against the original with `sameReadings`.
  */
 import { createHash } from "node:crypto";
-import { canonicalReadings, sameReadings } from "../interpret/equal.js";
+import { canonicalReadings, sameReadings, sameText } from "../interpret/equal.js";
 import { allReadings, readText } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -85,7 +85,10 @@ function diffPath(x: unknown, y: unknown): string[] | undefined {
   return [];
 }
 
-/** One example's `Trip`: its readings realized and spelled, the text read back and judged, then realized again for idempotence. */
+/**
+ * One example's `Trip`: its readings realized and spelled, the text read back and judged, then realized again for idempotence.
+ * A realized text that is the source text byte for byte is read once and not realized again: it reads back as the source did.
+ */
 export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   const base = { source: entry.source, ageben: entry.ageben, partKeys: [...new Set(entry.meanings.flatMap(partKeys))] };
   const keyAt = (index: number): string => (entry.meanings[index] ? firstKey(entry.meanings[index]) : NO_KEY);
@@ -93,13 +96,14 @@ export function tripEntry(entry: CorpusEntry, tables: ClassifyTables): Trip {
   const out = realizeAll(entry.readings, tables, isPhrase(entry.ageben));
   if ("gap" in out) return keepError({ ...base, verdict: `gap:${out.gap.kind}` as const, key: out.gap.key, detail: out.gap.detail }, out.gap.error);
   const done = { ...base, gloss: out.gloss, realized: out.ageben };
-  const judged = sameReadings(entry.ageben, out.ageben, tables);
+  const judged = out.ageben === entry.ageben ? sameText(entry.ageben, tables) : sameReadings(entry.ageben, out.ageben, tables);
   if (judged.verdict === "unsettled") return { ...done, verdict: "unsettled", key: keyAt(0), detail: judged.pairs?.map((p) => p.join(" / ")).join("; ") };
   if (judged.verdict === "different") {
     if (judged.error) return { ...done, verdict: "different", key: keyAt(0), path: "parse", detail: judged.error };
     const path = firstDifference(canonicalReadings(readText(entry.ageben, tables), tables).sentences, canonicalReadings(readText(out.ageben, tables), tables).sentences);
     return { ...done, verdict: "different", key: keyAt(Number(path.split(".")[0]) || 0), path };
   }
+  if (out.ageben === entry.ageben) return { ...done, verdict: "ok", key: keyAt(0) };
   let again: ReturnType<typeof realizeAll>;
   try {
     again = realizeAll(readTurn(out.ageben, tables), tables, isPhrase(out.ageben));
