@@ -16,9 +16,6 @@ A `npm run run-queue` run, planning included: $17.84, 5.7M weighted tokens, abou
 
 ## Sketch
 
-1a. **The conductor passes on earlier phases' *Inefficient* lines.** Add a sentence to `.claude/agents/conductor.md`, in the bullet that says *write only the notes*: before writing the notes, read the *Inefficient* line of each earlier phase report of the plan (`tmp/state/full-runs/<plan>-phase-*.md`). Copy into a unit's notes any that touches its files, fixtures or checks: *P3's C1 found that a refill story fixture needs a **Design authority:** line; E1 found it again in P4*. That would have saved E1's 40k. Confidence: medium.
-**Tier:** unattended · **Probe:** `report /Inefficient: (?!none)/`
-
 1b. **A plan's test item names what fixtures need to pass the checks.** Add a bullet to `docs/meta/procedures/planning.md`, *The plan section*, after *the reproductions*. When a unit's tests write fixtures of a record that a check validates (a story that `next` or `npm run backlog -- check` reads, a plan that `plan-check` reads), the item names the lines the check requires. For a lone story, that is the **Design authority:** line and the priority. That would have saved C1's 77k. Confidence: medium. It is a rule on what a plan holds.
 **Tier:** needs-user: a rule on what a plan holds (`planning.md`) · **Probe:** `worker: bash /Design authority/` or `report /Design authority/`
 
@@ -30,26 +27,3 @@ A `npm run run-queue` run, planning included: $17.84, 5.7M weighted tokens, abou
    - (c) Both.
 
    **Recommendation:** (a) with 1a, and (b) only if a later retro finds another unit rebuilding refill fixtures by hand. Confidence: medium.
-
-## Ledger watch
-
-OPT-025: not exercised, one worker grep of `verify-last.log` (C1), no search for a `no verdict` sentence in any of 14 workers
-OPT-026: not exercised, a queue run with no runner session transcript to judge
-OPT-030: not exercised, C1 and E2 read `scripts/run-queue.ts` (1502 lines), `run-queue.test.ts` (1689) and `runner-ui/page.ts` (1099) only in targeted slices, at most 290 lines, never whole or in consecutive ranges
-OPT-003: not exercised, probe matched nothing
-OPT-011: not exercised, probe matched nothing
-OPT-016: not exercised, probe matched nothing
-OPT-017: not exercised, probe matched nothing
-OPT-018: not exercised, probe matched nothing
-OPT-023: not exercised, probe matched nothing
-OPT-024: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-031: not exercised, probe matched nothing
-OPT-032: not exercised, probe matched nothing
-OPT-034: not exercised, probe matched nothing
-OPT-035: not exercised, probe matched nothing
-OPT-036: not exercised, probe matched nothing
-OPT-037: not exercised, probe matched nothing
-OPT-038: not exercised, probe matched nothing
-OPT-039: not exercised, probe matched nothing
-OPT-040: not exercised, probe matched nothing
