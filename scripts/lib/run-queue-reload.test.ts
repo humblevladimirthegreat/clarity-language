@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { reloadDecision, runnerCode, skipLine, staleLine } from "./run-queue-reload.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
 
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
@@ -26,6 +26,35 @@ describe("run-queue reload", () => {
       reason: "story flag; the merge changed a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more",
       skipped: [],
     });
+  });
+
+  it("reloads on a store version above the runner's own, with and without the story flag", () => {
+    const code = new Set(["a.ts", "b.ts"]);
+    const changed = ["docs/x.md", "b.ts", "a.ts"];
+    const raised = { own: 1, merged: 2 };
+    assert.deepEqual(reloadDecision(false, [], code, raised), { reason: "store version 2 above the runner's 1", skipped: [] });
+    assert.deepEqual(reloadDecision(false, changed, code, raised), { reason: "store version 2 above the runner's 1; the merge changed a.ts, b.ts", skipped: [] });
+    assert.deepEqual(reloadDecision(true, [], code, raised), { reason: "story flag; store version 2 above the runner's 1", skipped: [] });
+    assert.deepEqual(reloadDecision(true, changed, code, raised), {
+      reason: "story flag; store version 2 above the runner's 1; the merge changed a.ts, b.ts",
+      skipped: [],
+    });
+  });
+
+  it("does not reload on an equal or a lower store version, or on one it could not read", () => {
+    const code = new Set(["a.ts", "b.ts"]);
+    const changed = ["b.ts", "a.ts"];
+    for (const store of [{ own: 2, merged: 2 }, { own: 2, merged: 1 }, null]) {
+      assert.deepEqual(reloadDecision(false, changed, code, store), { reason: null, skipped: ["a.ts", "b.ts"] });
+      assert.deepEqual(reloadDecision(true, changed, code, store), { reason: "story flag; the merge changed a.ts, b.ts", skipped: [] });
+    }
+  });
+
+  it("reads the store version from the version file's text, and its own at load", () => {
+    assert.equal(storeVersionOf('{ "version": 3 }\n'), 3);
+    for (const text of ["", "not json", "null", "{}", '{ "version": "3" }', '{ "version": 1.5 }', '{ "version": 0 }']) assert.equal(storeVersionOf(text), null, text);
+    assert.ok(existsSync(join(REPO_ROOT, STORE_VERSION_FILE)), STORE_VERSION_FILE);
+    assert.ok(OWN_STORE_VERSION !== null && OWN_STORE_VERSION > 0);
   });
 
   it("words the skip line and the stale-code note with five files named and the rest counted", () => {

@@ -1,6 +1,7 @@
 // When the runner reloads after a story (the story `runner-reload-after-story.md`): the runner's own code, as the closure
-// of relative imports from `scripts/run-queue.ts`, the reason a flagged story gives to reload on its new code, and
-// the code change a story without the flag skips instead: a code change alone never reloads the runner.
+// of relative imports from `scripts/run-queue.ts`, the reason a flagged story gives to reload on its new code, the
+// reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a story
+// without the flag skips instead: a code change alone never reloads the runner.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -38,17 +39,48 @@ function nameFiles(files: string[]): string {
   return `${files.slice(0, NAMED_FILES).join(", ")}${more}`;
 }
 
+/** The backlog store's version file, relative to the repo root with `/`: the path `git show` reads it by in a merge commit. */
+export const STORE_VERSION_FILE = "scripts/lib/backlog-store-version.json";
+
+/** The store version in the version file's `text` (`{ "version": N }`), or null when it holds no whole number above 0. */
+export function storeVersionOf(text: string): number | null {
+  try {
+    const version = (JSON.parse(text) as { version?: unknown } | null)?.version;
+    return typeof version === "number" && Number.isInteger(version) && version > 0 ? version : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The store version this process started on, read once when the module loads; null when its file is missing or unreadable. */
+export const OWN_STORE_VERSION: number | null = (() => {
+  try {
+    return storeVersionOf(readFileSync(join(import.meta.dirname, "backlog-store-version.json"), "utf8"));
+  } catch {
+    return null;
+  }
+})();
+
+/** The store versions a merge is judged by: the one this runner loaded (`own`) and the one in the merged `main` (`merged`). */
+export type StoreVersions = { own: number; merged: number };
+
 /**
- * Whether a merged story reloads the runner: only on the story's `"reload": true` (`flag`), never on a code change
- * alone, at any `parallel`. With the flag, `reason` is `story flag`, plus `; the merge changed <files>` when the
- * merge's `changed` files include any of the runner's `code` (sorted, five named and the rest counted), and `skipped`
- * is empty. Without it, `reason` is null and `skipped` is the runner files the merge changed, sorted, which the runner
- * logs and notes as stale in its lock.
+ * Whether a merged story reloads the runner, and why. Two things reload it: the story's `"reload": true` (`flag`),
+ * and a merged `main` whose store version is above the runner's own (`store.merged > store.own`), whatever the flag
+ * says. A code change alone never does, at any `parallel`, and neither does an equal or a lower store version, or no
+ * `store` at all. On a reload, `reason` is `story flag`, `store version N above the runner's M`, or both joined by
+ * `; `, plus `; the merge changed <files>` when the merge's `changed` files include any of the runner's `code`
+ * (sorted, five named and the rest counted), and `skipped` is empty. With no reload, `reason` is null and `skipped`
+ * is the runner files the merge changed, sorted, which the runner logs and notes as stale in its lock.
  */
-export function reloadDecision(flag: boolean, changed: string[], code: ReadonlySet<string>): { reason: string | null; skipped: string[] } {
+export function reloadDecision(flag: boolean, changed: string[], code: ReadonlySet<string>, store: StoreVersions | null = null): { reason: string | null; skipped: string[] } {
   const hit = changed.filter((f) => code.has(f)).sort();
-  if (!flag) return { reason: null, skipped: hit };
-  return { reason: hit.length ? `story flag; the merge changed ${nameFiles(hit)}` : "story flag", skipped: [] };
+  const why: string[] = [];
+  if (flag) why.push("story flag");
+  if (store && store.merged > store.own) why.push(`store version ${store.merged} above the runner's ${store.own}`);
+  if (!why.length) return { reason: null, skipped: hit };
+  if (hit.length) why.push(`the merge changed ${nameFiles(hit)}`);
+  return { reason: why.join("; "), skipped: [] };
 }
 
 /** The log line for a code change `id` merged that did not reload the runner (`reloadDecision`). */

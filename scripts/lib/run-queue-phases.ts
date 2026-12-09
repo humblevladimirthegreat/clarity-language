@@ -26,7 +26,7 @@ import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
-import { reloadDecision, skipLine } from "./run-queue-reload.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadDecision, skipLine, storeVersionOf, type StoreVersions } from "./run-queue-reload.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -515,6 +515,10 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
  * `runner-reload-after-story.md`): its `"reload": true` only. A merge commit whose diff touches the runner's code
  * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
  * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
+ *
+ * A merge that leaves `main` with a backlog store version above the one this process loaded reloads the runner too,
+ * whatever the story's flag says, so no new story starts on code older than the store. The version is read from the
+ * merge commit; one that cannot be read is logged and reloads nothing.
  */
 function reloadCheck(tr: QueueRun, id: string): void {
   const { root } = tr.deps;
@@ -527,7 +531,7 @@ function reloadCheck(tr: QueueRun, id: string): void {
   } catch (e) {
     tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); no stale-code note for this merge`);
   }
-  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles);
+  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles, mergedStoreVersions(tr, id, head.ok ? sha : ""));
   if (skipped.length) {
     tr.deps.log(skipLine(id, skipped));
     tr.deps.staleCode(id, skipped);
@@ -536,6 +540,24 @@ function reloadCheck(tr: QueueRun, id: string): void {
   tr.reloadAfter = { id, reason };
   // Each story under way in another slot reloads at its next phase.
   for (const s of tr.busy) if (s.id !== id) tr.reloadSlots.add(s.id);
+}
+
+/**
+ * The store version this process loaded and the one in merge commit `sha`, for `reloadDecision`; null when either
+ * cannot be read, which is logged and reloads nothing.
+ */
+function mergedStoreVersions(tr: QueueRun, id: string, sha: string): StoreVersions | null {
+  const unread = (why: string): null => {
+    tr.deps.log(`run-queue: ${id} store version unread (${why}); no reload for a raised store version after this merge`);
+    return null;
+  };
+  if (OWN_STORE_VERSION === null) return unread(`this runner loaded no version from ${STORE_VERSION_FILE}`);
+  if (!sha) return unread("no merge commit");
+  const shown = tr.deps.git(tr.deps.root, "show", `${sha}:${STORE_VERSION_FILE}`);
+  if (!shown.ok) return unread(`git show ${sha}:${STORE_VERSION_FILE} failed: ${shown.out.trim()}`);
+  const merged = storeVersionOf(shown.out);
+  if (merged === null) return unread(`${STORE_VERSION_FILE} in ${sha} holds no version`);
+  return { own: OWN_STORE_VERSION, merged };
 }
 
 /** How many times the merge rebases onto main while main keeps moving before it stops for the user. */
