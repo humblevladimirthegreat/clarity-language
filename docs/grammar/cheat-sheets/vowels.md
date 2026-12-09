@@ -29,6 +29,11 @@ A family is one place in the grammar where the four vowels give four meanings, s
 | [Conversation length](/conversation-length#conversation-length) | how much talk is left | open-ended | a few minutes | one slot | passing | I |
 | [Ability](/can-and-cant#ability) | how much can-do is in | can | can't right now | can't yet | never | B |
 | [Sake stance](/sakes#word-shape) | how much of the sake is in | met | motive | prescription | unmet | B |
+
+<PageBreak />
+
+| Series / family | Fit cue | `a` | `o` | `e` | `u` | Stage |
+|-----------------|---------|-------|-------|-------|-------|-------|
 | **[Join series](/joins#join-series)** | how much list is left | add, *and* | rank | pick one | undo, *not* | B |
 | [Join](/joins#join-type-vowel-series) | how much list is left | *and* (grows) | rank (stays) | choice (one) | *not* (gone) | B |
 | [Act word](/speech-moves#speech-act-beginner) | what you do to the discourse list | statement | command | question | prohibition | B |
@@ -47,11 +52,11 @@ A family is one place in the grammar where the four vowels give four meanings, s
 | [Finger code](/finger-code#counting) (vowel hand) | pinky-first count | 1 (pinky) | 2 | 3 | 4 | B |
 | [Pitch](/phonology#vowel-pitch) | the count climbs | low | mid-low | mid-high | high | B |
 
-<PageBreak />
-
 In a stack of two vowels, a pair with `u` first inverts the other vowel (`ua` *everything but*, `ue` *anything but*, `uo` rank reversed); any other pair combines its two (`ao` *A, then B*, `ae` *and/or*, `oe` tie). The rule is on [joins](/joins#join-series).
 
 The pitch of the vowels rises from low `a` to high `u`, in the order of the order series, and it adds no meaning ([vowel pitch](/phonology#vowel-pitch)).
+
+<PageBreak />
 
 ### Misfits {#misfits}
 
@@ -142,8 +147,6 @@ Polar answers (the answers to a yes / no question) stack two of these vowels. Th
 | `ua` | `yual` *doesn't apply* | I |
 | `oe` | `yoel` *I won't answer* | I |
 
-<PageBreak />
-
 ## Extra nouns {#place}
 
 [Extra-noun hooks](/hooks#extra-noun) are the hook spelling after `/b/`. [Feeling urges](/how-you-feel#urges) reuse them: `a` *in*, `o` *for*, `e` *at*, `u` *from*.
@@ -165,6 +168,8 @@ The full extra-noun grid is on [extra nouns](/extra-noun-hooks#extra-noun-interm
 | `ae` | *on* / *over* | HELD (*frozen*, *a lid on it*) | B |
 | `oe` | *toward* / *in the direction of* | TOWARD (*turn to someone*) | B |
 | `ue` | *through* / *by way of* | UNPLACED (*which way is unclear*) | B |
+
+<PageBreak />
 
 ## Root job {#root-vowels}
 
