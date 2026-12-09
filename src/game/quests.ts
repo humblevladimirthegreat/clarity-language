@@ -111,7 +111,7 @@ export const QUESTS: Quest[] = [
         "z-speaker | v-go | [in | b-←room]",
         "z-speaker | d-←book | v-find",
         "z-speaker | d-←book | v-carry",
-        "z-speaker | d-←book | v-present | b-{hibiscus}",
+        "z-speaker | d-←book | v-give | b-{hibiscus}",
       ],
     ],
   },

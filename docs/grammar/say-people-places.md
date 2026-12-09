@@ -452,7 +452,7 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 
 > `zazozon danal vewal balazun.`
 >
-> z-Azozon | d-book | v-present | b-Alazun
+> z-Azozon | d-book | v-give | b-Alazun
 >
 > "Azozon gives Alazun a book." / "Alazun gets a book from Azozon."
 
@@ -470,7 +470,7 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 
 > `zazozon danal vewal balazun bahelan bal.`
 >
-> z-Azozon | d-book | v-present | [b-Alazun | b-Ahelan | b-and]
+> z-Azozon | d-book | v-give | [b-Alazun | b-Ahelan | b-and]
 >
 > "Azozon gives a book to Alazun and Ahelan."
 
@@ -679,7 +679,7 @@ A *bid* or *offer* is the giving verb with the price in `/d/` and the thing it i
 
 > `zazozon daral vewal heham blanal.`
 >
-> z-Azozon | d-money | v-present | [h-in-exchange-for | bl-book]
+> z-Azozon | d-money | v-give | [h-in-exchange-for | bl-book]
 >
 > "Azozon offers money for the book."
 
@@ -723,7 +723,7 @@ A wrongness (*murder*) or a pattern (*tendency*) isn't a different noun. The wro
 
 > `zalazun danal vewal bazozon. zazozon dewar vayebel.`
 >
-> z-Alazun | d-book | v-present | b-Azozon . z-Azozon | d-←present | v-see
+> z-Alazun | d-book | v-give | b-Azozon . z-Azozon | d-←give | v-see
 >
 > "Alazun gave Azozon a book. Azozon sees that gift." (the giving, not the book)
 

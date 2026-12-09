@@ -524,7 +524,7 @@ An offer of a thing is a soft question about a giving. For example, an offer of 
 
 > `yem zuwen vewal dedudal bawan.`
 >
-> y-soft-question | z-speaker | v-present | d-tea | b-listener
+> y-soft-question | z-speaker | v-give | d-tea | b-listener
 >
 > "Shall I give you some tea, I wonder?" (*Would you like some tea?*)
 

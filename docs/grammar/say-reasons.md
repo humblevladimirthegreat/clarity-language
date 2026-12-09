@@ -861,7 +861,7 @@ The first two rows are one giving sentence with two different endings. English m
 
 > `zalazun demebol vewal bazozon hulurom thudathem.`
 >
-> z-Alazun | d-medal | v-present | b-Azozon | h-fairness | th-sake-ought-unasked
+> z-Alazun | d-medal | v-give | b-Azozon | h-fairness | th-sake-ought-unasked
 >
 > "Azozon deserves the medal." (Alazun ought, in fairness, to give it to Azozon)
 
@@ -934,7 +934,7 @@ Other rows add a verdict. *Neglect* and *crime* (which rule) end in `uom` and a 
 
 > `zalazun demebol vewal bazozon heham blodel thudathum blalazun.`
 >
-> z-Alazun | d-medal | v-present | b-Azozon | [h-in-exchange-for | bl-strawberry] | [th-sake-unmet-modifiable | bl-Alazun]
+> z-Alazun | d-medal | v-give | b-Azozon | [h-in-exchange-for | bl-strawberry] | [th-sake-unmet-modifiable | bl-Alazun]
 >
 > "Azozon exploited Alazun." (Alazun gave Azozon the medal for a strawberry, at a cost to Alazun)
 
