@@ -59,9 +59,9 @@
 
   "joinSeries:oe:standalone": 0,
 
-  "joinSeries:ua": 5,
+  "joinSeries:ua": 4,
 
-  "joinSeries:uo": 4,
+  "joinSeries:uo": 3,
 
   "lexReading:number": 9,
 
@@ -85,7 +85,7 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:th": 32,
+  "overlay:clause_hinge:th": 30,
 
   "overlay:evidential:th": 35,
 

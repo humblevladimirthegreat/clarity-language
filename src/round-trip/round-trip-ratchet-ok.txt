@@ -2039,6 +2039,7 @@ stance-bars.md 9ec46b20c2 zazozon helam zol guzemel.
 stance-bars.md be17c52fc4 zanal thebam zuol gagebem.
 stance-bars.md c0abed12a3 zohahal hwuvor zoel gabobem.
 stance-bars.md cab243dee1 zanal thalom zuol garolem theyomalazun.
+stance-bars.md d0e9ae8e82 zanal theyom blarl zol garolem zanal gamezem.
 stance-bars.md d8a1949ad6 zazozon zol gelazem thevum.
 stance-bars.md f5ccf643a6 zanal theguyom zol gagebem.
 stand-in-roles.md 0f7708399e gamahum zarl zazozon vowurol.
@@ -2264,6 +2265,7 @@ verb-and-stance-joins.md 0c10f6b37b zazozon hadurom vugudol veruvol val.
 verb-and-stance-joins.md 217c92ace3 zazozon vowurol thul.
 verb-and-stance-joins.md 2969bff344 zazozon vowurol xan zalazun veruvol.
 verb-and-stance-joins.md 2f00ec93ac zazozon vowurol veruvol vol.
+verb-and-stance-joins.md 35cbac6e7e zazozon vowurol thahum blerulal thohem blalazun thuol.
 verb-and-stance-joins.md 37b6e6774e zazozon vowurol thomam thul.
 verb-and-stance-joins.md 4b3c2388f7 zalazun vezuyol varal val bazozon hahunom.
 verb-and-stance-joins.md 4b85a526ee zazozon vowurol thahum blerulal thohem blalazun thol.
@@ -2271,6 +2273,7 @@ verb-and-stance-joins.md 4ce6756f31 zazozon vugudol dabedal vozedal val.
 verb-and-stance-joins.md 55941a47f0 zazozon vugudol vozedal val dabedal.
 verb-and-stance-joins.md 61d5299715 zazozon vowurol al bahaham vezuvel val.
 verb-and-stance-joins.md 6c6a4ab42c zazozon vowurol dahelan vayebel val.
+verb-and-stance-joins.md 6e476519b0 yel thor zazozon vowurol.
 verb-and-stance-joins.md 6efd894262 yel thar zazozon vowurol.
 verb-and-stance-joins.md 81e72588db zazozon vowurol veruvol val hahunom.
 verb-and-stance-joins.md 87c99486ca zazozon vowurol bahelan vezuyol val.
