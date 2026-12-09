@@ -25,9 +25,9 @@ const NEXT = "zalazun varal."; // Sam pays: a turn that changes nothing the orde
 /**
  * A toy host: names refer to the house cast; every verb's handler records its call (`refuse`: which calls it refuses,
  * 1-based). Held state answers the triggers: a claim with a verb (*Azozon sits*) holds when `world.sits`, a claim with
- * only an occasion (*it rains*) when `world.rain`.
+ * only an occasion (*it rains*) when `world.rain`. `window`: the host's re-parse window.
  */
-function toy(refuse: number[] = []) {
+function toy(refuse: number[] = [], window?: number) {
   const world = { sits: false, rain: false };
   const calls: { root: string; prohibition: boolean }[] = [];
   const refer = (term: Term): Referent<string> => {
@@ -42,6 +42,7 @@ function toy(refuse: number[] = []) {
     },
     told: () => [],
     holds: (claim) => [{ holds: claim.verb ? world.sits : world.rain, source: "world" }],
+    ...(window !== undefined ? { window } : {}),
   };
   const session = createSession(host, tables);
   const say = (text: string): Promise<TurnResult> => run(text, session);
@@ -180,6 +181,36 @@ describe("standing orders: withdrawn (in-force.ts)", () => {
     assert.equal(t.session.log.entries.length, before + 1);
     assert.equal(fired(await t.say(NEXT)), 0);
   });
+});
+
+describe("standing orders: past the log's window (window 1)", () => {
+  it("an order whose turn has left the window still fires when its trigger comes true", async () => {
+    const t = toy([], 1);
+    await t.say(IF_SITS);
+    assert.equal(fired(await t.say(NEXT)), 0);
+    assert.equal(fired(await t.say(NEXT)), 0);
+    assert.deepEqual(t.session.log.entries[0]!.readings, []);
+    t.world.sits = true;
+    const r = await t.say(NEXT);
+    assert.deepEqual(r.firings.map((f) => [f.trigger, f.outcome]), [["hinge", "ok"]]);
+    assert.deepEqual(t.calls.map((c) => c.prohibition), [false]);
+    assert.equal(standingOrders(t.session).length, 1);
+  });
+
+  for (const [when, turns] of [
+    ["while the order's turn is in the window", ["yul vowurol.", NEXT, NEXT]],
+    ["after the order's turn has left it", [NEXT, "yul vowurol.", NEXT]],
+  ] as const) {
+    it(`withdrawn by a later prohibition ${when}: it fires no more`, async () => {
+      const t = toy([], 1);
+      await t.say(IF_SITS);
+      for (const text of turns) assert.equal((await t.say(text)).outcome, "ok");
+      t.world.sits = true;
+      assert.equal(fired(await t.say(NEXT)), 0);
+      assert.deepEqual(t.calls.map((c) => c.prohibition), [true]);
+      assert.deepEqual(standingOrders(t.session), []);
+    });
+  }
 });
 
 describe("standing orders: plan", () => {

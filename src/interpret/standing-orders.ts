@@ -14,8 +14,9 @@
  * Which forms stand, and with which trigger, is the `standing` mark on the composing rows (`COMPOSES`,
  * `COMPOSES_DETAILS` in host.ts), which cite the grammar. The orders in force, and both withdrawals (a later *don't* of
  * the same act, the order said again under *no longer*), are `inForce`'s (in-force.ts), with the standing rows' frames
- * and details as its riders. The last answer per order, and the spent once-orders, live on the session
- * (`Session.standing`), not the log. An order given in a turn is first checked after the next one.
+ * and details as its riders. The last answer per order, the spent once-orders, and each order as it was read while its
+ * turn was in the log's window (so it stands after the turn leaves it), live on the session (`Session.standing`), not
+ * the log. An order given in a turn is first checked after the next one.
  *
  * Cascades (decision 6): after a round of firings the triggers are asked again within the same turn, so one order's
  * effect can fire another; rounds go on until none fires. A bare `hual` (`always`) and `hual` with exceptions
@@ -25,8 +26,8 @@
  * firing run; the firings already run stay done.
  */
 import { evaluate, plan, type PlanNode, type StepResult } from "./evaluate.js";
-import { composes, composesDetail, type Effect, type Session, type StandingState, type StandingTrigger } from "./host.js";
-import { inForce, type Riders } from "./in-force.js";
+import { composes, composesDetail, type Effect, type KeptOrder, type Session, type StandingState, type StandingTrigger } from "./host.js";
+import { inForce, withdrawnIn, type Riders } from "./in-force.js";
 import type { LogEntry } from "./log.js";
 import { cascadeStopReply, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
@@ -73,7 +74,7 @@ export function triggerOf(reading: Reading): Trigger | undefined {
 export const isStanding = (reading: Reading): boolean => triggerOf(reading) !== undefined;
 
 /** A new session's standing state: nothing asked, nothing spent. */
-export const emptyStanding = (): StandingState => ({ last: new Map(), spent: new Set() });
+export const emptyStanding = (): StandingState => ({ last: new Map(), spent: new Set(), kept: new Map() });
 
 /** One standing order in force: its reading in the log, the turn that gave it, its trigger, and its key on the session. */
 export type StandingOrder = { key: string; reading: Reading; entry: LogEntry; trigger: Trigger };
@@ -81,11 +82,17 @@ export type StandingOrder = { key: string; reading: Reading; entry: LogEntry; tr
 /** An order's key on the session: who gave it, in which turn, and which sentence of it. */
 const keyOf = (reading: Reading, entry: LogEntry): string => `${entry.speaker}@${entry.at}#${entry.readings.indexOf(reading)}`;
 
-/** The standing orders in force in the session's log, in log order, less the spent once-orders. */
+/**
+ * The standing orders in force in the session's log, in log order, less the spent once-orders. The orders of the turns
+ * in the log's window are `inForce`'s, and each is kept on the session (`StandingState.kept`); a kept order whose turn
+ * has left the window stands until a later turn withdraws it, matched as `inForce` matches one (`withdrawnIn`). A kept
+ * order whose turn is still in the window and that `inForce` no longer finds was withdrawn, and is dropped.
+ */
 export function standingOrders<E>(session: Session<E>): StandingOrder[] {
   const { log } = session;
+  const state = (session.standing ??= emptyStanding());
   const owner = new Map<Frame, Reading>();
-  for (const r of log.readings) for (const f of r.frames) owner.set(f, r);
+  for (const r of [...log.readings, ...[...state.kept.values()].map((k) => k.reading)]) for (const f of r.frames) owner.set(f, r);
   const riders: Riders = {
     frame: (f, all) => composes(f, all, owner.get(f))?.standing !== undefined,
     detail: (d) => composesDetail(d)?.standing !== undefined,
@@ -97,13 +104,30 @@ export function standingOrders<E>(session: Session<E>): StandingOrder[] {
     return true;
   };
   const referent = session.host.referent;
-  const orders = inForce(log, pick, { riders, ...(referent ? { referent } : {}) });
-  const spent = session.standing?.spent;
-  return orders.flatMap((reading) => {
+  const options = { riders, ...(referent ? { referent } : {}) };
+  const found = new Map<string, KeptOrder>();
+  for (const reading of inForce(log, pick, options)) {
     const entry = entries.get(reading)!;
-    const key = keyOf(reading, entry);
-    return spent?.has(key) ? [] : [{ key, reading, entry, trigger: triggerOf(reading)! }];
-  });
+    found.set(keyOf(reading, entry), { reading, entry });
+  }
+  const { kept, spent } = state;
+  const left: { key: string; order: KeptOrder; turn: number }[] = [];
+  for (const [key, order] of kept) {
+    if (found.has(key)) continue;
+    const turn = log.entries.findIndex((e) => e.at === order.entry.at && e.speaker === order.entry.speaker);
+    const inWindow = turn >= 0 && log.entries[turn]!.sentences !== undefined;
+    if (inWindow || turn < 0 || spent.has(key) || withdrawnIn(log, order.reading, order.entry, turn, options)) kept.delete(key);
+    else left.push({ key, order, turn });
+  }
+  for (const [key, order] of found) {
+    if (spent.has(key)) kept.delete(key);
+    else kept.set(key, order);
+  }
+  const standing = (key: string, { reading, entry }: KeptOrder): StandingOrder => ({ key, reading, entry, trigger: triggerOf(reading)! });
+  return [
+    ...left.sort((a, b) => a.turn - b.turn).map(({ key, order }) => standing(key, order)),
+    ...[...found].flatMap(([key, order]) => (spent.has(key) ? [] : [standing(key, order)])),
+  ];
 }
 
 /** One standing order fired after a turn: the order, and its body run through the evaluator. */

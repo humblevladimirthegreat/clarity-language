@@ -151,9 +151,14 @@ export type Session<E = string> = {
 
 /**
  * What the loop keeps between turns about the standing orders, by order key (`speaker@at#sentence`): `last` is each
- * order's last trigger answers (one per occasion asked, `true` for *yes*), `spent` the time-hinge orders that have fired.
+ * order's last trigger answers (one per occasion asked, `true` for *yes*), `spent` the time-hinge orders that have fired,
+ * `kept` each order in force as it was read while its turn was in the log's window: a turn that leaves the window has
+ * no readings in the log, so its orders stand from here until a later turn withdraws them.
  */
-export type StandingState = { last: Map<string, boolean[]>; spent: Set<string> };
+export type StandingState = { last: Map<string, boolean[]>; spent: Set<string>; kept: Map<string, KeptOrder> };
+
+/** A standing order kept on the session: its reading, and the turn that gave it, as they were read in the window. */
+export type KeptOrder = { reading: Reading; entry: LogEntry };
 
 /** The referent `ask` compares, from `referent`, or from `refer` when it gives one string or number. */
 export function referentOf<E>(host: Host<E>): Host<E>["referent"] {
