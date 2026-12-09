@@ -61,6 +61,19 @@ export function withWordShapeRows<T>(rows: readonly WordShapeRow[], run: () => T
   }
 }
 
+/** `withWordShapeRows` for an async `run`: the rows stay swapped until its promise settles, not just until it returns. */
+export async function withWordShapeRowsAsync<T>(rows: readonly WordShapeRow[], run: () => Promise<T>): Promise<T> {
+  const before = override;
+  override = rows;
+  hitMemo.clear();
+  try {
+    return await run();
+  } finally {
+    override = before;
+    hitMemo.clear();
+  }
+}
+
 /**
  * The first row, in file order, whose shape lays over `text`; undefined when none does. A row with `wordShapeMiss`
  * is laid only when the caller says the word parses and misses the lexicon (`{ miss: true }`); a word error or a

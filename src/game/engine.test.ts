@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/index.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { type WordShapeRow, withWordShapeRows } from "../parse/word-shape-rows.js";
+import { type WordShapeRow, withWordShapeRowsAsync } from "../parse/word-shape-rows.js";
 import { buildGameData } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
 import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts, whichDrafts } from "./generate.js";
@@ -78,7 +78,7 @@ describe("the three failures", () => {
       wordShape: { scope: "word", positions: [{ name: "PoS", slot: { letters: ["h"] }, min: 1, max: 1 }, { name: "rest", rest: true, min: 1, max: 1 }] },
     };
     const card = async (rows: WordShapeRow[]) => {
-      const line = (await withWordShapeRows(rows, () => fresh().turn("zahelan howr voguvol."))).lines.find((each) => each.kind === "confused");
+      const line = (await withWordShapeRowsAsync(rows,() => fresh().turn("zahelan howr voguvol."))).lines.find((each) => each.kind === "confused");
       return line?.kind === "confused" ? line.card : undefined;
     };
     const hit = await card([row]);
