@@ -168,13 +168,19 @@ describe("mind-map audit: builder fixes", () => {
   });
 
   it("an answer whose blank is only a badge points at the question clause", () => {
-    assert.deepEqual(outline("yel har zahelan vowurol. hanurul."), [
+    assert.deepEqual(outline("yel heyaham hanurul hor zayan vowurol. hanurul."), [
       "root passage",
       "  clause vowurol (walk) [question] [restrictor]",
-      "    role z zahelan (Ahelan)",
+      "    detail heyaham (weekend)",
+      "    detail hanurul (night)",
+      "    role z zayan (interlocutors)",
       "  clause vowurol (walk) -> answer vowurol",
       "    detail hanurul (night)",
     ]);
+  });
+
+  it("an answer to a bare asked har points at its blank (fill-ask-jobs.md#when)", () => {
+    assert.deepEqual(outline("yel har zahelan vowurol. hanurul.")[4], "  clause vowurol (walk) -> answer har (also in: vowurol > har)");
   });
 
   it("respectively over joined verbs: each verb takes its own pair marker", () => {
