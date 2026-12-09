@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import { alsoIn, layoutMap, linkView, visibleNodes, type PlacedNode, type Size } from './mind-map-layout.js'
+import { alsoIn, layoutMap, linkView, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -129,6 +129,63 @@ describe('layoutMap', () => {
     assert.deepEqual(open.map((l) => [l.from, l.to, l.folded]), [['b', 'd2', false]])
     const shut = layoutMap(root, new Set(['d']), sizes).crossLines
     assert.deepEqual(shut.map((l) => [l.from, l.to, l.folded]), [['b', 'd', true]])
+  })
+
+  it("ends a cross-link that names a bracket at the middle of the bracket's line", () => {
+    // zazozon zahelan zal vowurol. zwuzer vehohel. — the second clause's pronoun points at the first clause's list.
+    const list: Bracket = { from: 0, to: 1, join: 'zal', badges: ['set'], shared: [] }
+    const named: CrossLink = { kind: 'anaphor', to: 'c1', label: 'zazozon zahelan zal', path: ['root', 'c1'], bracket: 0 }
+    const passage = (link: CrossLink) => {
+      const map = node('root', [
+        node('c1', [node('m1', [], { role: 'z' }), node('m2', [], { role: 'z' })], { kind: 'clause', brackets: [list] }),
+        node('c2', [node('r', [], { role: 'z', crossLinks: [link] })], { kind: 'clause' }),
+      ], { kind: 'root' })
+      finish(map)
+      return map
+    }
+    // Card sizes as the wide layout (1280px) measures them.
+    const wide = new Map<string, Size>([
+      ['root', { width: 76, height: 34 }],
+      ['c1', { width: 96, height: 34 }],
+      ['m1', { width: 110, height: 34 }],
+      ['m2', { width: 110, height: 34 }],
+      ['c2', { width: 96, height: 34 }],
+      ['r', { width: 210, height: 34 }],
+    ])
+    const options = { bracketLabelHeight: 18 }
+    /** Where the line crosses each bracket's vertical segment, as [bracket owner, y]. */
+    const crossings = (line: CrossLine, boxes: BracketBox[]) =>
+      boxes.flatMap((b) => {
+        if (line.x1 === line.x2) return []
+        const t = (b.x - line.x1) / (line.x2 - line.x1)
+        const y = line.y1 + t * (line.y2 - line.y1)
+        return t >= 0 && t <= 1 && y >= b.top && y <= b.bottom ? [[b.parent, y] as const] : []
+      })
+
+    const open = layoutMap(passage(named), new Set(), wide, options)
+    assert.equal(open.brackets.length, 1)
+    const b = open.brackets[0]!
+    assert.equal(open.crossLines.length, 1)
+    const line = open.crossLines[0]!
+    assert.deepEqual([line.from, line.to, line.folded], ['r', 'c1', false])
+    assert.equal(line.x2, b.x)
+    assert.equal(line.y2, (b.top + b.bottom) / 2)
+    const r = open.nodes.find((p) => p.id === 'r')!
+    assert.ok(line.x1 >= r.x && line.x1 <= r.x + r.width && line.y1 >= r.y && line.y1 <= r.y + r.height, 'the line leaves the pronoun card')
+    assert.deepEqual(crossings(line, open.brackets), [['c1', line.y2]], 'the line meets the bracket only at its end')
+
+    const c1 = (l: MapLayout) => l.nodes.find((p) => p.id === 'c1')!
+    const { bracket: _bracket, ...plain } = named
+    const unnamed = layoutMap(passage(plain), new Set(), wide, options)
+    const onBox = unnamed.crossLines[0]!
+    assert.ok(onBox.x2 >= c1(unnamed).x && onBox.x2 <= c1(unnamed).x + c1(unnamed).width, 'a link with no bracket ends on the owner card')
+    assert.equal(crossings(onBox, unnamed.brackets).length, 1, 'which is why a list link ends at the bracket: this line crosses it')
+
+    const shut = layoutMap(passage(named), new Set(['c1']), wide, options)
+    assert.equal(shut.brackets.length, 0)
+    const toFolded = shut.crossLines[0]!
+    assert.deepEqual([toFolded.to, toFolded.folded], ['c1', false])
+    assert.ok(toFolded.x2 >= c1(shut).x && toFolded.x2 <= c1(shut).x + c1(shut).width, 'a folded owner keeps the end on its card')
   })
 
   it('links each visible child to its parent', () => {

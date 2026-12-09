@@ -65,8 +65,13 @@ export type CrossLine = {
   link: CrossLink
   /** True when the target itself is hidden under a fold. */
   folded: boolean
+  /** Where the line leaves the `from` node's box. */
   x1: number
   y1: number
+  /**
+   * Where it ends: on the `to` node's box, or, when the link names a bracket (`link.bracket`) and its owner shows
+   * unfolded, at the midpoint of that bracket's vertical line.
+   */
   x2: number
   y2: number
 }
@@ -220,9 +225,12 @@ export function layoutMap(
         end = hit
       }
       if (!end || end.id === p.id) continue
-      const [x1, y1] = edgePoint(p, end)
-      const [x2, y2] = edgePoint(end, p)
-      crossLines.push({ from: p.id, to: end.id, link, folded: end.id !== link.to, x1, y1, x2, y2 })
+      const owner = end
+      const named = link.bracket === undefined || owner.id !== link.to || folded.has(owner.id) ? undefined : owner.node.brackets[link.bracket]
+      const box = named && brackets.find((b) => b.parent === owner.id && b.bracket === named)
+      const [x2, y2] = box ? [box.x, (box.top + box.bottom) / 2] : edgePoint(owner, centre(p))
+      const [x1, y1] = edgePoint(p, box ? [x2, y2] : centre(owner))
+      crossLines.push({ from: p.id, to: owner.id, link, folded: owner.id !== link.to, x1, y1, x2, y2 })
     }
   }
 
@@ -235,12 +243,15 @@ export function layoutMap(
   return { nodes, links, brackets, crossLines, width: width + opt.padding, height: height + opt.padding }
 }
 
-/** Where the line from `box`'s centre towards `other`'s centre leaves `box`. */
-function edgePoint(box: PlacedNode, other: PlacedNode): [number, number] {
-  const cx = box.x + box.width / 2
-  const cy = box.y + box.height / 2
-  const dx = other.x + other.width / 2 - cx
-  const dy = other.y + other.height / 2 - cy
+function centre(box: PlacedNode): [number, number] {
+  return [box.x + box.width / 2, box.y + box.height / 2]
+}
+
+/** Where the line from `box`'s centre towards the point `to` leaves `box`. */
+function edgePoint(box: PlacedNode, to: [number, number]): [number, number] {
+  const [cx, cy] = centre(box)
+  const dx = to[0] - cx
+  const dy = to[1] - cy
   if (dx === 0 && dy === 0) return [cx, cy]
   const t = Math.min(dx === 0 ? Infinity : box.width / 2 / Math.abs(dx), dy === 0 ? Infinity : box.height / 2 / Math.abs(dy))
   return [cx + dx * t, cy + dy * t]
