@@ -5,6 +5,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
+import type { MeaningTerm } from "./meaning.js";
 
 const byForm = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -27,4 +28,15 @@ export function standInLeaf(values: Readonly<Record<string, string>>, pos: strin
   if (!series || !ending || !/^r[lmn]$/.test(ending) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
   const gloss = standInGlosses(tables).get(`${pos}${series}${ending}`);
   return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
+}
+
+/**
+ * A bare named stand-in in a `/z/` or `/d/` role: a `-rn` or `-rl` pronoun with no term it stands for, written as its
+ * stand-in word. Its sentence comes back only with it after the verb (`zazozon vayebel dorn.`); before the verb the
+ * body reads as a short reply.
+ */
+export function isBareStandIn(term: MeaningTerm, pos: string, tables: ClassifyTables): boolean {
+  if (term.kind !== "pronoun" || term.antecedent || term.sort || (pos !== "z" && pos !== "d")) return false;
+  const values = term.values ?? {};
+  return (values.ending === "rn" || values.ending === "rl") && standInLeaf(values, pos, tables) !== undefined;
 }

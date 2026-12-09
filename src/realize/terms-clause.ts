@@ -32,6 +32,9 @@ function plainIsland(reading: MeaningReading): MeaningReading["claim"] {
 
 /** A clause term in a role: the island's one phrase under the same role letter, on the role's ending. */
 function clauseRoleWord(term: Extract<MeaningTerm, { kind: "clause" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+  // A clause a stand-in word hosts (a CLUES bar's grounds, stance-bars.md) is that word, its clause after the body.
+  const standIn = style.clause?.(term);
+  if (standIn !== undefined) return standIn;
   const claim = plainIsland(term.reading);
   const roles = Object.entries(claim.roles);
   const [entry, ...more] = roles;

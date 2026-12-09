@@ -285,7 +285,13 @@ The other join vowels work on stance words the same way they work on a phrase li
 >
 > "Azozon walks mainly because of the rain, and also if Alazun is involved."
 
-Change `thol` to `thuol` and the same two grounds are ranked the other way, with the first as the weakest: `zazozon vowurol thahum blerulal thohem blalazun thuol.` is *Azozon walks chiefly if Alazun is involved, and a little because of the rain.*
+Change `thol` to `thuol` and the same two grounds are ranked the other way, with the first as the weakest:
+
+> `zazozon vowurol thahum blerulal thohem blalazun thuol.`
+>
+> z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-rank/less]
+>
+> "Azozon walks chiefly if Alazun is involved, and a little because of the rain."
 
 | Vowel | After stance words | Example reading |
 |---|---|---|
@@ -449,7 +455,13 @@ Outside a question, only the single-vowel `-r` cells are words. Under a question
 >
 > "On what grounds do you say Azozon walks?"
 
-With `thor`, the same question asks for one ground, the main one: `yel thor zazozon vowurol.` is *What's the main reason you say Azozon walks?*
+With `thor`, the same question asks for one ground, the main one:
+
+> `yel thor zazozon vowurol.`
+>
+> y-question | th-which-rank | z-Azozon | v-walk
+>
+> "What's the main reason you say Azozon walks?"
 
 | Word | Question |
 |---|---|

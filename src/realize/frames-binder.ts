@@ -46,6 +46,18 @@ export function stanceHostedDetails(frames: readonly MeaningFrame[]): MeaningDet
 }
 
 /**
+ * The SHARED details of each list in a role, the list's own and each part's (of-relations.md: `zual ul banaham`, the
+ * hook `ul` and its landmark after the join): the list writes a shared hook's landmark (terms-list.ts), so a new member
+ * that landmark brings in is written there too (`hostedNewMember`).
+ */
+function listSharedDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[] {
+  return ROLES.flatMap((r) => {
+    const term = roles[r];
+    return term?.kind === "list" ? [...(term.sharedDetails ?? []), ...term.parts.flatMap((part) => part.shared ?? [])] : [];
+  });
+}
+
+/**
  * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
  * the list's join writes it.
  */
@@ -99,7 +111,8 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   const ending = frame.values.ending;
   // A hook's landmark or hosted phrase brings in a new member as a role's noun does (joins.md#new-member-in-a-statement).
   // So does a landmark of a stance word's hosted phrase (`thebam blazozon el bubogal`), which the stance word writes.
-  const hosted = hostedNewMember(frame, claim.details) ?? hostedNewMember(frame, stanceHostedDetails(slots.view.frames));
+  // So does the landmark of a list's shared hook (`zual ul banaham`, *everything from a town*), which the list writes.
+  const hosted = hostedNewMember(frame, claim.details) ?? hostedNewMember(frame, stanceHostedDetails(slots.view.frames)) ?? hostedNewMember(frame, listSharedDetails(claim.roles));
   if (hosted) {
     if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
     slots.hostedEndings.set(hosted, ending);

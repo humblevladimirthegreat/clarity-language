@@ -12,7 +12,7 @@
  * (`MAX_WORKERS`; scripts/lib/unit-cap.ts). With `--as ID` (one unit, no `--phase`; ID is no plan unit's id) it
  * briefs the unit under the id ID, a continuation: the brief file, the notes file and the worktree path use ID, the
  * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. It prints one line per brief: the path, its size in lines, and its
- * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`), which go on that line only, never into the brief. After those lines
+ * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `checks`), which go on that line only, never into the brief. After those lines
  * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). Without
  * `--write` it prints one brief to stdout, for a person; a conductor never prints a finished brief.
  *
@@ -124,6 +124,33 @@ const isReproduction = (line: string): boolean => /`(?:npm run|npm test|node scr
 
 /** A sentence that opens with the word *Commit*, right after an item marker (`(1)`, `1.`) or a sentence end. */
 const tellsToCommit = (paragraph: string): boolean => /(?:\(\d+\)|[.!?])\s+Commit\b/.test(paragraph);
+
+/** A backticked `npm run verify` with none of the scoped or baseline flags: the phase's one full verify. */
+const FULL_VERIFY = /`npm run verify\b(?![^`]*--(?:changed|since|baseline|last)\b)[^`]*`/;
+
+/**
+ * The warnings `checks`, once per plan, for each top-level bullet of its *Checks* section that repeats a check
+ * conducting.md's commit order already runs (#commits): `round-trip -- --check` (or `--variants --check`) after
+ * `--lower` of the same kind, which makes the same comparison (step 3), or `npm test --` before the full `verify`,
+ * whose `test` job runs the suite (step 6).
+ */
+export function checksWarnings(planText: string): string[] {
+  const body = resolveSection(planText, "checks")?.text;
+  if (!body) return [];
+  const out = new Set<string>();
+  for (const step of body.split(/\n(?=[-*] )/)) {
+    for (const kind of ["", "--variants "]) {
+      const lower = step.indexOf(`round-trip -- ${kind}--lower`);
+      if (lower >= 0 && step.indexOf(`round-trip -- ${kind}--check`, lower) > lower)
+        out.add(`checks: round-trip ${kind}--check after ${kind}--lower, which makes the same comparison (conducting.md#commits, step 3)`);
+    }
+    const full = step.search(FULL_VERIFY);
+    const test = step.search(/`npm test -- /);
+    if (full >= 0 && test >= 0 && test < full)
+      out.add("checks: npm test -- before the full verify, whose test job runs it (conducting.md#commits, step 6)");
+  }
+  return [...out];
+}
 
 /** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
@@ -431,6 +458,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     const paths = waveIds.length ? unitPaths(cwd, waveIds) : [];
     const worktreeOf = new Map(waveIds.map((id, i) => [id, paths[i]!]));
     const advice: string[] = [];
+    const checks = checksWarnings(planText);
     for (const job of jobs) {
       const id = idOf(job);
       const wt = job.tail ? null : worktreeOf.get(id)!;
@@ -457,6 +485,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         ...unitWarnings(job.unit, job.wave),
         ...missing.map((id) => `link #${id} not found`),
         ...cited.missing.map((cite) => `cite ${cite}`),
+        ...checks,
       ];
       if (warnings.includes("large")) advice.push(largeAdvice(job.unit));
       if (!args.write) {

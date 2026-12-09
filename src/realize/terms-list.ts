@@ -5,7 +5,9 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
 import { termEntry } from "./entries.js";
-import type { MeaningTerm } from "./meaning.js";
+import type { MeaningDetail, MeaningTerm } from "./meaning.js";
+import { EXTRA_NOUN, hookWord, type DetailWriters } from "./details.js";
+import { Unrealized } from "./gaps.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
 import { plainWord, landmarkOf, type RolePos, roleTerm, unit } from "./terms.js";
 import { besideHost } from "./rows.js";
@@ -23,6 +25,9 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
     // (comparative-arity.md#factor) is an `/h/` number right after it. The difference a scale word hosts is the `bl-`
     // word right after it (comparative-arity.md#amount-scale: `zol gral blragel`, *three more*).
     shared: (detail) => {
+      // An extra-noun hook that describes each member (of-relations.md: `zual ul banaham`, *everything from a town*):
+      // its hook word and its landmark as a `b-` phrase, as the claim writes an extra noun (details-place.ts).
+      if (detail.key === "hookJob:extraNoun" && detail.values.role === "distribute") return sharedHook(detail, tables, style);
       if (detail.key === "lexReading:number" && !detail.values.built) {
         const { hosted, ...word } = detail;
         if (!hosted || detail.values.scale === undefined) return sharedNumberLeaf(detail);
@@ -36,6 +41,28 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
     landmark: (term) => landmarkOf(term, tables, style),
   };
 }
+
+/**
+ * A SHARED extra-noun hook (`ul banaham` after `zual`): `[from | b-town]`, the landmark on the ending its new-member
+ * frame records (`style.hostedEndings`). A hook on the left, on -n, or the second of *from X to Y* has no rule here.
+ */
+function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
+  const hosted = detail.hosted;
+  if (!hosted) throw noRule("a shared extra-noun hook with no landmark");
+  const { onLeft, fromTo, ending } = detail.values;
+  if (onLeft || fromTo || ending === "n") throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
+  const writers: DetailWriters = {
+    phrase: (term, part, own) => {
+      if (part !== "b") throw noRule(`a shared hook hosting a /${part}/ phrase`);
+      return roleTerm(term, part, own, tables, style);
+    },
+    degree: (degree) => plainWord(degree, "w", degree.values.root, tables),
+    endingOf: (term) => style.hostedEndings?.get(term),
+  };
+  return unit([hookWord(detail, EXTRA_NOUN, writers), roleTerm(hosted, "b", style.hostedEndings?.get(hosted), tables, style)]);
+}
+
+const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** A list term: each member under the list's letter, then its join (lists.ts). */
 function listRoleWord(term: Extract<MeaningTerm, { kind: "list" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {

@@ -21,6 +21,7 @@ import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { liftRanges } from "./terms-range.js";
+import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
 import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
@@ -195,7 +196,11 @@ function bodyPieceTable(): Readonly<Partial<Record<string, BodyPiece>>> {
  */
 export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], listClauses: readonly ClauseTerm[], standIns: StandInWords): { body: string[]; restMarks: Map<string, string> } {
   const { view, tables, acts, framed, endings, hostedEndings, occasions } = slots;
-  const { style, tags } = said;
+  const { tags } = said;
+  // A CLUES bar's grounds (stance-bars.md: `theyom blarl`) is the turn's stand-in word on `bl-`, as a channel's is
+  // (evidentiality.md#evidence-clause), its clause after the body.
+  const hostsStandIn = (term: ClauseTerm): boolean => view.links.some((link) => link.kind === "standIn" && link.to === term.reading.id);
+  const style: ListStyle = { ...said.style, clause: (term) => (hostsStandIn(term) ? standIns.clause(term, "b") : undefined) };
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
   for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
   const hinges = placeHinges(slots, (term) => (term.kind === "clause" ? standIns.clause(term, "bl") : standIns.phrase(term, "bl")));
@@ -210,7 +215,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const verbShared = view.links.filter((link) => link.kind === "verbShared");
   const shared = verbShared.find((link) => link.values?.part !== "h")?.values?.part as Role | undefined;
   const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.part === "h").flatMap((link) => link.details ?? []));
-  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !standIns.role(claim.roles[r]!, r));
+  // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
+  // as a short reply (`zazozon vayebel dorn.`).
+  const bare = claim.verb ? ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
+  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -294,7 +302,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const [d, z] = [front.indexOf("d"), front.indexOf("z")];
     if (d > z && z >= 0) groups.splice(z, 0, ...groups.splice(d, 1));
   }
-  const after = placed.filter((_, i) => roles[i] === "b").flatMap(piece);
+  const after = [...bare.flatMap(piece), ...placed.filter((_, i) => roles[i] === "b").flatMap(piece)];
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   const verbWords = (term: MeaningTerm): string => standIns.verb(term, tables) ?? verbTerm(term, tables, style);
   const withShared = (words: string): string => {
@@ -380,6 +388,9 @@ function toneMarked(slots: FrameSlots, said: LinkWords, body: readonly string[],
 export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: ListStyle = { standalone: true }): string {
   const listClauses: ClauseTerm[] = [];
   const slots = frameSlots(view, tables, listClauses);
+  // A list's shared hook writes its landmark on the ending its new-member frame records (`zual ul banaham`), which the
+  // clause frames fill in below.
+  style = { ...style, hostedEndings: slots.hostedEndings };
   // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
   if (view.frames.some((frame) => frame.key === "edge:force" && frame.values.ask === "fillAsk")) style = { ...style, fillAsk: true };
   const said = linkWords(view, tables, style);

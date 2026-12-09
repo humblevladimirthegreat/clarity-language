@@ -1,4 +1,3 @@
 lexReading:number:th	33 → 35 (2026-12-08): N1: blral-marker variants now get further (thruamowal, thruemowal: distinct +- / #_ glosses, now stop at stanceLabel, a stance number +-0e)
-overlay:clause_hinge:th	40 → 41 (2026-12-08): coverage: new number-marker variants (`ra→rua`, `ra→rue` and kin: `brual`, `grual`, `thruadol`, `blrual`), absent from the 2db29cf8e run; no trip that was ok there fails
 shared:ordinary	187 → 203 (2026-12-08): coverage: new join-series variants (`zol`, `zual`, `zuam`, `zar`, `zal` series `→ae`, `→e`, `→u`), absent from the 2db29cf8e run; no trip that was ok there fails
 slot:listener	new → 21 (2026-12-08): new part key: lands on 21 trips that already failed at 2db29cf8e (variants of examples with `zawan`, failing at other keys); every trip filed under it is ok and no listed trip failed
