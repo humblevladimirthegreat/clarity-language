@@ -57,4 +57,4 @@ A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules
 
 **Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
 
-A story's proof commands are its Definition of Done: the planner copies them into its plan's checks.
+A story's proof commands are its Definition of Done: the planner copies them into its plan's checks. A `refactor` story under `src/` must run `engine-diff --diff`, `round-trip -- --check` and `npm test`.

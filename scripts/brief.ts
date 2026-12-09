@@ -26,7 +26,8 @@
  * brief is for a person; a conductor never prints a finished brief.
  *
  * A brief holds, in order: a *Read … now* line per stub (a **May edit** file of at most 20 lines that
- * exists in the unit's worktree, or in the checkout before `unit-worktree add`); the plan's path, with the
+ * exists in the unit's worktree, or in the checkout before `unit-worktree add`), then the `stub` rule's
+ * text (scripts/lib/brief-rules.ts); the plan's path, with the
  * line its *Open decisions* heading starts on; the worktree path, from
  * the same function `npm run -s unit-worktree -- path <ID>…` calls, for the whole wave at once, and its
  * path rules (a tail unit gets none); the unit's paragraph; each same-page section it links to; under
@@ -36,7 +37,9 @@
  * whose file it does not find, other than the header line's, is not a cite and is left alone; a cite to a missing
  * section, or to a missing epic or story file, gets the warning `cite`). A tooling-only plan with neither line has
  * none. Then the procedure files and headings from its agent line; the **Reserved** list; the turn cap; the rule
- * digest; and `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
+ * digest; under *Rules for this unit*, each conditional rule of scripts/lib/brief-rules.ts that the unit's items,
+ * **May edit** paths, or the plan's *Checks* section and digest trigger (no heading when none does); and
+ * `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
@@ -52,6 +55,7 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
+import { briefRules } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
 import { checkoutRoot, unitPaths, UnitWorktreeError } from "./unit-worktree.ts";
@@ -273,13 +277,21 @@ export type BriefInput = {
   procedure: readonly string[];
   reserved: readonly string[];
   digest: string | null;
+  /** The plan's *Checks* section body, which the conditional rules read; null when it has none. */
+  checks: string | null;
   notes: string | null;
 };
 
-/** The brief's text, its eleven parts in order. */
+/** The brief's text, its twelve parts in order. */
 export function briefText(input: BriefInput): string {
   const parts: string[] = [`# Brief: ${input.unit.id}, ${input.as ? `continuation ${input.as}, ` : ""}${input.planName}`];
-  if (input.stubs.length) parts.push(input.stubs.map((path) => `Read \`${path}\` now, before anything else.`).join("\n"));
+  const rules = briefRules({ unit: input.unit, checks: input.checks, digest: input.digest, stubs: input.stubs });
+  const stubRule = rules.find((rule) => rule.id === "stub");
+  const unitRules = rules.filter((rule) => rule.id !== "stub");
+  if (input.stubs.length)
+    parts.push(
+      [...input.stubs.map((path) => `Read \`${path}\` now, before anything else.`), ...(stubRule ? [stubRule.text] : [])].join("\n"),
+    );
   const open = input.openDecisionsLine;
   parts.push(`The plan: \`${input.planPath}\`${open === null ? "." : `; its Open decisions start at line ${open}.`}`);
   const wt = input.worktree;
@@ -296,6 +308,7 @@ export function briefText(input: BriefInput): string {
   parts.push(`## Reserved\n\n${input.reserved.join("\n")}`);
   parts.push(`## Turn cap\n\n${TURN_CAP}`);
   if (input.digest) parts.push(`## Rule digest\n\n${input.digest}`);
+  if (unitRules.length) parts.push(`## Rules for this unit\n\n${unitRules.map((rule) => `- ${rule.text}`).join("\n")}`);
   if (input.notes !== null) parts.push(`## Conductor notes\n\n${input.notes.trim()}`);
   return parts.join("\n\n") + "\n";
 }
@@ -472,6 +485,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
     const worktreeOf = new Map(waveIds.map((id, i) => [id, paths[i]!]));
     const advice: string[] = [];
     const checks = checksWarnings(planText);
+    const checksText = resolveSection(planText, "checks")?.text ?? null;
     for (const job of jobs) {
       const id = idOf(job);
       const wt = job.tail ? null : worktreeOf.get(id)!;
@@ -492,6 +506,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         procedure: procedureLines(job.unit.agentLine, posix.dirname(planPath), wt, root),
         reserved: reservedLines(plan, job.unit, job.wave, planPath),
         digest: plan.digest?.text ?? null,
+        checks: checksText,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
       const warnings = [

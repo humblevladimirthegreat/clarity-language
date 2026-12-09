@@ -1,0 +1,15 @@
+{
+  "caps": {
+    "AGENTS.md": 7650,
+    "auditor": 1050,
+    "checkpoint-writer": 2050,
+    "conductor": 2050,
+    "optimization-applier": 1100,
+    "planner": 1950,
+    "researcher": 1650,
+    "retro": 3350,
+    "run-merger": 550,
+    "style-editor": 1700,
+    "worker": 3050
+  }
+}

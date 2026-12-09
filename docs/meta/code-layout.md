@@ -15,6 +15,10 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
 
+## Script output
+
+A script that can print a lot prints a summary on stdout and writes the full output to a file under `tmp/logs/`, named in the summary. It builds that path with `tmpPath()` from `src/tmp-paths.ts`, and caps long lines with `clip()` from `scripts/lib/build-output.ts`.
+
 ## Test hooks
 
 `npm test` runs each shard's test files in one process (`--test-isolation=none`), so the sentence parser is built once per shard. In that mode a hook registered at a file's top level belongs to the whole process: a top-level `beforeEach` or `afterEach` runs around every test of every file in the shard.

@@ -30,6 +30,7 @@
     "retie-docs": "tsx scripts/retie-docs.ts",
     "rename-language": "tsx scripts/rename-language.ts",
     "cheat-sheet-blocks": "tsx scripts/cheat-sheet-blocks.ts",
+    "agent-rules": "tsx scripts/agent-rules.ts",
     "grammar-map": "tsx scripts/grammar-map.ts",
     "grammar-rows": "tsx scripts/grammar-rows.ts",
     "grammar-sets": "tsx scripts/grammar-sets.ts",

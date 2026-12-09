@@ -1,0 +1,298 @@
+{
+  "rules": [
+    {
+      "id": "agents-md-grep",
+      "text": "To find the page that owns a subject, grep for it in `AGENTS.md`'s *Sources of truth* tables; never read the whole file.",
+      "agents": [
+        "conductor",
+        "worker"
+      ]
+    },
+    {
+      "id": "ageben-current-only",
+      "text": "The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.",
+      "agents": [
+        "checkpoint-writer",
+        "conductor",
+        "researcher",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "orthography",
+      "text": "Orthography: `th` is one letter, and there is no `t`. No hyphen after the PoS letter. Native text is lowercase; capitals only inside foreign payloads. Prefer published lexicon roots when the gloss matches.",
+      "agents": [
+        "checkpoint-writer",
+        "worker"
+      ]
+    },
+    {
+      "id": "examples-self-slot",
+      "text": "Examples carry no leading assertion turn when it is omissible. **`SELF`** is the reader's name, only where the name is the form (greeting, self-introduction); plain *I* is not the slot.",
+      "agents": [
+        "checkpoint-writer",
+        "worker"
+      ]
+    },
+    {
+      "id": "slash-spacing-bold",
+      "text": "Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.",
+      "agents": [
+        "checkpoint-writer",
+        "style-editor"
+      ]
+    },
+    {
+      "id": "docs-are-authority",
+      "text": "Grammar pages are the authority on the language; parser code is not design authority until it matches them.",
+      "agents": [
+        "researcher"
+      ]
+    },
+    {
+      "id": "agent-summaries",
+      "text": "**Agent summaries first:** for a grammar section's rules, read its summary (`npm run -s outline -- --summaries PAGE`) before its prose, and read the prose only where the summary leaves a question open.",
+      "agents": [
+        "researcher"
+      ]
+    },
+    {
+      "id": "outline-long-files",
+      "text": "List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.",
+      "agents": [
+        "auditor",
+        "conductor",
+        "optimization-applier",
+        "planner",
+        "researcher",
+        "retro",
+        "worker"
+      ]
+    },
+    {
+      "id": "hook-long-md",
+      "text": "A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.",
+      "agents": [
+        "optimization-applier",
+        "researcher"
+      ]
+    },
+    {
+      "id": "grep-l-first",
+      "text": "Run a repo-wide grep with `-l` or `-c` first.",
+      "agents": [
+        "optimization-applier",
+        "researcher"
+      ]
+    },
+    {
+      "id": "large-output-saved",
+      "text": "When a result says *Output too large … saved to*, grep or slice that file; never read it whole.",
+      "agents": [
+        "checkpoint-writer",
+        "conductor",
+        "researcher",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "scratch-tmp-tiers",
+      "text": "Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.",
+      "agents": [
+        "conductor",
+        "optimization-applier",
+        "researcher",
+        "retro",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "no-inline-scripts",
+      "text": "Write scripts as files and run them, never inline heredocs, `node -e` or `python -c`.",
+      "agents": [
+        "researcher"
+      ]
+    },
+    {
+      "id": "tsx-not-node",
+      "text": "Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.",
+      "agents": [
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "npm-test-only",
+      "text": "Tests: `npm test -- FILE` for one file, plus `--test-name-pattern=NAME` for one test; never a bare `tsx --test` or `npx vitest`.",
+      "agents": [
+        "optimization-applier",
+        "worker"
+      ]
+    },
+    {
+      "id": "failure-footer",
+      "text": "`npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.",
+      "agents": [
+        "conductor",
+        "optimization-applier"
+      ]
+    },
+    {
+      "id": "verify-quiet",
+      "text": "`npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.",
+      "agents": [
+        "conductor",
+        "optimization-applier"
+      ]
+    },
+    {
+      "id": "long-cmd-foreground",
+      "text": "Run each long command (`npm test`, `npm run engine-diff`) in its own Bash call, in the foreground.",
+      "agents": [
+        "auditor"
+      ]
+    },
+    {
+      "id": "never-by-hand",
+      "text": "Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`.",
+      "agents": [
+        "checkpoint-writer",
+        "worker"
+      ]
+    },
+    {
+      "id": "parse-find-not-grep",
+      "text": "Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.",
+      "agents": [
+        "checkpoint-writer",
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "batch-probes",
+      "text": "Batch Ageben probes: gather every form a task will cite, test or propose, then check them in one `parse.mjs` call (and one `find.mjs --batch` or `reading.mjs` file), never one call per question.",
+      "agents": [
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "parser-with-grammar",
+      "text": "A parser change ships with its grammar edit: a change to what the parser accepts, rejects, or how it reads a form lands with the owning grammar page's edit (plus `unassigned-reserved.md` for a newly rejected spelling), and a new construction's grammar row states its classification key (`docs/meta/interpreter.md`, classification table).",
+      "agents": [
+        "conductor"
+      ]
+    },
+    {
+      "id": "no-prettier",
+      "text": "Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.",
+      "agents": [
+        "optimization-applier",
+        "worker"
+      ]
+    },
+    {
+      "id": "hook-fire-log",
+      "text": "A hook that denies or nudges calls `logFire` from `scripts/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.",
+      "agents": [
+        "optimization-applier"
+      ]
+    },
+    {
+      "id": "no-backlog-links",
+      "text": "Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.",
+      "agents": [
+        "auditor",
+        "checkpoint-writer",
+        "conductor",
+        "optimization-applier",
+        "planner",
+        "researcher",
+        "retro",
+        "style-editor",
+        "worker"
+      ]
+    },
+    {
+      "id": "git-mv",
+      "text": "Move a tracked file with `git mv`, and fix every link to it in the same change.",
+      "agents": [
+        "conductor",
+        "worker"
+      ]
+    },
+    {
+      "id": "commit-around-write",
+      "text": "Commit before and after any tool's large `--write`, so its diff stands alone.",
+      "agents": [
+        "conductor"
+      ]
+    },
+    {
+      "id": "commit-own-paths",
+      "text": "Commit only the paths you changed: `git add <paths>` and `git commit -m \"<message>\" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.",
+      "agents": [
+        "optimization-applier"
+      ]
+    },
+    {
+      "id": "no-cd-worktree",
+      "text": "Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).",
+      "agents": [
+        "conductor"
+      ]
+    },
+    {
+      "id": "brief-names-procedure",
+      "text": "Name in each brief the procedure file and headings on the unit's agent line, for the worker to read first; when the plan's agent lines name none, print `AGENTS.md`'s *Procedures* table with `sed -n '/^### Procedures/,/^## /p' AGENTS.md` and take the file the unit's task names.",
+      "agents": [
+        "conductor"
+      ]
+    },
+    {
+      "id": "explore-delegation",
+      "text": "A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.",
+      "agents": [
+        "conductor",
+        "planner"
+      ]
+    },
+    {
+      "id": "weighing-options",
+      "text": "Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.",
+      "agents": [
+        "conductor",
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "zsh-quote-globs",
+      "text": "The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.",
+      "agents": [
+        "conductor",
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "classifier-retry",
+      "text": "If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).",
+      "agents": [
+        "auditor",
+        "checkpoint-writer",
+        "conductor",
+        "optimization-applier",
+        "planner",
+        "researcher",
+        "retro",
+        "style-editor",
+        "worker"
+      ]
+    }
+  ]
+}

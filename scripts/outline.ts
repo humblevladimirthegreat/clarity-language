@@ -68,6 +68,23 @@ type Options = {
 const USAGE =
   "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests]] FILE|DIR …";
 
+/** `--help`: the usage line, then one line per flag and one for directory mode. */
+export const HELP = [
+  USAGE,
+  "  FILE                Markdown: its headings with line ranges and tokens; code (.ts .tsx .mts .js .mjs): its top-level declarations, class members indented",
+  "  DIR                 directory mode: its Markdown and code files, largest first",
+  "  --depth N           Markdown heading depth; on code, 1 hides class members",
+  "  --min-tokens N      hide declarations and runs smaller than N tokens",
+  "  --no-collapse       print every short entry on its own line (three or more short ones in a row print as one by default)",
+  "  --top N             directory mode: listing length (default 25)",
+  "  --summaries         Markdown: each heading's agent summary under it, then its row block's form and family lines, pages in reading order; a dump past about 20k tokens goes to tmp/logs/outline-summaries.txt",
+  "  --band B            with --summaries: the band's sittings (beginner, intermediate or advanced) in path order",
+  "  --through PAGE      with --summaries: the reading path up to and including PAGE (clause.md or a path)",
+  "  --exports           code map of a code file or a directory: each file's header sentence, then one line per export with its doc comment's first sentence",
+  "  --tests             with --exports on a directory: include test files",
+  "  -h, --help          print this and exit",
+].join("\n");
+
 type Section = { level: number; title: string; start: number; end: number; tokens: number };
 
 function outline(text: string, maxDepth: number): Section[] {
@@ -329,7 +346,7 @@ function main(): void {
     else if (args[i] === "--exports") opts.exports = true;
     else if (args[i] === "--tests") opts.tests = true;
     else if (args[i] === "--help" || args[i] === "-h") {
-      console.log(USAGE);
+      console.log(HELP);
       return;
     } else if (args[i]!.startsWith("-")) {
       console.error(`Unknown option ${args[i]}\n${USAGE}`);

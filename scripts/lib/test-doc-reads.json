@@ -37,6 +37,10 @@
     "hash": "13cb8c7af1fd",
     "reads": []
   },
+  "scripts/agent-rules.test.ts": {
+    "hash": "31169311c416",
+    "reads": []
+  },
   "scripts/backlog-data.test.ts": {
     "hash": "47170740dd2b",
     "reads": [
@@ -57,7 +61,7 @@
     "reads": []
   },
   "scripts/brief.test.ts": {
-    "hash": "3d236851f0ee",
+    "hash": "4554f7af09a5",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -305,7 +309,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "41b7248c8a41",
+    "hash": "2bc7cedb5556",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -1325,7 +1329,7 @@
     "reads": []
   },
   "scripts/outline.test.ts": {
-    "hash": "84a6910bfdfa",
+    "hash": "eedcf3bc363e",
     "reads": [
       "docs/grammar/terminology.md"
     ]
