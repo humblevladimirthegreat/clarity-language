@@ -204,7 +204,7 @@ To rank one kind against another, keep one kind as the item and put the other in
 >
 > "Rested people work more successfully than exhausted people."
 
-A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from. Write `blarl` right after the bar; the grounds sentence starts after the scale word and runs to the end, so use this when the comparison is the whole claim:
+A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from. Write `blarl` right after the bar. The grounds sentence starts after the scale word and runs to the end, so use this when the comparison is the whole claim:
 
 > `zanal theyom blarl zol garolem zanal gamezem.`
 >
