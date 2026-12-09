@@ -308,7 +308,13 @@ Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special v
 
 #### Number as interjection {#special-number-as-interjection}
 
-On `/y/`, the special values are cheers: `yrowal. zazozon vehohel.` is *Finally! Azozon sits.*
+On `/y/`, the special values are cheers:
+
+> `yrowal. zazozon vehohel.`
+>
+> y-last-place . z-Azozon | v-sit
+>
+> "Finally! Azozon sits."
 
 In shorthand, the cheers are these:
 
@@ -320,7 +326,19 @@ In shorthand, the cheers are these:
 
 The cheers fall into three groups: infinity, the two ends of a series, and the two sides of a target. `yrawal` cheers toward infinity. `yrowal` is the cheer when the end comes, and `yrowul` the cheer when something starts. `yruwul` and `yrawul` are for a target missed by a hair and a target cleared by a hair. Each of the five has a soft form on `-m`.
 
-The marker vowel tells the last two apart, `ru` when you fall short and `ra` when you clear it. `yruwul. zazozon hruwul vehohel.` is *So close! Azozon almost sits.* `yrawul. zazozon hrawul vehohel.` is *Just made it! Azozon barely sits.*
+The marker vowel tells the last two apart, `ru` when you fall short and `ra` when you clear it:
+
+> `yruwul. zazozon hruwul vehohel.`
+>
+> y---e- . z-Azozon | h---e- | v-sit
+>
+> "So close! Azozon almost sits."
+
+> `yrawul. zazozon hrawul vehohel.`
+>
+> y-+-e- . z-Azozon | h-+-e- | v-sit
+>
+> "Just made it! Azozon barely sits."
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)

@@ -2,7 +2,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { loadDefaultTables } from "../parse/index.js";
+import { readTurn } from "../round-trip/corpus.js";
 import type { MeaningReading } from "./meaning.js";
+import { project } from "./meaning.js";
+import { realize } from "./realize.js";
 import { citeGloss } from "./terms-quote.js";
 import { Unrealized } from "./gaps.js";
 
@@ -15,5 +19,17 @@ describe("citeGloss", () => {
   });
   it("has no rule for a cite of several sentences", () => {
     assert.throws(() => citeGloss("d", [reading("A"), reading("B")], write), Unrealized);
+  });
+});
+
+describe("realizer: a cite with a tone mark", () => {
+  it("keeps the quoted speaker's tone mark inside the brackets (tone-marks.md)", () => {
+    const tables = loadDefaultTables();
+    const text = "zazozon d[?azozon] vezuyol.";
+    const out = project(readTurn(text, tables), tables).map((view) => {
+      const r = realize(view, tables);
+      return "ageben" in r ? r.ageben : r.gap.detail;
+    });
+    assert.deepEqual(out, [text]);
   });
 });

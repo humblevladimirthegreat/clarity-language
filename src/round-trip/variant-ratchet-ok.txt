@@ -3222,22 +3222,34 @@ number-roles.md 285c7e68a3 zalazun dodoram vrodol.
 number-roles.md 2ac4ac876e zalazun vowurol hruagel.
 number-roles.md 2fc02c7a8f zalazun dodoram vruadol.
 number-roles.md 3061550ff9 zalazun dodoram vruedol.
+number-roles.md 3644848c68 yrobal zahelan vrubal.
 number-roles.md 3ffc292cd5 xruedol zazozon veruvol.
 number-roles.md 44f8ce6be8 zahelan vregel.
 number-roles.md 4dd98dbee8 zahelan vrugel.
+number-roles.md 59fc2ca3b1 yrobal yal zahelan vrobal.
+number-roles.md 5c0ad09d56 yrobal yael zahelan vrobal.
 number-roles.md 5d298e1ea1 zalazun vowurol thregel.
+number-roles.md 622dcb839f yrebal yel zahelan vrobal.
 number-roles.md 6371cdad00 zahelan vragel.
 number-roles.md 638948063e zalazun vowurol hregel.
+number-roles.md 6e4ee9b929 yrebal zahelan vrobal.
 number-roles.md 724c4ef037 zalazun vowurol thragel.
 number-roles.md 757cbb83cb zahelan vruegel.
 number-roles.md 7728c13498 zalazun vowurol hruegel.
 number-roles.md 7b4127646d zalazun dodoram vredol.
 number-roles.md 83c3672dfd xredol zazozon veruvol.
+number-roles.md 8544ef1dce yrobal zahelan vrebal.
 number-roles.md 89804bf1f5 xruodol zazozon veruvol.
+number-roles.md 8e54131033 yrobal yel zahelan vrebal.
+number-roles.md 965d4f1542 yrubal zahelan vrobal.
 number-roles.md a3830053fd zalazun dodoram vruodol.
+number-roles.md bbae4b5880 yrobal yel zahelan vrabal.
 number-roles.md bf257adbbc xrodol zazozon veruvol.
 number-roles.md c1f4e4818c zahelan vruogel.
 number-roles.md ce3895f3df xruadol zazozon veruvol.
+number-roles.md d101df4a93 yrobal zahelan vrabal.
+number-roles.md d4a4bf0f47 yrabal zahelan vrobal.
+number-roles.md e0e20df66c yrabal yel zahelan vrobal.
 number-roles.md fc38a3aa4d zahelan vruagel.
 numbers.md 01e49d0edc zalazun danalx grugel varuyol.
 numbers.md 0711d9ef14 zragel el zrazal
@@ -3319,9 +3331,11 @@ numbers.md ef9f85fc74 zogozelx gruegel vuzuvem.
 numbers.md f8e09e783b zalazun danal grugel varuyol.
 numbers.md ff291fe870 zalazun danal gregel varuyol.
 numeric-derivation.md 002e474e2d zazozon dremoxaram vayebel.
+numeric-derivation.md 0180fd9cd3 zazozon drubawaxazulam vayebel.
 numeric-derivation.md 022856ab89 zazozon druwaxolamal vayebel.
 numeric-derivation.md 08ba11ec58 zazozon dromoxaram vayebel.
 numeric-derivation.md 08d546383a zalazun dredoyezaxonom varuyol.
+numeric-derivation.md 0bef6be8df zazozon dremowaxaram vayebel.
 numeric-derivation.md 0f7f379999 zazozon druegemxezuyol vayebel.
 numeric-derivation.md 10ebd7ebf6 zazozon drewagexadowem vebal.
 numeric-derivation.md 14ddb705d0 zazozon durahal gruabal vayebel.
@@ -3329,18 +3343,23 @@ numeric-derivation.md 184afb7fdf zazozon druomomxaram vayebel.
 numeric-derivation.md 28f576052b zazozon dezuyolx gruogel vayebel.
 numeric-derivation.md 29ae4ae7b7 zahelan growuxahuyayel.
 numeric-derivation.md 2f92332568 zazozon druebadoxezuyol vayebel.
+numeric-derivation.md 31a98bf3de zazozon dromowaxaram vayebel.
 numeric-derivation.md 32aa3cc33b zalazun druewageyagexobeval vayebel.
 numeric-derivation.md 35c6eb6c7e zazozon drugemxezuyol vayebel.
 numeric-derivation.md 36b713a430 zazozon druwuxolamal vayebel.
+numeric-derivation.md 384de80bff zazozon druebawaxazulam vayebel.
 numeric-derivation.md 39f2d9c00b zalazun druwuxonom varuyol.
 numeric-derivation.md 3af9e40299 zazozon druobadoxezuyol vayebel.
 numeric-derivation.md 3bfba416c8 zalazun dobewom gruabal varuyol.
 numeric-derivation.md 3dfc5aa5b7 zazozon druobadoxurahal vayebel.
 numeric-derivation.md 40738f1e52 zazozon druobaxurahal vayebel.
 numeric-derivation.md 43699f987e zrewaxolamal vuzuvem.
+numeric-derivation.md 44c9e9c09b zazozon drobawaxazulam vayebel.
 numeric-derivation.md 482c00d5dd zazozon drogexezuyol vayebel.
+numeric-derivation.md 4b51dabc6e zazozon druemowaxaram vayebel.
 numeric-derivation.md 4c9860838a zazozon druewaxazulam vayebel.
 numeric-derivation.md 4f2f38a444 zazozon dezuyolx gruagel vayebel.
+numeric-derivation.md 527ac62307 zazozon druewudoxabewom vayebel.
 numeric-derivation.md 597b8389ef zazozon drubaxubewal vayebel.
 numeric-derivation.md 5ab9b82922 zazozon drobadoxurahal vayebel.
 numeric-derivation.md 5b26050d17 zazozon drodoxabewom vayebel.
@@ -3384,6 +3403,7 @@ numeric-derivation.md c3d0094b8a zazozon druodoxabewom vayebel.
 numeric-derivation.md c86a5578b2 zazozon durahal grebal vayebel.
 numeric-derivation.md cbc6e190c1 zazozon druemomxaram vayebel.
 numeric-derivation.md cc4f70cdee zazozon druewaxolamal vayebel.
+numeric-derivation.md cc824e755b zazozon drebawaxazulam vayebel.
 numeric-derivation.md cfab43a913 zazozon druegexezuyol vayebel.
 numeric-derivation.md d00fb8a65c zazozon drubadoxurahal vayebel.
 numeric-derivation.md d09a6afcbb zalazun drogethemomomoxobeval vayebel.
@@ -5381,6 +5401,7 @@ spans.md ea5012d4ef yoel zalazun v[vezohul].
 spans.md ef1a612e17 zalazun varuyol dorl zazozon vozuyel.
 spans.md f9507b50b9 yol zazozon vowurol th(zalazun vezuvel).
 special-values.md 00482fb2f5 zodozel grabal vowurol.
+special-values.md 014c69ab61 yruewal. zazozon vehohel.
 special-values.md 01d1294f22 xruwal zazozon vehohel.
 special-values.md 01ef0eb039 zalelx gremowal vuzuvem.
 special-values.md 06152fcca9 xruewal zazozon vehohel.
@@ -5392,7 +5413,9 @@ special-values.md 0def91edea zalelx gromowal vuzuvem.
 special-values.md 0f44ae777a zegewam vruwal.
 special-values.md 1154aa365e zodozel thremol vowurol.
 special-values.md 18067186bd theyom blruewum verulal.
+special-values.md 1f850497fd yrowul. zazozon hrawul vehohel.
 special-values.md 24d5d7e04e zodozel thremowal vowurol.
+special-values.md 25419de8ea yrewal. zazozon vehohel.
 special-values.md 268e7c818e zalazun degewam vrowul.
 special-values.md 2a552eaa4d zodozel grebawal vowurol.
 special-values.md 2dc18722f8 zazozon thevum blruawul vowurol.
@@ -5417,6 +5440,7 @@ special-values.md 525e4928a7 zodozel gruebal vowurol.
 special-values.md 5320248122 theyom blruewul verulal.
 special-values.md 553a32f176 zazozon thevum blruewum vowurol.
 special-values.md 5ac0fe3565 zalelx gruamowal vuzuvem.
+special-values.md 5ac256079c yruwul. zazozon hrawul vehohel.
 special-values.md 5b184101da zodozel gruwal vowurol.
 special-values.md 5b548a321d zazozon hrowul vehohel.
 special-values.md 5cc2e4925e xrewal zazozon vehohel.
@@ -5433,12 +5457,16 @@ special-values.md 70fe1e26b2 zodozel gruawal vowurol.
 special-values.md 76408c57a5 zazozon hruawul vehohel.
 special-values.md 782aa879b2 zazozon thevum blruawum vowurol.
 special-values.md 78df4d935e zazozon hrebawal vehohel.
+special-values.md 7b75bcab60 yrawul. zazozon hruwul vehohel.
+special-values.md 81acc6dab7 yrawul. zazozon hrowul vehohel.
 special-values.md 8b8c2412fd zodozel gruemowal vowurol.
 special-values.md 8c2b08dfb3 xruwul zodozel vowurol.
+special-values.md 8db7d76c75 yruawul. zazozon hruwul vehohel.
 special-values.md 8f720a8ef0 zodozel gruabawal vowurol.
 special-values.md 92964235d0 zalazun degewam vruewal.
 special-values.md 944803cd08 zogozelx grubawal vuzuvem.
 special-values.md 949b4c58fb xrawul zodozel vowurol.
+special-values.md 94b991aed9 yrawul. zazozon hruewul vehohel.
 special-values.md 954eb3e493 zalelx gruemol vuzuvem.
 special-values.md 99aa766263 theyom blruawum verulal.
 special-values.md 9bc776375a zodozel grubawal vowurol.
@@ -5448,7 +5476,10 @@ special-values.md 9cd5ea9c2e zazozon hrawul vowurol.
 special-values.md 9eb969ae3a zalelx gruomol vuzuvem.
 special-values.md 9ee7900f20 theyom blruwul verulal.
 special-values.md 9fb46c2583 zodozel gruobal vowurol.
+special-values.md a0ab4b0833 yruawul. zazozon hrawul vehohel.
+special-values.md a166bc9b67 yrawal. zazozon vehohel.
 special-values.md a5814f03b3 zodozel gruwul vowurol.
+special-values.md a59ce850b6 yruwul. zazozon hruawul vehohel.
 special-values.md a8e5b8bd7a xrawal zazozon vehohel.
 special-values.md ab4045ed39 zalelx gromol vuzuvem.
 special-values.md af37460bf2 zogozelx grobawal vuzuvem.
@@ -5457,8 +5488,10 @@ special-values.md b3fea6b64e zazozon hruwul vowurol.
 special-values.md b41cdc09d5 xruewul zodozel vowurol.
 special-values.md b7f19383ea zogozelx growal vuzuvem.
 special-values.md b91b5269da zodozel grawul vowurol.
+special-values.md bb2a218a44 yruewul. zazozon hrawul vehohel.
 special-values.md bb9f1f2855 zogozelx gruewam vuzuvem.
 special-values.md bcbe8bdf35 zodozel gruewal vowurol.
+special-values.md bd02f2213b yrowul. zazozon hruwul vehohel.
 special-values.md bd6ce1e684 zogozelx gruebawal vuzuvem.
 special-values.md beec36e542 zogozelx gruewal vuzuvem.
 special-values.md c547bdb8c1 zegewam vrowal.
@@ -5467,7 +5500,9 @@ special-values.md cc4f10c91a zazozon hruawal vowurol.
 special-values.md ccb83de5ed zazozon hruwal vowurol.
 special-values.md cde453c360 zegewam vrewal.
 special-values.md d023dc2b09 zazozon hrubawal vehohel.
+special-values.md d2e1e18605 yrawul. zazozon hruawul vehohel.
 special-values.md d2ec82989c zogozelx gruawam vuzuvem.
+special-values.md d57f43b081 yruawal. zazozon vehohel.
 special-values.md d7ba073be1 zodozel gruebawal vowurol.
 special-values.md dd0c6a10e9 zodozel gruawul vowurol.
 special-values.md de9b1f0a3f zogozelx grewam vuzuvem.
@@ -5481,6 +5516,8 @@ special-values.md eed79043b2 zodozel grewal vowurol.
 special-values.md efd43081f3 zogozelx gruabawal vuzuvem.
 special-values.md f077b2d2a6 zazozon hruebawal vehohel.
 special-values.md f19138fd2d zalazun degewam vremowal.
+special-values.md f3f594817d yruwal. zazozon vehohel.
+special-values.md f594d13253 yruwul. zazozon hrowul vehohel.
 special-values.md fa677c8c82 zalelx gremol vuzuvem.
 special-values.md fb33d46f3c zodozel gruabal vowurol.
 special-values.md fd416e4afa zazozon hruawul vowurol.

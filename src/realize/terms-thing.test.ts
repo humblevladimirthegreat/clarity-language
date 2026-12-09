@@ -45,7 +45,7 @@ describe("realizer: a thing term entry", () => {
   });
 
   it("spells a thing term in a role as it reads, through this entry", () => {
-    for (const text of ["zodozel vuzuvem.","zazozon vowurol.","zazozon dragel vozedal."]) {
+    for (const text of ["zodozel vuzuvem.","zazozon vowurol.","zazozon dragel vozedal.","zanaxalazun vezuyol."]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
       assert.ok(THING_TERMS.keys.some((kind) => kinds.has(kind)), text);

@@ -147,6 +147,11 @@ export function numberVerbLeaf(number: string | undefined, ending: string | unde
   return leafOf(numOfBody(number), "v", ending, true);
 }
 
+/** A number as a reaction (number-roles.md, special-values.md: `yrobal`, *First!*): its label under `y` on its ending. */
+export function reactionNumberLeaf(number: string | undefined, ending: string | undefined): string {
+  return leafOf(numOfBody(number), "y", ending, true);
+}
+
 /** A digitless rank as a sentence linker (special-values.md#special-number-as-discourse), by its shorthand body. */
 const LINKER_RANK: Record<string, string> = { "#e": "finally", "#e-": "starting-with", "#-": "starting-with" };
 

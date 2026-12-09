@@ -133,6 +133,15 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
     return `${pos}-←${resumed.slice(pos.length + 1)}`;
   }
   if (term.named) {
+    if (term.stem.length > 1) {
+      // A name of several parts is its hyphenated name (proper-names.md): each part's root capitalized, joined by the
+      // mid-word `x`, the name's `n` after the last only (`zanaxalazun`, `z-Ana-x-Alazun`).
+      if (term.stem.some((part) => part.length !== 1)) throw noRule("a name part of several roots");
+      const roots = term.stem.map((part) => rootOf(part[0]!, tables));
+      if (roots.some((root) => !root)) throw noRule("a name part with no root");
+      const named = `${pos}-${(roots as string[]).map((root) => `${root.charAt(0).toUpperCase()}${root.slice(1)}`).join("-x-")}n`;
+      return own === "ln" ? `${named}.instance` : named;
+    }
     if (!term.name || term.stem.length !== 1) throw noRule("a name of several parts");
     // A name with no lexicon row: its gloss is the name itself (glosses.md#word-shape).
     const named = leaf(pos, term.name, "n", tables) ?? `${pos}-${term.name.charAt(0).toUpperCase()}${term.name.slice(1)}n`;

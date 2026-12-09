@@ -239,14 +239,20 @@ export type Comparison = {
   resolved: ErrorKey[];
   unchecked: number;
   generate: number;
+  /** The new keys whose job the baseline did not run (`baselineRan` given): they may predate the change. */
+  unbaselined: ErrorKey[];
 };
 
-/** Compare `now` with `baseline`. Baseline keys whose job did not run count as unchecked, not resolved. */
+/**
+ * Compare `now` with `baseline`. Baseline keys whose job did not run count as unchecked, not resolved.
+ * `baselineRan`, the jobs the baseline's build reached, when it recorded them, sorts out the new keys of the others.
+ */
 export function compare(
   now: readonly ErrorKey[],
   baseline: readonly ErrorKey[],
   ranJobs: ReadonlySet<string>,
   generatePages: ReadonlySet<string> | undefined,
+  baselineRan?: ReadonlySet<string>,
 ): Comparison {
   const base = new Set(baseline);
   const current = new Set(now);
@@ -266,7 +272,13 @@ export function compare(
     if (ranJobs.has(jobOf(key))) resolved.push(key);
     else unchecked += 1;
   }
-  return { fresh, resolved, unchecked, generate };
+  const unbaselined = baselineRan ? fresh.filter((key) => !baselineRan.has(jobOf(key))) : [];
+  return { fresh, resolved, unchecked, generate, unbaselined };
+}
+
+/** The labels of the parallel jobs in `scripts/build.mjs`'s source (its `run("<label>", …)` calls). */
+export function buildJobLabels(source: string): string[] {
+  return [...source.matchAll(/\brun\("([^"]+)"/g)].map((m) => m[1]!);
 }
 
 export function jobOf(key: ErrorKey): string {

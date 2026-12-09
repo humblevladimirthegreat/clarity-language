@@ -13,6 +13,7 @@ import { Unrealized } from "./gaps.js";
 import { stanceFrame } from "./frames-stance.js";
 import { payloadGloss } from "./terms-literal.js";
 import { preferOf } from "./rows.js";
+import { reactionNumberLeaf } from "./numbers.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -130,12 +131,19 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
 
 /**
  * A reaction (speech-moves.md#interjections-reactions): its root under `/y/` on its ordinary ending, or a span under
- * `/y/` (spans.md#pos: `y<Wow>.`), its payload.
+ * `/y/` (spans.md#pos: `y<Wow>.`), its payload, or a number under `/y/` (number-roles.md: `yrobal`, *First!*), its
+ * number leaf.
  */
 export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (frame.values.bracket !== undefined) {
     if (ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party || frame.details?.length) throw noRule("a reaction span with its own frame");
     return marked(frame.inner, payloadGloss("y", frame.values));
+  }
+  if (frame.values.number !== undefined) {
+    const { number, marker, ending, ...rest } = frame.values;
+    void marker;
+    if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
+    return described(marked(frame.inner, reactionNumberLeaf(number, ending)), frame.details, tables);
   }
   const { root, ending, ...rest } = frame.values;
   if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");

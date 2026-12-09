@@ -333,6 +333,7 @@ describe("glossToAgeben", () => {
       ["z-Ahelan | d-dog | v-see . z-Azozon | d-loyalty | v-carry . z-Ahelan | d-←loyalty | v-carry", "zahelan dodozel vayebel. zazozon dodozem velobal. zahelan dodozer velobal"],
       ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
       ["[gl-MENTION | z-CITE[d-cat]] | g-big", "glegol z[dogozel] gelazem"],
+      ["z-Azozon | d-CITE[?Azozon] | v-tell", "zazozon d[?azozon] vezuyol"],
     ];
     for (const [gloss, ageben] of cases) {
       const spelled = glossToAgeben(gloss, tables, bare);

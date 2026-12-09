@@ -202,7 +202,13 @@ On a native word under `/y/`, the ending says which of the two you mean: `-n` [c
 >
 > "Sam!" (calling Sam)
 
-Without it, the span is a foreign interjection: <code>y&lt;Wow&gt;.</code> is *Wow!*, the foreign word itself.
+Without it, the span is a foreign interjection:
+
+> <code>y&lt;Wow&gt;.</code>
+>
+> y-OPAQUE["Wow"]
+>
+> "Wow!" (the foreign word itself)
 
 `~` goes on either one. <code>y~@&lt;Sam&gt;</code> calls someone whose name you aren’t sure of, and <code>y~&lt;Wow&gt;</code> gives the gist of a reaction where <code>y&lt;Wow&gt;</code> gives the exact word.
 
