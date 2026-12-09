@@ -10,6 +10,40 @@ import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 /** A run of this many words on two pages is a `restated` finding. */
 export const RESTATED_MIN_WORDS = 12;
 
+export interface ContentAllow {
+  rule: "history" | "tool-output";
+  /** The finding's span, as the rule prints it. */
+  span: string;
+  /** The pages the entry holds on; with no list, any page. */
+  files?: readonly string[];
+  why: string;
+}
+
+const RESEARCHER = ".claude/agents/researcher.md";
+const RETRO = ".claude/agents/retro.md";
+const WORKER = ".claude/agents/worker.md";
+
+/** Values a rule states, not history markers and not quoted output. Add an entry only for such a value. */
+export const CONTENT_ALLOW: readonly ContentAllow[] = [
+  { rule: "history", span: "625 s", why: "the last retry backoff of the classifier rule in every generated *Repo rules* block" },
+  { rule: "history", span: "625 seconds", files: ["AGENTS.md"], why: "the last retry backoff of the classifier rule" },
+  { rule: "history", span: "15k tokens", why: "the threshold past which a search is delegated" },
+  { rule: "history", span: "300000 ms", files: [".claude/agents/checkpoint-writer.md"], why: "a Bash timeout" },
+  { rule: "history", span: "270000 ms", files: [WORKER], why: "a Bash timeout" },
+  { rule: "history", span: "270 s", files: [WORKER], why: "a Bash timeout" },
+  { rule: "history", span: "20k tokens", files: [RESEARCHER], why: "the size at which `outline --summaries` writes a file" },
+  { rule: "history", span: "100k", files: [RESEARCHER, WORKER], why: "the context stop line" },
+  { rule: "history", span: "50k", files: [RETRO], why: "a finding threshold" },
+  { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
+  { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
+  { rule: "tool-output", span: "verify: (PASS|FAIL)", files: [WORKER], why: "the line the worker waits for" },
+];
+
+/** Whether an allowlist entry matches the finding. */
+function allowed(f: MetaFinding, allow: readonly ContentAllow[]): boolean {
+  return allow.some((a) => a.rule === f.rule && a.span === f.span && (!a.files || a.files.includes(f.file)));
+}
+
 const MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)";
 const YEAR = "(?:19|20)\\d\\d";
 
@@ -30,7 +64,7 @@ function blankLinkTargets(text: string): string {
 }
 
 /** `history`: a date, a unit id such as `P3 E2`, a duration or a token count in prose outside code. */
-export function history(pages: readonly MetaPage[]): MetaFinding[] {
+export function history(pages: readonly MetaPage[], allow: readonly ContentAllow[] = CONTENT_ALLOW): MetaFinding[] {
   const out: MetaFinding[] = [];
   for (const page of pages) {
     blankLinkTargets(blankCode(page.text))
@@ -50,7 +84,7 @@ export function history(pages: readonly MetaPage[]): MetaFinding[] {
         for (const f of found) out.push({ file: page.file, line: i + 1, rule: "history", span: f.span, note: f.note });
       });
   }
-  return out;
+  return out.filter((f) => !allowed(f, allow));
 }
 
 /** The names a script's log prefix can carry: the keys of `scripts` in `package.json`, and the script files without their extension. */
@@ -75,7 +109,7 @@ export function loadScriptNames(root: string): Set<string> {
 }
 
 /** `tool-output`: a code span that starts with a script's log prefix, `name: `. */
-export function toolOutput(pages: readonly MetaPage[], names: ReadonlySet<string>): MetaFinding[] {
+export function toolOutput(pages: readonly MetaPage[], names: ReadonlySet<string>, allow: readonly ContentAllow[] = CONTENT_ALLOW): MetaFinding[] {
   const out: MetaFinding[] = [];
   for (const page of pages) {
     for (const span of codeSpans(page.text.split("\n")).spans) {
@@ -83,7 +117,7 @@ export function toolOutput(pages: readonly MetaPage[], names: ReadonlySet<string
       if (m && names.has(m[1]!)) out.push({ file: page.file, line: span.line + 1, rule: "tool-output", span: clip(span.text), note: `log prefix of ${m[1]}` });
     }
   }
-  return out;
+  return out.filter((f) => !allowed(f, allow));
 }
 
 // Copies of GENERATED_OPEN and GENERATED_CLOSE in src/lint/sections.ts, which does not export them.
