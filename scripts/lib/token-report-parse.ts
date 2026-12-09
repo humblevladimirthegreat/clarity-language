@@ -74,7 +74,7 @@ export type GapCall = { n: number; kind: string; label: string };
 export type Gap = { start: string; end: string; ms: number; before: GapCall | null; after: GapCall | null; running: { n: number; name: string }[] };
 
 /** The kinds of waste the Flags section lists, each named by a fixed word. */
-export type FlagKind = "rerun" | "heavy-in-unit" | "big-read" | "saved-output" | "timeout" | "continuation";
+export type FlagKind = "rerun" | "heavy-in-unit" | "big-read" | "saved-output" | "timeout" | "continuation" | "edit-fail";
 
 /** One waste candidate of a transcript: its kind, the tool calls it names, the weighted tokens of its costly call, and what it was. */
 export type Flag = { kind: FlagKind; calls: number[]; cost: number; note: string };
@@ -284,6 +284,19 @@ const SAVED_TO = /Output too large[^\n]*?saved to:?\s*(\S+)/;
 export const TIMED_OUT = /\bCommand timed out\b|^Exit code 124\b/m;
 /** The width a gap's call label is clipped to. */
 const GAP_LABEL_WIDTH = 120;
+/** The tools whose refused call is an `edit-fail`. */
+const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
+/** An edit tool's error, named by one word: why the tool refused the call. */
+export function editFailReason(text: string): string {
+  if (/has not been read yet/.test(text)) return "unread";
+  if (/modified since read/.test(text)) return "stale";
+  if (/String to replace not found/.test(text)) return "no-match";
+  if (/Found \d+ matches of the string/.test(text)) return "not-unique";
+  if (/No changes to make/.test(text)) return "no-change";
+  if (/InputValidationError/.test(text)) return "bad-input";
+  if (/user doesn't want|rejected|denied|Blocked/i.test(text)) return "denied";
+  return "other";
+}
 
 // ── Per-transcript pass ──
 
@@ -342,9 +355,10 @@ export function analyse(t: Transcript): Analysis {
       if (said !== undefined) pending.push({ kind: "continuation", calls: [rec.n], costN: rec.n, note: () => clipTo(String(rec.input.description ?? said).replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
     }
   };
-  // The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout.
-  const flagResult = (rec: CallRecord, text: string, tok: number) => {
+  // The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout, a refused edit.
+  const flagResult = (rec: CallRecord, text: string, tok: number, isError: boolean) => {
     rec.failed ??= FAIL.test(text);
+    if (isError && EDIT_TOOLS.has(rec.name)) pending.push({ kind: "edit-fail", calls: [rec.n], costN: rec.n, note: () => `${editFailReason(text)}: ${rec.input.file_path ?? rec.input.notebook_path ?? "?"}` });
     const cmd = rec.name === "Bash" ? bareCommand(rec.input.command ?? "") : "";
     if ((rec.name === "Read" || /^cat\s+(?!>)/.test(cmd)) && tok > BIG_READ_TOKENS) {
       pending.push({ kind: "big-read", calls: [rec.n], costN: rec.n, note: () => `${Math.round(tok / 1000)}k tokens: ${rec.name === "Read" ? rec.input.file_path : cmd}` });
@@ -412,7 +426,7 @@ export function analyse(t: Transcript): Analysis {
             tool.rec.outIt = outIt;
             tool.rec.resultChars = text.length;
             if (!tool.rec.bg && o.timestamp) tool.rec.end ??= Date.parse(o.timestamp);
-            flagResult(tool.rec, text, outIt.tok);
+            flagResult(tool.rec, text, outIt.tok, c.is_error === true);
           }
         } else if (c.type === "text") {
           items.push(item({ kind: o.isMeta ? "reminders" : "user text", tok: proseTok(c.text ?? ""), at: order.length + 1 }));

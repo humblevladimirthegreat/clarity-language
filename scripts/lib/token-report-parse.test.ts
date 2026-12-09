@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyse, kindOf, weight } from "./token-report-parse.ts";
+import { analyse, editFailReason, kindOf, weight } from "./token-report-parse.ts";
 import type { Transcript } from "./token-report-parse.ts";
 
 /** A main-session transcript of three API calls: a Read, a failing verify, then a closing text 2.5 minutes later. */
@@ -51,5 +51,18 @@ describe("token-report-parse", () => {
     );
     // The Read's input (7 tokens, carried 2 calls) and its result (10 tokens, carried 1 call).
     assert.ok(Math.abs(a.toolCalls[0]!.carry - (7 * 2.1 + 10 * 2)) < 1e-9);
+  });
+
+  it("flags a refused Edit with its reason, and not an Edit that succeeded", () => {
+    const lines = [
+      { type: "assistant", timestamp: "2026-01-01T10:00:00.000Z", message: { id: "m1", usage: { input_tokens: 10 }, content: [{ type: "tool_use", id: "t1", name: "Edit", input: { file_path: "docs/a.md", old_string: "a", new_string: "b" } }] } },
+      { type: "user", timestamp: "2026-01-01T10:00:01.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t1", is_error: true, content: "<tool_use_error>File has been modified since read, either by the user or by a linter.</tool_use_error>" }] } },
+      { type: "assistant", timestamp: "2026-01-01T10:00:02.000Z", message: { id: "m2", usage: { input_tokens: 10 }, content: [{ type: "tool_use", id: "t2", name: "Edit", input: { file_path: "docs/a.md", old_string: "a", new_string: "b" } }] } },
+      { type: "user", timestamp: "2026-01-01T10:00:03.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t2", content: "The file docs/a.md has been updated successfully." }] } },
+    ];
+    const a = analyse({ ...threeCalls(), lines: lines.map((o) => JSON.stringify(o)) });
+    assert.deepEqual(a.flags.map((f) => [f.kind, f.calls, f.note]), [["edit-fail", [1], "stale: docs/a.md"]]);
+    assert.equal(editFailReason("<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>"), "unread");
+    assert.equal(editFailReason("<tool_use_error>Found 3 matches of the string to replace, but replace_all is false."), "not-unique");
   });
 });

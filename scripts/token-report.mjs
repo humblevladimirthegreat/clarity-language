@@ -83,6 +83,8 @@
 //                    saved to"
 //     timeout        a Bash result saying the command timed out (or timeout's exit code 124)
 //     continuation   an Agent launch whose description or prompt names a continuation
+//     edit-fail      an Edit, MultiEdit, Write or NotebookEdit the tool refused, with its reason (unread,
+//                    stale, no-match, not-unique, no-change, bad-input, denied, other) and file
 //
 // Costs are weighted by relative price: input 1×, cache write 2× (1 h) or 1.25× (5 min), cache
 // read 0.1×, output 5×. Token sizes of carried items are estimated at 3.6 characters per token,
