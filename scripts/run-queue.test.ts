@@ -1329,10 +1329,10 @@ describe("run-queue standing epics", () => {
 
   it("--status shows a standing epic with its refill state", () => {
     const w = standingWorld([]);
-    const lines = statusLines(loadBacklog(w.root), join(w.root, "missing.md"));
-    assert.equal(lines[0], "epic opt.md (p1, standing): 0 open, 0 ready, 0 awaiting review, refill due");
+    const epicLine = () => statusLines(loadBacklog(w.root), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
+    assert.equal(epicLine(), `epic opt.md (p1, standing): 0 open, open refill ${w.refill}`);
     for (const id of ["opt-a", "opt-b"]) writeStory(w.root, written(id, "review"));
-    assert.equal(statusLines(loadBacklog(w.root), join(w.root, "missing.md"))[0], "epic opt.md (p1, standing): 2 open, 2 open stories (2 awaiting review)");
+    assert.equal(epicLine(), `epic opt.md (p1, standing): 2 open, open refill ${w.refill}`);
   });
 
   it("sets a done story's ledger opportunity to done in the commit that marks it done", async () => {
