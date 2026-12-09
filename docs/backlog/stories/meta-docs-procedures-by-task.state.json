@@ -3,17 +3,32 @@
     "1",
     "2"
   ],
-  "phase": "1",
-  "rest": true,
+  "phase": "2",
+  "rest": false,
   "costs": [
     {
       "phase": "1",
       "units": 7,
       "delta": 2,
       "model": "fable"
+    },
+    {
+      "phase": "1",
+      "units": 1,
+      "delta": 1,
+      "model": "fable"
+    },
+    {
+      "phase": "2",
+      "units": 6,
+      "delta": 1,
+      "model": "fable"
     }
   ],
-  "finished": [],
+  "finished": [
+    "1",
+    "2"
+  ],
   "spent": [
     {
       "step": "planning",
@@ -30,17 +45,31 @@
       "points": 2,
       "usd": 20.7,
       "model": "fable"
+    },
+    {
+      "step": "rebase before phase 1, the user's decisions",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 1",
+      "points": 1,
+      "usd": 2.4,
+      "model": "fable"
+    },
+    {
+      "step": "phase 2",
+      "points": 1,
+      "usd": 10.54,
+      "model": "fable"
     }
   ],
   "sessions": [
     "2c42a050-e3a1-44c5-aed2-47ebe8fdfc2a",
-    "992ed962-4d48-443e-a1e7-a83bcd58ea2c"
+    "992ed962-4d48-443e-a1e7-a83bcd58ea2c",
+    "3f56f81d-21bb-4646-8f19-dd914bc69d0e",
+    "24074186-d7c7-4908-8a95-ff41eb4572d8"
   ],
-  "stop": {
-    "reason": "phase 1 BLOCKED; read its report in docs/plans/run-state/meta-docs-procedures-by-task/ and its Open decisions in docs/backlog/stories/meta-docs-procedures-by-task.md",
-    "at": "2026-12-09T21:16:39.987Z",
-    "parked": true
-  },
   "stops": 1,
   "takenUp": "2026-12-09T20:47:36.721Z"
 }

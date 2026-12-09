@@ -1,6 +1,6 @@
 ---
 {
-  "status": "running",
+  "status": "finishing",
   "epic": "meta-docs-by-task.md",
   "priority": 3,
   "after": [
