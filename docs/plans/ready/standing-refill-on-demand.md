@@ -1,6 +1,6 @@
 # Refill stories written on demand, ranked like any lone story
 
-**Status:** READY, 2026-12-08, planned by the run queue.
+**Status:** READY, 2026-12-08, planned by the run queue. P1 done 2026-12-09 (A1: the **Standing:** line is `stories N` only, `StoryFront.standing`, `REFILL_COMMIT_PREFIX`, `PRIORITY_COMMIT_PREFIX` holds only `audit`; A2: `launchBlock` and `runInCloud` refuse a refill by its kind). Next: P2.
 
 **Story:** `standing-refill-on-demand.md` (the whole story: items 1 to 8 of *The change* and its **Definition of Done**)
 
@@ -14,7 +14,6 @@ The story's body is the design. Its file has no section ids, so the units below 
 
 The work splits by what compiles. Removing `next`'s `refill` result breaks every reader of it at once (`scripts/lib/backlog-queue.ts`, `scripts/backlog.ts`, `scripts/run-queue.ts`), and a unit worktree runs `tsc`, so the readers stop reading it first and the result goes last:
 
-- **P1** removes the back-off (the Standing line's second number and every fixture that spells it), adds the `standing` field to the story type, takes the refill out of the priority-by-rule commits, and refuses a refill in the cloud by its kind.
 - **P2** adds the story checks, the standing helpers (open refill, last outcome, refusal, the new front matter), turn-down of a refill, and makes the runner's refill steps read `standing`.
 - **P3** switches the runner to written refill stories (no refill pick, no `refills` map, `planRefill` writes no story), adds the writer with `npm run backlog -- refill <epic>`, and rewrites the refinement report's and the status view's standing lines.
 - **P4** removes `next`'s refill result and the dead refill code, adds the runner UI button, and updates the docs and checks the story's proofs.
@@ -40,15 +39,11 @@ At the end of each phase, and if the user says to stop partway, the conductor co
 - **The writer's front matter.** `status: "todo"`, `epic: null`, `standing: <epic>`, `priority: null`, `after: []`, `related: []`, `size: 1`, `defer_until: null`, `kind: "refill"`. It gets no `cloud` field.
 - **The writer's body** is one sentence naming the standing epic and saying the runner writes the plan from its `## Refill` section when the story starts. Then comes the epic's **Design authority:** line, copied as is.
 - **Turning down a refill that has started** (its state file has `takenUp`) is refused with `refill <id> has started`. The story defines only the not-started case.
-- **Cloud.** `launchBlock` and `runInCloud` refuse a story of kind `refill` by name: `a refill never runs in the cloud`. Today this falls out of the missing `cloud` flag, and nothing tests it.
 - **The UI commit.** `gitCommitStory` (`scripts/runner-ui.ts` lines 96-98) runs `git add -- <rel>` before its commit, so that a new file commits. For the existing priority and skip-retro commits, the add changes nothing.
 - **`.claude/agents/auditor.md`** needs no edit. Its description and body say nothing of the back-off, of `next`, or of who sets a refill's priority (lines 3, 9 and 32 checked).
 
 ### Phases
 
-- **P1 the back-off out, the field in, the commit prefix, the cloud refusal.** Units: A1, A2.
-  - Ownership: A1 holds the standing and backlog libs, `scripts/lib/backlog-refine.ts`, line 36 of `scripts/lib/run-queue-standing.ts`, the two standing epics, and every test file that spells a back-off. A2 holds `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-deps.ts` and their tests. They share no file.
-  - A2 keys on `kind`, which exists today, so it needs nothing from A1.
 - **P2 checks, helpers, turn-down, runner readers.** Units: B1, B2, B3, B4.
   - Ownership: B1 holds `scripts/lib/backlog.ts` and its test; B2 holds `scripts/lib/backlog-standing.ts` and its test; B3 holds `scripts/backlog.ts` and its test; B4 holds `scripts/lib/run-queue-standing.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-life.ts` and `scripts/lib/run-queue-standing.test.ts`. They share no file.
   - Each reads only A1's `standing` field. B1's one-open-refill check filters the stories itself rather than calling B2's helper.
@@ -63,49 +58,9 @@ At the end of each phase, and if the user says to stop partway, the conductor co
 
 ### Units
 
+From P1 (landed): `StoryFront.standing?: string` (in `OPTIONAL_KEYS`, written after `kind`; `storyFront` throws `standing must be an epic file name` for a value not ending `.md`); `REFILL_COMMIT_PREFIX = "refill "` in `scripts/lib/backlog-standing.ts`, used by `scripts/lib/run-queue-standing.ts`; `STORIES_BACK_OFF`, `backOffUntil` and `Standing.backOff` are gone; `refillDue` no longer checks a back-off; the refinement report's standing line reads `<epic> (<p>): <state>, N awaiting review`. The back-off comments left for B4: `scripts/lib/run-queue-life.ts` line 376, `scripts/lib/run-queue-standing.ts` line 20, `scripts/lib/run-queue-phases.ts` line 635. P1 removed lines from `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog-refine.ts` and the fixtures, so the line numbers the units below cite in those files are from before it: find the site by name.
+
 Every brief's **Reserved** list holds the files on the other units' **May edit** lines in the same phase, and the conductor's files: `AGENTS.md`, everything under `.claude/`, `package-lock.json`, `scripts/lib/test-doc-reads.json`, `scripts/lib/test-times.tsv` and every `*.generated.ts`.
-
-**A1 No back-off; the `standing` field; refill commits no longer set a priority by rule** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. No procedure.
-(1) `scripts/lib/backlog-standing.ts` (275 lines):
-   - Delete `STORIES_BACK_OFF` (line 31), `backOffUntil` (lines 216-229) and the `backOff` field of `Standing` (lines 15-22).
-   - `STANDING_LINE` (line 50, today `/^\*\*Standing:\*\*\s*stories\s+(\d+),\s*back-off\s+(\d+)\s*$/m`) becomes `stories N` only. A line that still has `, back-off D` no longer matches, so `epicStanding` (lines 59-71) gives null.
-   - `refillDue` (lines 235-245) loses its back-off condition and keeps the rest; E1 deletes it in P4.
-   - `PRIORITY_COMMIT_PREFIX` (line 40) keeps only `audit`, so `setsPriorityByRule` (line 46) no longer counts a `refill ` commit.
-   - Add `export const REFILL_COMMIT_PREFIX = "refill ";`. `scripts/lib/run-queue-standing.ts` line 36 uses it in place of `PRIORITY_COMMIT_PREFIX.refill`.
-   - Fix the doc comments that name the back-off (lines 5 and 18).
-(2) `scripts/lib/backlog-refine.ts` (264 lines): `standingLines` (lines 149-164) drops the back-off. That is the `backOffUntil` call at line 158, the text at line 159, and `back-off ${info.standing.backOff} days` at line 161. Keep the rest of the line as it is; C3 rewrites it in P3.
-(3) `scripts/lib/backlog.ts` (962 lines): add `standing?: string` to `StoryFront` beside `kind?` (line 57), and add it to `OPTIONAL_KEYS` (line 246). `storyFront` (line 211) throws `standing must be an epic file name` when the value is not a string ending `.md`. `storyText` (line 249) writes it after `kind`. Add no `validate` rule: B1 does that in P2.
-(4) The two standing epics: `docs/backlog/epics/ready/follow-ups.md` line 5 becomes `**Standing:** stories 40`, and `docs/backlog/epics/ready/optimization.md` line 4 becomes `**Standing:** stories 5`.
-(5) The fixtures. Drop `, back-off N` from every Standing line in these test files:
-   - `scripts/lib/backlog-standing.test.ts` (8)
-   - `scripts/lib/backlog-refine.test.ts` (6)
-   - `scripts/backlog.test.ts` (3)
-   - `scripts/lib/backlog.test.ts` (2)
-   - `scripts/run-queue.test.ts` (2)
-   - `scripts/run-queue-parallel.test.ts` (1)
-   - `scripts/lib/run-queue-stops.test.ts` (1)
-   - `scripts/lib/run-queue-main-writes.test.ts` (1)
-   - `scripts/lib/run-queue-stop-later.test.ts` (1)
-   - `scripts/lib/run-queue-merge.test.ts` (1)
-   Use one scratch script under `tmp/scratch/` for the rewrite.
-   - Delete the test *keeps the back-off flat after two empty refills in a row, and sets 2 days after a refill that wrote a story* (`scripts/lib/backlog-standing.test.ts` line 211).
-   - Update the refine tests' back-off text.
-   - In *knows the refill, audit and carryover commits and no other* (line 233), a `refill ` subject is now `false`.
-   - Add one case where a line with `back-off` reads as null.
-   - Add one `storyFront` case: `standing` is kept, and a value that is not `.md` throws.
-(6) Run `npm test -- scripts/lib/backlog-standing.test.ts scripts/lib/backlog-refine.test.ts scripts/backlog.test.ts scripts/lib/backlog.test.ts scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts scripts/lib/run-queue-stops.test.ts scripts/lib/run-queue-main-writes.test.ts scripts/lib/run-queue-stop-later.test.ts scripts/lib/run-queue-merge.test.ts scripts/lib/run-queue-standing.test.ts scripts/backlog-data.test.ts`. Then run `command grep -rn 'back-off' scripts/ docs/backlog/epics/` and report what is left. Expected: only the comments at `scripts/lib/run-queue-life.ts` line 376, `scripts/lib/run-queue-standing.ts` line 20 and `scripts/lib/run-queue-phases.ts` line 635, which B4 rewrites.
-**May edit:** `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog-standing.test.ts`, `scripts/lib/backlog-refine.ts`, `scripts/lib/backlog-refine.test.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog.test.ts`, `scripts/backlog.test.ts`, `scripts/lib/run-queue-standing.ts`, `scripts/run-queue.test.ts`, `scripts/run-queue-parallel.test.ts`, `scripts/lib/run-queue-stops.test.ts`, `scripts/lib/run-queue-main-writes.test.ts`, `scripts/lib/run-queue-stop-later.test.ts`, `scripts/lib/run-queue-merge.test.ts`, `docs/backlog/epics/ready/follow-ups.md`, `docs/backlog/epics/ready/optimization.md`.
-
-**A2 A refill never runs in the cloud, by its kind** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. No procedure.
-(1) `launchBlock` (`scripts/lib/run-story-launch.ts` lines 115-130) refuses a story whose `kind` is `REFILL_KIND` (`scripts/lib/backlog-standing.ts` line 34) with `a refill never runs in the cloud`. The check goes before the cloud-safe check at line 120, so the reason names the refill even when the story has `cloud: true`. `runInCloud` (`scripts/lib/run-story-deps.ts` lines 113-125) refuses the same way, before `storyCloudSafe` (line 86).
-   - Reproduction: a todo story with `kind: "refill"` and `cloud: true` → `launchBlock` gives no block today.
-(2) Tests, inside the existing describes:
-   - `scripts/lib/run-story-launch.test.ts`: a refill with and without `cloud: true` is refused with that reason.
-   - `scripts/lib/run-story-deps.test.ts` (which tests `runInCloud`'s refusals, describe *run-story cloud deps*, about line 157): the same through `runInCloud`, refused with exit 2 and no git call.
-   Run `npm test -- scripts/lib/run-story-launch.test.ts scripts/lib/run-story-deps.test.ts scripts/run-story.test.ts`.
-**May edit:** `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-launch.test.ts`, `scripts/lib/run-story-deps.ts`, `scripts/lib/run-story-deps.test.ts`, `scripts/run-story.test.ts`.
 
 **B1 The story checks for refill stories** (phase 2).
 Agent `worker`, `model: opus`, effort `high`. No procedure.
@@ -356,7 +311,6 @@ Agent `worker`, `model: opus`, effort `high`. No procedure; follow `docs/meta/do
 
 - **Each phase, before the wave:** `npm run verify -- --baseline` (with `--reuse` when only `docs/backlog/`, `docs/plans/` and `tmp/` changed since the last full verify). Once its `BASELINE` line has printed, run `npm run unit-worktree -- add` with the phase's units.
 - **Each unit:** the `npm test -- …` its items name, then `npm run verify -- --changed`.
-- **After P1's merge:** `npm test -- scripts/lib/backlog-standing.test.ts scripts/lib/backlog-refine.test.ts scripts/backlog.test.ts scripts/lib/backlog.test.ts scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts scripts/lib/run-queue-stops.test.ts scripts/lib/run-queue-main-writes.test.ts scripts/lib/run-queue-stop-later.test.ts scripts/lib/run-queue-merge.test.ts scripts/lib/run-queue-standing.test.ts scripts/lib/run-story-launch.test.ts scripts/run-story.test.ts scripts/backlog-data.test.ts` passes. Then the one full `npm run verify` against the phase's baseline.
 - **After P2's merge:** `npm test -- scripts/lib/backlog.test.ts scripts/lib/backlog-standing.test.ts scripts/backlog.test.ts scripts/lib/run-queue-standing.test.ts scripts/run-queue.test.ts scripts/backlog-data.test.ts` passes, then the full `npm run verify`.
 - **After P3's merge:** first, update the expectation of the `--status` standing-epic test in `scripts/run-queue.test.ts` (about line 1316) to C3's reported line. Then `npm test -- scripts/run-queue.test.ts scripts/run-queue-parallel.test.ts scripts/lib/run-queue-stops.test.ts scripts/lib/run-queue-stop-later.test.ts scripts/lib/run-queue-main-writes.test.ts scripts/lib/run-queue-standing.test.ts scripts/lib/run-queue-slots.test.ts scripts/lib/backlog-refill.test.ts scripts/backlog.test.ts scripts/lib/backlog-refine.test.ts scripts/lib/run-queue-status.test.ts scripts/backlog-data.test.ts` passes, then the full `npm run verify`.
 - **After P4's merge, the story's proofs.** Report each output in the phase report:
@@ -370,4 +324,4 @@ Agent `worker`, `model: opus`, effort `high`. No procedure; follow `docs/meta/do
 
 ### Commits
 
-One commit per unit, after its merge: `standing-refill-on-demand <ID>: <what it did>`, for instance `standing-refill-on-demand A1: Standing line without a back-off`. P3's `--status` expectation fix goes in C3's commit. The consolidated plan is committed at each phase's end. Expected: 2 commits in P1, 4 in P2, 3 in P3 and 3 in P4, plus the four plan commits.
+One commit per unit, after its merge: `standing-refill-on-demand <ID>: <what it did>`, for instance `standing-refill-on-demand A1: Standing line without a back-off`. P3's `--status` expectation fix goes in C3's commit. The consolidated plan is committed at each phase's end. Expected: 4 in P2, 3 in P3 and 3 in P4, plus the four plan commits.
