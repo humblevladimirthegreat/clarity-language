@@ -17,10 +17,9 @@ export function listFrames(joins: (LexWord | undefined)[], here: Here): Frame[] 
 
 /**
  * A list join's denial nests in its term, so every whole-clause frame on the clause sits over it (rule 2,
- * interpreter.md#polarity: "Any other `u` join denies only its list, so it nests in its term and every whole-clause frame
- * on the clause sits over it"): one `order` entry from each of the clause's whole-clause frames to each polarity frame
- * on its verb, roles, predicate and clause join, and on the list members inside them. A clause member is a reading of
- * its own, with its own frames.
+ * interpreter.md#pair-table): one `order` entry from each of the clause's whole-clause frames to each polarity frame on
+ * its verb, roles, predicate and clause join, and on the list members inside them. A clause member is a reading of its
+ * own, with its own frames.
  */
 export function overTermDenials(reading: Reading, clauseFrames: readonly Frame[]): void {
   if (!clauseFrames.length) return;
@@ -46,7 +45,7 @@ export function termDenials(reading: Reading): Frame[] {
 /**
  * *No K* (`zul` + kind, universals-domains.md#universals-domains-generics): the fence is a binder, as `zual`'s is, and its
  * denial rides in it as `inner`, not on the list term. The reading has the binder from its scope record. `hostOnJoin`
- * hosts the list (interpreter.md `joinSeries:u:kind`).
+ * hosts the list (`joinSeries:u:kind`).
  */
 export function noKindBinder(join: LexWord, here: Here): void {
   const frame = here.reading.frames.find((f) => f.key === "joinSeries:u:kind" && f.words[0] === join);
