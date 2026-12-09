@@ -30,11 +30,11 @@
       "size-units": 1300
     },
     "docs/meta/procedures/drill-generation.md": {
-      "(core)": 3100,
-      "edit-allowlist": 15450,
+      "(core)": 350,
+      "edit-allowlist": 12700,
       "review-drills": 5100,
       "write-checkpoint": 8100,
-      "write-level-review": 3750
+      "write-level-review": 2000
     },
     "docs/meta/procedures/ideas.md": {
       "(core)": 100,
