@@ -7,32 +7,21 @@ This page is private editor guidance. Grammar pages never link to it or mention 
 ## Checklist
 <a id="checklist"></a>
 
-Each line is one rule. *Build* means `npm run build` checks it, so you do not need to hold it in mind. *Judgment* means only a reader can check it.
+The build enforces the mechanical rules: em dashes, filename link text, throat-clearing, empty warmth, a cue in a first sentence, editor paths, the former name, and *we* or author *I*. It warns on jargon, long paragraphs, dense bold and a Beginner lead's length ([what the build checks](#what-the-build-checks)). Each line below is a rule only a reader can check.
 
-| Rule | Checked by | Section |
-|------|------------|---------|
-| No em dashes in published pages | Build, fails | [Punctuation](#punctuation) |
-| Link text is a title or a plain job, never a filename | Build, fails | [Link text](#link-text) |
-| No throat-clearing phrases | Build, fails | [Voice and length](#voice-and-length) |
-| No empty reassurance, no exclamation marks in prose | Build, fails | [Warmth](#warmth) |
-| No cue in the first sentence of a section | Build, fails | [Explain before you slogan](#explain-before-you-slogan) |
-| No editor folders or legacy language name on a grammar page | Build, fails | [What the build checks](#what-the-build-checks) |
-| Specialist terms are glossed where they first appear | Build, warns | [Plain language](#plain-language-no-assumed-linguistics) |
-| A paragraph has at most five sentences | Build, warns | [Voice and length](#voice-and-length) |
-| Bold is rare | Build, warns | [Voice and length](#voice-and-length) |
-| A form is bold only where the page introduces it; letters and endings go in backticks, never bold | Judgment | [Voice and length](#voice-and-length) |
-| A Beginner lead has two to four sentences before its example | Build, warns | [Explain before you slogan](#explain-before-you-slogan) |
-| Second person; no maintainer *we*, no author *I* | Build, fails | [Voice and length](#voice-and-length) |
-| The lead says the English job, the Ageben shape, and the consequence | Judgment | [Explain before you slogan](#explain-before-you-slogan) |
-| Every section that introduces a distinction says why the learner cares | Judgment | [Consequence](#consequence) |
-| A point is previewed once and explained once | Judgment | [Say it once](#say-it-once) |
-| A choice says when to pick each side | Judgment | [A choice says when](#a-choice-says-when) |
-| A picture or metaphor follows the plain rule | Judgment | [Unpack English pictures](#unpack-english-pictures) |
-| House shorthand is said in longer English on first use | Judgment | [House shorthand](#house-shorthand) |
-| Reassurance changes what the learner does or expects | Judgment | [Warmth](#warmth) |
-| Prose reads like a tutorial in technical documentation: literal words, few slogans, no human verbs on forms, and sentences you would say aloud | Judgment | [Tone](#tone) |
-| A point is in prose once per section; the sentence after an example adds something new | Judgment | [Say it once](#say-it-once) |
-| Controls are described in a table | Judgment | [Interface instructions](#interface-instructions) |
+| Rule | Section |
+|------|---------|
+| A form is bold only where the page introduces it; letters and endings go in backticks, never bold | [Voice and length](#voice-and-length) |
+| The lead says the English job, the Ageben shape, and the consequence | [Explain before you slogan](#explain-before-you-slogan) |
+| Every section that introduces a distinction says why the learner cares | [Consequence](#consequence) |
+| A point is previewed once and explained once | [Say it once](#say-it-once) |
+| A choice says when to pick each side | [A choice says when](#a-choice-says-when) |
+| A picture or metaphor follows the plain rule | [Unpack English pictures](#unpack-english-pictures) |
+| House shorthand is said in longer English on first use | [House shorthand](#house-shorthand) |
+| Reassurance changes what the learner does or expects | [Warmth](#warmth) |
+| Prose reads like a tutorial in technical documentation: literal words, few slogans, no human verbs on forms, and sentences you would say aloud | [Tone](#tone) |
+| A point is in prose once per section; the sentence after an example adds something new | [Say it once](#say-it-once) |
+| Controls are described in a table | [Interface instructions](#interface-instructions) |
 
 Run the [closing tests](#before-you-finish) on anything you wrote or rewrote.
 
@@ -59,48 +48,22 @@ The lead rules were written for a section that teaches a grammar feature. Other 
 ## What the build checks
 <a id="what-the-build-checks"></a>
 
-`npm run build` runs `scripts/lint-prose-style.ts` over every page under `docs/grammar/`. The rules live in `src/lint/prose-style.ts`. Fenced code and HTML comments are never checked.
+`npm run build` runs the prose lint (`npm run lint:prose`, rules and phrase lists in `src/lint/prose-style.ts`) over every page under `docs/grammar/`. Fenced code and HTML comments are never checked. Exact rules fail the build; heuristic rules warn, and a page's warning count may not rise above its entry in `src/lint/prose-style-baseline.json`.
 
-Exact rules fail the build:
+A warning is a place to look, not a verdict. A one-sentence lead is right when the previous section already made the job obvious. When you accept a warning, or lock in a page you cleaned up, by updating the baseline, the file's diff records that decision, and the accepted warning is still a place to look.
 
-| Rule | Fails on |
-|------|----------|
-| `link-filename` | Link text that is a filename, such as `[word-endings.md](…)` |
-| `throat-clearing` | A fixed list of phrases: *in this section*, *it is important to note*, *it is worth noting*, *we now*, *as mentioned above*, *keep in mind that*, and a sentence that opens with *Note that* |
-| `empty-warmth` | A fixed list of phrases: *don't worry*, *no worries*, *it's easy*, *great job*, *well done*, *congratulations* |
-| `exclamation` | An exclamation mark in a prose paragraph, outside italics and quotation marks |
-| `cue-first` | `(cue: …)` in the first sentence under a heading, on stage pages |
-| `editor-path` | A mention of `docs/meta/`, `docs/backlog/` or `docs/plans/` |
-| `legacy-name` | The language's former name as a word. A real community URL on a legacy host is a link target, and link targets are not checked |
-| `voice` | Maintainer *we* (*we*, *us*, *our* and their forms) and author *I* (*I*, *me*, *my* and their forms) in the page's own words. Examples are skipped: italics, quotation marks, quoted lines, tables, numbered prompts, example lines in answers, and a gloss in parentheses after an example. Author *I* is allowed in the introduction's Acknowledgments and the purpose page's Criticisms ([voice and length](#voice-and-length)) |
+To add a phrase or a term, edit its list in `src/lint/prose-style.ts` and add a case to its test. A page that glosses a specialist term where it first appears goes on `JARGON_ALLOWED` there.
 
-Quoted example lines and English in italics are examples, not the page's own voice, so the phrase lists skip them.
+`scripts/lint-agent-summaries.ts` checks the [agent summaries](grammar-docs.md#agent-summaries) on every page under `docs/grammar/`: their form and place, a teaching heading with none, and a backticked form that the section does not hold.
 
-Heuristic rules warn. The build prints one count per rule, and `npm run lint:prose -- --report` lists each hit with its file and line.
+`scripts/lint-anchors.ts` fails a dead `#id` in a link. On a page under `docs/grammar/`, it also fails a relative link that reaches a page in a band folder (`beginner/`, `intermediate/`, `advanced/`) through a folder path, such as `../beginner/social-ties.md#genitive`: the site publishes band pages flat, so that link is dead there. Write the site path (`/social-ties#genitive`) instead. A bare same-folder name (`clause.md#role-letters`) and a relative link to a page outside the bands (`../introduction.md`) pass.
 
-| Rule | Warns on |
-|------|----------|
-| `jargon` | A specialist term from the list in the lint. A page that glosses the term where it first appears is added to `JARGON_ALLOWED` there |
-| `long-paragraph` | More than five sentences in one paragraph |
-| `bold-density` | More than four bold phrases in one paragraph |
-| `beginner-lead` | Fewer than two or more than four sentences between a Beginner H3 and its first example |
-
-A warning is a place to look, not a verdict. A one-sentence lead is right when the previous section already made the job obvious.
-
-Warnings are ratcheted. `src/lint/prose-style-baseline.json` holds each page's count per rule, and the build fails when a page's count rises above it. A page or rule missing from the file counts as zero. To accept a warning, or to lock in a page you cleaned up, run `npm run lint:prose -- --update-baseline` with the page paths (or none, for every page). The file's diff shows the decision. An accepted warning stays in the file, so a warning is still a place to look, not a verdict.
-
-To add a phrase or a term, edit the list in `src/lint/prose-style.ts` and add a case to its test.
-
-The build also runs `scripts/lint-agent-summaries.ts` (rules in `src/lint/agent-summaries.ts`) over every page under `docs/grammar/`, the HTML comments included. It fails on an [agent summary](grammar-docs.md#agent-summaries) that is not one `<!-- Agent summary: … -->` line, is not directly under a heading (or its `<a id>` line), is a second one under its heading, or sits under Practice, See also, Gap or Examples. On every stage page, recipe page and Claritish lesson, it fails on a teaching heading with no summary: a stage H3, a recipe H3 or an H2 with no H3 under it, a lesson H2 (`COVERAGE_REQUIRED` there lists those page kinds). On every page, it fails a backticked form in a summary that its section (row block included) does not hold, naming the page, line and form; `--forms` lists those misses without failing. Backticked forms in a summary get the same Ageben checks as the page's other code spans.
-
-`scripts/lint-anchors.ts` (a `verify` lint job, so `--changed` runs it) fails a dead `#id` in a link. On a page under `docs/grammar/`, it also fails a relative link that reaches a page in a band folder (`beginner/`, `intermediate/`, `advanced/`) through a folder path, such as `../beginner/social-ties.md#genitive`. The site publishes band pages flat, so that link is dead there. Write the site path (`/social-ties#genitive`) instead. A bare same-folder name (`clause.md#role-letters`) and a relative link to a page outside the bands (`../introduction.md`) pass.
-
-Two commands support a style review. Neither runs in the build.
+Two commands support a style review. Neither runs in the build, and each one's `--help` gives its arguments.
 
 | Command | Use it to |
 |---------|-----------|
-| `npm run changed-sections -- <rev> [paths…]` | Find the sections to review: each H2 or H3 under `docs/grammar/` whose text changed since `<rev>`, is new or moved, or follows one that changed, plus a changed page lead |
-| `npm run wording-only -- [--since <rev>] [paths…]` | Prove an edit changed wording only. It fails when headings, anchor ids, fenced blocks, Practice, generated blocks, the forms in code spans, link targets, or example glosses differ from `<rev>` (default `HEAD`) |
+| `npm run changed-sections` | Find the sections to review: those whose text changed since a revision, and the section after each |
+| `npm run wording-only` | Prove an edit since a revision changed wording only |
 
 ## Punctuation
 <a id="punctuation"></a>
@@ -115,7 +78,7 @@ Em dashes are banned in published and root Markdown, and the build fails on them
 <a id="voice-and-length"></a>
 
 - Address the learner in second person ("use `-r` when…", "prefer names when…"). That *you* is English teaching voice, not an Ageben pronoun.
-- Teaching stages do not use maintainer *we* ("we now write…") or author *I*. Author *I* is allowed only on signed prose that does not teach rules: the acknowledgments and the criticisms on the purpose page ([orientation voice](orientation-style.md#voice)).
+- Teaching stages do not use maintainer *we* ("we now write…") or author *I*. Where author *I* is allowed is in [orientation voice](orientation-style.md#voice).
 - One idea per H2 or H3.
 - Keep a paragraph to five sentences or fewer. When a paragraph runs long, split it where the idea divides, not by clipping sentences. When a paragraph lists parallel items (controls, cases, options), use a table.
 - Do not clear your throat ("In this section…", "It is important to note…"). An extra sentence must add mechanism or consequence, or show how two ideas connect: a linking sentence is not filler ([tone](#tone)).
@@ -146,18 +109,15 @@ Write like a good tutorial in technical documentation: a teacher talking one sma
 
 - **Read it back.** Every sentence states a rule, a fact, a reason, or an example. Rewrite a sentence that only sets a mood.
 - **Read it aloud.** Literal doesn't mean formal. Write the sentence you would say to a learner sitting next to you. Use contractions where you'd say them (*doesn't*, *it's*, *that's why*). Use a pronoun where the noun or the form was named a moment ago. Now and then, ask the question the learner would ask, and answer it.
-- **Literal words.** Use no idioms and no figurative verbs. A form *means*, *marks*, *applies to*, or *goes* somewhere. It does not *color*, *earn its place*, *pretend*, or *do the work*, and a guess is not *chased*.
+- **Literal words.** Use no idioms and no figurative verbs. A form, ending, or sentence *means*, *marks*, *says*, *applies to*, or *goes* somewhere. It does not *color*, *earn its place*, or *do the work*, and a guess is not *chased*. A form never takes a human verb: a feature, a form, or a language does not hear, lose, pretend, or want anything.
 - **No conversational filler.** Cut *just*, *actually*, *simply*, *it pays to*, and *it's worth*.
 - **Connect the ideas, where the link isn't obvious.** Show how one claim leads to the next with *because*, *so*, *for example*, or *that's why*. A run of bare claims leaves the reader to work out how they fit together. Two sentences side by side are already connected, though, so don't join every pair: a paragraph with *so* in each sentence reads like a proof.
 - **Deny only a likely misreading.** *Only*, *nothing else*, *and nothing more*, and *does not* each rule a reading out. Use them where English would lead the reader to that reading, which is the [near miss](grammar-docs.md#newcomer) the section explains. Everywhere else, say what the form does and stop.
-- **Add something after an example.** The sentence after an example says something the lead, the gloss and the translation haven't: a limit, a consequence, the next step. When they've already said it all, write nothing and go on ([say it once](#say-it-once)).
+- **Add something after an example**, such as a limit, a consequence or the next step, or write nothing ([say it once](#say-it-once)).
 - **Vary the shape of a section.** When every section runs lead, example, *Both sentences… Only X differs*, the reader sees the template and stops reading the sentences. Let each section take the shape its content needs.
 - **Ration the slogans.** A section gets at most one semicolon-balanced pair (*A does this; B does that*) and at most one *X, not Y* denial. Use the denial only where a reader would otherwise get it wrong, and do not end a paragraph on a slogan. A page built from these reads as a string of aphorisms.
-- **Forms take literal verbs.** A form, ending, or sentence may be the subject of *means*, *marks*, *says*, or *applies to*. It never takes a human verb: a feature, a form, or a language does not hear, lose, pretend, or want anything.
-- **State the effect directly.** Say what the form means, not how an imagined listener reacts to it: "marks the sentence as a guess", not "so the listener doesn't take it as news".
 - **Vary the length.** Several short claims in a row sound clipped. Join the ones that belong together, and give the main idea a full sentence.
 - **Keep symbols in tables.** `≈`, `→`, and `=` belong in tables and cheat sheets. In a sentence, spell the relation out: *think of `-l` as lasting*.
-- **Say what a name means when you reuse it.** When you point back to an idea taught elsewhere, say it in plain words, not just by its house name (*settled-to-passing scale*). A name alone gives the reader nothing to hold.
 - **Keep titles apart from the sentence.** Put a page or lesson title in italics, or rephrase around it, so a title ending in *?* does not run into your own punctuation.
 - **One shape per column.** Every cell in a table column has the same grammatical form: all noun phrases, or all clauses.
 - **Write required points in your own words.** Where a rule asks a page to say something (when to leave a form out, which form to use when unsure), phrase it for that page. The same sentence on every page reads as boilerplate.
@@ -166,12 +126,7 @@ Write like a good tutorial in technical documentation: a teacher talking one sma
 |-------|--------|
 | "A pattern comes from other cases; clues come from this case." | "A pattern comes from other cases like this one, so you could say it before you even reach the stop. Clues come from the scene in front of you." |
 | "Hearing a sound yourself is your own senses." | "When you hear a sound yourself, your evidence is what you heard." |
-| "It marks the sentence as a guess, so the listener doesn't take it as news." | "It marks the sentence as a guess." |
-| "The word earns its place on painful guesses." | "Use it most on painful guesses." |
-| "next to the word it colors" | "next to the word it applies to" |
-| "it pays to fix it in memory now" | "later lessons rely on it, so learn it now" |
-| "Plain English loses that by the second sentence." | "In plain English, a listener takes the second sentence as something you saw." |
-| "`-l` ≈ lasting" in a sentence | "think of `-l` as *lasting*" |
+| How an imagined listener reacts: "It marks the sentence as a guess, so the listener doesn't take it as news." | What the form means: "It marks the sentence as a guess." |
 | "Both sentences use the same two roots and the same two letters. What changed is which noun carries which letter." (after a pair whose translations show it) | Before the pair: "Give the cat the `z` and the dog the `d`, and the cat is the one seeing." Nothing after it |
 | "The `/w/` word describes only the adjective right after it, so the dog is angry, and *very* says how angry." | "It describes the adjective right after it." |
 | "Moving a word keeps its letter, so it keeps its role." | "That's why you can move words without changing the meaning." |
@@ -277,7 +232,7 @@ Some house labels look like ordinary English. If a heading or a table column use
 
 Three table headers are defined once in [How to learn](../grammar/introduction.md#cues) and are not unpacked again on each page: **Use**, **Cue** (a memory aid), and **Same root as** (the everyday kind of that root, in its citation form).
 
-A fourth header matters to the tooling. The English helper reads every italic phrase in a column headed **English** as a search cue for that row's form. When the cells hold whole example phrases or sentences (*like a duck*, *Not Azozon?*) and not the English word that calls for the form, head the column **Example**: [which table columns give cues](procedures/english-helper.md#cue-columns).
+A column whose cells hold whole example phrases or sentences (*like a duck*, *Not Azozon?*), and not the English word that calls for the form, is headed **Example**, not **English** ([which table columns give cues](procedures/english-helper.md#cue-columns)).
 
 Intermediate and Advanced sections that finish a series may stay denser once Beginner has unpacked the terms. A later-stage new job still glosses any new label on first use.
 
