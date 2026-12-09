@@ -177,8 +177,12 @@ describe("scope traits agree with the row fields", () => {
     const attitude = withTraits("attitude", { reach: "clause", order: "text", layer: "remark", owner: "speaker", doubling: "free" });
     const sake = withTraits("sake", { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" }, { feeling: { owner: "speaker" } });
     assert.deepEqual(failures(rule(3), [attitude, sake]), []);
-    // Its member keeps owner speaker by its own escapes list; only the family row disagrees.
-    assert.deepEqual(failures(rule(3), [omit(attitude, "escapes")]), ["attitude: traits.owner is speaker, seat is body, escapes.holder is unset"]);
+    // Its speaker-attitude member keeps owner speaker by its own escapes list; the family row and its tone member,
+    // which lists no escapes, disagree.
+    assert.deepEqual(failures(rule(3), [omit(attitude, "escapes")]), [
+      "attitude: traits.owner is speaker, seat is body, escapes.holder is unset",
+      "attitude.tone: traits.owner is speaker, seat is body, escapes.holder is unset, escapes is empty",
+    ]);
     const feelingDropped = withTraits("sake", sake.traits!);
     assert.deepEqual(failures(rule(3), [feelingDropped]), ["sake.feeling: traits.owner is view, escapes lists carried"]);
   });

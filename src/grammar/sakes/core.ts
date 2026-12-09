@@ -14,7 +14,12 @@ export const grammar = {
       // `force × sake` is derived from this remark (`derive`, scope-profiles.ts: `escape:force`), not a pair exception.
       remark: { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["intention", "ability", "occasion"] }],
-      members: [{ id: "feeling", traits: { owner: "speaker" }, feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" }],
+      members: [
+        { id: "feeling", traits: { owner: "speaker" }, feeling: true, escapes: ["carried"], anchor: "how-you-feel.md#feeling-word" },
+        // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the
+        // family's traits with the `/ɡ/` form's.
+        { id: "whose-stake", anchor: "for-a-sake.md#whose-stake" },
+      ],
       // The six forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
         { key: "lexReading:sake", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped", note: "Met, unmet, motive, prescription. On `/th/` it is about the whole claim (`for-a-sake.md#whose-stake`); on `/ɡ/` it nests under its noun. A `bl-` is whose stake (`party`). Feeling words read here too (`how-you-feel.md#feeling-word`); after one whose urge moves you relative to someone (`e`, `o`, `u`), the `bl-` is the urge's landmark (`hosted`, `reading:feelingLandmark`)" },
