@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
-import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
+import { mainCheckoutRoot } from "./lib/token-report-story.ts";
+import { buildPrompt, claudeArgs, claudeEnv, finishOutput, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -93,6 +94,11 @@ describe("conduct arguments", () => {
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");
     assert.deepEqual(flags.slice(2), ["--agent", "conductor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
+    assert.deepEqual(claudeArgs(args, UUID, new Date(), false, "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
+  });
+
+  it("puts the unit worktrees' folder in the main checkout's tmp/worktrees", () => {
+    assert.equal(unitWorktreesDir(process.cwd()), join(mainCheckoutRoot(process.cwd()), "tmp", "worktrees"));
   });
 
   it("starts the process without AGENTS.md, keeping the rest of the environment", () => {

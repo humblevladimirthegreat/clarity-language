@@ -7,8 +7,9 @@
 //   --model     the conductor's model (default opus)
 //   --effort    the conductor's effort: low, medium, high, xhigh or max (default high)
 //
-// The process runs `--agent conductor` with `--permission-mode auto`, `--strict-mcp-config` and a
-// session id picked here, with CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 in its environment so it starts without
+// The process runs `--agent conductor` with `--permission-mode auto`, `--strict-mcp-config`, a
+// session id picked here and `--add-dir` the main checkout's tmp/worktrees/ (so a worker's Bash view of a file in its
+// unit worktree counts as a read for Edit), with CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 in its environment so it starts without
 // AGENTS.md (`claude -p --agent` ignores the agent file's `omitClaudeMd`), and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 // so `claude -p` waits for a running worker instead of terminating after 600s. The conductor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
 // the process runs with `--output-format json`: its result object goes to tmp/logs/conduct-<name>-phase-<N>.json, and its
@@ -33,7 +34,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
@@ -162,8 +163,20 @@ export function reportFields(text: string | null): Record<string, unknown> {
   return { outcome: found ? outcomes[found] : "failed", units_done: reportUnits(text), verify: last === "pass" || last === "fail" ? last : null };
 }
 
-/** The `claude` arguments for one conductor process; `last` says the phase is the plan's last. */
-export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), last = false): string[] {
+/**
+ * The folder unit worktrees go in: the main checkout's `tmp/worktrees/` (scripts/unit-worktree.ts). From a run
+ * worktree it lies outside the session's folder, where Claude Code does not count a Bash view of a file as a read, so
+ * a worker's Edit after `sed -n` is refused as unread unless the folder is added with `--add-dir`.
+ */
+export function unitWorktreesDir(root: string): string {
+  return join(mainCheckoutRoot(root), tmpRel("worktrees"));
+}
+
+/**
+ * The `claude` arguments for one conductor process; `last` says the phase is the plan's last, and `units` is
+ * the unit worktrees' folder (`unitWorktreesDir`), added to the session's folders so its workers' Bash views count as reads.
+ */
+export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), last = false, units?: string): string[] {
   return [
     "-p",
     buildPrompt(args, session, started, last),
@@ -180,6 +193,7 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
     "json",
     "--session-id",
     session,
+    ...(units ? ["--add-dir", units] : []),
   ];
 }
 
@@ -379,7 +393,9 @@ async function main(): Promise<void> {
     start: start.toISOString(),
     head_start: headStart,
   });
-  const child = spawn("claude", claudeArgs(args, session, start, last), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride), stdio: ["ignore", jsonFd, logFd] });
+  const units = unitWorktreesDir(REPO_ROOT);
+  mkdirSync(units, { recursive: true });
+  const child = spawn("claude", claudeArgs(args, session, start, last, units), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {
