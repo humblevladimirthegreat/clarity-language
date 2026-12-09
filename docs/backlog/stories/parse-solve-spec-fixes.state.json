@@ -1,19 +1,26 @@
 {
+  "phases": [
+    "1"
+  ],
+  "phase": "1",
+  "rest": false,
+  "small": true,
   "spent": [
     {
       "step": "planning",
       "points": 1,
       "usd": 2.38
+    },
+    {
+      "step": "planning",
+      "points": 0,
+      "usd": 1.22
     }
   ],
   "sessions": [
-    "5000caf1-6104-47d5-96cc-a70a28ad8c3d"
+    "5000caf1-6104-47d5-96cc-a70a28ad8c3d",
+    "5e853d5e-ae15-405a-9941-6aec61a10264"
   ],
-  "stop": {
-    "reason": "blocking decision before the first phase, in the Open decisions of `docs/backlog/epics/refining/follow-ups.md` on main: Story parse-solve-spec-fixes, part 1, step 4: a span after a bl- word with a host before it (`zanaxageran gorel bl<loans>.`, also `zazozon gorel bl@<Sam>.`) fails with blNoHost because hostedType (src/parse/mark-context.ts 476-503) never retypes a WritingSpanB token as hosted. No existing rejection names a body that cannot stand after bl- (blAfterRole/blNoHost name the host, blListItem is about lists, spanSlot says spans fill /b/), and the story says to stop rather than add a rejection id; the epic's design authority is none. Options: (a) accept a span as a bl- body (a grammar change, for its own story or epic); (b) reject it under a new id with a reservation row, an unassigned-reserved.md entry and a doc line; (c) drop step 4. Recommendation: (a), since a plain /b/ already takes the same span and a foreign name as a second label comes naturally. Take step 4 out of this story and write (a) up as an idea, so the other eight items, which need no decision, can run. Written into follow-ups.md's Open decisions (uncommitted).",
-    "at": "2026-12-08T22:18:26.304Z",
-    "parked": true
-  },
   "stops": 1,
   "takenUp": "2026-12-08T22:15:20.812Z"
 }
