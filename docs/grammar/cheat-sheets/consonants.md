@@ -66,6 +66,8 @@ On a grammar word, such as a stance word, a pointer or a pronoun, each ending br
 | [designated](/knowing#ending-traits) | `-n` | one fixed individual or a structure taken as one unit: a [name](/word-endings#named-n-beginner) or [title](/proper-names#titled-phrases); a [special](/pronouns#special-pronouns), [generic](/pronouns#generic-pronoun) or [topic](/topic#topic-pronoun) pronoun; a [stand-in](/stand-in-roles#speech-act-verbs)'s kind of content; a join made a [list verb](/list-verbs#list-verbs) or a [join-relation](/join-relations#join-relations) | `zazozon` *Azozon*, `zuwen` *I*, `zeyen` *one*, `zalen` *the topic*, `darn` *a statement*, `van` *include*, `gan` *including* | B–A |
 | [content scale](/word-endings), not a trait | `-l` / `-m` / `-n` | on an ordinary content word, which lexicon reading: concrete, published abstract, or a name | `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon* | B |
 
+<PageBreak />
+
 ### Exceptions {#ending-exceptions}
 <a id="n-not-a-name"></a>
 
@@ -84,8 +86,6 @@ On these words the ending does not follow its trait. Each row links the section 
 | `hrawum`, `hruwum` | [felt effort](/special-values#special-number-as-verb-and-adverb): *managed to, just*, *tried hard and didn't quite* | `-m` reports the effort, not a softer margin | A |
 | `yemel`, `yalazun` | [reaction](/speech-moves#interjections-reactions): *What a surprise!*; [call](/speech-moves#vocative): *Alazun!* | a `/y/` root word keeps its root's endings, and `/y/` + `-n` makes a call | B |
 
-<PageBreak />
-
 ## Other jobs {#other-jobs}
 
 The same letter can do a different **letter job**: where it sits in the word picks the job.
@@ -102,6 +102,8 @@ The same letter can do a different **letter job**: where it sits in the word pic
 | [`r`](/phonotactics#number-word-exception) after a role letter | `gragel` | starts a number word | I |
 
 `th` is one letter. Digit letters also start [digit syllables](/letter-names#letter-names).
+
+<PageBreak />
 
 ## Root-tail kinds {#root-kinds}
 
