@@ -32,6 +32,9 @@ const bash = (command: string, result?: string): Call => ({ name: "Bash", input:
 /** A subagent's transcript of the given type. */
 const sub = (type: string, calls: Call[]): Analysis => analyse(transcript(calls, { sub: true, id: `id-${type}`, type }));
 const close = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
+/** The fixture's procedures folder and its one page, which the bare name `proc` resolves to. */
+const PROCEDURES = ["docs", "meta", "procedures"].join("/");
+const PROC = `${PROCEDURES}/proc.md`;
 
 describe("token-report-meta-reads", () => {
   let root = "";
@@ -40,6 +43,8 @@ describe("token-report-meta-reads", () => {
     root = mkdtempSync(join(tmpdir(), "meta-reads-"));
     mkdirSync(join(root, "docs", "meta"), { recursive: true });
     writeFileSync(join(root, "docs", "meta", "a.md"), "line\n".repeat(20));
+    mkdirSync(join(root, PROCEDURES));
+    writeFileSync(join(root, PROC), "line\n".repeat(20));
     opts = { typeOf: (a) => (a.sub ? a.type : "conductor"), mainRoot: root };
   });
   after(() => rmSync(root, { recursive: true, force: true }));
@@ -54,7 +59,7 @@ describe("token-report-meta-reads", () => {
       assert.equal(type!.cost, 4 * 150);
       assert.equal(type!.pages.length, 1);
       const row = type!.pages[0]!;
-      assert.deepEqual({ page: row.page, calls: row.calls, whole: row.whole, range: row.range, outline: row.outline, tok: row.tok }, { page: "docs/meta/a.md", calls: 3, whole: 2, range: 1, outline: 0, tok: 1110 });
+      assert.deepEqual({ page: row.page, calls: row.calls, whole: row.whole, range: row.range, sections: row.sections, outline: row.outline, tok: row.tok }, { page: "docs/meta/a.md", calls: 3, whole: 2, range: 1, sections: 0, outline: 0, tok: 1110 });
       // Of four API calls, the first result is carried by two later ones, the second by one, the third by none.
       const inputs = a.toolCalls.map((c) => Math.ceil(JSON.stringify(c.input).length / 3.6));
       assert.ok(close(row.carry, inputs[0]! * 2.2 + 1000 * 2.1 + inputs[1]! * 2.1 + 100 * 2 + inputs[2]! * 2));
@@ -105,7 +110,33 @@ describe("token-report-meta-reads", () => {
       assert.equal(kind("cat > docs/meta/a.md"), null);
       assert.equal(kind("echo x >> AGENTS.md; git show HEAD; sed -i 's/a/b/' docs/meta/a.md; grep -n x AGENTS.md"), null);
       assert.equal(kind("cat > tmp/scratch/brief.md <<'EOF'\nnever edit AGENTS.md here\nEOF"), null);
-      assert.deepEqual(bashPrints("cd /wt\ncat a.md \\\n  b.md\nhead c.md"), [{ file: "a.md", kind: "whole" }, { file: "b.md", kind: "whole" }, { file: "c.md", kind: "range" }]);
+      assert.deepEqual(bashPrints("cd /wt\ncat a.md \\\n  b.md\nhead c.md", root), [{ file: "a.md", kind: "whole" }, { file: "b.md", kind: "whole" }, { file: "c.md", kind: "range" }]);
+    });
+
+    it("counts a resolver call: a page alone as an outline, tasks or ids as sections of each page named", () => {
+      const rows = (command: string) => metaReads([analyse(transcript([bash(command)]))], opts)[0]!.pages.map((p) => [p.page, p.calls, p.whole, p.range, p.sections, p.outline]);
+      assert.deepEqual(rows("npm run -s procedure -- a"), [["docs/meta/a.md", 1, 0, 0, 0, 1]]);
+      assert.deepEqual(rows("npm run procedure -- proc 2>&1 | tail -20"), [[PROC, 1, 0, 0, 0, 1]]);
+      assert.deepEqual(rows("npm run -s procedure -- proc write-story set-priority"), [[PROC, 1, 0, 0, 1, 0]]);
+      assert.deepEqual(rows(`cd ${root} && npm run -s procedure -- ./docs/meta/a.md write-story | head -80`), [["docs/meta/a.md", 1, 0, 0, 1, 0]]);
+      assert.deepEqual(rows("npm run -s procedure -- a#one proc#two a#three"), [["docs/meta/a.md", 1, 0, 0, 1, 0], [PROC, 1, 0, 0, 1, 0]]);
+      // A name with no page under procedures/ is a page of docs/meta/, as the resolver reads it.
+      assert.deepEqual(rows("npm run -s procedure -- gone#one"), [["docs/meta/gone.md", 1, 0, 0, 1, 0]]);
+      assert.deepEqual(rows("npm run -s procedure -- --edits docs/meta/a.md --runs backlog"), []);
+      assert.deepEqual(rows("npm run -s procedure -- --help"), []);
+      assert.deepEqual(rows("npm run -s procedure"), []);
+      assert.deepEqual(rows("npm run -s procedure -- a#"), []);
+      assert.deepEqual(bashPrints("npm run -s procedure -- a#one a#two proc#x; npm run -s procedure -- proc", root), [{ file: "docs/meta/a.md", kind: "sections" }, { file: PROC, kind: "sections" }, { file: PROC, kind: "outline" }]);
+    });
+
+    it("names a call that prints a page more than once by its fullest print: whole, range, sections, outline", () => {
+      const row = (command: string) => {
+        const p = metaReads([analyse(transcript([bash(command)]))], opts)[0]!.pages[0]!;
+        return [p.calls, p.whole, p.range, p.sections, p.outline];
+      };
+      assert.deepEqual(row("npm run -s outline -- docs/meta/a.md; npm run -s procedure -- a write-story"), [1, 0, 0, 1, 0]);
+      assert.deepEqual(row("npm run -s procedure -- a#one; sed -n '1,9p' docs/meta/a.md"), [1, 0, 1, 0, 0]);
+      assert.deepEqual(row("npm run -s procedure -- a; npm run -s procedure -- a#one"), [1, 0, 0, 1, 0]);
     });
 
     it("counts a Bash call that prints two meta pages once for each, splitting its tokens and carry", () => {
@@ -149,10 +180,10 @@ describe("token-report-meta-reads", () => {
       assert.deepEqual(cells(lines[3]!), ["conductor", "1", "0k", "0k", "0.0%"]);
       assert.match(cells(lines[1]!)[4]!, /^\d+\.\d%$/);
       assert.equal(cells(lines[4]!)[2], "1k");
-      assert.equal(lines[5], "  reviewer: page, calls, whole, range, outline, result tokens, carry");
-      assert.deepEqual(lines.slice(6, 8).map((l) => cells(l).slice(0, 6)), [["AGENTS.md", "1", "1", "0", "0", "60k"], ["docs/meta/a.md", "1", "0", "1", "0", "4k"]]);
-      assert.equal(lines[8], "  worker: page, calls, whole, range, outline, result tokens, carry");
-      assert.deepEqual(cells(lines[9]!).slice(0, 6), ["docs/meta/a.md", "2", "1", "1", "0", "21k"]);
+      assert.equal(lines[5], "  reviewer: page, calls, whole, range, sections, outline, result tokens, carry");
+      assert.deepEqual(lines.slice(6, 8).map((l) => cells(l).slice(0, 7)), [["AGENTS.md", "1", "1", "0", "0", "0", "60k"], ["docs/meta/a.md", "1", "0", "1", "0", "0", "4k"]]);
+      assert.equal(lines[8], "  worker: page, calls, whole, range, sections, outline, result tokens, carry");
+      assert.deepEqual(cells(lines[9]!).slice(0, 7), ["docs/meta/a.md", "2", "1", "1", "0", "0", "21k"]);
       assert.equal(lines[10], "  largest meta pages over all types: carry, result tokens, calls, page, read by");
       assert.deepEqual(lines.slice(11, 13).map((l) => cells(l).slice(1)), [["60k", "1", "AGENTS.md", "reviewer"], ["25k", "3", "docs/meta/a.md", "worker,", "reviewer"]]);
       assert.match(lines[13]!, /^ {2}counted: tool reads only .*AGENTS\.md as every session loads it.*system prompt/);
@@ -164,7 +195,7 @@ describe("token-report-meta-reads", () => {
       const calls = Array.from({ length: 12 }, (_, i) => read(join(root, `docs/meta/p${String(i).padStart(2, "0")}.md`), {}, text(1000 * (12 - i))));
       const worker = sub("worker", calls);
       const lines = metaReadLines([worker], opts);
-      const at = lines.indexOf("  worker: page, calls, whole, range, outline, result tokens, carry");
+      const at = lines.indexOf("  worker: page, calls, whole, range, sections, outline, result tokens, carry");
       assert.deepEqual(lines.slice(at + 1, at + 11).map((l) => l.trim().split(/\s+/)[0]), Array.from({ length: 10 }, (_, i) => `docs/meta/p${String(i).padStart(2, "0")}.md`));
       const restCarry = worker.toolCalls[10]!.carry + worker.toolCalls[11]!.carry;
       assert.equal(lines[at + 11], `    and 2 more pages: carry ${Math.round(restCarry / 1000)}k`);
@@ -173,8 +204,16 @@ describe("token-report-meta-reads", () => {
       assert.equal(lines.length - largest - 2, 10);
 
       const three = metaReadLines([worker], { ...opts, top: 3 });
-      const at3 = three.indexOf("  worker: page, calls, whole, range, outline, result tokens, carry");
+      const at3 = three.indexOf("  worker: page, calls, whole, range, sections, outline, result tokens, carry");
       assert.match(three[at3 + 4]!, /^ {4}and 9 more pages: carry \d+k$/);
+    });
+
+    it("prints a resolver call under sections, between range and outline", () => {
+      const worker = sub("worker", [bash("npm run -s procedure -- proc write-story", text(2000)), bash("npm run -s procedure -- proc#one", text(1000)), bash("npm run -s procedure -- proc", text(100)), bash(`sed -n 1,9p ${PROC}`, text(900))]);
+      const lines = metaReadLines([worker], opts);
+      const at = lines.indexOf("  worker: page, calls, whole, range, sections, outline, result tokens, carry");
+      assert.deepEqual(lines[at + 1]!.trim().split(/\s+/).slice(0, 7), [PROC, "4", "0", "1", "2", "1", "4k"]);
+      assert.match(lines.at(-1)!, /^ {2}counted: tool reads only .*outline or procedure with a page\)/);
     });
 
     it("prints a total and no page when nothing was read", () => {
