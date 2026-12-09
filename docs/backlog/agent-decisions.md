@@ -21,3 +21,7 @@ Each finished epic's *Decided by agent* entries, and each lone story's plan's, m
 ## epic `shared-interpretation.md`, 2026-12-08
 
 *Decided by agent** (`shared-interpretation.md`): 2026-12-07, a lone `yul` is the kind *task* and `yul yal` a *norm* (more-turn-words.md's stacked-acts table puts `yul yal` beside `yol yal`), medium, not flagged, `90d4784ca`; 2026-12-07, only the speaker who gave an order withdraws it with a later *don't*, and only toward the same named listener, medium, not flagged, `df8531962`; 2026-12-07, in `who-knows-what.md` a REPORTED source gives `told` access when `commitment` for that source is *yes*, since its match is never plain (rewording that epic's user decision 1), high, not flagged, `c3a09833a`.
+
+## epic `executable-grammar-tables.md`, 2026-12-09
+
+*Decided by agent**, not yet reviewed by the user, moved here from the deleted plan: 2026-12-03, a numeric prefix the word grammar rejects is a rejection row marked *no word* (an optional field, as `noSpelling` is), not a new `REJECTIONS` id, and E4 tests the word grammar against those rows instead of deleting a check, since `word.peggy` raises no rejection id (M5, option (a)); medium, not flagged; commit `c8705c0b`.
