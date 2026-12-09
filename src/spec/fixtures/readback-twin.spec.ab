@@ -1,0 +1,10 @@
+# Read-back summary fixture (src/spec/readback.test.ts): readback-twin-spec.spec.ab's `x2` word for word, then a
+# sentence that matches `x1` only by its claim. `x1` matches the copy too, and comes first in the spec.
+
+@ s1
+zanaxohahan begayaxeyel dunom voboham.
+= The library sends a member a reminder.
+
+@ s2
+zanaxohahan begayaxeyel dunom voboham hwoval.
+= Policy allows the library to send a member a reminder.

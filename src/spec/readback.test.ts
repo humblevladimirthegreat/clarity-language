@@ -68,4 +68,10 @@ describe("readback", () => {
     );
     assert.deepEqual(r.extra, []);
   });
+
+  it("pairs a spec sentence with its word-for-word copy, though an earlier spec sentence's claim matches the copy too", async () => {
+    const r = await readback(read("twin-spec"), read("twin"));
+    assert.deepEqual(pairsOf(r), ["x1~s2 different", "x2~s1 same"]);
+    assert.deepEqual([r.missing, r.extra], [[], []]);
+  });
 });
