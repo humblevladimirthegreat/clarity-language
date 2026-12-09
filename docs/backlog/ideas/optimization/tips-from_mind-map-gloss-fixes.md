@@ -19,26 +19,3 @@ The run took about 20 minutes and 2.4M weighted tokens ($7.63). Planning took 6 
 
 1. **Where should sketch 2's rule go?** (a) `planner.md`, survey step 3, which the planner always reads. (b) A sentence in `planning.md`, as procedure wording about how an agent searches, which would be within the unattended envelope; but the planner reads `planning.md` only up to *Writing the plan*, and no section there covers its research. **Recommendation:** (a), medium confidence.
 2. **The triage ruled out entries this run exercised.** The retro pack typed all three sessions `unknown`, with no phase sessions and no phase reports (the `loadStoryRun` item already in `follow-ups.md`, retro of `verify-worktree-fixes.md`). So the `planner:` and `conductor:` probes could not match. OPT-032's trigger was met (finding 1), and the P1 conductor ran a consolidation (`consolidate-mmgf-p1.py`, calls 26 and 27), which OPT-036's probe names. The watch lines below copy the triage's verdicts unchanged, as the retro procedure requires. **Recommendation:** the user should rejudge OPT-032 (`promote`) and OPT-036 for this run. Confidence: medium.
-
-## Ledger watch
-
-OPT-025: not exercised, the 5 matched worker calls (A2 1, B3 2, B4 2) looked up `tsc` or `vue-tsc` errors in `verify-last.log`, not a `no verdict` sentence
-OPT-026: not exercised, a queue run has no runner session; the planner read `queues.md` by its outline and one 36-line range
-OPT-003: not exercised, probe matched nothing
-OPT-011: not exercised, probe matched nothing
-OPT-016: not exercised, probe matched nothing
-OPT-017: not exercised, probe matched nothing
-OPT-018: not exercised, probe matched nothing
-OPT-023: not exercised, probe matched nothing
-OPT-024: not exercised, probe matched nothing
-OPT-027: not exercised, probe matched nothing
-OPT-030: not exercised, probe matched nothing
-OPT-031: not exercised, probe matched nothing
-OPT-032: not exercised, probe matched nothing
-OPT-034: not exercised, probe matched nothing
-OPT-035: not exercised, probe matched nothing
-OPT-036: not exercised, probe matched nothing
-OPT-037: not exercised, probe matched nothing
-OPT-038: not exercised, probe matched nothing
-OPT-039: not exercised, probe matched nothing
-OPT-040: not exercised, probe matched nothing
