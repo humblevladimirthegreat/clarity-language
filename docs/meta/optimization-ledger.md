@@ -209,6 +209,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -382,6 +383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -489,6 +491,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -536,6 +539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -582,6 +586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -706,6 +711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -743,6 +749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -780,6 +787,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, the 5 matched worker calls (A2 1, B3 2, B4 2) looked up `tsc` or `vue-tsc` errors in `verify-last.log`, not a `no verdict` sentence
   - standing-refill-on-demand 2026-12-08: not exercised, one worker grep of `verify-last.log` (C1), no search for a `no verdict` sentence in any of 14 workers
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, the matched verify-log greps (U1 6, U2 3, U3 6, U4 3) looked for the 16 `lint ageben` keys, not a `no verdict` sentence
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, the matched verify-log greps (U1, U3, U6) looked for the 16 `lint ageben` keys, not for a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -814,6 +822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, a queue run has no runner session; the planner read `queues.md` by its outline and one 36-line range
   - standing-refill-on-demand 2026-12-08: not exercised, a queue run with no runner session transcript to judge
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, a queue run with no runner session
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, no runner session in this run-queue run; the planner and conductors read procedure pages in slices
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -849,6 +858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -920,6 +930,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, C1 and E2 read `scripts/run-queue.ts` (1502 lines), `run-queue.test.ts` (1689) and `runner-ui/page.ts` (1099) only in targeted slices, at most 290 lines, never whole or in consecutive ranges
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -950,6 +961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -979,6 +991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -1018,6 +1031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -1029,7 +1043,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner `brief --phase` runs that print the advice line: whether the planner then split the unit, moved its tests, or added a reason clause on its line, and whether the units with the line still needed continuations
 - **Harm:** planners that split units one worker would have finished (the tag was wrong twice before: a unit of generated pages, a unit of 16 files), or that merge items or drop files from **May edit** to clear the tag
 - **Probe:** `planner: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - runner-story-stage 2026-12-08: helped, `brief` printed the advice line for R1 (29 files); the planner added a reason on R1's line (call 23), and R1 finished in one worker (15 calls, 128k) with no continuation
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
@@ -1041,6 +1055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -1064,6 +1079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-037 Name one owner for a mapping that two units of a phase both need
 
@@ -1075,7 +1091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** plans whose units of one phase each build the same mapping or format: whether the plan names one function for it, and conductor fixes after the merge that reconcile two builders
 - **Harm:** planners that spend research calls hunting shared mappings, or that add a phase or an earlier unit only to hold a small helper
 - **Probe:** `conductor: edit src/**` or `conductor: edit scripts/**` or `conductor: bash /(python3? -|node -e)[\s\S]*['"](src|scripts)\/[\w\/.-]+\.(ts|mjs)['"]|sed -i[^\n]* (src|scripts)\/\S+\.(ts|mjs)/`
-- **Status:** deferred: a later retro finds another phase whose units each built the same mapping or format and needed a conductor fix after the merge
+- **Status:** dormant (was deferred: a later retro finds another phase whose units each built the same mapping or format and needed a conductor fix after the merge)
 - **Runs:**
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
@@ -1086,6 +1102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-038 Workers cap a flake reproduction at 3 runs
 
@@ -1106,6 +1123,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1124,6 +1142,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1140,6 +1159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - mind-map-gloss-fixes 2026-12-08: not exercised, probe matched nothing
   - standing-refill-on-demand 2026-12-08: not exercised, probe matched nothing
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1154,6 +1174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
+  - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1167,6 +1188,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /lint.ageben/` or `report /lint ageben.*(baseline|new)/i`
 - **Status:** trial
 - **Runs:**
+  - realizer-gaps-stances-joins 2026-12-09: helped, the note printed in 5 of 7 unit verifies (U3, U4, U5, U7, S1). U4, U5, U7 and S1 moved on with 0 extra calls. U1 and U6 piped verify through `tail -15`, which cut the summary and the note off the top. They and U3 spent 3, 2 and 2 calls on it (about 32k weighted), against about 135k across 5 agents in the run before
 
 ### OPT-043 brief warns when a plan's checks repeat a check
 
