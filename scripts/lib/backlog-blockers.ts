@@ -13,8 +13,7 @@ export type Blocker = { kind: "parked"; on: "story" | "epic"; park: Park } | { k
 
 /**
  * What blocks the story of `record`, whose epic's record is `epic` (null for a lone story or an epic with no record):
- * its park unless lifted, its epic's park unless lifted, its stop, its hold, in that order. A done story has none. A
- * stop that marks a decision as `parked` reads as a stop.
+ * its park unless lifted, its epic's park unless lifted, its stop, its hold, in that order. A done story has none.
  */
 export function blockers(record: StoryRecord, epic: EpicRecord | null): Blocker[] {
   const out: Blocker[] = [];

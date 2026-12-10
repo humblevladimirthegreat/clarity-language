@@ -32,11 +32,8 @@ export const stepCostSchema = z.strictObject({
   model: z.string().optional(),
 });
 
-/**
- * Why the runner stopped on a story; cleared when the story goes on. `parked`: a blocking decision, which the runner
- * passes over to run the other stories until the decision is settled.
- */
-export const stopSchema = z.strictObject({ reason: z.string(), at: z.string(), parked: z.boolean().optional() });
+/** Why the runner stopped on a story; cleared when the story goes on. */
+export const stopSchema = z.strictObject({ reason: z.string(), at: z.string() });
 
 /** How sure a write-up is of its recommendation, when it names one. */
 export const CONFIDENCES = ["high", "medium", "low"] as const;
@@ -90,15 +87,6 @@ export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
  * phase (`drift`), among `whys`; `at` is when it was held (an ISO date).
  */
 export const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
-
-/**
- * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: a rebase onto
- * main whose verify is still owed (`unverified`: a resumed merge runs that verify first, with no rebase), the rebase
- * onto main with its verify done or not needed (`rebased`), the merge commit, the fold of the run state, and the
- * removal of the worktree and the branch. A rebase that main moved past again goes back from `rebased` to
- * `unverified` when its verify is owed.
- */
-export const MERGE_STEPS = ["unverified", "rebased", "merged", "folded", "cleaned"] as const;
 
 /** The steps of the end of a story, in their order: what a finishing story's journal entry (`end`) names as about to run. */
 export const JOURNAL_STEPS = ["audit", "retro", "optimize", "rebase", "verify", "merge", "fold", "cleanup"] as const;

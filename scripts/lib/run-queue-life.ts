@@ -20,7 +20,6 @@ import {
   type JournalEntry,
   journalEntrySchema,
   JOURNAL_STEPS,
-  MERGE_STEPS,
   type NewPark,
   type Park,
   parkSchema,
@@ -38,34 +37,6 @@ type Refill = z.infer<typeof refillSchema>;
 
 // ---------------------------------------------------------------------------
 // The lifecycle
-
-export { MERGE_STEPS };
-/** A step of a merge, as a `finishing` run's `merge` records the last one that ended, in `MERGE_STEPS`' order. */
-export type MergeStep = (typeof MERGE_STEPS)[number];
-
-/**
- * How far a merge has come: 0 before its first step ended, else one more than the place in `MERGE_STEPS` of `step`,
- * the last that ended, so a resumed merge goes on from the step after it. `unverified`, a rebase whose verify is
- * owed, comes before `rebased`.
- */
-export function mergeProgress(step: MergeStep | undefined): number {
-  switch (step) {
-    case undefined:
-      return 0;
-    case "unverified":
-      return 1;
-    case "rebased":
-      return 2;
-    case "merged":
-      return 3;
-    case "folded":
-      return 4;
-    case "cleaned":
-      return 5;
-    default:
-      return assertNever(step, "merge step");
-  }
-}
 
 /**
  * What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, how
@@ -132,7 +103,6 @@ const finishingSchema = z.strictObject({
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
   refill: refillSchema.optional(),
-  merge: z.enum(MERGE_STEPS).optional(),
   end: journalEntrySchema(JOURNAL_STEPS).optional(),
   reloadOwed: reloadOwedSchema.optional(),
   stop: stopSchema.optional(),
@@ -315,9 +285,9 @@ export function toFinishing(run: StoryRun<Running>): StoryRun<Finishing> {
   return withLife(run, { ...kept, status: "finishing", ...(held && held.why !== "drift" ? { held: { ...held, why: held.why } } : {}) });
 }
 
-/** A merged story: its phase, merge step, journal entry, stop, park and hold go; its history and a reload owed stay. */
+/** A merged story: its phase, journal entry, stop, park and hold go; its history and a reload owed stay. */
 export function toDone(run: StoryRun<Finishing>): StoryRun<Done> {
-  const { status: _status, phase: _phase, rest: _rest, merge: _merge, end: _end, stop: _stop, park: _park, held: _held, ...kept } = run.life;
+  const { status: _status, phase: _phase, rest: _rest, end: _end, stop: _stop, park: _park, held: _held, ...kept } = run.life;
   return withLife(run, { ...kept, status: "done" });
 }
 
@@ -336,10 +306,10 @@ export function liftHold<L extends Open>(run: StoryRun<L>): StoryRun<L> {
   return withLife(run, life as L);
 }
 
-/** Story `run` stopped at `at`, for `reason`; `parked` for a blocking decision the runner passes over. Its `stops` count goes up by one. */
-export function recordStop<L extends Open>(run: StoryRun<L>, reason: string, at: Date, parked = false): StoryRun<L> {
+/** Story `run` stopped at `at`, for `reason`. Its `stops` count goes up by one. */
+export function recordStop<L extends Open>(run: StoryRun<L>, reason: string, at: Date): StoryRun<L> {
   const stops = (run.life.stops ?? 0) + 1;
-  return withLife(run, { ...run.life, stops, stop: { reason, at: at.toISOString(), ...(parked ? { parked: true } : {}) } });
+  return withLife(run, { ...run.life, stops, stop: { reason, at: at.toISOString() } });
 }
 
 /** Story `run` going on: its stop cleared, its `stops` count kept. */
@@ -418,10 +388,6 @@ export function setRefill<L extends Running | Finishing>(run: StoryRun<L>, refil
   return withLife(run, { ...run.life, refill: { ...refill } });
 }
 
-/** Step `step` of `run`'s merge ended, so a resumed merge goes on from the one after it. */
-export function toMergeStep(run: StoryRun<Finishing>, step: MergeStep): StoryRun<Finishing> {
-  return withLife(run, { ...run.life, merge: step });
-}
 
 /**
  * Step `entry.step` of `run`'s end about to run, recorded in its journal (`end`): a later step, or the recorded one

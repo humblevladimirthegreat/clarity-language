@@ -531,6 +531,7 @@ describe("the upgrade from version 2 to 3", () => {
     stopped: { life: { status: "running", stop: { reason: "the phase failed", at }, stops: 1 }, priority: null, skipRetro: false, created: "2026-01-03T00:00:00.000Z", staged: {} },
     "not-parked": { life: { status: "todo", stop: { reason: "no budget", at, parked: false } }, priority: null, skipRetro: false, created: "2026-01-04T00:00:00.000Z", staged: {} },
     plain: { life: { status: "done" }, priority: null, skipRetro: true, created: "2026-01-05T00:00:00.000Z", staged: {} },
+    merging: { life: { status: "finishing", phases: ["1"], merge: "merged", stop: { reason: "the merge failed", at } }, priority: null, skipRetro: false, created: "2026-01-06T00:00:00.000Z", staged: {} },
   });
   const oldDump = (stories: Record<string, unknown> = oldStories()): StoreDump => ({ ...sampleDump(), version: 2, stories, epics: { "e.md": { priority: null } } });
 
@@ -564,6 +565,8 @@ describe("the upgrade from version 2 to 3", () => {
       life.park = park((life.stop as { reason: string }).reason);
       delete life.stop;
     }
+    delete (want["not-parked"]!.life.stop as Record<string, unknown>).parked;
+    delete want.merging!.life.merge;
     assert.deepEqual(after, { ...oldDump(want), version: 3 });
 
     const stories = after.stories as Record<string, { life: Record<string, unknown> }>;
@@ -573,6 +576,14 @@ describe("the upgrade from version 2 to 3", () => {
     assert.deepEqual(stories.stopped!.life.stop, { reason: "the phase failed", at });
     assert.ok(!("park" in stories.stopped!.life));
     assert.ok(!("park" in stories["not-parked"]!.life));
+    assert.deepEqual(stories["not-parked"]!.life.stop, { reason: "no budget", at });
+  });
+
+  it("deletes a finishing story's merge step and keeps its stop, so the resume's git check carries it on", () => {
+    const file = oldStore(oldDump());
+    upgradeStore(file, { version: 3 });
+    const life = (dumpOf(file, 3).stories as Record<string, { life: Record<string, unknown> }>).merging!.life;
+    assert.deepEqual(life, { status: "finishing", phases: ["1"], stop: { reason: "the merge failed", at } });
   });
 
   it("changes nothing when it is run a second time", () => {

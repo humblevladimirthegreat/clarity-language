@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type NewPark, type Park } from "./backlog-schemas.ts";
-import { type Life, MERGE_STEPS, parkOf } from "./run-queue-life.ts";
+import { type Life, parkOf } from "./run-queue-life.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
 const AT = "2026-12-07T10:00:00.000Z";
@@ -70,11 +70,6 @@ describe("a story's walk through the commands", () => {
     at = apply(at, { kind: "finishing", id: "s" });
     assert.deepEqual(at, record({ status: "finishing", ...history, phase: "2", rest: false }));
 
-    for (const step of MERGE_STEPS) {
-      at = apply(at, { kind: "merge-step", id: "s", step });
-      assert.deepEqual(at, record({ status: "finishing", ...history, phase: "2", rest: false, merge: step }));
-    }
-
     at = apply(at, { kind: "done", id: "s" });
     assert.deepEqual(at, record({ status: "done", ...history }));
   });
@@ -137,8 +132,8 @@ describe("each command", () => {
   });
 
   it("stops a story, counting its stops, and clears the stop", () => {
-    let at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open", parked: true }, "watcher");
-    assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1, stop: { reason: "a decision is open", at: AT, parked: true } });
+    let at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open" }, "watcher");
+    assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1, stop: { reason: "a decision is open", at: AT } });
     at = apply(at, { kind: "stop-cleared", id: "s" }, "user");
     assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1 });
     at = apply(at, { kind: "stopped", id: "s", reason: "verify failed" }, "runner", LATER);
@@ -432,7 +427,6 @@ const samples: Sample = (() => {
     "phase-ended": { from: story(running), command: { kind: "phase-ended", id: "s", spent, next: null } },
     "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: "1", next: "2" } },
     finishing: { from: story(running), command: { kind: "finishing", id: "s" } },
-    "merge-step": { from: story(finishing), command: { kind: "merge-step", id: "s", step: "rebased" } },
     "step-begun": { from: story(finishing), command: { kind: "step-begun", id: "s", step: "audit", main: "m1", tip: "t1", at: AT } },
     "reload-owed": { from: story(done), command: { kind: "reload-owed", id: "s", why: "w", at: AT } },
     reloaded: { from: story({ ...done, reloadOwed: { why: "w", at: T0 } }), command: { kind: "reloaded", id: "s" } },
@@ -471,7 +465,6 @@ const RUN_KINDS = [
   "phase-ended",
   "phase-skipped",
   "finishing",
-  "merge-step",
   "step-begun",
   "reload-owed",
   "done",

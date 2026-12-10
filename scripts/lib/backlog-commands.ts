@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { HOLD_WHYS, JOURNAL_STEPS, MERGE_STEPS, newParkSchema, type Park, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
 import {
   type Cloud,
   cloudHeldSchema,
@@ -56,7 +56,6 @@ import {
   takeUp,
   toDone,
   toFinishing,
-  toMergeStep,
   toPhase,
   toPlanned,
   toRunning,
@@ -96,8 +95,6 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("phase-skipped"), id, finished: z.string(), next }),
   /** A running story's phases done, its merge to start. */
   z.strictObject({ kind: z.literal("finishing"), id }),
-  /** A step of a finishing story's merge ended. */
-  z.strictObject({ kind: z.literal("merge-step"), id, step: z.enum(MERGE_STEPS) }),
   /**
    * Step `step` of a finishing story's end about to run, with the commit ids of `main` and the branch tip and when it
    * began (`at`): its journal entry, which replaces the one before. Refused for a step before the recorded one.
@@ -118,8 +115,8 @@ export const commandSchema = z.discriminatedUnion("kind", [
   /** An open story held for story `for` to merge, on `paths`. */
   z.strictObject({ kind: z.literal("held"), id, for: z.string().min(1), paths: z.array(z.string()), why: z.enum(HOLD_WHYS) }),
   z.strictObject({ kind: z.literal("hold-lifted"), id }),
-  /** An open story stopped; `parked` for a blocking decision the runner passes over. */
-  z.strictObject({ kind: z.literal("stopped"), id, reason: z.string(), parked: z.boolean().optional() }),
+  /** An open story stopped. */
+  z.strictObject({ kind: z.literal("stopped"), id, reason: z.string() }),
   z.strictObject({ kind: z.literal("stop-cleared"), id }),
   /** A story or an epic parked on the user's decisions, none answered yet; refused while it has a park. Its stop and hold stay. */
   z.strictObject({ kind: z.literal("parked"), subject: subjectSchema, park: newParkSchema }),
@@ -240,7 +237,6 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "phase-ended": true,
   "phase-skipped": true,
   finishing: true,
-  "merge-step": true,
   "step-begun": true,
   "reload-owed": true,
   reloaded: false,
@@ -337,8 +333,6 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       });
     case "finishing":
       return life(c.id, (r) => toFinishing(narrow(r, "running")));
-    case "merge-step":
-      return life(c.id, (r) => toMergeStep(narrow(r, "finishing"), c.step));
     case "step-begun":
       return life(c.id, (r) => beginStep(narrow(r, "finishing"), { step: c.step, main: c.main, tip: c.tip, at: c.at }));
     case "reload-owed":
@@ -363,7 +357,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
     case "hold-lifted":
       return life(c.id, (r) => liftHold(asOpen(r)));
     case "stopped":
-      return life(c.id, (r) => recordStop(asOpen(r), c.reason, new Date(ctx.at), c.parked ?? false));
+      return life(c.id, (r) => recordStop(asOpen(r), c.reason, new Date(ctx.at)));
     case "stop-cleared":
       return life(c.id, (r) => clearStop(asOpen(r)));
     case "parked": {

@@ -96,18 +96,28 @@ function spentIdsAndNoCloudLog(store: StoreUpgrade): void {
 /**
  * The step from version 2: each story whose `life.stop` has `parked: true` gets a `life.park` made by a phase at the
  * stop's time, with one decision, the stop's reason, that has no recommendation and no confidence; the stop is
- * deleted. It works on the stored JSON; every other story is not rewritten. Throws on a parked stop whose `at` or
- * `reason` is not a string, so the upgrade leaves such a store as it was.
+ * deleted. Any other stop keeps its time and reason and loses its `parked` key. A finishing story's `life.merge`, the
+ * last merge step that ended, is deleted: a resumed merge reads how far it came from git (the already-merged check),
+ * not from the record. It works on the stored JSON; every other story is not rewritten. Throws on a parked stop whose
+ * `at` or `reason` is not a string, so the upgrade leaves such a store as it was.
  */
 function parkedStopsToParks(store: StoreUpgrade): void {
   for (const [id, record] of Object.entries(store.records().stories)) {
     if (!isObject(record) || !isObject(record.life)) continue;
-    const { stop, ...life } = record.life;
-    if (!isObject(stop) || stop.parked !== true) continue;
-    if (typeof stop.at !== "string" || typeof stop.reason !== "string") {
-      throw new Error(`the stored story ${id}: life.stop is parked but has no time or reason`);
+    const { stop, merge, ...life } = record.life;
+    const flagged = isObject(stop) && "parked" in stop;
+    if (!flagged && merge === undefined) continue;
+    if (isObject(stop) && stop.parked === true) {
+      if (typeof stop.at !== "string" || typeof stop.reason !== "string") {
+        throw new Error(`the stored story ${id}: life.stop is parked but has no time or reason`);
+      }
+      life.park = { at: stop.at, by: "phase", decisions: [{ n: 1, text: stop.reason, recommendation: null, confidence: null }] };
+    } else if (isObject(stop)) {
+      const { parked: _parked, ...kept } = stop;
+      life.stop = kept;
+    } else if (stop !== undefined) {
+      life.stop = stop;
     }
-    life.park = { at: stop.at, by: "phase", decisions: [{ n: 1, text: stop.reason, recommendation: null, confidence: null }] };
     store.put({ kind: "story", id }, { ...record, life });
   }
 }

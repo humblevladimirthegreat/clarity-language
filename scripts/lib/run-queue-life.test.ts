@@ -16,8 +16,6 @@ import {
   type Life,
   markStarted,
   markTrimmed,
-  MERGE_STEPS,
-  mergeProgress,
   nextSpentId,
   type Finishing,
   oweReload,
@@ -28,7 +26,6 @@ import {
   type StoryRun,
   takeUp,
   toDone,
-  toMergeStep,
   toFinishing,
   toPhase,
   toPlanned,
@@ -89,7 +86,7 @@ describe("the transitions", () => {
     const drifted = holdFor(moved, "b", ["x.ts"], "drift", NOW);
     const finishing = toFinishing(drifted);
     assert.equal(finishing.life.held, undefined);
-    const done = toDone({ ...finishing, life: { ...finishing.life, merge: "cleaned" } });
+    const done = toDone(finishing);
     steps.push(todo, planned, running, moved, drifted, finishing, done);
     for (const step of steps) assert.deepEqual(issues(step), [], step.life.status);
     assert.deepEqual(Object.keys(done.life).sort(), ["finished", "phases", "status", "takenUp"]);
@@ -97,15 +94,15 @@ describe("the transitions", () => {
   });
 
   it("hold, lift, stop and clear on the open variants", () => {
-    const finishing = run<Finishing>("s", { status: "finishing", merge: "rebased" });
+    const finishing = run<Finishing>("s", { status: "finishing" });
     const held = holdFor(finishing, "b", ["x.ts"], "overlaps", NOW);
     assert.deepEqual(held.life.held, { by: "b", paths: ["x.ts"], why: "overlaps", at: "2026-12-07" });
     // @ts-expect-error a drift hold on a finishing run: its phases are done, so only a planning hold may be on it
     holdFor(finishing, "b", [], "drift", NOW);
     assert.throws(() => holdFor(finishing, "s", [], "footprint", NOW), /never held for itself/);
     assert.equal(liftHold(held).life.held, undefined);
-    const stopped = recordStop(held, "the merge failed", NOW, true);
-    assert.deepEqual(stopped.life.stop, { reason: "the merge failed", at: NOW.toISOString(), parked: true });
+    const stopped = recordStop(held, "the merge failed", NOW);
+    assert.deepEqual(stopped.life.stop, { reason: "the merge failed", at: NOW.toISOString() });
     assert.deepEqual(issues(stopped), []);
     assert.equal(clearStop(stopped).life.stop, undefined);
   });
@@ -134,14 +131,14 @@ describe("the transitions", () => {
     assert.equal(toPlanned(planned, { phases: ["P1"], small: false, carryover: "s-more" }).life.carryover, "s-more");
     const running = toRunning(again);
     const finishing = toFinishing(running);
-    const done = toDone({ ...finishing, life: { ...finishing.life, merge: "cleaned" } });
+    const done = toDone(finishing);
     for (const step of [again, running, finishing, done]) {
       assert.deepEqual([step.life.stops, step.life.carryover], [1, "s-rest"], step.life.status);
       assert.deepEqual(issues(step), [], step.life.status);
     }
   });
 
-  it("record a phase's start, cost, next phase, refill and merge step, each a value the schema takes", () => {
+  it("record a phase's start, cost, next phase and refill, each a value the schema takes", () => {
     const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
     const started = markStarted(running);
     assert.equal(started.life.rest, true);
@@ -149,8 +146,8 @@ describe("the transitions", () => {
     assert.deepEqual(costed.life.costs, [{ phase: "P1", units: 2, delta: 3 }]);
     const moved = toPhase(costed, "P2");
     assert.deepEqual([moved.life.phase, moved.life.rest], ["P2", false]);
-    const finishing = toMergeStep(setRefill(toFinishing(moved), { at: "2026-12-07", written: 1, auto: 0 }), "merged");
-    assert.deepEqual([finishing.life.merge, finishing.life.refill], ["merged", { at: "2026-12-07", written: 1, auto: 0 }]);
+    const finishing = setRefill(toFinishing(moved), { at: "2026-12-07", written: 1, auto: 0 });
+    assert.deepEqual(finishing.life.refill, { at: "2026-12-07", written: 1, auto: 0 });
     for (const step of [started, costed, moved, finishing]) assert.deepEqual(issues(step), [], step.life.status);
   });
 
@@ -236,12 +233,5 @@ describe("backlogProblems", () => {
     const at = "2026-12-07T10:00:00.000Z";
     const runs: StoryRun[] = [run("a", { status: "todo", takenUp: at }), run("b", { status: "todo", takenUp: at }), run("c", { status: "done", takenUp: at })];
     assert.deepEqual(backlogProblems(runs), [`takenUp ${at} is shared by a, b`]);
-  });
-});
-
-describe("mergeProgress", () => {
-  it("mergeProgress: a merge's steps in MERGE_STEPS' order, after none", () => {
-    assert.deepEqual([undefined, ...MERGE_STEPS].map(mergeProgress), [0, 1, 2, 3, 4, 5]);
-    assert.equal(MERGE_STEPS[0], "unverified", "a rebase with its verify owed comes before every other step");
   });
 });
