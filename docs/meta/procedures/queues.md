@@ -223,7 +223,7 @@ Once the handoff passes [the handoff check](#the-handoff-check), the runner runs
 ### The context hook
 <!-- when: task=plan-story; edits=scripts/hooks/context-threshold.mjs -->
 
-`scripts/hooks/context-threshold.mjs`, a `PostToolUse` hook, acts only in a session whose environment sets `PHASE_OWNER_CONTEXT`, the threshold in tokens (empty or not a number, it reads as 200000), and never on a subagent's call (an input with `agent_id`), so leaves and specialists never get it. It reads the context as the latest call's input plus cache read plus cache write. The first time that passes the threshold, it tells the owner to finish its cluster, run its tests, commit, rewrite the handoff and stop. It fires once per session, with a marker under `tmp/cache/context-threshold/`.
+`scripts/hooks/context-threshold.mjs`, a `PostToolUse` hook, acts only in a session whose environment sets `PHASE_OWNER_CONTEXT`, the threshold in tokens (empty or not a number, it reads as 200000), and never on a subagent's call (an input with `agent_id`), so leaves and specialists never get it. It reads the context as the latest call's input plus cache read plus cache write. After each `git commit` the owner runs below the threshold, it reports that context and what is left before the threshold, and names `outline --cluster` for sizing the next cluster. The first time the context passes the threshold, it tells the owner to finish its cluster, run its tests, commit, rewrite the handoff and stop. That warning fires once per session, with a marker under `tmp/cache/context-threshold/`.
 
 ### The edit-time hook
 <!-- when: task=plan-story; edits=scripts/hooks/procedure-at-edit.mjs -->
