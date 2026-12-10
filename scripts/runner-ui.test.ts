@@ -30,7 +30,7 @@ import {
   liveStories,
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, shownBlocks, statusCell, statusCellText, storyCardView } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, itemReadiness, shownBlocks, statusCell, statusCellText, stopText, storyCardView } from "./runner-ui/stage-view.ts";
 import { reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -980,6 +980,25 @@ describe("runner-ui page", () => {
     assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 units (2 unsized) · spend $3.00");
     // A story in progress counts as running whatever its stage, under way or not.
     assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 units (1 unsized) · spend $3.00");
+  });
+
+  it("shows a park in a row of its own with its decision count, apart from the stop", () => {
+    const slot: CardSlot = { epic: "e", status: "running", step: null, phase: "P2", phases: ["P1", "P2"], rest: false, stop: null, held: null };
+    const answer = { text: "yes", accepted: true, at: "2026-12-10T10:00:00Z" };
+    const parked = storyCardView({ ...slot, park: { decisions: [{}, { answer }] } }, false, true);
+    assert.equal(parked.stage.word, "parked at 2 / 2");
+    assert.deepEqual(parked.rows, [
+      ["epic", [{ text: "e" }]],
+      ["park", [{ text: "2 decisions, 1 answered", tone: "warn" }]],
+    ]);
+    const stop = { reason: "verify failed", parked: false };
+    const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
+    assert.equal(both.stage.word, "parked and stopped at 2 / 2");
+    assert.deepEqual(both.rows.slice(1), [
+      ["park", [{ text: "1 decision", tone: "warn" }]],
+      ["stop", [{ text: "verify failed", tone: "warn" }]],
+    ]);
+    assert.equal(stopText({ reason: "ask", parked: true }), "ask", "no `(parked)` on a stop");
   });
 
   it("shows a stopped or held slot story in its backlog cell as its card does, not by its phase alone", () => {

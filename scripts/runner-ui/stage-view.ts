@@ -9,7 +9,7 @@ import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
 
 // ---- The shapes read ----
 
-/** A story's stop as the API gives it: its reason and whether it is parked. */
+/** A story's stop as the API gives it: its reason and whether it is parked (a stop from before parks had their own field). */
 export type Stop = { reason: string; parked: boolean };
 
 /** What a story card reads of a runner slot (the API's `RunnerSlot`). */
@@ -21,8 +21,12 @@ export type CardSlot = {
   phases: readonly string[];
   rest: boolean;
   stop: Stop | null;
+  park?: CardPark | null | undefined;
   held: { by: string; paths: readonly string[] } | null;
 };
+
+/** What a story card reads of a story's park: its decisions, each answered or not. */
+export type CardPark = { decisions: readonly { answer?: unknown }[] };
 
 /** What a backlog status cell and an epic summary read of a backlog story (the API's `BacklogStoryView`). */
 export type SummaryStory = { id: string; status: string; size: number | null; spent: { usd: number; unpriced: number } };
@@ -35,9 +39,16 @@ function spend(spent: { usd: number; unpriced: number }): string {
   return spent.unpriced > 0 ? `${usd} (+${spent.unpriced} unpriced)` : usd;
 }
 
-/** A stop's reason, with `(parked)` after a parked one. */
+/** A stop's reason. A park shows in a row of its own (`parkText`), not on the stop. */
 export function stopText(stop: Stop): string {
-  return stop.parked ? `${stop.reason} (parked)` : stop.reason;
+  return stop.reason;
+}
+
+/** A park's row text: how many decisions it waits on, `2 decisions`, then `, 1 answered` once any is answered. */
+export function parkText(park: CardPark): string {
+  const n = park.decisions.length;
+  const answered = park.decisions.filter((decision) => decision.answer !== undefined).length;
+  return `${n} decision${n === 1 ? "" : "s"}${answered > 0 ? `, ${answered} answered` : ""}`;
 }
 
 // ---- The story card ----
@@ -53,16 +64,17 @@ export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
  * runner runs. A running phase reads as its place in the plan, `2 / 4`.
  */
 export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stage {
-  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, phases: slot.phases, rest: slot.rest, stop: slot.stop, held: slot.held, idle, running, cloud: false });
+  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, phases: slot.phases, rest: slot.rest, stop: slot.stop, park: slot.park, held: slot.held, idle, running, cloud: false });
 }
 
 /**
- * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, stop and
- * hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
+ * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, park,
+ * stop and hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
  * and its word the phase, so no row repeats either.
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
   const rows: [string, CardText[]][] = [["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]]];
+  if (slot.park) rows.push(["park", [{ text: parkText(slot.park), tone: "warn" }]]);
   if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "warn" }]]);
   if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
   return { stage: slotStage(slot, idle, running), rows };

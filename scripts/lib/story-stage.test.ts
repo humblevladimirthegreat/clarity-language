@@ -36,9 +36,25 @@ describe("storyStage", () => {
       { word: "stopped at retro", tone: "warn", title: "status: finishing" },
     ],
     [
-      "a resting story parked",
+      "a resting story with a stop marked parked",
       { status: "running", phase: "P2", rest: true, stop: { parked: true } },
       { word: "parked at P2", tone: "warn", title: "status: running" },
+    ],
+    [
+      "a resting story parked",
+      { status: "running", phase: "P2", rest: true, park: { decisions: [{}] } },
+      { word: "parked at P2", tone: "warn", title: "status: running" },
+    ],
+    ["a story parked by its planner", { status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at planning", tone: "warn", title: "status: todo" }],
+    [
+      "a story both parked and stopped",
+      { status: "running", phase: "P2", park: { decisions: [{}] }, stop: { parked: false } },
+      { word: "parked and stopped at P2", tone: "warn", title: "status: running" },
+    ],
+    [
+      "a parked story held for another",
+      { status: "planned", park: { decisions: [{}] }, held: { by: "s-other", paths: ["a.ts"] } },
+      { word: "parked at starting", tone: "warn", title: "status: planned; held for s-other: a.ts" },
     ],
     [
       "an idle story while the runner runs",
