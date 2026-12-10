@@ -1,6 +1,6 @@
 // What `npm run run-queue -- --status` prints before the lock's line (docs/meta/procedures/queues.md): the product
 // backlog by top-level item in priority order, each open story's stage or status, stop and blocks, a standing epic's
-// refill state, the planner, and the optimization ledger's open opportunities.
+// refill state, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "./assert-never.ts";

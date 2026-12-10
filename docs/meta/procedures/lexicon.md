@@ -13,7 +13,7 @@ Editors only. How root spellings are made and changed in the lexicon CSVs. What 
 | `move-overlay` | move an overlay from one published row to another |
 | `edit-core` | edit the `core` column, or check it against its checkpoints |
 | `set-number-pegs` | turn digits into peg roots or words into digits, or check the pegs after a respelling |
-| `write-placeholder` | write a root whose spelling is not yet placed, in a proposal, a draft page or a plan |
+| `write-placeholder` | write a root whose spelling is not yet placed, in a proposal, a draft page or a story |
 
 ## Root spellings come from `convert-word`
 <!-- when: task=add-root, retitle-root, set-root-tail, respell-root, move-overlay; runs=convert-word -->

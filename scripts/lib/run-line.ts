@@ -1,5 +1,5 @@
 // The fields every session line of tmp/state/full-runs.jsonl shares at schema 2 (scripts/lib/full-runs-line.ts): who
-// the session is (`startFields`, written on the start line) and what it did (`endFields`, added at exit). The conductor's
+// the session is (`startFields`, written on the start line) and what it did (`endFields`, added at exit). The phase owner's
 // launcher (scripts/conduct.ts) writes them, and the runner's agents do.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";

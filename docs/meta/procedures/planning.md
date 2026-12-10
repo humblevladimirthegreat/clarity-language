@@ -130,7 +130,7 @@ The default is 4: one full verify and four scoped checks at once fit the cloud's
 <!-- when: task=size-story -->
 
 - **Every call re-sends the whole context.** Earlier turns are a cached prefix, billed at a discount while the cache is warm, but sent again on every call. So a session's input grows with the square of its call count, and a phase ends at the context threshold rather than running on.
-- **Separate contexts reading the same files pay for them each time.** A planner, a conductor per phase and waves of units once read the same runner files in many contexts; one owner reads each file once, makes every change it needs ([close each file you open](../../../.claude/agents/phase-owner.md)), and passes the facts on in the handoff.
+- **Separate contexts reading the same files pay for them each time.** One owner reads each file once, makes every change it needs ([close each file you open](../../../.claude/agents/phase-owner.md)), and passes the facts on in the handoff.
 - **A later phase that reopens a closed file pays twice.** The retro pack's *File closure* counts each read by a later phase of a file an earlier phase closed, with its tokens; a handoff whose **Facts** held what the reader needed would have saved them.
 - **Bulk output is the biggest waste.** Raw build output, whole-page reads, and per-link hand edits each add thousands of tokens that every later call pays for again. The tools in [quiet verification](conducting.md#quiet-verification) and [script bulk work](conducting.md#script-bulk-work) keep them out of the context.
 - **Parallel leaves save time, not tokens.** Each one pays its own cold start.

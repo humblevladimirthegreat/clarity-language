@@ -84,7 +84,7 @@ An agent definition holds:
 5. **Stop conditions and the report format** its launcher reads.
 6. **Harness facts** that no page owns and that are costly to miss.
 
-A rule that only some launches meet goes in the brief. A hook's rule is restated only when the refused call is costly or the hook's message does not name the fix.
+A rule that only some launches meet goes in the prompt that launches them. A hook's rule is restated only when the refused call is costly or the hook's message does not name the fix.
 
 ## Sections by task
 <a id="sections-by-task"></a>
@@ -98,16 +98,16 @@ A procedure serves several tasks, and a reader with one task needs only some of 
 | Key | The section is needed |
 |-----|-----------------------|
 | `task` | for a task that the page's task table names |
-| `edits` | by a unit that may edit a file the glob matches |
-| `runs` | by a unit that runs that `npm run` script |
+| `edits` | by a session or subagent that edits a file the glob matches |
+| `runs` | by a session or subagent that runs that `npm run` script |
 
 A reader that matches no key may skip the section. A subsection takes its parent's tag unless it has its own.
 
 - **The task table declares the names.** A tagged page opens with a table of its tasks: each one's short name, and the words that tell a reader the task is theirs. A task name is declared nowhere else.
 - **The core is what every reader must meet.** A section with no tag, its own or a parent's, is core, and every task gets it. It holds the ordered steps and the stop conditions that bind every reader of the page, and anything else gets a tag. No tag means core because a forgotten tag then delivers too much and never too little.
 - **A tagged section stands alone.** It is read without its neighbours, so it links to what it relies on and never says *as above* or *the next section*.
-- **`edits` and `runs` reach the brief.** A section goes into the brief of every unit that may edit a file its `edits` glob matches, or whose items or checks name its `runs` script. A brief also carries the sections its unit's agent line cites, by page and task or by id.
-- **A miss is fixed with a tag.** `npm run token-report -- --retro` lists each section a reader pulled by id, or read from the page, after its brief or its task call left it out. The fix is a tag on that section, routed as any fix is ([where a new sentence goes](#where-a-new-sentence-goes)).
+- **`edits` and `runs` arrive at edit time.** The [edit-time hook](procedures/queues.md#the-edit-time-hook) delivers a section, once per context, the first time a session or subagent edits a file its `edits` glob matches or runs its `runs` script.
+- **A miss is fixed with a tag.** `npm run token-report -- --retro` lists each section a reader pulled by id, or read from the page, after the hook or its task call left it out. The fix is a tag on that section, routed as any fix is ([where a new sentence goes](#where-a-new-sentence-goes)).
 - **Not tagged:** the [engine pages](#engine-pages), [doc-style.md](doc-style.md) and the [record files](#record-files), which are read whole.
 
 ## What the build checks

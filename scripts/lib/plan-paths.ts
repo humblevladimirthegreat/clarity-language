@@ -19,7 +19,7 @@ import { dirname, join } from "node:path";
 export const IDEAS_DIR = "docs/backlog/ideas";
 /** Rejected ideas and epics. */
 export const REJECTED_DIR = "docs/backlog/rejected";
-/** A plan no phase has started yet; a planner writes new plans here. */
+/** An older run's plan that no phase had started; phase owners write only handoffs, in the active folder. */
 export const PLANS_READY_DIR = "docs/plans/ready";
 /** A plan with a phase under way or stopped partway. */
 export const PLANS_ACTIVE_DIR = "docs/plans/active";
