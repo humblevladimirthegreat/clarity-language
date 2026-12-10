@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 
 import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
-import { memoryStore } from "./backlog-store.ts";
 import { type Life, MERGE_STEPS } from "./run-queue-life.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
@@ -454,25 +453,14 @@ describe("the copy of a cloud story's branch", () => {
     assert.deepEqual(lifeOf(at, "s").spent?.at(-1), { step: "merge", points: 2, id: "watcher-3" });
   });
 
-  it("is refused for a tip copied before, leaving the record and the store's events as after the first", () => {
-    const store = memoryStore(backlogRules, null, { now: () => new Date(AT) });
-    try {
-      for (const command of [{ kind: "cloud-launched", id: "s" }, { kind: "spend-recorded", id: "s", spent: { step: "rebase", points: 1 } }, copy("new222", branch)] satisfies Command[]) {
-        const landed = store.apply(command, "watcher");
-        assert.ok(landed.ok, landed.ok ? "" : landed.refusal);
-      }
-      const first = { record: store.story("s"), events: store.events().length, dump: store.dump() };
-      assert.deepEqual(first.record, rec({ ...branch, spent: [...branch.spent!, step("rebase", "watcher-1")] }, { created: AT, cloud: { ...launched, tip: "new222", copied: AT } }));
-      assert.equal(first.events, 3);
+  it("is refused for a tip copied before, whatever run the second copy carries, leaving the record as after the first", () => {
+    let at = apply(NONE, { kind: "cloud-launched", id: "s" }, "watcher");
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: { step: "rebase", points: 1 } }, "watcher");
+    at = apply(at, copy("new222", branch), "watcher");
+    assert.deepEqual(at, of({ s: rec({ ...branch, spent: [...branch.spent!, step("rebase", "watcher-1")] }, { created: AT, cloud: { ...launched, tip: "new222", copied: AT } }) }));
 
-      assert.deepEqual(store.apply(copy("new222", branch), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
-      assert.deepEqual(store.apply(copy("new222", { ...branch, phase: "1" }), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
-      assert.deepEqual(store.story("s"), first.record);
-      assert.equal(store.events().length, first.events);
-      assert.deepEqual(store.dump(), first.dump);
-    } finally {
-      store.close();
-    }
+    const again: Life[] = [branch, { ...branch, phase: "1" }];
+    for (const life of again) assert.equal(refusal(at, copy("new222", life), "watcher"), "story s: cloud-copied refused: tip new222 is copied already");
   });
 
   it("is refused from any writer but the watcher", () => {

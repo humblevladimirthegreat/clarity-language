@@ -286,7 +286,7 @@
     ]
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "52d5522dc5f8",
+    "hash": "ebcacb52a32f",
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
@@ -318,7 +318,7 @@
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "031e111f755c",
+    "hash": "df9c3505eeba",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -368,6 +368,10 @@
   },
   "scripts/lib/backlog-store-clone.test.ts": {
     "hash": "c74474f82c03",
+    "reads": []
+  },
+  "scripts/lib/backlog-store-cloud.test.ts": {
+    "hash": "d646ebc09b07",
     "reads": []
   },
   "scripts/lib/backlog-store-contract.test.ts": {

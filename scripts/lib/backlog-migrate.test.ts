@@ -343,7 +343,7 @@ describe("migrateWrite on the fixture backlog", () => {
     const head = sh(fixture.root, "rev-parse", "HEAD");
     const again = migrateWrite(fixture.root, { now, views: storyView });
     assert.deepEqual([again.did, again.code], ["current", 0]);
-    assert.match(again.lines[0]!, /is at version 1, as this code is: nothing to do$/);
+    assert.match(again.lines[0]!, new RegExp(`is at version ${STORE_VERSION}, as this code is: nothing to do$`));
     assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
     assert.deepEqual(backlogTexts(fixture.root), textsAfter);
   });
