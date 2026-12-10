@@ -28,7 +28,7 @@ export type LegacyFixture = {
   stories: Record<string, FixtureStory>;
   /** Each epic by file name. */
   epics: Record<string, { folder: string; priority: FixturePriority | null; created: string }>;
-  /** The story whose state file does not fit its status, and that state file's repo-relative path. */
+  /** The story whose state file does not fit its status, and that state file's repo-relative path; the fixture has neither when built without it. */
   misfit: { id: string; file: string };
   /** The ids with a cloud record, and the `origin/run/*` branches. */
   blocking: { cloud: string[]; branches: string[] };
@@ -40,8 +40,13 @@ const DAY = (n: number): string => `2026-01-${String(n).padStart(2, "0")}T10:00:
 // Long enough that a change of one frontmatter line leaves the file a rename of itself.
 const BODY = ["# The story", "", "The first paragraph says what the story is for, in a full line of text.", "", "The second paragraph names what is in scope and what is left out of it.", "", "The third paragraph says how the work is checked before it is merged.", ""].join("\n");
 
-/** Builds the fixture repository and returns it with the values a reader should find. */
-export function legacyFixture(): LegacyFixture {
+/** What to leave out of the fixture: the story whose state file does not fit its status, or the cloud record and the run branch on the remote. */
+export type LegacyFixtureOptions = { misfit?: boolean; blocking?: boolean };
+
+/** Builds the fixture repository and returns it with the values a reader should find. Each part of `opts` is built unless it is false. */
+export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
+  const misfit = opts.misfit !== false;
+  const blocking = opts.blocking !== false;
   const root = mkdtempSync(join(tmpdir(), "backlog-legacy-"));
   const git = (args: string[], env: Record<string, string> = {}): void => {
     execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
@@ -104,14 +109,16 @@ export function legacyFixture(): LegacyFixture {
   commit(DAY(10), "finished: done");
 
   // Day 11, the runner: a `todo` story whose state file holds a planned story's fields.
-  story(STORIES_DIR, "misfit", {});
-  state(STORIES_DIR, "misfit", { phases: ["1"], phase: "1" });
-  commit(DAY(11), "misfit: stopped: the plan check failed");
+  if (misfit) {
+    story(STORIES_DIR, "misfit", {});
+    state(STORIES_DIR, "misfit", { phases: ["1"], phase: "1" });
+    commit(DAY(11), "misfit: stopped: the plan check failed");
+  }
 
   // Not in the history: a cloud record (under the ignored `tmp/`) and remote branches, one of them a run's.
-  writeCloudRecord(root, "planned", { session: null, url: null, fired: null, watcher: null });
+  if (blocking) writeCloudRecord(root, "planned", { session: null, url: null, fired: null, watcher: null });
   git(["update-ref", "refs/remotes/origin/main", "HEAD"]);
-  git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
+  if (blocking) git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
 
   const open = (status: string, priority: FixturePriority | null, created: string, skipRetro = false): FixtureStory => ({ folder: STORIES_DIR, status, priority, skipRetro, created });
   return {
@@ -123,13 +130,13 @@ export function legacyFixture(): LegacyFixture {
       audited: open("todo", { value: 4, by: "auditor", at: DAY(7) }, DAY(7), true),
       carried: open("todo", { value: 2.5, by: "runner-carryover", at: DAY(8) }, DAY(8)),
       finished: { folder: DONE_STORIES_DIR, status: "done", priority: { value: 5, by: "ui", at: DAY(9) }, skipRetro: false, created: DAY(5) },
-      misfit: open("todo", null, DAY(11)),
+      ...(misfit ? { misfit: open("todo", null, DAY(11)) } : {}),
     },
     epics: {
       "paced.md": { folder: EPICS_READY_DIR, priority: { value: 1.5, by: "agent", at: DAY(6) }, created: DAY(5) },
       "open.md": { folder: EPICS_REFINING_DIR, priority: null, created: DAY(5) },
     },
     misfit: { id: "misfit", file: `${STORIES_DIR}/misfit.state.json` },
-    blocking: { cloud: ["planned"], branches: ["origin/run/planned"] },
+    blocking: blocking ? { cloud: ["planned"], branches: ["origin/run/planned"] } : { cloud: [], branches: [] },
   };
 }

@@ -1,18 +1,26 @@
 /**
- * The backlog's move out of its files, as a dry run: `migrateDryRun` reads today's files and history (`readLegacy`,
+ * The backlog's move out of its files. `migrateDryRun` reads today's files and history (`readLegacy`,
  * `backlog-legacy.ts`), makes the record each story and each epic with a priority would have, has the store's rules
  * parse each one, and fills a store in memory with them. It returns that store, a short report and an exit code. It
- * writes no database and changes no file. The CLI is `npm run backlog -- migrate` (`scripts/backlog.ts`).
+ * writes no database and changes no file. `migrateWrite` makes the clone's database from that store, takes the moved
+ * values out of the files in one commit, and undoes both when the backlog then reads differently; on a clone that has
+ * a database it upgrades an older one. The CLI is `npm run backlog -- migrate [--write]` (`scripts/backlog.ts`).
  */
-import { existsSync } from "node:fs";
-import { relative } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 
 import { type Command, backlogRules } from "./backlog-commands.ts";
-import { type LegacyBy, type LegacyPriority, type LegacySubject, readLegacy } from "./backlog-legacy.ts";
+import { LEGACY_KEYS, loadFiles } from "./backlog-files.ts";
+import { type Legacy, type LegacyBy, type LegacyPriority, type LegacySubject, readLegacy } from "./backlog-legacy.ts";
 import type { EpicRecord, Priority, StoryRecord } from "./backlog-record.ts";
-import { type Store, type StoreDump, memoryStore, STORE_VERSION } from "./backlog-store.ts";
+import { createStore, type Store, type StoreDump, memoryStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
+import { retryLocked } from "./backlog-store-clone.ts";
+import { forgetStore, provideStore } from "./backlog-store-for.ts";
 import { clip } from "./build-output.ts";
-import { storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
+import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
+import { git } from "./run-queue-procs.ts";
+import { isRunning } from "./runner-lock.ts";
 
 /** The clock the migration reads once: a priority git has no commit for is dated by it. */
 export type MigrateOptions = { now?: () => Date };
@@ -44,6 +52,15 @@ function count(counts: Map<string, number>, name: string): void {
 /** ` (text)` to follow a count, or nothing when there is no text. */
 const paren = (text: string): string => (text ? ` (${text})` : "");
 
+/** A dry run with what `migrateWrite` reads of it: the files as read, each value not carried over, and the report without its last two lines. */
+type Survey = Migration & { legacy: Legacy; lost: string[]; report: string[] };
+
+/** The dry run of the migration on the checkout at `root` ({@link survey}). */
+export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migration {
+  const { store, lines, code } = survey(root, opts);
+  return { store, lines, code };
+}
+
 /**
  * The dry run of the migration on the checkout at `root`. Every story gets a record: the life its story file and
  * state file gave, its priority with who set it and when, its `skipRetro` and its first commit's time. An epic gets
@@ -52,7 +69,7 @@ const paren = (text: string): string => (text ? ` (${text})` : "");
  * file found in a second folder is not read: each is a line `file: issue` of the report and makes the code 1. Throws
  * only when a git command fails (`readLegacy`).
  */
-export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migration {
+function survey(root: string, opts: MigrateOptions): Survey {
   const now = (opts.now ?? (() => new Date()))().toISOString();
   const legacy = readLegacy(root);
   const dump: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
@@ -125,7 +142,7 @@ export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migratio
   const storyPriorities = legacy.stories.length - unprioritized;
   const withPriority = legacy.epics.length - bare;
   const { cloud, branches } = legacy.blocking;
-  const lines = [
+  const report = [
     `stories: ${legacy.stories.length}${paren(tally(statuses, STATUS_ORDER))}`,
     ...[...folders.keys()].sort().map((folder) => `stories in ${folder}/: ${folders.get(folder)}`),
     `state files read: ${stateFiles}`,
@@ -141,8 +158,245 @@ export function migrateDryRun(root: string, opts: MigrateOptions = {}): Migratio
     ...lost.map((line) => `  ${clip(line)}`),
     `backlog problems, not counted above: ${problems.length}`,
     ...problems.map((line) => `  ${clip(line)}`),
+  ];
+  const lines = [
+    ...report,
     `migrate --write would refuse on: ${cloud.length} cloud record(s)${paren(cloud.join(", "))}, ${branches.length} origin/run/* branch(es)${paren(branches.join(", "))}`,
     "dry run: no database was written and no file changed",
   ];
-  return { store, lines, code: lost.length ? 1 : 0 };
+  return { store, lines, code: lost.length ? 1 : 0, legacy, lost, report };
+}
+
+// ---------------------------------------------------------------------------
+// The move itself
+
+/**
+ * What the backlog's views print for the checkout at `root`, by the command that prints each, with `at` as the clock.
+ * They read the backlog through the store provided for `root`.
+ */
+export type MigrateViews = (root: string, at: Date) => Record<string, string[]>;
+
+/** What `migrateWrite` takes besides the dry run's clock. */
+export type MigrateWriteOptions = MigrateOptions & {
+  /** The views that must read the same before and after: `next --explain`, `next --count 10`, `refine` and the runner's `--status`. */
+  views: MigrateViews;
+  /** Whether a runner other than this process is alive in the main checkout `main`; by default the runner's lock says. */
+  runnerAlive?: (main: string) => boolean;
+  /** For a test of the upgrade of a database that exists: the steps to run and the version this code speaks. */
+  steps?: UpgradeSteps;
+  version?: number;
+};
+
+/**
+ * What `migrateWrite` did, its lines, and its exit code. `migrated`: the backlog is in a new database and out of the
+ * files. `empty`: a new database with no record, for files that held nothing to move. `upgraded`: a database of an
+ * older version is at the code's. `current`: the database is at the code's version and nothing changed. These four
+ * exit 0. `refused`: nothing was changed. `failed`: a step failed or a view read differently, and the database and the
+ * files were put back. These two exit 1.
+ */
+export type MigrateOutcome = { did: "migrated" | "empty" | "upgraded" | "current" | "refused" | "failed"; lines: string[]; code: number };
+
+const MAIN_BRANCH = "main";
+const COMMIT_MESSAGE = "backlog: migrate --write, the stories' state and the epics' priorities are in the store";
+/** Every tracked state file of the backlog, as a git pathspec. */
+const STATE_FILES = ":(glob)docs/backlog/**/*.state.json";
+
+/** A top-level line of a pretty-printed frontmatter block that holds one of the moved keys, with its line end. */
+const OLD_KEY_LINE = new RegExp(`^[ \\t]*"(?:${LEGACY_KEYS.join("|")})"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\r\\n]|\\\\.)*"|[^\\s,"{}\\[\\]]+)[ \\t]*,?[ \\t]*\\r?\\n`, "gm");
+const PRIORITY_LINE = /^\*\*Priority:\*\*.*(?:\r?\n|$)/gm;
+
+/**
+ * A story file's text without the moved keys. Each key's line is cut from the frontmatter and nothing else changes,
+ * but the comma a cut last key leaves behind. A frontmatter block not written one key to a line is written again as
+ * `JSON.stringify(front, null, 2)` without the keys; the body is never touched.
+ */
+function stripStory(text: string): string {
+  const open = /^---\r?\n/.exec(text);
+  const shut = open ? /\r?\n---(?:\r?\n|$)/.exec(text.slice(open[0].length)) : null;
+  if (!open || !shut) throw new Error("the file has no frontmatter block");
+  const from = open[0].length;
+  const to = from + shut.index;
+  const block = text.slice(from, to);
+  const front = JSON.parse(block) as Record<string, unknown>;
+  const rest = JSON.stringify(Object.fromEntries(Object.entries(front).filter(([key]) => !(LEGACY_KEYS as readonly string[]).includes(key))), null, 2);
+  const cut = block.replace(OLD_KEY_LINE, "").replace(/,(\s*\})\s*$/, "$1");
+  let same = false;
+  try {
+    same = JSON.stringify(JSON.parse(cut), null, 2) === rest;
+  } catch {
+    // Not JSON once cut: the block is written again below.
+  }
+  return text.slice(0, from) + (same ? cut : rest) + text.slice(to);
+}
+
+/** The files `migrateWrite` changes, repo-relative: each story file and epic file with an old-format value, and each state file. */
+function oldPaths(root: string): { stories: string[]; epics: string[]; states: string[] } {
+  const legacy = loadFiles(root).legacy;
+  const within = (dirs: readonly string[]): string[] => legacy.filter((path) => dirs.some((dir) => path.startsWith(`${dir}/`)));
+  const states = new Set<string>();
+  for (const dir of STORY_DIRS) {
+    const folder = join(root, dir);
+    for (const name of existsSync(folder) ? readdirSync(folder) : []) if (name.endsWith(".state.json")) states.add(`${dir}/${name}`);
+  }
+  const tracked = git(root, "ls-files", "-z", "--", STATE_FILES);
+  if (!tracked.ok) throw new Error(`git ls-files failed in ${root} (${tracked.reason}): ${tracked.out}`);
+  for (const path of tracked.out.split("\0")) if (path.trim()) states.add(path.trim());
+  return { stories: within(STORY_DIRS), epics: within(EPIC_DIRS), states: [...states].sort() };
+}
+
+/** The first place two readings of the views differ, as one line, or null when they are the same. */
+function difference(before: Record<string, string[]>, after: Record<string, string[]>): string | null {
+  for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const was = before[name] ?? [];
+    const is = after[name] ?? [];
+    for (let i = 0; i < Math.max(was.length, is.length); i++) {
+      if (was[i] === is[i]) continue;
+      const show = (line: string | undefined): string => (line === undefined ? "no line" : `\`${clip(line)}\``);
+      return `\`${name}\` reads differently after the migration, at line ${i + 1}: before ${show(was[i])}, after ${show(is[i])}`;
+    }
+  }
+  return null;
+}
+
+/** Whether the runner's lock in `main` is held by a live process other than this one. */
+function otherRunner(main: string): boolean {
+  const lock = isRunning(main);
+  return lock.running && lock.pid !== process.pid;
+}
+
+/** `migrateWrite` on a clone that has a database at `file`: nothing at the code's version, an upgrade below it. */
+function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions): MigrateOutcome {
+  const expected = opts.version ?? STORE_VERSION;
+  const stored = storeVersion(file);
+  if (stored === expected) return { did: "current", lines: [`the backlog store at ${file} is at version ${stored}, as this code is: nothing to do`], code: 0 };
+  const versions = `the backlog store is at version ${stored} and this code is at version ${expected}`;
+  if (stored > expected) return { did: "refused", lines: [`${versions}: this checkout is behind the store, rebase it onto main`], code: 1 };
+  if ((opts.runnerAlive ?? otherRunner)(main)) return { did: "refused", lines: [`${versions}: a runner is alive, and it upgrades the store at its next reload`], code: 1 };
+  try {
+    const { from, to } = upgradeStore(file, { ...(opts.steps ? { steps: opts.steps } : {}), ...(opts.version === undefined ? {} : { version: opts.version }) });
+    return { did: "upgraded", lines: [`upgraded the backlog store at ${file} from version ${from} to ${to}`], code: 0 };
+  } catch (e) {
+    return { did: "failed", lines: [`the upgrade of the backlog store at ${file} failed, and the store is as it was: ${(e as Error).message}`], code: 1 };
+  }
+}
+
+/**
+ * `npm run backlog -- migrate --write` on the checkout at `root`.
+ *
+ * On a clone with a database it changes no file: a database at the code's version is left alone, and an older one is
+ * upgraded when no other runner is alive.
+ *
+ * On a clone with none it runs the dry run and refuses, changing nothing, when a value could not be carried over,
+ * when a cloud record or an `origin/run/*` branch exists, when another runner is alive, or when `root` is not on
+ * `main`. Files that hold nothing to move get an empty database. Else it reads the views over the dry run's store,
+ * makes the database from that store, cuts `status`, `priority` and `skipRetro` from every story file and the
+ * **Priority:** line from every epic, deletes every state file, commits exactly those paths in one commit, and reads
+ * the views again over the database. When they differ, or a step fails, the database is deleted, the commit taken
+ * back and every file put back as it was, and the lines say what went wrong.
+ *
+ * A database it made is left open and provided for `root` (`storeFor`). Throws only as git does outside a checkout.
+ */
+export function migrateWrite(root: string, opts: MigrateWriteOptions): MigrateOutcome {
+  const file = storePath(root);
+  // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
+  const main = dirname(dirname(dirname(file)));
+  if (existsSync(file)) return upgradeExisting(file, main, opts);
+
+  const dry = survey(root, opts);
+  try {
+    const refused = (why: string[]): MigrateOutcome => ({ did: "refused", lines: [...why, "migrate --write refused: no database was written and no file changed"], code: 1 });
+    if (dry.lost.length) return refused([`could not carry over: ${dry.lost.length}`, ...dry.lost.map((line) => `  ${clip(line)}`)]);
+    const paths = oldPaths(root);
+    if (!paths.stories.length && !paths.epics.length && !paths.states.length) {
+      const empty = retryLocked(createStore(file, backlogRules, { version: STORE_VERSION, stories: {}, epics: {}, events: [] }));
+      provideStore(root, empty);
+      return { did: "empty", lines: [`the backlog's files hold no status, priority or state file to move: made an empty store at ${file}`], code: 0 };
+    }
+    const { cloud, branches } = dry.legacy.blocking;
+    const why: string[] = [];
+    if (cloud.length) why.push(`a story in the cloud would bring its old-format state back when it lands: ${cloud.join(", ")}`);
+    if (branches.length) why.push(`a run branch on origin would bring its old-format state back when it lands: ${branches.join(", ")}`);
+    if ((opts.runnerAlive ?? otherRunner)(main)) why.push(`a runner is alive in ${main}`);
+    const branch = git(root, "symbolic-ref", "--short", "-q", "HEAD");
+    if (!branch.ok || branch.out !== MAIN_BRANCH) why.push(`the checkout at ${root} is ${branch.ok ? `on \`${branch.out}\`` : "on no branch"}, and the files are committed on \`${MAIN_BRANCH}\``);
+    if (why.length) return refused(why);
+    return move(root, file, dry, paths, opts);
+  } finally {
+    dry.store.close();
+  }
+}
+
+/** The move of `migrateWrite`, once nothing refuses it: the database, the one commit, and the comparison, undone as one on any failure. */
+function move(root: string, file: string, dry: Survey, paths: { stories: string[]; epics: string[]; states: string[] }, opts: MigrateWriteOptions): MigrateOutcome {
+  const at = (opts.now ?? (() => new Date()))();
+  const touched = [...paths.stories, ...paths.epics, ...paths.states];
+  const saved = new Map(touched.map((path) => [path, existsSync(join(root, path)) ? readFileSync(join(root, path)) : null]));
+  const head = git(root, "rev-parse", "--verify", "-q", "HEAD");
+  let made: Store<StoryRecord, EpicRecord, Command> | null = null;
+
+  /** Deletes the database and puts the commit, the index and the files back; a line for each git step that failed. */
+  const undo = (): string[] => {
+    const failed: string[] = [];
+    forgetStore(root);
+    made?.close();
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
+    if (head.ok) {
+      const now = git(root, "rev-parse", "--verify", "-q", "HEAD");
+      if (now.ok && now.out !== head.out) {
+        const back = git(root, "reset", "-q", "--soft", head.out);
+        if (!back.ok) failed.push(`taking the commit back failed: ${back.out}`);
+      }
+      const index = git(root, "reset", "-q", head.out, "--", ...touched);
+      if (!index.ok) failed.push(`putting the index back failed: ${index.out}`);
+    }
+    for (const [path, bytes] of saved) {
+      const target = join(root, path);
+      if (bytes === null) rmSync(target, { force: true });
+      else {
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, bytes);
+      }
+    }
+    return failed;
+  };
+  const failure = (what: string): MigrateOutcome => {
+    const failed = undo();
+    return { did: "failed", lines: [what, ...failed, "migrate --write failed: the database was deleted and every file put back as it was"], code: 1 };
+  };
+
+  let step = "reading the views before the move";
+  try {
+    provideStore(root, dry.store);
+    const before = opts.views(root, at);
+    step = "making the database";
+    made = retryLocked(createStore(file, backlogRules, dry.store.dump()));
+    step = "cutting the moved values from the files";
+    const changes: BranchChange[] = [
+      ...paths.stories.map((path): BranchChange => ({ kind: "write", path, content: stripStory(readFileSync(join(root, path), "utf8")) })),
+      ...paths.epics.map((path): BranchChange => ({ kind: "write", path, content: readFileSync(join(root, path), "utf8").replace(PRIORITY_LINE, "") })),
+      ...paths.states.map((path): BranchChange => ({ kind: "delete", path })),
+    ];
+    step = "committing the files";
+    const refusal = commitChanges(git, root, changes, COMMIT_MESSAGE);
+    if (refusal !== null) throw new Error(refusal);
+    const commit = git(root, "rev-parse", "--verify", "-q", "HEAD");
+    if (!commit.ok || (head.ok && commit.out === head.out)) throw new Error("git made no commit of the files");
+    step = "reading the views after the move";
+    provideStore(root, made);
+    const differs = difference(before, opts.views(root, at));
+    if (differs !== null) return failure(differs);
+    const records = made.all();
+    return {
+      did: "migrated",
+      lines: [
+        ...dry.report,
+        `made the store at ${file}: ${Object.keys(records.stories).length} stories, ${Object.keys(records.epics).length} epics`,
+        `cut the moved values from ${paths.stories.length} story file(s) and ${paths.epics.length} epic(s) and deleted ${paths.states.length} state file(s), in commit ${commit.out.slice(0, 12)}`,
+        `${Object.keys(before).map((name) => `\`${name}\``).join(", ")} read the same before and after`,
+      ],
+      code: 0,
+    };
+  } catch (e) {
+    return failure(`${step} failed: ${(e as Error).message}`);
+  }
 }

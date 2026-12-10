@@ -44,7 +44,12 @@
  *     --write             removes them
  *   migrate               a dry run of the backlog's move into a store: the records each story and epic would get,
  *                         as counts, and each value that could not be carried over; exits 1 when there is one. It
- *                         takes no flag, writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
+ *                         writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
+ *     --write             makes the clone's store from the files, cuts the moved values from them in one commit on
+ *                         `main`, and undoes both when `next`, `refine` or the runner's `--status` then read
+ *                         differently. It refuses while a story is in the cloud, a run branch is on `origin` or a
+ *                         runner is alive. A store of an older version it upgrades instead, and files that hold
+ *                         nothing to move get an empty store; exits 1 when it refused or failed
  *   priority <id|epic file> <n|none>
  *                         sets a story's or an epic's priority in the store, or takes it away with `none`
  *                         (`backlog.md#who-sets-a-priority`). A story whose file `main` does not have yet, set from
@@ -87,7 +92,7 @@ import {
 } from "./lib/backlog.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
-import { migrateDryRun } from "./lib/backlog-migrate.ts";
+import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
@@ -101,8 +106,10 @@ import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { git } from "./lib/run-queue-procs.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
+import { statusLines } from "./lib/run-queue-status.ts";
 import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
+import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
@@ -115,7 +122,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
        npm run backlog -- follow-ups-prune [--write]
-       npm run backlog -- migrate
+       npm run backlog -- migrate [--write]
        npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
        npm run backlog -- skip-retro <id> on|off
        npm run backlog -- state-log [<id>]
@@ -150,7 +157,7 @@ export type BacklogArgs =
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
   | { command: "follow-ups-prune"; write: boolean }
-  | { command: "migrate" }
+  | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
   | { command: "state-log"; of: Subject | null }
@@ -270,6 +277,9 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, write: flags.has("--write") };
     case "migrate":
+      allow("--write");
+      positionals(0);
+      return { command, write: flags.has("--write") };
     case "backup":
     case "restore":
       allow();
@@ -784,6 +794,29 @@ function restore(root: string): { lines: string[]; code: number } {
   return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
 }
 
+/**
+ * What `migrate --write` compares before and after: the lines of `next --explain`, `next --count 10`, `refine` and the
+ * runner's `--status` for the checkout at `root`, read through its store with `at` as the clock. The status is the
+ * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
+ * the store's error when a record does not parse.
+ */
+export function migrationViews(root: string, at: Date, env: NodeJS.ProcessEnv = process.env): Record<string, string[]> {
+  storeFor(root).all();
+  const backlog = loadBacklog(root);
+  const status = runnerStatus(root, env, process.ppid, { backlog });
+  return {
+    "next --explain": nextLines(backlog, true),
+    "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
+    refine: refineReport(backlog),
+    "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null }, at).split("\n")],
+  };
+}
+
+/** `migrate --write` on the checkout at `root` (`migrateWrite`), comparing the views of {@link migrationViews}. */
+export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "views"> & { views?: MigrateWriteOptions["views"] } = {}): MigrateOutcome {
+  return migrateWrite(root, { views: migrationViews, ...opts });
+}
+
 /** The `--help` text: this file's header comment. */
 const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
 
@@ -809,6 +842,10 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
   }
   const by = writerOf(env);
   try {
+    if (args.command === "migrate" && args.write) {
+      const { lines, code } = migrateToStore(root);
+      return { lines, code };
+    }
     if (args.command === "migrate") {
       // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
       const { store, lines, code } = migrateDryRun(root);

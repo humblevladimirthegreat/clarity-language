@@ -4,15 +4,15 @@
  * and what stands in the way of moving the backlog out of the files (a cloud record, a run branch on the remote).
  * `readLegacy` reads files and runs read-only git commands; it writes nothing. No CLI.
  */
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
-import { epicPriority, firstCommit, loadBacklog } from "./backlog.ts";
+import { epicPriority, firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from "./backlog.ts";
+import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS, storyFile } from "./plan-paths.ts";
-import { type RunResult } from "./run-queue-life.ts";
-import { loadRun } from "./run-queue-load.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
 import { cloudRecords } from "./run-story-record.ts";
 
@@ -39,13 +39,13 @@ export type LegacyTwin = { kind: "story" | "epic"; id: string; file: string; kep
 
 /** What `readLegacy` returns. */
 export type Legacy = {
-  /** Every story that parsed, in `loadBacklog`'s order. */
+  /** Every story that parsed, by file name across both story folders. */
   stories: LegacyStory[];
   /** Every `.md` file of the epic folders, by folder and then by name. */
   epics: LegacyEpic[];
   /** Ids of story files that did not parse. */
   unparsed: string[];
-  /** `loadBacklog`'s problems, but for a file found in two folders, which is in `twins`. */
+  /** What is wrong with the story files, one line each, but for a file found in two folders, which is in `twins`. */
   problems: string[];
   /** Each story file and each epic file that was not read, since an earlier folder has one of its name. */
   twins: LegacyTwin[];
@@ -147,29 +147,71 @@ function history(root: string): "none" | "empty" | "commits" {
   throw new Error(`git rev-parse --verify HEAD failed in ${root} (${head.reason}): ${head.out}`);
 }
 
+/** A story file's three values the store now holds. */
+type OldValues = { status: StoryStatus; priority: number | null; skipRetro: boolean };
+
 /**
- * The backlog of the checkout at `root` as its files and its history hold it. A story in the open folder is dated and
- * its priority traced at its own path, as `next` and `refine` do; a done story and an epic are followed across the
+ * The status, priority and `skipRetro` of a story file's frontmatter, or what is wrong with one of them. A key the
+ * file leaves out reads as a new story's value: `todo`, no priority, and a retro that is not skipped.
+ */
+function oldValues(front: Record<string, unknown>): OldValues | string {
+  const { status = "todo", priority = null, skipRetro = false } = front;
+  if (!STORY_STATUSES.includes(status as StoryStatus)) return `status \`${String(status)}\` is not one of ${STORY_STATUSES.join(", ")}`;
+  if (priority !== null && !(typeof priority === "number" && Number.isFinite(priority))) return "`priority` must be a number or null";
+  if (typeof skipRetro !== "boolean") return "`skipRetro` must be true or false, or left out";
+  return { status: status as StoryStatus, priority, skipRetro };
+}
+
+/** The run of the story whose file is `path`: its state file beside it (none reads as `{}`) and `status`, parsed together. */
+function runOf(root: string, id: string, path: string, spec: StorySpec, status: StoryStatus): RunResult {
+  const file = join(dirname(path), `${id}.state.json`);
+  let state: unknown = {};
+  if (existsSync(file)) {
+    try {
+      state = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      return { ok: false, problem: { file: relative(root, file), issues: [`not JSON: ${(e as Error).message}`] } };
+    }
+  }
+  if (typeof state !== "object" || state === null || Array.isArray(state)) return { ok: false, problem: { file: relative(root, file), issues: ["(root): not a JSON object"] } };
+  return parseRun(root, id, { id, spec, life: { ...state, status } });
+}
+
+/**
+ * The backlog of the checkout at `root` as its files and its history hold it. It reads the files themselves and no
+ * store, so it gives the same answer whatever store the folder has. A story in the open folder is dated and its
+ * priority traced at its own path, as `next` and `refine` did; a done story and an epic are followed across the
  * folders they moved between. A file whose name an earlier folder has is not read: it is a twin. Never throws on a
  * file's content. A folder in no repository, or in one with no commit yet, has no history to read: every priority
  * there is the user's and undated, and no file has a first commit. Throws when a git command fails for any other
  * reason.
  */
 export function readLegacy(root: string): Legacy {
-  const backlog = loadBacklog(root);
-  // `loadBacklog` reads the first file of a story id and reports each later one in these words: here it is a twin.
+  const files = loadFiles(root);
+  // The files' reader takes the first file of a story id and reports each later one in these words: here it is a twin.
   const storyTwins = listed(root, STORY_DIRS).twins;
   const twinLines = new Set(storyTwins.map((t) => `story \`${t.name.slice(0, -3)}\`: a file in both \`${t.kept}/\` and \`${t.dir}/\``));
-  const problems = backlog.problems.filter((line) => !twinLines.has(line));
+  const problems = files.problems.filter((line) => !twinLines.has(line));
+  const unparsed = [...files.unparsed];
   const twins = storyTwins.map((t): LegacyTwin => ({ kind: "story", id: t.name.slice(0, -3), file: `${t.dir}/${t.name}`, kept: `${t.kept}/${t.name}` }));
   const undated: LegacySubject[] = [];
   const held = history(root);
   const traced = (pattern: string, rels: readonly string[], moves: boolean): Map<string, PriorityCommit> => (held === "commits" ? priorityCommits(root, pattern, rels, moves) : new Map());
 
-  const placed = backlog.stories.map((story) => {
-    const file = storyFile(root, story.id);
-    return { story, file, folder: posix(relative(root, dirname(file))) };
-  });
+  const placed: { story: StoryFile; old: OldValues; file: string; folder: string }[] = [];
+  for (const story of files.stories) {
+    const folder: string = story.done ? DONE_STORIES_DIR : STORIES_DIR;
+    const file = join(root, folder, `${story.id}.md`);
+    const old = oldValues(parseStoryText(readFileSync(file, "utf8")).front);
+    if (typeof old === "string") {
+      problems.push(`story \`${story.id}\`: ${old}`);
+      unparsed.push(story.id);
+      continue;
+    }
+    const home = old.status === "done" ? DONE_STORIES_DIR : STORIES_DIR;
+    if (folder !== home) problems.push(`story \`${story.id}\`: status \`${old.status}\` belongs in \`${home}/\`, not \`${folder}/\` (move it and its state file with \`git mv\`)`);
+    placed.push({ story, old, file, folder });
+  }
   const open = placed.filter((s) => s.folder === STORIES_DIR);
   const moved = placed.filter((s) => s.folder !== STORIES_DIR);
   const storyPattern = '"priority":';
@@ -183,11 +225,13 @@ export function readLegacy(root: string): Legacy {
     return { value, by: "user", at: created };
   };
 
-  const stories = placed.map(({ story, file, folder }): LegacyStory => {
+  const stories = placed.map(({ story, old, file, folder }): LegacyStory => {
     const isOpen = folder === STORIES_DIR;
     const created = iso(firstCommit(root, file, !isOpen));
     const commit = isOpen ? atPath.get(posix(relative(root, file))) : byName.get(`${story.id}.md`);
-    return { id: story.id, folder, run: loadRun(root, story.id), priority: priority({ kind: "story", id: story.id }, story.priority, commit, created), skipRetro: story.skipRetro === true, created };
+    const { done: _done, ...front } = story;
+    const spec: StorySpec = { ...front, priority: old.priority, ...(old.skipRetro ? { skipRetro: true } : {}) };
+    return { id: story.id, folder, run: runOf(root, story.id, file, spec, old.status), priority: priority({ kind: "story", id: story.id }, old.priority, commit, created), skipRetro: old.skipRetro, created };
   });
 
   // An epic's name once, in the folder `epicPriority` reads it from: the first of the epic folders that has it.
@@ -202,5 +246,5 @@ export function readLegacy(root: string): Legacy {
 
   // A repository with no commit can still have fetched a remote's branches, so only a folder in none is not asked.
   const blocking = { cloud: cloudRecords(root).map((r) => r.id), branches: held === "none" ? [] : remoteRunBranches(root) };
-  return { stories, epics, unparsed: [...backlog.unparsed], problems, twins, undated, blocking };
+  return { stories, epics, unparsed, problems, twins, undated, blocking };
 }

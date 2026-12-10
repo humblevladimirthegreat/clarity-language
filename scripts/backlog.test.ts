@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -10,7 +10,6 @@ import { parseArgs, run } from "./backlog.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts";
-import { legacyStore } from "./lib/backlog-store-legacy.ts";
 import { SEED_AT, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
@@ -696,22 +695,19 @@ describe("backlog: follow-ups-prune", () => {
 describe("backlog: migrate", () => {
   afterEach(cleanup);
 
-  it("takes no flag and no argument", () => {
-    assert.deepEqual(parseArgs(["migrate"]), { command: "migrate" });
-    assert.throws(() => parseArgs(["migrate", "--write"]), /`migrate` takes no `--write`/);
+  it("takes `--write`, no other flag and no argument", () => {
+    assert.deepEqual(parseArgs(["migrate"]), { command: "migrate", write: false });
+    assert.deepEqual(parseArgs(["migrate", "--write"]), { command: "migrate", write: true });
+    assert.throws(() => parseArgs(["migrate", "--force"]), /`migrate` takes no `--force`/);
     assert.throws(() => parseArgs(["migrate", "x"]), /takes no argument/);
   });
 
-  it("exits 2 with the usage on `--write`, before it reads the backlog", () => {
-    const { lines, code } = run(["migrate", "--write"], "/nonexistent");
-    assert.equal(code, 2);
-    assert.deepEqual(lines.slice(0, 1), ["backlog: `migrate` takes no `--write`"]);
-    assert.match(lines.join("\n"), /npm run backlog -- migrate$/m);
-  });
-
-  it("reports a checkout that is no git repository, every priority undated, and exits 0", () => {
-    // The files as they were before the store: a story's status, priority and `skipRetro` in its frontmatter, the rest
-    // of its state in a file beside it, an epic's priority on its **Priority:** line. No store is seeded for them.
+  /**
+   * The files as they were before the store, in a new folder that is no git repository: a story's status, priority
+   * and `skipRetro` in its frontmatter, the rest of its state in a file beside it, an epic's priority on its
+   * **Priority:** line. No store is seeded for them.
+   */
+  function oldFiles(): void {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
     for (const [rel, priority] of [[`${EPICS_READY_DIR}/e.md`, 1], [`${EPICS_READY_DIR}/f.md`, 2], [`${EPICS_REFINING_DIR}/r.md`, 3]] as const) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
@@ -724,8 +720,43 @@ describe("backlog: migrate", () => {
     old("b", { status: "todo", priority: null, skipRetro: true });
     old("c", { status: "planned", epic: null, priority: 1.5 });
     writeFileSync(join(root, STORIES_DIR, "c.state.json"), JSON.stringify({ phases: ["1", "2"], phase: "1" }));
-    // The dry run reads those files through the store over them, which a run with no default store has to be given.
-    provideStore(root, legacyStore(root));
+  }
+
+  it("exits 2 on `--write` in a folder that is no git checkout, and writes nothing", () => {
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
+    const { lines, code } = cli("migrate", "--write");
+    assert.equal(code, 2);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!, /^backlog: cannot find the git folder of /);
+    assert.deepEqual(readdirSync(root), []);
+  });
+
+  it("moves the files into a store with `--write`, in one commit, the four views reading the same", () => {
+    oldFiles();
+    commitCheckout();
+    const head = must("rev-parse", "HEAD");
+    const out = cli("migrate", "--write");
+    try {
+      assert.equal(out.code, 0, out.lines.join("\n"));
+      assert.equal(out.lines.at(-1), "`next --explain`, `next --count 10`, `refine`, `the runner's --status` read the same before and after");
+      assert.match(out.lines.at(-2)!, /^cut the moved values from 3 story file\(s\) and 3 epic\(s\) and deleted 1 state file\(s\), in commit /);
+      assert.ok(existsSync(join(root, ".git", "backlog", "store.db")));
+      assert.equal(must("rev-parse", "HEAD~1"), head);
+      assert.equal(must("status", "--porcelain"), "");
+      assert.deepEqual(storeFor(root).story("c")?.life, { status: "planned", phases: ["1", "2"], phase: "1" });
+      assert.deepEqual([storeFor(root).story("a")?.priority?.value, storeFor(root).story("b")?.skipRetro, storeFor(root).epic("f.md")?.priority?.value], [2, true, 2]);
+      assert.deepEqual(parseStoryFile("b", readFileSync(join(root, STORIES_DIR, "b.md"), "utf8"), false).legacy, []);
+      assert.ok(!existsSync(join(root, STORIES_DIR, "c.state.json")));
+      // The commands read the store the move left for the checkout.
+      assert.deepEqual(cli("next"), { lines: ["a (e.md, p2)"], code: 0 });
+      assert.deepEqual(cli("migrate", "--write").code, 0);
+    } finally {
+      if (out.code === 0) storeFor(root).close();
+    }
+  });
+
+  it("reports a checkout that is no git repository, every priority undated, and exits 0", () => {
+    oldFiles();
     const out = cli("migrate");
     assert.deepEqual(out.lines, [
       "stories: 3 (todo 2, planned 1)",
