@@ -165,7 +165,6 @@ const WHOLE_SITE = [
   "scripts/english-helper-recall.ts",
   "scripts/free-english-diff-guard.ts",
   "scripts/free-english-review.ts",
-  "scripts/lib/brief-rules.ts",
   "scripts/lib/changed-scope.ts",
   "scripts/lib/git-line-stats.ts",
   "scripts/lib/grammar-git.ts",

@@ -38,7 +38,7 @@ export type MissOptions = {
 
 // ── A brief's left-out lists ──
 
-/** A brief's file name, as scripts/brief.ts writes it. */
+/** A brief's file name, as an old run's `npm run brief` wrote it. */
 const BRIEF_FILE = /^brief-[^/]+\.md$/;
 
 /** The three lines of a left-out list, as `leftOutLines` of scripts/procedure.ts writes them. */

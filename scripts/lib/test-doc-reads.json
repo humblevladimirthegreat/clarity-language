@@ -70,10 +70,6 @@
     "hash": "b77b88705d16",
     "reads": []
   },
-  "scripts/brief.test.ts": {
-    "hash": "dec424f6d5c9",
-    "reads": []
-  },
   "scripts/conduct.test.ts": {
     "hash": "a10718ff6830",
     "reads": []
@@ -429,10 +425,6 @@
   },
   "scripts/lib/backlog.test.ts": {
     "hash": "3be24d118a8d",
-    "reads": []
-  },
-  "scripts/lib/brief-procedure.test.ts": {
-    "hash": "f9ee65fad814",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {

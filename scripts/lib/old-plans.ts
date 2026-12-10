@@ -259,13 +259,6 @@ export function parsePlan(text: string): Plan {
   return { phases, hasWaveLine, units, digest, openDecisionsLine: open ? open.line + 1 : null };
 }
 
-/** The words of phase `id`'s Phases bullet that read as *no wave* (`no unit needs another's output`), or null. */
-export function noWaveWords(text: string, id: string): string | null {
-  const lines = text.split("\n");
-  const bullet = bullets(sectionBody(lines, headings(lines), /^Phases\b/) ?? []).find((b) => PHASE_LABEL.exec(b)?.[1]?.toLowerCase() === id.toLowerCase());
-  return bullet ? (NO_WAVE.exec(bullet)?.[0].trim() ?? null) : null;
-}
-
 /** The phase `arg` names: `1`, `P1` or `Phase 1`, in any case. */
 export function findPhase(plan: Plan, arg: string): PlanPhase | undefined {
   const want = arg.trim().replace(/^(phase\s*|p)/i, "").toLowerCase();

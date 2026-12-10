@@ -7,8 +7,9 @@
  * - an edit of a repo path that a tagged page's `edits` glob matches, or a Bash call that runs (`npm run NAME`) a
  *   script a tag's `runs` names, gets those sections (`matchSections` of scripts/lib/procedure-sections.ts, the tag
  *   matching the briefs used);
- * - an edit of a path that needs a warning gets it: `store` for the store's schemas without its version file,
- *   `realize` for the reader or the solver.
+ * - an edit of a path, or a Bash call that runs a script, that a warning is for gets that warning once (`WARNINGS`):
+ *   `store` for the store's schemas, `realize` for the reader or the solver, and the rules that once went into a
+ *   unit's brief (how to run one test file, the grammar-page checks, the realizer tables, `engine-diff`, `sweep` …).
  *
  * The text goes back as PreToolUse `additionalContext`, with no permission decision, so the hook never approves a
  * call the permission mode would ask about. With `PROCEDURE_AT_EDIT=block` (for a harness that drops that context)
@@ -29,7 +30,12 @@ export const MODE_ENV = "PROCEDURE_AT_EDIT";
 
 const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
 
-/** The path-keyed warnings: an id (its once-per-session key), the paths it is for, and its text. */
+const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
+
+/**
+ * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
+ * an `npm run` script the call runs; either may be absent), and its text.
+ */
 export const WARNINGS = [
   {
     id: "store",
@@ -44,6 +50,106 @@ export const WARNINGS = [
     text:
       "realize: this file reaches the reader or the solver, so the realizer under `src/realize/` may need the same change; " +
       "`npm run round-trip` shows a reading it no longer realizes (docs/meta/realizer.md).",
+  },
+  {
+    id: "npm-test-file",
+    applies: (path) => /\.test\.(?:ts|mjs)$/.test(path),
+    text:
+      "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds. A run that reaches the limit, or that Bash " +
+      "moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, find the test with `--test-name-pattern=NAME`, and " +
+      "never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
+      "read it instead of rerunning.",
+  },
+  {
+    id: "grammar-markdown",
+    applies: grammarMarkdown,
+    text:
+      "grammar-markdown: the build checks Markdown under `docs/grammar/`, and the scoped verify runs that check. Write `*a* / *b*`, not `*a*/*b*`; " +
+      "in bold text put forms in backticks only. After writing or rewording prose there, run `npm run -s grammar-rows -- --prose <pages>` before the " +
+      "scoped verify, and fix each page whose line does not say `0 with no verdict` and each noise entry it lists; a new sentence with *always*, " +
+      "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. When verify fails on `grammar rows`, grep " +
+      "`tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
+  },
+  {
+    id: "forward-links",
+    applies: (path) => /^docs\/grammar\/(?:beginner|intermediate|advanced)\//.test(path),
+    text:
+      "forward-links: after adding or moving a link on a stage page, run `npm run -s lint:forward-links` before the scoped verify; to check one link " +
+      "before you write it, add `--from PAGE[#ID] --to PAGE[#ID]`.",
+  },
+  {
+    id: "ageben-forms",
+    applies: (path) => path.startsWith("docs/grammar/") || /^data\/lexicon-[^/]*\.csv$/.test(path),
+    text:
+      "ageben-forms: each `node scripts/find.mjs` run parses every doc example, so put more than a few queries in one `--batch` file and never loop " +
+      "over `find.mjs` in the shell. Check that forms parse with one batched `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …`; use " +
+      "`--llm-prompt` only to work out what a sentence means.",
+  },
+  {
+    id: "parser-with-grammar",
+    applies: (path) => path.startsWith("src/parse/"),
+    text:
+      "parser-with-grammar: a parser change lands with the grammar-doc edit that teaches it, plus `docs/meta/unassigned-reserved.md` for a newly " +
+      "rejected spelling and `docs/meta/design-decisions.md` when it has a reason beyond *no reading yet*. A new construction's grammar row states " +
+      "its classification key (`docs/meta/interpreter.md`, classification table).",
+  },
+  {
+    id: "browser-entries",
+    applies: (path) => path.startsWith("src/parse/") || path.startsWith("src/interpret/"),
+    text:
+      "browser-entries: the site bundles `src/parse/browser.ts`, `src/interpret/browser.ts` and the other browser entries: nothing they reach may " +
+      "import `node:*` or `src/repo-paths.ts`, so data comes in through the tables, never a `load*()` helper (`docs/meta/code-layout.md#browser-entries`).",
+  },
+  {
+    id: "reading-probe",
+    applies: (path) => path.startsWith("src/interpret/"),
+    text:
+      "reading-probe: probe in batches: write every sentence you test into one `node scripts/reading.mjs probe` file (cases separated by `---`), run " +
+      "it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`).",
+  },
+  {
+    id: "realizer-tables",
+    applies: (path) => path.startsWith("src/realize/") || path.startsWith("src/parse/gloss-leaf"),
+    text:
+      "realizer-tables: the realizer tables (`*.generated.ts`) come from `npm run realizer-tables -- --write`, never by hand: run it after you add, " +
+      "move or remove a realizer or leaf entry, and never stage its output.",
+  },
+  {
+    id: "source-size",
+    applies: (path) => /^(?:src|scripts)\/.*\.(?:ts|mjs)$/.test(path),
+    text:
+      "source-size: hand-written `.ts` and `.mjs` under `src/` and `scripts/` have a soft target of about 800 lines and a ceiling of 1500, a warning " +
+      "rather than a failure; split a file past it with `npm run deps` and `npm run move-decl`, never by hand (`docs/meta/code-layout.md#splitting-a-file`).",
+  },
+  {
+    id: "data-files",
+    applies: (path) => path.startsWith("data/"),
+    text:
+      "data-files: the scoped verify runs no test for a changed `data/` file in a unit worktree, so find the tests that read it " +
+      "(`grep -rl --include='*.test.ts' '<file name>' src scripts`) and run them with `npm test -- <files>`. JSON in `data/`: load and save it, " +
+      "never splice lines, then run `npm run format-json`.",
+  },
+  {
+    id: "round-trip",
+    runs: (name) => name === "round-trip",
+    text: "round-trip: `npm run round-trip` names its saved log on its last line: grep that log, and never rerun it with no edit to see another part of its output.",
+  },
+  {
+    id: "sweep",
+    runs: (name) => name === "sweep" || name === "class-row",
+    text:
+      "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. Before checking with `npm run sweep -- --diff`, run " +
+      "`npm run sweep -- --save` before your first edit (with `engine-diff --save --reuse` in a unit worktree): the saved counts carry no commit and " +
+      "are often from an older tree, so a `--diff` with no save shows moves you did not make.",
+  },
+  {
+    id: "engine-diff",
+    runs: (name) => name === "engine-diff",
+    text:
+      "engine-diff: run `npm run engine-diff -- --save --reuse` before your first engine edit (in a unit worktree it returns at once on the record " +
+      "its phase owner saved in the parent checkout), and `--save` only before a second engine edit. For the check, run `npm run verify -- --changed`, " +
+      "then `npm run engine-diff -- --diff` in the foreground in its own call (Bash timeout 270000 ms), never in the background with a wait loop. If " +
+      "`--diff` refuses the record as a stale copy, copy the changed files aside under `tmp/scratch/`, restore them, run `--save`, and copy them back.",
   },
 ];
 
@@ -133,7 +239,9 @@ export function sectionsFor(lib, call, delivered) {
 
 /** The warnings due for `call` that `delivered` does not hold, with their keys. */
 export function warningsFor(call, delivered) {
-  const due = WARNINGS.filter((w) => !delivered.has(`warning:${w.id}`) && call.edits.some(w.applies));
+  const due = WARNINGS.filter(
+    (w) => !delivered.has(`warning:${w.id}`) && ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs))),
+  );
   return { lines: due.map((w) => w.text), keys: due.map((w) => `warning:${w.id}`) };
 }
 

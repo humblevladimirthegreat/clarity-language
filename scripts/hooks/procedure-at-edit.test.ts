@@ -81,8 +81,8 @@ describe("procedure-at-edit", () => {
       // Another session, or a subagent of this one, is a context of its own.
       assert.ok(await decide(edit(root, "src/things/a.ts", { session_id: "s2" }), dir, "context"));
       assert.ok(await decide(edit(root, "src/things/a.ts", { agent_id: "w1" }), dir, "context"));
-      // A path no tag matches: nothing.
-      assert.equal(await decide(edit(root, "src/other.ts", { session_id: "s3" }), dir, "context"), null);
+      // A path no tag or warning matches: nothing.
+      assert.equal(await decide(edit(root, "notes/other.md", { session_id: "s3" }), dir, "context"), null);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -105,6 +105,24 @@ describe("procedure-at-edit", () => {
       assert.match(out.hookSpecificOutput.additionalContext, /^store: a change to the store's schemas raises the store version/);
       assert.equal(await decide(edit(root, "scripts/lib/backlog-schemas.ts"), dir, "context"), null);
       assert.ok(WARNINGS.find((w: { id: string }) => w.id === "realize").applies("src/interpret/read-joins.ts"));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("warns once per session on a path rule and on a script rule, the rules a unit's brief once carried", async () => {
+    const { root, dir } = checkout(["src/x.test.ts", "data/a.json"]);
+    try {
+      const test = await decide(edit(root, "src/x.test.ts"), dir, "context");
+      assert.match(test.hookSpecificOutput.additionalContext, /^npm-test-file: run one test file as `timeout 90 npm test -- FILE`/);
+      assert.match(test.hookSpecificOutput.additionalContext, /\n\nsource-size: /);
+      assert.equal(await decide(edit(root, "src/x.test.ts"), dir, "context"), null);
+      const bash = (command: string) => ({ session_id: "s1", tool_name: "Bash", cwd: root, tool_input: { command } });
+      const diff = await decide(bash("npm run -s engine-diff -- --diff"), dir, "context");
+      assert.match(diff.hookSpecificOutput.additionalContext, /^engine-diff: run `npm run engine-diff -- --save --reuse`/);
+      assert.equal(await decide(bash("npm run engine-diff -- --save"), dir, "context"), null);
+      assert.equal(await decide(bash("npm run -s outline -- src/x.test.ts"), dir, "context"), null, "a script no rule names gets nothing");
+      assert.match((await decide(edit(root, "data/a.json"), dir, "context")).hookSpecificOutput.additionalContext, /^data-files: /);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
