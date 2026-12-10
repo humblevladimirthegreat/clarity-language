@@ -14,6 +14,7 @@ import { world, type World, putStory, storyOf, writeStoryFileOf } from "./run-qu
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
 import { seedState } from "./backlog-store-seed.ts";
+import { sendCommand } from "./run-queue-store.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -404,18 +405,18 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(existsSync(wt), false);
   });
 
-  it("bug B: only marks the story done when its merge was recorded as cleaned", async () => {
-    const { w, wt, run } = finishing({ merge: "cleaned" });
+  it("bug B: a story whose journal is at the cleanup, its worktree removed, merges and folds nothing again and removes only what is left", async () => {
+    const { w, wt, run } = finishing();
+    sendCommand(w.root, { kind: "step-begun", id: "alpha", step: "cleanup", main: "m1", tip: "t1", at: "2026-12-05T10:00:00.000Z" }, "runner");
     rmSync(wt, { recursive: true });
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
     await run();
     const done = w.story("alpha");
     assert.equal(done.status, "done");
-    assert.equal(done.merge, undefined);
     assert.equal(merges(w), 0);
     assert.deepEqual(npm, []);
-    assert.ok(!w.mainGit.some((a) => a[0] === "worktree" || a[0] === "branch"));
+    assert.ok(!w.mainGit.some((a) => a[0] === "worktree"), "git finds no worktree left to remove");
   });
 });
 

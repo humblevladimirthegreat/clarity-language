@@ -7,13 +7,14 @@ import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type GitResult, resultPath } from "./run-queue-procs.ts";
 import { world, type World, putStory } from "./run-queue-world.ts";
 import { seedState } from "./backlog-store-seed.ts";
+import { stopOf } from "./run-queue-life.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
   /**
    * A world whose story alpha is at `finishing`, its worktree made; `git` answers a git call first, and `merger` is the
-   * run-merger's result file. `rebase` rebases as the merge does, passing its options on.
+   * run-merger's result file. `rebase` rebases as the merge does.
    */
-  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; tr: QueueRun; rebase: (opts?: { parked?: boolean }) => Promise<string[]> } {
+  function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; tr: QueueRun; rebase: () => Promise<string[]> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     seedState(w.root, "alpha", {}, "finishing");
@@ -25,7 +26,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
       return launch.role === "run-merger" ? { ...run, result: merger } : run;
     };
     const tr = new QueueRun(w.deps, { resume: false });
-    return { w, wt, tr, rebase: (opts) => rebaseOntoMain(tr, "alpha", wt, "rebase", opts) };
+    return { w, wt, tr, rebase: () => rebaseOntoMain(tr, "alpha", wt, "rebase") };
   }
 
   const mergers = (w: World) => w.agents.filter((a) => a.role === "run-merger").length;
@@ -92,17 +93,17 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     const file = resultPath(wt, { id: "alpha", role: "run-merger" });
     await assert.rejects(rebase(), (e: Error) => e.message.includes(file) && /outcome/.test(e.message) && /note/.test(e.message));
   });
-  it("passes `parked` on to the stop, so a resume's rebase keeps the park", async () => {
-    const { tr, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null));
-    const parks: boolean[] = [];
+  it("records a refused rebase as a plain stop, with git's message", async () => {
+    const { w, tr, rebase } = rebasing((_cwd, line) => (line === "rebase main" ? { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" } : null));
+    const calls: unknown[][] = [];
     const stop = tr.stop.bind(tr);
-    tr.stop = (id, reason, parked = false) => {
-      parks.push(parked);
-      return stop(id, reason, parked);
+    tr.stop = (...args: Parameters<typeof stop>) => {
+      calls.push(args);
+      return stop(...args);
     };
-    await assert.rejects(rebase({ parked: true }));
-    await assert.rejects(rebase());
-    assert.deepEqual(parks, [true, false]);
+    await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
+    assert.deepEqual(calls.map((c) => c.length), [2], "the stop is given an id and a reason, nothing more");
+    assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
   });
 });
 

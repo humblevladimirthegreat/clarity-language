@@ -197,7 +197,7 @@ describe("run-queue parked stories", () => {
     assert.equal(parkIn(w, "alpha")!.lifted, undefined);
   });
 
-  it("a parked story whose --resume rebase stops stays parked, and the next --resume rebases, notes and reruns the phase with --rest", async () => {
+  it("a parked story whose take-up rebase is refused records a plain stop, its park cleared, and --resume reruns the phase with --rest", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
@@ -216,21 +216,16 @@ describe("run-queue parked stories", () => {
       inRun.push(args.join(" "));
       return null;
     };
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    const stopped = w.story("alpha");
-    assert.equal(stopped.stop!.parked, true, "the refused rebase parks the story again, by its stop");
-    assert.match(stopped.stop!.reason, /^git rebase main failed \(other\)/);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(other\)/);
+    assert.equal(parkIn(w, "alpha"), undefined, "the take-up cleared the park before its rebase");
     assert.deepEqual(w.phases, ["alpha:P1"]);
     refuse = false;
-    const start = w.phases.length;
-    w.afterPhase = (count) => {
-      if (count === start + 1) inRun.push("phase");
-    };
+    // A plain stop waits for --resume.
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1"]);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    const rebase = inRun.indexOf("rebase main");
-    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
-    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
     assert.equal(w.story("alpha").status, "done");
   });
 
