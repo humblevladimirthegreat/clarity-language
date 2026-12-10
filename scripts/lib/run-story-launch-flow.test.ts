@@ -165,6 +165,8 @@ describe("run-story launch", () => {
 
     rmSync(join(root, "tmp"), { recursive: true, force: true });
     stories(inEpic("c"));
+    // `put` carries each story's cloud part through its re-seed, so the first half's two leave the cloud here.
+    for (const id of ["a", "b"]) seedCloud(root, id, null);
     writeLock(root, { pid: process.pid, started: null, merged: [], stories: ["c"] });
     const v = fakes();
     assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
