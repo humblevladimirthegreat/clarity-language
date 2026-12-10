@@ -159,8 +159,10 @@ describe("run-story-cloud", () => {
     const lines = cloudLines(cloudViews(root));
     assert.deepEqual(viewOf(backlog, "a").park, park);
     assert.equal("park" in viewOf(backlog, "b"), false);
+    assert.match(lines[0]!, /, branch parked at P2$/, "the park's stage word");
     seedDump(root, dumped);
-    assert.deepEqual(cloudLines(cloudViews(root)), lines, "a park changes no line");
+    const plain = cloudLines(cloudViews(root));
+    assert.deepEqual(plain, [lines[0]!.replace("parked at P2", "P2"), lines[1]], "the park changes only the stage word");
   });
 
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
