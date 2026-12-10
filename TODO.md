@@ -8,6 +8,7 @@ discord invite:
 https://discord.gg/CAMGw2Akhc
 
 npm run run-queue -- --ceiling 99
+npm run run-queue -- --resume
 npm run runner-ui
 
 # TODO
@@ -27,13 +28,22 @@ npm run runner-ui
 -migrate to effect v4
 -should state files live in git if it's local?
 -run experiment to downgrade retro to opus/sonnet medium
--track costs by dollar amount, not percentage spend
 -testing prune according to new policy, replace with property testing?
 -stop at has strict option where it "stops now" when hitting time
--standing epics should have button to spawn the filling story instead of it happening automatically
--optimize runner ui (api/backlog takes several seconds), consider moving status/priority tracking out of md files
--in runner UI: remove phase, move status badge in its place. For phases, status should be N / T where n is current phase and t is total. Move stop after story from status to controls, with ability to cancel the wait by clicking on it. add a button for skip retro on the story card. Also UI message cards should disappear after 10 seconds. changing something about a story that results in changing the underlying file should immediately commit it
--i see a fair number of stories that say "epic depends on vowel-series.md (not landed)" and "epic depends on scope-traits.md (not landed)" but those have been landed I'm pretty sure. Double check the status
+-accept recommendations to unpark button
+-epic auditor
+-audit memory
+-run retro on backlog-store.md
+-model selection and effort for planning
+-create story UI
+-optimize runner ui (api/backlog takes several seconds)
+-investigate botched small-stories-skip-retro
+-reduce decisions made by agents
+-consider encouraging more sonnet use
+-clearer view on what optimize is doing
+-check whether code has function docs
+-view recently finished stories, have button to start retro
+-do naive run experiment for an already finished 2 phase story - the goal is to find out how much does it cost (in money and time) to implement a story directly instead of conducting planning and waved phases
 
 epic order (used later by):
 0. shared-interpretation
@@ -49,6 +59,7 @@ epic order (used later by):
 10. wizard-adventure (milestone 2 at least): ageben-agent
 11. argument-map: (none)
 12. ageben-agent: (none)
+13. programming language: (none)
 
 save for near end of limit resets:
 -review published-lexicon for consistency - are there conflicts with special forms, or do some words mean the same as another? Revise as needed. Don't modify roots used by lexicon-overlays.
@@ -66,8 +77,6 @@ Finger code (experimental, docs/grammar/finger-code.md; remove the warning once 
 -spares and free layers: vowel-hand thumb; consonant-hand pinky alone, middle + ring + pinky, thumb + index + pinky, thumb + a hooked run; piano 2 + 4 and 3 + 5; white keys; hand location, wrist movement, the face. Candidates: the period, `/y/` turns, tone marks, span fences
 -speech edges (phonology.md#speech-edges): the finger code has its word and sentence rests, but no channel renders the scope-island break (the next beat half a beat late, before and after the island)
 -render parsed doc examples through the finger code (the site player covers typed text only)
-
-Grammar question (newcomer-rewrite-leftovers P2): english.md's *goal reached* and `al` rows state a rule that locative-relations.md, the page they point to, does not; which page is right?
 
 Dictionary entries (open lexicon / concepts, not the closed list above):
 -unconditional self acceptance
