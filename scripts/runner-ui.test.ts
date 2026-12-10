@@ -8,9 +8,11 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
+import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { git as realGit } from "./lib/run-queue-procs.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
@@ -45,8 +47,8 @@ let cloudCancels: string[] = [];
 /** What the stub cancel answers next. */
 let cancelAnswer = { code: 0, out: "" };
 let watchers: string[] = [];
-/** Each commit the stub `commitStory` was asked for. */
-let commits: { rel: string; message: string }[] = [];
+/** The message of each `git commit` the server's git was asked for (a `decide` write's). */
+let commits: string[] = [];
 /** The server's terminal log lines. */
 let logged: string[] = [];
 
@@ -96,9 +98,11 @@ async function setUp(): Promise<void> {
       writeWatcherPid(r, id, process.pid);
       return process.pid;
     },
-    commitStory: (_root, rel, message) => {
-      commits.push({ rel, message });
+    git: (cwd, ...args) => {
+      if (args[0] === "commit") commits.push(args[args.indexOf("-m") + 1] ?? "");
+      return realGit(cwd, ...args);
     },
+    now: () => new Date("2026-12-10T09:00:00.000Z"),
   });
 }
 
@@ -110,6 +114,21 @@ async function tearDown(): Promise<void> {
     rmSync(root, { recursive: true, force: true });
   }
   root = "";
+}
+
+/** git's trimmed output in the test's root, or a throw when it fails. */
+function gitIn(...args: string[]): string {
+  const r = realGit(root, ...args);
+  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.out}`);
+  return r.out;
+}
+
+/** Makes the test's root a git repo on `main`, with no hooks and no signing, and everything in it committed as `fixture`. */
+function gitRepo(): void {
+  gitIn("init", "-q", "-b", "main");
+  for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) gitIn("config", k!, v!);
+  gitIn("add", "-A");
+  gitIn("commit", "-q", "-m", "fixture");
 }
 
 /** A request to the server with the headers a page on it sends, `headers` laid over them (an undefined value drops one). */
@@ -493,6 +512,7 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), "# Opt\n\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
     writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), "# Plain\n\n**Design authority:** none\n\n## Stories\n");
+    gitRepo();
     const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
     const first = await refill("opt.md");
     assert.equal(first.status, 200);
@@ -501,14 +521,16 @@ describe("runner-ui server", () => {
     assert.ok(id, message);
     const rel = `${STORIES_DIR}/${id}.md`;
     assert.ok(existsSync(join(root, rel)));
-    assert.deepEqual(commits, [{ rel, message: `refill ${id}: written for opt.md (runner UI)` }]);
+    assert.equal(gitIn("log", "-1", "--format=%s"), `refill ${id}: written for opt.md (runner UI)`);
+    assert.equal(gitIn("show", "--name-only", "--format=", "HEAD"), rel);
+    assert.equal(gitIn("status", "--porcelain"), "");
     const second = await refill("opt.md");
     assert.equal(second.status, 409);
     assert.deepEqual(JSON.parse(second.text), { ok: false, message: `open refill ${id}` });
     assert.deepEqual(JSON.parse((await refill("plain.md")).text), { ok: false, message: "not a standing epic" });
     assert.equal((await refill("../x")).status, 400);
     assert.equal((await refill(3)).status, 400);
-    assert.equal(commits.length, 1);
+    assert.equal(gitIn("rev-list", "--count", "HEAD"), "2");
     const items = JSON.parse((await send("GET", "/api/backlog")).text).items as { kind: string; name: string; priority: number | null; refill: { open: string | null; refusal: string | null } | null }[];
     const epic = items.find((item) => item.name === "opt.md");
     assert.equal(epic?.refill?.refusal, `open refill ${id}`);
@@ -516,6 +538,78 @@ describe("runner-ui server", () => {
     const story = items.find((item) => item.name === id);
     assert.equal(story?.kind, "story");
     assert.equal(story?.priority, null);
+  });
+
+  describe("decide", () => {
+    const ID = "pick";
+    const FIRST = "Pick A or B.\n\n   **Recommendation (high):** A.";
+    const SECOND = "Name the flag.\n\n   **Recommendation (low):** `--x`.";
+    const PARK: NewPark = {
+      at: "2026-12-09T09:00:00.000Z",
+      by: "phase",
+      decisions: [
+        { n: 1, text: FIRST, recommendation: "A.", confidence: "high" },
+        { n: 2, text: SECOND, recommendation: "`--x`.", confidence: "low" },
+      ],
+    };
+    const EPIC_PARK: NewPark = { at: "2026-12-09T09:00:00.000Z", by: "planner", decisions: [{ n: 1, text: "Split it?\n\n   **Recommendation (medium):** no.", recommendation: "no.", confidence: "medium" }] };
+    const decideBody = (body: Record<string, unknown>): Promise<Got> => send("POST", "/api/control/decide", JSON.stringify(body));
+    const reply = (got: Got): { status: number; ok: boolean; message: string } => ({ status: got.status, ...(JSON.parse(got.text) as { ok: boolean; message: string }) });
+
+    /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked, in a git repo; returns the store. */
+    function parked(): BacklogStore {
+      mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+      writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
+      const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
+      const story = (id: string, text: string): Story => ({ id, status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
+      const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
+      gitRepo();
+      for (const [kind, id, park] of [["story", ID, PARK], ["epic", "e.md", EPIC_PARK]] as const) {
+        const r = store.apply({ kind: "parked", subject: { kind, id }, park }, "runner");
+        assert.ok(r.ok, JSON.stringify(r));
+      }
+      return store;
+    }
+
+    it("answers each body shape as ui and commits once for each, and a second answer to a decision adds no commit", async () => {
+      const store = parked();
+      const answered = (): { by: string; n: unknown }[] =>
+        store.events().flatMap((e) => (e.command.kind === "decision-answered" ? [{ by: e.by, n: e.command.n }] : []));
+      const first = reply(await decideBody({ target: ID, n: 1, answer: "B, for speed" }));
+      assert.deepEqual({ ...first, message: "" }, { status: 200, ok: true, message: "" });
+      assert.match(first.message, /^runner-ui: pick: answered decision 1; committed [0-9a-f]{12}$/);
+      assert.deepEqual(commits, ["pick: user decision 1"]);
+      const again = reply(await decideBody({ target: ID, n: 1, answer: "C" }));
+      assert.deepEqual(again, { status: 200, ok: true, message: "runner-ui: pick: decision 1 answered already; no commit: the file holds the answers" });
+      assert.equal(commits.length, 1);
+      const accepted = reply(await decideBody({ target: ID, n: 2, accept: true }));
+      assert.match(accepted.message, /^runner-ui: pick: answered decision 2; committed [0-9a-f]{12}; the park is lifted$/);
+      assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2"]);
+      const all = reply(await decideBody({ target: "e.md", all: true }));
+      assert.match(all.message, /^runner-ui: e\.md: answered decision 1; committed [0-9a-f]{12}; the park is lifted$/);
+      assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
+      assert.deepEqual(answered(), [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
+      assert.equal(store.epic("e.md")?.park, undefined);
+      const text = readFileSync(join(root, STORIES_DIR, `${ID}.md`), "utf8");
+      assert.match(text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
+      assert.ok(!text.includes("C\n"), text);
+      assert.equal(gitIn("status", "--porcelain"), "");
+      assert.equal(gitIn("rev-list", "--count", "HEAD"), "4");
+    });
+
+    it("answers 409 for a decision number the park lacks or a target with no park, and 400 for a body of no shape, committing nothing", async () => {
+      const store = parked();
+      const bad = reply(await decideBody({ target: ID, n: 3, answer: "x" }));
+      assert.deepEqual(bad, { status: 409, ok: false, message: "story `pick`'s park has decisions 1 to 2, not 3" });
+      assert.equal((await decideBody({ target: ID, n: 0, accept: true })).status, 409);
+      assert.equal((await decideBody({ target: ID, n: 1, answer: "  " })).status, 409);
+      assert.equal(reply(await decideBody({ target: "free", n: 1, answer: "x" })).status, 409);
+      for (const body of [{ target: ID, n: "1", answer: "x" }, { target: ID, n: 1 }, { target: "../x", all: true }, { n: 1, answer: "x" }]) {
+        assert.equal((await decideBody(body)).status, 400, JSON.stringify(body));
+      }
+      assert.deepEqual(commits, []);
+      assert.equal(store.events().filter((e) => e.command.kind === "decision-answered").length, 0);
+    });
   });
 
   it("starts and resumes through the launch it is given", async () => {
@@ -980,6 +1074,19 @@ describe("runner-ui page", () => {
     assert.equal(epicSummary([backlog, todo, { ...todo, id: "u" }], [local]), "3 stories · 1 running, 2 todo · ~2 units (2 unsized) · spend $3.00");
     // A story in progress counts as running whatever its stage, under way or not.
     assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 units (1 unsized) · spend $3.00");
+  });
+
+  it("reads a cloud story's park as parked, its parked stop giving way, and a slot's park in its backlog cell", () => {
+    const record: CloudView = { id: "c", session: "s", url: null, fired: "2026-12-10T09:00:00Z", watcher: null, watching: true, seen: { tip: "t", status: "running", phase: "P1", stop: null, at: "2026-12-10T09:05:00Z" } };
+    const park = { decisions: [{}] };
+    assert.match(cloudStep({ ...record, park }).word, /^parked/);
+    assert.doesNotMatch(cloudStep({ ...record, park, stop: "parked on decision 1" }).word, /stopped/);
+    assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^parked/);
+    const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
+    assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, park };
+    const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
+    assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^parked/);
   });
 
   it("shows a park in a row of its own with its decision count, apart from the stop", () => {

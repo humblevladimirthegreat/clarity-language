@@ -9,7 +9,7 @@
 // backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
-// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
@@ -22,7 +22,9 @@
 // with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
-// (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
+// (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
+// (`{ target, n, answer }`, `{ target, n, accept: true }` or `{ target, all: true }`) answers a parked story's or
+// epic's decisions as the writer `ui` (scripts/lib/backlog-decide.ts), committing the file alone, with 409 for its refusal; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
 // and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
@@ -33,7 +35,7 @@
 // spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
 // write as it starts and as it is answered, with its body and its answer.
-import { execFile, execFileSync, spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -43,6 +45,7 @@ import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadBacklog } from "./lib/backlog.ts";
+import { decide, type DecideAnswer, type DecideResult } from "./lib/backlog-decide.ts";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
@@ -50,6 +53,7 @@ import { writeRefill } from "./lib/backlog-refill.ts";
 import { DONE_STORIES_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
+import { git, type GitRun } from "./lib/run-queue-procs.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import {
   DEFAULT_PARALLEL,
@@ -82,7 +86,7 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "cloud", "cancel"];
+const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"];
 /** The peer addresses of a connection from this machine: the `reload-command` write takes no other. */
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 /** An answer slower than this is logged. */
@@ -99,22 +103,11 @@ export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<
 export type CloudCancel = (root: string, id: string) => Promise<{ code: number; out: string }>;
 /** Starts story `id`'s watcher, as `startWatcher` does. */
 export type StartWatcher = (root: string, id: string) => number | null;
-/** Commits the file at `rel` (relative to `root`) alone with `message`; throws when git refuses. */
-export type CommitStory = (root: string, rel: string, message: string) => void;
 /**
- * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of the
- * story file the `refill` write makes; tests pass stubs.
+ * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the git and the
+ * clock a `decide` write commits and dates its answers with; tests pass stubs.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; commitStory: CommitStory };
-
-/**
- * The default `commitStory`: `git add -- <rel>`, then `git commit -m <message> -- <rel>` in `root`, which commits that
- * file alone; the add lets a new file (a refill story) commit, and changes nothing for a tracked one.
- */
-const gitCommitStory: CommitStory = (root, rel, message) => {
-  execFileSync("git", ["add", "--", rel], { cwd: root, stdio: "pipe" });
-  execFileSync("git", ["commit", "-m", message, "--", rel], { cwd: root, stdio: "pipe" });
-};
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; git: GitRun; now: () => Date };
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -195,9 +188,11 @@ function control(root: string, action: string, body: Record<string, unknown>, de
     case "refill": {
       const epic = body.epic;
       if (typeof epic !== "string" || !STORY_ID.test(epic)) return refused(400, "epic must be an epic's file name");
-      const wrote = writeRefill(root, epic, { via: "runner UI", commit: deps.commitStory });
+      const wrote = writeRefill(root, epic, { via: "runner UI" });
       return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
     }
+    case "decide":
+      return answerDecisions(root, body, deps);
     case "start":
       return replied(deps.launch(root, { resume: false }));
     case "resume":
@@ -314,6 +309,37 @@ function stopAfter(root: string, body: Record<string, unknown>): Answer {
   if (existing?.stopAfter !== name) return replied({ ok: true, message: `runner-ui: stop after is not set on ${name} in ${file}; nothing to clear` });
   const set = setRunKeys(root, { stopAfter: null });
   return typeof set === "string" ? replied({ ok: false, message: set }) : replied({ ok: true, message: `runner-ui: cleared stop after ${name} in ${file}: ${limitsLine(set)}` });
+}
+
+/**
+ * Answers a parked story's or epic's decisions as the writer `ui`, through `decide`: the body is `{ target, n, answer }`
+ * (the user's text for decision `n`), `{ target, n, accept: true }` (its recommendation) or `{ target, all: true }`
+ * (every recommendation), `target` a story's id or an epic's file name. 400 for a body of none of those shapes; a
+ * refusal of `decide`'s (no park, a number out of range, a missing recommendation, a refused commit) answers 409.
+ */
+function answerDecisions(root: string, body: Record<string, unknown>, deps: Deps): Answer {
+  const { target, n } = body;
+  if (typeof target !== "string" || !STORY_ID.test(target)) return refused(400, "target must be a story's id or an epic's file name");
+  let req: { n: number | "all"; answer: DecideAnswer };
+  if (body.all === true) req = { n: "all", answer: { accept: true } };
+  else if (typeof n !== "number") return refused(400, "n must be a decision's number, or all true");
+  else if (body.accept === true) req = { n, answer: { accept: true } };
+  else if (typeof body.answer === "string") req = { n, answer: { text: body.answer } };
+  else return refused(400, "answer must be a string, or accept true");
+  const r = decide(root, { target, ...req }, "ui", { git: deps.git, now: deps.now });
+  return replied(r.ok ? { ok: true, message: decidedMessage(target, r) } : { ok: false, message: r.reason });
+}
+
+/** A `decide` write's message: what it recorded, what the store held already, its commit, and whether the park is lifted. */
+function decidedMessage(target: string, r: Extract<DecideResult, { ok: true }>): string {
+  const list = (ns: number[]): string => `decision${ns.length === 1 ? "" : "s"} ${ns.join(", ")}`;
+  const parts = [
+    ...(r.answered.length ? [`answered ${list(r.answered)}`] : []),
+    ...(r.already.length ? [`${list(r.already)} answered already`] : []),
+    r.commit ? `committed ${r.commit.slice(0, 12)}` : "no commit: the file holds the answers",
+    ...(r.lifted ? ["the park is lifted"] : []),
+  ];
+  return `runner-ui: ${target}: ${parts.join("; ")}`;
 }
 
 /**
@@ -473,8 +499,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
 
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
- * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher` and `o.commitStory` stand in for the runner's launch,
- * the cloud launch, its cancel, B2's `startWatcher` and the `refill` write's commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
+ * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher`, `o.git` and `o.now` stand in for the runner's launch,
+ * the cloud launch, its cancel, B2's `startWatcher`, and the git and the clock of a `decide` write in tests. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
  *
  * A request whose store call finds the store at another version than this code is answered 500 with the store's
@@ -490,7 +516,8 @@ export async function createRunnerUi(o: {
   cloudLaunch?: CloudLaunch;
   cloudCancel?: CloudCancel;
   startWatcher?: StartWatcher;
-  commitStory?: CommitStory;
+  git?: GitRun;
+  now?: () => Date;
   log?: (line: string) => void;
   verbose?: boolean;
   restart?: (mark: string) => void;
@@ -504,7 +531,8 @@ export async function createRunnerUi(o: {
     cloudLaunch: o.cloudLaunch ?? runCloudLaunch,
     cloudCancel: o.cloudCancel ?? runCloudCancel,
     startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)),
-    commitStory: o.commitStory ?? gitCommitStory,
+    git: o.git ?? git,
+    now: o.now ?? (() => new Date()),
   };
   let port = o.port;
   // Whether a version error was decided on already: one restart, or one line saying there is none, per process.

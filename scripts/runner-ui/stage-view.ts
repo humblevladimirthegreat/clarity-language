@@ -84,10 +84,10 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
 
 /**
  * A story under way's stage, from what the runner's status (or its branch, in the cloud) says of it: a slot story's
- * stop and hold read as on its card (`slotStage`).
+ * park, stop and hold read as on its card (`slotStage`), and a cloud story's park as on its cloud card.
  */
 export function liveStage(live: LiveStory): Stage {
-  return storyStage({ status: live.status, step: live.step, phase: live.phase, phases: live.phases, rest: live.rest, stop: live.stop, held: live.held, idle: false, running: true, cloud: live.cloud });
+  return storyStage({ status: live.status, step: live.step, phase: live.phase, phases: live.phases, rest: live.rest, stop: live.stop, park: live.park, held: live.held, idle: false, running: true, cloud: live.cloud });
 }
 
 /**

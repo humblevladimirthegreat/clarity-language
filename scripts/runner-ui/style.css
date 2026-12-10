@@ -713,3 +713,61 @@ button.stop-after:disabled {
   flex: 1;
   overflow-wrap: anywhere;
 }
+
+/* A park's decisions, on a parked story's card, a parked epic's head, or a parked story's backlog row: a warn rule at
+   the left, each decision's text as written, its recommendation, then its answer or the box to answer it. */
+.park {
+  margin-top: 0.4rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--warn);
+  font-size: 0.85rem;
+}
+
+.park-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+ol.decisions {
+  margin: 0.3rem 0 0;
+  padding-left: 1.4rem;
+}
+
+li.decision {
+  margin-bottom: 0.4rem;
+}
+
+li.decision.answered {
+  color: var(--muted);
+}
+
+.decision-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.decision-rec,
+.decision-answer {
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.decision-answer {
+  color: var(--fg);
+}
+
+.decision-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+input.decision-input {
+  flex: 1;
+  min-width: 10rem;
+  font-size: 0.8rem;
+  padding: 0.05rem 0.3rem;
+}
