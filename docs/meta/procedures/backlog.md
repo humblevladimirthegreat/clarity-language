@@ -18,7 +18,7 @@ How to write and keep the **product backlog**, the one queue of work the runner 
 <a id="stories"></a>
 <!-- when: task=write-story, plan-story, audit-story, refine; edits=docs/backlog/stories/**, docs/backlog/done/*.md -->
 
-A **story** is one part of an epic, or a **lone story** outside any epic, run on one branch in phases, one [phase owner](queues.md#the-phase-owner) a phase. Each is a file, `docs/backlog/stories/<id>.md` until it is done and `docs/backlog/done/<id>.md` after ([Definition of Done](#definition-of-done)): a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added.
+A **story** is one part of an epic, or a **lone story** outside any epic, run on one branch in phases, one [phase owner](queues.md#the-phase-owner) a phase. Each is a file, `docs/backlog/stories/<id>.md` until it is done and `docs/backlog/done/<id>.md` after ([Definition of Done](#definition-of-done)): a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added. The prose holds a top-level `## Definition of Done` section, one bullet per item, since the [handoff check](queues.md#the-handoff-check) reads only that.
 
 ```
 ---

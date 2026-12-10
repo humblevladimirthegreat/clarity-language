@@ -106,7 +106,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print. Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
 
-A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/ready/`) or a lone story, becomes a plan (`docs/plans/ready/`, then `docs/plans/active/`) once it has a priority and is next in the product backlog, and a run builds the plan ([what a plan holds](docs/meta/procedures/planning.md#what-a-plan-holds)).
+No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/epics/ready/`, or a lone story) has a priority and is next in the product backlog, **phase owners** build it, each phase one session. Each owner works from the story and its **handoff** (`docs/plans/active/<id>.md`), the one file a phase passes to the next ([how a story is built](docs/meta/procedures/planning.md#what-a-plan-holds)).
 
 | Task | Page |
 |------|------|
@@ -118,9 +118,9 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 | Add a cheat sheet, or change a sheet's tables or page breaks | `cheat-sheets.md` |
 | Write or top up a checkpoint or level review, edit the drill allowlist | `drill-generation.md` |
 | Write down an idea: a loose spec nobody has designed yet | `ideas.md` |
-| Epics and plans: what each holds, the Definition of Ready and of Done, phases and units | `planning.md` |
-| Conducting a plan as the session the user talks to: open decisions, workers, checks, commits, phases, resuming. A worker running one unit skips it; its brief is complete | `conducting.md` |
-| A whole plan in one session, only when the user asks: runner, conductors, phase reports | `runs.md` |
+| Epics and stories: what each holds, the Definition of Ready and of Done, sizing in phases, the leaf cap | `planning.md` |
+| Owning a phase of a story, in a run or as the session the user talks to: the work map, leaves, open decisions, checks, commits, the handoff, resuming. A leaf's worker skips it; its prompt is complete | `conducting.md` |
+| A whole story in one session, only when the user asks: launching each phase owner, phase reports | `runs.md` |
 | The product backlog: stories, priorities, which story is next, refinement, turning down, follow-ups | `backlog.md` |
 | Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
 | The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), the settings file, the ceiling, stops | `queues.md` |
@@ -140,8 +140,8 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 - **Learner name slot:** **`SELF`** is the reader's own name, only where the name is the form (greeting, conversation-length bid, self-introduction); plain *I* is not the slot: [first person](docs/meta/grammar-docs.md#house-cast). The site fills it ([`src/learner-name.ts`](src/learner-name.ts)).
 - **Never by hand:** root spellings come from [`npm run convert-word`](docs/meta/procedures/lexicon.md#respelling-a-row) and a respelling from `retie-docs`, the realizer tables from [`npm run realizer-tables -- --write`](docs/meta/realizer.md#code), a sentence's meaning from [`node scripts/parse.mjs --llm-prompt`](docs/meta/procedures/read-ageben.md#translating), and a count, list or rewrite (more than 5) of doc examples from [`node scripts/find.mjs`](docs/meta/procedures/read-ageben.md#find).
 - **Batch Ageben probes:** gather every form a task will cite, test, or propose, then check them in one `parse.mjs` call (and one `reading.mjs` call), not one call per question, [batch per task](docs/meta/procedures/read-ageben.md#parsing).
-- **Quiet verification:** `npm run verify` prints only the errors new since its `--baseline`; check a unit with `--changed` and a committed branch with `--since origin/main`, never a full verify for a Markdown-only change (`--help`).
-- **Unit worktrees:** a parallel unit runs in its own worktree from `npm run unit-worktree -- add <ID>`, and a brief takes that path from `unit-worktree -- path <ID>`, never builds it (`--help`; [a phase's units at once](docs/meta/procedures/conducting.md#running-with-subagents), step 9).
+- **Quiet verification:** `npm run verify` prints only the errors new since its `--baseline`; check a cluster or a leaf with `--changed` and a committed branch with `--since origin/main`, never a full verify for a Markdown-only change (`--help`).
+- **Unit worktrees:** a leaf runs in its own worktree from `npm run unit-worktree -- add <ID>`, and its prompt takes that path from `unit-worktree -- path <ID>`, never builds it (`--help`; [leaves and specialists](docs/meta/procedures/conducting.md#running-with-subagents)).
 - **Solver tooling:** use `npm run sweep` (`--help`), `npm run class-row` and `npm run solve-rows` ([tools](docs/meta/grammar-tables.md#tools)), never a one-off script, for the accounting sweep, the [classification table](docs/meta/interpreter.md#classification-table) and the [translation table](docs/meta/solver.md#translation-table). For other investigations, extend an existing script rather than write a parallel one.
 - **Shell:** zsh, so an unquoted `$VAR` of several paths is one argument.
 - **No prettier:** the repo has no prettier config; match the surrounding formatting by hand (a hook denies prettier).
