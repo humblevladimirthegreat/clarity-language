@@ -157,7 +157,7 @@ import {
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
 import { Mutex, carried, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
-import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
+import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
@@ -886,17 +886,16 @@ export class QueueRun {
     const busy = this.busy.map((s) => storyOf(this.get(s.id)));
     const inSlot = new Set(busy.map((s) => s.id));
     // A story in the cloud is never taken up here, and counts as under way for the slot checks, a slot busy or not.
-    const cloud = inCloud(this.deps.root);
-    // The cloud records' `held` (a launch waiting on the slot checks), not the state file's: each one's `by`.
-    const cloudHeld = cloudHeldBy(this.deps.root);
+    const cloud = inCloud(backlog);
+    // Each cloud launch that waits on the slot checks (its record's `cloud.held`, not its lifecycle's `held`): its `by`.
+    const cloudHeld = cloudHeldBy(backlog);
     const runs = backlog.stories.filter((s) => s.status !== "done" && !inSlot.has(s.id)).map((s) => this.get(s.id));
     const stateOf = (s: Story) => saveParts(runs.find((r) => r.id === s.id) ?? this.get(s.id)).state;
     const waiting = waitingStories(backlog, inSlot, stateOf);
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
     // The stories under way as the launch and `next --slots` count them (`underWayNow`), the busy slots' own runs first.
-    const cloudIds = new Set(cloudRecords(this.deps.root).map((c) => c.id));
-    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, cloudIds)).filter((s) => !inSlot.has(s.id));
+    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, new Set(cloudIds(backlog)))).filter((s) => !inSlot.has(s.id));
     const underWay = [...busy, ...others];
     const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id));
     const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
@@ -966,9 +965,9 @@ export class QueueRun {
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${stopOf(r.life)!.reason}`);
     if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under each decision and no \`parked\` flag: add the lines, delete the flag, and launch again (no --resume needed)`);
     // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
-    const cloud = inCloud(this.deps.root);
-    const inCloudNow = cloudRecords(this.deps.root).flatMap((c) => backlog.stories.filter((s) => s.id === c.id && s.status !== "done"));
-    const cloudHeld = cloudHeldBy(this.deps.root);
+    const cloud = inCloud(backlog);
+    const inCloudNow = cloudIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
+    const cloudHeld = cloudHeldBy(backlog);
     const beside = (s: Story): string | null => {
       const around = exceptCloudHolders(inCloudNow, cloudHeld, s);
       return around.length ? slotBlock(backlog, s, around) : null;

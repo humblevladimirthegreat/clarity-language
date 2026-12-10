@@ -10,9 +10,8 @@ import { EPICS_READY_DIR, newPlanFile } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun, RELOAD_EXIT } from "./run-queue.ts";
-import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { addLone, limitsOf, planWith, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
-import { seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -125,18 +124,17 @@ function threeSlots(paths: Record<"one" | "two" | "three", string[]>): { w: Worl
   return { w, run, releaseOne, releaseTwo };
 }
 
-/** Gives story `id` a cloud record, as a launch would. */
+/** Puts story `id` in the cloud in the world's store, as a launch that fired would. */
 function toCloud(w: World, id: string): void {
-  writeCloudRecord(w.root, id, { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: "2026-12-07T00:00:00Z", watcher: null });
+  seedCloud(w.root, id);
 }
 
 /**
- * Gives story `id` a held cloud record, as a launch the slot checks held back would: not fired, waiting for `by`.
- * This is the cloud record's `held`, not the story state file's.
+ * Puts story `id` in the cloud with a held launch, as one the slot checks held back would be: not fired, waiting for
+ * `by`. This is the record's `cloud.held`, not its lifecycle's `held`.
  */
 function toHeldCloud(w: World, id: string, by: string[]): void {
-  const held = { by, why: `same epic as ${by[0]}`, since: "2026-12-07T00:00:00Z", ceiling: null };
-  writeCloudRecord(w.root, id, { session: null, url: null, fired: null, watcher: null, held });
+  seedCloud(w.root, id, { held: { by, why: `same epic as ${by[0]}`, since: "2026-12-07T00:00:00Z", ceiling: null } });
 }
 
 /** A world whose epic `alpha-epic.md` holds `alpha` and, after it in priority, `beta` and `gamma`. */
@@ -780,6 +778,23 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.started, []);
     assert.deepEqual(w.agents, []);
     assert.equal(w.story("one").status, "planned");
+  });
+
+  it("adds no event to a story in the cloud that stopped on its branch, with --resume too", async () => {
+    for (const resume of [false, true]) {
+      const w = parallelWorld(["one", "two"]);
+      putStory(w.root, storyOf("one", { epic: null, status: "running", priority: 1, body: "Do one.\n\n**Design authority:** `docs/meta/one.md`\n" }), { phases: ["P1"], phase: "P1" });
+      seedCloud(w.root, "one");
+      // The lifecycle as the copy of the story's branch left it: stopped in its phase.
+      seedState(w.root, "one", { phases: ["P1"], phase: "P1", stop: { reason: "the window is spent", at: "2026-12-07T00:00:00.000Z" } }, "running");
+      const own = () => w.store.events().filter((e) => e.subject.id === "one");
+      const [before, record] = [own().length, JSON.stringify(w.store.story("one"))];
+      assert.equal(await new QueueRun(w.deps, { resume }).run(), 0, w.lines.join("\n"));
+      assert.deepEqual(w.merges, ["two"], `resume ${resume}: the story beside it runs`);
+      assert.ok(!w.started.some((s) => s.startsWith("one:")) && !w.agents.some((a) => a.id === "one"), `resume ${resume}: ${JSON.stringify([w.started, w.agents.map((a) => `${a.id} ${a.role}`)])}`);
+      assert.equal(own().length, before, `resume ${resume}: ${JSON.stringify(own().slice(before))}`);
+      assert.equal(JSON.stringify(w.store.story("one")), record, `resume ${resume}: the record is as it was`);
+    }
   });
 
   it("never takes up a held cloud story, past todo or not", () => {
