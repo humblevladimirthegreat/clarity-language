@@ -968,5 +968,101 @@
       "id": "backlog-store-parks",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T17:10:27.612Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T17:10:27.609Z",
+      "id": "calculated-points",
+      "kind": "taken-up"
+    },
+    "seq": 58,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:23:05.624Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "session-added",
+      "session": "4d312cd4-81c2-4084-b1b4-07e84303a9e1"
+    },
+    "seq": 59,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:23:07.435Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "planning",
+        "usd": 5.74
+      }
+    },
+    "seq": 60,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:23:07.458Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "planned",
+      "phases": [
+        "1",
+        "2",
+        "3"
+      ],
+      "small": false
+    },
+    "seq": 61,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:23:09.213Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "run-started"
+    },
+    "seq": 62,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:23:12.818Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 63,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
   }
 ]
