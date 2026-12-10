@@ -141,7 +141,7 @@ The handoff holds the first two classes; the epic holds only blocking ones. The 
 - **Weaker checks.** It loosens a test, adds to an allowlist, turns off a lint rule, or leaves out a coverage row to get the tree green.
 - **Process.** It changes a procedure page, an agent file, or this policy in a way the story does not spell out.
 - **Public surface.** It changes a public URL or redirect, a sidebar group or a page name, or starts a deploy.
-- **Spending.** It runs a paid eval or would make a run fail its [phase budget check](runs.md#phase-budget-check).
+- **Spending.** It runs a paid eval or would take the window past the run's [ceiling](queues.md#the-window).
 - **Scope.** It drops an epic item or a teaching section, rather than deferring it.
 
 **Review later** decisions:

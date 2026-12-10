@@ -103,9 +103,7 @@ An **epic** is done when every part of it is in a story and its last story is do
 <a id="phases"></a>
 <!-- when: task=size-story -->
 
-A story's **`size`** is its forecast in phases ([the `size` field](backlog.md#stories)). A phase is one owner's session, and it ends when the Definition of Done holds, when the [context hook](queues.md#the-context-hook) warns, or when a decision is the user's. So a story that one context holds is one phase, and a larger one is as many phases as its clusters need contexts. The runner prices a story before it starts, at its `size` times the **phase price**, and checks one phase price before each phase ([the window](queues.md#the-window), [phase budget check](runs.md#phase-budget-check)); a story that reaches the phase cap parks for the user ([the loop](queues.md#the-loop)).
-
-The phase price is the calculated points of one owner's session with its subagents, learned per owner model from the last `PHASE_WINDOW` phases in `full-runs.jsonl`, or `DEFAULT_PHASE_USD` with no history (`scripts/lib/learned-prices.ts`). `npm run -s run-stats` prints the current figures.
+A story's **`size`** is its forecast in phases ([the `size` field](backlog.md#stories)). A phase is one owner's session, and it ends when the Definition of Done holds, when the [context hook](queues.md#the-context-hook) warns, or when a decision is the user's. So a story that one context holds is one phase, and a larger one is as many phases as its clusters need contexts. No check reads `size`: refinement compares it with the phases the story ran. The runner prices nothing: its one budget check is [the ceiling check](queues.md#the-window) before each phase. A story that reaches the phase cap parks for the user ([the loop](queues.md#the-loop)).
 
 **The owner does the work itself**, and a subagent earns its cold start only where it keeps files out of the owner's context or a rule needs a fresh one:
 

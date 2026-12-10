@@ -16,7 +16,7 @@ How the session the user talks to carries one story through every phase, without
 
 | Role | Who | Does |
 |------|-----|------|
-| **Runner** | the session the user talks to | runs the [phase budget check](#phase-budget-check), starts one phase owner per phase, reads its [phase report](#phase-report), decides whether to go on |
+| **Runner** | the session the user talks to | runs the [ceiling check](#phase-budget-check), starts one phase owner per phase, reads its [phase report](#phase-report), decides whether to go on |
 | **Phase owner** | a top-level `claude -p` process that runs the `phase-owner` agent, started by `npm run conduct` | one phase of the story, as [the phase owner](queues.md#the-phase-owner) says: it works from the handoff, does the work, commits, and writes the next handoff or finishes |
 | **Leaf** | `worker`, `checkpoint-writer` or `style-editor`, started by the phase owner | one cluster that shares no file with the rest, or one specialist job |
 
@@ -49,23 +49,21 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
    1. Rebases the run branch onto `main` in the run worktree. It settles each conflict in a file a tool writes as [rebasing onto `main`](conducting.md#rebasing-onto-main) says: `main`'s side (`git checkout --ours FILE`, `git add FILE`, `git rebase --continue`), then, after the rebase, each such tool rerun and its output committed alone. Only on a conflict in a file written by hand does it run `git rebase --abort`, stop, and tell the user. Step 2's verify covers the result.
    2. When `main`'s new commits change anything the build reads (anything outside `docs/meta/`, `docs/backlog/`, `docs/plans/` and root Markdown), runs the full `npm run verify` in the run worktree, and stops on a failure.
    3. In the main checkout, checks that `main` is still an ancestor of `run/<id>` (`git merge-base --is-ancestor main run/<id>`), and stops if `main` moved after the rebase; then runs `git merge --no-ff --no-edit -m "<id>: merge run/<id>" run/<id>`. The merge commit groups the run on `main`: `git log --first-parent` shows one line per run and `git revert -m 1` undoes one. Unstaged changes in the main checkout do not block it: git moves the paths the merge changes and leaves every dirty path as it is. If git refuses because the merge would overwrite a dirty or untracked path, or because the index has staged changes, the runner stops and tells the user the paths; it never stashes, commits or discards another session's work to get past it.
-   4. In the main checkout, runs `npm run fold-run-state -- .claude/worktrees/<id>`, so the token report and the [forecast](#phase-budget-check) keep the run's history: it merges the run worktree's launch log and usage readings into the main checkout's and copies its phase reports.
+   4. In the main checkout, runs `npm run fold-run-state -- .claude/worktrees/<id>`, so the token report and `run-stats` keep the run's history: it merges the run worktree's launch log and usage readings into the main checkout's and copies its phase reports.
    5. Removes the worktree with `git worktree remove .claude/worktrees/<id>` and the branch with `git branch -d run/<id>`. Both refuse unmerged or uncommitted work; on a refusal the runner stops and tells the user, never forcing it.
    6. Starts the retro in the main checkout, in the background, unless [the retro gate](queues.md#the-retro-gate) skips it, and doesn't wait for it: the retro commits its idea file and any follow-ups it added, alone, straight onto `main`. When the retro reports, the runner starts `npm run optimize -- <id>` in the background, in the main checkout, and relays its lines ([ending the run](#ending-the-run); [applying retro optimizations](optimizations.md)).
 
    Its [end-of-run message](#ending-the-run) gives the merged commit count and the new head of `main`, or, when it stopped, which step stopped it and the branch and worktree it left. Any worktree of a run branch that is fully merged into `main` and clean is removed the same way.
 
-## Phase budget check
+## Ceiling check
 <a id="phase-budget-check"></a>
 <!-- when: task=run-plan -->
 
 The 7-day usage window is account-wide. Before each phase the runner reads it with `npm run usage-window -- --label "before <id> phase N"`, which saves the reading to `tmp/state/rate-limits.jsonl`. After each phase it runs the same command with `after` in place of `before`. `npm run usage-window -- --deltas` then lists what each phase cost in the window.
 
-**Forecast.** The next phase's forecast, in calculated points ([sessions and costs](queues.md#sessions-and-costs)), is the phase price on the owner's model family, learned from the phase lines of `tmp/state/full-runs.jsonl` as [the window](queues.md#the-window) says.
+**The check.** The phase starts only while the `before` reading is below the queue runner's ceiling, the story's first phase included ([the window](queues.md#the-window)); at or past it, the story stops. It forecasts nothing: no phase price, no story `size`, no other slot's work. A run in one session has no window limit: it takes the readings so `npm run run-stats` keeps its dollars per point, the figure that checks the conversion rate.
 
-**No limit of its own.** The check reads the window and forecasts the phase; it sets no limit. The only limit is the queue runner's ceiling ([the window](queues.md#the-window)). A run in one session has no window limit: it takes the readings so `npm run run-stats` keeps its dollars per point, the figure that checks the conversion rate.
-
-When the run stops on the window, the runner tells the user the reading, the forecast, the clusters the handoff has left, and the prompt that resumes the run: *Continue the run of story `id`*. It also does the [stopping early](#stopping-early) move.
+When the run stops on the window, the runner tells the user the reading, the ceiling, the clusters the handoff has left, and the prompt that resumes the run: *Continue the run of story `id`*. It also does the [stopping early](#stopping-early) move.
 
 ## Phase report
 <a id="phase-report"></a>
@@ -95,7 +93,7 @@ On `PARKED` the report ends, after the fields, with an `## Open decisions` secti
 The runner:
 
 1. Reads the launcher's `conduct:` line. On `FAIL report missing`, on a nonzero exit, or on a report whose first line is not an outcome, it stops the run and tells the user the line and the log's path, because an owner that died can leave commits or half-made work behind. Otherwise it reads the report at the path the line names.
-2. Runs the usage reading labeled `after` ([phase budget check](#phase-budget-check)).
+2. Runs the usage reading labeled `after` ([ceiling check](#phase-budget-check)).
 3. Reads the checkout's status entries (`statusEntries`, `git status --porcelain=v1 -z` through the untrimmed `gitRaw`), each a two-letter code and a path, a rename's new one. If the tree is dirty, it stops and tells the user, because an owner that crashed can leave half-made work. The one exception is a dirty path that looks like another session's work and that the build doesn't read. The runner goes on when every dirty path is all of these:
    - Markdown under `docs/meta/`, `docs/backlog/` or `docs/plans/`, which the build doesn't read (`npm run build` is skipped for them, per `AGENTS.md`)
    - not the story's handoff or story file
@@ -104,7 +102,7 @@ The runner:
    It names those paths in its next message to the user. It doesn't tell the next phase owner about them, because an owner stages only its own files. A local run's state is in the [store](backlog.md#story-state-files), so it dirties no tree. In a [cloud run](cloud-runs.md#a-story-in-the-cloud) the story's record file (`docs/plans/run-state/<id>/record.json`) never stops the run either: the runner writes it in the run tree, so it is dirty after every phase until the runner commits it. Any other dirty path, including a source file, data file, or grammar page, still stops the run.
 4. Acts on the outcome:
    - `DONE`: [ends the run](#ending-the-run).
-   - `HANDOFF`: runs [the handoff check](queues.md#the-handoff-check), `npm run -s handoff-check -- docs/plans/active/<id>.md docs/backlog/stories/<id>.md`. Once the handoff passes, it runs [the gate](queues.md#the-gate): the full `npm test`, then `npm run verify -- --since main`, which fails on a failing test or on a new error in a file the handoff lists under **Closed files**. On an issue from either it launches the same phase once more, with `--fix-handoff` or `--fix-gate`, runs both again, and stops when one still fails. Then the [rebase between phases](#rebase-between-phases), the phase budget check, and the next phase. A phase whose number would pass [`phaseCap`](queues.md#standing-keys) is not launched: the runner asks the user whether to raise the cap or split the rest into a story of its own.
+   - `HANDOFF`: runs [the handoff check](queues.md#the-handoff-check), `npm run -s handoff-check -- docs/plans/active/<id>.md docs/backlog/stories/<id>.md`. Once the handoff passes, it runs [the gate](queues.md#the-gate): the full `npm test`, then `npm run verify -- --since main`, which fails on a failing test or on a new error in a file the handoff lists under **Closed files**. On an issue from either it launches the same phase once more, with `--fix-handoff` or `--fix-gate`, runs both again, and stops when one still fails. Then the [rebase between phases](#rebase-between-phases), the ceiling check, and the next phase. A phase whose number would pass [`phaseCap`](queues.md#standing-keys) is not launched: the runner asks the user whether to raise the cap or split the rest into a story of its own.
    - `PARKED`: [parks](queues.md#a-parked-story) the story: moves the run state on the run branch ([stopping early](#stopping-early), steps 1 to 4), records the report's open decisions as the story's park in the [store](backlog.md#story-state-files), and commits nothing on `main`. It tells the user what the report says and that `npm run backlog -- decide` answers it. Once each decision is answered, it [takes the story up](#resuming-a-stopped-run).
 
 ### Ending the run
@@ -150,11 +148,11 @@ A phase owner learns a decision only from the story file, its epic, the handoff 
 1. The user answers each decision with `npm run backlog -- decide <id> <n> "<answer>"` (or `--accept`, `--accept-all`), or the runner UI's buttons ([lifting a park](queues.md#lifting-a-park)), which commit each answer into the story file on `main` and record it in the store. When the user answers the runner session instead, the runner runs `decide` for them. Nobody edits the story file's decisions by hand.
 2. While a decision is open, the park stays and the story waits. The last answer lifts the park.
 3. The runner rebases the run branch onto `main` in the run worktree, settling conflicts as the [rebase between phases](#rebase-between-phases) does, so the story file with the user's answers is on the run branch.
-4. The runner runs the [phase budget check](#phase-budget-check), then launches the parked phase again with `--rest`; its owner reads the answers in the story file and lands each one.
+4. The runner runs the [ceiling check](#phase-budget-check), then launches the parked phase again with `--rest`; its owner reads the answers in the story file and lands each one.
 
 A stop that is not a park resumes the same way from step 3, once the user has fixed what stopped it, with `--rest` on the phase that stopped.
 
 ## Keeping in step
 <!-- when: edits=docs/meta/procedures/runs.md -->
 
-A [run queue](queues.md) does the runner's steps in `scripts/run-queue.ts` instead of a session: the phase budget check, the checks [after each phase](#after-each-phase), [stopping early](#stopping-early) and step 5 of [running in a worktree](#running-in-a-worktree). When one of those changes here, change the script in the same commit.
+A [run queue](queues.md) does the runner's steps in `scripts/run-queue.ts` instead of a session: the ceiling check, the checks [after each phase](#after-each-phase), [stopping early](#stopping-early) and step 5 of [running in a worktree](#running-in-a-worktree). When one of those changes here, change the script in the same commit.
