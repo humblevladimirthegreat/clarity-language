@@ -9,10 +9,10 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
-import { seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
@@ -92,8 +92,7 @@ async function setUp(): Promise<void> {
     },
     startWatcher: (r, id) => {
       watchers.push(id);
-      const record = readCloudRecord(r, id);
-      if (record) writeCloudRecord(r, id, { ...record, watcher: process.pid });
+      writeWatcherPid(r, id, process.pid);
       return process.pid;
     },
     commitStory: (_root, rel, message) => {
@@ -530,31 +529,34 @@ describe("runner-ui server", () => {
     assert.deepEqual(cloudLaunches, []);
   });
 
-  it("shows a cloud record in the status and the backlog", async () => {
+  it("shows a story in the cloud in the status and the backlog", async () => {
     const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
-    const record: CloudRecord = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z", watcher: process.pid };
-    writeCloudRecord(root, "lone", record);
+    const cloud = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z" };
+    seedCloud(root, "lone", cloud);
+    writeWatcherPid(root, "lone", process.pid);
     const status = JSON.parse((await send("GET", "/api/status")).text);
-    assert.deepEqual(status.cloud, [{ ...record, id: "lone", watching: true }]);
+    assert.deepEqual(status.cloud, [{ id: "lone", ...cloud, watcher: process.pid, watching: true }]);
     const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
     assert.equal(await storyCloud(), "running");
-    writeCloudRecord(root, "lone", { ...record, stop: "the branch stopped" });
+    seedCloud(root, "lone", { ...cloud, stop: "the branch stopped" });
     assert.equal(await storyCloud(), "stopped");
     assert.deepEqual(watchers, []);
   });
 
-  it("starts a watcher on a status poll for a record whose watcher is dead, and not for one with a stop", async () => {
+  it("starts a watcher on a status poll for a story in the cloud whose watcher is dead or has no pid file, and not for one with a stop", async () => {
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
-    const record: CloudRecord = { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead };
-    writeCloudRecord(root, "a", record);
-    writeCloudRecord(root, "b", { ...record, stop: "the branch stopped" });
+    seedCloud(root, "a");
+    seedCloud(root, "b", { stop: "the branch stopped" });
+    seedCloud(root, "c");
+    writeWatcherPid(root, "a", dead);
+    writeWatcherPid(root, "b", dead);
     const status = JSON.parse((await send("GET", "/api/status")).text);
-    assert.deepEqual(watchers, ["a"]);
-    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false]]);
+    assert.deepEqual(watchers, ["a", "c"]);
+    assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true], ["b", false], ["c", true]]);
     await send("GET", "/api/status");
-    assert.deepEqual(watchers, ["a"]);
+    assert.deepEqual(watchers, ["a", "c"]);
   });
 
   it("runs the cancel with the id and answers with its output, 409 for a refusal", async () => {
@@ -576,29 +578,17 @@ describe("runner-ui server", () => {
     assert.deepEqual(cloudCancels, []);
   });
 
-  it("shows a held cloud record as held in the backlog, and one with a stop as stopped", async () => {
+  it("shows a held launch as held in the backlog, and one with a stop as stopped", async () => {
     const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
-    const record: CloudRecord = { session: null, url: null, fired: null, watcher: process.pid, held };
-    writeCloudRecord(root, "lone", record);
+    seedCloud(root, "lone", { held });
+    writeWatcherPid(root, "lone", process.pid);
     const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
     assert.equal(await storyCloud(), "held");
-    writeCloudRecord(root, "lone", { ...record, stop: "the fire failed" });
+    seedCloud(root, "lone", { held, stop: "the fire failed" });
     assert.equal(await storyCloud(), "stopped");
-  });
-
-  it("shows a story whose cloud record does not parse as unusable in the backlog, with why", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    put([lone]);
-    const file = cloudRecordPath(root, "lone");
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, "{");
-    const view = JSON.parse((await send("GET", "/api/backlog")).text).items[0].stories[0];
-    assert.equal(view.cloud, "unusable");
-    assert.match(view.cloudError, /lone\.json is not usable: /);
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
@@ -607,27 +597,30 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n" });
     put([part("a", true), part("b", false), part("sib", true)], {}, { "e.md": 1 });
-    writeCloudRecord(root, "sib", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: process.pid });
+    seedCloud(root, "sib");
+    writeWatcherPid(root, "sib", process.pid);
     const backlog = JSON.parse((await send("GET", "/api/backlog")).text);
     const views = new Map<string, { cloud: unknown; cloudBlock: unknown }>(backlog.items[0].stories.map((v: { id: string; cloud: unknown; cloudBlock: unknown }) => [v.id, v]));
     assert.deepEqual(views.get("a"), { ...views.get("a"), cloud: null, cloudBlock: "same epic as sib" });
     assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
-    assert.equal(views.get("sib")?.cloudBlock, null, "has a record");
+    assert.equal(views.get("sib")?.cloudBlock, null, "in the cloud");
     assert.equal(views.get("sib")?.cloud, "running");
   });
 
-  it("starts a watcher on a status poll for a held record whose watcher is dead", async () => {
+  it("starts a watcher on a status poll for a held launch whose watcher is dead", async () => {
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
     const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: 30 };
-    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: dead, held });
+    seedCloud(root, "a", { held });
+    writeWatcherPid(root, "a", dead);
     const status = JSON.parse((await send("GET", "/api/status")).text);
     assert.deepEqual(watchers, ["a"]);
     assert.deepEqual(status.cloud.map((v: { id: string; watching: boolean }) => [v.id, v.watching]), [["a", true]]);
   });
 
-  it("bug H: starts no watcher on a status poll for a record whose landing is under way", async () => {
+  it("bug H: starts no watcher on a status poll for a story whose landing is under way", async () => {
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
-    writeCloudRecord(root, "a", { session: "s", url: "https://claude.ai/code/s", fired: "2026-12-07T10:00:00Z", watcher: dead });
+    seedCloud(root, "a");
+    writeWatcherPid(root, "a", dead);
     const lock = landingLockPath(root, "a");
     mkdirSync(dirname(lock), { recursive: true });
     writeFileSync(lock, `${process.pid}\nsince 2026-12-07T10:00:00Z\n`);
@@ -766,8 +759,10 @@ describe("what a long-lived process does about a store at another version", () =
       folder = mkdtempSync(join(tmpdir(), "runner-ui-watch-"));
       lines = [];
       restarts = [];
-      // A held record: the watcher's first step reads the backlog, and so the store, before any git or network.
-      writeCloudRecord(folder, "w", { session: null, url: null, fired: null, watcher: null, held: { by: ["a"], why: "same epic as a", since: "2026-12-06T09:00:00.000Z", ceiling: null } });
+      // A held launch with no watcher: the watcher's first step reads the store, before any git or network. Each test
+      // then puts a store that throws in this one's place.
+      seedRoot(folder, []);
+      seedCloud(folder, "w", { held: { by: ["a"], why: "same epic as a", since: "2026-12-06T09:00:00.000Z", ceiling: null } });
     });
 
     afterEach(() => {

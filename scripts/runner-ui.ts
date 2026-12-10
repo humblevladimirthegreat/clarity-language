@@ -21,9 +21,9 @@
 // when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
 // (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
-// launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which removes a cloud record that never fired,
-// and answers with its output. Each `/api/status` starts a watcher for a cloud record with no stop whose watcher is not
-// alive, held records included, and none for one whose landing is under way. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
+// and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
+// alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 //
 // The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
@@ -64,6 +64,7 @@ import {
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
+import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
 import { landingLive } from "./lib/run-story-record.ts";
@@ -328,16 +329,16 @@ async function cancelCloud(root: string, body: Record<string, unknown>, cloudCan
 }
 
 /**
- * The runner's status, after starting a watcher for each cloud record with no stop whose watcher is not alive. Held
- * records (the cloud record's `held`) are among them: their watcher is what fires them once the slot checks clear.
- * A record whose landing lock is live (a hand `--land`, or a watcher between its exit and the record's removal) is
- * passed over, since a watcher started now would land the story a second time.
+ * The runner's status, after starting a watcher for each story in the cloud (a record of the store with a `cloud`
+ * part) that has no stop and no live watcher: its pid file is missing or names a process that is gone. Held launches
+ * (the `cloud` part's `held`) are among them: their watcher is what fires them once the slot checks clear. A story
+ * whose landing lock is live (a hand `--land`, or a watcher between its exit and the end of its landing) is passed
+ * over, since a watcher started now would land the story a second time.
  */
 function status(root: string, start: StartWatcher): ReturnType<typeof runnerStatus> {
-  const first = runnerStatus(root);
-  const dead = first.cloud.filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
+  const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) start(root, v.id);
-  return dead.length ? runnerStatus(root) : first;
+  return runnerStatus(root);
 }
 
 /** The answer to a GET of an API path, or null for a path the API does not have. */
