@@ -6,9 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next, type Story } from "./lib/backlog.ts";
-import { parseStoryFile, writeStoryFile, type StoryFile } from "./lib/backlog-files.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { loadBacklog, next } from "./lib/backlog.ts";
+import { parseStoryFile, type StoryFile } from "./lib/backlog-files.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -26,28 +26,21 @@ import {
   storySpentLine,
 } from "./lib/run-queue-state.ts";
 import { writeCarryover } from "./lib/run-queue-planning.ts";
-import { ledgerFile } from "./lib/run-queue-standing.ts";
-import { refillFront } from "./lib/backlog-standing.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
-import { seedPriority, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
+import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, putStory } from "./lib/run-queue-world.ts";
 
 /** Story `id`'s file in the checkout at `root`, which holds none of its record. */
 function fileOf(root: string, id: string): StoryFile {
   const path = storyFile(root, id);
   return parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
-}
-
-/** As the user does in an editor: rewrites the body of story `id`'s file in the checkout at `root`. */
-function editBody(root: string, id: string, edit: (body: string) => string): void {
-  writeStoryFile(root, { ...fileOf(root, id), body: edit(fileOf(root, id).body) });
 }
 
 /** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
@@ -58,12 +51,6 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
     return null;
   };
   return commits;
-}
-
-/** As the user does once each decision is settled: deletes story `id`'s `parked` flag on main. */
-function unpark(root: string, id: string): void {
-  const { parked: _parked, ...file } = fileOf(root, id);
-  writeStoryFile(root, file);
 }
 
 describe("run-queue state", () => {
@@ -733,168 +720,6 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
   });
 
-  it("a BLOCKED phase lands its run state and open decisions on main and parks its story; the next launch takes it up, with no --resume, once the story body on main settles each one", async () => {
-    const w = world(["alpha", "beta"]);
-    const lines: string[] = [];
-    w.deps.log = (line) => lines.push(line);
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    // Like the conductor: the decisions go in the phase report only.
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n   - **Recommendation:** (a).\n2. **Which page.**\n";
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    const alpha = w.story("alpha");
-    assert.equal(alpha.stop!.reason, "phase P1 BLOCKED; read its report in docs/plans/run-state/alpha/ and its Open decisions in docs/backlog/stories/alpha.md");
-    assert.equal(alpha.stop!.parked, true);
-    assert.equal(alpha.status, "running");
-    assert.equal(w.story("beta").status, "done");
-    const blocker = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: phase P1 BLOCKED, its open decisions and run state");
-    assert.ok(blocker, "one commit on main holds the blocker");
-    assert.deepEqual(blocker!.slice(blocker!.indexOf("--") + 1), [`docs/plans/run-state/alpha/alpha-phase-P1.md`, `${STORIES_DIR}/alpha.md`]);
-    assert.match(alpha.body, /## Open decisions\n\n1\. \*\*Which spelling\.\*\*\n[^]*\*\*Recommendation:\*\* \(a\)\.\n2\. \*\*Which page\.\*\*/);
-    assert.ok(existsSync(join(runStateDir(w.root, "alpha"), "alpha-phase-P1.md")));
-    assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
-    assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
-    assert.ok(w.store.events().some((e) => e.command.kind === "stopped" && e.command.id === "alpha" && e.command.parked === true && /^phase P1 BLOCKED/.test(e.command.reason)), "the park is a stopped command in the store");
-    assert.ok(!w.commits.some((c) => /^alpha: parked/.test(c)), "and the park commits no status of its own");
-    assert.equal(w.story("alpha").parked, true, "the blocker commit sets the story's `parked` flag");
-    assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then delete its `parked` flag, and the runner takes it up again at its next pick (no --resume needed)"));
-    assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
-    // With a decision still open and the flag set, a launch leaves it parked, --resume or not.
-    const decide = (after: RegExp) => {
-      assert.match(fileOf(w.root, "alpha").body, after);
-      editBody(w.root, "alpha", (body) => body.replace(after, "$&\n   **User decision (2026-12-05):** settled."));
-    };
-    decide(/^2\. \*\*Which page\.\*\*$/m);
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    // Each decision has its line on main, but the flag is still set: the story still waits.
-    decide(/^ {3}- \*\*Recommendation:\*\* \(a\)\.$/m);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "the flag, not the decision lines, releases the story");
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    unpark(w.root, "alpha");
-    const wt = w.deps.worktree("alpha");
-    const inRun: string[] = [];
-    let status = "";
-    w.gitHook = (cwd, args) => {
-      if (cwd !== wt) return null;
-      inRun.push(args.join(" "));
-      if (args[0] === "commit" && args.includes("--") && args[2]?.startsWith("alpha.md: the user's decisions")) status = readFileSync(join(wt, args[args.length - 1]!), "utf8");
-      return null;
-    };
-    const start = w.phases.length;
-    w.afterPhase = (count) => {
-      if (count === start + 1) inRun.push("phase");
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "a settled parked story needs no --resume");
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
-    assert.equal(w.story("alpha").parked, undefined);
-    const rebase = inRun.indexOf("rebase main");
-    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
-    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
-    assert.match(status, /^\*\*Status:\*\* READY; 2026-12-05: the user's decisions are recorded under Open decisions in `alpha\.md` on main, and phase P1 restarts with --rest/m);
-    assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("with haltOnPark on, a park starts no new story and the runner exits 3; the next launch runs as usual", async () => {
-    const w = world(["alpha", "beta"], { settings: { haltOnPark: true } });
-    const lines: string[] = [];
-    w.deps.log = (line) => lines.push(line);
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n";
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:P1"], "beta never starts");
-    assert.equal(w.story("alpha").stop!.parked, true);
-    assert.equal(w.story("beta").status, "todo");
-    assert.ok(lines.includes("run-queue: alpha parked and haltOnPark is on; no new story starts"), lines.join("\n"));
-    assert.equal((parseSettings(w.limits!) as { haltOnPark: boolean | null }).haltOnPark, true, "the key stays set");
-    // A park writes no stop, so the next launch goes on with beta, then exits 3 with alpha still parked.
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    assert.equal(w.story("beta").status, "done");
-  });
-
-  it("takes up a story parked mid-run in the same launch once the user deletes its `parked` flag", async () => {
-    const w = world(["alpha", "beta"]);
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-      // While beta runs, the user settles alpha on main.
-      if (count === 2) {
-        editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
-        unpark(w.root, "alpha");
-      }
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
-    assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("does not take up a story parked mid-run in the same launch while its `parked` flag stays", async () => {
-    const w = world(["alpha", "beta"]);
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n";
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-      // Decision lines alone, flag left: the story keeps waiting.
-      if (count === 2) {
-        editBody(w.root, "alpha", (body) => body.replace(/Which spelling\.\*\*$/m, "$&\n   **User decision (2026-12-05):** settled."));
-      }
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
-    assert.equal(w.story("alpha").stop!.parked, true);
-  });
-
-  it("a parked story whose --resume rebase stops stays parked, and the next --resume rebases, notes and reruns the phase with --rest", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
-    w.afterPhase = (count) => {
-      if (count === 1) w.reportBody = "";
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
-    unpark(w.root, "alpha");
-    const wt = w.deps.worktree("alpha");
-    let refuse = true;
-    const inRun: string[] = [];
-    w.gitHook = (cwd, args) => {
-      if (cwd !== wt) return null;
-      if (args.join(" ") === "rebase main" && refuse) return { ok: false, out: "cannot rebase: You have unstaged changes.", reason: "other" };
-      inRun.push(args.join(" "));
-      return null;
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    const stopped = w.story("alpha");
-    assert.equal(stopped.stop!.parked, true, "the refused rebase keeps the park");
-    assert.match(stopped.stop!.reason, /^git rebase main failed \(other\)/);
-    assert.deepEqual(w.phases, ["alpha:P1"]);
-    refuse = false;
-    const start = w.phases.length;
-    w.afterPhase = (count) => {
-      if (count === start + 1) inRun.push("phase");
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
-    const rebase = inRun.indexOf("rebase main");
-    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
-    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
-    assert.equal(w.story("alpha").status, "done");
-  });
-
   it("never runs a finished phase again, when consolidation folds it into a Done bullet", async () => {
     const w = world(["alpha"], { planPhases: 3 });
     w.usage = [10];
@@ -906,30 +731,6 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2", "alpha:P3"]);
     assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("a parked phase the plan no longer lists resumes at the next phase, fresh", async () => {
-    const w = world(["alpha"], { planPhases: 3 });
-    w.usage = [10];
-    w.outcomes = ["BLOCKED"];
-    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - **Recommendation:** (a).\n";
-    // Like a conductor that folded its parked phase away.
-    w.afterPhase = (count) => {
-      const file = newPlanFile(w.deps.worktree("alpha"), "alpha");
-      if (count === 1) writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, ""));
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
-    unpark(w.root, "alpha");
-    let status = "";
-    w.gitHook = (cwd, args) => {
-      if (cwd === w.deps.worktree("alpha") && args[0] === "commit" && args.includes("--")) status ||= readFileSync(join(cwd, args[args.length - 1]!), "utf8");
-      return null;
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2", "alpha:P3"]);
-    assert.ok(w.commits.includes("alpha.md: the user's decisions are recorded, phase P2 starts"));
-    assert.match(status, /and phase P2 starts, since the plan no longer lists P1/);
   });
 
   it("with one epic in refining/, exits 3 with no stop, saying why its story waits, and plans it once the epic is ready", async () => {
@@ -982,7 +783,7 @@ describe("run-queue loop", () => {
     );
     const solo = w.agents.find((a) => a.role === "planner" && a.id === "solo")!.prompt;
     assert.match(solo, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
-    assert.match(solo, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.match(solo, /The runner parks the story, which keeps it from being ready/);
     assert.deepEqual(
       w.stories().map((s) => s.status),
       ["done", "done", "done"],
@@ -1100,62 +901,6 @@ describe("run-queue loop", () => {
     assert.equal(w.limits, "{ stories: 3 ");
   });
 
-  it("a planner that meets a user decision moves the epic to refining/ on main and parks the story before the plan check", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const agent = w.deps.agent;
-    w.deps.agent = async (launch) => {
-      if (launch.role !== "planner") return agent(launch);
-      // The planner writes the decision into the epic in its worktree and moves nothing.
-      mkdirSync(join(launch.cwd, EPICS_READY_DIR), { recursive: true });
-      writeFileSync(join(launch.cwd, EPICS_READY_DIR, "alpha-epic.md"), "# Epic\n\n**Priority:** 1\n\n## Open decisions\n\nwhich spelling\n");
-      return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const reason = /blocking decision .*refining\/alpha-epic\.md` on main.*which spelling/;
-    assert.match(w.story("alpha").stop!.reason, reason);
-    assert.equal(w.story("alpha").stop!.parked, true);
-    assert.deepEqual(
-      w.agents.map((a) => a.role),
-      [],
-    );
-    // On main, the epic is in refining/ with the planner's Open decisions, in a commit of those two paths alone.
-    assert.equal(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), false);
-    assert.match(readFileSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), "utf8"), /Open decisions\n\nwhich spelling/);
-    const moved = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: alpha-epic.md waits on a user decision, moved to refining")!;
-    assert.deepEqual(moved.slice(moved.indexOf("--") + 1), [`${EPICS_READY_DIR}/alpha-epic.md`, `${EPICS_REFINING_DIR}/alpha-epic.md`]);
-    // A resumed run leaves it parked until the user moves the epic back; then a plain launch plans it.
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.story("alpha").stop!.reason, reason);
-    assert.equal(w.agents.length, 0);
-    renameSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), join(w.root, EPICS_READY_DIR, "alpha-epic.md"));
-    w.deps.agent = agent;
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.equal(w.story("alpha").status, "done");
-    assert.equal(w.story("alpha").stop, undefined);
-  });
-
-  it("a planner that meets a user decision on a lone story writes it into the story's body on main, which keeps it from being ready", async () => {
-    const w = world([]);
-    addLone(w, "solo", 1);
-    w.usage = [10];
-    const agent = w.deps.agent;
-    w.deps.agent = async (launch) => {
-      if (launch.role !== "planner") return agent(launch);
-      writeStoryFile(launch.cwd, { ...fileOf(w.root, "solo"), body: `${fileOf(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` });
-      return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const solo = w.story("solo");
-    assert.match(solo.stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
-    assert.match(solo.body, /## Open decisions\n\nwhich spelling/);
-    const written = w.mainGit.find((a) => a[0] === "commit" && a[2] === "solo: waits on a user decision, in its body")!;
-    assert.deepEqual(written.slice(written.indexOf("--") + 1), [`${STORIES_DIR}/solo.md`]);
-    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
-    assert.match(w.story("solo").stop!.reason, /blocking decision .*stories\/solo\.md` on main.*which spelling/);
-    assert.equal(w.story("solo").stop!.parked, true);
-  });
-
   it("issues that outlast the one revision stop the runner; a note alone holds nothing back", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
@@ -1207,225 +952,6 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(carried.deps, { resume: false }).run(), 0);
     assert.ok(carried.lines.some((l) => /alpha plan budget ok: 1 phase\(s\)/.test(l)));
     assert.ok(carried.lines.some((l) => /alpha-rest is a small story/.test(l)), "the carryover story hands nothing back, so it is small");
-  });
-});
-
-/** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section. */
-const STANDING_EPIC = [
-  "# opt.md",
-  "",
-  "**Status:** READY, 2026-12-01.",
-  "**Priority:** 1",
-  "**Standing:** stories 5",
-  "",
-  "## Charter",
-  "",
-  "Make the tools faster.",
-  "",
-  "## Refill",
-  "",
-  "### Phases",
-  "",
-  "- **P1, the scout and the writer.** Units: R1, R2.",
-  "",
-  "### Units",
-  "",
-  "**R1 Scout.** Agent `scout`, `model: sonnet`, effort `high`.",
-  "(1) Search the charter's ground for story `{story}`.",
-  "",
-  "**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.",
-  "(1) Write the stories the scout found.",
-  "",
-].join("\n");
-
-type StandingWorld = World & { refill: string; lines: string[]; auditorExit: number };
-
-/** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, given priority 1. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
-
-/**
- * A world whose backlog holds standing epic `opt.md` and its written refill story (`REFILL_STORY`). The run worktree
- * is made with the epic in it, as a checkout of main has; the refill's phase writes `added` there, and git answers the
- * run branch's added files with them; the auditor writes a log ending in its result line and exits `auditorExit`.
- * Runs one plan.
- */
-function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
-  const w = world([], opts) as StandingWorld;
-  mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-  writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-  seedPriority(w.root, { kind: "epic", id: "opt.md" }, 1, "user");
-  putStory(w.root, REFILL_STORY);
-  w.refill = REFILL_STORY.id;
-  w.lines = [];
-  w.auditorExit = 0;
-  w.limits = limitsOf({ ceiling: 98, stories: 1 }, opts.settings);
-  w.usage = [10];
-  w.deps.log = (line) => w.lines.push(line);
-  const { makeWorktree, phase, agent } = w.deps;
-  w.deps.makeWorktree = (id) => {
-    const made = makeWorktree(id);
-    mkdirSync(join(w.deps.worktree(id), EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-    return made;
-  };
-  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
-    for (const s of added) writeStoryFileOf(cwd, s);
-    return phase(cwd, id, name, rest, model, fableOverride);
-  };
-  w.gitHook = (cwd, args) => {
-    if (cwd === w.root) return null;
-    if (args[0] === "merge-base" && args[1] === "main") return { ok: true, out: "base\n" };
-    if (args[0] === "diff" && args.includes("--diff-filter=A")) return { ok: true, out: [...added.map((s) => `${STORIES_DIR}/${s.id}.md`), `${STORIES_DIR}/${added[0]?.id ?? "x"}.state.json`, ""].join("\0") };
-    return null;
-  };
-  w.deps.agent = async (launch) => {
-    const run = await agent(launch);
-    if (launch.role !== "auditor") return run;
-    const log = join(w.root, "tmp", "logs", "queue", `auditor-${launch.id}.log`);
-    mkdirSync(dirname(log), { recursive: true });
-    writeFileSync(log, w.auditorExit === 0 ? "checked opt-a\naudit: passed 1, moved to review 0\n" : "error: the session ended\n");
-    return { ...run, exit: w.auditorExit, log };
-  };
-  return w;
-}
-
-/** A story the refill writes: in `opt.md`, no priority, labelled `audit`. */
-const written = (id: string, audit: "auto" | "review"): Story => storyOf(id, { epic: "opt.md", priority: null, kind: "dead-code", audit });
-
-describe("run-queue standing epics", () => {
-  it("a refill story with a priority is picked at the top level by it, planned from the epic's Refill section with no planner and no plan check, and audited", async () => {
-    const w = standingWorld([written("opt-a", "auto"), written("opt-b", "review")], { settings: { checker: { model: "fable", effort: "medium" } } });
-    const id = w.refill;
-    assert.equal(next(loadBacklog(w.root)).story?.id, id, "next names the refill story at the top level");
-    const plans: string[] = [];
-    const hook = w.gitHook!;
-    w.gitHook = (cwd, args) => {
-      const plan = planFile(cwd, id);
-      if (cwd !== w.root && args[0] === "commit" && plan !== null) plans.push(readFileSync(plan, "utf8"));
-      return hook(cwd, args);
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a[2]?.startsWith(`refill ${id}: written`)), "the runner writes no refill story");
-    assert.equal(fileOf(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
-    assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md`));
-    assert.match(plans[0] ?? "", /^\*\*Epic:\*\* `opt\.md` \(refill\)$/m, "the plan names the standing epic");
-    assert.ok(w.store.events().some((e) => e.command.kind === "planned" && e.command.id === id && e.command.phases.length === 1), "planned in the store, with no commit");
-    assert.deepEqual(w.phases, [`${id}:P1`]);
-    assert.deepEqual(
-      w.agents.map((a) => a.role),
-      ["auditor", "retro"],
-      "no planner and no plan checker; the audit before the retro",
-    );
-    const auditor = w.agents[0]!;
-    assert.deepEqual([auditor.model, auditor.effort, auditor.cwd], ["fable", "medium", w.deps.worktree(id)]);
-    assert.match(auditor.prompt, /standing epic `opt\.md`/);
-    assert.match(auditor.prompt, /`opt-a`, `opt-b`$/);
-    const story = w.story(id);
-    assert.deepEqual([story.kind, story.status, story.refill], ["refill", "done", { at: "2026-12-05", written: 2, auto: 1 }]);
-    assert.ok(story.spent?.some((e) => e.step === "audit"), "the audit is a measured step");
-    assert.ok(w.lines.includes(`run-queue: auditor for ${id}: passed 1, moved to review 0`), w.lines.join("\n"));
-    assert.ok(w.lines.includes(`run-queue: refill ${id}: 2 story(ies) written, 1 auto`));
-  });
-
-  it("removes from the epic's Source file each item a story quotes, in the refill plan's commit, and logs the count", async () => {
-    const source = "docs/backlog/follow-ups.md";
-    const epic = STANDING_EPIC.replace("**Standing:** stories 5\n", `**Standing:** stories 5\n**Source:** \`${source}\`\n`);
-    const items = (...lines: string[]): string => ["# Follow-ups", "", "## Items", "", ...lines, ""].join("\n");
-    const [quoted, open] = ["- 2026-12-01 (`a.md` P1): fix the dead link", "- 2026-12-02 (`b.md` P1): rename the field"];
-    const quoting = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${source}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
-    const w = standingWorld([written("opt-a", "auto")]);
-    // A checkout's files: the done story's, the epic's and the source's, on main and in the run worktree.
-    const seed = (root: string): void => {
-      writeStoryFileOf(root, quoting);
-      writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epic);
-      writeFileSync(join(root, source), items(quoted, open));
-    };
-    putStory(w.root, quoting);
-    seed(w.root);
-    const { makeWorktree } = w.deps;
-    w.deps.makeWorktree = (id) => {
-      const made = makeWorktree(id);
-      seed(w.deps.worktree(id));
-      return made;
-    };
-    const commits: string[][] = [];
-    const hook = w.gitHook!;
-    w.gitHook = (cwd, args) => {
-      if (cwd !== w.root && args[0] === "commit") commits.push(args);
-      return hook(cwd, args);
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    const id = w.refill;
-    const plan = commits.find((args) => args[2] === `${id}: plan written from the Refill section of opt.md`);
-    assert.ok(plan?.slice(plan.indexOf("--") + 1).includes(source), JSON.stringify(commits));
-    assert.equal(readFileSync(join(w.deps.worktree(id), source), "utf8"), items(open), "the quoted item is gone, the other stays");
-    assert.ok(w.lines.includes(`run-queue: ${id} refill: removed 1 follow-up item(s) a story already quotes`), w.lines.join("\n"));
-  });
-
-  it("an auditor that fails is logged, leaves the new stories with no priority, and the run goes on", async () => {
-    const w = standingWorld([written("opt-a", "auto")]);
-    w.auditorExit = 1;
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const id = w.refill;
-    assert.deepEqual(
-      w.agents.map((a) => a.role),
-      ["auditor", "retro"],
-    );
-    assert.equal(storeFor(w.root).story("opt-a")?.priority?.value ?? null, null);
-    assert.deepEqual([w.story(id).status, w.story(id).refill], ["done", { at: "2026-12-05", written: 1, auto: 1 }]);
-    assert.ok(w.lines.some((l) => l.startsWith(`run-queue: auditor for ${id} FAILED (exit 1`)), w.lines.join("\n"));
-  });
-
-  it("a refill that adds no story starts no auditor and records written 0", async () => {
-    const w = standingWorld([]);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const id = w.refill;
-    assert.deepEqual(
-      w.agents.map((a) => a.role),
-      ["retro"],
-    );
-    assert.deepEqual(w.story(id).refill, { at: "2026-12-05", written: 0, auto: 0 });
-    assert.ok(w.lines.includes(`run-queue: the refill ${id} added no story; no audit`));
-  });
-
-  it("--status shows a standing epic with its refill state", () => {
-    const w = standingWorld([]);
-    const epicLine = () => statusLines(loadBacklog(w.root), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
-    assert.equal(epicLine(), `epic opt.md (p1, standing): 0 open, open refill ${w.refill}`);
-    for (const id of ["opt-a", "opt-b"]) putStory(w.root, written(id, "review"));
-    assert.equal(epicLine(), `epic opt.md (p1, standing): 2 open, open refill ${w.refill}`);
-  });
-
-  it("sets a done story's ledger opportunity to done in the commit that marks it done", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    putStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
-    const ledger = ledgerFile(w.root);
-    const opportunity = (key: string) =>
-      [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", "- **Status:** open", ""].join("\n");
-    mkdirSync(dirname(ledger), { recursive: true });
-    writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads"), opportunity("other"), "## Entries", ""].join("\n"));
-    const branch = branchCommits(w);
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const statuses = [...readFileSync(ledger, "utf8").matchAll(/^### (\S+)[\s\S]*?- \*\*Status:\*\* (\S+)/gm)].map((m) => [m[1], m[2]]);
-    assert.deepEqual(statuses, [
-      ["slow-reads", "done"],
-      ["other", "open"],
-    ]);
-    const done = branch.find((c) => c.message === "alpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done");
-    assert.ok(done, w.commits.join("\n"));
-    assert.ok(done.paths.includes(relative(w.root, ledger)), "the ledger rides in the run branch's done commit");
-  });
-
-  it("a ledger that refuses the change is logged and the story is still done", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const lines: string[] = [];
-    w.deps.log = (line) => lines.push(line);
-    putStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.equal(w.story("alpha").status, "done");
-    assert.ok(lines.some((l) => l.startsWith("run-queue: alpha: could not set ledger opportunity slow-reads to done")));
   });
 });
 
@@ -1638,18 +1164,18 @@ describe("run-queue prompts", () => {
     const prompt = plannerPrompt({ ...args, story: { id: "pronouns", epic: "grammar-tables.md" } });
     assert.match(prompt, /Story `[^`]*stories\/pronouns\.md`, of the epic `[^`]*ready\/grammar-tables\.md`/);
     assert.match(prompt, /pronouns\.md/);
-    assert.match(prompt, /Open decisions\*\* in `[^`]*ready\/`, leave the file uncommitted/);
-    assert.match(prompt, /The runner moves the epic to `[^`]*refining\/` on `main`/);
-    assert.match(prompt, /"outcome": "blocked"/);
+    assert.match(prompt, /The runner parks the epic `grammar-tables\.md`/);
+    assert.doesNotMatch(prompt, /refining/);
+    assert.match(prompt, /"outcome": "blocked", "decisions"/);
     assert.match(prompt, /"carryover"/);
     const other = plannerPrompt({ ...args, story: { id: "p", epic: "x" } });
     assert.match(other, /of the epic `[^`]*ready\/x\.md`/);
   });
 
-  it("gives a lone story its body as the whole spec, and the decision goes into that body", () => {
+  it("gives a lone story its body as the whole spec, and the runner parks the story on a decision", () => {
     const prompt = plannerPrompt({ ...args, story: { id: "solo", epic: null } });
     assert.match(prompt, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
-    assert.match(prompt, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.match(prompt, /The runner parks the story, which keeps it from being ready/);
     assert.doesNotMatch(prompt, /refining/);
   });
 });

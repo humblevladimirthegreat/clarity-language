@@ -12,6 +12,7 @@ import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun, RELOAD_EXIT } from "./run-queue.ts";
 import { addLone, limitsOf, planWith, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
+import { sendCommand } from "./lib/run-queue-store.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -50,8 +51,9 @@ function mergedAlone(w: World, id: string, others: string[]): void {
   const moved = w.commits.indexOf(`${id}: done, its story file moved to docs/backlog/done/`);
   assert.ok(moved >= 0 && moved < w.commits.indexOf(merge), `${id}'s file moves on its run branch before the merge: ${JSON.stringify(w.commits)}`);
   const own = w.store.events().flatMap((e) => (e.subject.id === id ? [e.command] : []));
-  const steps = own.slice(own.findIndex((c) => c.kind === "merge-step")).map((c) => (c.kind === "merge-step" ? c.step : c.kind));
-  assert.deepEqual(steps, ["rebased", "merged", "folded", "cleaned", "done"]);
+  const from_ = own.findIndex((c) => c.kind === "step-begun" && c.step === "rebase");
+  const steps = own.slice(from_).map((c) => (c.kind === "step-begun" ? c.step : c.kind));
+  assert.deepEqual(steps, ["rebase", "merge", "fold", "cleanup", "done"]);
 }
 
 /** A plan of `phases` phases, each a wave of `units` units. */
@@ -814,9 +816,11 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
-  it("with --resume, resumes a parked blocker a held cloud story waits for", () => {
+  it("with --resume, resumes a parked blocker a held cloud story waits for, once its decision is answered", () => {
     const w = heldEpicWorld();
-    seedState(w.root, "alpha", { stop: { reason: "waits on a user decision", at: "2026-12-07T00:00:00.000Z", parked: true } });
+    const park = { at: "2026-12-07T00:00:00.000Z", by: "planner" as const, decisions: [{ n: 1, text: "Which?", recommendation: null, confidence: null }] };
+    sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park }, "runner");
+    sendCommand(w.root, { kind: "decision-answered", subject: { kind: "story", id: "alpha" }, n: 1, text: "settled", accepted: true, at: "2026-12-07T01:00:00.000Z" }, "user");
     toHeldCloud(w, "beta", ["alpha"]);
     assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), "alpha");
     // Not a story beside it that the record does not wait for.

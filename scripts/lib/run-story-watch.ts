@@ -16,6 +16,7 @@
 import { spawn } from "node:child_process";
 import { relative, sep } from "node:path";
 import { loadBacklog } from "./backlog.ts";
+import { blockers } from "./backlog-blockers.ts";
 import type { Command } from "./backlog-commands.ts";
 import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
@@ -51,9 +52,24 @@ function send(root: string, command: Command): string | null {
   return result.ok ? null : result.refusal;
 }
 
-/** The stop a lifecycle holds, or null: a `done` one holds none. */
-function stopOf(life: Life): { reason: string; at: string; parked?: boolean | undefined } | null {
-  return ("stop" in life ? life.stop : undefined) ?? null;
+/** What the watcher counts as keeping a copied record from landing: a stop, or a park, with its reason and time. */
+type Wait = { reason: string; at: string; parked: boolean };
+
+/**
+ * What keeps the copied `record` from landing, read from its blockers (`blockers`), or null: its stop first, which reads
+ * as stopped, else its open park on the story, which reads as parked, its reason naming the open decisions.
+ * A hold does not count: a story in the cloud is not held. The copied record carries no epic, so no epic's park counts.
+ */
+function waitOf(record: StoryRecord): Wait | null {
+  const found = blockers(record, null);
+  for (const b of found) if (b.kind === "stopped") return { reason: b.stop.reason, at: b.stop.at, parked: false };
+  for (const b of found) {
+    if (b.kind !== "parked") continue;
+    const open = b.park.decisions.filter((d) => d.answer === undefined).map((d) => d.n);
+    const phase = b.park.phase !== undefined ? ` in phase ${b.park.phase}` : "";
+    return { reason: `parked by ${b.park.by}${phase}, decisions open: ${open.length > 0 ? open.join(", ") : "none"}`, at: b.park.at, parked: true };
+  }
+  return null;
 }
 
 /** Whether a copied lifecycle is ready to land: `finishing`, with the retro recorded in `spent`. */
@@ -62,7 +78,7 @@ function landable(life: Life): boolean {
 }
 
 /** The copied lifecycle's status, phase and counted stop (null for none, or one older than the fire), for the log. */
-function seenLine(id: string, tip: string, life: Life, counted: ReturnType<typeof stopOf>): string {
+function seenLine(id: string, tip: string, life: Life, counted: Wait | null): string {
   const stop = counted ? `, ${counted.parked ? "parked" : "stop"}: ${counted.reason}` : "";
   const phase = ("phase" in life ? life.phase : undefined) ?? "-";
   return `watch: ${id} run/${id} at ${tip.slice(0, 12)}: status ${life.status}, phase ${phase}${stop}`;
@@ -278,7 +294,7 @@ async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<n
     weighed = tip;
     const life = record.life;
     // A stop older than the fire is the lost session's, which `--again` resumes: it does not count.
-    const recorded = stopOf(life);
+    const recorded = waitOf(record);
     const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
     deps.log(seenLine(id, tip, life, stop));
     if (stop) {

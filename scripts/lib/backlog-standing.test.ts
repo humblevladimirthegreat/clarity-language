@@ -108,7 +108,7 @@ let epics: Record<string, number | null> = {};
 
 /** Writes story `s`'s file in the folder its status belongs in, and seeds the store with it. */
 function put(s: Story): void {
-  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, parked: _parked, ...front } = s;
+  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = s;
   // A story's optional keys may be undefined, which a file's may not; the writer leaves those out.
   const file = { ...front, done: status === "done" } as StoryFile;
   for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${s.id}.md`), { force: true });

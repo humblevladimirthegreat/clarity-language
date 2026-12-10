@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
-import { type Life, MERGE_STEPS } from "./run-queue-life.ts";
+import { JOURNAL_STEPS, type NewPark, type Park } from "./backlog-schemas.ts";
+import { type Life, parkOf } from "./run-queue-life.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
 const AT = "2026-12-07T10:00:00.000Z";
@@ -69,11 +70,6 @@ describe("a story's walk through the commands", () => {
     at = apply(at, { kind: "finishing", id: "s" });
     assert.deepEqual(at, record({ status: "finishing", ...history, phase: "2", rest: false }));
 
-    for (const step of MERGE_STEPS) {
-      at = apply(at, { kind: "merge-step", id: "s", step });
-      assert.deepEqual(at, record({ status: "finishing", ...history, phase: "2", rest: false, merge: step }));
-    }
-
     at = apply(at, { kind: "done", id: "s" });
     assert.deepEqual(at, record({ status: "done", ...history }));
   });
@@ -136,8 +132,8 @@ describe("each command", () => {
   });
 
   it("stops a story, counting its stops, and clears the stop", () => {
-    let at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open", parked: true }, "watcher");
-    assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1, stop: { reason: "a decision is open", at: AT, parked: true } });
+    let at = apply(of({ s: rec(planned) }), { kind: "stopped", id: "s", reason: "a decision is open" }, "watcher");
+    assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1, stop: { reason: "a decision is open", at: AT } });
     at = apply(at, { kind: "stop-cleared", id: "s" }, "user");
     assert.deepEqual(lifeOf(at, "s"), { ...planned, stops: 1 });
     at = apply(at, { kind: "stopped", id: "s", reason: "verify failed" }, "runner", LATER);
@@ -265,6 +261,155 @@ describe("a refused command", () => {
   });
 });
 
+/** A park as the runner sets it, two decisions open; the same park in the store; and that park with both answered. */
+const newPark: NewPark = {
+  at: T0,
+  by: "phase",
+  phase: "2",
+  decisions: [
+    { n: 1, text: "1. **Which store?** Recommendation: sqlite (high).", recommendation: "sqlite", confidence: "high" },
+    { n: 2, text: "2. **Which name?**", recommendation: null, confidence: null },
+  ],
+};
+const parkSet: Park = { ...newPark, decisions: newPark.decisions.map((d) => ({ ...d })) };
+const answer1 = { text: "sqlite", accepted: true, at: AT };
+const answer2 = { text: "call it the store", accepted: false, at: LATER };
+const liftedPark: Park = { ...parkSet, decisions: [{ ...parkSet.decisions[0]!, answer: answer1 }, { ...parkSet.decisions[1]!, answer: answer2 }], lifted: LATER };
+
+describe("parks", () => {
+  const stopped = { reason: "phase 1 failed", at: T0 };
+  const hold = { by: "b", paths: ["x.ts"], why: "footprint" as const, at: "2026-12-01" };
+  const story: BacklogSubject = { kind: "story", id: "s" };
+  const epic: BacklogSubject = { kind: "epic", id: "e.md" };
+  const answer = (subject: BacklogSubject, n: number, a: { text: string; accepted: boolean; at: string }): Command => ({ kind: "decision-answered", subject, n, ...a });
+
+  it("are kept apart from a stop and a hold: no command that sets or clears one changes another", () => {
+    const parked = of({ s: rec({ ...planned, park: parkSet }), b: rec(planned) });
+    assert.deepEqual(lifeOf(apply(parked, { kind: "stopped", id: "s", reason: "r" }), "s"), { ...planned, park: parkSet, stops: 1, stop: { reason: "r", at: AT } }, "a stop on a parked story leaves the park");
+
+    const held = of({ s: rec({ ...planned, held: hold }), b: rec(planned) });
+    assert.deepEqual(lifeOf(apply(held, { kind: "parked", subject: story, park: newPark }), "s"), { ...planned, held: hold, park: parkSet }, "a park on a held story leaves the hold");
+
+    const all = of({ s: rec({ ...planned, stops: 1, stop: stopped, held: hold, park: parkSet }), b: rec(planned) });
+    assert.deepEqual(lifeOf(apply(all, { kind: "stop-cleared", id: "s" }), "s"), { ...planned, stops: 1, held: hold, park: parkSet }, "`stop-cleared` leaves the park and the hold");
+    assert.deepEqual(lifeOf(apply(all, { kind: "hold-lifted", id: "s" }), "s"), { ...planned, stops: 1, stop: stopped, park: parkSet }, "`hold-lifted` leaves the park and the stop");
+  });
+
+  it("stay through a plan, a start and the phases' end, and go when the story is done", () => {
+    let at = of({ s: rec({ ...todo, park: liftedPark }) });
+    at = apply(at, { kind: "planned", id: "s", phases: ["1"], small: false });
+    at = apply(at, { kind: "run-started", id: "s" });
+    at = apply(at, { kind: "finishing", id: "s" });
+    assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark);
+    assert.equal(Object.hasOwn(lifeOf(apply(at, { kind: "done", id: "s" }), "s"), "park"), false);
+  });
+
+  it("are refused while one is set, on a done story, and when the decisions are not numbered from 1", () => {
+    const parked = of({ s: rec({ ...todo, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
+    assert.equal(refusal(parked, { kind: "parked", subject: story, park: newPark }), "story s: parked refused: s is parked already");
+    assert.equal(refusal(parked, { kind: "parked", subject: epic, park: newPark }), "epic e.md: parked refused: the epic is parked already");
+    assert.equal(refusal(of({ s: rec(done) }), { kind: "parked", subject: story, park: newPark }), "story s: parked refused: s is done, not todo or planned or running or finishing");
+    const skips = { ...newPark, decisions: [newPark.decisions[1]!] };
+    assert.equal(refusal(NONE, { kind: "parked", subject: story, park: skips }), "story s: parked refused: decision 1 of the park is numbered 2: a park numbers its decisions from 1 in order");
+    assert.match(refusal(NONE, { kind: "parked", subject: story, park: { ...newPark, lifted: AT } } as unknown as Command), /^story s: not a command: park: Unrecognized key: "lifted"/);
+  });
+
+  it("park an epic with no record, making one", () => {
+    assert.deepEqual(apply(NONE, { kind: "parked", subject: epic, park: newPark }, "runner", LATER), of({}, { "e.md": { priority: null, created: LATER, park: parkSet } }));
+  });
+
+  it("take each answer once: a second answer to a decision is refused and changes nothing", () => {
+    for (const subject of [story, epic]) {
+      const from = of({ s: rec({ ...running, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
+      const once = apply(from, answer(subject, 1, answer1), "user");
+      const park = subject.kind === "story" ? parkOf(lifeOf(once, "s")) : once.epics["e.md"]!.park;
+      assert.deepEqual(park, { ...parkSet, decisions: [{ ...parkSet.decisions[0]!, answer: answer1 }, parkSet.decisions[1]] }, `${subject.kind}: the answer is on its decision, the park not lifted`);
+      assert.equal(refusal(once, answer(subject, 1, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: decision 1 is answered already`);
+      assert.equal(refusal(once, answer(subject, 3, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: the park has no decision 3`);
+    }
+  });
+
+  it("are refused an answer with no park", () => {
+    assert.equal(refusal(of({ s: rec(todo) }), answer(story, 1, answer1), "user"), "story s: decision-answered refused: s is not parked");
+    assert.equal(refusal(NONE, answer(epic, 1, answer1), "user"), "epic e.md: decision-answered refused: the epic is not parked");
+  });
+
+  it("lift a story's park at the last answer, and remove an epic's", () => {
+    const from = of({ s: rec({ ...running, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
+    let at = apply(from, answer(story, 1, answer1), "user");
+    at = apply(at, answer(story, 2, answer2), "user");
+    assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark, "the story's park is lifted at its last answer's time");
+    at = apply(at, answer(epic, 2, answer2), "user");
+    assert.deepEqual(at.epics["e.md"]!.park?.decisions[1]?.answer, answer2);
+    at = apply(at, answer(epic, 1, answer1), "user");
+    assert.deepEqual(at.epics["e.md"], { priority: null, created: T0 }, "the epic's park is gone");
+  });
+
+  it("are cleared only once lifted", () => {
+    assert.deepEqual(lifeOf(apply(of({ s: rec({ ...planned, park: liftedPark }) }), { kind: "park-cleared", id: "s" }), "s"), planned);
+    assert.equal(refusal(of({ s: rec({ ...planned, park: parkSet }) }), { kind: "park-cleared", id: "s" }), "story s: park-cleared refused: s's park is not lifted: a decision is unanswered");
+    assert.equal(refusal(of({ s: rec(planned) }), { kind: "park-cleared", id: "s" }), "story s: park-cleared refused: s is not parked");
+  });
+
+  it("on a story in the cloud, are set and cleared by the watcher alone, and answered by the user", () => {
+    const cloudy = of({ s: rec(running, { cloud: fired }) });
+    assert.equal(refusal(cloudy, { kind: "parked", subject: story, park: newPark }, "user"), "story s: parked refused: the story is in the cloud, and its session owns its run");
+    const parked = apply(cloudy, { kind: "parked", subject: story, park: newPark }, "watcher");
+    const answered = apply(parked, answer(story, 1, answer1), "user");
+    assert.deepEqual(parkOf(lifeOf(answered, "s"))?.decisions[0]?.answer, answer1);
+  });
+});
+
+describe("the end's journal", () => {
+  const begun = (step: (typeof JOURNAL_STEPS)[number], at = AT): Command => ({ kind: "step-begun", id: "s", step, main: `main-${step}`, tip: `tip-${step}`, at });
+  const entry = (step: string, at = AT) => ({ step, main: `main-${step}`, tip: `tip-${step}`, at });
+
+  it("records each step in order as the entry, replacing the one before", () => {
+    let at = of({ s: rec(finishing) });
+    for (const step of JOURNAL_STEPS) {
+      at = apply(at, begun(step));
+      assert.deepEqual(lifeOf(at, "s"), { ...finishing, end: entry(step) }, step);
+    }
+  });
+
+  it("refuses a step before the recorded one, and takes the same step again, which replaces it", () => {
+    const at = apply(of({ s: rec(finishing) }), begun("verify"));
+    assert.equal(refusal(at, begun("rebase")), "story s: step-begun refused: s began step verify already: rebase comes before it");
+    assert.deepEqual(lifeOf(apply(at, begun("verify", LATER)), "s"), { ...finishing, end: entry("verify", LATER) });
+  });
+
+  it("is refused on a story not finishing, and goes when the story is done", () => {
+    assert.equal(refusal(of({ s: rec(running) }), begun("audit")), "story s: step-begun refused: s is running, not finishing");
+    const at = apply(apply(of({ s: rec(finishing) }), begun("cleanup")), { kind: "done", id: "s" });
+    assert.deepEqual(lifeOf(at, "s"), done);
+  });
+});
+
+describe("a reload owed", () => {
+  const owed = { why: "scripts/run-queue.ts changed", at: AT };
+  const owe = (why = owed.why, at = AT): Command => ({ kind: "reload-owed", id: "s", why, at });
+
+  it("is recorded on a finishing or done story, a later one replacing it", () => {
+    assert.deepEqual(lifeOf(apply(of({ s: rec(finishing) }), owe()), "s"), { ...finishing, reloadOwed: owed });
+    const twice = apply(apply(of({ s: rec(done) }), owe()), owe("main moved", LATER));
+    assert.deepEqual(lifeOf(twice, "s"), { ...done, reloadOwed: { why: "main moved", at: LATER } });
+    assert.equal(refusal(of({ s: rec(running) }), owe()), "story s: reload-owed refused: s is running, not finishing or done");
+  });
+
+  it("stays through `done`, and `reloaded` removes it", () => {
+    let at = apply(of({ s: rec(finishing) }), owe());
+    at = apply(at, { kind: "done", id: "s" });
+    assert.deepEqual(lifeOf(at, "s"), { ...done, reloadOwed: owed });
+    at = apply(at, { kind: "reloaded", id: "s" });
+    assert.deepEqual(lifeOf(at, "s"), done);
+  });
+
+  it("is refused a `reloaded` when none is owed", () => {
+    assert.equal(refusal(of({ s: rec(done) }), { kind: "reloaded", id: "s" }), "story s: reloaded refused: s owes no reload");
+    assert.equal(refusal(of({ s: rec(planned) }), { kind: "reloaded", id: "s" }), "story s: reloaded refused: s is planned, not finishing or done");
+  });
+});
+
 /** The `cloud` of a story launched and not fired, and of one whose session runs. */
 const launched: Cloud = { session: null, url: null, fired: null };
 const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 };
@@ -282,7 +427,9 @@ const samples: Sample = (() => {
     "phase-ended": { from: story(running), command: { kind: "phase-ended", id: "s", spent, next: null } },
     "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: "1", next: "2" } },
     finishing: { from: story(running), command: { kind: "finishing", id: "s" } },
-    "merge-step": { from: story(finishing), command: { kind: "merge-step", id: "s", step: "rebased" } },
+    "step-begun": { from: story(finishing), command: { kind: "step-begun", id: "s", step: "audit", main: "m1", tip: "t1", at: AT } },
+    "reload-owed": { from: story(done), command: { kind: "reload-owed", id: "s", why: "w", at: AT } },
+    reloaded: { from: story({ ...done, reloadOwed: { why: "w", at: T0 } }), command: { kind: "reloaded", id: "s" } },
     done: { from: story(finishing), command: { kind: "done", id: "s" } },
     "spend-recorded": { from: story(todo), command: { kind: "spend-recorded", id: "s", spent } },
     "session-added": { from: story(todo), command: { kind: "session-added", id: "s", session: "x" } },
@@ -292,6 +439,9 @@ const samples: Sample = (() => {
     stopped: { from: story(todo), command: { kind: "stopped", id: "s", reason: "r" } },
     "stop-cleared": { from: story({ ...todo, stops: 1, stop: { reason: "r", at: T0 } }), command: { kind: "stop-cleared", id: "s" } },
     "taken-up": { from: story(todo), command: { kind: "taken-up", id: "s", at: AT } },
+    parked: { from: story(todo), command: { kind: "parked", subject: { kind: "story", id: "s" }, park: newPark } },
+    "decision-answered": { from: story({ ...todo, park: parkSet }), command: { kind: "decision-answered", subject: { kind: "story", id: "s" }, n: 1, text: "yes", accepted: true, at: AT } },
+    "park-cleared": { from: story({ ...todo, park: liftedPark }), command: { kind: "park-cleared", id: "s" } },
     "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" } },
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
@@ -300,6 +450,7 @@ const samples: Sample = (() => {
     "cloud-fired": { from: story(todo, { cloud: launched }), command: { kind: "cloud-fired", id: "s", session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 } },
     "cloud-stopped": { from: story(running, { cloud: fired }), command: { kind: "cloud-stopped", id: "s", reason: "r" } },
     "cloud-landing": { from: story(finishing, { cloud: fired }), command: { kind: "cloud-landing", id: "s", step: "merged" } },
+    "cloud-landing-begun": { from: story(finishing, { cloud: fired }), command: { kind: "cloud-landing-begun", id: "s", step: "pushed", main: "m1", tip: "t1", at: AT } },
     "cloud-ended": { from: story(done, { cloud: fired }), command: { kind: "cloud-ended", id: "s" } },
     "cloud-copied": { from: story(todo, { cloud: fired }), command: { kind: "cloud-copied", id: "s", tip: "abc123", life: planned }, by: "watcher" },
   };
@@ -314,7 +465,8 @@ const RUN_KINDS = [
   "phase-ended",
   "phase-skipped",
   "finishing",
-  "merge-step",
+  "step-begun",
+  "reload-owed",
   "done",
   "spend-recorded",
   "session-added",
@@ -323,6 +475,8 @@ const RUN_KINDS = [
   "hold-lifted",
   "stopped",
   "stop-cleared",
+  "parked",
+  "park-cleared",
   "taken-up",
   "removed",
 ] as const satisfies readonly Command["kind"][];
@@ -385,6 +539,11 @@ describe("a story in the cloud", () => {
       assert.deepEqual(cloudOf(at), { ...fired, fired: LATER, stop: "verify failed", landing: step });
     }
 
+    const landingBegun = { step: "pushed" as const, main: "m1", tip: "t1", at: LATER };
+    const beforeBegun = at;
+    at = apply(at, { kind: "cloud-landing-begun", id: "s", ...landingBegun }, "watcher");
+    assert.deepEqual(at, of({ s: { ...beforeBegun.stories.s!, cloud: { ...cloudOf(beforeBegun)!, landingBegun } } }), "`cloud-landing-begun` sets only `landingBegun`");
+
     at = apply(at, { kind: "cloud-ended", id: "s" }, "watcher");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }), "no `cloud` key is left");
     assert.deepEqual(apply(at, { kind: "cloud-ended", id: "s" }, "watcher"), at, "a story not in the cloud stays so");
@@ -392,7 +551,7 @@ describe("a story in the cloud", () => {
   });
 
   it("keeps the tip it copied through a held launch and a fire, which drop the run before", () => {
-    const before: Cloud = { ...fired, tip: "abc123", copied: T0, stop: "a decision is open", landing: "merged" };
+    const before: Cloud = { ...fired, tip: "abc123", copied: T0, stop: "a decision is open", landing: "merged", landingBegun: { step: "pushed", main: "m1", tip: "t1", at: T0 } };
     const held = { by: ["b"], why: "footprint", since: AT, ceiling: null };
     let at = apply(of({ s: rec(running, { cloud: before }) }), { kind: "cloud-launched", id: "s", held }, "user");
     assert.deepEqual(at.stories.s!.cloud, { ...launched, tip: "abc123", copied: T0, held });
@@ -454,6 +613,22 @@ describe("the copy of a cloud story's branch", () => {
 
     const again: Life[] = [branch, { ...branch, phase: "1" }];
     for (const life of again) assert.equal(refusal(at, copy("new222", life), "watcher"), "story s: cloud-copied refused: tip new222 is copied already");
+  });
+
+  it("keeps a user's answers to the store's park through a copy of the same park, and takes a new park whole", () => {
+    let at = apply(of({ s: rec(running, { cloud: fired }) }), { kind: "parked", subject: { kind: "story", id: "s" }, park: newPark }, "watcher");
+    at = apply(at, { kind: "decision-answered", subject: { kind: "story", id: "s" }, n: 1, ...answer1 }, "user");
+    const answered = parkOf(lifeOf(at, "s"));
+    at = apply(at, copy("new222", { ...branch, park: parkSet }), "watcher");
+    assert.deepEqual(parkOf(lifeOf(at, "s")), answered, "the answer stays");
+
+    at = apply(at, { kind: "decision-answered", subject: { kind: "story", id: "s" }, n: 2, ...answer2 }, "user");
+    at = apply(at, copy("new333", { ...branch, park: parkSet }), "watcher");
+    assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark, "the answers and `lifted` stay");
+
+    const fresh: Park = { ...parkSet, at: LATER, phase: "2" };
+    at = apply(at, copy("new444", { ...branch, park: fresh }), "watcher");
+    assert.deepEqual(parkOf(lifeOf(at, "s")), fresh, "a new park replaces the answered one");
   });
 
   it("is refused from any writer but the watcher", () => {

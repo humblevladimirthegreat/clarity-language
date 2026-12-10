@@ -405,9 +405,10 @@ describe("migrateWrite refuses, changing nothing", () => {
 
 describe("migrateWrite undoes a move that went wrong", () => {
   /** Runs `migrateWrite` with `views` on the fixture and checks that the database is gone and git and the files are as they were. */
-  function undone(views: MigrateViews): MigrateOutcome {
+  function undone(views: MigrateViews, prepare: (root: string) => void = () => {}): MigrateOutcome {
     const fixture = legacyFixture({ misfit: false, blocking: false });
     try {
+      prepare(fixture.root);
       const head = sh(fixture.root, "rev-parse", "HEAD");
       const before = backlogTexts(fixture.root);
       const outcome = migrateWrite(fixture.root, { now, views });
@@ -439,6 +440,16 @@ describe("migrateWrite undoes a move that went wrong", () => {
       return storyView(root, new Date(NOW));
     });
     assert.equal(outcome.lines[0], "reading the views after the move failed: the view broke");
+  });
+
+  it("when git refuses the commit, leaving no staged path and no new file", () => {
+    const outcome = undone(storyView, (root) => {
+      const hooks = join(root, ".git", "refusing-hooks");
+      mkdirSync(hooks, { recursive: true });
+      writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\necho refused >&2\nexit 1\n", { mode: 0o755 });
+      sh(root, "config", "core.hooksPath", hooks);
+    });
+    assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
   });
 });
 

@@ -29,15 +29,18 @@ const UNDER_WAY: readonly unknown[] = ["planned", "running", "finishing"];
 
 /**
  * The ids of the stories under way in the store at `file`: taken, not done and not parked. The store is at `version`,
- * which is not the code's, so each record is read as it is stored and not through the rules.
+ * which is not the code's, so each record is read as it is stored and not through the rules: a story is parked when
+ * its lifecycle has a park, lifted or not, or, in a store from before parks had a field of their own, a stop marked
+ * `parked`.
  */
 function storiesOf(file: string, version: number): { underWay: string[] } {
   const store = openStore(file, backlogRules, { version });
   try {
     const stories = store.dump().stories;
     const underWay = Object.keys(stories).filter((id) => {
-      const life = (stories[id] as { life?: { status?: unknown; stop?: { parked?: unknown } } } | null)?.life;
-      return UNDER_WAY.includes(life?.status) && life?.stop?.parked !== true;
+      const life = (stories[id] as { life?: { status?: unknown; park?: unknown; stop?: { parked?: unknown } } } | null)?.life;
+      const parked = (life?.park !== undefined && life.park !== null) || life?.stop?.parked === true;
+      return UNDER_WAY.includes(life?.status) && !parked;
     });
     return { underWay };
   } finally {

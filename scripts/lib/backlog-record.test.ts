@@ -21,7 +21,7 @@ describe("a story's record", () => {
     { status: "todo" },
     { status: "planned", phases: ["1", "2"], phase: "1", rest: false, small: true },
     { status: "running", phases: ["1", "2"], phase: "2", rest: true, finished: ["1"], costs: [{ phase: "1", units: 2, delta: 1.5, model: "opus" }] },
-    { status: "finishing", phases: ["1"], phase: "1", finished: ["1"], merge: "rebased", spent: [{ step: "phase 1", points: 1.2, usd: 3 }] },
+    { status: "finishing", phases: ["1"], phase: "1", finished: ["1"], spent: [{ step: "phase 1", points: 1.2, usd: 3 }] },
     { status: "done", phases: ["1"], finished: ["1"], sessions: ["s1"], takenUp: AT },
   ];
 

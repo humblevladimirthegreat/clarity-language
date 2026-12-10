@@ -1,6 +1,6 @@
 /**
  * The backlog's rules that need no file: the schemas of the parts of a story's execution state (a phase's cost, a
- * step's usage, a stop, a refill's outcome, a hold, a merge's steps) and the check on a priority value. A leaf module,
+ * step's usage, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
  * importing nothing of the backlog, so that `backlog.ts`, `run-queue-life.ts`, `backlog-record.ts` and
  * `backlog-commands.ts` can read it at load time without a module cycle.
  */
@@ -32,11 +32,48 @@ export const stepCostSchema = z.strictObject({
   model: z.string().optional(),
 });
 
+/** Why the runner stopped on a story; cleared when the story goes on. */
+export const stopSchema = z.strictObject({ reason: z.string(), at: z.string() });
+
+/** How sure a write-up is of its recommendation, when it names one. */
+export const CONFIDENCES = ["high", "medium", "low"] as const;
+
+/** The user's answer to a decision: its text, whether it accepts the recommendation, and when it was given (an ISO time). */
+export const answerSchema = z.strictObject({ text: z.string(), accepted: z.boolean(), at: z.string() });
+
 /**
- * Why the runner stopped on a story; cleared when the story goes on. `parked`: a blocking decision, which the runner
- * passes over to run the other stories until the decision is settled.
+ * One decision a park waits on: its number within the park (from 1), its Markdown as written, the recommendation and
+ * its confidence when the write-up names them (else null), and the answer once given.
  */
-export const stopSchema = z.strictObject({ reason: z.string(), at: z.string(), parked: z.boolean().optional() });
+export const decisionSchema = z.strictObject({
+  n: z.number().int().min(1),
+  text: z.string(),
+  recommendation: z.string().nullable(),
+  confidence: z.enum(CONFIDENCES).nullable(),
+  answer: answerSchema.optional(),
+});
+
+/** What raised a park: the planner, or a phase that returned `BLOCKED`. */
+export const PARK_BYS = ["planner", "phase"] as const;
+
+/**
+ * A story or an epic waiting on the user's decisions: when it was parked (an ISO time), what raised it, the phase that
+ * returned `BLOCKED` when a phase did, its decisions, and when the last of them was answered (`lifted`).
+ */
+export const parkSchema = z.strictObject({
+  at: z.string(),
+  by: z.enum(PARK_BYS),
+  phase: z.string().optional(),
+  decisions: z.array(decisionSchema).min(1),
+  lifted: z.string().optional(),
+});
+export type Park = z.infer<typeof parkSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
+export type Answer = z.infer<typeof answerSchema>;
+
+/** A park as it is set: no decision answered yet, so not lifted. */
+export const newParkSchema = parkSchema.omit({ lifted: true }).extend({ decisions: z.array(decisionSchema.omit({ answer: true })).min(1) });
+export type NewPark = z.infer<typeof newParkSchema>;
 
 /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
 export const refillSchema = z.strictObject({ at: z.string(), written: z.number(), auto: z.number() });
@@ -51,14 +88,20 @@ export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
  */
 export const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
 
+/** The steps of the end of a story, in their order: what a finishing story's journal entry (`end`) names as about to run. */
+export const JOURNAL_STEPS = ["audit", "retro", "optimize", "rebase", "verify", "merge", "fold", "cleanup"] as const;
+export type JournalStep = (typeof JOURNAL_STEPS)[number];
+
 /**
- * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: a rebase onto
- * main whose verify is still owed (`unverified`: a resumed merge runs that verify first, with no rebase), the rebase
- * onto main with its verify done or not needed (`rebased`), the merge commit, the fold of the run state, and the
- * removal of the worktree and the branch. A rebase that main moved past again goes back from `rebased` to
- * `unverified` when its verify is owed.
+ * A journal entry, written before a step's side effects: the step about to run, among `steps`, the commit ids of
+ * `main` and of the branch tip when it began, and when (an ISO time). A resume reads what was being attempted from it.
  */
-export const MERGE_STEPS = ["unverified", "rebased", "merged", "folded", "cleaned"] as const;
+export const journalEntrySchema = <const S extends readonly [string, ...string[]]>(steps: S) => z.strictObject({ step: z.enum(steps), main: z.string(), tip: z.string(), at: z.string() });
+export type JournalEntry = z.infer<ReturnType<typeof journalEntrySchema<typeof JOURNAL_STEPS>>>;
+
+/** A reload of the runner's code owed after a merge changed it: why, and since when (an ISO time). */
+export const reloadOwedSchema = z.strictObject({ why: z.string(), at: z.string() });
+export type ReloadOwed = z.infer<typeof reloadOwedSchema>;
 
 /** A priority as a file writes it: a plain decimal (`2`, `1.5`, `-1`), the only shape an epic's **Priority:** line reads. */
 const PRIORITY_TEXT = /^-?\d+(?:\.\d+)?$/;

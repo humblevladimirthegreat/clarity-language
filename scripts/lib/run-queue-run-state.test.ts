@@ -49,9 +49,8 @@ describe("the run state a stop moves", () => {
     const run = new QueueRun(w.deps, { resume: false });
     const story = running(w, "alpha");
     phaseLeft(w, "alpha", "P1", [{ proposal: "alpha.md", session: "s-1", start: 1 }]);
-    await assert.rejects(run.stop(story, "phase P1 BLOCKED", true));
+    await assert.rejects(run.stop(story, "phase P1 BLOCKED"));
     assert.equal(w.story("alpha").stop!.reason, "phase P1 BLOCKED; committing its run state on the run branch failed: fatal: cannot lock ref 'HEAD'");
-    assert.equal(w.story("alpha").stop!.parked, undefined, "a run state left uncommitted stops the runner, parked or not");
   });
 
   it("bug D: stops with git's message when the run worktree refuses to stage the run state", async () => {

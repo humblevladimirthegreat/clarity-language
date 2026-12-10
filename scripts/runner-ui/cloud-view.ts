@@ -13,6 +13,7 @@ import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
  * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch
  * (`step` is the end step a `finishing` story goes on at). A
  * held record (`held` set) has not fired yet: `session`, `url` and `fired` are null until its watcher fires it.
+ * `park` is the story's park in the store, when the record carries it.
  */
 export type CloudView = {
   id: string;
@@ -24,7 +25,11 @@ export type CloudView = {
   seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
   stop?: string | undefined;
   held?: { by: string[]; why: string; since: string; ceiling: number | null } | undefined;
+  park?: LivePark | null | undefined;
 };
+
+/** What the page's stage reads of a story's park: its decisions, each answered or not. */
+export type LivePark = { decisions: readonly { answer?: unknown }[] };
 
 /** A story's cloud run as the backlog view shows it: under way, stopped on its branch, held, a record that is not usable, or none. */
 export type CloudState = "running" | "stopped" | "held" | "unusable" | null;
@@ -35,7 +40,18 @@ export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; 
 /** What `liveStories` reads of the runner's status. */
 export type LiveSource = {
   running: boolean;
-  stories: { id: string; status: string | null; step: EndStep | null; phase: string | null; phases?: readonly string[] | undefined; rest: boolean; stop: LiveStop | null; held: LiveHold | null }[];
+  stories: {
+    id: string;
+    status: string | null;
+    step: EndStep | null;
+    phase: string | null;
+    phases?: readonly string[] | undefined;
+    rest: boolean;
+    stop: LiveStop | null;
+    held: LiveHold | null;
+    /** The park the story waits on, its own or its epic's. */
+    park?: LivePark | null | undefined;
+  }[];
   cloud: CloudView[];
 };
 
@@ -67,18 +83,23 @@ export function isHeldView(record: CloudView): boolean {
 }
 
 /**
- * A cloud story's stage, as `storyStage` gives a local one: from its stop that counts (`effectiveStop`; parked when it
- * reads `parked on …`), its launch's hold (held for the stories it waits on, with the reason) and its branch's status,
- * end step and phase as the watcher last read them (`starting` before the first read).
+ * A cloud story's stage, as `storyStage` gives a local one: from its park, its stop that counts (`effectiveStop`; none
+ * when it reads `parked …` beside a park), its launch's hold (held for the stories
+ * it waits on, with the reason) and its branch's status, end step and phase as the watcher last read them (`starting`
+ * before the first read).
  */
 export function cloudStep(record: CloudView): Stage {
   const stop = effectiveStop(record);
+  const parkedWord = stop !== null && stop.startsWith("parked ");
+  const park = record.park ?? null;
   return storyStage({
     status: record.seen?.status ?? null,
     step: record.seen?.step ?? null,
     phase: record.seen?.phase ?? null,
     rest: false,
-    stop: stop === null ? null : { parked: stop.startsWith("parked ") },
+    // A `parked …` stop gives way to the park, which says the same.
+    stop: stop === null || (park && parkedWord) ? null : { reason: stop },
+    park,
     held: record.held ? { by: record.held.by.join(", "), paths: [record.held.why] } : null,
     idle: false,
     running: true,
@@ -119,8 +140,8 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 
 // ---- The backlog row ----
 
-/** A slot story's stop as the runner's status gives it: its reason and whether it is parked. */
-export type LiveStop = { reason: string; parked: boolean };
+/** A slot story's stop as the runner's status gives it: its reason. */
+export type LiveStop = { reason: string };
 
 /** A slot story's hold as the runner's status gives it: the story it waits for and the paths they share. */
 export type LiveHold = { by: string; paths: readonly string[] };
@@ -128,7 +149,8 @@ export type LiveHold = { by: string; paths: readonly string[] };
 /**
  * A story under way as the backlog shows it: in a local slot, with its slot's stop and hold, or in the cloud with
  * `status`, `step` and `phase` as its branch last read (and no `stop` or `held`: a cloud story under way has neither).
- * `step` is the end step a `finishing` story goes on at, and `phases` a local story's plan phases, when known.
+ * `step` is the end step a `finishing` story goes on at, and `phases` a local story's plan phases, when known. `park` is
+ * the park it waits on: a slot's (its own or its epic's), or a cloud record's.
  */
 export type LiveStory = {
   id: string;
@@ -139,6 +161,7 @@ export type LiveStory = {
   rest: boolean;
   stop: LiveStop | null;
   held: LiveHold | null;
+  park?: LivePark | null | undefined;
   cloud: boolean;
 };
 
@@ -149,7 +172,7 @@ export type LiveStory = {
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, phases: s.phases, rest: s.rest, stop: s.stop, held: s.held, cloud: false }));
+  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, phases: s.phases, rest: s.rest, stop: s.stop, held: s.held, park: s.park ?? null, cloud: false }));
   const cloud = (status?.cloud ?? [])
     .filter((r) => effectiveStop(r) === null && !r.held)
     .map((r) => ({
@@ -160,6 +183,7 @@ export function liveStories(status: LiveSource | null): LiveStory[] {
       rest: false,
       stop: null,
       held: null,
+      park: r.park ?? null,
       cloud: true,
     }));
   return [...local, ...cloud];

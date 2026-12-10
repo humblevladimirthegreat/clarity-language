@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Backlog, Story, StoryState } from "./backlog.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { storyFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
@@ -26,6 +26,14 @@ const copied = { session: "s1", url: URL, fired: FIRED, tip: "abc", copied: COPI
 const P2: StoryState = { phases: ["1", "2"], phase: "2", rest: false, finished: ["1"] };
 const ENDING: StoryState = { phases: ["1", "2"], phase: "2", finished: ["1", "2"] };
 const held = { by: ["x", "y"], why: "epic e.md under way", since: "2026-12-07T09:00:00.000Z", ceiling: 3 };
+
+/** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
+function seedPark(root: string, id: string, phase: string): void {
+  const dumped = storeFor(root).dump();
+  const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
+  const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+  seedDump(root, { stories: { ...dumped.stories, [id]: { ...(dumped.stories[id] as object), life: { ...life, park } } }, epics: dumped.epics });
+}
 
 describe("run-story-cloud", () => {
   let root = "";
@@ -120,11 +128,50 @@ describe("run-story-cloud", () => {
     });
     assert.deepEqual(cloudLines([view]), [`cloud: a ${URL}, fired ${FIRED}, watcher not watched, branch stopped at P2, stop: stopped on run/a: verify failed`]);
 
-    seedState(root, "p", { ...ENDING, stop: { reason: "park", at: "2026-12-07T10:30:00.000Z", parked: true }, stops: 1 }, "finishing");
+    seedState(root, "p", { ...ENDING }, "finishing");
+    seedPark(root, "p", "2");
     seedCloud(root, "p", { ...copied, stop: "parked on run/p: park" });
     const parked = viewOf(backlog, "p");
-    assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: "park", at: COPIED });
+    assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: null, at: COPIED });
     assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch parked at retro, stop: parked on run/p: park`]);
+  });
+
+  it("shows in `seen` the stop among the branch's blockers, never its park", () => {
+    const backlog = seed(story("a"));
+    seedState(root, "a", P2, "running");
+    seedCloud(root, "a", copied);
+    const dumped = storeFor(root).dump();
+    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
+    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
+    assert.equal(viewOf(backlog, "a").seen?.stop, null);
+    const stop = { reason: "verify failed", at: "2026-12-07T10:40:00.000Z" };
+    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park, stop } } }, epics: dumped.epics });
+    assert.equal(viewOf(backlog, "a").seen?.stop, "verify failed");
+  });
+
+  it("gives a story's park, with its decisions and answers, on its view, and no `park` key to one with none", () => {
+    const backlog = seed(story("a"), story("b"));
+    seedState(root, "a", P2, "running");
+    seedState(root, "b", P2, "running");
+    seedCloud(root, "a", copied);
+    seedCloud(root, "b", copied);
+    const dumped = storeFor(root).dump();
+    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
+    const answer = { text: "the left", accepted: false, at: "2026-12-07T10:35:00.000Z" };
+    const decisions = [
+      { n: 1, text: "Which way?", recommendation: "the left", confidence: "high", answer },
+      { n: 2, text: "How far?", recommendation: null, confidence: null },
+    ];
+    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions };
+    seedDump(root, { stories: { ...dumped.stories, a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
+    const lines = cloudLines(cloudViews(root));
+    assert.deepEqual(viewOf(backlog, "a").park, park);
+    assert.equal("park" in viewOf(backlog, "b"), false);
+    assert.match(lines[0]!, /, branch parked at P2$/, "the park's stage word");
+    seedDump(root, dumped);
+    const plain = cloudLines(cloudViews(root));
+    assert.deepEqual(plain, [lines[0]!.replace("parked at P2", "P2"), lines[1]], "the park changes only the stage word");
   });
 
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
@@ -149,7 +196,7 @@ describe("run-story-cloud", () => {
       { id: "runner-1", step: "retro", points: 1 },
       { id: "runner-2", step: "optimize", points: 1 },
     ];
-    seedState(root, "a", { ...ENDING, spent, merge: "rebased" }, "finishing");
+    seedState(root, "a", { ...ENDING, spent }, "finishing");
     seedCloud(root, "a", { ...copied, landing: "merged" });
     const view = viewOf(backlog, "a");
     assert.deepEqual(view, {
@@ -301,7 +348,7 @@ describe("run-story-cloud", () => {
       "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at P2, stop: rebase stopped",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", stop: "park", step: "retro" }, stop: "parked on run/a: park" }]), [
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch parked at retro, stop: parked on run/a: park",
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped at retro, stop: parked on run/a: park",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", step: "optimize" } }, { ...base, seen: { ...seen, status: "todo", phase: null } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch optimizing",

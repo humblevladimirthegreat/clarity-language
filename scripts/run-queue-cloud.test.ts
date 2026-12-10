@@ -37,7 +37,7 @@ describe("run-queue single story", () => {
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
     assert.deepEqual(trail(w), ["push run/alpha", "push run/alpha", "push run/alpha", "push run/alpha"], "no commit of its state, and a push at each");
     const steps = ["taken-up", "session-added", "spend-recorded", "planned", "run-started", "phase-started", "phase-ended", "phase-started", "phase-ended"];
-    assert.deepEqual(kinds(w), [...steps, "finishing", "spend-recorded", "spend-recorded"]);
+    assert.deepEqual(kinds(w), [...steps, "finishing", "step-begun", "spend-recorded", "step-begun", "spend-recorded", "step-begun"], "the retro, the optimize and the rebase each begun ahead");
     assert.ok(w.agents.some((a) => a.role === "retro"));
     assert.ok(w.detached.some((d) => d.includes("optimize -- --model opus --in-place alpha")));
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
@@ -57,7 +57,7 @@ describe("run-queue single story", () => {
     assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-3" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).slice(-2), lastSpent(w), w.mainGit.at(-1)![0]], [["spend-recorded", "step-begun"], skip, "push"], "the skip is recorded, the rebase begun, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 
@@ -73,7 +73,7 @@ describe("run-queue single story", () => {
     const skip = { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" };
     assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-4" });
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).slice(-2), lastSpent(w), w.mainGit.at(-1)![0]], [["spend-recorded", "step-begun"], skip, "push"], "the skip is recorded, the rebase begun, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 
@@ -90,14 +90,15 @@ describe("run-queue single story", () => {
     assert.equal(kinds(w).at(-1), "phase-ended");
   });
 
-  it("exits 3 when the story parks", async () => {
+  it("exits 3 with no stop and no park when the story is not ready", async () => {
     const w = world(["alpha", "beta"]);
     putStory(w.root, storyOf("alpha", { after: ["beta"] }));
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 3);
-    assert.equal(w.story("alpha").stop!.parked, true);
+    assert.equal(w.story("alpha").stop, undefined);
+    assert.equal(w.story("alpha").status, "todo");
     assert.deepEqual(w.phases, []);
-    assert.equal(trail(w).at(-1), "push run/alpha");
+    assert.deepEqual(trail(w), [], "a skip pushes nothing");
   });
 
   it("resumes a story its state file holds running at P2 there, with no plan", async () => {
@@ -180,7 +181,7 @@ describe("run-queue single story on its branch file", () => {
     w.checkHook = () => ({ issues: ["the plan names no unit"] });
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
     const stop = stopOf(onFile(w, "alpha").life);
-    assert.ok(stop && !stop.parked, "the file holds the stop");
+    assert.ok(stop, "the file holds the stop");
     assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
     assert.deepEqual(w.phases, []);
   });
@@ -213,12 +214,12 @@ describe("run-queue single story on its branch file", () => {
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
   });
 
-  it("still parks a story that waits on a story whose file is among the open ones", async () => {
+  it("still skips a story that waits on a story whose file is among the open ones, with no stop", async () => {
     const w = branchWorld(["alpha", "beta"]);
     writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
-    assert.equal(stopOf(onFile(w, "alpha").life)!.parked, true);
-    assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
+    assert.equal(stopOf(onFile(w, "alpha").life), undefined);
+    assert.deepEqual(steps(w, "alpha"), [], "a skip commits and pushes nothing");
   });
 
   it("writes the run's log lines to the log file on the branch, keeping only the last 200, and commits it with the record", async () => {

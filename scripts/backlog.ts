@@ -60,6 +60,14 @@
  *   skip-retro <id> on|off
  *                         has a story skip its retro and optimize (`on`) or run them (`off`), set in the store;
  *                         refused once the story's retro has run
+ *   decide <id|epic file> <n> "<answer>"
+ *                         answers decision <n> of a parked story's or epic's park: writes it and a User decision line
+ *                         into the story file, or the epic with a clause on its Status line, commits that file alone on
+ *                         `main`, then records the answer in the store; the last answer lifts the park. Run again for
+ *                         the same decision, it adds nothing (`scripts/lib/backlog-decide.ts`)
+ *     --accept            in place of the answer: takes decision <n>'s recommendation
+ *     --accept-all        in place of <n> and the answer: takes every decision's recommendation, in one commit
+ *     --by WHO            who answers, as `priority` takes it
  *   state-log [<id>]      the store's events, oldest first: sequence, time, who, the story or epic, and the command
  *                         with its values; with a story id or an epic file, only the events about it. Past 40
  *                         events it prints the last 40 and writes them all to `tmp/logs/backlog-state-log.txt`
@@ -67,6 +75,9 @@
  *                         forced; exits 1 when `origin` does not hold the snapshot afterwards
  *   restore               builds the clone's store from the snapshot, fetched from `origin` when the clone has none;
  *                         it never replaces a store, and exits 1 when it builds none
+ *   doctor                compares the store with the story files, the run worktrees, their branches and plans, and
+ *                         git: prints each mismatch with the command that settles it, nothing on a clean backlog, and
+ *                         exits 1 when one stops the runner (`scripts/lib/backlog-doctor.ts`)
  *
  * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
  * this file only parses flags and prints.
@@ -94,16 +105,19 @@ import type { Command } from "./lib/backlog-commands.ts";
 import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
-import { priorityProblem } from "./lib/backlog-schemas.ts";
+import { type Park, priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
+import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
+import { parkOf } from "./lib/run-queue-life.ts";
 import { git } from "./lib/run-queue-procs.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
@@ -125,9 +139,11 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- migrate [--write]
        npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
        npm run backlog -- skip-retro <id> on|off
+       npm run backlog -- decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all [--by WHO]
        npm run backlog -- state-log [<id>]
        npm run backlog -- backup
-       npm run backlog -- restore`;
+       npm run backlog -- restore
+       npm run backlog -- doctor`;
 
 /** A story or an epic, as a command names it. */
 type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -160,9 +176,11 @@ export type BacklogArgs =
   | { command: "migrate"; write: boolean }
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
+  | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
   | { command: "state-log"; of: Subject | null }
   | { command: "backup" }
-  | { command: "restore" };
+  | { command: "restore" }
+  | { command: "doctor" };
 
 const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
@@ -282,6 +300,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
       return { command, write: flags.has("--write") };
     case "backup":
     case "restore":
+    case "doctor":
       allow();
       positionals(0);
       return { command };
@@ -297,6 +316,21 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow();
       if (positional.length !== 2 || !["on", "off"].includes(positional[1]!)) throw new Error("`skip-retro` takes a story id and `on` or `off`: skip-retro <id> on|off");
       return { command, id: positional[0]!, on: positional[1] === "on" };
+    case "decide": {
+      allow("--by", "--accept", "--accept-all");
+      const all = flags.has("--accept-all");
+      const accept = flags.has("--accept");
+      const shape = '`decide` takes a story id or an epic file, then a decision number and an answer, a number and `--accept`, or `--accept-all`: decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all';
+      if (all && accept) throw new Error("`--accept` and `--accept-all` do not go together");
+      if (positional.length !== (all ? 1 : accept ? 2 : 3)) throw new Error(shape);
+      const n = all ? "all" : Number(positional[1]);
+      if (n !== "all" && !(Number.isInteger(n) && n > 0)) throw new Error(`the decision number must be a whole number above 0, not \`${positional[1]}\``);
+      if (!all && !accept && !positional[2]!.trim()) throw new Error("the answer is empty");
+      const who = flags.get("--by");
+      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
+      const answer: DecideAnswer = all || accept ? { accept: true } : { text: positional[2]!.trim() };
+      return { command, target: positional[0]!, n, answer, by: typeof who === "string" ? (who as Who) : null };
+    }
     case "state-log":
       allow();
       if (positional.length > 1) throw new Error("`state-log` takes at most one story id or epic file: state-log [<id>]");
@@ -401,6 +435,20 @@ function readyLines(backlog: Backlog, epic: string | null): string[] {
 /** Who set `priority` and when, as `show` prints it. */
 const setBy = (priority: { by: string; at: string }): string => `${priority.by}, ${priority.at}`;
 
+/** A park as `show` prints it under `label`: who raised it and when, whether it is lifted, then each decision's first line with its recommendation, confidence and answer. */
+function parkLines(label: string, park: Park): string[] {
+  const head = `  ${label} by ${park.by}${park.phase ? ` (${park.phase})` : ""}, ${park.at}${park.lifted ? `, lifted ${park.lifted}` : ""}`;
+  return [
+    head,
+    ...park.decisions.flatMap((d) => {
+      const first = d.text.split("\n")[0]!.trim();
+      const recommendation = d.recommendation === null ? "none" : `${d.recommendation}${d.confidence ? ` (${d.confidence})` : ""}`;
+      const answer = d.answer ? `${d.answer.text}${d.answer.accepted ? " (accepted)" : ""}, ${d.answer.at}` : "none";
+      return [clip(`    ${d.n}. ${first}`), clip(`       recommendation ${recommendation}`), clip(`       answer ${answer}`)];
+    }),
+  ];
+}
+
 /**
  * One story for a reader: its file's fields, what blocks it and what it unblocks, then its record in the store. A
  * record that does not parse throws the store's error.
@@ -423,8 +471,11 @@ function showLines(backlog: Backlog, id: string): string[] {
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
-  const record = storeFor(backlog.root).story(s.id);
-  if (!record) return [...out, "  record   none: a story with no record is todo, with no priority"];
+  const store = storeFor(backlog.root);
+  const epicPark = s.epic ? store.epic(s.epic)?.park : undefined;
+  const epicLines = epicPark ? parkLines(`epic ${s.epic} parked`, epicPark) : [];
+  const record = store.story(s.id);
+  if (!record) return [...out, "  record   none: a story with no record is todo, with no priority", ...epicLines];
   const state = stateOf(backlog.root, s.id);
   if (record.priority) out.push(`  set by   ${setBy(record.priority)}`);
   if (record.created) out.push(`  created  ${record.created}`);
@@ -437,10 +488,13 @@ function showLines(backlog: Backlog, id: string): string[] {
     const phases = new Set(state.costs.map((c) => c.phase)).size;
     out.push(`  spent    ${units} unit${units === 1 ? "" : "s"} in ${phases} phase${phases === 1 ? "" : "s"}`);
   }
-  if (state.merge) out.push(`  merge    ${state.merge}`);
+  const end = record.life.status === "finishing" ? record.life.end : undefined;
+  if (end) out.push(`  merge    ${end.step} begun ${end.at} (main ${end.main.slice(0, 12)}, tip ${end.tip.slice(0, 12)})`);
   if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
-  if (state.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
-  return out;
+  if (state.stop) out.push(`  stopped  ${state.stop.reason} (${state.stop.at})`);
+  const park = parkOf(record.life);
+  if (park) out.push(...parkLines("parked  ", park));
+  return [...out, ...epicLines];
 }
 
 /** `show --json`: story `id`'s file fields (`file`), its record (`record`, null when it has none) and its events (`events`), as one JSON object. */
@@ -744,6 +798,25 @@ function setPriority(root: string, args: Extract<BacklogArgs, { command: "priori
   return [`staged story ${id}'s ${p(args.value)} on ${command.id}, by ${by}: it is set when ${command.id} is done`];
 }
 
+/**
+ * Answers decisions of a story's or an epic's park (`decide` of backlog-decide.ts) as `--by` names or as `writerOf`
+ * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
+ * refused commit throws its reason, having changed nothing in the store.
+ */
+function answerDecisions(root: string, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv): string[] {
+  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
+  const by = args.by ?? writerOf(env);
+  const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
+  if (!r.ok) throw new Error(r.reason);
+  const kind = args.target.endsWith(".md") ? "epic" : "story";
+  const list = (ns: number[]): string => `decision${ns.length === 1 ? "" : "s"} ${ns.join(", ")}`;
+  const lines = [r.answered.length ? `answered ${list(r.answered)} of ${kind} ${args.target}, by ${by}` : `${kind} ${args.target}: nothing to record`];
+  if (r.already.length) lines.push(`  ${list(r.already)} answered already`);
+  lines.push(r.commit ? `  committed ${r.commit.slice(0, 12)}` : "  no commit: the file holds the answers");
+  if (r.lifted) lines.push(kind === "epic" ? "  the epic's park is gone" : "  the park is lifted");
+  return lines;
+}
+
 /** Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice is then made. */
 function setSkipRetro(root: string, id: string, on: boolean, by: Who): string[] {
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
@@ -822,6 +895,12 @@ export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "vi
   return migrateWrite(root, { views: migrationViews, ...opts });
 }
 
+/** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`. */
+function doctorRun(root: string): { lines: string[]; code: number } {
+  const found = doctor(root);
+  return { lines: found.flatMap(doctorText), code: found.some((l) => l.severity === "stop") ? 1 : 0 };
+}
+
 /** The `--help` text: this file's header comment. */
 const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
 
@@ -857,11 +936,13 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
       store.close();
       return { lines, code };
     }
-    // These five read no story file but to see that one is there, so a backlog that does not load stops none of them.
+    // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
     if (args.command === "backup") return backup(root);
     if (args.command === "restore") return restore(root);
+    if (args.command === "doctor") return doctorRun(root);
     if (args.command === "priority") return { lines: setPriority(root, args, env), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
+    if (args.command === "decide") return { lines: answerDecisions(root, args, env), code: 0 };
     if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
     if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);
     const backlog = loadBacklog(root);

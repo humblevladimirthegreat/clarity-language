@@ -26,7 +26,7 @@ How the conductor (the session the user talks to, or a `conductor` agent in a [r
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | loose specs ([ideas.md](ideas.md)) | `IDEA` |
-| `docs/backlog/epics/refining/` | epics with a decision open that the user settles | `REFINING` |
+| `docs/backlog/epics/refining/` | epics with a decision open that the user settles; a runner's blocking decision moves no epic here, but parks it in the [store](backlog.md#story-state-files) | `REFINING` |
 | `docs/backlog/epics/ready/` | epics with no such decision open (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` |
 | `docs/backlog/rejected/` | ideas and epics turned down | `REJECTED` |
 | `docs/backlog/stories/<id>.md` | stories not done, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
@@ -47,15 +47,16 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 
 - A worker settles no decision its brief does not hand it. It writes the decision up, skips the item, and carries on with the rest. The conductor sorts it into a [decision class](#decision-classes), which says who settles it.
 - Each write-up states the problem, lists the options, and ends with a **Recommendation:** the option the agent would pick and why, in a sentence or two, weighed by its effect on the learner. The recommendation saves whoever decides a round of analysis. When the agent has no basis to choose, it says so and names what would settle it. A write-up whose *If accepted* text adds a link on a stage page checks that link first with `npm run -s lint:forward-links -- --from PAGE[#ID] --to PAGE[#ID]`.
-- Each recommendation states its confidence, as **(high)**, **(medium)** or **(low)** right after **Recommendation:**.
+- Each recommendation states its confidence, as **(high)**, **(medium)** or **(low)** right after **Recommendation:**. Each decision is numbered: the runner parses this shape into a park's decisions, and `decide --accept` takes the recommendation it reads.
   - **High:** the grammar pages or a stated design goal point to one option, and the others cost the learner something clear.
   - **Medium:** a judgment call with a clear reason, where another option is still defensible.
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
 - **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the epic and its plan, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. What the agent does depends on where the decisions sit:
   - **In an epic or story still being written or refined** (no plan yet): it only records them. Each goes on the epic's Status line as the user's decision, naming the story or unit that will carry it out, and leaves **Open decisions**. It makes no code, parser, data or grammar change and runs no build or `verify`. When that settles the epic's last open decision, it moves the epic to `docs/backlog/epics/ready/`.
+  - **In a park:** `npm run backlog -- decide <id|epic file> --accept-all`, or `<n> --accept` for each one named.
   - **In a plan being conducted:** it carries them all out in one pass, with one full `verify`, and records each on the epic's Status line as the user's decision.
-- **Settling a parked story.** A story whose frontmatter has `parked: true` waits on decisions the runner wrote into its body. Recording the user's answer there takes two edits, in one commit on `main`: a **User decision (date):** line under each decision the user settled, and, once no decision in the body is left without one, deleting `parked` from the frontmatter. The flag is what releases the story: the runner takes up a story parked mid-run, and `next` a lone one, only once the flag is gone, so a settled story whose flag stays waits forever. Delete the flag only when every decision is settled; while one is open, leave it and say which one in the reply ([the parked flag](queues.md#the-parked-flag)).
+- **Settling a parked story.** A story or epic the runner parked waits on decisions its park in the [store](backlog.md#story-state-files) holds (`npm run backlog -- show <id>`). Answer each with `npm run backlog -- decide`, never a hand edit: it commits the answer into the story or epic file on `main` and records it in the store, and the last answer lifts the park. While a decision is open, say which one in the reply ([lifting a park](queues.md#lifting-a-park)).
 
 ### Decision classes
 <a id="decision-classes"></a>
@@ -65,7 +66,7 @@ Epics and plans may link **out** to `docs/grammar/`, `docs/meta/`, `data/`, and 
 |-------|----------------|--------|
 | **Autonomous** | the conductor | the item's commit, and the grammar page or `design-decisions.md` entry |
 | **Review later** | the conductor; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
-| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner copies into the story's body on `main`, setting its `parked` flag ([settling a parked story](#open-decisions)) |
+| **Blocking** | the user only | the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
 
 The plan's **Open decisions** hold the first two classes; the epic's hold only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A plan built from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the conductor.
 
@@ -203,7 +204,7 @@ Workers report such findings to the conductor and stop there; they do not work a
 3. Records the finding and the point reached on the plan's Status line ([resuming](#resuming)).
 4. Tells the user what it found, which phases it affects, and the options it sees, then waits for the user's decision before going on.
 
-A blocking decision found while a plan is carried out is such a finding. Outside a run, the conductor tells the user as in step 4 and waits. In a run, step 4 is the phase report: the conductor writes the decision up under the report's **Open decisions** (each decision numbered, its options lettered, and a **Recommendation** line) and returns `BLOCKED`. It leaves the epic in `ready/` and edits neither the epic nor the story. The runner records the decision in the story's body on `main`, where the user settles it, and the run resumes with `--resume` ([a parked story](queues.md#a-parked-story)).
+A blocking decision found while a plan is carried out is such a finding. Outside a run, the conductor tells the user as in step 4 and waits. In a run, step 4 is the phase report: the conductor writes the decision up under the report's **Open decisions** (each decision numbered, its options lettered, and a **Recommendation** line) and returns `BLOCKED`. It leaves the epic in `ready/` and edits neither the epic nor the story. The runner parks the story with the decision in the [store](backlog.md#story-state-files) and goes on with other stories; once the user has answered each decision with `npm run backlog -- decide`, the runner takes the story up at its next pick, with no `--resume` ([a parked story](queues.md#a-parked-story)).
 
 ## Phases
 <!-- when: task=end-phase -->

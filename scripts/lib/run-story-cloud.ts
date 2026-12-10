@@ -11,10 +11,12 @@ import { readFileSync } from "node:fs";
 import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import { type Backlog, parseStoryText, type Story } from "./backlog.ts";
 import type { Cloud, CloudHeld, LandingStep, StoryRecord } from "./backlog-record.ts";
+import { blockers } from "./backlog-blockers.ts";
+import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, storeFor } from "./backlog-store-for.ts";
 import { storyFile } from "./plan-paths.ts";
-import { phaseOf, stopOf } from "./run-queue-life.ts";
+import { parkOf, phaseOf } from "./run-queue-life.ts";
 import { liveWatchers, watcherPid } from "./run-story-record.ts";
 import { type EndStep, nextEndStep } from "./story-stage.ts";
 
@@ -25,6 +27,8 @@ import { type EndStep, nextEndStep } from "./story-stage.ts";
  * its watcher last copied it from the branch: the tip copied, the status, the phase and the stop of the lifecycle, the
  * end step a `finishing` story goes on at (`step`, null for any other status), and when it was copied; a story no
  * watcher has copied yet has none. `stop` is a stop the watcher met, and `landing` the landing's last step done.
+ * `park` is the story's park in its record, lifted or not, with its decisions and their answers; a story with none
+ * has no `park`.
  */
 export type CloudView = {
   id: string;
@@ -37,6 +41,7 @@ export type CloudView = {
   seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
   stop?: string | undefined;
   landing?: LandingStep | undefined;
+  park?: Park | undefined;
 };
 
 /** A record of a story in the cloud. */
@@ -124,13 +129,15 @@ function refillFile(root: string, id: string): boolean {
 }
 
 /**
- * What a view shows of the run copied from the branch; none until a watcher has copied a tip. A stop older than the
- * fire is the lost session's, which `--again` resumes: it does not show. The end step counts the retro as owed
- * whatever the local `skipRetro` says, since a cloud run lands only with its retro recorded.
+ * What a view shows of the run copied from the branch; none until a watcher has copied a tip. Its stop is the stop
+ * among the story's blockers; a park or a hold is not one. A stop older than the fire is the lost session's, which
+ * `--again` resumes: it does not show. The end step counts the retro as owed whatever the local `skipRetro` says,
+ * since a cloud run lands only with its retro recorded.
  */
-function seenOf({ cloud, life }: CloudRecord, refill: () => boolean): CloudView["seen"] {
+function seenOf(record: CloudRecord, refill: () => boolean): CloudView["seen"] {
+  const { cloud, life } = record;
   if (cloud.tip === undefined || cloud.copied === undefined) return undefined;
-  const recorded = stopOf(life) ?? null;
+  const recorded = blockers(record, null).flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0] ?? null;
   const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
   const step = life.status === "finishing" ? nextEndStep(refill(), life.spent ?? [], false) : null;
   return { tip: cloud.tip, status: life.status, step, phase: phaseOf(life) ?? null, stop: stop?.reason ?? null, at: cloud.copied };
@@ -149,10 +156,12 @@ export function cloudViews(from: string | Backlog): CloudView[] {
     const { cloud } = record;
     const view: CloudView = { id, session: cloud.session, url: cloud.url, fired: cloud.fired, watcher: watcherPid(root, id), watching: live.has(id) };
     const seen = seenOf(record, () => refill(id));
+    const park = parkOf(record.life);
     if (cloud.held) view.held = cloud.held;
     if (seen) view.seen = seen;
     if (cloud.stop !== undefined) view.stop = cloud.stop;
     if (cloud.landing !== undefined) view.landing = cloud.landing;
+    if (park !== undefined) view.park = park;
     return view;
   });
 }

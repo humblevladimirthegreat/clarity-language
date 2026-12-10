@@ -10,7 +10,8 @@ import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { costTotal } from "./run-queue-state.ts";
-import { storyStates } from "./runner-status.ts";
+import type { Park } from "./backlog-schemas.ts";
+import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
 
@@ -110,8 +111,10 @@ export type BacklogStoryView = {
   /** The next phase to run, null before the first; `rest` when it was started before. */
   phase: string | null;
   rest: boolean;
-  stop: { reason: string; parked: boolean } | null;
-  /** Whether it was parked and its decision is settled since (`shownStop` hides the stop), so the runner takes it up. */
+  stop: { reason: string } | null;
+  /** The park on the story itself (`blockers`), null with none or lifted; its epic's park is on the epic's view. */
+  park: Park | null;
+  /** Whether its own park is lifted (every decision answered) and it has no stop, so the runner's next pick takes it up. */
   settled: boolean;
   /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
   ready: boolean;
@@ -149,6 +152,8 @@ export type BacklogItemView = {
   refill: RefillView | null;
   /** Set when the item has no priority yet. */
   notReady: boolean;
+  /** An epic's park while it stands (every story of the epic waits on it), null with none and for a lone story. */
+  park: Park | null;
   stories: BacklogStoryView[];
 };
 
@@ -161,10 +166,11 @@ function holdWhy(backlog: Backlog, id: string): string | null {
   return block !== null && "hold" in block ? block.hold.why : null;
 }
 
-function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogStoryView {
+function storyView(backlog: Backlog, story: Story, state: StoryState, reads: StoreReads): BacklogStoryView {
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
   const cloud = cloudOf(backlog.root, story.id);
+  const park = parkViewOf(reads.blockersOf(story.id, story.epic));
   return {
     id: story.id,
     status: story.status,
@@ -172,8 +178,9 @@ function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogSt
     size: story.size,
     phase: state.phase || null,
     rest: !!state.rest,
-    stop: stop ? { reason: stop.reason, parked: !!stop.parked } : null,
-    settled: !!state.stop?.parked && stop === null,
+    stop: stop ? { reason: stop.reason } : null,
+    settled: stop === null && reads.lifted(story.id),
+    park: park?.on === "story" ? park.park : null,
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
     spent: costTotal(state.spent ?? []),
@@ -193,11 +200,11 @@ function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogSt
  * names the record.
  */
 export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): BacklogView {
-  return viewOf(backlog, ledgerFile, storyStates(backlog.root));
+  return viewOf(backlog, ledgerFile, storeReads(backlog.root));
 }
 
-/** `backlogView` over the stories' states `stateOf` gives, so a caller that has read them does not read them again. */
-function viewOf(backlog: Backlog, ledgerFile: string, stateOf: (id: string) => StoryState): BacklogView {
+/** `backlogView` over the store as `reads` gives it, so a caller that has read it does not read it again. */
+function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): BacklogView {
   const items = openItems(backlog).map(
     (item): BacklogItemView => ({
       kind: item.kind,
@@ -206,7 +213,8 @@ function viewOf(backlog: Backlog, ledgerFile: string, stateOf: (id: string) => S
       standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
       refill: refillView(backlog, item),
       notReady: item.priority === null,
-      stories: item.stories.map((s) => storyView(backlog, s, stateOf(s.id))),
+      park: item.kind === "epic" ? reads.epicPark(item.name) : null,
+      stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
   return { items, opportunities: openOpportunities(ledgerFile) };
@@ -238,29 +246,32 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
 
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
- * `step`) and any stop's reason; any other by its status, phase and any stop. A story not done that carries
- * `skipRetro` ends with ` (no retro)`.
+ * `step`) and any stop's reason; any other by its status, phase and any stop. A park on the story follows the stop as
+ * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null): string {
+  const parked = s.park ? `, ${parkHead(s.park)}` : "";
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
   const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
   if (underWay(s.status)) {
-    // A settled park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
+    // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
     const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
-    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${ready}`;
+    return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
   }
   const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
-  const stop = s.stop ? `, ${s.stop.parked ? "parked" : "stopped"}: ${s.stop.reason}` : "";
-  return `  ${s.id}: ${s.status}${phase}${stop}${ready}`;
+  const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
+  return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
 }
 
 /**
  * What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open
- * opportunities. Throws as `backlogView` does when a record of the store does not parse.
+ * opportunities. A parked epic's head and a parked story's line are each followed by the park's decisions, one
+ * indented line each (`decisionLines`). Throws as `backlogView` does when a record of the store does not parse.
  */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
-  const stateOf = storyStates(backlog.root);
-  const view = viewOf(backlog, ledgerFile, stateOf);
+  const reads = storeReads(backlog.root);
+  const stateOf = reads.stateOf;
+  const view = viewOf(backlog, ledgerFile, reads);
   const out: string[] = [];
   const read = readSettings(settingsPath(backlog.root));
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
@@ -275,9 +286,14 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     const standing = item.standing ? ", standing" : "";
     const open = item.refill?.open ? `, open refill ${item.refill.open}` : "";
     const last = item.refill?.last ? `, last refill ${item.refill.last.at.slice(0, 10)}: ${item.refill.last.written} written, ${item.refill.last.auto} auto` : "";
-    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${last}${notReady}`;
+    const parked = item.park ? `, ${parkHead(item.park)}` : "";
+    const epicHead = `epic ${item.name} (${p(item.priority)}${standing}): ${item.stories.length} open${open}${last}${notReady}${parked}`;
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
-    for (const s of item.stories) out.push(storyLine(s, step(s.id)));
+    if (item.park) out.push(...decisionLines(item.park, "    "));
+    for (const s of item.stories) {
+      out.push(storyLine(s, step(s.id)));
+      if (s.park) out.push(...decisionLines(s.park, "    "));
+    }
   }
   const opportunities = view.opportunities.length ? ["opportunities:", ...view.opportunities.map((l) => `  ${l}`)] : ["opportunities: none"];
   return [...out, ...opportunities];

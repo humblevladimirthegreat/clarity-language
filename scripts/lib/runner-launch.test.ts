@@ -154,6 +154,25 @@ describe("launchRunner", () => {
     assert.equal(stub.calls.length, 0);
   });
 
+  it("refuses a resume when the open stories have a park and no stop, and resumes one with both", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "one", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+    const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["one"], phase: "one" }, both: STOPPED }).dump();
+    /** The seeded stories with a park on each id in `parked`; `both` keeps its stop unless `stopped` is false. */
+    const withParks = (stopped: boolean): Record<string, unknown> => {
+      const stories = seeded.stories as Record<string, { life: Record<string, unknown> }>;
+      const both = stopped ? stories["both"]!.life : { ...stories["both"]!.life, stop: undefined };
+      return { "parked-one": { ...stories["parked-one"], life: { ...stories["parked-one"]!.life, park } }, both: { ...stories["both"], life: { ...both, park } } };
+    };
+    const stub = stubSpawn();
+    seedDump(root, { stories: withParks(false), epics: seeded.epics });
+    assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
+    assert.equal(stub.calls.length, 0);
+    seedDump(root, { stories: withParks(true), epics: seeded.epics });
+    assert.equal(launchRunner(root, { resume: true, spawn: stub.spawn }).ok, true);
+    assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
+  });
+
   it("counts a stop only on a story the backlog lists", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
     // A record with a stop and no story file: the backlog has no such story to resume.

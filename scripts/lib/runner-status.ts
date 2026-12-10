@@ -5,10 +5,12 @@ import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from
 import { dirname, join } from "node:path";
 import { assertNever } from "./assert-never.ts";
 import { loadBacklog, shownStop, type Backlog, type StoryState, type StoryStatus } from "./backlog.ts";
+import { blockers, type Blocker } from "./backlog-blockers.ts";
+import type { Park } from "./backlog-schemas.ts";
 import { backupBehind } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { saveParts, type StorySpec } from "./run-queue-life.ts";
+import { parkOf, saveParts, type StorySpec } from "./run-queue-life.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
@@ -25,11 +27,14 @@ import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 
-/** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
-export type StoryStop = { reason: string; parked: boolean };
+/** A story's stop, as its state holds it: why a step failed. */
+export type StoryStop = { reason: string };
 
 /** A story held off a slot, as its state holds it: the story under way it overlaps (`by`) and the paths they share. */
 export type StoryHeld = { by: string; paths: string[] };
+
+/** A park a story waits on, as the store holds it: on the story itself or on its epic. */
+export type ParkView = { on: "story" | "epic"; park: Park };
 
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
@@ -38,7 +43,8 @@ export type StoryHeld = { by: string; paths: string[] };
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
  * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`. For an idle story
  * (`RunnerStatus.idle`) `step` is the end step it goes on at (`nextEndStep` over its `spent`), null while it still has
- * phases. `--status` and the page show each slot by its stage (`storyStage`), built from these fields.
+ * phases. `park` is the park it waits on (`parkViewOf` over its `blockers`), null with none; a stop and a hold show beside
+ * it. `--status` and the page show each slot by its stage (`storyStage`), built from these fields.
  */
 export type RunnerSlot = {
   id: string;
@@ -50,6 +56,7 @@ export type RunnerSlot = {
   rest: boolean;
   stop: StoryStop | null;
   held: StoryHeld | null;
+  park: ParkView | null;
   reload: boolean;
   skipRetro: boolean;
 };
@@ -73,6 +80,8 @@ export type RunnerSlot = {
  * the lock's fired mark while the runner runs (the `stopAfter` story it has seen under way), null otherwise; a reload
  * keeps it. `backupBehind` is how many snapshots of the backlog's store `origin` lacks, by the clone's own refs
  * (`backupBehind`; no network): above 0 after a backup whose push failed or was refused, null with no snapshot yet.
+ * `parked` holds each open story parked on its own decisions, by the backlog's order, then each parked epic by file
+ * name (`id` the epic's file name, `on` `epic`); a story waiting only on its epic's park is not listed, nor idle.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -88,6 +97,7 @@ export type RunnerStatus = {
   parallel: number;
   workers: string;
   stops: ({ id: string } & StoryStop)[];
+  parked: ({ id: string } & ParkView)[];
   canResume: boolean;
   cloud: CloudView[];
   load: RunnerLoad | null;
@@ -112,11 +122,65 @@ function loadOf(root: string): RunnerLoad | null {
 }
 
 function stopOf(state: StoryState): StoryStop | null {
-  return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
+  return state.stop ? { reason: state.stop.reason } : null;
 }
 
 /** No reader of a state looks at the story file, so a record's lifecycle is wrapped with this in its place. */
 const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
+
+const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+
+/**
+ * What the status views read of the store, read in one go: `stateOf` gives a story's lifecycle by its id, flat and
+ * without its status (`{}` for a story with no record); `blockersOf` what blocks story `id` of epic `epic` (null for a
+ * lone story), as `blockers` gives it, none for a story with no record; `epicPark` the park on an epic, null when it
+ * has none or it is lifted; `epicParks` each epic's such park, by file name in order; `lifted` whether story `id`'s own
+ * park is lifted (every decision answered), so the runner's next pick takes the story up.
+ */
+export type StoreReads = {
+  stateOf: (id: string) => StoryState;
+  blockersOf: (id: string, epic: string | null) => Blocker[];
+  epicPark: (file: string) => Park | null;
+  epicParks: () => { file: string; park: Park }[];
+  lifted: (id: string) => boolean;
+};
+
+/**
+ * The store of `root` as the status views read it (`StoreReads`), read in one go. Throws the store's error, which
+ * names the record, when a record does not parse, whether or not anyone asks for that story.
+ */
+export function storeReads(root: string): StoreReads {
+  const { stories: records, epics } = storeFor(root).all();
+  const states = new Map<string, StoryState>();
+  const epicPark = (file: string): Park | null => {
+    const park = Object.hasOwn(epics, md(file)) ? epics[md(file)]!.park : undefined;
+    return park !== undefined && park.lifted === undefined ? park : null;
+  };
+  return {
+    stateOf: (id) => {
+      let state = states.get(id);
+      if (!state) {
+        state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[id]!.life }).state : {};
+        states.set(id, state);
+      }
+      return state;
+    },
+    blockersOf: (id, epic) => {
+      if (!Object.hasOwn(records, id)) return [];
+      const file = epic === null ? null : md(epic);
+      return blockers(records[id]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
+    },
+    epicPark,
+    epicParks: () =>
+      Object.keys(epics)
+        .sort()
+        .flatMap((file) => {
+          const park = epicPark(file);
+          return park ? [{ file, park }] : [];
+        }),
+    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[id]!.life)?.lifted !== undefined,
+  };
+}
 
 /**
  * The state of each story in the store of `root`, read in one go: the function gives a story's lifecycle by its id,
@@ -124,16 +188,40 @@ const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
  * when a record does not parse, whether or not anyone asks for that story.
  */
 export function storyStates(root: string): (id: string) => StoryState {
-  const records = storeFor(root).all().stories;
-  const states = new Map<string, StoryState>();
-  return (id) => {
-    let state = states.get(id);
-    if (!state) {
-      state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[id]!.life }).state : {};
-      states.set(id, state);
-    }
-    return state;
-  };
+  return storeReads(root).stateOf;
+}
+
+/** The first park among `found` (`blockers`' order: the story's own before its epic's), or null with none. */
+export function parkViewOf(found: Blocker[]): ParkView | null {
+  for (const b of found) if (b.kind === "parked") return { on: b.on, park: b.park };
+  return null;
+}
+
+/** A park's head: `parked (<by>)`, or `parked (phase, phase <p>)` for one a phase raised. */
+export function parkHead(park: Park): string {
+  return `parked (${parkWhy(park)})`;
+}
+
+/** What raised a park: `<by>`, or `phase, phase <p>` for one a phase raised. */
+function parkWhy(park: Park): string {
+  return `${park.by}${park.phase !== undefined ? `, phase ${park.phase}` : ""}`;
+}
+
+const firstLine = (text: string): string => text.trim().split("\n")[0]!.trim();
+
+/**
+ * A park's decisions, one line each after `indent`: `decision <n>: <its first line>`, then `; recommends <its first
+ * line> (<confidence>)` when the write-up names a recommendation, then `; answered: <text>` once answered, the text
+ * after `accepted` when the answer accepts the recommendation.
+ */
+export function decisionLines(park: Park, indent: string): string[] {
+  return park.decisions.map((d) => {
+    const confidence = d.confidence !== null ? ` (${d.confidence})` : "";
+    const recommends = d.recommendation !== null ? `; recommends ${firstLine(d.recommendation)}${confidence}` : "";
+    const a = d.answer;
+    const said = a === undefined ? "" : a.accepted ? `accepted${firstLine(a.text) ? `: ${firstLine(a.text)}` : ""}` : firstLine(a.text);
+    return `${indent}decision ${d.n}: ${firstLine(d.text)}${recommends}${a === undefined ? "" : `; answered: ${said}`}`;
+  });
 }
 
 /**
@@ -147,13 +235,16 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
   const backlog = opts.backlog ?? loadBacklog(root);
-  const stateOf = storyStates(root);
+  const reads = storeReads(root);
+  const stateOf = reads.stateOf;
+  const parkFor = (id: string, epic: string | null): ParkView | null => parkViewOf(reads.blockersOf(id, epic));
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true };
+    const park = parkFor(id, spec?.epic ?? null);
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, park, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -163,15 +254,19 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .map((spec) => {
       const state = stateOf(spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true, skipRetro: spec.skipRetro === true };
+      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), reload: spec.reload === true, skipRetro: spec.skipRetro === true };
     });
   const stops: RunnerStatus["stops"] = [];
+  const parked: RunnerStatus["parked"] = [];
   for (const s of backlog.stories) {
     if (!open(s.status)) continue;
     const shown = shownStop(backlog, s, stateOf(s.id));
     const stop = shown ? stopOf({ stop: shown }) : null;
     if (stop) stops.push({ id: s.id, ...stop });
+    const park = parkFor(s.id, s.epic ?? null);
+    if (park?.on === "story") parked.push({ id: s.id, ...park });
   }
+  for (const { file, park } of reads.epicParks()) parked.push({ id: file, on: "epic", park });
   const read = readSettings(settingsPath(root));
   const parallel = typeof read === "string" ? 1 : (read?.parallel ?? 1);
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
@@ -181,11 +276,13 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
       const state = stateOf(spec.id);
-      // A settled park (`shownStop` null) goes on at its phase like any idle story.
+      // A stopped story waits for `--resume`; one whose park is lifted goes on at its phase like any idle story.
       if (shownStop(backlog, spec, state)) return [];
+      // A park, on the story or on its epic, keeps it from going on until it is lifted.
+      if (parkFor(spec.id, spec.epic ?? null)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true }];
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, park: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true }];
     });
   return {
     running,
@@ -201,6 +298,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     parallel,
     workers: workersLine(parallel, cap(env)),
     stops,
+    parked,
     canResume: stops.length > 0,
     cloud,
     load: loadOf(root),
@@ -253,9 +351,10 @@ function cap(env: NodeJS.ProcessEnv): number {
 
 /**
  * The runner's line in `--status`: whether it runs, its pid and start, `, at <id> (<stage>)` for each slot's story
- * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, held for <by>: <paths>` on a held one),
- * `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id> (<stage>)` for
- * the idle stories (`goes on at retro`), the stories merged in this run, and, when `parallel` is above 1, the workers
+ * (`storyStage`: `P2`, `retro`, `stopped at P2`; with `, parked (<by>)` on a parked one and `, held for <by>: <paths>`
+ * on a held one), `, <id> held off a slot for <by>: <paths>` for each held story that waits, `, idle with no slot: <id>
+ * (<stage>)` for the idle stories (`goes on at retro`), `, parked: <id> (<by>)` for the parked stories and epics
+ * (`RunnerStatus.parked`), the stories merged in this run, and, when `parallel` is above 1, the workers
  * line. No line shows the file's status beside the stage. When the lock is not usable, `runner lock: unusable: <why>`
  * follows on its own line. One line per `stopNotes` follows the lock line (`stop at <time>`,
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
@@ -303,13 +402,27 @@ function idleText(status: RunnerStatus): string {
   return `, idle with no slot: ${status.idle.map((s) => `${s.id} (${slotStage(s, true, status.running)})`).join(", ")}`;
 }
 
+/** `, parked (<by>[, phase <p>])` for a slot's park, with ` on its epic` for its epic's; empty with none. */
+function slotPark(s: RunnerSlot): string {
+  return s.park ? `, ${parkHead(s.park.park)}${s.park.on === "epic" ? " on its epic" : ""}` : "";
+}
+
+/**
+ * `, parked: <id> (<by>[, phase <p>]), epic <file> (<by>), …` for the parked stories and epics, or empty with none.
+ * Their decisions are in the backlog's lines (`statusLines`), which `--status` prints above this one.
+ */
+function parkedText(status: RunnerStatus): string {
+  if (status.parked.length === 0) return "";
+  return `, parked: ${status.parked.map((p) => `${p.on === "epic" ? "epic " : ""}${p.id} (${parkWhy(p.park)})`).join(", ")}`;
+}
+
 function lockLine(status: RunnerStatus): string {
   const workers = status.parallel > 1 ? `; ${status.workers}` : "";
-  if (!status.running) return `not running${idleText(status)}${workers}`;
+  if (!status.running) return `not running${idleText(status)}${parkedText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
-  const at = status.stories.map((s) => `, at ${s.id} (${slotStage(s, false, true)})${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
-  const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by}: ${s.held!.paths.join(", ")}`).join("");
-  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
+  const at = status.stories.map((s) => `, at ${s.id} (${slotStage(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}`).join("");
+  const off = status.held.map((s) => `, ${s.id} held off a slot for ${s.held!.by}: ${s.held!.paths.join(", ")}${slotPark(s)}`).join("");
+  return `running, pid ${status.pid}${since}${at}${off}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 
 // ── Logs ──

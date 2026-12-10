@@ -7,12 +7,14 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { QueueRun } from "../run-queue.ts";
 import type { StoryState } from "./backlog.ts";
-import { merge } from "./run-queue-phases.ts";
+import { narrow } from "./run-queue-life.ts";
+import { merge, runPhases } from "./run-queue-phases.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { world, type World, putStory, storyOf, writeStoryFileOf } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
 import { seedState } from "./backlog-store-seed.ts";
+import { sendCommand } from "./run-queue-store.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -96,8 +98,8 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit" || a[0] === "add" || a[0] === "mv" || a[0] === "rm"), []);
     assert.equal(existsSync(join(w.root, "docs/backlog/done/alpha.md")), true);
     assert.equal(existsSync(join(w.root, "docs/backlog/stories/alpha.md")), false);
-    // The story's end is its last event, sent once the merge is cleaned up.
-    assert.deepEqual(w.store.events().map((e) => e.command.kind).slice(-4), ["merge-step", "merge-step", "merge-step", "done"]);
+    // Each step is begun in the journal before it runs, and the story's end is its last event, sent once the merge is cleaned up.
+    assert.deepEqual(w.store.events().map((e) => (e.command.kind === "step-begun" ? e.command.step : e.command.kind)).slice(-5), ["rebase", "merge", "fold", "cleanup", "done"]);
     assert.equal(w.story("alpha").status, "done");
   });
 
@@ -113,6 +115,35 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(alpha.status, "finishing");
     assert.match(alpha.stop!.reason, /^committing alpha's last files on run\/alpha failed/);
     assert.equal(existsSync(join(w.root, "docs/backlog/stories/alpha.md")), true);
+  });
+
+  /** A git hook for main's checkout: `git status` reports `docs/backlog/follow-ups.md` modified while `dirty()` says so, and the branch changes it. */
+  function dirtyMain(w: World, dirty: () => boolean): void {
+    w.gitHook = (cwd, args) => {
+      if (cwd !== w.root) return null;
+      if (args[0] === "status" && dirty()) return { ok: true, out: " M docs/backlog/follow-ups.md\0" };
+      if (args[0] === "diff" && args.includes("main...run/alpha")) return { ok: true, out: "docs/backlog/follow-ups.md\0" };
+      return null;
+    };
+  }
+
+  it("waits three times while main has a dirty file the branch changes, then stops naming it, with no merge", async () => {
+    const { w, run } = finishing();
+    dirtyMain(w, () => true);
+    await assert.rejects(run(), /main has uncommitted changes to files the branch changes: docs\/backlog\/follow-ups\.md/);
+    assert.deepEqual(w.pauses, [20_000, 20_000, 20_000]);
+    assert.deepEqual(w.mainGit.filter((a) => a[0] === "merge"), []);
+    assert.equal(w.story("alpha").status, "finishing");
+    assert.match(w.story("alpha").stop!.reason, /^main has uncommitted changes to files the branch changes: docs\/backlog\/follow-ups\.md$/);
+  });
+
+  it("merges once main's dirty file clears on the second try", async () => {
+    const { w, run } = finishing();
+    dirtyMain(w, () => w.pauses.length === 0);
+    await run();
+    assert.deepEqual(w.pauses, [20_000]);
+    assert.ok(w.commits.some((c) => c.startsWith("merge --no-ff")));
+    assert.equal(w.story("alpha").status, "done");
   });
 
   it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
@@ -239,6 +270,8 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   }
 
   const merges = (w: World) => w.commits.filter((c) => c.startsWith("merge --no-ff")).length;
+  /** The step story alpha's journal names as begun. */
+  const stepOf = (w: World) => narrow(w.run("alpha"), "finishing").life.end?.step;
   const folds = (calls: string[]) => calls.filter((c) => c === "fold-run-state").length;
 
   it("bug B: goes on past a merge main already holds when a crash came before anything was recorded", async () => {
@@ -289,7 +322,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     await assert.rejects(run(), /fold-run-state wt\/alpha failed/);
     assert.ok(existsSync(wt), "the run worktree, and its run state, stay");
     assert.ok(!w.mainGit.some((a) => a[0] === "worktree"));
-    assert.equal(w.story("alpha").merge, "merged");
+    assert.equal(stepOf(w), "fold");
     assert.equal(w.story("alpha").status, "finishing");
     await run();
     assert.equal(w.story("alpha").status, "done");
@@ -303,7 +336,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
     await assert.rejects(run(), /git worktree remove .* refused: fatal: contains modified files/);
-    assert.equal(w.story("alpha").merge, "folded");
+    assert.equal(stepOf(w), "cleanup");
     await run();
     assert.equal(w.story("alpha").status, "done");
     assert.equal(merges(w), 1);
@@ -324,18 +357,66 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
     assert.equal(w.agents.length, 0);
   });
 
-  it("bug B: only marks the story done when its merge was recorded as cleaned", async () => {
-    const { w, wt, run } = finishing({ merge: "cleaned" });
+  it("resumes at the merge step after a crash right after git merge, and makes no second merge", async () => {
+    let merged = false;
+    let crashed = false;
+    // Commit ids for main and the branch tip, and an ancestry check on the tip the journal recorded.
+    const { w, wt, run } = finishing({}, (cwd, args) => {
+      const line = args.join(" ");
+      if (line === "rev-parse --verify --quiet main") return { ok: true, out: merged ? "m2" : "m1" };
+      if (line === "rev-parse --verify --quiet run/alpha") return { ok: true, out: "t1" };
+      if (line === "merge-base --is-ancestor t1 main") return merged ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+      if (merged && !crashed && cwd === w.root) {
+        crashed = true;
+        throw new Error("crash");
+      }
+      if (cwd === w.root && args[0] === "merge" && args[1] === "--no-ff") merged = true;
+      return null;
+    });
+    await assert.rejects(run(), /crash/);
+    assert.equal(merges(w), 1);
+    assert.deepEqual(narrow(w.run("alpha"), "finishing").life.end, { step: "merge", main: "m1", tip: "t1", at: narrow(w.run("alpha"), "finishing").life.end!.at });
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(merges(w), 1);
+    assert.equal(w.mainGit.filter((a) => a[0] === "merge" && a[1] === "--no-ff").length, 1);
+    assert.ok(w.lines.includes("run-queue: alpha main already holds run/alpha; the merge goes on from the fold"));
+    assert.equal(existsSync(wt), false);
+  });
+
+  it("resumes at the cleanup after a crash once the fold ended, without folding again", async () => {
+    const { w, wt, run } = finishing(
+      {},
+      once(
+        (cwd, args) => cwd === w.root && args[0] === "worktree",
+        () => {
+          throw new Error("crash");
+        },
+      ),
+    );
+    const npm: string[] = [];
+    w.npmHook = (_cwd, script) => (npm.push(script), null);
+    await assert.rejects(run(), /crash/);
+    assert.equal(stepOf(w), "cleanup");
+    await run();
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(merges(w), 1);
+    assert.equal(folds(npm), 1);
+    assert.equal(existsSync(wt), false);
+  });
+
+  it("bug B: a story whose journal is at the cleanup, its worktree removed, merges and folds nothing again and removes only what is left", async () => {
+    const { w, wt, run } = finishing();
+    sendCommand(w.root, { kind: "step-begun", id: "alpha", step: "cleanup", main: "m1", tip: "t1", at: "2026-12-05T10:00:00.000Z" }, "runner");
     rmSync(wt, { recursive: true });
     const npm: string[] = [];
     w.npmHook = (_cwd, script) => (npm.push(script), null);
     await run();
     const done = w.story("alpha");
     assert.equal(done.status, "done");
-    assert.equal(done.merge, undefined);
     assert.equal(merges(w), 0);
     assert.deepEqual(npm, []);
-    assert.ok(!w.mainGit.some((a) => a[0] === "worktree" || a[0] === "branch"));
+    assert.ok(!w.mainGit.some((a) => a[0] === "worktree"), "git finds no worktree left to remove");
   });
 });
 
@@ -448,5 +529,38 @@ describe("merge: a finished epic", () => {
     assert.match(readFileSync(join(w.root, AGENT_DECISIONS_FILE), "utf8"), /\*Decided by agent\* \(`alpha\.md`\): 2026-12-02, a choice/);
     noCommitOnMain(w);
     assert.ok(w.lines.some((l) => l.includes(`Decided by agent entries moved to ${AGENT_DECISIONS_FILE}`)), w.lines.join("\n"));
+  });
+});
+
+describe("runPhases: finishing only on evidence", () => {
+  /** A world whose story alpha is running its plan's last phase P2, with `finished`, and no plan left in its run worktree. */
+  function running(finished: string[]): { w: World; tr: QueueRun } {
+    const w = world(["alpha"]);
+    seedState(w.root, "alpha", { phases: ["P1", "P2"], phase: "P2", finished }, "running");
+    assert.ok(w.deps.makeWorktree("alpha").ok);
+    return { w, tr: new QueueRun(w.deps, { resume: true }) };
+  }
+
+  it("stops a running story whose run worktree is removed, and leaves it running", async () => {
+    const { w, tr } = running(["P1", "P2"]);
+    rmSync(w.deps.worktree("alpha"), { recursive: true });
+    await assert.rejects(runPhases(tr, "alpha"));
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "running");
+    assert.equal(alpha.stop!.reason, "the run worktree wt/alpha is missing");
+  });
+
+  it("stops a running story whose plan is gone with a phase of its accepted plan not finished, and leaves it running", async () => {
+    const { w, tr } = running(["P1"]);
+    await assert.rejects(runPhases(tr, "alpha"));
+    const alpha = w.story("alpha");
+    assert.equal(alpha.status, "running");
+    assert.equal(alpha.stop!.reason, "the plan is gone from the run worktree, but phase P2 of the accepted plan is not finished");
+  });
+
+  it("moves a story to finishing once its worktree is there and its phases are finished", async () => {
+    const { w, tr } = running(["P1", "P2"]);
+    await runPhases(tr, "alpha");
+    assert.equal(w.story("alpha").status, "finishing");
   });
 });

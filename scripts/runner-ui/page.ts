@@ -31,6 +31,16 @@ import type { EndStep, Stage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
 
+/** A decision's answer: its text, whether it accepted the recommendation, and when it was given. */
+type DecisionAnswer = { text: string; accepted: boolean; at: string };
+
+/** One decision of a park: its number, its Markdown as written, its recommendation and confidence, and its answer once given. */
+type Decision = { n: number; text: string; recommendation: string | null; confidence: "high" | "medium" | "low" | null; answer?: DecisionAnswer };
+
+/** A park: when it was raised and by whom (the planner, or a phase, named), its decisions, and when the last answer lifted it. */
+type Park = { at: string; by: "planner" | "phase"; phase?: string; decisions: Decision[]; lifted?: string };
+
+/** A slot as the page reads it: the API's slot, its park split by `statusOf` into the park and whose it is. */
 type RunnerSlot = {
   id: string;
   epic: string | null;
@@ -41,11 +51,17 @@ type RunnerSlot = {
   rest: boolean;
   stop: Stop | null;
   held: { by: string; paths: string[] } | null;
+  /** The park the story waits on, its own or its epic's (`parkOn`); null with none. */
+  park: Park | null;
+  parkOn: "story" | "epic" | null;
   /** Whether its front matter sets `"reload": true`. */
   reload: boolean;
   /** Whether its front matter sets `"skipRetro": true`. */
   skipRetro: boolean;
 };
+
+/** One of the backlog doctor's lines: a mismatch between the store and the files or git, and the command that settles it. */
+type DoctorLine = { check: string; subject: string; problem: string; fix: string; severity: "stop" | "note" };
 
 type RunnerStatus = {
   running: boolean;
@@ -76,7 +92,15 @@ type RunnerStatus = {
   backupBehind: number | null;
   /** The shell command the launcher runs at the runner's next reload, and when it was set; null with none. */
   reloadCommand: { command: string; setAt: string } | null;
+  /** The backlog doctor's lines, run at most once a minute; empty with none. */
+  doctor?: DoctorLine[];
 };
+
+/** A slot as the API gives it: the park it waits on is `{ on, park }`. */
+type ApiSlot = Omit<RunnerSlot, "park" | "parkOn"> & { park: { on: "story" | "epic"; park: Park } | null };
+
+/** The runner's status as the API gives it, its slots `ApiSlot`s. */
+type ApiStatus = Omit<RunnerStatus, "stories" | "held" | "idle"> & { stories: ApiSlot[]; held?: ApiSlot[]; idle?: ApiSlot[] };
 
 type BacklogStoryView = {
   id: string;
@@ -86,6 +110,8 @@ type BacklogStoryView = {
   phase: string | null;
   rest: boolean;
   stop: Stop | null;
+  /** The park on the story itself, null with none or once lifted; its epic's park is on the epic's item. */
+  park: Park | null;
   ready: boolean;
   blocks: string[];
   spent: { usd: number; unpriced: number };
@@ -113,6 +139,8 @@ type BacklogItemView = {
   /** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome; null for any other item. */
   refill: { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null } | null;
   notReady: boolean;
+  /** An epic's park while it stands, null with none and for a lone story. */
+  park: Park | null;
   stories: BacklogStoryView[];
 };
 
@@ -307,11 +335,15 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, with a `code` row in amber after the
- * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
+ * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
+ * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
- * controls, not here; only a settings file the parser refuses shows.
+ * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
+ * (`parkPanel`).
  */
 function renderStatus(status: RunnerStatus): void {
+  // A poll leaves the panel as it is while an answer is being typed on a card; the box's blur draws it again.
+  if (editingIn(statusBox)) return;
   const rows: [string, Child | Child[]][] = [
     ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
     ["pid", status.pid === null ? "none" : String(status.pid)],
@@ -329,7 +361,21 @@ function renderStatus(status: RunnerStatus): void {
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
-  statusBox.replaceChildren(head, cards, fields([["merged", merged]]));
+  statusBox.replaceChildren(head, ...doctorBlock(status.doctor ?? []), cards, fields([["merged", merged]]));
+}
+
+/**
+ * The backlog doctor's lines, above the cards: each mismatch, red for one the runner stops on and amber for a note,
+ * with the command that settles it under it. Nothing when there are none.
+ */
+function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
+  if (lines.length === 0) return [];
+  const box = el("div", "doctor");
+  for (const line of lines) {
+    const problem = el("div", line.severity === "stop" ? "error" : "warn", `${line.check} ${line.subject}: ${line.problem}`);
+    box.append(el("div", "doctor-line", problem, el("div", "muted", "fix: ", el("code", undefined, line.fix))));
+  }
+  return [box];
 }
 
 /** The status words for the settings file's `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
@@ -436,7 +482,8 @@ function slotCards(status: RunnerStatus): HTMLElement {
 /**
  * A card for a story under way: `label` and its id, which opens it, on one line; under them its **Skip retro** and
  * **Stop after** buttons and its `reload` mark; then its epic, its stage badge as the `status` row (`storyCardView`; an
- * `idle` one has no slot, and `running` says whether a runner runs), its stop and hold.
+ * `idle` one has no slot, and `running` says whether a runner runs), its park, stop and hold; last, the decisions of the
+ * park it waits on, its own or its epic's, to answer there (`parkPanel`).
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
@@ -448,6 +495,7 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
     ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), reload && markBadge(reload)),
     fields([...(epic ? [epic] : []), ["status", stageBadge(stage)], ...rest]),
   );
+  if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
   return card;
 }
 
@@ -478,9 +526,16 @@ function runningKey(status: RunnerStatus | null): string | null {
   return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.status, s.step, s.phase, s.rest, s.stop, s.held, s.cloud])) : null;
 }
 
+/** The status as the page reads it: each slot's park split into the park and whose it is (`parkOn`). */
+function statusOf(api: ApiStatus): RunnerStatus {
+  const slot = ({ park, ...rest }: ApiSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
+  return { ...api, stories: api.stories.map(slot), held: (api.held ?? []).map(slot), idle: (api.idle ?? []).map(slot) };
+}
+
 async function pollStatus(): Promise<void> {
-  const status = await getJson<RunnerStatus>("/api/status");
-  if (!status) return;
+  const api = await getJson<ApiStatus>("/api/status");
+  if (!api) return;
+  const status = statusOf(api);
   const runningBefore = runningKey(lastStatus);
   const markBefore = lastStatus?.settings?.stopAfter ?? null;
   lastStatus = status;
@@ -492,14 +547,130 @@ async function pollStatus(): Promise<void> {
   if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
 }
 
+// ---- Parks ----
+
+/** What is typed in each open decision's answer box, by `<target>#<n>`, so a redraw puts it back. */
+const drafts = new Map<string, string>();
+
+/** True while a text input in `box` has focus: a poll then leaves the box as it is, so it does not wipe what is being typed. */
+function editingIn(box: HTMLElement): boolean {
+  return document.activeElement instanceof HTMLInputElement && box.contains(document.activeElement);
+}
+
+/** Draws the cards and the backlog again from their last polls, once focus has left the box that held it. */
+function redrawSoon(): void {
+  setTimeout(() => {
+    if (lastStatus) renderStatus(lastStatus);
+    if (lastBacklog) renderBacklog(lastBacklog);
+  });
+}
+
+/** An epic's `decide` target: its file name, with `.md`. */
+function epicTarget(epic: string): string {
+  return epic.endsWith(".md") ? epic : `${epic}.md`;
+}
+
+/**
+ * A button that posts `decide` with the body `body` gives (none when it gives null), confirming `ask` first when given,
+ * then calls `done` with whether it was done and polls the backlog. It keeps the focus where it was on a press, so the
+ * answer box's blur does not redraw the card under the press.
+ */
+function decideButton(text: string, title: string, body: () => Record<string, unknown> | null, done: (ok: boolean) => void, ask?: string): HTMLButtonElement {
+  const button = el("button", "small", text);
+  button.type = "button";
+  button.title = title;
+  button.addEventListener("mousedown", (event) => event.preventDefault());
+  button.addEventListener("click", () => {
+    const sent = body();
+    if (sent === null || (ask !== undefined && !confirm(ask))) return;
+    button.disabled = true;
+    void post("decide", sent).then((answer) => {
+      button.disabled = false;
+      done(answer.ok);
+      void pollBacklog();
+    });
+  });
+  return button;
+}
+
+/**
+ * Decision `d` of `target`'s park: its text, its recommendation and confidence (or none), and its answer once given;
+ * an open one has an answer box with **Answer** (Enter too), and **Accept recommendation** when it has one. Escape
+ * clears the box.
+ */
+function decisionItem(target: string, d: Decision): HTMLLIElement {
+  const item = el("li", d.answer ? "decision answered" : "decision", el("div", "decision-text", d.text));
+  item.value = d.n;
+  item.append(
+    d.recommendation === null
+      ? el("div", "decision-rec muted", "no recommendation")
+      : el("div", "decision-rec", el("span", "muted", `recommendation${d.confidence === null ? "" : ` (${d.confidence})`}: `), d.recommendation),
+  );
+  if (d.answer) {
+    item.append(el("div", "decision-answer", el("span", "muted", `${d.answer.accepted ? "accepted" : "answered"} ${clock(d.answer.at)}: `), d.answer.text));
+    return item;
+  }
+  const key = `${target}#${d.n}`;
+  const input = el("input", "decision-input");
+  input.type = "text";
+  input.placeholder = "Your answer";
+  input.value = drafts.get(key) ?? "";
+  input.addEventListener("input", () => (input.value ? drafts.set(key, input.value) : drafts.delete(key)));
+  input.addEventListener("blur", redrawSoon);
+  const answered = (ok: boolean): void => {
+    if (!ok) return;
+    drafts.delete(key);
+    input.blur();
+  };
+  const answer = decideButton(
+    "Answer",
+    `Answer decision ${d.n} of ${target} with this text, written into its file and committed on main`,
+    () => (input.value.trim() ? { target, n: d.n, answer: input.value } : null),
+    answered,
+  );
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") answer.click();
+    if (event.key !== "Escape") return;
+    input.value = "";
+    drafts.delete(key);
+    input.blur();
+  });
+  const row = el("div", "decision-form", input, answer);
+  if (d.recommendation !== null) {
+    row.append(decideButton("Accept recommendation", `Answer decision ${d.n} of ${target} with its recommendation, committed on main`, () => ({ target, n: d.n, accept: true }), answered));
+  }
+  item.append(row);
+  return item;
+}
+
+/**
+ * `target`'s park (a story's id or an epic's file name): who raised it and when, **Accept all** while a decision is
+ * open (behind `confirm()`, and disabled, titled with why, while an open one has no recommendation), then each decision
+ * (`decisionItem`). Each answer posts `decide`, which commits the file on `main` and records the answer.
+ */
+function parkPanel(target: string, park: Park): HTMLElement {
+  const raised = park.by === "phase" ? `phase${park.phase === undefined ? "" : ` ${park.phase}`}` : "the planner";
+  const head = el("div", "park-head", el("span", "warn", `parked by ${raised}`), el("span", "muted", ` at ${clock(park.at)}`));
+  const open = park.decisions.filter((d) => d.answer === undefined);
+  if (open.length > 0) {
+    const bare = open.find((d) => d.recommendation === null);
+    const all = decideButton(
+      "Accept all",
+      bare ? `Decision ${bare.n} has no recommendation: answer it first` : `Answer every open decision of ${target} with its recommendation, in one commit on main`,
+      () => ({ target, all: true }),
+      () => {},
+      `Accept the recommendation of each open decision of ${target} (${open.map((d) => d.n).join(", ")})?`,
+    );
+    all.disabled = bare !== undefined;
+    head.append(" ", all);
+  }
+  const list = el("ol", "decisions", ...park.decisions.map((d) => decisionItem(target, d)));
+  return el("div", "park", head, list);
+}
+
 // ---- Backlog ----
 
 const backlogBox = byId<HTMLDivElement>("backlog");
-
-/** True while a priority input in the backlog has focus: a poll then waits, so it does not wipe what is being typed. */
-function editingPriority(): boolean {
-  return document.activeElement instanceof HTMLInputElement && backlogBox.contains(document.activeElement);
-}
 
 /**
  * An input that sets the priority of story or epic `name` when it changes (Enter or leaving it): empty is none, which
@@ -706,7 +877,7 @@ function refillControls(epic: string, refill: NonNullable<BacklogItemView["refil
 }
 
 function renderBacklog(view: BacklogView): void {
-  if (editingPriority()) return;
+  if (editingIn(backlogBox)) return;
   const parts: Node[] = [];
   if (view.items.length === 0) parts.push(el("p", "muted", "No open items."));
   const slots = liveStories(lastStatus);
@@ -723,6 +894,7 @@ function renderBacklog(view: BacklogView): void {
     const shut = epic && collapsed.has(item.name);
     const underWay = item.stories.some((story) => slots.some((slot) => slot.id === story.id));
     const stopped = item.stories.some((story) => story.stop !== null);
+    const parked = item.park !== null || item.stories.some((story) => story.park !== null);
 
     const title: Node = epic
       ? (() => {
@@ -741,11 +913,14 @@ function renderBacklog(view: BacklogView): void {
       readinessBadge(itemReadiness(item)),
       underWay && badge("under way", "ok"),
       stopped && badge("stopped", "warn"),
+      parked && badge("parked", "warn"),
     );
     if (item.refill) badges.append(...refillControls(item.name, item.refill));
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
     const head = el("div", "item-head", el("div", "item-title", title, badges), label);
     if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, slots)));
+    // An epic's park holds every story of the epic: its decisions show on its head, folded or not.
+    if (epic && item.park) head.append(parkPanel(item.name, item.park));
 
     const card = el("article", `item ${epic ? "epic" : "lone"}${shut ? " collapsed" : ""}${underWay ? " under-way-item" : ""}`, head);
     parts.push(card);
@@ -754,6 +929,8 @@ function renderBacklog(view: BacklogView): void {
       card.append(el("p", "muted item-empty", "No open stories."));
       continue;
     }
+    // A story parked with no card (one the planner parked, before it is under way) answers its decisions in its row.
+    const carded = new Set([...(lastStatus?.running ? lastStatus.stories : []), ...(lastStatus?.held ?? []), ...(lastStatus?.idle ?? [])].map((slot) => slot.id));
     const table = el("table");
     // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.
     const heads = ["", ...(epic ? ["priority"] : []), "size"];
@@ -801,6 +978,11 @@ function renderBacklog(view: BacklogView): void {
       if (more) {
         more.colSpan = heads.length;
         table.append(line("story-data-row", more));
+      }
+      if (story.park && !carded.has(story.id)) {
+        const cell = el("td", undefined, parkPanel(story.id, story.park));
+        cell.colSpan = heads.length;
+        table.append(line("story-data-row", cell));
       }
     }
     card.append(el("div", "item-body", table));

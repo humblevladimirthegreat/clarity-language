@@ -12,9 +12,9 @@ import { QueueRun, RELOAD_EXIT } from "../run-queue.ts";
 import { type BacklogStore, forgetStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { RunError } from "./run-queue-life.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
-import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
-import { addLone, world } from "./run-queue-world.ts";
+import { clearOwedReloads, OWN_STORE_VERSION, owedReload, STORE_VERSION_FILE } from "./run-queue-reload.ts";
+import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
+import { addLone, putStory, storyOf, world } from "./run-queue-world.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
 function versionError(stored: number, expected: number): Error {
@@ -105,6 +105,12 @@ describe("a store at another version", () => {
   });
 });
 
+/** The reload story `id`'s record owes, if any. */
+function owedOf(root: string, id: string): { why: string; at: string } | undefined {
+  const life = storeFor(root).story(id)?.life;
+  return life?.status === "finishing" || life?.status === "done" ? life.reloadOwed : undefined;
+}
+
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
   for (let i = 0; i < 1000 && !done(); i++) await new Promise((resolve) => setImmediate(resolve));
@@ -143,6 +149,7 @@ describe("a merge that raises the store's version", () => {
     const hold = `run-queue: a slot is free, but no story starts beside two: reload after one (${reason}); the runner reloads at their next phase`;
     await until(() => w.lines.includes(hold));
     assert.equal(shows[0], `abc123:${STORE_VERSION_FILE}`, "the version is read from the merge commit");
+    assert.equal(owedOf(w.root, "one")?.why, reason, "the merge leaves the reload owed on one's record");
     assert.ok(await pending(run), "the run waits for two, still under way");
     assert.equal(w.story("two").status, "running");
     assert.equal(w.story("three").status, "todo");
@@ -157,6 +164,18 @@ describe("a merge that raises the store's version", () => {
     const ends = w.lines.filter((line) => line.startsWith("run-queue: reload after "));
     assert.equal(ends.length, 1, w.lines.join("\n"));
     assert.equal(ends[0]!.replace(/^run-queue: reload after \w+: /, ""), reason);
+    assert.equal(owedOf(w.root, "one")?.why, reason, "one's record still owes the reload once it is done");
+
+    // A runner started with the reloads owed clears them, and goes on with three on the version the store now has.
+    assert.deepEqual(clearOwedReloads(w.root, "runner"), ["one", "two"]);
+    assert.equal(owedReload(w.root), null);
+    assert.deepEqual([owedOf(w.root, "one"), owedOf(w.root, "two")], [undefined, undefined]);
+    w.gitHook = (_cwd, args) => (args[0] === "show" ? { ok: true, out: `{ "version": ${own} }\n` } : null);
+    const again = await new QueueRun(w.deps, { resume: false }).run();
+    assert.notEqual(again, RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual(w.started, ["one:P1", "two:P1", "three:P1"]);
+    assert.equal(w.story("three").status, "done");
+    assert.equal(owedOf(w.root, "three"), undefined, "an equal version owes no reload");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
     const root = mkdtempSync(join(tmpdir(), "run-queue-version-"));
@@ -191,5 +210,23 @@ describe("a merge that raises the store's version", () => {
       forgetStore(root);
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("a reload owed from another process", () => {
+  it("makes the loop reload at its next pick, once the story under way merges", async () => {
+    const w = world(["alpha", "beta"], { planPhases: 1 });
+    putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null }));
+    const why = "store version 9 above the runner's 2";
+    // A landing merges in its own process while alpha's phase runs, and records the reload it owes.
+    w.afterPhase = (count) => {
+      if (count === 1) sendCommand(w.root, { kind: "reload-owed", id: "landed", why, at: new Date().toISOString() }, "watcher");
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["alpha"]);
+    assert.deepEqual(w.started, ["alpha:P1"], "beta never started");
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(w.lines.includes(`run-queue: reload after landed: ${why}`), w.lines.join("\n"));
+    assert.equal(owedOf(w.root, "landed")?.why, why, "the reload stays owed until a runner starts on the new code");
   });
 });

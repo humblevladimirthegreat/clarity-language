@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { loadBacklog } from "./backlog.ts";
+import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
@@ -12,14 +13,15 @@ import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
 /**
- * Whether an open story (one the backlog lists, status not `done`) has a stop on record, which `--resume` clears. The
- * stops come from one read of every record in the store, so a record that does not parse throws the store's error.
+ * Whether an open story (one the backlog lists, status not `done`) has a stop among its blockers, which `--resume`
+ * clears; a park or a hold alone is not one. The stops come from one read of every record in the store, so a record
+ * that does not parse throws the store's error. The epic's record is not read: its park is never a stop.
  */
 function hasStoppedStory(root: string): boolean {
   const records = storeFor(root).all().stories;
   return loadBacklog(root).stories.some((s) => {
-    const life = records[s.id]?.life;
-    return life !== undefined && life.status !== "done" && life.stop !== undefined;
+    const record = records[s.id];
+    return record !== undefined && blockers(record, null).some((b) => b.kind === "stopped");
   });
 }
 

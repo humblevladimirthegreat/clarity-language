@@ -72,12 +72,34 @@ describe("run-story landing", () => {
     seedState(root, "w", state, status);
   };
 
-  /** The store's events from the `from`-th on: who sent each, its kind, and the step of a landing's. */
+  /**
+   * `w` with git answering what a landing confirms a begun step from, as a real repo would: `merge-base --is-ancestor`
+   * holds only for a commit in `inMain`, and `ls-remote` of `origin`'s `main` and `run/w` answers from `origin`, a
+   * branch it leaves out being one `origin` lacks. The fake's `main` names the commit `main`.
+   */
+  const confirming = (w: WatchWorld, inMain: string[], origin: { main?: string; run?: string } = {}): WatchWorld => {
+    const answer = (git: WatchDeps["git"]): WatchDeps["git"] => (cwd, ...args) => {
+      if (args[0] === "merge-base" && args[1] === "--is-ancestor") {
+        w.gitCalls.push(args);
+        return inMain.includes(args[2]!) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+      }
+      const ref = args[0] === "ls-remote" ? args[2] : undefined;
+      if (ref !== "refs/heads/main" && ref !== "refs/heads/run/w") return git(cwd, ...args);
+      w.gitCalls.push(args);
+      const head = ref === "refs/heads/main" ? origin.main : origin.run;
+      return { ok: true, out: head === undefined ? "" : `${head}\t${ref}` };
+    };
+    w.deps.git = answer(w.deps.git);
+    w.deps.gitRaw = answer(w.deps.gitRaw);
+    return w;
+  };
+
+  /** The store's events from the `from`-th on: who sent each, its kind, and the step of a landing's or a begun one's. */
   const events = (from = 0): (string | null)[][] =>
     storeFor(root)
       .events()
       .slice(from)
-      .map((e) => [e.by, e.command.kind, e.command.kind === "cloud-landing" ? e.command.step : null]);
+      .map((e) => [e.by, e.command.kind, e.command.kind === "cloud-landing" || e.command.kind === "cloud-landing-begun" ? e.command.step : null]);
   const count = (): number => storeFor(root).events().length;
   const pushes = (w: WatchWorld): string[] => w.gitCalls.filter((a) => a[0] === "push").map((a) => a.join(" "));
   const seenStep = () => cloudViews(root).find((v) => v.id === "w")?.seen?.step;
@@ -135,8 +157,11 @@ describe("run-story landing", () => {
     assert.deepEqual(pushes(w), ["push origin main", "push origin --delete run/w"]);
     assert.ok(!w.gitCalls.some((a) => a[0] === "fetch" || a[0] === "show"), "the run is the record's");
     assert.deepEqual(events(before), [
+      ["watcher", "cloud-landing-begun", "merged"],
       ["watcher", "cloud-landing", "merged"],
+      ["watcher", "cloud-landing-begun", "pushed"],
       ["watcher", "cloud-landing", "pushed"],
+      ["watcher", "cloud-landing-begun", "branch-deleted"],
       ["watcher", "cloud-landing", "branch-deleted"],
       ["watcher", "cloud-ended", null],
     ]);
@@ -148,8 +173,12 @@ describe("run-story landing", () => {
   it("exits 3 on a failed landing, a merge that stops or a refused push of main, keeping the story in the cloud", async () => {
     const stops = async () => "the full verify failed after the rebase onto main";
     for (const [o, reason, sent] of [
-      [{ mergeFn: stops }, /the full verify failed/, [["watcher", "cloud-stopped", null]]],
-      [{ pushFails: true }, /git push origin main refused; the merge stays on the local main/, [["watcher", "cloud-landing", "merged"], ["watcher", "cloud-stopped", null]]],
+      [{ mergeFn: stops }, /the full verify failed/, [["watcher", "cloud-landing-begun", "merged"], ["watcher", "cloud-stopped", null]]],
+      [
+        { pushFails: true },
+        /git push origin main refused; the merge stays on the local main/,
+        [["watcher", "cloud-landing-begun", "merged"], ["watcher", "cloud-landing", "merged"], ["watcher", "cloud-landing-begun", "pushed"], ["watcher", "cloud-stopped", null]],
+      ],
     ] as const) {
       copied();
       const w = watchFakes({ tips: ["aaa"], branches: {}, ...o });
@@ -209,7 +238,8 @@ describe("run-story landing", () => {
     const before = count();
     assert.equal(await landByHand(root, "w", w.deps), 0);
     assert.deepEqual(w.merged.map((run) => [run.life.status, run.life.spent]), [["finishing", spent]]);
-    assert.deepEqual(events(before).map(([by, kind]) => `${by} ${kind}`), ["watcher cloud-copied", "watcher cloud-landing", "watcher cloud-landing", "watcher cloud-landing", "watcher cloud-ended"]);
+    const landed = ["watcher cloud-landing-begun", "watcher cloud-landing"];
+    assert.deepEqual(events(before).map(([by, kind]) => `${by} ${kind}`), ["watcher cloud-copied", ...landed, ...landed, ...landed, "watcher cloud-ended"]);
     assert.ok(w.lines.some((l) => /^watch: w copied origin\/run\/w at bbb: finishing$/.test(l)));
     // A tip whose record file is no branch file, and one with no record file: a stop, and the record stays as it was.
     for (const [tip, records, reason] of [
@@ -249,7 +279,8 @@ describe("run-story landing", () => {
     assert.deepEqual(storeFor(root).story("w")!.life.spent, [...session, { id: "watcher-1", ...optimize }]);
     // The session, fired again, pushed a tip with an entry of its own: the copy keeps the watcher's after the branch's.
     const branch = [...session, { id: "runner-3", step: "retro", points: 2 }];
-    const again = serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch({ phase: "P2", spent: branch }) });
+    // The merge begun before stopped: main does not hold the tip it began with, so this landing merges.
+    const again = confirming(serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch({ phase: "P2", spent: branch }) }), []);
     assert.equal(await landByHand(root, "w", again.deps), 0);
     assert.deepEqual(again.merged[0]!.life.spent, [...branch, { id: "watcher-1", ...optimize }]);
     assert.deepEqual(storeFor(root).story("w")!.life.spent, [...branch, { id: "watcher-1", ...optimize }]);
@@ -311,12 +342,20 @@ describe("run-story landing", () => {
     assert.equal(await landStory(root, "w", first.deps), 3);
     assert.equal(first.merged.length, 1);
     assert.equal(cloudOf(root, "w")?.landing, "merged");
-    const retry = watchFakes({ tips: ["aaa"], branches: {} });
+    assert.equal(cloudOf(root, "w")?.landingBegun?.step, "pushed");
+    // The push begun before was refused: origin's main does not hold main, so this landing pushes again.
+    const retry = confirming(watchFakes({ tips: ["aaa"], branches: {} }), [], { main: "older", run: "aaa" });
     const before = count();
     assert.equal(await landStory(root, "w", retry.deps), 0);
     assert.deepEqual([retry.merged, retry.worktrees], [[], []]);
     assert.deepEqual(pushes(retry), ["push origin main", "push origin --delete run/w"]);
-    assert.deepEqual(events(before), [["watcher", "cloud-landing", "pushed"], ["watcher", "cloud-landing", "branch-deleted"], ["watcher", "cloud-ended", null]]);
+    assert.deepEqual(events(before), [
+      ["watcher", "cloud-landing-begun", "pushed"],
+      ["watcher", "cloud-landing", "pushed"],
+      ["watcher", "cloud-landing-begun", "branch-deleted"],
+      ["watcher", "cloud-landing", "branch-deleted"],
+      ["watcher", "cloud-ended", null],
+    ]);
     assert.equal(cloudOf(root, "w"), null);
     // A landing that died between the merge and its record: no step recorded, but the store says done. The branch's
     // tip, one the record has not copied, is not copied over it: its `finishing` would undo the `done`.
@@ -325,13 +364,52 @@ describe("run-story landing", () => {
     const died = serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch(RETRO) });
     assert.equal(await landByHand(root, "w", died.deps), 0);
     assert.deepEqual([died.merged, died.worktrees], [[], []]);
-    assert.deepEqual(died.gitCalls.map((a) => a.join(" ")), ["push origin main", "push origin --delete run/w"]);
+    // Only `main` and the tip are read for the steps begun; nothing is fetched or shown.
+    assert.deepEqual(died.gitCalls.filter((a) => a[0] !== "rev-parse").map((a) => a.join(" ")), ["push origin main", "push origin --delete run/w"]);
     assert.deepEqual([storeFor(root).story("w")!.life.status, cloudOf(root, "w")], ["done", null]);
     // Pushed before: only the branch is deleted.
-    seedCloud(root, "w", { landing: "pushed" });
+    seedCloud(root, "w", { tip: "aaa", landing: "pushed" });
     const pushed = watchFakes({ tips: ["aaa"], branches: {} });
     assert.equal(await landStory(root, "w", pushed.deps), 0);
     assert.deepEqual(pushes(pushed), ["push origin --delete run/w"]);
+    assert.equal(cloudOf(root, "w"), null);
+  });
+
+  it("a landing stopped after the merge resumes without merging again: the record holds the begun step's ids", async () => {
+    copied();
+    // The merge lands on main, and the landing dies before it records the step done.
+    const first = watchFakes({
+      tips: ["aaa"],
+      branches: {},
+      mergeFn: async () => {
+        throw new Error("the landing was killed");
+      },
+    });
+    assert.equal(await landStory(root, "w", first.deps), 3);
+    assert.equal(first.merged.length, 1);
+    const cloud = cloudOf(root, "w")!;
+    assert.equal(cloud.landing, undefined);
+    assert.deepEqual(cloud.landingBegun, { step: "merged", main: "main", tip: "aaa", at: "2026-12-07T12:00:00.000Z" });
+    // Main holds the tip the merge began with: the step is done, and the landing goes on after it.
+    const retry = confirming(watchFakes({ tips: ["aaa"], branches: {} }), ["aaa"]);
+    const before = count();
+    assert.equal(await landStory(root, "w", retry.deps), 0);
+    assert.deepEqual([retry.merged, retry.worktrees], [[], []]);
+    assert.ok(retry.gitCalls.some((a) => a.join(" ") === "merge-base --is-ancestor aaa main"));
+    assert.deepEqual(pushes(retry), ["push origin main", "push origin --delete run/w"]);
+    assert.deepEqual(events(before).slice(0, 2), [["watcher", "cloud-landing", "merged"], ["watcher", "cloud-landing-begun", "pushed"]]);
+    assert.equal(cloudOf(root, "w"), null);
+  });
+
+  it("a landing whose push of main or delete of the branch was begun confirms it from origin, and does not run it again", async () => {
+    copied(RETRO, "finishing", { landing: "merged", landingBegun: { step: "pushed", main: "main", tip: "aaa", at: "2026-12-07T11:30:00.000Z" } });
+    const pushed = confirming(watchFakes({ tips: ["aaa"], branches: {} }), [], { main: "main", run: "aaa" });
+    assert.equal(await landStory(root, "w", pushed.deps), 0);
+    assert.deepEqual(pushes(pushed), ["push origin --delete run/w"]);
+    copied(RETRO, "finishing", { landing: "pushed", landingBegun: { step: "branch-deleted", main: "main", tip: "aaa", at: "2026-12-07T11:30:00.000Z" } });
+    const deleted = confirming(watchFakes({ tips: ["aaa"], branches: {} }), []);
+    assert.equal(await landStory(root, "w", deleted.deps), 0);
+    assert.deepEqual(pushes(deleted), []);
     assert.equal(cloudOf(root, "w"), null);
   });
 
