@@ -124,14 +124,14 @@
       "merge-run": 1950,
       "plan-beside-slot": 1400,
       "plan-story": 2200,
-      "read-costs": 850,
+      "read-costs": 900,
       "read-window": 800,
       "run-cloud-story": 250,
       "run-retro": 1150,
-      "set-parallel": 1300,
+      "set-parallel": 1400,
       "settle-park": 1450,
-      "start-runner": 2450,
-      "use-runner-ui": 650
+      "start-runner": 2500,
+      "use-runner-ui": 750
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,

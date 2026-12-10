@@ -46,7 +46,7 @@ With no open story in the backlog, the runner exits 0. With open stories but non
 ### The stage
 <!-- when: task=start-runner, use-runner-ui; edits=scripts/lib/story-stage.ts -->
 
-`--status` and the runner UI show a story under way by its **stage**: one word that implies the story's status, so the status itself is left out (`planning`, `P2`, `retro`, `held`, `stopped at P2`, `goes on at retro`). One function, `storyStage` in `scripts/lib/story-stage.ts`, gives it for every view; its doc comments list the words. A card in the runner UI also shows how long its story has been at that stage, counted from the later of the story's last [store](backlog.md#story-state-files) command that moves it on and the time on the lock's `step` line, which the runner writes when a story enters an end step (`stageSince` in `scripts/lib/runner-status.ts`).
+`--status` and the runner UI show a story under way by its **stage**: one word that implies the story's status, so the status itself is left out (`planning`, `P2`, `retro`, `held`, `stopped at P2`, `goes on at retro`). One function, `storyStage` in `scripts/lib/story-stage.ts`, gives it for every view; its doc comments list the words. A runner UI card also shows how long its story has been at its stage (`stageSince` in `scripts/lib/runner-status.ts`).
 
 ### Dependency sync
 <!-- when: task=start-runner; edits=scripts/lib/node-modules-sync.ts, scripts/npm-ci.mjs -->
