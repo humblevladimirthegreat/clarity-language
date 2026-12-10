@@ -20,6 +20,7 @@ import { SAKE_LEAVES as gloss_leaf_sake_SAKE_LEAVES } from "./gloss-leaf-sake.js
 import { SCALE_LEAVES as gloss_leaf_scale_SCALE_LEAVES } from "./gloss-leaf-scale.js";
 import { TAG_LEAVES as gloss_leaf_tag_TAG_LEAVES } from "./gloss-leaf-tag.js";
 
+/** Every gloss leaf entry, each with the file and constant that declare it, sorted by file, then name. */
 export const LEAF_ENTRIES: readonly SourcedLeaf[] = [
   { file: "src/parse/gloss-leaf-ability.ts", name: "ABILITY_LEAVES", get entry() { return gloss_leaf_ability_ABILITY_LEAVES; } },
   { file: "src/parse/gloss-leaf-built.ts", name: "BUILT_LEAVES", get entry() { return gloss_leaf_built_BUILT_LEAVES; } },
