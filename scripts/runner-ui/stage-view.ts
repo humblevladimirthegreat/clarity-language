@@ -4,6 +4,7 @@
  * module directly.
  */
 
+import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
 import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
 import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
 
@@ -28,15 +29,21 @@ export type CardSlot = {
 /** What a story card reads of a story's park: its decisions, each answered or not. */
 export type CardPark = { decisions: readonly { answer?: unknown }[] };
 
+/** What steps have cost as the API gives it: their dollars, and how many steps were recorded with no cost. */
+export type Spent = { usd: number; unpriced: number };
+
 /** What a backlog status cell and an epic summary read of a backlog story (the API's `BacklogStoryView`). */
-export type SummaryStory = { id: string; status: string; size: number | null; spent: { usd: number; unpriced: number } };
+export type SummaryStory = { id: string; status: string; size: number | null; spent: Spent };
 
 // ---- Words ----
 
-/** A spend in dollars, `$1.23`, with how many steps were recorded with no cost, since the total then falls short. */
-function spend(spent: { usd: number; unpriced: number }): string {
-  const usd = `$${spent.usd.toFixed(2)}`;
-  return spent.unpriced > 0 ? `${usd} (+${spent.unpriced} unpriced)` : usd;
+/**
+ * A spend in calculated points, `0.24 pts`, converted from its dollars, with how many steps were recorded with no cost,
+ * since the total then falls short.
+ */
+function spend(spent: Spent): string {
+  const points = formatPoints(calculatedPoints(spent.usd));
+  return spent.unpriced > 0 ? `${points} (+${spent.unpriced} unpriced)` : points;
 }
 
 /** A stop's reason. A park shows in a row of its own (`parkText`), not on the stop. */
@@ -159,9 +166,10 @@ export function itemReadiness(item: ReadinessItem): "no priority" | "not ready" 
 /**
  * One line for an epic's head: its story count, its stories by status (any story in progress, under way or with a
  * file's status past `todo`, counts as `running`: `1 running, 2 todo`), its total forecast phases, `~` before them as an
- * estimate, and its spend: the dollars its stories' steps have cost so far.
+ * estimate, and its spend in calculated points: `spent`, the server's sum over every story of the epic, done ones
+ * included; with none given, the sum over the listed stories.
  */
-export function epicSummary(stories: readonly SummaryStory[], live: readonly LiveStory[]): string {
+export function epicSummary(stories: readonly SummaryStory[], live: readonly LiveStory[], spent: Spent | null = null): string {
   if (stories.length === 0) return "no open stories";
   const byStage = new Map<string, number>();
   for (const story of stories) {
@@ -169,8 +177,8 @@ export function epicSummary(stories: readonly SummaryStory[], live: readonly Liv
     byStage.set(word, (byStage.get(word) ?? 0) + 1);
   }
   const stages = [...byStage].map(([word, n]) => `${n} ${word}`).join(", ");
-  const usd = stories.reduce((sum, story) => sum + story.spent.usd, 0);
-  const unpriced = stories.reduce((sum, story) => sum + story.spent.unpriced, 0);
+  const usd = spent?.usd ?? stories.reduce((sum, story) => sum + story.spent.usd, 0);
+  const unpriced = spent?.unpriced ?? stories.reduce((sum, story) => sum + story.spent.unpriced, 0);
   const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
   // Each story's size is its forecast in units; a story with none is counted apart, not as zero.
   const sized = stories.filter((story) => story.size !== null);
