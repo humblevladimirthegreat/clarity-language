@@ -88,9 +88,9 @@
 // until any reload, whose new child starts a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { constants as osConstants } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
@@ -100,8 +100,8 @@ import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { planFile, RUN_STATE_DIR, runLogFile, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
-import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
+import { RUN_STATE_DIR, runLogFile, STORIES_DIR } from "./lib/plan-paths.ts";
+import { blockerOnMain } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
@@ -123,13 +123,12 @@ import {
   duration,
   backlogSpentLine,
   dollars,
-  planPhases,
   stepCost,
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
-import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
+import { heldOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import { addLogLines, asideDoneAfter, commitRunFiles, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
@@ -166,10 +165,10 @@ import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
-import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
-import { countMerge, rebaseBeforePhase, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
+import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
+import { countMerge, rebaseBeforePhase, runPhases, merge, cloudFinish } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
-import { mergeJsonl, sessionKey } from "./fold-run-state.ts";
+import { carryDecision, settled, moveRunState } from "./lib/run-queue-park.ts";
 
 // ── Dependencies ──
 
@@ -860,7 +859,7 @@ export class QueueRun {
     this.deps.stories(this.busy.map((s) => s.id));
     slot.done = this.slot
       .run(id, async () => {
-        if (unblocked) await this.carryDecision(id);
+        if (unblocked) await carryDecision(this, id);
         await this.advance(id, resumed);
       })
       .then(
@@ -906,49 +905,12 @@ export class QueueRun {
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
     // A story parked mid-run comes back once its `parked` flag is gone, in this launch or a later one, `--resume` or not;
     // one parked before planning comes through `next`.
-    const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && this.settled(r));
+    const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && settled(this, r));
     if (back) return back.id;
     const result = next(backlog, { exclude: held });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
     if (result.story || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
     return result.story?.id ?? null;
-  }
-
-  /**
-   * Whether a parked story's decision is settled, read on main: for a story parked before planning, its readiness; for
-   * one parked mid-run, its story file with no `parked` flag left (`queues.md#a-parked-story`).
-   */
-  settled(r: StoryRun): boolean {
-    if (r.life.status === "todo") return readiness(loadBacklog(this.deps.root), storyOf(r)).ready;
-    return !storyParked(this.deps.root, r.id);
-  }
-
-  /**
-   * On taking up a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
-   * onto main, where the user's decision is in the story's body (a conflict goes to the run merger), then notes the
-   * restart on the plan's Status line and commits the plan alone in the run worktree
-   * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
-   * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
-   * (docs/meta/procedures/queues.md#a-parked-story). A rest after `PARTIAL` takes no such rebase.
-   */
-  async carryDecision(id: string): Promise<void> {
-    const cwd = this.deps.worktree(id);
-    const parked = phaseOf(this.get(id).life);
-    // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-    if (this.mode.rebasesOnResume) await rebaseOntoMain(this, id, cwd, `rebase before phase ${parked}, the user's decisions`, { parked: true });
-    this.spend(id);
-    const text = planText(cwd, id);
-    const fresh = text === null ? null : await skipGonePhase(this, id, planPhases(text));
-    const phase = phaseOf(this.get(id).life);
-    const file = planFile(cwd, id);
-    // `skipGonePhase` removed a plan its last phase left behind: nothing is left to restart, and the story merges.
-    if (file === null && text !== null) return;
-    if (file === null) return this.stop(id, `the run worktree holds no plan of ${id} to note the restart of phase ${phase} in`);
-    const plan = readFileSync(file, "utf8");
-    if (!/^\*\*Status:\*\*/m.test(plan)) await this.stop(id, `the plan of ${id} has no Status line to note the restart of phase ${phase} in`);
-    writeFileSync(file, settledStatusLine(plan, id, phase!, this.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
-    const commit = this.deps.git(cwd, "commit", "-m", `${id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"}`, "--", relative(cwd, file));
-    if (!commit.ok) await this.stop(id, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
   }
 
   /**
@@ -1155,7 +1117,7 @@ export class QueueRun {
     // The step the stop ends still used the window: record it.
     if (this.open.has(id)) this.spend(id);
     // A finishing story is already consolidated, so its run state would land on main: only a running one moves.
-    const unmoved = this.get(id).life.status === "running" ? this.moveRunState(id) : null;
+    const unmoved = this.get(id).life.status === "running" ? moveRunState(this, id) : null;
     // A run state left uncommitted on the run branch needs the user, so it stops the runner even on a parked stop.
     if (unmoved !== null) {
       reason = `${reason}; committing its run state on the run branch failed: ${unmoved}`;
@@ -1232,7 +1194,7 @@ export class QueueRun {
    * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
    */
   async blocked(id: string, cwd: string, phase: string): Promise<never> {
-    const unmoved = this.moveRunState(id);
+    const unmoved = moveRunState(this, id);
     if (unmoved !== null) return this.stop(id, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
     try {
       await this.onMain(() => blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: id, phase }));
@@ -1240,41 +1202,6 @@ export class QueueRun {
       return this.stop(id, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
     }
     return this.stop(id,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${id}/ and its Open decisions in ${STORIES_DIR}/${id}.md`, true);
-  }
-
-  /**
-   * The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch: the story's launch-log
-   * lines merge into the run-state copy by session, as `fold-run-state` merges them, so a second stop adds no
-   * duplicate. Null once committed (or with nothing to move); git's message when the `add` or `commit` fails.
-   */
-  moveRunState(id: string): string | null {
-    const cwd = this.deps.worktree(id);
-    const reports = join(cwd, "tmp", "state", "full-runs");
-    if (!existsSync(reports)) return null;
-    const mine = readdirSync(reports).filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"));
-    if (!mine.length) return null;
-    const dest = runStateDir(cwd, id);
-    mkdirSync(dest, { recursive: true });
-    const moved = mine.map((f) => {
-      renameSync(join(reports, f), join(dest, f));
-      return relative(cwd, join(dest, f));
-    });
-    const log = join(cwd, "tmp", "state", "full-runs.jsonl");
-    if (existsSync(log)) {
-      const lines = readFileSync(log, "utf8")
-        .split("\n")
-        .filter((l) => l.includes(`"proposal":"${id}.md"`));
-      const copy = join(dest, "full-runs.jsonl");
-      const had = existsSync(copy) ? readFileSync(copy, "utf8").split("\n") : [];
-      const merged = mergeJsonl([had, lines], "start", sessionKey);
-      writeFileSync(copy, merged.map((l) => `${l}\n`).join(""));
-      moved.push(relative(cwd, copy));
-    }
-    const add = this.deps.git(cwd, "add", "--", ...moved);
-    if (!add.ok) return add.out.trim();
-    const commit = this.deps.git(cwd, "commit", "-m", `run state of ${id}.md, stopped by the runner`, "--", ...moved);
-    if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) return commit.out.trim();
-    return null;
   }
 
   /**
