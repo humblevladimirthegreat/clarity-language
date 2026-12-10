@@ -15,25 +15,29 @@
         <section id="controls-part">
           <h2>Controls</h2>
           <form id="settings-form">
-            <label>ceiling <input id="ceiling" type="number" min="0" step="any" placeholder="none" /></label>
-            <label>stories <input id="stories" type="number" min="0" step="1" placeholder="none" /></label>
-            <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-            <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
-            <label title="Run every opus launch on fable instead (an explicit planner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
-            <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
-            <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
+            <div class="control-row">
+              <label>ceiling <input id="ceiling" class="narrow" type="number" min="0" step="any" placeholder="none" /></label>
+              <label>stories <input id="stories" class="narrow" type="number" min="0" step="1" placeholder="none" /></label>
+              <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+            </div>
+            <div class="control-row">
+              <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
+              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
+            </div>
+            <div class="control-row">
+              <button type="button" id="reload" aria-pressed="false">Reload</button>
+              <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
+              <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
+              <button type="button" id="start" hidden>Start</button>
+              <button type="button" id="resume" hidden>Resume</button>
+            </div>
+            <div class="control-row">
+              <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
+              <label title="Run every opus launch on fable instead (an explicit planner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
+              <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
+            </div>
           </form>
-          <div class="buttons">
-            <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
-            <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
-            <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
-          </div>
-          <div class="buttons">
-            <button type="button" id="reload" aria-pressed="false">Reload</button>
-            <button type="button" id="start" hidden>Start</button>
-            <button type="button" id="resume" hidden>Resume</button>
-          </div>
-          <div id="answer" class="answer" hidden></div>
+          <div id="answer" class="answer refused" hidden></div>
         </section>
         <section id="status-part">
           <h2>Runner</h2>

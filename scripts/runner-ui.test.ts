@@ -20,7 +20,6 @@ import {
   cloudStep,
   type CloudStory,
   type CloudView,
-  launchNote,
   liveStories,
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
@@ -779,13 +778,6 @@ describe("runner-ui page", () => {
     assert.equal(cloudAction({ ...story, cloudBlock: "after path from up" })?.confirm, "Hold lone and run it in the cloud once up merges?");
     assert.equal(cloudAction({ ...story, cloudBlock: "a refill" })?.confirm, "Hold lone and run it in the cloud once the stories under way merge?");
     assert.equal(cloudAction({ ...story, cloud: "running" }), null);
-  });
-
-  it("notes a held launch's answer as held for, and a fired one's as its URL", () => {
-    assert.deepEqual(launchNote("run-story: lone held for sib (same epic as sib); the watcher fires it once sib lands"), { held: "held for sib (same epic as sib)" });
-    assert.deepEqual(launchNote("run-story: fired lone: https://claude.ai/code/s."), { url: "https://claude.ai/code/s" });
-    assert.deepEqual(launchNote("", held), { held: "held for sib (same epic as sib)" });
-    assert.equal(launchNote("ok"), null);
   });
 
   /** An input holding `value`, checked or not. */

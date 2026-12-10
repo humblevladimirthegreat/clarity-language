@@ -233,20 +233,3 @@ export function cloudAction(story: CloudStory): CloudAction | null {
     body: { id: story.id, again },
   };
 }
-
-/** What a launch's answer adds under it: the session's URL, or for a held launch what it waits for. */
-export type LaunchNote = { url: string } | { held: string };
-
-/**
- * The note a launch's answer `message` carries: the session's URL when it fired, `held for …` when it held; else the
- * story's cloud record's, once the status is read again; null when neither has one.
- */
-export function launchNote(message: string, record?: CloudView): LaunchNote | null {
-  const url = /https?:\/\/\S+/.exec(message)?.[0].replace(/[.,;)]+$/, "");
-  if (url) return { url };
-  const held = /held for [^;]+/.exec(message)?.[0].trim();
-  if (held) return { held };
-  if (record?.url) return { url: record.url };
-  if (record?.held) return { held: `held for ${record.held.by.join(", ")} (${record.held.why})` };
-  return null;
-}

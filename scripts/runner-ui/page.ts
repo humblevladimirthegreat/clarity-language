@@ -6,8 +6,8 @@
  * (a poll waits while one has focus). The story viewer reads `/api/story` when a
  * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
  * `innerHTML` from data, but for a story's Markdown body, which `marked` renders with its raw HTML
- * escaped and its links kept only for http(s). Every write sends JSON and shows the answer's
- * `message`, a refusal in the runner's own words.
+ * escaped and its links kept only for http(s). Every write sends JSON; a refusal shows the answer's
+ * `message`, in the runner's own words, and a done write shows nothing but its effect.
  */
 import { Marked } from "marked";
 import {
@@ -20,7 +20,6 @@ import {
   cloudStep,
   type CloudValue,
   type CloudView,
-  launchNote,
   liveStories,
   when,
 } from "./cloud-view.ts";
@@ -67,6 +66,8 @@ type RunnerStatus = {
   canResume: boolean;
   cloud: CloudView[];
   load: { at: string; line: string; overloaded: string[] } | null;
+  /** The newest usage reading the server found on disk (it takes no probe), each window's used percentage; null with none. */
+  usage: { at: string; fiveHour: number | null; sevenDay: number | null } | null;
   /** The stale-code note while the runner runs: a merge changed its code with no reload; null otherwise. */
   staleCode: { by: string; files: string[]; line: string } | null;
   /** The `stopAfter` story the runner saw under way, which holds new stories until the slots empty; null otherwise. */
@@ -245,10 +246,13 @@ const answerBox = byId<HTMLDivElement>("answer");
 const ANSWER_MS = 10_000;
 let answerTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Shows a write's answer for `ANSWER_MS`; a later answer replaces it and starts the time again. */
-function showAnswer(answer: Answer): void {
+/**
+ * Shows a refused write's answer for `ANSWER_MS`; a later refusal replaces it and starts the time again. A done write
+ * shows nothing here: the controls, cards and backlog redraw with its effect.
+ */
+function showRefusal(answer: Answer): void {
+  if (answer.ok) return;
   answerBox.hidden = false;
-  answerBox.className = `answer ${answer.ok ? "ok" : "refused"}`;
   answerBox.textContent = answer.message;
   clearTimeout(answerTimer);
   answerTimer = setTimeout(() => {
@@ -257,7 +261,7 @@ function showAnswer(answer: Answer): void {
 }
 
 /**
- * Sends a write and shows its answer. Every write is logged to the console: the body as it goes, then its answer (info
+ * Sends a write and shows its answer when it is a refusal. Every write is logged to the console: the body as it goes, then its answer (info
  * for a done write, a warning for a refusal or an answer that is not JSON, an error for no answer) with the time it took.
  */
 async function post(path: string, body: unknown): Promise<Answer> {
@@ -287,7 +291,7 @@ async function post(path: string, body: unknown): Promise<Answer> {
     answer = { ok: false, message: `the server does not answer: ${error instanceof Error ? error.message : String(error)}` };
     console.error(`${stamp()} ${what} failed after ${took()}: ${errorText(error)}`);
   }
-  showAnswer(answer);
+  showRefusal(answer);
   pollStatus().catch((error: unknown) => console.error(`${stamp()} the status poll after ${what} threw`, error));
   return answer;
 }
@@ -309,6 +313,7 @@ function renderStatus(status: RunnerStatus): void {
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
+    ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
   for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
@@ -333,12 +338,32 @@ function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
   return stopNotes(keys, { running: status.running, underWay, fired: status.stopAfterFired ?? null, now, stamp: (iso) => stopAtLabel(iso, now) });
 }
 
+/** An ISO time as local `HH:MM`, with the date before it when it is not today; the text itself when it does not parse. */
+function clock(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return date.toDateString() === new Date().toDateString() ? time : `${date.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
+}
+
 /** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
 function loadEntry(load: RunnerStatus["load"]): HTMLElement {
   if (load === null) return el("span", "muted", "no sample");
-  const date = new Date(load.at);
-  const at = Number.isNaN(date.getTime()) ? load.at : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${at}: ${load.line}`);
+  return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${clock(load.at)}: ${load.line}`);
+}
+
+/**
+ * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), then its time, muted. The 7-day
+ * figure is amber once it reaches the settings file's `ceiling`, the window the ceiling is set in.
+ */
+function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
+  if (usage === null) return [el("span", "muted", "no reading")];
+  const pct = (n: number | null): string => (n === null ? "–" : `${n}%`);
+  const ceiling = typeof settings?.ceiling === "number" ? settings.ceiling : null;
+  const high = usage.sevenDay !== null && ceiling !== null && usage.sevenDay >= ceiling;
+  const seven = el("span", high ? "warn" : undefined, `7d ${pct(usage.sevenDay)}`);
+  if (high) seven.title = `At or past the ceiling, ${ceiling}%`;
+  return [seven, ` · 5h ${pct(usage.fiveHour)} `, el("span", "muted", `at ${clock(usage.at)}`)];
 }
 
 /** A link to a cloud session, opened in a new tab. */
@@ -734,7 +759,7 @@ function renderBacklog(view: BacklogView): void {
       // A story under way shows its stage word, titled with its file's status; any other its file's status. A held
       // cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.
       const cell = statusCell(story, live, story.cloud);
-      const word = el("span", cell.tone === "ok" ? "running" : cell.tone === "warn" ? "warn" : undefined, cell.word);
+      const word = badge(cell.word, cell.tone ?? undefined);
       if (cell.title !== null) word.title = cell.title;
       // A cloud record that is not usable shows as an error, titled with why.
       const where = cell.where !== null && el("span", story.cloud === "unusable" ? "error" : "muted", ` (${cell.where})`);
@@ -856,8 +881,8 @@ function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
 }
 
 /**
- * A cloud button for `action`. It confirms first, as Start does, and shows the answer. A launch then adds the session's
- * URL as a link, or what a held launch waits for, from its answer or else from the story's cloud record.
+ * A cloud button for `action`. It confirms first, as Start does, and shows a refusal. A launch's session link, or what
+ * a held launch waits for, shows on the story's cloud card.
  */
 function actionButton(action: CloudAction): HTMLButtonElement {
   const button = el("button", "small cloud-run", action.text);
@@ -866,17 +891,8 @@ function actionButton(action: CloudAction): HTMLButtonElement {
   button.addEventListener("click", () => {
     if (!confirm(action.confirm)) return;
     button.disabled = true;
-    void post(action.path, action.body).then(async (answer) => {
+    void post(action.path, action.body).then(() => {
       button.disabled = false;
-      if (!answer.ok) return;
-      if (action.path === "cloud") {
-        let note = launchNote(answer.message);
-        if (note === null) {
-          await pollStatus();
-          note = launchNote("", lastStatus?.cloud.find((record) => record.id === action.body.id));
-        }
-        if (note !== null) answerBox.append(el("div", undefined, ...("url" in note ? ["session: ", sessionLink(note.url)] : [note.held])));
-      }
       void pollBacklog();
     });
   });

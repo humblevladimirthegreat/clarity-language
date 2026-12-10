@@ -18,6 +18,7 @@ import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 import { staleLine } from "./run-queue-reload.ts";
+import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
 export type StoryStop = { reason: string; parked: boolean };
@@ -58,7 +59,7 @@ export type RunnerSlot = {
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
  * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
- * with no sample. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
+ * with no sample. `usage` is the newest usage reading already on disk (`latestUsage`; no probe), null with none. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
  * slot, a reload): its file says `running` or `finishing`, yet no slot, hold or cloud record has it, so it goes on only
  * when a runner takes it up again, and its stage says where (`goes on at retro`, or its phase); it is listed whether or
  * not the runner runs. `staleCode` is the lock's stale-code
@@ -84,6 +85,7 @@ export type RunnerStatus = {
   canResume: boolean;
   cloud: CloudView[];
   load: RunnerLoad | null;
+  usage: RunnerUsage | null;
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
 };
@@ -169,6 +171,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     canResume: stops.length > 0,
     cloud,
     load: loadOf(root),
+    usage: latestUsage(mainCheckoutRoot(root) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
   };
