@@ -61,10 +61,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 
 - **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
 
-### Other `±0eN` / `±0e-N` for `N≠1`
-
-- Positive **`…0eN`** and other **`±0eN`** / **`±0e-N`** bands. Only **`±0e-1`** is assigned ([zero × exponent](/special-values#zero-exponent)); no job has asked for a wipe or residue at another named scale.
-
 ### Codes (`_`)
 
 - **closed (D-61):** an exponent on **`_`** that the parser reads as letters (`_e`, `_1e`, `_5e3`, zero×exp, in free words and numeric prefixes). In a code `e` is the vowel letter, `wa` is the letter `w`, and `yu` is the letter `y`.
@@ -82,7 +78,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Digitless-exp on the end-relative marker **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
+- Digitless-exp on the end-relative marker **`ruo`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 

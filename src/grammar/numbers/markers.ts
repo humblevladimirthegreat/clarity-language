@@ -171,6 +171,32 @@ export const grammar = {
       accept: ["zazozon debebul g_3 vozedal."],
       reject: ["zazozon debebul g_+3 vozedal.", "zazozon debebul g-_3 vozedal."],
     },
+    {
+      // D-92: a stack writes its base marker first and `-` second, so the label below zero is `_-`.
+      id: "number.reserved.labelStackReversed",
+      shape: "word",
+      slots: [{ body: { markers: ["rue"] } }],
+      // Shorthand: the stack `#_`, the label below zero with its symbols in the wrong order.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+          { name: "marker", spell: ["#_"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
+      status: "closed",
+      decision: "D-92",
+      advice: "The label below zero is written `_-` (`g_-1`).",
+      noWord: true,
+      cite: {
+        anchor: "stacked-markers.md#stacked-markers",
+        quote: "A stack writes the symbols of its two vowels, and the vowels are spoken `u` first.",
+      },
+      accept: ["zazozon debebul g_-1 vozedal."],
+      reject: ["zazozon debebul g#_1 vozedal."],
+    },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms, ### Codes (`_`), that a row now states ----
     {
       // D-60: `x` after a code is plural `-x` or a numeric prefix, never a character.
