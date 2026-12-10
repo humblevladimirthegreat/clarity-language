@@ -997,7 +997,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner calls after a `split` warning on its `brief --phase` lines: edits that merge or renumber a unit's items, against a split or a one-clause reason on the unit's line
 - **Harm:** units whose first draft packs more work into fewer items, so workers pass the 25-call checkpoint or need continuations more often
 - **Probe:** `planner: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/`
-- **Status:** dormant (was deferred: a later retro finds another planner that spent 3 or more calls merging or renumbering a unit's items after a `split` warning)
+- **Status:** superseded by OPT-048
 - **Runs:**
   - scope-traits-badges 2026-12-08: not exercised, the planner's brief lines had `[large]` and `[survey]` and no `split` warning
   - optimization-refill-2026-12-08 2026-12-08: not exercised, no planner ran
@@ -1300,5 +1300,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planners whose `brief --phase` prints a `procedure` warning: how many calls they spend on it, whether they trim in one edit or leave a small overrun, and whether they try to drop a cite of a matched block
 - **Harm:** a planner that leaves an overrun whose cite the units did not need and a worker then pays for it, or a summary line so long that a planner rereads the briefs to parse it
 - **Probe:** `planner: bash /Procedure: /` or `report /procedure ~\d+t/`
+- **Status:** superseded by OPT-048
+- **Runs:**
+
+### OPT-048 Size limits are the retro's, never the planner's
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-09, `2b0ad9d20`, `tips-from_simplify-numbers-magnitude-and-spelling.md` #2
+- **Cause:** a brief's size limits were action items for the planner: the `procedure` warning (a part over the token limit) cost one planner 7 calls, about 162k weighted tokens, for a 3% overrun, and the `split` warning (planning.md's item and file shape) fired on most units and drew item merges that changed no work (OPT-032); the user decided a size is never the planner's to act on, only the retro's to notice
+- **Change:** `scripts/brief.ts` warns neither `procedure` nor `split` (`unitSize` and `splitShape` stay, for the retro pack); `scripts/lib/brief-procedure.ts`: `PROCEDURE_LIMIT_TOKENS` and `procedureOverrun()`, with no advice; `scripts/lib/token-report-unit-shape.ts`: the retro pack's *Unit shape*, each phase's units from the plan at the phase's start commit, tagged `[split]` or `[procedure …]`; `.claude/agents/planner.md`, `.claude/agents/retro.md`, `scripts/agent-rules.json` (conductor), `docs/meta/procedures/planning.md` and `conducting.md` follow
+- **Expected:** about 50k to 160k weighted tokens per run whose planner would have answered a size warning
+- **Watch:** planner calls spent trimming cites or merging items with no warning to prompt them; and retros that judge a *Unit shape* tag against the unit's transcripts (a continuation, procedure sections never used)
+- **Harm:** units that need a continuation, or read large procedure parts they never use, more often than before, with no retro naming the shape as the cause
+- **Probe:** `planner: bash /brief .*--phase/`
 - **Status:** trial
 - **Runs:**
