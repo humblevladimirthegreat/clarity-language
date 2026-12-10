@@ -66,8 +66,10 @@ describe("the events of a story's run", () => {
     // The lifecycle, as the commands the store took, all about the story itself.
     const events = w.store.events();
     assert.deepEqual(events.map((event) => event.subject), events.map(() => ({ kind: "story", id: "alpha" })));
-    const lifecycle = events.map((event) => event.command.kind).filter((kind) => kind !== "session-added" && kind !== "spend-recorded" && kind !== "merge-step");
+    const lifecycle = events.map((event) => event.command.kind).filter((kind) => kind !== "session-added" && kind !== "spend-recorded" && kind !== "step-begun");
     assert.deepEqual(lifecycle, ["taken-up", "planned", "priority-staged", "run-started", "phase-started", "phase-ended", "finishing", "done"]);
+    const begun = events.flatMap((event) => (event.command.kind === "step-begun" ? [event.command.step] : []));
+    assert.deepEqual(begun, ["retro", "optimize", "rebase", "merge", "fold", "cleanup"], "the end's steps, each begun ahead");
     const planned = events.find((event) => event.command.kind === "planned")!;
     assert.deepEqual(planned.command, { kind: "planned", id: "alpha", phases: ["P1"], small: false, carryover: "alpha-rest" });
     const staged = events.find((event) => event.command.kind === "priority-staged")!;
