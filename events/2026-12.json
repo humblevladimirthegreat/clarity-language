@@ -1064,5 +1064,344 @@
       "id": "calculated-points",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T17:37:44.328Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "phase-started",
+      "session": "272836da-3046-4dae-aa36-5f1f07bd4533"
+    },
+    "seq": 64,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:37:46.149Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 1,
+        "model": "opus",
+        "phase": "1",
+        "units": 4
+      },
+      "finished": "1",
+      "id": "calculated-points",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 4.59
+      }
+    },
+    "seq": 65,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:37:49.800Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 66,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:52:50.086Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "phase-started",
+      "session": "64a55a3c-b99b-4de7-8a65-57b5e4d21200"
+    },
+    "seq": 67,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:52:52.087Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 0,
+        "model": "opus",
+        "phase": "2",
+        "units": 6
+      },
+      "finished": "2",
+      "id": "calculated-points",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 2",
+        "usd": 7.26
+      }
+    },
+    "seq": 68,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:52:55.750Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 69,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:03:08.066Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "phase-started",
+      "session": "2d72e26e-9fce-413e-9eae-0ea3160d5fa4"
+    },
+    "seq": 70,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:03:09.996Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 0,
+        "model": "opus",
+        "phase": "3",
+        "units": 4
+      },
+      "finished": "3",
+      "id": "calculated-points",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 3",
+        "usd": 4.39
+      }
+    },
+    "seq": 71,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:03:10.060Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "finishing"
+    },
+    "seq": 72,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:03:10.086Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:03:10.083Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "ba08d7907875bc328b712711757d56191f2f35ca",
+      "step": "retro",
+      "tip": "053a5e411eaa941d26a288790466a539e7e7c3ca"
+    },
+    "seq": 73,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:10:13.829Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 2.14
+      }
+    },
+    "seq": 74,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:10:13.849Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:10:13.845Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "ba08d7907875bc328b712711757d56191f2f35ca",
+      "step": "optimize",
+      "tip": "cc494cbc903b0135258e21dbf5d854ae956cc0e8"
+    },
+    "seq": 75,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.115Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 76,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:14:26.129Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "ba08d7907875bc328b712711757d56191f2f35ca",
+      "step": "rebase",
+      "tip": "49e063ab08e3d10918d9d048f0964bb4a859b608"
+    },
+    "seq": 77,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.193Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:14:26.191Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "ba08d7907875bc328b712711757d56191f2f35ca",
+      "step": "merge",
+      "tip": "e6b5297db70133a16af0d9733145fc9e40150f65"
+    },
+    "seq": 78,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.299Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:14:26.296Z",
+      "id": "calculated-points",
+      "kind": "reload-owed",
+      "why": "story flag; store version 4 above the runner's 3; the merge changed scripts/brief.ts, scripts/conduct.ts, scripts/lib/backlog-refine.ts, scripts/lib/backlog-schemas.ts, scripts/lib/backlog-store.ts, and 12 more"
+    },
+    "seq": 79,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.319Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:14:26.316Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "2c4599fc45d5a3cd20ce2957643e8fea31e35cd0",
+      "step": "fold",
+      "tip": "e6b5297db70133a16af0d9733145fc9e40150f65"
+    },
+    "seq": 80,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:26.635Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T18:14:26.632Z",
+      "id": "calculated-points",
+      "kind": "step-begun",
+      "main": "2c4599fc45d5a3cd20ce2957643e8fea31e35cd0",
+      "step": "cleanup",
+      "tip": "e6b5297db70133a16af0d9733145fc9e40150f65"
+    },
+    "seq": 81,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T18:14:27.025Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "done"
+    },
+    "seq": 82,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
   }
 ]

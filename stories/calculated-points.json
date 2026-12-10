@@ -1,16 +1,45 @@
 {
   "created": "2026-12-10T01:24:33.000Z",
   "life": {
-    "finished": [],
-    "phase": "1",
+    "costs": [
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "1",
+        "units": 4
+      },
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "2",
+        "units": 6
+      },
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "3",
+        "units": 4
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3"
+    ],
     "phases": [
       "1",
       "2",
       "3"
     ],
-    "rest": false,
+    "reloadOwed": {
+      "at": "2026-12-10T18:14:26.296Z",
+      "why": "story flag; store version 4 above the runner's 3; the merge changed scripts/brief.ts, scripts/conduct.ts, scripts/lib/backlog-refine.ts, scripts/lib/backlog-schemas.ts, scripts/lib/backlog-store.ts, and 12 more"
+    },
     "sessions": [
-      "4d312cd4-81c2-4084-b1b4-07e84303a9e1"
+      "4d312cd4-81c2-4084-b1b4-07e84303a9e1",
+      "272836da-3046-4dae-aa36-5f1f07bd4533",
+      "64a55a3c-b99b-4de7-8a65-57b5e4d21200",
+      "2d72e26e-9fce-413e-9eae-0ea3160d5fa4"
     ],
     "spent": [
       {
@@ -24,9 +53,55 @@
         "points": 0,
         "step": "rebase before phase 1",
         "usd": 0
+      },
+      {
+        "id": "runner-3",
+        "model": "opus",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 4.59
+      },
+      {
+        "id": "runner-4",
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "id": "runner-5",
+        "model": "opus",
+        "points": 0,
+        "step": "phase 2",
+        "usd": 7.26
+      },
+      {
+        "id": "runner-6",
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "id": "runner-7",
+        "model": "opus",
+        "points": 0,
+        "step": "phase 3",
+        "usd": 4.39
+      },
+      {
+        "exit": 0,
+        "id": "runner-8",
+        "points": 0,
+        "step": "retro",
+        "usd": 2.14
+      },
+      {
+        "id": "runner-9",
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-10T17:10:27.609Z"
   },
   "priority": {
