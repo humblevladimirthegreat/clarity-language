@@ -75,7 +75,7 @@
     "reads": []
   },
   "scripts/conduct.test.ts": {
-    "hash": "65910c3f0f86",
+    "hash": "a10718ff6830",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -424,7 +424,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "f641697c609c",
+    "hash": "4c5c489a90d4",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
@@ -437,6 +437,10 @@
   },
   "scripts/lib/build-output.test.ts": {
     "hash": "80634f918e3c",
+    "reads": []
+  },
+  "scripts/lib/calculated-points.test.ts": {
+    "hash": "43676604fb73",
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
@@ -477,6 +481,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "scripts/lib/learned-prices.test.ts": {
+    "hash": "621e7f848e3c",
+    "reads": []
   },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "63d6434517c8",
@@ -1137,11 +1145,11 @@
     "reads": []
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "f5ac8ec9e971",
+    "hash": "3a9694239ece",
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "0cdf83a57186",
+    "hash": "6c34574140dc",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1205,7 +1213,7 @@
     "reads": []
   },
   "scripts/lib/run-story-watch.test.ts": {
-    "hash": "d757c4af5f27",
+    "hash": "5950156a5ce3",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1519,7 +1527,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "d96fef32f5a6",
+    "hash": "c20132c28bce",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
@@ -1535,7 +1543,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "56426b019a6a",
+    "hash": "9f76277ea0e8",
     "reads": []
   },
   "scripts/run-story.test.ts": {
