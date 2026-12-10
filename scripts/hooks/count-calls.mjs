@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * PostToolUse hook on every tool: the context hook of a worker, checkpoint-writer or researcher subagent (a leaf, a
- * specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
+ * PostToolUse hook on every tool: the context hook of a worker, checkpoint-writer, style-editor or researcher subagent
+ * (a leaf, a specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
  * context threshold, it tells the agent to finish the item it is on (a researcher: to stop reading and write its
  * report) and report; it fires once per agent. The threshold is the phase
  * owner's: `PHASE_OWNER_CONTEXT` when the session's environment sets it to a positive number (a phase owner's leaves
@@ -24,8 +24,8 @@ import { logFire } from "./fire-log.mjs";
 
 /** Agent types the idle nudge counts: those that write items as they go. */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
-/** Agent types the context warning tells: the leaves and specialists, and a researcher, which writes its report at the end. */
-export const WARNED = new Set([...COUNTED, "researcher"]);
+/** Agent types the context warning tells: the leaves and specialists (style-editor too), and a researcher, which writes its report at the end. */
+export const WARNED = new Set([...COUNTED, "style-editor", "researcher"]);
 
 /** The environment variable that holds the context threshold in tokens; `npm run conduct` sets it for a phase owner. */
 export const THRESHOLD_ENV = "PHASE_OWNER_CONTEXT";

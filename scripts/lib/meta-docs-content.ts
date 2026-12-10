@@ -32,7 +32,7 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "270000 ms", files: [WORKER], why: "a Bash timeout" },
   { rule: "history", span: "270 s", files: [WORKER], why: "a Bash timeout" },
   { rule: "history", span: "20k tokens", files: [RESEARCHER], why: "the size at which `outline --summaries` writes a file" },
-  { rule: "history", span: "300k tokens", files: [".claude/agents/checkpoint-writer.md", RESEARCHER, WORKER], why: "the context threshold" },
+  { rule: "history", span: "300k tokens", files: [".claude/agents/checkpoint-writer.md", ".claude/agents/style-editor.md", RESEARCHER, WORKER], why: "the context threshold" },
   { rule: "history", span: "50k", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },

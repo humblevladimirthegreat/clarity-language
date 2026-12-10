@@ -50,7 +50,6 @@ A conductor launches you to write or top up the translation checkpoint on one to
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
 - A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
-- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a lot is left (more than a few edits, or pages you have not read yet), stop at a clean point with the tree green and report what is done and what is left, as steps.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 - When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.
 <!-- /generated -->

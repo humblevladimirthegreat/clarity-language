@@ -17,7 +17,8 @@ describe("count-calls", () => {
   it("counts only the proposal agent types", () => {
     assert.ok(COUNTED.has("worker") && COUNTED.has("checkpoint-writer"));
     assert.ok(!COUNTED.has("Explore") && !COUNTED.has("conductor") && !COUNTED.has("researcher"));
-    assert.ok(WARNED.has("worker") && WARNED.has("checkpoint-writer") && WARNED.has("researcher") && !WARNED.has("Explore"));
+    assert.ok(WARNED.has("worker") && WARNED.has("checkpoint-writer") && WARNED.has("researcher") && WARNED.has("style-editor") && !WARNED.has("Explore"));
+    assert.ok(!COUNTED.has("style-editor"));
   });
   it("finds the transcript from agent_transcript_path, else from transcript_path and agent_id", () => {
     assert.equal(transcriptPath({ agent_transcript_path: "/x/a.jsonl", transcript_path: "/p/s.jsonl", agent_id: "q" }), "/x/a.jsonl");

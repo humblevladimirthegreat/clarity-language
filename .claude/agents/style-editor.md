@@ -42,7 +42,7 @@ Your brief is the file your prompt names, if it names one: read it before anythi
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
-- At about 25 tool calls, check what is left. If it is small, finish the item, even past 25 calls. If a lot is left (more than a few edits, or pages you have not read yet), stop at a clean point with the tree green and report what is done and what is left, as steps.
+- A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 <!-- /generated -->
 
