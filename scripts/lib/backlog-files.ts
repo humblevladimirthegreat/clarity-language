@@ -68,6 +68,13 @@ export type StoryFile = StoryFileFront & { id: string; body: string; done: boole
 /** The keys a story file held before the store did, which are read past. */
 export const LEGACY_KEYS = ["status", "priority", "skipRetro"] as const;
 
+/**
+ * The subject of the one commit `migrate --write` makes (`backlog-migrate.ts`). That commit cuts those keys from every
+ * story file and the **Priority:** line from every epic at once, so it says nothing of when a story or an epic was
+ * last worked on, and a reader of last-edit dates passes it over (`lastEdits`, `backlog-refine.ts`).
+ */
+export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state and the epics' priorities are in the store";
+
 /** The keys in the order a story file writes them; the optional ones only when set. */
 const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "parked", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
 const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "parked", "kind", "standing", "audit", "opportunity"];

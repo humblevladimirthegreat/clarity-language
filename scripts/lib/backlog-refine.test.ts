@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
-import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
+import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
@@ -32,10 +32,10 @@ function git(...args: string[]): void {
   assert.equal(run.status, 0, run.stderr);
 }
 
-/** Commits everything at ISO date `date`. */
-function commit(date: string): void {
+/** Commits everything at ISO date `date`, with `subject` as the commit's (the date by default). */
+function commit(date: string, subject = date): void {
   git("add", "-A");
-  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", date], {
+  const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", subject], {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, GIT_AUTHOR_DATE: `${date}T12:00:00Z`, GIT_COMMITTER_DATE: `${date}T12:00:00Z` },
@@ -139,6 +139,30 @@ describe("backlog-refine: the report", () => {
     commit("2026-11-20");
     const recheck = sectionOf(report(), "stories to recheck");
     assert.deepEqual(recheck, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "c: epic r.md in refining/", "d: epic x.md in rejected/"]);
+  });
+
+  it("reads the same dates once the migration's commit has touched every story and epic", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n");
+    write(`${EPICS_READY_DIR}/f.md`, "# f\n");
+    priorities({ "e.md": 1, "f.md": 2 });
+    commit("2026-11-01");
+    for (const s of [story("a"), story("b", { epic: "f.md" })]) put(s);
+    commit("2026-11-10");
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\n**Priority:** 1\n\nChanged.\n");
+    write(`${EPICS_READY_DIR}/f.md`, "# f\n\nChanged.\n");
+    commit("2026-11-20");
+    const before = sectionOf(report(), "stories to recheck");
+    assert.deepEqual(before, ["a: epic e.md changed 2026-11-20, after the story (2026-11-10)", "b: epic f.md changed 2026-11-20, after the story (2026-11-10)"]);
+    // The migration's one commit: both stories and one of the two epics, later than every other commit.
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n\nChanged.\n");
+    for (const id of ["a", "b"]) write(`${STORIES_DIR}/${id}.md`, `${readFileSync(join(root, STORIES_DIR, `${id}.md`), "utf8")}\n`);
+    commit("2026-12-01", MIGRATION_SUBJECT);
+    assert.deepEqual(sectionOf(report(), "stories to recheck"), before);
+    // A later edit of a story counts as before.
+    write(`${STORIES_DIR}/a.md`, `${readFileSync(join(root, STORIES_DIR, "a.md"), "utf8")}\n`);
+    commit("2026-12-02");
+    assert.deepEqual(sectionOf(report(), "stories to recheck"), [before[1]]);
   });
 
   it("lists each story not done that carries skipRetro, with its epic or lone", () => {

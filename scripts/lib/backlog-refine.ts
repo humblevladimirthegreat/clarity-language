@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { opportunitySummary } from "../run-queue.ts";
 import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, readiness, type Story } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
+import { MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
@@ -39,11 +40,16 @@ function commits(out: string): { time: number; lines: string[] }[] {
     });
 }
 
-/** Each of `rels`' (repo-relative paths under `dirs`) last commit time, in seconds, from one `git log`; a file git has no commit of is left out. */
+/**
+ * Each of `rels`' (repo-relative paths under `dirs`) last commit time, in seconds, from one `git log`; a file git has
+ * no commit of is left out. The commit `migrate --write` made is passed over: it touched every story and epic at once,
+ * so with it counted no epic would read as changed after its story, and the report would differ across the migration.
+ */
 export function lastEdits(root: string, dirs: readonly string[]): Map<string, number> {
   const out = new Map<string, number>();
   if (!dirs.length) return out;
-  for (const c of commits(git(root, ["log", "--relative", "--format=%x00%ct", "--name-only", "--", ...dirs])))
+  const log = ["log", "--relative", "--format=%x00%ct", "--name-only", "--fixed-strings", "--invert-grep", `--grep=${MIGRATION_SUBJECT}`];
+  for (const c of commits(git(root, [...log, "--", ...dirs])))
     for (const file of c.lines) if (!out.has(file)) out.set(file, c.time);
   return out;
 }

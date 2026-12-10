@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from "node:path";
 
 import { type Command, backlogRules } from "./backlog-commands.ts";
-import { LEGACY_KEYS, loadFiles } from "./backlog-files.ts";
+import { LEGACY_KEYS, loadFiles, MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { type Legacy, type LegacyBy, type LegacyPriority, type LegacySubject, readLegacy } from "./backlog-legacy.ts";
 import type { EpicRecord, Priority, StoryRecord } from "./backlog-record.ts";
 import { createStore, type Store, type StoreDump, memoryStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
@@ -197,7 +197,7 @@ export type MigrateWriteOptions = MigrateOptions & {
 export type MigrateOutcome = { did: "migrated" | "empty" | "upgraded" | "current" | "refused" | "failed"; lines: string[]; code: number };
 
 const MAIN_BRANCH = "main";
-const COMMIT_MESSAGE = "backlog: migrate --write, the stories' state and the epics' priorities are in the store";
+const COMMIT_MESSAGE = MIGRATION_SUBJECT;
 /** Every tracked state file of the backlog, as a git pathspec. */
 const STATE_FILES = ":(glob)docs/backlog/**/*.state.json";
 
