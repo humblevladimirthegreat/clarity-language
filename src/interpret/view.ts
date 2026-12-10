@@ -34,6 +34,7 @@ export type Access = "said" | "addressed" | "heard" | "saw" | "told";
 export type ViewEntry = {
   /** The turn's index in the log (`Log.entries`). */
   turn: number;
+  /** How the party has the turn: said it, was addressed, heard, saw, or was told. */
   access: Access;
   /** Who the party has it from: the turn's speaker; for an entry of one reading, the teller (`told`) or the party (`said`). */
   from: Party;
@@ -43,6 +44,7 @@ export type ViewEntry = {
 
 export type View = { party: Party; entries: ViewEntry[] };
 
+/** How a party view reaches beyond the log's speakers: who a call names, and the host's action descriptions for told turns. */
 export type ViewOptions = {
   /**
    * A call's party as a speaker key, given the party term through its antecedent (as `callParty` in log.ts takes it);
@@ -59,6 +61,7 @@ export type PartyEvidence =
   | { kind: "own" }
   | {
       kind: "added";
+      /** REPORTED for a turn the party was addressed, heard or was told; MEMORY for one they saw. */
       channel: "REPORTED" | "MEMORY";
       /** The speaker key the party has it from. */
       source?: string;

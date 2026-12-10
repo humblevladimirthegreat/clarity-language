@@ -79,6 +79,7 @@ export type Action<E> = {
   reading: Reading;
   /** True for a prohibition: the handler is asked to keep from the act. */
   prohibition: boolean;
+  /** The entity each role refers to, as the host's `refer` resolved it. */
   roles: Partial<Record<RoleLetter, E>>;
   /**
    * The landmark of the command's first place detail, when the evaluator gives it: a member of an *every* or an
@@ -108,6 +109,7 @@ export type Verdict =
 /** One answer to a fill question: the blank's role and the answer, a log term or a held leaf. */
 export type FillAnswer = { at: string; term?: Term; leaf?: { leaf: string; english: string } };
 
+/** What an application supplies to the interpreter: how it refers terms, what it holds and does, and how it rules on questions (interpreter.md#the-host). */
 export type Host<E = string> = {
   /**
    * The host's referent for a term, when it can tell (a person or object in its world). Terms that both resolve match
@@ -192,7 +194,9 @@ export type PassThroughRow = {
    * force, `reading` the command (its links), when the caller has it.
    */
   when?: (frame: Frame, all: readonly Frame[], reading?: Reading) => boolean;
+  /** The grammar sections that show the frame leaves the command unchanged. */
   anchors: readonly string[];
+  /** What those sections say, in one line. */
   why: string;
 };
 
@@ -438,8 +442,11 @@ export type ComposeDetailRow = {
   key: string;
   /** `reading` is the command, when the caller has it. */
   when?: (detail: Detail, reading?: Reading) => boolean;
+  /** The command is a standing order with this trigger: it is not run when given. */
   standing: StandingTrigger;
+  /** The grammar sections that say what the detail means. */
   anchors: readonly string[];
+  /** What those sections say, in one line. */
   why: string;
 };
 

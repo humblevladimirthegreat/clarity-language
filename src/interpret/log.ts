@@ -53,6 +53,7 @@ export type Addressee = { kind: "call"; party: Term; frame: Frame; turn: number 
  */
 export type Addressed = { by: "call" | "lastCall" | "otherSpeaker"; to: Addressee[] };
 
+/** One logged turn: the turn as given, where its sentences and words sit in the log's parse, its readings, and who it is for. */
 export type LogEntry = Turn & {
   /** The turn's sentences in the log's parse, in text order: `[first, first + count)`. Absent for a turn outside the window. */
   sentences?: { first: number; count: number };

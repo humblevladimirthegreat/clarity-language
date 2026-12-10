@@ -1,3 +1,5 @@
+/** Term readers: the terms a role phrase, pronoun, span, list, `/ɡ/` or verb phrase builds, with their details and links (docs/meta/interpreter.md#reader-rules). */
+
 import { CLOSED } from "../closed-roots.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { parseWithTables } from "../parse/parse-core.js";

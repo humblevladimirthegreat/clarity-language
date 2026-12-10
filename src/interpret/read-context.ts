@@ -23,6 +23,7 @@ import { hookJob, joinRelationJob } from "./inventory-jobs.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 
+/** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
   /** Needed to read a quote's words (they are parsed as their own text). Without them a quote is an `unread` entry. */
   tables?: ClassifyTables;
@@ -208,22 +209,28 @@ function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x
 
 // ── Context ─────────────────────────────────────────────────────────────────
 
+/** What the reader keeps for one parse while it reads it: the resolve stage's records, by tree node, and what it has read so far. */
 export type Ctx = {
   result: ParseResult;
   options: ReadOptions;
+  /** The text id that starts every reading id (`options.text`, else `t`). */
   text: string;
+  /** The resolve stage's scope record of each clause with a body. */
   scopes: Map<Clause, ClauseScope>;
   /** The scope record of each turn with no body, by utterance (a bare question, a call). */
   bodiless: Map<number, ClauseScope>;
+  /** The resolve stage's bind for each pronoun word: the antecedent it names. */
   anaphors: Map<LexWord, AnaphorBind>;
   /**
    * Each term read so far, by the word it was built from (a thing, number, pronoun, ...): a later pronoun that resumes
    * that word points at it (reader rule 6). A list is found by its join word in `lists`.
    */
   terms: Map<LexWord, Term>;
+  /** The words a question asks about (the resolve stage's ask gaps). */
   blanks: Set<LexWord>;
   /** Phrases inside a title (proper-names.md#titled-phrases): a name's wording, no new member. */
   titled: Set<NpCoord>;
+  /** The resolve stage's shared-word records, by the join word of the list that shares them. */
   shared: Map<LexWord, SharedRecord[]>;
   /** The resolve stage's record for each shared word, keyed by the tree's shared item. */
   sharedItems: Map<CoordShared, SharedRecord>;

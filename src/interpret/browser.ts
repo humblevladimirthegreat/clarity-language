@@ -2,6 +2,7 @@
  * Browser entry for the reader, as src/parse/browser.ts is for the parser: no Node APIs, and data only
  * through the tables (docs/meta/code-layout.md#browser-entries; src/browser-entries.test.ts checks it).
  */
+
 export { allReadings, readParse, readText } from "./read.js";
 export { wordKey } from "./read-context.js";
 export type { ReadOptions } from "./read-context.js";

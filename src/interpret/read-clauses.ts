@@ -1,3 +1,5 @@
+/** Clause lists: how a clause join groups its clauses, and the denial `xun` puts on its next clause (joins.md#clause-joins, clause-sequence.md#clause-sequence). */
+
 import type { LexWord } from "../parse/types.js";
 import { frameOf, wordValues, type Here } from "./read-context.js";
 import type { Reading, Term } from "./types.js";

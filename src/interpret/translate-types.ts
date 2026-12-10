@@ -4,6 +4,7 @@ import { type StepLexicon } from "./steps.js";
 import { fillRule, intentionTerm, rowRules, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
+/** What a caller may pass `translate` beyond the log: lexicon tables, host switches, the fill job's blanks, the question. */
 export type TranslateOptions = {
   /** The parser's lexicon tables: compound heads (`head/2` facts) come from them. Without them no `head` facts. */
   lexicon?: StepLexicon | undefined;
@@ -95,7 +96,9 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
  */
 export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; may?: "cond" | "out" };
 
+/** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {
+  /** The Clingo program text. */
   program: string;
   /** The readings switched by `on(Id)`, in log order. `Id` is the reading id as a Clingo string. */
   readings: ReadingId[];
@@ -103,7 +106,9 @@ export type Translation = {
   terms: Map<string, TermSource>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
+  /** Readings the program left out, each with why. */
   left: LeftOut[];
+  /** Frames, details and links the program does not encode but a reply may mention. */
   notes: Note[];
   /** Each wrapped reading's wrap (a holder's view, a say word), so a question with the same wrap is matched inside it. */
   wraps: Map<ReadingId, Wrap>;

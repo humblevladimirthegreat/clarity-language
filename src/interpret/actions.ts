@@ -26,6 +26,7 @@ export type ActionTag = "a" | "o" | "e";
 
 /** One labelled line of a description text, read. */
 export type ActionEntry = {
+  /** The label line after its `@` (`find.needs-known`). */
   label: string;
   /** The label's verb name, before the dot (`see`). */
   name: string;
@@ -33,7 +34,9 @@ export type ActionEntry = {
   part: string;
   /** The label's tail after the dash (`known` in `find.needs-known`). */
   what?: string;
+  /** The entry's Ageben line, its lines joined with a space. */
   text: string;
+  /** The `=` line's English, when the entry has one. */
   english?: string;
   /** The line's one reading; absent when the line reads as no sentence or as several (a gap). */
   reading?: Reading;
@@ -62,6 +65,7 @@ export type ActionYield = { entry: ActionEntry; question: Reading; blanks: Term[
 /** A part the convention does not cover, named, with the entry it came from where there is one. */
 export type ActionGap = { part: string; why: string; entry?: ActionEntry };
 
+/** One verb's action description: every entry under its name, read into its parts, with the gaps the convention leaves. */
 export type ActionRecord = {
   /** The labels' verb name (`see`). */
   name: string;
@@ -69,10 +73,15 @@ export type ActionRecord = {
   verb?: string;
   /** Every role the calls give, by place and tag; one row per role across the call shapes. */
   roles: ActionRole[];
+  /** The `call` entries: rehearsed scenarios whose tags stand for the roles. */
   calls: ActionCall[];
+  /** The `needs` entries: conditions the act cannot happen without. */
   needs: ActionNeed[];
+  /** The `gives` entries: results the act makes hold. */
   gives: ActionGive[];
+  /** The `yields` entries: fill questions the act answers for the doer. */
   yields: ActionYield[];
+  /** Every entry or part the convention does not cover, with why; a record with gaps is never guessed at. */
   gaps: ActionGap[];
 };
 

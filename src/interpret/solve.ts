@@ -29,6 +29,7 @@ import type { Claim, Reading, Term } from "./types.js";
 import { type Raw, unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, prepare, type Prepared } from "./solve-questions.js";
 
+/** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
   /** The parser's lexicon tables: compound heads for `widen`, in the program and in the question's match. */
   lexicon?: StepLexicon;
@@ -663,7 +664,9 @@ export type Standing = {
   credulous: boolean;
 };
 
+/** What stands in a log: each reading's label, the attacks between readings, and the extensions (solver.md#what-stands). */
 export type StandsResult = {
+  /** The semantics the labels were computed under. */
   semantics: Semantics;
   /** Each translated reading, in log order. */
   stands: Standing[];
@@ -671,8 +674,11 @@ export type StandsResult = {
   attacks: [string, string][];
   /** The extensions, each in log order: one under grounded; at most {@link MAX_EXTENSIONS} under stable or preferred. */
   extensions: string[][];
+  /** The labels in one line: the readings standing, out, and undecided. */
   english?: string;
+  /** Readings the program left out (a frame with no row): the result is from the rest. */
   left: LeftOut[];
+  /** Why the solver gave no result (a program too large, a Clingo failure); the lists are then empty. */
   refused?: string | undefined;
 };
 

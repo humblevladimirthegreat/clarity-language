@@ -10,6 +10,7 @@ export type { FrameFamily, PairKind };
 /** `<text>:<utterance>.<body>` plus a clause path: `/m<i>` a clause-join member, `/d` a dependent, `/i<at>` an island, `/q<at>.<i>` a quote's reading. */
 export type ReadingId = string;
 
+/** What one clause says: its claim, the frames on it and their order, its links, and what the reader could not place (interpreter.md#terms). */
 export type Reading = {
   id: ReadingId;
   /** Into the ParseResult; never a copy. A quote's readings point into the quote's own parse. */
@@ -28,7 +29,9 @@ export type Reading = {
    * when the clause has none.
    */
   stanceLists?: StanceList[];
+  /** The bare clause: verb, role-filled arguments, predicate, details. */
   claim: Claim;
+  /** Pointers from this reading to others: pronouns, tags, answers, stand-ins (interpreter.md#links). */
   links: Link[];
   /** Constructions the reader could not place. */
   unread: Unread[];
@@ -80,6 +83,7 @@ export type Claim = {
   clauses?: Term;
 };
 
+/** A construction that changes the claim's truth, force or owner: a speech act, a negation, a say word, a stance, a holder, a condition (interpreter.md#terms). */
 export type Frame = {
   family: FrameFamily;
   /** The construction id the word carries for this row, or the table key when no id names it. */
@@ -88,6 +92,7 @@ export type Frame = {
   key: string;
   /** The owning grammar section. */
   anchor: string;
+  /** The words that carry the frame, pointers into the parse. */
   words: LexWord[];
   /** The word's own typed fields, copied (a say word: reach, part, answer, ending, and on `v` with no party its `source`; a question: ask). */
   values: Record<string, string>;
@@ -115,13 +120,19 @@ export type Frame = {
   holderHost?: true;
 };
 
+/** A construction that narrows the claim without changing it: place, time, manner, degree (interpreter.md#terms). */
 export type Detail = {
   /** `detail:<kind>` without the prefix: adverb, place, time, degree, adjective, relation, likeness, range, hook, aside, island, bound (a hooked join's landmark). */
   kind: string;
+  /** The construction id the word carries for this row, or the table key when no id names it. */
   construction: string;
+  /** Its classification-table key. */
   key: string;
+  /** The owning grammar section. */
   anchor: string;
+  /** The words that carry the detail, pointers into the parse. */
   words: LexWord[];
+  /** What the word says beyond its root, so a consumer never tests a spelling. */
   values: Record<string, string>;
   /** A nested reading: a scope island's chunk, an aside. */
   content?: Reading[];
@@ -142,6 +153,7 @@ export type Term =
       kind: "thing";
       head: LexWord;
       root: string;
+      /** The head word is a name: its ending is `-n` or `-ln`, and its row does not say it names nothing. */
       named: boolean;
       /**
        * The head word's ending, which says how to take the root (`ending`: `l` a new concrete one, `m` the abstract
@@ -168,7 +180,9 @@ export type Term =
       word: LexWord;
       /** The topic or the generic pronoun, as the resolve stage tells them apart (topic.md#topic-pronoun, pronouns.md#generic-pronoun). */
       sort?: "generic" | "topic";
+      /** The resolve stage's bind: the word the pronoun points back to. */
       bind?: AnaphorBind;
+      /** The term already read from the bound word; never bound here (reader rule 6). */
       antecedent?: Term;
       /**
        * A bound pronoun's ending, which says which one it names (`ending`: `r` the same one, `l` a new one, `m` a share;
@@ -189,6 +203,7 @@ export type Term =
   | {
       kind: "literal";
       word: LexWord;
+      /** The span's or foreign word's payload, as the parse gives it (`writingSpan`, `foreign`). */
       payload: string;
       values?: Record<string, string>;
       /** A mention's cite `[…]`: its Ageben words read as their own text, as a quote's are (spans-as-words.md#mention). */
@@ -210,7 +225,9 @@ export type Term =
       /** The join that closes the list (its last part's join). */
       join?: LexWord;
       members: Term[];
+      /** The resolve stage's records for the words every member shares. */
       shared: SharedRecord[];
+      /** The closing join word's values, as its part has them; empty when no join closes the list. */
       values: Record<string, string>;
       /**
        * The tree's parts: each part's members and the join that closes it, with that join's `values` (as `values` has
@@ -234,6 +251,7 @@ export type Term =
   /** A cite span: its words are readings with their own act word and frames. */
   | { kind: "quote"; word: LexWord; readings: Reading[]; frames?: Frame[] };
 
+/** What a link points by: a pronoun's antecedent, a linker's earlier sentence, an answer's blank, and the rest (interpreter.md#links). */
 export type LinkKind =
   | "anaphor"
   | "linker"
@@ -261,10 +279,14 @@ export type LinkKind =
   /** Plural *you* (`zawanx`) to one call that names someone it covers, the `addressees` discourse slot; one link per call. */
   | "addressees";
 
+/** A pointer from one reading to another: a pronoun, a tag, an answer filling a blank, a stand-in (interpreter.md#terms). */
 export type Link = {
   kind: LinkKind;
+  /** Its classification-table key (`anaphor:<kind>`, `shared:<role>`). */
   key: string;
+  /** The owning grammar section. */
   anchor: string;
+  /** The words that carry the link. */
   words: LexWord[];
   /**
    * linker, discourse, polar, standIn, standInBack: the word's `gloss` (`therefore`, `instead`, `yes`, `that-clause`),
@@ -283,8 +305,11 @@ export type Link = {
   details?: Detail[];
   /** The reading it points to, where the tree or the resolve stage names one. */
   to?: ReadingId;
+  /** anaphor: the resolve stage's bind. */
   bind?: AnaphorBind;
+  /** shared: the resolve stage's shared-word record. */
   shared?: SharedRecord;
+  /** answer: the resolve stage's record of the blanks the answer fills. */
   answer?: AnswerRecord;
   /**
    * grounds: the frame whose content the next sentence is; carriedFrame: the frame carried; supposition: the supposed

@@ -25,6 +25,7 @@ export type SayVerdict = "allowed" | "forbidden" | "required" | "open" | "none" 
 /** The last test that set a say word aside: a withdrawal, a ban over a permission, the rules over a person, stated over tacit. */
 export type SayTest = "withdrawn" | "ban" | "rule-over-person" | "stated-over-tacit";
 
+/** Which say words hold on one act, and what they say together (solver.md#holders-and-say-words, row 6). */
 export type SayStanding = {
   /** The act asked about. */
   act: Claim;
@@ -34,11 +35,15 @@ export type SayStanding = {
   withdrawn: { entry: SayEntry; by: string }[];
   /** The say words that hold: neither withdrawn, nor a tacit one beside a stated one, nor beaten. */
   holds: SayEntry[];
+  /** What the say words that hold say together. */
   verdict: SayVerdict;
+  /** The last test that set a fitting say word aside; absent when none did. */
   test?: SayTest;
   /** The readings behind the verdict: those that hold, and those that withdrew a fitting say word, in log order. */
   readings: string[];
+  /** Readings the program left out (a frame with no row): the standing is from the rest. */
   left: LeftOut[];
+  /** Why the solver gave no standing (a program too large, a Clingo failure); the other fields are then empty. */
   refused?: string | undefined;
 };
 

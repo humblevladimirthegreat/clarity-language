@@ -58,16 +58,23 @@ export type BeyondPart = {
   frame?: Frame;
 };
 
+/** What the loop did with one top-level reading of a turn: its force, its outcome, and what the host and the solver gave back. */
 export type ReadingResult = {
   reading: Reading;
   force: Force;
+  /** `beyond`, `refused` or `ok`, as the file header says; a reading that is there parsed. */
   outcome: Exclude<Outcome, "parse">;
   /** Why it was refused: the host's or the verdict's reason. */
   refused?: string;
+  /** What the reading did beyond being read: the host's own records. */
   effects: Effect[];
+  /** The lines the interpreter shows for it. */
   replies: Reply[];
+  /** For a question: the log readings that answer it (`ask`). */
   matches?: Match[];
+  /** For a question: the host's live state for its claim (`holds`). */
   held?: Held[];
+  /** For a question: the ruling on it, the host's or the loop's default. */
   verdict?: Verdict;
   /** A command's handler calls, in run order (evaluate.ts). */
   steps?: StepResult[];
@@ -75,14 +82,18 @@ export type ReadingResult = {
   conditions?: ConditionResult[];
 };
 
+/** What the loop did with one turn: its outcome, each top-level reading's result, and what the turn did and showed as a whole. */
 export type TurnResult = {
+  /** `parse`, `beyond`, `refused` or `ok`, as the file header says. */
   outcome: Outcome;
   /** The parse error, for `parse`. */
   error?: string;
   /** For `beyond`: every part, named. */
   beyond: BeyondPart[];
   readings: ReadingResult[];
+  /** Every reading's effects, in reading order. */
   effects: Effect[];
+  /** Every reading's replies, in reading order. */
   replies: Reply[];
   /** Every handler call the turn's commands made, in run order, with its outcome and effects. */
   steps: StepResult[];
