@@ -1093,7 +1093,7 @@
     ]
   },
   "scripts/lib/run-queue-lines.test.ts": {
-    "hash": "1700247be894",
+    "hash": "196b32964c08",
     "reads": []
   },
   "scripts/lib/run-queue-main-writes.test.ts": {
@@ -1113,7 +1113,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-prompts.test.ts": {
-    "hash": "6bdefc3e8115",
+    "hash": "a95e124d0b2c",
     "reads": []
   },
   "scripts/lib/run-queue-rebase.test.ts": {
@@ -1177,7 +1177,7 @@
     "reads": []
   },
   "scripts/lib/run-stats.test.ts": {
-    "hash": "15f301a7986f",
+    "hash": "d6f3d50ff179",
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
@@ -1214,6 +1214,10 @@
   },
   "scripts/lib/run-story-watch.test.ts": {
     "hash": "5950156a5ce3",
+    "reads": []
+  },
+  "scripts/lib/run-usage.test.ts": {
+    "hash": "24fc2c96117e",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1527,11 +1531,19 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "c20132c28bce",
+    "hash": "f38a18c3ec36",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
     "hash": "ae08243e81db",
+    "reads": []
+  },
+  "scripts/run-queue-phase-budget.test.ts": {
+    "hash": "b390a1215a6d",
+    "reads": []
+  },
+  "scripts/run-queue-plan-budget.test.ts": {
+    "hash": "60a80d8e4f01",
     "reads": []
   },
   "scripts/run-queue-planner-block.test.ts": {
@@ -1542,8 +1554,12 @@
     "hash": "c4ede00846a1",
     "reads": []
   },
+  "scripts/run-queue-usage.test.ts": {
+    "hash": "6e695eff776c",
+    "reads": []
+  },
   "scripts/run-queue.test.ts": {
-    "hash": "9f76277ea0e8",
+    "hash": "44ef6cb1cbc0",
     "reads": []
   },
   "scripts/run-story.test.ts": {
@@ -1555,7 +1571,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "39270d405ecb",
+    "hash": "474977bb3428",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
