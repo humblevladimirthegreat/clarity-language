@@ -1445,3 +1445,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /full verify ran twice|first full verify failed/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-055 brief warns store on a schema change with no version raise
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `278d1d3bf`, `tips-from_calculated-points.md` #1
+- **Cause:** E1 of `calculated-points.md` changed `scripts/lib/backlog-schemas.ts` with neither `backlog-store-version.json` nor the upgrade step on its **May edit** line, and *The store*'s tag did not reach its brief, so the P1 conductor worked out the version raise and wrote it by hand in E1's worktree (about 130k weighted tokens avoidable, about 2 critical-path minutes)
+- **Change:** `scripts/brief.ts`: a `store` warning, with an advice line on stderr, on a unit whose **May edit** line names `scripts/lib/backlog-schemas.ts` but not `scripts/lib/backlog-store-version.json`; `docs/meta/procedures/backlog.md`: *The store*'s tag also matches `scripts/lib/backlog-schemas.ts`; `docs/meta/procedures/conducting.md`: the warning in step 2's list
+- **Expected:** about 130k weighted tokens and about 2 critical-path minutes per run whose plan changes the backlog schemas
+- **Watch:** units whose edit list names `scripts/lib/backlog-schemas.ts`: whether the planner's `brief --phase` printed `store` and the plan then listed the version files or said why no raise was needed, and whether a conductor wrote a store version raise by hand
+- **Harm:** a `store` warning on a schema change that needs no raise, where the planner spends calls justifying it, or a version raised for a change that did not need one
+- **Probe:** `edit scripts/lib/backlog-schemas.ts`
+- **Status:** trial
+- **Runs:**
