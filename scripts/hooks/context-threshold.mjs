@@ -6,7 +6,7 @@
  *
  * It acts only in a phase owner's session: one whose environment has `PHASE_OWNER_CONTEXT`, which `npm run conduct`
  * sets from the runner's `contextThreshold` setting (an empty or unreadable value means DEFAULT_THRESHOLD). A hook
- * input with an `agent_id` comes from a subagent (a leaf or a specialist), which it never tells. The context is
+ * input with an `agent_id` comes from a subagent (a leaf or a specialist), which count-calls.mjs tells instead. The context is
  * input plus cache read plus cache write of the session's latest call, read from the tail of its transcript as
  * count-calls.mjs reads a worker's. A marker file per session under tmp/cache/context-threshold/ keeps it to once.
  *
@@ -17,13 +17,14 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { contextTokens, readTail } from "./count-calls.mjs";
+import { contextTokens, DEFAULT_THRESHOLD, readTail, THRESHOLD_ENV } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
 
-/** The environment variable that marks a phase owner's session and holds its threshold in tokens. */
-export const THRESHOLD_ENV = "PHASE_OWNER_CONTEXT";
-/** The threshold when the variable is set but empty or not a positive number. */
-export const DEFAULT_THRESHOLD = 300_000;
+/**
+ * The environment variable that marks a phase owner's session and holds its threshold in tokens, and the threshold
+ * when it is set but empty or not a positive number; count-calls.mjs owns both, since it gives a worker the same one.
+ */
+export { DEFAULT_THRESHOLD, THRESHOLD_ENV };
 
 /** The threshold `env` sets, or null when the session is no phase owner's. */
 export function threshold(env) {

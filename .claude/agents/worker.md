@@ -49,7 +49,7 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
-- A hook counts your tool calls and, at 40 and every 10 after, reports your context.
+- A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 - When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.
 - The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
@@ -57,7 +57,7 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 
 ## Stop and report
 
-Build and check one item before you read for the next, so that a worker stopped at its cap has landed its first item. Do not survey the engine code for every item first. Read what the first item needs, write it, check it, then read for the next. When the call hook reports your context under 100k, keep going with the items whose files you have read; past 100k, or once the next item needs files you have not read, stop at the first item boundary. A reminder that gives no context means stop at the next item boundary. When you stop, leave the tree as you found it or green, and report **left:** and **read:** (below); a fresh worker is briefed from both.
+Build and check one item before you read for the next, so that a worker stopped early has landed its first item. Do not survey the engine code for every item first. Read what the first item needs, write it, check it, then read for the next. When you stop, leave the tree as you found it or green, and report **left:** and **read:** (below); a fresh worker is briefed from both.
 
 Use the format the brief asks for. If it gives none, report in at most 10 lines. Either way, report only what the conductor acts on, in about 150 words: never narrate edits page by page, restate the brief, or list file names, since the diff holds those. Forms, ids or a worklist that a later unit needs may go past the limit.
 

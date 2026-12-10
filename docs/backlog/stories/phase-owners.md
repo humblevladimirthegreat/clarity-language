@@ -63,7 +63,7 @@ A scripted **handoff check** replaces `scripts/lib/plan-check.ts`: every section
 
 ## 4. The context hook
 
-A `PostToolUse` hook reads the session's context size (input plus cache read plus cache write of its latest call) and, the first time it passes the context threshold, tells the owner to finish its cluster and hand off. The threshold is a settings key, default 300k tokens. It fires once per session. It applies to phase owners only, not to leaves or specialists.
+A `PostToolUse` hook reads the session's context size (input plus cache read plus cache write of its latest call) and, the first time it passes the context threshold, tells the owner to finish its cluster and hand off. The threshold is a settings key, default 300k tokens. It fires once per session. Leaves, specialists and researchers (`worker`, `checkpoint-writer`, `researcher`) get the same threshold from `scripts/hooks/count-calls.mjs`, which tells each of them once to finish the item it is on (a researcher: to stop reading and write its report); the per-worker call cap (40 calls, a 100k stop line) goes, and the agent files, `conducting.md` and the meta-docs allowlist drop their mentions of it.
 
 ## 5. Procedure sections at edit time
 

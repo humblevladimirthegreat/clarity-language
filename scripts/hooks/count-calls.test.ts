@@ -9,33 +9,15 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { bump, CAP, contextTokens, COUNTED, IDLE, IDLE_TEXT, idleDue, isWrite, readTail, reminder, STEP, transcriptPath } from "./count-calls.mjs";
+import { contextDue, contextTokens, COUNTED, WARNED, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
 describe("count-calls", () => {
-  it("reminds at the cap and every STEP calls after, never before", () => {
-    assert.equal(reminder(CAP - 1), null);
-    assert.match(reminder(CAP), new RegExp(`${CAP} tool calls`));
-    assert.equal(reminder(CAP + 1), null);
-    assert.match(reminder(CAP + STEP), /left:/);
-  });
-
-  it("counts each agent apart", () => {
-    const dir = mkdtempSync(join(tmpdir(), "count-calls-"));
-    try {
-      assert.equal(bump(dir, "a1"), 1);
-      assert.equal(bump(dir, "a1"), 2);
-      assert.equal(bump(dir, "b/2"), 1);
-      assert.equal(bump(dir, "a1"), 3);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
   it("counts only the proposal agent types", () => {
     assert.ok(COUNTED.has("worker") && COUNTED.has("checkpoint-writer"));
-    assert.ok(!COUNTED.has("Explore") && !COUNTED.has("phase-owner"));
+    assert.ok(!COUNTED.has("Explore") && !COUNTED.has("conductor") && !COUNTED.has("researcher"));
+    assert.ok(WARNED.has("worker") && WARNED.has("checkpoint-writer") && WARNED.has("researcher") && !WARNED.has("Explore"));
   });
   it("finds the transcript from agent_transcript_path, else from transcript_path and agent_id", () => {
     assert.equal(transcriptPath({ agent_transcript_path: "/x/a.jsonl", transcript_path: "/p/s.jsonl", agent_id: "q" }), "/x/a.jsonl");
@@ -77,23 +59,47 @@ describe("count-calls", () => {
     }
   });
 
-  it("words the reminder by the context", () => {
-    const today = reminder(CAP);
-    assert.equal(reminder(CAP, null), today);
-    assert.match(today, /your cap is about 40\. Stop at the next item boundary/);
-    const under = reminder(CAP, 62_400);
-    assert.equal(
-      under,
-      "You have made 40 tool calls; your context is about 62k, under the 100k limit. " +
-        "Go on with the items whose files you have already read. " +
-        "Stop at the first item boundary once your context passes 100k, or now if the next item needs files you have not read; " +
-        "then leave the tree green and report done, **left:** (as steps), **read:** (file ranges and what you found there) and files touched.",
-    );
-    const over = reminder(CAP + STEP, 120_000);
-    assert.match(over, /^You have made 50 tool calls; your context is about 120k; your cap is about 40\. /);
-    assert.ok(over.endsWith(today.slice(today.indexOf("Stop at the next item boundary"))));
-    assert.match(reminder(CAP, 100_000), /about 100k; your cap/);
-    assert.equal(reminder(CAP + 1, 5_000), null);
+  it("takes the phase owner's threshold, else 300k", () => {
+    assert.equal(DEFAULT_THRESHOLD, 300_000);
+    assert.equal(workerThreshold({}), DEFAULT_THRESHOLD);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "250000" }), 250_000);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "" }), DEFAULT_THRESHOLD);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "lots" }), DEFAULT_THRESHOLD);
+  });
+
+  it("warns a worker once past the threshold, never before, and never another agent type", () => {
+    const dir = mkdtempSync(join(tmpdir(), "worker-context-"));
+    const worker = { agent_id: "w1", agent_type: "worker", transcript_path: "/p/s.jsonl" };
+    const at = (tokens: number | null) => () => tokens;
+    try {
+      assert.equal(contextDue(worker, {}, dir, at(DEFAULT_THRESHOLD - 1)), null);
+      assert.equal(contextDue(worker, {}, dir, at(null)), null);
+      assert.equal(contextDue({ ...worker, agent_type: "Explore" }, {}, dir, at(400_000)), null);
+      assert.equal(contextDue({ ...worker, agent_id: undefined }, {}, dir, at(400_000)), null);
+      const text = contextDue(worker, {}, dir, at(312_400));
+      assert.equal(
+        text,
+        "Your context is at 312k tokens, past the context threshold of 300k. " +
+          "Finish the item you are on and start no new one; then leave the tree green and report done, **left:** (as steps), " +
+          "**read:** (file ranges and what you found there) and files touched.",
+      );
+      assert.equal(contextDue(worker, {}, dir, at(350_000)), null);
+      assert.match(contextDue({ ...worker, agent_id: "c1", agent_type: "checkpoint-writer" }, { [THRESHOLD_ENV]: "1000" }, dir, at(1_500)), /threshold of 1k/);
+      assert.match(contextDue({ ...worker, agent_id: "r1", agent_type: "researcher" }, {}, dir, at(300_000)), /Stop reading: write the report with what you have/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reads the worker's own transcript", () => {
+    const dir = mkdtempSync(join(tmpdir(), "worker-context-"));
+    const seen: string[] = [];
+    try {
+      contextDue({ agent_id: "abc", agent_type: "worker", transcript_path: "/p/sess.jsonl" }, {}, dir, (f: string) => (seen.push(f), 0));
+      assert.deepEqual(seen, [join("/p/sess", "subagents", "agent-abc.jsonl")]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -144,27 +150,32 @@ describe("count-calls: idle nudge", () => {
 });
 
 describe("count-calls: fire log", () => {
-  it("logs one line for a nudge and none for a pass-through", () => {
+  it("logs one line for a warning and none for a pass-through", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
     const agent = `fire-log-test-${process.pid}`;
-    const counts = tmpPath("cache", "call-counts");
+    const transcript = join(dir, "sess.jsonl");
+    const subagents = join(dir, "sess", "subagents");
     const run = (input: object) =>
-      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log } });
+      spawnSync("node", [hook], { input: JSON.stringify(input), env: { ...process.env, HOOK_FIRE_LOG: log, [THRESHOLD_ENV]: "1000" } });
     try {
-      mkdirSync(counts, { recursive: true });
-      writeFileSync(join(counts, agent), String(CAP - 1));
-      run({ session_id: "s1", agent_id: agent, agent_type: "Explore" });
+      mkdirSync(subagents, { recursive: true });
+      writeFileSync(join(subagents, `agent-${agent}.jsonl`), JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 2_000 } } }) + "\n");
+      run({ session_id: "s1", agent_id: agent, agent_type: "Explore", transcript_path: transcript });
       assert.ok(!existsSync(log));
-      run({ session_id: "s1", agent_id: agent, agent_type: "worker" });
-      run({ session_id: "s1", agent_id: agent, agent_type: "worker" });
+      for (let i = 0; i < 25; i++) run({ session_id: "s1", agent_id: `${agent}-r`, agent_type: "researcher", transcript_path: join(dir, "none.jsonl") });
+      assert.ok(!existsSync(log), "a researcher gets no idle nudge");
+      const first = run({ session_id: "s1", agent_id: agent, agent_type: "worker", transcript_path: transcript });
+      assert.match(JSON.parse(first.stdout.toString()).hookSpecificOutput.additionalContext, /past the context threshold of 1k/);
+      run({ session_id: "s1", agent_id: agent, agent_type: "worker", transcript_path: transcript });
       const lines = readFileSync(log, "utf8").trimEnd().split("\n");
       assert.equal(lines.length, 1);
       const line = JSON.parse(lines[0]!);
       assert.deepEqual([line.hook, line.kind, line.session, line.agent, line.agentType], ["count-calls", "nudge", "s1", agent, "worker"]);
     } finally {
-      rmSync(join(counts, agent), { force: true });
+      rmSync(tmpPath("cache", "worker-context", agent), { force: true });
       rmSync(tmpPath("cache", "idle-calls", agent), { force: true });
+      rmSync(tmpPath("cache", "idle-calls", `${agent}-r`), { force: true });
       rmSync(dir, { recursive: true, force: true });
     }
   });

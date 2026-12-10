@@ -305,11 +305,18 @@
       ]
     },
     {
-      "id": "call-hook",
-      "text": "A hook counts your tool calls and, at 40 and every 10 after, reports your context.",
+      "id": "context-hook",
+      "text": "A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.",
       "agents": [
-        "researcher",
+        "checkpoint-writer",
         "worker"
+      ]
+    },
+    {
+      "id": "context-hook-report",
+      "text": "A hook warns you once your context passes the context threshold (300k tokens unless the run sets another).",
+      "agents": [
+        "researcher"
       ]
     },
     {

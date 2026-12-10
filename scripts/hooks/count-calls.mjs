@@ -1,34 +1,36 @@
 #!/usr/bin/env node
 /**
- * PostToolUse hook on every tool: count a proposal subagent's tool calls and remind it of its call
- * cap. Wired in .claude/settings.json. A worker told a cap of about 40 calls cannot count
- * its own calls, and workers have run to 60 and 90 (docs/meta/procedures/conducting.md, step 1).
+ * PostToolUse hook on every tool: the context hook of a worker, checkpoint-writer or researcher subagent (a leaf, a
+ * specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
+ * context threshold, it tells the agent to finish the item it is on (a researcher: to stop reading and write its
+ * report) and report; it fires once per agent. The threshold is the phase
+ * owner's: `PHASE_OWNER_CONTEXT` when the session's environment sets it to a positive number (a phase owner's leaves
+ * inherit it), else DEFAULT_THRESHOLD. context-threshold.mjs tells the phase owner itself.
  *
- * Counts only the agent types in COUNTED, keyed by the hook input's `agent_id`, in one small file
- * per agent under tmp/cache/call-counts/. At CAP calls, and every STEP calls after, it returns
- * `additionalContext`: with the worker's context (read from the tail of its transcript) under
- * CONTEXT_LIMIT, to go on with items whose files it has read; at or past it, or unknown, to stop at
- * the next item boundary. Any other input (the main session, another agent type, no `agent_id`) and
- * any internal error (a missing or unreadable transcript included) let the call through silently,
- * with today's text where a reminder is due: the hook never blocks.
+ * Acts only for the agent types in WARNED, keyed by the hook input's `agent_id`, with a marker file per agent under
+ * tmp/cache/worker-context/. The context is input plus cache read plus cache write of the agent's latest call, read
+ * from the tail of its transcript. Any other input (the main session, another agent type, no `agent_id`) and any
+ * internal error (a missing or unreadable transcript included) let the call through silently: the hook never blocks.
  *
- * It also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a file
- * (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
+ * For the agent types in COUNTED it also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a
+ * file (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
  */
-import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
 
-export const CAP = 40;
-export const STEP = 10;
-/** Agent types that run one task with a call cap (a leaf or a specialist). */
+/** Agent types the idle nudge counts: those that write items as they go. */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
+/** Agent types the context warning tells: the leaves and specialists, and a researcher, which writes its report at the end. */
+export const WARNED = new Set([...COUNTED, "researcher"]);
 
-/** Context size, in tokens, at or past which the reminder says to stop at the next item boundary. */
-export const CONTEXT_LIMIT = 100_000;
+/** The environment variable that holds the context threshold in tokens; `npm run conduct` sets it for a phase owner. */
+export const THRESHOLD_ENV = "PHASE_OWNER_CONTEXT";
+/** The context threshold when the variable is unset, empty or not a positive number. */
+export const DEFAULT_THRESHOLD = 300_000;
 /** How much of the transcript's end the hook reads. */
 export const TAIL_BYTES = 256 * 1024;
 /** Calls with no write at which the once-per-agent idle nudge fires. */
@@ -133,45 +135,46 @@ export function contextTokens(tail) {
   return null;
 }
 
-/**
- * The reminder for the `n`th call, or null when `n` is not a reminder point. `context` is the
- * worker's context in tokens, or null/undefined when unknown (then the text names no context).
- */
-export function reminder(n, context) {
-  if (n < CAP || (n - CAP) % STEP !== 0) return null;
-  const known = typeof context === "number" && Number.isFinite(context);
-  const k = known ? Math.round(context / 1000) : 0;
-  if (known && context < CONTEXT_LIMIT) {
+/** The threshold `env` gives a worker: `THRESHOLD_ENV` when it is a positive number, else DEFAULT_THRESHOLD. */
+export function workerThreshold(env) {
+  const n = Number(env?.[THRESHOLD_ENV]);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_THRESHOLD;
+}
+
+/** The text an agent of type `type` gets, naming its context and the threshold. */
+export function workerWarning(context, limit, type = "worker") {
+  const head = `Your context is at ${Math.round(context / 1000)}k tokens, past the context threshold of ${Math.round(limit / 1000)}k. `;
+  if (type === "researcher") {
     return (
-      `You have made ${n} tool calls; your context is about ${k}k, under the 100k limit. ` +
-      "Go on with the items whose files you have already read. " +
-      "Stop at the first item boundary once your context passes 100k, or now if the next item needs files you have not read; " +
-      "then leave the tree green and report done, **left:** (as steps), **read:** (file ranges and what you found there) and files touched."
+      head +
+      "Stop reading: write the report with what you have, and list what you did not cover under **Not covered**, " +
+      "with the sources you would read next."
     );
   }
-  const head = known
-    ? `You have made ${n} tool calls; your context is about ${k}k; your cap is about ${CAP}. `
-    : `You have made ${n} tool calls; your cap is about ${CAP}. `;
   return (
     head +
-    "Stop at the next item boundary, leave the tree green, and report done, **left:** (as steps), and files touched. " +
-    "Finish past the cap only when what is left is a few edits on pages you have already read."
+    "Finish the item you are on and start no new one; then leave the tree green and report done, **left:** (as steps), " +
+    "**read:** (file ranges and what you found there) and files touched."
   );
 }
 
-/** Add one call for `agentId` in `dir` and return the new count. */
-export function bump(dir, agentId) {
-  const file = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
-  let n = 0;
-  try {
-    n = Number.parseInt(readFileSync(file, "utf8"), 10) || 0;
-  } catch {
-    n = 0;
-  }
-  n += 1;
+/**
+ * The context warning due for hook input `input` in the environment `env`, or null: null for any agent type not in
+ * WARNED, a context under the threshold or unknown, and an agent already told (its marker in `dir`). `context` reads
+ * the agent's context from its transcript path; a warning writes the marker.
+ */
+export function contextDue(input, env, dir, context = (file) => contextTokens(readTail(file))) {
+  const agentId = input?.agent_id;
+  if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) return null;
+  const marker = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
+  if (existsSync(marker)) return null;
+  const file = transcriptPath(input);
+  const tokens = file ? context(file) : null;
+  const limit = workerThreshold(env);
+  if (typeof tokens !== "number" || tokens < limit) return null;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(file, String(n));
-  return n;
+  writeFileSync(marker, `${new Date().toISOString()} ${tokens}\n`);
+  return workerWarning(tokens, limit, input.agent_type);
 }
 
 function main() {
@@ -182,20 +185,10 @@ function main() {
     process.exit(0);
   }
   const agentId = input?.agent_id;
-  if (typeof agentId !== "string" || !agentId || !COUNTED.has(input?.agent_type ?? "")) process.exit(0);
-  const n = bump(tmpPath("cache", "call-counts"), agentId);
-  let context = null;
-  if (reminder(n) !== null) {
-    try {
-      const file = transcriptPath(input);
-      context = file ? contextTokens(readTail(file)) : null;
-    } catch {
-      context = null;
-    }
-  }
-  let text = reminder(n, context);
+  if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) process.exit(0);
+  let text = contextDue(input, process.env, tmpPath("cache", "worker-context"));
   if (text) logFire("count-calls", "nudge", input);
-  if (idleDue(tmpPath("cache", "idle-calls"), agentId, isWrite(input?.tool_name, input?.tool_input))) {
+  if (COUNTED.has(input.agent_type) && idleDue(tmpPath("cache", "idle-calls"), agentId, isWrite(input?.tool_name, input?.tool_input))) {
     logFire("count-calls-idle", "nudge", input);
     text = text ? `${IDLE_TEXT} ${text}` : IDLE_TEXT;
   }
