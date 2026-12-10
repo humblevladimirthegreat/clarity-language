@@ -111,6 +111,16 @@ row number.reserved.stackRae | word | open
   also cites: stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+rows: 1 (src/grammar/numbers/markers.ts)
+row number.reserved.labelStackReversed | word | closed
+  slot: body(markers rue)
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|y|x | PoS:bl))? mark:~|@|=? marker:#_ body:…*
+  decision: D-92
+  advice: The label below zero is written `_-` (`g_-1`).
+  accept: zazozon debebul g_-1 vozedal.
+  reject: zazozon debebul g#_1 vozedal.
+-->
 
 Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. A stack writes the symbols of its two vowels, and the vowels are spoken `u` first. So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
 
