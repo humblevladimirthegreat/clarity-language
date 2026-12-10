@@ -232,7 +232,7 @@ The entries are copied word for word, with their confidence, flag and commit has
 
 `npm run backlog -- refine` prints one report:
 
-- stories whose epic changed after the story's last edit (by git dates), or whose epic is in `refining/` or `rejected/`;
+- stories whose epic changed after the story's last edit (by git dates, passing over the commit of `migrate --write`), or whose epic is in `refining/` or `rejected/`;
 - epics and lone stories with no priority, which wait until they get one;
 - ready epics with no story, and ideas past an age (`IDEA_AGE_DAYS`, `scripts/lib/backlog-refine.ts`) with no epic;
 - **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
