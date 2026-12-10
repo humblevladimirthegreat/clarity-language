@@ -1,3 +1,9 @@
+/**
+ * Stage 4 of the parse: walk the parsed utterances in order and bind what points back (pronouns, resumes, role
+ * pointers, tags, the topic pronoun, hooked joins' landmarks), tell fill-asks from yes/no and rhetorical questions,
+ * tie replies to the asks they answer, read shared `/ɡ/` words, and order whole-clause frames by scope.
+ */
+
 import type {
   AnaphorBind,
   AnswerRecord,
@@ -43,6 +49,10 @@ import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbl
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
+/**
+ * A word that a later **-r** can resume: a content word by its whole stem and pinned sense (pronouns.md#resume-r), a
+ * number by its marker's identity, or a role compound's event by its stem (roles.md#role-compounds).
+ */
 export type Antecedent =
   | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" | undefined }
   | { kind: "number"; word: LexWord; identity: string }
@@ -73,9 +83,14 @@ type Topic = { word: LexWord; key: string };
 /** A landmark in play (hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted `bl-` word, or a hooked join's. */
 type Landmark = { word: LexWord; time: boolean };
 
+/**
+ * The state the resolver carries through a conversation's walk: what is in play to point back to, the open clauses,
+ * and the records it builds (binds, asks, shared readings). One `Ctx` lives for one `resolve` call.
+ */
 export type Ctx = {
   /** The left edge of the turn being walked: a greeting is said with nothing on it (word-endings.md#greeting). */
   turnLeft?: Utterance["left"];
+  /** Words a later **-r** can resume, in surface order; a resume binds the latest that matches. */
   antecedents: Antecedent[];
   /** Landmarks in surface order; a hooked join's point-back takes the latest (on `/h/`, the latest time one). */
   landmarks: Landmark[];
@@ -114,9 +129,11 @@ export type Ctx = {
   goodbye: boolean;
   /** Every utterance or body read as a goodbye: each ends a carried frame (evidentiality.md#carry-forward). */
   goodbyes: Set<object>;
+  /** Each pointing-back word bound so far, with what it binds; the result's `anaphors`. */
   anaphors: AnaphorBind[];
   /** Predicates in order, one per clause body; role pointers pick from these. */
   anchors: Anchor[];
+  /** The clauses the walk is inside, innermost last. */
   clauses: OpenClause[];
   /** Completed turns, in order; a `y` pointer reads these (role-parts.md#content-of-the-event). */
   turns: { head: LexWord }[];
@@ -128,13 +145,17 @@ export type Ctx = {
   consequenceHere: boolean;
   /** Referent identity of each word a pointer resolved to (a group has one key). */
   referents: Map<LexWord, string>;
+  /** One record per utterance: its ask kind (none, yes/no, fill-ask, rhetorical) and its blanks. */
   asks: AskRecord[];
+  /** Each `/ɡ/` shared across a coordination, with the reading its join word gives it. */
   shared: SharedRecord[];
+  /** Blanks of the current utterance's question, in spoken order; reset at each utterance. */
   gaps: LexWord[];
   /** Blanks owned by a `derl` dependent (the rest of the sentence after it), under any act. */
   innerGaps: LexWord[];
   /** The stand-in of the dependent the walk is inside, if any. */
   standIn?: LexWord | undefined;
+  /** The current utterance is a question: its act or lead force is a `/y/` join of the `e` series. */
   question: boolean;
   /** What passes into each aside, noted as the walk reaches it (spans.md#asides-th). */
   asides: Map<LexWord, AsideContext>;
@@ -191,6 +212,7 @@ function roleStem(word: LexWord): string | undefined {
   return undefined;
 }
 
+/** Whether a word is a question force: a `/y/` join word of the `e` series (`yel`, `yem`; questions.md#question). */
 export function isQuestionForce(word: LexWord | undefined): boolean {
   if (!word || word.pos !== "y" || word.family.kind !== "joinMarker") return false;
   return word.family.series === "e";
@@ -202,6 +224,10 @@ function isJoinGap(word: LexWord): boolean {
   return word.reading === "join" || word.reading === "restrictor";
 }
 
+/**
+ * The reading of a `/ɡ/` shared across a coordination, from its join word's series: scale, equative or kind; on an
+ * `a` join, collective for a plural package and distributive otherwise; else ordinary.
+ */
 export function classifySharedRole(join: LexWord, shared: CoordShared): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : "";
   if (SCALE_SERIES.has(series)) return "scale";
@@ -1308,8 +1334,7 @@ function replyLetters(units: readonly Unit[]): string[] {
 /**
  * Stage 4: annotate anaphor binds, fill-ask vs yes/no, SHARED `/ɡ/` readings, and the scope order of whole-clause
  * frames (`tables` names a holder's host stance).
- */
-/**
+ *
  * `tones`: the marks `enforceTones` took out of the token stream (tone-marks.md#showing-your-tone). `speakers`: who says each
  * sentence (`ParseOptions.speakers`). `aside`: in an aside's words, what passes in where it sits (`ParseOptions.aside`).
  */

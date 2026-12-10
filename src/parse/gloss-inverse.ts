@@ -22,6 +22,7 @@ import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
+/** The endings a content root is glossed under when building the index: **-l**, **-m**, **-n**. */
 export const ENDINGS = ["l", "m", "n"] as const;
 const SERIES = ["a", "o", "e", "u", "ae", "ao", "oe", "ue", "ua", "uo"];
 const JOIN_ENDINGS = ["l", "m", "n", "r", "rl", "rm", "rn", "rth"];
@@ -37,6 +38,7 @@ const CONTEXTS: MorphGlossContext[] = [
   { kindReference: true },
 ];
 
+/** Glossed word forms indexed by their gloss, for turning a morph gloss back into Ageben. */
 export type GlossIndex = {
   /** Leaf gloss → surface forms that produce it. */
   forms: Map<string, Set<string>>;
@@ -48,6 +50,7 @@ export type GlossIndex = {
   ability?: string | undefined;
 };
 
+/** One gloss that several forms produce, so the gloss alone cannot say which form was meant. */
 export type GlossCollision = { gloss: string; forms: string[] };
 
 function add(map: Map<string, Set<string>>, key: string, value: string): void {

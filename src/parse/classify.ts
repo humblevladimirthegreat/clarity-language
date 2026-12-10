@@ -1,3 +1,9 @@
+/**
+ * Stage 2 of the parse: give each word from the word grammar its reading, from the lexicon tables (published
+ * roots, overlays, dictionary compounds) and the closed families (joins, stand-ins, restrictors, numbers, foreign
+ * payloads). A word no rule reads is unknown (an unlisted root) or ordinary.
+ */
+
 import {
   parseCompoundCsv,
   potentialCompoundSplits,
@@ -85,15 +91,22 @@ const RESTRICTOR_CORE = new Set<string>([
   "uom",
 ]);
 
+/**
+ * The lexicon tables classification reads, keyed for lookup: published roots, overlay rows by role letter and sense
+ * form (`overlayKey`), dictionary compounds, and the sake and hostless-ability hosts the overlays register.
+ */
 export type ClassifyTables = {
   overlays: Map<string, OverlayRow>;
   published: Map<string, PublishedRow>;
   compounds: Map<string, CompoundRow>;
   sakeRoots: Set<string>;
+  /** The gloss of each sake host root, from its first sake overlay row. */
   sakeGloss: Map<string, string>;
+  /** The left root of an ability word with no host of its own, from the ability overlay row; null with none. */
   hostlessAbilityRoot: string | null;
 };
 
+/** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
 export function overlayKey(pos: string, senseForm: string): string {
   return `${pos}\0${senseForm}`;
 }
@@ -141,6 +154,7 @@ function overlayReading(overlay: OverlayRow): LexReading {
   return "overlay";
 }
 
+/** Whether a word's overlay is an *as of* clause hinge (its gloss starts `as-of.`). */
 export function isAsOfOverlay(word: { overlay?: { kind: string; gloss: string } }): boolean {
   return word.overlay?.kind === "clause_hinge" && word.overlay.gloss.startsWith("as-of.");
 }
@@ -172,6 +186,7 @@ export function joinFenceGloss(series: string, ending: string | undefined): stri
   return close ? `${job} (${close})` : job;
 }
 
+/** The three stand-in kinds `standInKind` tells apart: forward, back, and named. */
 export type StandInKind = "forward" | "back" | "named";
 
 const STAND_IN_SERIES = new Set(["a", "o", "e", "u"]);
@@ -207,8 +222,11 @@ export function allowsImpliedSubject(word: MorphWord): boolean {
   return word.family.kind === "joinMarker" && IMPLIED_SUBJECT_SERIES.has(word.family.series);
 }
 
+/** Whether a word is a forward stand-in (`darl`, `barl`, …), whose content the next sentence gives. */
 export const isStandIn = (word: MorphWord): boolean => standInKind(word) === "forward";
+/** Whether a word is a back stand-in (`darth`, `durth`, …), whose content was already said. */
 export const isBackStandIn = (word: MorphWord): boolean => standInKind(word) === "back";
+/** Whether a word is a named stand-in in **-rn** (`varn`, `darn`, `vaorn`). */
 export const isNamedStandIn = (word: MorphWord): boolean => standInKind(word) === "named";
 
 /**
@@ -240,6 +258,10 @@ function hookCompoundLexiconRoots(
   return parts ? [parts.leftRoot] : undefined;
 }
 
+/**
+ * The open roots a word takes from the lexicon inventories: a hook compound's left root, a content word's roots, or
+ * an `x` word's roots on the side its family reads. Closed families (joins, spans, numbers, foreign payloads) give none.
+ */
 export function lexiconContentRoots(
   word: MorphWord,
   known?: ReadonlySet<string>,
@@ -393,6 +415,10 @@ function finishTables(
   return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot };
 }
 
+/**
+ * Build the classification tables from the published, overlay and compound CSV texts (an empty compound text gives no
+ * compounds). Also fills `SAKE_ROOTS`.
+ */
 export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
@@ -415,6 +441,7 @@ export function createClassifyTables(
   return finishTables(published, overlays, compoundsFromRows(compoundRows));
 }
 
+/** Build the classification tables from rows already parsed; the same as `createClassifyTables` without the CSV step. */
 export function createClassifyTablesFromRows(
   publishedRows: PublishedRow[],
   overlayRows: OverlayRow[],
@@ -769,6 +796,7 @@ function classifyUnlisted(word: MorphWord, tables: ClassifyTables): LexWord {
   return { ...word, reading: "ordinary" };
 }
 
+/** Classify one word: the first rule that reads it gives its reading, else it is unknown or ordinary. */
 export function classify(word: MorphWord, tables: ClassifyTables): LexWord {
   return withLexiconClosedRoots(tables.published, () => classifyIn(word, tables));
 }
@@ -840,6 +868,7 @@ export function markMentions(words: LexWord[], tables: ClassifyTables): LexWord[
   });
 }
 
+/** Classify a sentence's words, record each one's position (`at`), and mark mentions (`markMentions`). */
 export function classifyAll(words: MorphWord[], tables: ClassifyTables): LexWord[] {
   return markMentions(words.map((word, at) => ({ ...classify(word, tables), at })), tables);
 }
@@ -893,6 +922,7 @@ export function markSameRoleWords(words: LexWord[], sentenceOf: readonly number[
 
 /** Independent classify sources that apply (ignores first-match short-circuit). */
 export type ClassifyHit = {
+  /** The rule that gave the reading. */
   source:
     | "overlay"
     | "number"
@@ -909,6 +939,10 @@ export type ClassifyHit = {
   reading: LexReading;
 };
 
+/**
+ * Every rule that reads a word, with its source and reading, not only the first one `classify` takes; the ambiguity
+ * check reports a word that more than one rule reads.
+ */
 export function classifyHits(word: MorphWord, tables: ClassifyTables): ClassifyHit[] {
   return withLexiconClosedRoots(tables.published, () => classifyHitsIn(word, tables));
 }

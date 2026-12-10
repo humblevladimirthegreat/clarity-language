@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { HELP, bandPages, deliverDump, dirPages, orderPages, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { HELP, bandPages, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -157,5 +157,88 @@ describe("outline on a closed pipe", () => {
     const code = await new Promise<number | null>((done) => child.on("close", done));
     assert.equal(code, 0, stderr);
     assert.doesNotMatch(stderr, /Error|^\s+at /m);
+  });
+});
+
+/** A code file with documented and undocumented declarations, a class with members, and a run of short consts. */
+const code = [
+  "/** What the file is for. */",
+  "",
+  "/** Read a thing. Second sentence. */",
+  "export function readThing(): void {",
+  "  return;",
+  "}",
+  "",
+  "function bare(): void {",
+  "  return;",
+  "}",
+  "",
+  "/** A box of parts. */",
+  "class Box {",
+  "  /** The parts, in order. */",
+  "  parts: string[] = [];",
+  "  size(): number {",
+  "    return this.parts.length;",
+  "  }",
+  "}",
+  "",
+  "/** One. */",
+  "const a = 1;",
+  "const b = 2;",
+  "const c = 3;",
+  "export type Plain = {",
+  "  x: number;",
+  "};",
+  "export { readThing as again };",
+  "",
+].join("\n");
+
+/** Code outline lines without the token estimates. */
+const codeLines = (collapse: boolean): string[] => outlineCode("f.ts", code, { depth: 6, minTokens: 0, collapse }).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
+
+describe("outline on code", () => {
+  it("ends each declaration's line with its doc comment's first sentence, class members included", () => {
+    const out = codeLines(true);
+    assert.ok(out.includes("    1-6  export function readThing — Read a thing."), out.join("\n"));
+    assert.ok(out.includes("    12-19  class Box — A box of parts."), out.join("\n"));
+    assert.ok(out.includes("      14-15  property parts — The parts, in order."), out.join("\n"));
+  });
+
+  it("prints a declaration with no doc comment as before, with no marker", () => {
+    const out = codeLines(true);
+    assert.ok(out.includes("    8-10  function bare"), out.join("\n"));
+    assert.ok(out.includes("      16-18  method size"), out.join("\n"));
+    assert.ok(out.includes("    25-27  export type Plain"), out.join("\n"));
+  });
+
+  it("keeps a run of short entries collapsed, with no sentence", () => {
+    assert.ok(codeLines(true).includes("    21-24  3 short: const a … const c"), codeLines(true).join("\n"));
+    assert.ok(codeLines(false).includes("    21-22  const a — One."), codeLines(false).join("\n"));
+  });
+});
+
+describe("outline --exports --undocumented", () => {
+  it("lists each export with no doc comment under its file, never a re-export", () => {
+    assert.deepEqual(exportLines("f.ts", code, true), ["f.ts", "  25-27 type Plain"]);
+  });
+
+  it("names a file with no header comment", () => {
+    const bare = "export const x = 1;\n";
+    assert.deepEqual(exportLines("g.ts", bare, true), ["g.ts — (no header comment)", "  1-1 const x"]);
+    assert.deepEqual(exportLines("h.ts", `// Header.\n\n/** Doc. */\nexport const x = 1;\nexport * from "./f.js";\n`, true), []);
+  });
+
+  it("prints nothing for a file with no gap and exits 0 when there are gaps", async () => {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)));
+    const dir = join(fixture, "code");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "gap.ts"), "export const x = 1;\n");
+    writeFileSync(join(dir, "full.ts"), "// Header.\n\n/** Doc. */\nexport const y = 2;\n");
+    const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "--exports", "--undocumented", dir], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    const status = await new Promise((done) => child.on("close", done));
+    assert.equal(status, 0);
+    assert.equal(out, `${join(dir, "gap.ts")} — (no header comment)\n  1-1 const x\n`);
   });
 });

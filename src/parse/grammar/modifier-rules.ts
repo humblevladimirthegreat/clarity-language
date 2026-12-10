@@ -33,6 +33,10 @@ import {
 } from "../tokens.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 
+/**
+ * Defines the modifier rules on the sentence parser: `/ɡ/` and `/h/` lists, bars, stand-ins, hooks, zones and same-role
+ * pairs. Called once from the parser's constructor.
+ */
 export function defineModifierRules(p: GrammarParser): void {
   p.gCoord = p.RULE("gCoord", () => {
     p.AT_LEAST_ONE(() => p.SUBRULE(p.gCoordPart));

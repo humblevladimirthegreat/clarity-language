@@ -66,6 +66,7 @@ export function fieldValues(note: FlashcardNote): string[] {
   return NOTE_FIELDS.map((f) => note.fields[f]);
 }
 
+/** Everything buildNotes reads: the lexicon CSV rows, the stage checkpoints, and lookups into the grammar pages. */
 export type FlashcardInputs = {
   published: readonly PublishedRow[];
   compounds: readonly CompoundRow[];

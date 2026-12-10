@@ -1,3 +1,5 @@
+/** The hint lines `lint:ageben` prints under its summary, and the doc links each one names. */
+
 /**
  * The fix and the owning rule for each `lint:ageben` summary line. Each hint says the edit to
  * make and names the editor note that owns the rule as `docs/meta/<file>.md#<anchor>`.

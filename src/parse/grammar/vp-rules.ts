@@ -12,6 +12,10 @@ import {
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 
+/**
+ * Defines the verb-phrase rules on the sentence parser: verb lists and their parts, items and join closes.
+ * Called once from the parser's constructor.
+ */
 export function defineVpRules(p: GrammarParser): void {
   /**
    * A verb list: parts, each closed by its `/v/` join. An item is a verb and the `/h/`, `/d/` and `/b/` words before it,

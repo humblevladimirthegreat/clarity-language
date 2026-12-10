@@ -22,8 +22,10 @@ const promptContext: PromptContext = {
   readers: new Map(contextData.readers),
 };
 
+/** What checking one input gives: whether it parses, its morph gloss or the error, and the unknown words. */
 export type CheckResult = {
   input: string;
+  /** The input parses (its gloss may still fail, with `error` set). */
   ok: boolean;
   /** Bracketed morph gloss, when the input parses and every word has a sense. */
   gloss?: string;

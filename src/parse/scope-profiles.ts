@@ -31,6 +31,7 @@ export type PairCase =
   | { order: "commutes"; anchors: string[]; when?: When }
   | { order: "unsettled"; anchors: string[]; when?: When };
 
+/** One row of the pair table: two families, how their order is fixed, and the cases that order them, first match wins. */
 export type PairRow = { pair: [FrameFamily, FrameFamily]; kind: "rule" | "wordShape" | "commutes" | "unsettled"; cases: PairCase[] };
 
 /** `edge`: outside the body, on the turn's left edge; `body`: in the body. */
@@ -60,13 +61,20 @@ export type MemberProfile = {
   keys?: string[];
   /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
+  /** What this member stays outside of because it stays the speaker's (`Escape`). */
   escapes?: Escape[];
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
+  /** The member's own cases against single families, tried before the row's text order. */
   cases?: MemberCase[];
+  /** The anchor of the section that teaches this member. */
   anchor: string;
 };
 
+/**
+ * What one frame family is, for deriving the pair table: where it sits, how it orders, what it stays outside of, and
+ * its members.
+ */
 export type FamilyProfile = {
   family: FrameFamily;
   seat: Seat;
@@ -95,7 +103,9 @@ export type FamilyProfile = {
    * words are one frame about just that word, so a frame of those families elsewhere in the clause commutes with it.
    */
   operand?: { families: FrameFamily[]; anchor: string };
+  /** Extra anchors a text-order row with this family cites. */
   text?: TextAnchor[];
+  /** The family's members that a pair row or a reader tells apart. */
   members?: MemberProfile[];
   /** Two frames of the family have a row of their own. */
   self?: true;

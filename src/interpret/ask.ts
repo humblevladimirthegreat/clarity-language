@@ -20,14 +20,19 @@ import type { Frame, Reading, Term } from "./types.js";
 
 export type { Host };
 
+/** One reading in the log that answers the question: what it binds, and the frame path it sits under. */
 export type Match = {
+  /** The reading whose claim fits the question's; a nested reading when the answer sits inside another. */
   reading: Reading;
   /** The turn it was said in. */
   entry?: LogEntry;
+  /** The term each of the question's blanks binds, and what the match went through. */
   binding: Binding;
+  /** The frames the reading sits under, outermost first. */
   path: FramePath;
   /** The pairs no rule orders on the path: a consumer never files this match under an order. */
   unsettled: [Frame, Frame][];
+  /** The switches the match went through (`binding.switches`); empty for a match on the claim as said. */
   switches: Switch[];
 };
 

@@ -245,9 +245,11 @@ export type InForceOptions = {
 /** One picked reading a later reading withdraws, the first such in log order. */
 export type Withdrawal = { reading: Reading; turn: number; by: Reading; byTurn: number; form: WithdrawalForm };
 
+/** Which picked readings of a log stand, which a later reading withdraws, and which nothing could withdraw. */
 export type InForceReport = {
   /** The picked readings no later reading withdraws, in log order. */
   inForce: Reading[];
+  /** Each picked reading a later reading withdraws, with the reading that does it. */
   withdrawn: Withdrawal[];
   /**
    * Picked readings whose frames are not one move frame alone, riders and act frames aside ({@link WITHDRAWALS}): nothing can withdraw them, so they

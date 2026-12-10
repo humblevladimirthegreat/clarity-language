@@ -13,6 +13,7 @@ import type { OverlayRow, PublishedRow, RoleLetter } from "../lexicon-search.js"
 export const LEXICON_TIERS = ["root", "alias", "compound", "overlay"] as const;
 export type LexiconTier = (typeof LEXICON_TIERS)[number];
 
+/** One lexicon match for an English word: a root, alias, compound, overlay, or WordNet lead. */
 export type LexiconSuggestion = {
   /** `synonym` / `broader` are WordNet leads (wordnet-index.ts), never a lexicon sense of the word itself. */
   tier: LexiconTier | "synonym" | "broader";

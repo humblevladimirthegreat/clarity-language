@@ -29,9 +29,11 @@ import type {
   VpCoord,
 } from "./types.js";
 
+/** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";
 type Skip = typeof SKIP;
 
+/** The slot a word fills where the walk meets it, passed to a visitor's `word` handler. */
 export type WordSlot =
   | "vocative"
   | "interjection"
@@ -69,6 +71,7 @@ export type JoinSite =
   | { kind: "vp"; coord: VpCoord; index: number }
   | { kind: "clauseCoord"; coord: ClauseCoord; index: number };
 
+/** A node the walk enters and exits, tagged by kind, with the AST value it wraps. */
 export type AstNode =
   | { kind: "utterance"; utterance: Utterance; index: number }
   | { kind: "body"; body: BodyClause }
@@ -83,6 +86,7 @@ export type AstNode =
   | { kind: "shared"; join: LexWord | undefined; item: CoordShared }
   | { kind: "island"; island: IslandUnit };
 
+/** A handler set over the walk; every handler is optional. */
 export type Visitor = {
   word?(word: LexWord, slot: WordSlot): void;
   join?(join: LexWord, site: JoinSite): void;
@@ -90,6 +94,9 @@ export type Visitor = {
   exit?(node: AstNode): void;
 };
 
+/**
+ * True when a coord's shared item is a rank join's scale (a digitless number after the join), not a plain shared word.
+ */
 export function isScaleShared(item: CoordShared): item is ScaleShared {
   return "kind" in item;
 }
@@ -164,10 +171,12 @@ export function isSharedHUnit(item: CoordShared): item is HUnit {
   return item.word.pos === "h" || item.word.pos === "th";
 }
 
+/** Walks every utterance of a parse in surface order. */
 export function visitResult(result: ParseResult, v: Visitor): void {
   result.utterances.forEach((utterance, index) => visitUtterance(utterance, index, v));
 }
 
+/** Walks one utterance: its left edge (calls, reactions, polar words, hooks, force), then each body clause. */
 export function visitUtterance(utterance: Utterance, index: number, v: Visitor): void {
   const node: AstNode = { kind: "utterance", utterance, index };
   if (v.enter?.(node) === SKIP) return;
@@ -205,6 +214,7 @@ function visitBody(body: BodyClause, v: Visitor): void {
   v.exit?.(node);
 }
 
+/** Walks a clause's units in order, then its dependent clause (its linking word, then the clause). */
 export function visitClause(clause: Clause, v: Visitor): void {
   const node: AstNode = { kind: "clause", clause };
   if (v.enter?.(node) === SKIP) return;
@@ -223,6 +233,7 @@ function visitIsland(island: IslandUnit, v: Visitor): void {
   v.exit?.(node);
 }
 
+/** Walks one clause unit, dispatching on its kind. */
 export function visitUnit(unit: Unit, v: Visitor): void {
   switch (unit.kind) {
     case "np":
@@ -270,6 +281,7 @@ function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   for (const adj of hosted.adjs ?? []) visitGPackage(adj, v);
 }
 
+/** Walks a `/ɡ/` package: its modifiers, any as-of and likeness words, the head, then its hosted `/b/` slot. */
 export function visitGPackage(pkg: GPackage, v: Visitor): void {
   const node: AstNode = { kind: "gPackage", pkg };
   if (v.enter?.(node) === SKIP) return;
@@ -287,6 +299,7 @@ export function visitGPackage(pkg: GPackage, v: Visitor): void {
   v.exit?.(node);
 }
 
+/** Walks an `/h/` unit: its modifiers, the head, then its hosted `/b/` slot. */
 export function visitHUnit(unit: HUnit, v: Visitor): void {
   const node: AstNode = { kind: "hUnit", unit };
   if (v.enter?.(node) === SKIP) return;

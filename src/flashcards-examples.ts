@@ -16,6 +16,7 @@ import type { LexWord } from "./parse/types.js";
 /** A page span that parses, with the overlay slots (`sense_form@pos`) its words use. */
 type ParsedSpan = { text: string; index: number; slots: Set<string> };
 
+/** The example chosen for one overlay row: a code span from its anchor's page whose parse uses the overlay. */
 export type OverlayExample = {
   /** The span text, trimmed. */
   text: string;

@@ -1,3 +1,8 @@
+/**
+ * The parser's browser entry, bundled by the site: the parse, inspect and gloss API with no file reads, so the
+ * caller passes the lexicon tables in (code-layout.md#browser-entries).
+ */
+
 export { classifyAll, createClassifyTables } from "./classify.js";
 export { parseWords } from "./word.js";
 export { parseWithTables as parse } from "./parse-core.js";

@@ -39,6 +39,7 @@ export function walked(reading: Reading): object[] {
 /** A reading left out of a program, with the example it came from. `key` is the frame key; `unused` the parts a reading of reason `unused` left. */
 export type WalkLeft = { file: string; text: string; reading: string; reason: string; key: string; unused: string[] };
 
+/** What the accounting walk found over every grammar example: readings kept, readings left out, and each silent drop. */
 export type Walk = {
   /** Readings the programs kept. */
   kept: number;

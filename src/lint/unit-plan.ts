@@ -20,7 +20,9 @@
 export type DepRow = {
   from: string;
   to: string;
+  /** Construction uses on `from` whose constructions are homed on `to`. */
   uses: number;
+  /** Links on `from` that point to `to`. */
   links: number;
   /** `id×n` list, space-separated. */
   constructions: string;
@@ -37,15 +39,19 @@ export type Unit = { name: string; pages: string[] };
 
 export type Break = DepRow & { fromUnit: number; toUnit: number };
 
+/** One unit order, with the pages it gives and the dependencies it breaks. */
 export type Plan = {
   /** Unit indices (into the table) in planned order. */
   order: number[];
   /** Pages in planned order: units in `order`, each unit's pages in `currentOrder`. */
   pages: string[];
+  /** Dependencies whose `to` page comes after their `from` page, most uses first. */
   breaks: Break[];
+  /** Construction uses summed over `breaks`. */
   uses: number;
   /** Review words whose introducing checkpoint comes later. */
   reviewWords: number;
+  /** Links summed over `breaks`. */
   links: number;
 };
 

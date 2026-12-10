@@ -383,8 +383,14 @@ function lineIndexToCharIndex(text: string, lineIndex: number): number {
   return offset;
 }
 
+/** A mismatch between a checkpoint's word bank and its drills, from {@link lintWordBankUsage}. */
 export type WordBankUsageFinding = {
+  /** 1-based line: the drill use, the bank row, or the Practice heading (`no-bank`). */
   line: number;
+  /**
+   * `missing`: a drill uses a root the bank lacks; `unused`: a bank row no drill uses; `no-bank`: drills
+   * use roots but the checkpoint has no bank table.
+   */
   kind: "missing" | "unused" | "no-bank";
   /** Lexicon roots the finding is about (empty for `no-bank`). */
   roots: string[];

@@ -1,3 +1,8 @@
+/**
+ * Hook compounds (hook-compounds.md#hook-compounds): a five-letter root on **-l** / **-m** fused with an extra-noun
+ * hook into one event word. The hook spellings, the event each derives, and splitting a word into its parts.
+ */
+
 import { isAgebenRootShape } from "../root-shape.js";
 
 import type { MorphWord } from "./types.js";
@@ -26,6 +31,7 @@ export const EXTRA_NOUN_HOOKS = [
   "um",
 ] as const;
 
+/** One extra-noun hook spelling from `EXTRA_NOUN_HOOKS`. */
 export type ExtraNounHook = (typeof EXTRA_NOUN_HOOKS)[number];
 
 const HOOK_SET = new Set<string>(EXTRA_NOUN_HOOKS);
@@ -54,6 +60,7 @@ export const HOOK_DERIVED_GLOSS: Record<ExtraNounHook, string> = {
   uem: "relay",
 };
 
+/** A hook compound split into its parts: the left root, its ending (**-l** or **-m**), and the hook. */
 export type HookCompoundParts = {
   leftRoot: string;
   leftEnding: "l" | "m";
@@ -62,10 +69,12 @@ export type HookCompoundParts = {
   stem: string;
 };
 
+/** Whether a spelling is one of the extra-noun hooks. */
 export function isExtraNounHook(form: string): form is ExtraNounHook {
   return HOOK_SET.has(form);
 }
 
+/** The event a hook compound with this hook names (`HOOK_DERIVED_GLOSS`). */
 export function derivedHookGloss(hook: ExtraNounHook): string {
   return HOOK_DERIVED_GLOSS[hook];
 }
@@ -91,6 +100,11 @@ export function parseHookCompoundCite(cite: string): HookCompoundParts | null {
   return null;
 }
 
+/**
+ * Split a word into hook-compound parts by shape alone: a word the word grammar already read as a hook compound, or a
+ * single-root content word on **-l** / **-m** whose root and ending split as `parseHookCompoundCite` does. Null when
+ * neither holds; `readHookCompound` adds the lexicon check.
+ */
 export function hookCompoundFromMorph(word: MorphWord): HookCompoundParts | null {
   if (word.family.kind === "hookCompound") {
     const hook = word.family.hook;

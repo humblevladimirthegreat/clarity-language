@@ -1,3 +1,8 @@
+/**
+ * The Chevrotain sentence parser: the class whose rule fields the definers in `grammar/` fill, using ALL(*) lookahead,
+ * and the `GrammarParser` view those definers write against.
+ */
+
 import { CstParser, type IToken } from "chevrotain";
 import { LLStarLookaheadStrategy } from "./allstar/all-star-lookahead.js";
 import { allTokens, type WGroupName, type WTarget } from "./tokens.js";
@@ -10,6 +15,10 @@ import { defineVpRules } from "./grammar/vp-rules.js";
 import { defineModifierRules } from "./grammar/modifier-rules.js";
 import { definePackageRules } from "./grammar/package-rules.js";
 
+/**
+ * The sentence grammar as a Chevrotain parser over the token stream; `document` is the top rule. Construction takes
+ * seconds, so callers share one instance (`sentence-parser.ts`).
+ */
 export class AgebenSentenceParser extends CstParser {
   public lookahead(index: number): IToken {
     return this.LA(index);

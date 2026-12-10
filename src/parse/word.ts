@@ -1,9 +1,15 @@
+/**
+ * Stage 1 of the parser: reads each surface word into its morphemes with the generated Peggy word grammar, and
+ * probes the grammar's alternatives one at a time for tools that ask which readings a word has.
+ */
+
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 
+/** Thrown when a word does not parse under the word grammar; carries the Peggy error and the word. */
 export class WordParseError extends Error {
   readonly peggyError: PeggySyntaxError;
   /** The surface word that failed, when known. */

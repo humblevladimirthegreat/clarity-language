@@ -12,6 +12,7 @@ import { parseWord } from "../parse/word.js";
 import { asRetieTables, type RetieTables } from "./tables.js";
 import type { RetieChange } from "./tokens.js";
 
+/** Old → new spellings for English that copies Ageben: names, quoted payload words, and house-cast names. */
 export type FollowPairs = {
   /** Capitalised English name → new name (`Ululon` → `Alahen`). */
   names: Map<string, string>;

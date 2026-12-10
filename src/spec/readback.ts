@@ -25,7 +25,9 @@ export type ReadbackPair = { spec: SpecSentence; summary: SpecSentence; bindings
 /** A clash of the joint log that holds readings of both sides: the spec sentences and the summary sentences in it. */
 export type ReadbackConflict = { spec: SpecSentence[]; summary: SpecSentence[]; clash: Clash };
 
+/** The read-back's result: the paired sentences, what is missing and extra, and the clashes. */
 export type Readback = {
+  /** Each spec sentence that a summary sentence matched, with that sentence. */
   pairs: ReadbackPair[];
   /** Spec sentences no summary sentence matches, in file order. */
   missing: SpecSentence[];

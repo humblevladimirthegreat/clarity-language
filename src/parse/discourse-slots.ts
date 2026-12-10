@@ -44,12 +44,19 @@ export type QuoteCell = { verdict: "passes" | "blocks"; anchor: string } | { ver
 /** Whether the value from outside an aside reaches a reading inside it. A stated cell the code does not follow yet says so. */
 export type AsideCell = { verdict: "passes"; anchor: string; today?: "blocks" } | { verdict: "blocks"; anchor: string; today?: never };
 
+/**
+ * One row of the discourse slot table: a slot, what sets, reads and ends it, and whether it is kept per speaker and
+ * reaches into a quote or an aside.
+ */
 export type SlotRow = {
   id: SlotId;
+  /** The slot in English. */
   what: string;
+  /** What sets its value, in English. */
   setBy: string;
   /** What reads it, and the links that record a read (`kind key`, a key prefix ending in `:` covers its keys). */
   readBy: { what: string; links: readonly string[] };
+  /** For each end event, whether it ends the value. */
   endedBy: Record<EndEvent, EndCell>;
   kept: KeptCell;
   quote: QuoteCell;
@@ -58,8 +65,10 @@ export type SlotRow = {
   anchors: readonly string[];
 };
 
+/** Every slot, in the table's row order. */
 export const SLOT_IDS: readonly SlotId[] = ["carriedFrame", "topic", "standInBack", "hookResume", "supposition", "sentenceBefore", "answer", "listener", "addressees"];
 
+/** The end events, each with the English of what it is. */
 export const END_EVENTS: Readonly<Record<EndEvent, string>> = {
   newValue: "a new value",
   statementWord: "a written statement word (`yal`, `yam`, `yar`) as the real act",
@@ -228,6 +237,7 @@ export const DISCOURSE_SLOTS: readonly SlotRow[] = [
 
 const BY_ID = new Map(DISCOURSE_SLOTS.map((row) => [row.id, row]));
 
+/** The discourse slot table's row for one slot. */
 export function slotRow(id: SlotId): SlotRow {
   return BY_ID.get(id)!;
 }

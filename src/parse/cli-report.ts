@@ -11,6 +11,7 @@ import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
 import { WordParseError } from "./word.js";
 import { withShape } from "./word-shape-rows.js";
 
+/** Which extra lines `reportInput` adds to an input's block, and whether an unknown word fails it. */
 export type ReportOptions = {
   checkAmbiguity: boolean;
   constructions: boolean;
@@ -19,6 +20,7 @@ export type ReportOptions = {
   rejections?: boolean;
 };
 
+/** One input's printed block and whether it counts as a failure for the exit code. */
 export type InputReport = {
   /** The printed block: the input, then indented result lines. */
   lines: string[];
@@ -26,6 +28,7 @@ export type InputReport = {
   failed: boolean;
 };
 
+/** The report line for a word the lexicon does not know, with its possible compound splits and the row its shape matches. */
 export function describeUnknown(word: UnknownWord): string {
   const hint = word.maybeCompound.length > 0 ? ` (unlisted compound? ${word.maybeCompound.join(" / ")})` : "";
   return withShape(`not in the lexicon: ${word.raw}${hint}`, word.shape);
@@ -44,6 +47,10 @@ export function describeError(error: unknown, options: { rejections?: boolean | 
   return withShape(`ERROR ${id === undefined ? "" : `[${id}] `}${message.split("\n")[0]}`, errorShape(error));
 }
 
+/**
+ * Parse one input and build its block: the input, then its morph gloss or a one-line error, its unknown words, and
+ * any ambiguity or construction lines `options` asks for.
+ */
 export function reportInput(input: string, tables: ClassifyTables, options: ReportOptions): InputReport {
   const lines = [input];
   let result;

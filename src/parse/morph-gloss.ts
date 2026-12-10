@@ -61,7 +61,7 @@ export function morphGlossFor(
   return `${prefix}-${body}`;
 }
 
-/** Morph line for an Ageben string: words joined by ` | `, units in `[ … ]` (glosses.md § Phrase brackets). */
+/** Options for `morphGlossLine`. */
 export type MorphGlossOptions = {
   /** Throw when the sentence does not parse, instead of glossing word by word (lint uses this). */
   strict?: boolean;
@@ -69,6 +69,7 @@ export type MorphGlossOptions = {
   parsed?: ParseResult;
 };
 
+/** Morph line for an Ageben string: words joined by ` | `, units in `[ … ]` (glosses.md § Phrase brackets). */
 export function morphGlossLine(text: string, tables: ClassifyTables, options: MorphGlossOptions = {}): string {
   return withLexiconClosedRoots(tables.published, () => morphGlossLineIn(text, tables, options));
 }
@@ -453,6 +454,7 @@ function isFillAsk(word: LexWord, asks: AskRecord[]): boolean {
   );
 }
 
+/** A word's gloss body as pieces, with no part letter prefix; `senseLabel` joins them with `-x-`, `-th-` or `-` by family. */
 export function sensePieces(
   word: LexWord,
   tables: ClassifyTables,

@@ -55,6 +55,7 @@ export type TermSite = {
   reading?: Reading;
   speaker?: string;
   listener?: string;
+  /** The turn's `we`: the speaker and the addressees as one id (`turnPersons`). */
   we?: string;
   /**
    * Who one *you* term is by its links (`youOf`, the `listener` and `addressees` discourse slots), where the reading's
@@ -63,10 +64,13 @@ export type TermSite = {
   person?: (term: Term) => string | undefined;
 };
 
+/** How the matcher fits terms beyond their roots: the host's referents, where each side's terms sit, and the switches on. */
 export type MatchOptions = {
   /** The host's referent for a term (a person, an object in its world); undefined when it cannot resolve the term. */
   referent?: (term: Term, side: "query" | "target", site: TermSite) => string | undefined;
+  /** Where the query's terms sit. */
   querySite?: TermSite;
+  /** Where the target's terms sit. */
   targetSite?: TermSite;
   switches?: Partial<Record<Switch, boolean>>;
   /** The parser's lexicon tables: `widen` reads dictionary compound heads from them. Required when `widen` is on. */
@@ -76,7 +80,9 @@ export type MatchOptions = {
 /** One blank in the query and the target term it binds to. `at` names the place: `verb`, `z`, `d`, `b`, `predicate.<i>`, nested with `/`. */
 export type BlankBinding = { at: string; blank: Term; term: Term };
 
+/** How a target fits a query: the term each query blank binds, and what the match went through to fit. */
 export type Binding = {
+  /** Each blank in the query, with the target term it binds. */
   blanks: BlankBinding[];
   /** The switches the match went through; empty for a match on the claim as said. */
   switches: Switch[];
@@ -532,6 +538,7 @@ export function readingTree(readings: readonly Reading[]): Map<Reading, Parent |
  */
 export type ListStanding = {
   list: StanceList;
+  /** The list's join series (`u`, `ua`, `o`, …), which sets `standing`. */
   series: string;
   standing: "denied" | "excluded" | "ranked" | "inOrder" | "equal" | "listed";
   rank?: number;
@@ -544,6 +551,7 @@ export type PathFrame = {
   frame: Frame;
   /** The reading it sits on (own) or is carried onto (carried). */
   reading: Reading;
+  /** `own`: the reading's own frame; `carried`: a frame a `carriedFrame` link carries onto it. */
   how: "own" | "carried";
   /** carried: the `carriedFrame` link. */
   link?: Link;
@@ -555,6 +563,7 @@ export type PathFrame = {
   term?: Term;
 };
 
+/** The frames a matched reading sits under: the readings that contain it, their frames, and their stance lists. */
 export type FramePath = {
   /** The matched reading and every reading that contains it, outermost first; the matched reading is last. */
   readings: Reading[];

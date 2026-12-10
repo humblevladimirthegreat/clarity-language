@@ -40,6 +40,7 @@ import {
 } from "./tokens.js";
 import type { WordShapeHit } from "./word-shape-rows.js";
 
+/** The error a sentence that does not parse throws, with the parser's own errors in `parserErrors`. */
 export class SentenceParseError extends Error {
   readonly parserErrors: unknown[];
   /** With no rejection id: the reservation row the first word whose shape a row states matches (parse-core.ts). */
@@ -57,7 +58,9 @@ export function tokenIs(token: IToken, ...types: TokenType[]): boolean {
   return types.some((type) => tokenMatcher(token, type));
 }
 
+/** A noun-phrase slot: subject `/z/`, object `/d/`, or extra noun `/b/`. */
 export type NpSlot = "z" | "d" | "b";
+/** The noun-phrase slots, as a run-time list. */
 export const NP_SLOTS = ["z", "d", "b"] as const;
 
 /**
@@ -72,16 +75,20 @@ export type ChainState = "start" | NpSlot | "v" | "g" | "h" | "zFree" | "dFree" 
  * be shared), `closed` otherwise.
  */
 export type UnitEnd = "closed" | "open" | "shared" | "bare";
+/** A sentence-parser rule as Chevrotain gives it: a method with no arguments that returns its CST node. */
 export type ParserRule = ParserMethod<[], CstNode>;
 
 /** How a noun list's join ends (see {@link AgebenSentenceParser.npJoinCloseRule}). */
 export const CLOSE_ENDS = ["Bare", "Open", "Shared", "Closed"] as const;
+/** One noun-list join ending from `CLOSE_ENDS`. */
 export type CloseEnd = (typeof CLOSE_ENDS)[number];
 /** How a list part ends: as its join, `Tagged` by a group tag, and `Grounds…` when its last bar hosts `barl`. */
 export type PartEnd = CloseEnd | "Tagged" | `Grounds${CloseEnd | "Tagged"}`;
+/** Every `PartEnd`, as a run-time list. */
 export const PART_ENDS: PartEnd[] = [...CLOSE_ENDS, "Tagged", ...([...CLOSE_ENDS, "Tagged"] as const).map((end) => `Grounds${end}` as const)];
 /** How a list ends: as its last part (`Closed` covers `Tagged`). */
 export const LIST_ENDS = [...CLOSE_ENDS, ...CLOSE_ENDS.map((end) => `Grounds${end}` as const)] as const;
+/** How a noun list ends, one of `LIST_ENDS`. */
 export type ListEnd = CloseEnd | `Grounds${CloseEnd}`;
 /** Where a list part stands (see {@link AgebenSentenceParser.npCoordPartRule}). */
 export type PartStart = "First" | "Rest" | "Free";

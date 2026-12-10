@@ -1,3 +1,5 @@
+/** Lists the words of a parse that the lexicon does not know, with no file access (the Node wrapper is `lexicon-check.ts`). */
+
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";

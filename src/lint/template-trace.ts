@@ -1,3 +1,8 @@
+/**
+ * Traces the constructions a template or fragment span exercises, by parsing it with sample words
+ * in its slots (details below).
+ */
+
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";

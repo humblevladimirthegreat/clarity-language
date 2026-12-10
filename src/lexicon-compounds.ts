@@ -1,3 +1,8 @@
+/**
+ * Listed compounds (data/lexicon-compounds.csv): reading and writing the CSV, the splits a stem can
+ * take, the row checks, and remapping member roots after a respelling.
+ */
+
 import { escapeCsvField, parseCsv } from "./csv.js";
 import { isExtraNounHook } from "./parse/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
@@ -19,14 +24,21 @@ export type CompoundJoin = "l" | "m" | "n" | "r";
 /** A tail-suffix row has no join: `left + suffix`. */
 export type CompoundRowJoin = CompoundJoin | "";
 
+/** One row of data/lexicon-compounds.csv. */
 export type CompoundRow = {
+  /** The whole compound without its PoS letter: `left + join + right`. */
   stem: string;
+  /** The published root the compound starts with. */
   left: string;
+  /** The joining letter between the members; empty on a tail-suffix row. */
   join: CompoundRowJoin;
   /** A published root, a two-letter extra-noun hook, or (with an empty join) a tail suffix. */
   right: string;
+  /** English label of the concrete sense (`bedroom`). */
   concrete: string;
+  /** English label of the abstract sense (`sanctum`); empty when the compound has none. */
   abstract: string;
+  /** Learner hint built from the members (`bed + ha …`). */
   mnemonic: string;
   /** Core vocabulary: anchor of the checkpoint that introduces this stem; empty when not core. */
   core?: string;

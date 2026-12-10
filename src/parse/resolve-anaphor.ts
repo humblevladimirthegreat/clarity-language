@@ -1,6 +1,9 @@
+/** Binding a resume (**-r**) to its antecedent: the latest earlier word that matches (pronouns.md#resume-r). */
+
 import { type Antecedent, type Ctx, holderRoots, wholeStem } from "./resolve.js";
 import type { LexWord, Pos } from "./types.js";
 
+/** The word of the latest antecedent that passes `pred`, or undefined when none does. */
 export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) => boolean): LexWord | undefined {
   for (let i = antecedents.length - 1; i >= 0; i--) {
     const item = antecedents[i]!;

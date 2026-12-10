@@ -1,3 +1,8 @@
+/**
+ * The parser's Node entry: re-exports the parse, classify, inspect and gloss API, and parses with the lexicon tables
+ * read from `data/`. The site uses `browser.ts` instead, which reads no files.
+ */
+
 import { createClassifyTables, type ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
 import type { ParseOptions, ParseResult } from "./types.js";
@@ -39,6 +44,7 @@ export type * from "./types.js";
 
 let defaultTables: ClassifyTables | null = null;
 
+/** The classify tables built from the published, overlay and compound lexicon files, read once and kept. */
 export function loadDefaultTables(): ClassifyTables {
   if (defaultTables) return defaultTables;
   defaultTables = createClassifyTables(

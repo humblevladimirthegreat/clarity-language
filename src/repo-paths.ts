@@ -1,3 +1,5 @@
+/** Repo paths: the repo root, files under data/, and grammar pages, found the same way from src/ or a dist/ bundle. */
+
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

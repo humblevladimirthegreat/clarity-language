@@ -22,12 +22,12 @@ const USAGE = "usage: npm run realizer-tables -- --write | --check";
 
 /** The tables an entry helper feeds, by the helper's prefix, with the list each one lands in. */
 const LISTS = {
-  frame: { list: "FRAME_ENTRIES", type: "Sourced<FrameEntry>" },
-  detail: { list: "DETAIL_ENTRIES", type: "Sourced<DetailEntry>" },
-  term: { list: "TERM_ENTRIES", type: "Sourced<TermEntry>" },
-  piece: { list: "PIECE_ENTRIES", type: "Sourced<PieceEntry>" },
-  link: { list: "LINK_ENTRIES", type: "Sourced<LinkEntry>" },
-  leaf: { list: "LEAF_ENTRIES", type: "SourcedLeaf" },
+  frame: { list: "FRAME_ENTRIES", type: "Sourced<FrameEntry>", what: "frame" },
+  detail: { list: "DETAIL_ENTRIES", type: "Sourced<DetailEntry>", what: "detail" },
+  term: { list: "TERM_ENTRIES", type: "Sourced<TermEntry>", what: "term" },
+  piece: { list: "PIECE_ENTRIES", type: "Sourced<PieceEntry>", what: "piece" },
+  link: { list: "LINK_ENTRIES", type: "Sourced<LinkEntry>", what: "link" },
+  leaf: { list: "LEAF_ENTRIES", type: "SourcedLeaf", what: "gloss leaf" },
 } as const;
 type Table = keyof typeof LISTS;
 
@@ -73,13 +73,14 @@ function render(output: (typeof OUTPUTS)[number], entries: readonly FoundEntry[]
     ...mine.map((entry) => `import { ${entry.name} as ${aliasOf(entry)} } from "./${basename(entry.file, ".ts")}.js";`),
   ];
   for (const table of output.tables) {
-    const { list, type } = LISTS[table];
+    const { list, type, what } = LISTS[table];
     const items = mine.filter((entry) => entry.table === table);
+    const doc = `/** Every ${what} entry, each with the file and constant that declare it, sorted by file, then name. */`;
     if (!items.length) {
-      lines.push("", `export const ${list}: readonly ${type}[] = [];`);
+      lines.push("", doc, `export const ${list}: readonly ${type}[] = [];`);
       continue;
     }
-    lines.push("", `export const ${list}: readonly ${type}[] = [`);
+    lines.push("", doc, `export const ${list}: readonly ${type}[] = [`);
     for (const entry of items) lines.push(`  { file: "${entry.file}", name: "${entry.name}", get entry() { return ${aliasOf(entry)}; } },`);
     lines.push("];");
   }

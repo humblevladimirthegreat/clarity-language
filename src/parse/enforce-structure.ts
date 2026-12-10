@@ -32,6 +32,7 @@ function enforceBoundRows(placed: Placed, tables: ClassifyTables): void {
   for (const id of ["landmarkLateralBound", "asOfResumeBound", "asOfIntroduceBound"]) enforceAfterRow(id, placed, tables);
 }
 
+/** A join word's series vowels (such as `a` or `ue`), or undefined for any other word. */
 export function series(word: LexWord | undefined): string | undefined {
   return word?.family.kind === "joinMarker" ? word.family.series : undefined;
 }
@@ -116,6 +117,11 @@ export function enforceKindSingular(clause: Clause): void {
   }
 }
 
+/**
+ * Checks a stand-in in an `/h/` unit's hosted `/b/` slot: an evidence channel takes `blarl` (evidentiality.md#evidence-clause),
+ * a likeness or a hooked join may take `blarl`, and otherwise only a clause hinge hosts one, in the stacks it allows.
+ * Throws `standInHost` or `hingeStack`.
+ */
 export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, tables: ClassifyTables): void {
   const hosted = unit.hosted!;
   const host = unit.word;
@@ -175,7 +181,9 @@ function isPlan(word: LexWord): boolean {
 
 /** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
 export const MEMORY_CHANNELS: ReadonlySet<string> = new Set(["evum", "evul", "evur"]);
+/** The `overlay.evidential` forms of the live channel (see {@link MEMORY_CHANNELS}). */
 export const LIVE_CHANNELS: ReadonlySet<string> = new Set(["ugem", "ugel", "uger"]);
+/** The `overlay.evidential` forms of the reported channel (see {@link MEMORY_CHANNELS}). */
 export const REPORTED_CHANNELS: ReadonlySet<string> = new Set(["ebam", "ebal", "ebar"]);
 
 /** A word and what it hosts, as a partner row reads them: the `/b/` after it, the amount after that, and the grounds stand-in. */
@@ -381,7 +389,6 @@ export function enforceDependentContent(clause: Clause): void {
   throw new ConstructionError("dependentStanceOnly", `${dependent.orodo.raw} ${words}`);
 }
 
-/** Checks over one unit list (a clause body or an island): hosts, stand-ins, hooks, as-of counts. */
 function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
   return prev?.kind === "np" && next?.kind === "np" && prev.coord.level === next.coord.level;
 }
@@ -396,6 +403,10 @@ function beforeVerb(units: Unit[], at: number): boolean {
   return !units.slice(0, at).some((u) => u.kind === verb) && units.slice(at + 1).some((u) => u.kind === verb);
 }
 
+/**
+ * Checks over one unit list (a clause body or an island): hosts, stand-ins, hooks, as-of counts.
+ * Throws a `ConstructionError` at the first unit that breaks a rule.
+ */
 export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
@@ -536,6 +547,10 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
   };
 }
 
+/**
+ * Checks a turn's left edge: a call takes no act or polar series on `-n` (speech-moves.md#vocative), and there is at most
+ * one polar word, none before the act word (questions.md#polar-particle). Throws `polarOrder` for the polar order.
+ */
 export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
   // A polar word is one answer or one tag: not two in a row, and not before an act word (questions.md § polar particle).
   // An act or polar series with **-n** names no one to call (speech-moves.md#vocative).

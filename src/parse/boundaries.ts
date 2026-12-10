@@ -18,18 +18,26 @@ export type NestedKind = "member" | "standInDependent" | "slotDependent" | "grou
 /** What might pass into a nested reading. */
 export type BoundaryColumn = "outerFrames" | "holder" | "carryStart" | "carryEnd" | "carried" | "binder" | "boundTag" | "tone";
 
+/** How a cell that passes reaches the nested reading (listed in this file's header). */
 export type BoundaryVia = "copy" | "nesting" | "link" | "resolve" | "sentence";
 
+/**
+ * One cell of the boundary table: whether the column passes into the nested reading and by what route, with the anchor
+ * that states it. `today` marks where the code differs from the stated verdict, or what it does where no page states one.
+ */
 export type BoundaryCell =
   | { verdict: "passes"; via: BoundaryVia; anchor: string; today?: "blocks" }
   | { verdict: "blocks"; anchor: string; today?: never }
   | { verdict: "unstated"; anchor: ""; today: "passes"; via: BoundaryVia }
   | { verdict: "unstated"; anchor: ""; today: "blocks" };
 
+/** One row of the boundary table: a kind of nested reading, its English description, and a cell per column. */
 export type BoundaryRow = { kind: NestedKind; what: string; cells: Record<BoundaryColumn, BoundaryCell> };
 
+/** Every kind of nested reading, in the table's row order. */
 export const NESTED_KINDS: readonly NestedKind[] = ["member", "standInDependent", "slotDependent", "grounds", "island", "quote", "aside"];
 
+/** The table's columns, each with the English of what might pass in. */
 export const BOUNDARY_COLUMNS: Readonly<Record<BoundaryColumn, string>> = {
   outerFrames: "the outer clause's whole-clause frames, the turn's edge frames among them",
   holder: "the outer clause's holder",
@@ -162,6 +170,7 @@ export const BOUNDARIES: readonly BoundaryRow[] = [
 
 const BY_KIND = new Map(BOUNDARIES.map((row) => [row.kind, row]));
 
+/** The boundary table's cell for one kind of nested reading and one column. */
 export function boundaryCell(kind: NestedKind, column: BoundaryColumn): BoundaryCell {
   return BY_KIND.get(kind)!.cells[column];
 }

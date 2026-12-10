@@ -2,6 +2,7 @@
  * Anchor ids a grammar page publishes: explicit `<a id="…">` plus VitePress
  * heading slugs (default mdit-vue `slugify`, or a `{#custom}` heading id).
  */
+
 const rControl = /[\u0000-\u001f]/g;
 const rSpecial = /[\s~`!@#$%^&*()\-_+=[\]{}|\;:"'“”‘’<>,.?/]+/g;
 const rCombining = /[̀-ͯ]/g;
@@ -28,11 +29,15 @@ export function headingText(raw: string): string {
     .trim();
 }
 
+/** A heading of a grammar page, with the id it publishes. */
 export type Heading = {
+  /** Number of `#` marks, 1 to 6. */
   level: number;
+  /** Heading text as rendered, without its `{#custom}` id. */
   title: string;
   /** `{#custom}` id, or the heading slug. Ids must be unique on a page, so VitePress never suffixes one. */
   id: string;
+  /** True when the id comes from a `{#custom}` suffix rather than the slug. */
   custom: boolean;
   /** Offset of the heading line. */
   offset: number;

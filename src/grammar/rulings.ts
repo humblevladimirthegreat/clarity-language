@@ -37,18 +37,25 @@ export const RULINGS_HEADER = [
   "# Merges by union: append lines, never reorder or rewrite one; the audit fills `reviewed` with its date.",
 ];
 
+/** One ledger line as `parseRulings` reads it: its cells, and where it stands in the file. */
 export type Ruling = {
+  /** The line's number in the ledger, from 1. */
   line: number;
+  /** The day the ruling was settled, `YYYY-MM-DD`. */
   date: string;
   /** The plan's filename (`name.md`). */
   plan: string;
   /** A row id (a word rule, a construction row, an every-program rule, `family NAME`), or `page.md#id` for a decision no row holds. */
   target: string;
+  /** The default rule or the kind of decision the ruling applied ({@link RULING_RULES}). */
   rule: RulingRule;
+  /** How sure the agent was: `high`, `medium` or `low` (a `low` ruling is flagged). */
   confidence: (typeof RULING_CONFIDENCES)[number];
+  /** What the audit should weigh first: `flagged`, `load-bearing`, `tentative`; empty for none. */
   marks: RulingMark[];
   /** The date the user reviewed it; empty until then. */
   reviewed: string;
+  /** What was decided, in a clause; a `tentative` ruling's note names the tripwire that would show it faulty. */
   note: string;
 };
 

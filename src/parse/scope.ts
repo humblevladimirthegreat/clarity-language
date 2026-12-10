@@ -20,6 +20,10 @@ import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence } from "./ast-walk.js";
 import type { BodyClause, Clause, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance } from "./types.js";
 
+/**
+ * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
+ * classification table names it (interpreter.md#classification-table). The pair table orders frames by family.
+ */
 export type FrameFamily =
   | "force"
   | "polarity"
@@ -46,6 +50,7 @@ export type FrameFamily =
 /** How far a frame form reaches: only `clause` forms pair. */
 export type FrameReach = "clause" | "adjective" | "list" | "noun" | "word" | "nested";
 
+/** One frame row of the classification table: the frame's family, its reach, and the anchor of the section that teaches it. */
 export type FrameKeyRow = { family: FrameFamily; reach: FrameReach; anchor: string };
 
 /**
@@ -124,6 +129,7 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "reading:greeting": FROM_ROWS,
 };
 
+/** The frame rows of the classification table by key, with the `FROM_ROWS` entries filled from `src/grammar/` (scope-rows.ts). */
 export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = fillFromRows(FRAME_KEY_TABLE, frameKeyRows(), "FRAME_KEYS");
 
 /**
@@ -131,18 +137,23 @@ export const FRAME_KEYS: Readonly<Record<string, FrameKeyRow>> = fillFromRows(FR
  * (questions.md#question), which is still the turn's act.
  */
 const ACT_FRAME_KEYS: ReadonlySet<string> = new Set(["edge:force", "reading:bareQuestion"]);
+/** Whether a frame key is an act word's frame (`edge:force`, `reading:bareQuestion`). */
 export const isActFrameKey = (key: string): boolean => ACT_FRAME_KEYS.has(key);
 
-/** Which member of a family a frame is, where a pair row tells members apart. */
-/** `repeat`: either word of a doubled act word (more-turn-words.md#doubled-act). */
+/**
+ * Which member of a family a frame is, where a pair row tells members apart. `repeat`: either word of a doubled act
+ * word (more-turn-words.md#doubled-act).
+ */
 export type FrameMember = "channel" | "may" | "number" | "residue" | "former" | "repeat";
 
+/** One whole-clause frame of a clause: its family, its classification key, and the word that carries it. */
 export type ScopeFrame = {
   family: FrameFamily;
   /** Its classification-table key (a key of {@link FRAME_KEYS}). */
   key: string;
   /** The word that carries it: text, gloss, and position (`word.at`). */
   word: LexWord;
+  /** Which member of its family the frame is, where a pair row tells members apart. */
   member?: FrameMember;
   /** A holder's stance, NOTIONAL or intention: the frame the holder seam sits on (holder.md#naming-a-holder). */
   holderHost?: true;
@@ -158,6 +169,7 @@ export type ScopeFrame = {
   tone?: ToneRecord;
 };
 
+/** How a pair's order is fixed: by a grammar rule (`rule`), or by the shape of one word (`wordShape`, a holder seam). */
 export type PairKind = "rule" | "wordShape";
 
 /** `over` covers `under`. */
@@ -166,12 +178,15 @@ export type ScopeOrder = { over: ScopeFrame; under: ScopeFrame; kind: PairKind; 
 /** A pair no rule orders yet: no reader, consumer, or host picks an order for it. */
 export type ScopeUnordered = { frames: [ScopeFrame, ScopeFrame]; anchors: string[] };
 
+/** The scope record of one clause: its whole-clause frames and how each two of them are ordered. */
 export type ClauseScope = {
   clause: Clause;
   utteranceIndex: number;
   /** Whole-clause frames in text order. */
   frames: ScopeFrame[];
+  /** The pairs that have an order: one entry per ordered pair, `over` covering `under`. */
   order: ScopeOrder[];
+  /** The pairs whose order is still unsettled; a pair that commutes is in neither list. */
   unordered: ScopeUnordered[];
   /** The record of a turn with no body: its `clause` is empty, and the reader matches it by `utteranceIndex`. */
   bodiless?: true;
@@ -209,6 +224,10 @@ const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.
 
 const TONE = "tone-marks.md#showing-your-tone";
 
+/**
+ * Order two frames of one clause by the pair table and push the result into `scope`: an order, an `unordered` entry,
+ * or nothing when the pair commutes. A holder over its host stance and two tone marks are settled before the table.
+ */
 export function orderPair(a: ScopeFrame, b: ScopeFrame, scope: ClauseScope): void {
   // A holder and the stance, NOTIONAL or intention its seam sits on: fixed by word shape.
   if (a.word === b.word && !a.tone && !b.tone && (a.holderHost || b.holderHost)) {
@@ -247,6 +266,7 @@ export const SCOPE_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until",
 /** A closed hinge's gloss read as the plain hinge it narrows (because-and-iff.md#closed-hinges): `iff.enough` and
  * `iff.needed` are `iff`, `while.only` is a `while` time hinge, `so-that.only` is `so-that`. Any other gloss is itself. */
 const CLOSED_HINGES: Record<string, string> = { "iff.enough": "iff", "iff.needed": "iff", "while.only": "while", "so-that.only": "so-that" };
+/** A hinge gloss read as the plain hinge it narrows (`CLOSED_HINGES`): `iff.enough` is `iff`; any other gloss is itself. */
 export function hingeSense(gloss: string): string {
   return CLOSED_HINGES[gloss] ?? gloss;
 }

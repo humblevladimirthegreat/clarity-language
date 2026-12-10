@@ -41,14 +41,19 @@ export type FindOptions = {
   args: string[];
   queries: FindQuery[];
   paths: string[];
+  /** `--json` or `--count`; `text` when neither is given. */
   output: FindOutput;
   /** `--all`: text output lists every hit instead of `FIND_SHOWN` of them (`output.ts`). */
   all: boolean;
+  /** `--map field=from:to`: the letters to rewrite on matched words. */
   maps: FieldMaps | undefined;
   /** `--replace`, `--order`, `--insert-before`, `--insert-after`, `--delete`: empty when none is given. */
   edits: EditSpec;
+  /** `--write`: patch the files, not a dry run. */
   write: boolean;
+  /** `--tests`: with `--write`, patch test files too. */
   writeTests: boolean;
+  /** `--check-ambiguity`: with `--write`, refuse a patch that gives two trees. */
   checkAmbiguity: boolean;
   /** `--same-clause`: every word of a `--seq` hit sits in one clause. */
   sameClause: boolean;
@@ -67,12 +72,16 @@ export type FindOptions = {
 /** One query of a `--batch` file: only `queries`, `sameClause` and `list` of its options are its own. */
 export type BatchQuery = { label: string; options: FindOptions };
 
+/** One example a query matched: where it is, its text with the hit words marked, and the hit words. */
 export type FindResult = {
   file: string;
   line: number;
+  /** Offset of the example in the file. */
   index: number;
   text: string;
+  /** `text` with each hit word in `[…]`. */
   shown: string;
+  /** The hit words, in word order. */
   words: HitWord[];
   /** Clause numbers of the hit words, ascending, without -1. */
   clauses: number[];
@@ -89,8 +98,11 @@ export type FindFreeGloss = { file: string; line: number; from: string; to: stri
 /** What one file contributes to a pass, in the file's own order. */
 export type FileRecord = {
   results: FindResult[];
+  /** Edit runs: each word change an edit makes. */
   replacements: FindReplacement[];
+  /** Spans an edit could not reach: examples that do not parse, or a test file without `--tests`. */
   skips: FindSkip[];
+  /** Edits left undone for a human: a `--replace` name the word lacks, say. */
   reviews: FindReview[];
   /** `--write` spans that did not reparse; the file's other patches are still written. */
   parseErrors: FindParseError[];

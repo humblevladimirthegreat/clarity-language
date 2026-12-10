@@ -1,3 +1,9 @@
+/**
+ * The `lint:ageben` checks on the Ageben in doc pages: each code word must parse and use lexicon roots,
+ * each code span must parse as its class (sentence, phrase, template, fragment), and bare roots and
+ * native-looking opaque payloads are listed so a retie does not leave them stale.
+ */
+
 import {
   classifiedShape,
   classify,
@@ -278,6 +284,10 @@ export type AgebenSpanClass =
   | "marked-moved"
   | "text-fence";
 
+/**
+ * Why a span fails the whole-span lint: its class did not parse (`sentence`, `phrase`, `template`,
+ * `fragment`), it mixes Ageben and other words, it has an unhosted join, or a fence or marker is wrong.
+ */
 export type AgebenSpanIssueKind =
   | "sentence"
   | "phrase"

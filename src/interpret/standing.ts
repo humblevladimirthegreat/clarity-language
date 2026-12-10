@@ -30,6 +30,7 @@ export type OwnerKind = "told" | "view";
  */
 export type Place = "own" | "content";
 
+/** One row of the standing table: a frame, and what it does to the claim it stands over or hosts. */
 export type StandingRow = {
   /** The row's name, unique in the table. */
   name: string;
@@ -42,7 +43,9 @@ export type StandingRow = {
   when?: (frame: Frame, reading: Reading) => boolean;
   /** What the frame does: a mode, a hand-off to an owner, or nothing (`transparent`). */
   does: Mode | OwnerKind | "transparent";
+  /** The grammar sections that say what the frame does. */
   anchors: readonly string[];
+  /** What those sections say, in one line. */
   why: string;
 };
 

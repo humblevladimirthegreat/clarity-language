@@ -46,10 +46,14 @@ export type RetiedSpan = {
   cls: string;
 };
 
+/** A retied Markdown page: its new text, what changed, and what needs a human. */
 export type RetieMarkdownResult = {
   text: string;
+  /** Each Ageben word respelled. */
   changes: RetieChange[];
+  /** Words left as they were that a human must check (an old root the parser cannot read, say). */
   reviews: RetieReview[];
+  /** Every Ageben span the walk read, rewritten or not. */
   spans: RetiedSpan[];
   /** English names and quoted payloads rewritten after their Ageben. */
   followChanges: RetieChange[];
@@ -59,6 +63,7 @@ export type RetieMarkdownResult = {
   reglossEdits: ReglossEdit[];
 };
 
+/** Options for retieing one Markdown page. */
 export type RewriteOptions = {
   /** Pairs from other pages (a house-cast name in prose where this page has no code for it). */
   follow?: FollowPairs;

@@ -8,6 +8,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { plainText } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
 
+/** One grammar job an English cue can do: a row of a doc table, with the section that teaches it. */
 export type GrammarJob = {
   /** The cue as the table writes it (`could`, `so that`). */
   cue: string;
@@ -21,6 +22,7 @@ export type GrammarJob = {
   source: string;
   /** The cue's place among its row's cues: 0 when the row is mainly for this word. */
   rank: number;
+  /** The learning band of the row's page, for the stage filter. */
   band?: Band;
 };
 

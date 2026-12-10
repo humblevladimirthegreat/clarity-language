@@ -28,6 +28,7 @@ export type WordSlot = { word: LexWord; slot: string; utterance: number };
 /** `reading` is the reading the place sits in; `sentence` the top-level reading (one sentence body) it nests under. */
 export type Placement = { reading: string; sentence: string; place: string; frame?: Frame };
 
+/** Where every word of one parse landed in its readings: the words placed nowhere, twice, or only by a pointer. */
 export type Coverage = {
   /** Every word of the parse, in text order, with its tree slot. */
   words: WordSlot[];

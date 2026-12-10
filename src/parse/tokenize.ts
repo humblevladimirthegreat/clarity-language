@@ -1,3 +1,8 @@
+/**
+ * Turns utterance text into the Chevrotain token stream the sentence parser reads: it splits the text into words and
+ * surface atoms (tone marks, island edges, end marks), parses and classifies the words, and lays each as a token.
+ */
+
 import type { MorphWord } from "./types.js";
 import { classifyAll, markSameRoleWords, type ClassifyTables } from "./classify.js";
 import { lowerNative, toneRunLength, writingSpanEnd } from "./span-scan.js";
@@ -11,6 +16,7 @@ import type { IToken } from "chevrotain";
 import type { LexWord, PunctKind } from "./types.js";
 import { parseWordStream } from "./word.js";
 
+/** One piece of a split utterance: a word's text, an island edge `{` / `}`, a tone mark, or an end mark. */
 export type TokenizeSegment =
   | { kind: "word"; text: string }
   | { kind: "islandEdge"; open: boolean }
@@ -99,6 +105,10 @@ export function sentenceIndexes(segments: TokenizeSegment[]): number[] {
   return out;
 }
 
+/**
+ * The token stream for utterance text: each word parsed and classified against `tables` (a listed citation in a
+ * clause read as a same-role word), with tone marks, island edges and end marks as their own tokens.
+ */
 export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[] {
   const segments = segmentUtterance(text);
   const morphWords = parseMorphWords(segments);
@@ -139,6 +149,7 @@ export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[
   return tokens;
 }
 
+/** Tokens for already classified words, with offsets as if one space separated each word. */
 export function tokensFromLexWords(words: LexWord[]): IToken[] {
   let offset = 0;
   return words.map((word) => {
@@ -148,6 +159,7 @@ export function tokensFromLexWords(words: LexWord[]): IToken[] {
   });
 }
 
+/** A token for one end mark (`.`, `?` or `!`) at `offset`. */
 export function punctToken(punct: PunctKind, offset = 0): IToken {
   const atom: SurfaceAtom = { kind: "punct", punct };
   return surfaceAtomToToken(atom, offset);

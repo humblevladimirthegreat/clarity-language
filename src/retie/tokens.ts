@@ -1,3 +1,8 @@
+/**
+ * The token walks a retie runs on: plain text split into word chunks, Markdown split into code and
+ * prose (with link targets and comments left alone), and the per-word rewrite each chunk gets.
+ */
+
 import { peelWordChunk } from "../parse/peel.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
 import { classifiedShape, type ClassifyTables } from "../parse/classify.js";
@@ -73,13 +78,6 @@ export function rewritePlainTokens(
   });
 }
 
-/**
- * Walk Markdown, rewriting fenced / inline code via `transformCode` and
- * other text via `transformProse`. HTML comments are copied unchanged, except
- * an agent summary's body when `options.summaries` is on.
- * Link labels are walked with the same pair so nested backticks still count.
- * Link targets are copied unchanged.
- */
 /** Where a code chunk came from, for callers that classify whole spans. */
 export type CodeSpanMeta = {
   kind: "inline" | "fence";
@@ -100,6 +98,13 @@ export type TransformMarkdownOptions = {
 
 const SUMMARY_LABEL_RE = /^<!--\s*Agent summary:/;
 
+/**
+ * Walk Markdown, rewriting fenced / inline code via `transformCode` and
+ * other text via `transformProse`. HTML comments are copied unchanged, except
+ * an agent summary's body when `options.summaries` is on.
+ * Link labels are walked with the same pair so nested backticks still count.
+ * Link targets are copied unchanged.
+ */
 export function transformMarkdown(
   input: string,
   baseIndex: number,

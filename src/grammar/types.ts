@@ -154,8 +154,11 @@ export type UnitKind = (typeof UNIT_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
+  /** The word's part-of-speech letter is one of these. */
   letters?: Letter[];
+  /** The word's ending is one of these. */
   endings?: Ending[];
+  /** The word's ending is none of these (`endings`' twin). */
   notEndings?: Ending[];
   /** The word is a member of this inventory set. */
   set?: SetName;
@@ -287,9 +290,11 @@ export type NumberBody = {
    * row's slot and in a `wordShape` the parser reads them as had (enforce-rows.ts).
    */
   decimal?: true;
+  /** A percent (`yo`), read as `decimal` is. */
   percent?: true;
   /** Percentage points (`yu`, written `%*`), apart from percent (`yo`). */
   percentPoints?: true;
+  /** Two or more digit groups, read as `decimal` is. */
   groups?: true;
   /** How many digit groups the body has, `min` to `max` (`max: 0` is none, as in the blank `wrer`). */
   groupCount?: { min?: number; max?: number };
@@ -322,23 +327,33 @@ export type RuleException =
 /** One row per feature: the letters and endings it goes on (the parser reads a rule's letters through `wordRuleAllows`). */
 export type WordRule = {
   id: string;
+  /** The feature in words, as the row's block prints it (`plural -x after the ending`). */
   feature: string;
   /** The rejection id it raises; a rule that gives no word has `noWord` instead. */
   rejection?: RejectionId;
+  /** The part-of-speech letters the feature goes on. */
   letters?: Letter[];
+  /** The endings the feature goes on. */
   endings?: Ending[];
+  /** Exceptions to the rule, each a slot with its own status ({@link RuleException}). */
   exceptions?: RuleException[];
   /** A word rule is a rejection row: `open` or `closed` once it is given a status (`--statuses` lists those without). */
   status?: "open" | "closed";
+  /** The page sentence or sentences the rule rests on (grammar-tables.md#verdicts). */
   cite?: Cites;
+  /** Witnesses the parser must accept (grammar-tables.md#rows). */
   accept: string[];
+  /** Witnesses the parser must reject, each with the row's rejection unless it names its own. */
   reject: Reject[];
 } & RejectionStatus;
 
 /** A partner a word needs, forbids or may take. */
 export type Partner = {
+  /** The side of the host the partner is looked for on. */
   side: "before" | "after" | "both";
+  /** `required`: the rule fails when no partner is found; `forbidden`: it fails when one is; `optional`: it never fails. */
   need: "required" | "forbidden" | "optional";
+  /** `true`: the partner is the next word or unit on its side (past `skip`); `false`: any one on that side within `scope`. */
   adjacent: boolean;
   /** At most this many partners. */
   count?: number;
@@ -390,11 +405,15 @@ export type CountKey = (typeof COUNT_KEYS)[number];
  * the whole scope or by `key`. `{ slot: {}, max: 1, key: "perRole", scope: "unitList" }`: one phrase per role.
  */
 export type Count = {
+  /** What is counted: the words or units this slot picks out (`{}` for any). */
   slot: Slot;
+  /** The fewest the scope may hold; omit for no lower bound. */
   min?: number;
   /** Omit for no upper bound. */
   max?: number;
+  /** What the count is kept by ({@link COUNT_KEYS}); omit for one count over the whole scope. */
   key?: CountKey;
+  /** What the count reads ({@link SCOPES}). */
   scope: Scope;
   /**
    * The count applies only when some unit of the scope is one this slot picks out (a kind subject, a time hinge with an
@@ -473,6 +492,7 @@ export type TemplateScope = "sentence" | "clause" | "list" | "island" | "word";
 export type TemplatePosition = {
   /** Label used in the rendered string and in reports. */
   name: string;
+  /** The word or unit that may stand here. */
   slot?: Slot;
   /** In a `word` template: the spellings this part may take (`x`, `mx`; an ending `l`). */
   spell?: string[];
@@ -482,6 +502,7 @@ export type TemplatePosition = {
   body?: NumberBody;
   /** Any word not picked out by an earlier position (the rest of the clause). */
   rest?: true;
+  /** How many times the position must be filled: `0` makes it optional. */
   min: number;
   /** Omit for no upper bound. */
   max?: number;
@@ -511,6 +532,7 @@ export type SlotTemplate = { scope: TemplateScope; positions: TemplateItem[] };
 export type Reads = {
   /** Classification class: `frame:<family>`, `detail:<kind>`, `label`, `link`, `structure`. */
   class: string;
+  /** The frame family the reading is a frame of (with a `frame:<family>` class). */
   family?: FrameFamily;
   /** The reading part it writes (`edge:hook`, `lexReading:joinRelation`, …). */
   edge?: string;
@@ -525,6 +547,7 @@ export type Reads = {
   classAnchor?: string;
   /** The class row's note (with `classKey` only), on one row per key: no two rows or forms give one key a note. */
   classNote?: string;
+  /** How far the frame form reaches (only `clause` forms pair). */
   reach?: FrameReach;
   /** Where a `g` / `h` detail attaches: the noun it describes, the verb, the whole clause, or the one word next to it. */
   attaches?: DetailAttach;
@@ -594,9 +617,11 @@ export type Reject = string | { text: string; rejection: RejectionId };
  * still misreads it (gloss notation, for someone who knows only the translation prompt's fixed core).
  */
 export type RegistryEntry = {
+  /** The one line for maintainers. */
   summary: string;
   /** `page.md#id`, where that is not the row's first cite. */
   taughtAt?: string;
+  /** The note for the reader, where a careful reader still misreads the construction. */
   reader?: string;
 };
 
@@ -604,6 +629,7 @@ export type RegistryEntry = {
 export type ConstructionRow = {
   /** The construction id, or the rejection id the row enforces. */
   id: string;
+  /** How the parser rule is shaped, which says the fields it runs from ({@link Shape}). */
   shape: Shape;
   /** The registry's one line for the row's `id` as a construction id; a row without it is no registry id ({@link RegistryEntry}). */
   summary?: string;
@@ -613,6 +639,7 @@ export type ConstructionRow = {
   taughtAt?: string;
   /** On a set row (`eachMember`): the registry entry of each member row that has one, by member. */
   memberEntries?: Partial<Record<string, RegistryEntry>>;
+  /** The rejection id the parser raises when the row's rule fails. */
   rejection?: RejectionId;
   /** The word or words the row is about. */
   slots?: Slot[];
@@ -638,7 +665,9 @@ export type ConstructionRow = {
    * On a set row a template with `{member}`, filled for each member row as `memberId` is.
    */
   idKey?: string;
+  /** The partner the row's word needs, forbids or may take (shape `partner`). */
   partner?: Partner;
+  /** Where the row's words may stand, as a slot template. */
   placement?: SlotTemplate;
   /** The positions the rule runs at ({@link POSITIONS}), on a row of shape `placement` or `partner`; omit for `anywhere`. */
   at?: Position[];
@@ -648,6 +677,7 @@ export type ConstructionRow = {
   atOnly?: Partial<Record<Position, AtPosition>>;
   /** A count over a scope, with or without a key. */
   count?: Count;
+  /** What the rule depends on beyond the word and its neighbor ({@link Reach}). */
   reach?: Reach;
   /**
    * A condition on the binding resolve gave the row's word (`enforce-bind-rows.ts`): the rule holds on a binding of
@@ -666,12 +696,15 @@ export type ConstructionRow = {
   whenAct?: ActCondition;
   /** A named test that stays code (shape `predicate`, or a condition no field holds). */
   predicate?: FnName;
+  /** What the reader gives for the construction: its class, its classification key and its reading part. */
   reads?: Reads;
   /** One compare, or an ordered list: the first that applies decides (`["byReferent", "byRoot"]`: by referent when both sides resolve, else by root). */
   compare?: Compare | Compare[];
   /** `compare` keeps the ending (a question's channel value). */
   keepEnding?: true;
+  /** Pairs of templates that read the same, each with its cite. */
   readsAs?: ReadsAs[];
+  /** The form the realizer writes where several mean the same (realizer.md#canonical-choices). */
   prefer?: Preference;
   /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
   solve?: SolverField | SolverField[];
@@ -679,7 +712,9 @@ export type ConstructionRow = {
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
   cite?: Cites;
+  /** Witnesses the parser must accept (grammar-tables.md#rows). */
   accept: string[];
+  /** Witnesses the parser must reject, each with the row's rejection unless it names its own. */
   reject: Reject[];
   /** Pairs that must read the same (`sameReadings`). */
   same?: [string, string][];
@@ -761,6 +796,7 @@ export type SolverField =
   | {
       /** The reading parts the row takes. */
       takes: string[];
+      /** The rule templates the row writes. */
       rules: SolverRule[];
       /** The row writes no rule of its own (it only hosts or gates). */
       noRule?: true;
@@ -770,6 +806,7 @@ export type SolverField =
       table?: TranslationRow;
     }
   | {
+      /** The kept function that writes the row's rules: a key of `SOLVE_FNS` (grammar-tables.md#rows). */
       fn: FnName;
       /** The reading parts the function takes. */
       takes?: string[];
@@ -807,6 +844,7 @@ export type PairSide = FrameRef | { anyOf: FrameRef[]; seam?: true };
 export type PairException = {
   over: PairSide;
   under: PairSide;
+  /** The pair's own rule templates, `noRow` for no solver row today, or `data` for data-driven. */
   rules: SolverRule[] | "noRow" | "data";
   /** Where `under` sits in `over`, when `over` has parts (a hinge's condition or outcome); omit for anywhere. */
   in?: "condition" | "outcome";
@@ -841,12 +879,19 @@ export type MemberEnglish = { set: SetName; member: string; form?: string; engli
 /** A member of a family that a row or a reader tells apart (today's `MemberProfile`). */
 export type MemberRow = {
   id: string;
+  /** The resolve stage's member tag, where pair rows match on it. */
   member?: FrameMember;
+  /** The classification keys that are this member, where a reader matches on the key. */
   keys?: string[];
+  /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
   feeling?: true;
+  /** What the member stays outside of because it stays the speaker's: a holder's view, a frame carried from an earlier statement. */
   escapes?: ("holder" | "carried")[];
+  /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
+  /** The member's own cases against one family each, before the row's text order: it commutes, or its family covers. */
   cases?: { with: FrameFamily; order: "commutes" | "over"; cites: AnchorCite[] }[];
+  /** The page section that teaches the member, `page.md#id`. */
   anchor: string;
   /** How this member wraps what is under it, where it differs from its family's `wrap` (MAY in `stance`). */
   wrap?: Wrap[];
@@ -862,34 +907,57 @@ export type MemberRow = {
 /** What a frame family does: today's `FamilyProfile` plus the forms, the boundary, the carry and the wrap. */
 export type FamilyRow = {
   family: FrameFamily;
+  /** The page section the family row sits in (its block and its trait badge go there), `page.md#id`. */
   anchor: string;
+  /** `edge`: outside the body, on the turn's left edge; `body`: in the body. */
   seat: Seat;
+  /** `text`: the earlier covers the later; `covers`: over everything in its clause; `commutes`: with every frame. */
   order: FamilyOrder;
+  /** The cite of `order` where it is not `text`. */
   orderCite?: AnchorCite;
+  /**
+   * A remark of the speaker's on the claim: it escapes the act word (it stays yours and outside what is asked) and
+   * commutes with another remark. The cite is the page that says it stays outside a question.
+   */
   remark?: AnchorCite;
+  /** What else it stays outside of (a holder's view), each with the cite that says so. */
   escapes?: { holder?: AnchorCite };
+  /** The cite a pair row with the act word over the family cites, where its page states the pair (default: the act edge). */
   underForce?: AnchorCite;
+  /** A holder seam sits on its word: the holder over it is fixed by word shape, citing this. */
   holderSeam?: AnchorCite;
+  /** Its word can carry the holder seam (holder.md#naming-a-holder), and covers every frame its holder owns wherever it sits. */
   seamHost?: true;
   /**
    * The families whose word, right after this family's own word, is its operand: the two words are one frame about just
    * that word, so a frame of those families elsewhere in the clause commutes with it.
    */
   operand?: { families: FrameFamily[]; cite: AnchorCite };
+  /** Two frames of the family have a pair row of their own. */
   self?: true;
+  /** Extra cites a text-order pair row cites: against each `with` family (default: every family), never against `except`. */
   textCites?: { cites: AnchorCite[]; with?: FrameFamily[]; except?: FrameFamily[] }[];
+  /** The members a row or a reader tells apart. */
   members?: MemberRow[];
+  /** The family never pairs (interpreter.md#pair-table). */
   never?: true;
   /**
    * The forms that are this family (today's `FRAME_KEYS` rows). An empty `anchor` is the one key whose page has no
    * section for it (`lexReading:unknown`); `note` is the key's classification note.
    */
   forms: { key: string; reach: FrameReach; anchor: string; inShortReply?: "carried" | "dropped"; note?: string }[];
+  /** The column of the boundary table (boundaries.ts) whose cells say whether the family's frames pass into a nested reading. */
   boundaryColumn: Extract<BoundaryColumn, "outerFrames" | "holder" | "binder" | "tone">;
   /** The cells of `boundaryColumn` that this family's page states, one per nested kind. */
   boundaryCells?: BoundaryCellRow[];
+  /**
+   * The discourse slot that carries the family's frame on to later sentences, and the members it carries (omit
+   * `members` for all of them).
+   */
   carries?: { slot: "carriedFrame" | "supposition"; members?: string[]; cite: AnchorCite };
+  /** Whether the family's frame carries into a short reply or drops from it (a form may state its own); read-reply.ts decides it today. */
   inShortReply: "carried" | "dropped";
+  /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
   /** Whether it changes what a question asks. */
   asks?: true;
@@ -913,7 +981,9 @@ export type GrammarFile = {
   wordRules?: WordRule[];
   constructions?: ConstructionRow[];
   families?: FamilyRow[];
+  /** Rules of every solver program, belonging to no construction. */
   everyProgram?: EveryProgramRule[];
+  /** Pairs of frames that do not compose by their wraps. */
   pairExceptions?: PairException[];
   /** How a frame is named as a `FrameRef`, for the pair guards. */
   frameRefs?: FrameRefRow[];

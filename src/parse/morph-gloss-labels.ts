@@ -37,6 +37,7 @@ function isNameEnding(ending: Ending | undefined): boolean {
   return ending === "n" || ending === "ln";
 }
 
+/** Written span bracket → its gloss label: `[` cite, `(` aside, `<` opaque ([spans.md](../../docs/grammar/beginner/spans.md#writing)). */
 export const WRITTEN_SPAN: Record<string, string> = { "[": "CITE", "(": "ASIDE", "<": "OPAQUE" };
 
 /** Range hooks between two same-role words (ranges.md#ranges): -m `.approx`, -n `.named`, -r `some.`. */
@@ -63,6 +64,7 @@ const HOOK_SPAN: Record<string, string> = {
   aor: "some.taking-turns",
 };
 
+/** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
 export function hookLabel(form: string, ctx: MorphGlossContext): string {
   switch (ctx.hookJob) {
     case "span":
@@ -88,6 +90,7 @@ export function hookedJoinHookLabel(hook: string, pos: Pos | undefined): string 
   return HOOK_EXTRA_NOUN[hook] ?? hook;
 }
 
+/** A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or plain join (glosses.md § Underspecification and joins). */
 export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
   const family = word.family;
   if (family.kind !== "joinMarker") return "join";
@@ -358,6 +361,7 @@ function stanceNumberLabel(stem: NumberStem): string | null {
   return null;
 }
 
+/** A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else marker, exponent and digits (glosses.md § Round trip). */
 export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   const exp = stem.digitlessExp;
   if (pos === "th") {
@@ -435,6 +439,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   return [String(stem.marker), exp, body].filter(Boolean).join("-");
 }
 
+/** The gloss pieces of a mid-word `x` word, by family: role, hook prefix, sake, ability, greeting, scope, numeric, holder, lateral (glosses.md § Mid-word `x` families). */
 export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexWord): string[] {
   const family = word.family;
   if (family.kind !== "x") return [];
@@ -577,6 +582,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
   );
 }
 
+/** A written span's payload as its gloss, or the given name when the payload is a house-cast root (glosses.md § House-cast given names). */
 export function writingSpanLabel(
   word: LexWord,
   tables: ClassifyTables,
@@ -591,6 +597,7 @@ export function writingSpanLabel(
   return payload;
 }
 
+/** A content word's gloss body: its overlay, compound, linker or root senses, several roots joined by `-x-`. */
 export function contentBody(word: LexWord, roots: string[], tables: ClassifyTables): string {
   if (word.overlay) return overlayLabel(word.overlay);
   if (word.dictionaryCompound) {
@@ -661,6 +668,7 @@ export function roleStemPieces(
   });
 }
 
+/** One root's English for the gloss, picked by ending, part letter and options: name, pronoun, sake, packed role English, or lexicon sense (glosses.md § Senses are separate roots). */
 export function rootSense(
   root: string,
   ending: Ending | undefined,

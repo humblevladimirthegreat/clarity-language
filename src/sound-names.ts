@@ -21,14 +21,18 @@ export const SOUND_NAME_GROUPS: Readonly<Record<SoundNameGroup, string>> = {
   vowels: "Vowel names",
 };
 
+/** One row of data/sound-names.csv: a digit syllable or a letter name. */
 export type SoundNameRow = {
   group: SoundNameGroup;
+  /** The syllable or name as written (`ba`). */
   form: string;
   /** The digit or letter the form names. */
   reading: string;
   /** English cue from the page table; empty for digits. */
   cue: string;
+  /** `page.md#id`: the section that teaches the form. */
   anchor: string;
+  /** `page.md#id` of the checkpoint whose Practice unlocks the card. */
   checkpoint: string;
 };
 

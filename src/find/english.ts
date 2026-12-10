@@ -17,17 +17,21 @@ import { posEnglishLemmaList, type PublishedRow } from "../lexicon-search.js";
 export const ENTRY_KINDS = ["gloss", "example", "table", "practice", "root"] as const;
 export type EntryKind = (typeof ENTRY_KINDS)[number];
 
+/** One English–Ageben pair found in the docs or the published lexicon, with the section it sits in. */
 export type EnglishEntry = {
   /** English as the doc writes it (markdown kept). */
   english: string;
   /** Ageben form the English is paired with. */
   form: string;
+  /** Where the pair came from: an inline gloss, a doc example, a table row, a practice item, or a lexicon root. */
   kind: EntryKind;
   page: string;
   /** 1-based line. */
   line: number;
+  /** The enclosing section's slug and title; for a root, the root and its emoji with the root. */
   slug: string;
   title: string;
+  /** The page's learning band. */
   band?: Band | undefined;
   /** Search tokens of `english`. */
   tokens: string[];

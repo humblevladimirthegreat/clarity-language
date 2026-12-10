@@ -18,7 +18,9 @@ export type ClosedWordKind = (typeof CLOSED_WORD_KINDS)[number];
 
 export const CLOSED_WORDS_FILE = "closed-words.csv";
 
+/** One row of data/closed-words.csv. */
 export type ClosedWordRow = {
+  /** The word as written (`uwen`). */
   form: string;
   /** English reading, with `*…*` markup. */
   english: string;

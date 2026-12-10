@@ -95,32 +95,48 @@ export function contextTokens(text: string, tables: ClassifyTables): IToken[] {
   return withLexiconClosedRoots(tables.published, () => enforceTones(tokenizeUtterance(text, tables)).tokens);
 }
 
+/**
+ * One example that shows a row's decision: the text with the decided token in `«…»`, its file, and the decision's ahead.
+ */
 export type ContextSample = { text: string; file: string; ahead: number };
 
 /** One row of the report: a pass's decision from one type to another. */
 export type ContextRow = {
+  /** `pass from→to`: the row's id in the saved counts. */
   key: string;
   pass: string;
   from: string;
   to: string;
+  /** How many decisions the row holds, over all examples. */
   count: number;
+  /** How many distinct example texts hold at least one of the decisions. */
   texts: number;
+  /** How many decisions fall in each ahead bucket. */
   buckets: Record<AheadBucket, number>;
+  /** How many decisions needed every token to the end of the sentence (ahead above 0) before they settled. */
   toEnd: number;
+  /** The largest ahead among the decisions. */
   max: number;
   /** Where the row's decisions settle; not in the saved counts. */
   settles: Settles;
+  /** Up to three examples, the ones with the largest ahead first. */
   samples: ContextSample[];
 };
 
+/** The ranges of ahead the report counts decisions in, as table columns. */
 export const AHEAD_BUCKETS = ["0", "1", "2", "3-5", "6+"] as const;
+/** One of {@link AHEAD_BUCKETS}. */
 export type AheadBucket = (typeof AHEAD_BUCKETS)[number];
 
+/** Returns the bucket an ahead count falls in. */
 export function aheadBucket(ahead: number): AheadBucket {
   if (ahead <= 2) return String(ahead) as AheadBucket;
   return ahead <= 5 ? "3-5" : "6+";
 }
 
+/**
+ * The result of {@link walkContext}: how many distinct examples it read, the ones that failed to tokenize, and the rows.
+ */
 export type ContextWalk = { examples: number; skipped: string[]; rows: ContextRow[] };
 
 /** Mark the decided token in a sample: the tokens with `«…»` around the one at `at`. */
@@ -187,6 +203,7 @@ export function contextCounts(walk: ContextWalk): Record<string, number> {
   return out;
 }
 
+/** Lists every count that differs between two saved count sets as `key: before → after`, or `No change.`. */
 export function diffContextCounts(before: Record<string, number>, after: Record<string, number>): string[] {
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
   const lines = keys

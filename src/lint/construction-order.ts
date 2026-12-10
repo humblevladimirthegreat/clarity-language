@@ -55,6 +55,7 @@ export function constructionCoverageGaps(
   return gaps;
 }
 
+/** What {@link learningOrderFindings} found: the learning-order check's failures, and forward links to report. */
 export type LearningOrderFindings = {
   /** `id  →  anchor` for home anchors that resolve to no heading. */
   unresolved: string[];

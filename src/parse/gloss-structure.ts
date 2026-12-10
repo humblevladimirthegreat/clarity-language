@@ -29,6 +29,7 @@ import type {
   BoundJoin,
 } from "./types.js";
 
+/** One node of a line's phrase-bracket tree: a word (`i` is its index in the line), a `[ … ]` group, or sentence punctuation. */
 export type GlossNode =
   /** `named`: the word's own `.named` is carried by an enclosing `NAME[…]`. */
   | { t: "leaf"; i: number; named?: boolean }
@@ -465,8 +466,10 @@ export function tokenGlossTree(words: LexWord[], braces: number[]): GlossNode[] 
   return root;
 }
 
+/** Renders one word leaf of the tree as gloss text. */
 export type RenderLeaf = (node: Extract<GlossNode, { t: "leaf" }>) => string;
 
+/** Gloss text for a list of nodes: leaves through `leaf`, groups as `label[ … ]`, joined by ` | `. */
 export function renderGlossNodes(nodes: GlossNode[], leaf: RenderLeaf): string {
   return nodes.map((n) => renderNode(n, leaf)).join(" | ");
 }
@@ -499,6 +502,7 @@ export function unwrapLoneBracket(line: string): string {
   return line.slice(1, -1);
 }
 
+/** The bracket marks shown before (`open`) and after (`close`) one word. */
 export type WordBrackets = { open: string[]; close: string[] };
 
 /**

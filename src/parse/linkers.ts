@@ -1,5 +1,5 @@
 /**
- * The closed set of `/x/` sentence linkers ([dependents.md § Sentence linkers](../../docs/grammar/sentence-linkers.md#sentence-linkers)).
+ * The closed set of `/x/` sentence linkers ([dependents.md § Sentence linkers](../../docs/grammar/intermediate/sentence-linkers.md#sentence-linkers)).
  * Keyed by root + ending: **-m** is the default link (the root's abstract sense), **-l** a firm link
  * where one is taught. Every other `/x/` content word sets the topic (topic.md#topic): **-l** / **-m** / **-n**
  * introduce it and **-r** returns to it, so none of those is listed.
@@ -7,6 +7,7 @@
 import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "./types.js";
 
+/** The published sentence linkers, root + ending to their English tag (sentence-linkers.md#sentence-linkers). */
 export const LINKER_ENGLISH: Record<string, string> = {
   [`${CLOSED.east}m`]: "therefore",
   [`${CLOSED.east}l`]: "it-follows",
@@ -19,7 +20,6 @@ export const LINKER_ENGLISH: Record<string, string> = {
   [`${CLOSED.fries}m`]: "by-the-way",
 };
 
-/** English tag of a published linker, or undefined when this `/x/` word is not one. */
 /** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
   const family = word.family;
@@ -27,6 +27,7 @@ export function isTopicCompound(word: LexWord): boolean {
   return family.xFamily === "role" || family.xFamily === "compound" || family.xFamily === "numeric";
 }
 
+/** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord): string | undefined {
   if (word.pos !== "x" || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
   return LINKER_ENGLISH[word.family.roots[0]! + word.ending];

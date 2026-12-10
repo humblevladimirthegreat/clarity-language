@@ -22,6 +22,10 @@ import { NP_HEAD, wOf, wTargetOfHead, type NpSlot, type ParserRule } from "../se
 import type { GrammarParser } from "../sentence-grammar.js";
 import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs } from "./modifier-rules.js";
 
+/**
+ * Defines the package rules on the sentence parser: as-of and likeness `/w/` pairs, the `/ɡ/` package variants by
+ * where they stand, bound joins, shared adjectives and shared scales. Called once from the parser's constructor.
+ */
 export function definePackageRules(p: GrammarParser): void {
   /** An as-of `/w/` and its bound, by the adjective it grades (`asOfWPair` before any plain adjective). */
   p.asOfWPairs = Object.fromEntries(
@@ -129,6 +133,10 @@ export function npPackageRule(p: GrammarParser, level: NpSlot, variant: "Package
   );
 }
 
+/**
+ * Parses a noun package's body: an optional `gl-` adjective, one of the given heads, the adjectives after it, and the tag
+ * the `tagged` option asks for. Shared by the noun package rules and the citation rule (unit-rules.ts).
+ */
 export function npPackageBody(p: GrammarParser,
   heads: { type: TokenType; label: string | undefined }[],
   { gl, tag, tagged = "none" }: { gl: ParserRule; tag?: TokenType; tagged?: "none" | "optional" | "required" },

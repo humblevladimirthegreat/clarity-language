@@ -20,6 +20,9 @@ type RetiredId = Exclude<
 /** A retired shape: the decision that closed it, and the test on an `/h/` unit. */
 type Retired = { decision: string; hUnit: (unit: HUnit) => boolean };
 
+/**
+ * The retired `/h/`-unit shapes, by rejection id: each row's decision and its test, run by {@link enforceRetiredHUnit}.
+ */
 export const RETIRED: Record<RetiredId, Retired> = {
   // WHEREAS hosts no noun: *despite* weighs a thing against an expectation, and an expectation is in a mind, so it is
   // `thezem` + a `bl-` noun only (dependents.md#hinges). `hezem` takes a stand-in.

@@ -35,6 +35,7 @@ export const WORD_CLASSES = [
 ] as const;
 export type WordClass = (typeof WORD_CLASSES)[number];
 
+/** One tagged English word: its lemma and word class in context, and the marks the detectors read. */
 export type TaggedTerm = {
   /** The word as written (after contractions are expanded). */
   text: string;
@@ -42,6 +43,7 @@ export type TaggedTerm = {
   normal: string;
   /** Dictionary form in context (`went` → `go`, `children` → `child`). */
   lemma: string;
+  /** The word class in context, after the helper's own corrections to the tagger. */
   cls: WordClass;
   /** The library's own tags, for display and tests. */
   tags: string[];
@@ -53,7 +55,7 @@ export type TaggedTerm = {
   initial?: boolean;
   /** The reading came from a `word/n` suffix, not the tagger. */
   forced?: boolean;
-  /** Verbs: `past`, `present` or `future` read off this word alone. */
+  /** Verbs: `past` or `present`, read off this word alone (the clause's future is in `ClauseFeatures`). */
   tense?: "past" | "present";
   /** Verbs and adjectives used as nouns: `-ing`, `-ed` participle, or `-er` doer shape. */
   shape?: "ing" | "ed" | "or";
@@ -64,10 +66,13 @@ export type TaggedTerm = {
   ordinal?: boolean;
 };
 
+/** What the clause's verbs say as a whole: tense, aspect, modals, negation, and question. */
 export type ClauseFeatures = {
+  /** The first verb's tense; `future` when a modal is *will* or *shall*. */
   tense?: "past" | "present" | "future";
   perfect?: boolean;
   progressive?: boolean;
+  /** The clause has *used to* + verb. */
   usedTo?: boolean;
   /** Modal verbs in the clause (`can`, `could`, `must`, …), lowercase. */
   modals: string[];

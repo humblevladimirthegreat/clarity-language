@@ -7,6 +7,7 @@
  */
 import { pageBand } from "./learning-order.js";
 
+/** Id of one wording rule; {@link RULE_FIX} says what each asks for. */
 export type ProseRule =
   | "link-filename"
   | "throat-clearing"

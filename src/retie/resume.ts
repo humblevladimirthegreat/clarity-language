@@ -1,3 +1,5 @@
+/** Resume words in a retie: how the old spellings read a word, and the stem roots a later **-r** respells with. */
+
 import type { Ending, MorphWord, MorphWordFamily } from "../parse/types.js";
 
 /**
@@ -22,6 +24,7 @@ export function antecedentStemRoots(word: StemWord): string[] {
   return contentStemRoots(word);
 }
 
+/** The roots of a word's stem: a content word's roots, both sides of a compound, a numeric `x` word's right roots; else none. */
 export function contentStemRoots(word: StemWord): string[] {
   const family = word.family;
   if (family.kind === "content") return family.roots;

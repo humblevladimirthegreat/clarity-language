@@ -58,6 +58,7 @@ import { QUOTE_TERMS as terms_quote_QUOTE_TERMS } from "./terms-quote.js";
 import { SPECIAL_TERMS as terms_special_SPECIAL_TERMS } from "./terms-special.js";
 import { THING_TERMS as terms_thing_THING_TERMS } from "./terms-thing.js";
 
+/** Every frame entry, each with the file and constant that declare it, sorted by file, then name. */
 export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
   { file: "src/realize/frames-acts.ts", name: "ATTITUDE_FRAMES", get entry() { return frames_acts_ATTITUDE_FRAMES; } },
   { file: "src/realize/frames-acts.ts", name: "CALL_FRAMES", get entry() { return frames_acts_CALL_FRAMES; } },
@@ -72,6 +73,7 @@ export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
   { file: "src/realize/frames-zone.ts", name: "CONTRARY_FRAMES", get entry() { return frames_zone_CONTRARY_FRAMES; } },
 ];
 
+/** Every detail entry, each with the file and constant that declare it, sorted by file, then name. */
 export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
   { file: "src/realize/details-adverb.ts", name: "ADVERB_DETAILS", get entry() { return details_adverb_ADVERB_DETAILS; } },
   { file: "src/realize/details-aside.ts", name: "ASIDE_DETAILS", get entry() { return details_aside_ASIDE_DETAILS; } },
@@ -83,6 +85,7 @@ export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
   { file: "src/realize/details-relation.ts", name: "RELATION_DETAILS", get entry() { return details_relation_RELATION_DETAILS; } },
 ];
 
+/** Every term entry, each with the file and constant that declare it, sorted by file, then name. */
 export const TERM_ENTRIES: readonly Sourced<TermEntry>[] = [
   { file: "src/realize/terms-blank.ts", name: "BLANK_TERMS", get entry() { return terms_blank_BLANK_TERMS; } },
   { file: "src/realize/terms-clause.ts", name: "CLAUSE_TERMS", get entry() { return terms_clause_CLAUSE_TERMS; } },
@@ -95,6 +98,7 @@ export const TERM_ENTRIES: readonly Sourced<TermEntry>[] = [
   { file: "src/realize/terms-thing.ts", name: "THING_TERMS", get entry() { return terms_thing_THING_TERMS; } },
 ];
 
+/** Every piece entry, each with the file and constant that declare it, sorted by file, then name. */
 export const PIECE_ENTRIES: readonly Sourced<PieceEntry>[] = [
   { file: "src/realize/body-details.ts", name: "DETAILS_AFTER_PIECE", get entry() { return body_details_DETAILS_AFTER_PIECE; } },
   { file: "src/realize/body-details.ts", name: "DETAILS_BEFORE_PIECE", get entry() { return body_details_DETAILS_BEFORE_PIECE; } },
@@ -113,6 +117,7 @@ export const PIECE_ENTRIES: readonly Sourced<PieceEntry>[] = [
   { file: "src/realize/body-links.ts", name: "RESUMES_PIECE", get entry() { return body_links_RESUMES_PIECE; } },
 ];
 
+/** Every link entry, each with the file and constant that declare it, sorted by file, then name. */
 export const LINK_ENTRIES: readonly Sourced<LinkEntry>[] = [
   { file: "src/realize/link-answer.ts", name: "ANSWER_LINKS", get entry() { return link_answer_ANSWER_LINKS; } },
   { file: "src/realize/link-carried.ts", name: "CARRIED_FRAME_LINKS", get entry() { return link_carried_CARRIED_FRAME_LINKS; } },

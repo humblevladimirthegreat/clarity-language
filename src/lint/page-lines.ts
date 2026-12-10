@@ -27,14 +27,21 @@ export type HeadingLines = {
   lines: number;
 };
 
+/** Line counts of one grammar page, as {@link countPageLines} returns them. */
 export type PageLineCount = {
+  /** All lines, less a read-by block before the H1. */
   lines: number;
+  /** Lines outside Practice and See also sections. */
   teach: number;
+  /** Lines in Practice sections. */
   practice: number;
+  /** Lines in `## See also` sections. */
   seeAlso: number;
   /** Taught `###` headings, not counting Practice. */
   S: number;
+  /** Front matter `band:`, when the page has one. */
   band?: Band | undefined;
+  /** Each taught `###` heading, with the lines up to the next heading at its level or higher. */
   headings: HeadingLines[];
 };
 

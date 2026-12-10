@@ -1,3 +1,9 @@
+/**
+ * The morph-gloss lint: each morph line in a teach block, table, or translation exercise must match
+ * the parser's morph for its Ageben, and an example with loose English needs a morph line unless the
+ * parser's morph already matches that English.
+ */
+
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { compareMorphGloss, extractExampleBlocks, extractTeachBlocks, looksLikeMorphLine, morphRedundantWithLoose } from "../parse/morph-gloss-blocks.js";
@@ -84,6 +90,7 @@ export function extractMorphPairs(markdown: string): MorphPair[] {
   return pairs;
 }
 
+/** What {@link lintMorphGlossMarkdown} found on a page, with counts of what it checked. */
 export type MorphGlossLintResult = {
   findings: MorphGlossFinding[];
   /** Morph-gloss pairs compared to the parser (teach blocks, tables, exercises). */

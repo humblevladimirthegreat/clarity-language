@@ -14,6 +14,10 @@ function sentenceParser(): AgebenSentenceParser {
   return (parserInstance ??= new AgebenSentenceParser());
 }
 let lastCst: CstNode | undefined;
+/**
+ * Parse a token stream into utterances: retype tokens by context, run the sentence grammar, build the AST and give
+ * each in-clause hook its job. Throws `SentenceParseError` when the grammar rejects the tokens.
+ */
 export function parseSentenceTokens(input: IToken[]): ParseResult {
   const tokens = markContext(input);
   const parser = sentenceParser();

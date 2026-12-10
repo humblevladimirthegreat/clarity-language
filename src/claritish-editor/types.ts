@@ -12,12 +12,17 @@ export type EditorLesson = {
   learn: string;
 };
 
+/** One cue row (claritish-editor-data.md#cues): its patterns, and the card it opens. */
 export type EditorTrigger = MatchTrigger & {
+  /** Id of the question flow the card opens. */
   flow: string;
   /** Preselected answers (question id → choice value) that differ from each question's first choice. */
   defaults: Record<string, string>;
+  /** Where the drop-in goes (claritish-editor-data.md#placement). */
   placement: Placement;
+  /** What sits between the English and the drop-in: a space, a comma, or a new sentence. */
   joiner: Joiner;
+  /** The lesson's examples leave the English cue out, so placing the drop-in removes the cue words. */
   dropCue: boolean;
   /** One sentence of the lesson's gap, in Markdown (italics kept). */
   gap: string;
@@ -25,8 +30,11 @@ export type EditorTrigger = MatchTrigger & {
   mirror: [string, string];
 };
 
+/** One answer to a flow question. */
 export type EditorChoice = {
+  /** What the answer records, keyed by the question id in `when` and `defaults`. */
   value: string;
+  /** What the card shows, unless `labels` has one for the earlier answers. */
   label: string;
   /**
    * `owned-noun`: offered only when the sentence has an owned noun phrase (*my coat*).
@@ -57,10 +65,13 @@ export type EditorPiece = {
 
 /** One way to spell the flow's drop-in: the first form whose `when` the answers match. */
 export type EditorForm = {
+  /** The answers this form needs (question id → choice value); absent, it matches any answers. */
   when?: Record<string, string>;
+  /** Overrides the trigger's placement for this form. */
   placement?: Placement;
   /** Joined with nothing: a space between words is a piece of its own. */
   pieces: EditorPiece[];
+  /** The form's parts in English, from the sheet; empty and `default` values are dropped. */
   gloss: EditorPiece[];
   /** Show the word part by part, as the cheat sheet does (the feelings composer). */
   breakdown?: boolean;
@@ -111,12 +122,15 @@ export type PracticeItem = {
   forms: string[];
 };
 
+/** Everything the editor page loads: lessons, cues, flows, commands, and practice items. */
 export type EditorData = {
   /** Lessons with cues, in track order. */
   lessons: EditorLesson[];
+  /** Every cue row that raises something (exempt rows left out). */
   triggers: EditorTrigger[];
   /** Every form a flow can produce, and its English: `indexForms(flows)`. */
   flows: Record<string, EditorFlow>;
+  /** The slash commands, each opening a flow with no English cue. */
   commands: EditorCommand[];
   /** Answers an emotion word preselects on the feelings card (*confused* → `sake=understanding`). */
   wordDefaults: Record<string, Record<string, string>>;

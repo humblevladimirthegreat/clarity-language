@@ -20,6 +20,7 @@ import type { LexWord, ParseResult, Unit } from "./types.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "span", "resume", "zone"] as const;
+/** One hook job (`HOOK_JOBS`), as listed in this file's header. */
 export type HookJob = (typeof HOOK_JOBS)[number];
 
 /** A range end's kind by its number marker (`spanEndpointKind`). */
