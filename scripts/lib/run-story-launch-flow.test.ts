@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Story, StoryState } from "./backlog.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedState } from "./backlog-store-seed.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { phaseOf, stopOf } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
@@ -100,6 +100,14 @@ const launchArgs = (id: string, extra: { again?: boolean; ceiling?: number | nul
 
 /** A launch that fired: the `cloud` part `cloud-fired` leaves with the fakes' session and clock. */
 const FIRED = { session: "session_new", url: "https://claude.ai/code/session_new", fired: "2026-12-07T10:00:00.000Z" };
+
+/** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
+function seedPark(root: string, id: string, phase: string): void {
+  const dumped = storeFor(root).dump();
+  const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
+  const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+  seedDump(root, { stories: { ...dumped.stories, [id]: { ...(dumped.stories[id] as object), life: { ...life, park } } }, epics: dumped.epics });
+}
 
 describe("run-story launch", () => {
   let root = mainCheckout("");
@@ -210,7 +218,8 @@ describe("run-story launch", () => {
 
     rmSync(join(root, "tmp"), { recursive: true, force: true });
     seedCloud(root, "a", null);
-    seedState(root, "s", { phases: ["1"], phase: "1", stop: { reason: "an open decision", at: "2026-12-06T09:00:00.000Z", parked: true } });
+    seedState(root, "s", { phases: ["1"], phase: "1" });
+    seedPark(root, "s", "1");
     const v = fakes();
     assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
     assert.deepEqual(v.fires, ["a"]);

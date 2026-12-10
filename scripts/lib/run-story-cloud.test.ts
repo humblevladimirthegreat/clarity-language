@@ -27,6 +27,14 @@ const P2: StoryState = { phases: ["1", "2"], phase: "2", rest: false, finished: 
 const ENDING: StoryState = { phases: ["1", "2"], phase: "2", finished: ["1", "2"] };
 const held = { by: ["x", "y"], why: "epic e.md under way", since: "2026-12-07T09:00:00.000Z", ceiling: 3 };
 
+/** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
+function seedPark(root: string, id: string, phase: string): void {
+  const dumped = storeFor(root).dump();
+  const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
+  const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+  seedDump(root, { stories: { ...dumped.stories, [id]: { ...(dumped.stories[id] as object), life: { ...life, park } } }, epics: dumped.epics });
+}
+
 describe("run-story-cloud", () => {
   let root = "";
   beforeEach(() => {
@@ -120,10 +128,11 @@ describe("run-story-cloud", () => {
     });
     assert.deepEqual(cloudLines([view]), [`cloud: a ${URL}, fired ${FIRED}, watcher not watched, branch stopped at P2, stop: stopped on run/a: verify failed`]);
 
-    seedState(root, "p", { ...ENDING, stop: { reason: "park", at: "2026-12-07T10:30:00.000Z", parked: true }, stops: 1 }, "finishing");
+    seedState(root, "p", { ...ENDING }, "finishing");
+    seedPark(root, "p", "2");
     seedCloud(root, "p", { ...copied, stop: "parked on run/p: park" });
     const parked = viewOf(backlog, "p");
-    assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: "park", at: COPIED });
+    assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: null, at: COPIED });
     assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch parked at retro, stop: parked on run/p: park`]);
   });
 

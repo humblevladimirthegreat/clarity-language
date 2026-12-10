@@ -18,7 +18,7 @@ function backlog(): Backlog {
 
 const ids = (stories: readonly Story[]): string[] => stories.map((s) => s.id).sort();
 const stateFrom = (states: Record<string, StoryState>) => (s: Story): StoryState => states[s.id] ?? {};
-const stopped = (parked: boolean): StoryState => ({ stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z", ...(parked ? { parked: true } : {}) } });
+const stopped = (): StoryState => ({ stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
 /** A phase's park of one decision, answered and lifted when `lifted`. */
 function park(lifted: boolean): Park {
   const answer = { text: "yes", accepted: true, at: "2026-12-02T00:00:00Z" };
@@ -45,20 +45,19 @@ describe("underWayNow", () => {
     assert.deepEqual(u.cloud, []);
   });
 
-  it("carries on with a stopped story of each open status, and with none parked", () => {
-    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped(false))), new Set()).inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
-    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped(true))), new Set()).inSlot), []);
+  it("carries on with a stopped story of each open status", () => {
+    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(stopped())), new Set()).inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
   });
 
   it("carries on with no story whose record holds an open park, stopped too or not, and with one whose park is lifted", () => {
     assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(parked(false))), new Set()).inSlot), []);
-    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every({ ...stopped(false), ...parked(false) })), new Set()).inSlot), []);
+    assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every({ ...stopped(), ...parked(false) })), new Set()).inSlot), []);
     assert.deepEqual(ids(underWayNow(backlog(), [], stateFrom(every(parked(true))), new Set()).inSlot), ["s-finishing", "s-planned", "s-running"]);
   });
 
   it("keeps a story of each open status the lock or the cloud names, and drops a done one", () => {
     const all = STORY_STATUSES.map((s) => `s-${s}`);
-    const inLock = underWayNow(backlog(), all, stateFrom(every(stopped(true))), new Set());
+    const inLock = underWayNow(backlog(), all, stateFrom(every(stopped())), new Set());
     assert.deepEqual(ids(inLock.inSlot), ["s-finishing", "s-planned", "s-running", "s-todo"]);
     const inCloud = underWayNow(backlog(), [], stateFrom({}), new Set(all));
     assert.deepEqual(ids(inCloud.cloud), ["s-finishing", "s-planned", "s-running", "s-todo"]);
