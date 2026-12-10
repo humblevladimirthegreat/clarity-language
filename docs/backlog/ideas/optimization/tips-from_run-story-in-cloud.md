@@ -1,7 +1,7 @@
 # Tips from the run-story-in-cloud run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `run-story-in-cloud.md` (planning and phases P1 to P4, 2026-12-07 15:29 to 16:22).
-**Related:** [brief.ts](../../../../scripts/brief.ts), [planner.md](../../../../.claude/agents/planner.md)
+**Related:** [brief.ts](../../../../scripts/brief.ts), `.claude/agents/planner.md`
 
 ## Problem
 

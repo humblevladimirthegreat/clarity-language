@@ -1,7 +1,7 @@
 # Tips from the runner-story-stage run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after `npm run run-queue` ran `runner-story-stage.md` (planning 16:05 to 16:12 UTC, phase 1 16:12 to 16:20, phase 2 16:20 to 16:30, on 2026-12-08).
-**Related:** [planning.md](../../../meta/procedures/planning.md), [planner.md](../../../../.claude/agents/planner.md)
+**Related:** [planning.md](../../../meta/procedures/planning.md), `.claude/agents/planner.md`
 
 ## Problem
 

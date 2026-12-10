@@ -1,7 +1,7 @@
 # Tips from the lexicon-search-index-split run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `lexicon-search-index-split.md` (planning 00:25 to 00:29 UTC, phase P1 00:29 to 00:57 UTC, 2026-12-08).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [code-layout.md](../../../meta/code-layout.md#splitting-a-file), [move-decl.ts](../../../../scripts/move-decl.ts)
+**Related:** `.claude/agents/planner.md`, [code-layout.md](../../../meta/code-layout.md#splitting-a-file), [move-decl.ts](../../../../scripts/move-decl.ts)
 
 ## Problem
 
@@ -24,7 +24,7 @@ The run cost about 1.3M weighted tokens: the planner 0.5M, the P1 conductor 0.5M
 
 ## Sketch
 
-1. **The planner tries each planned `move-decl` command with `--dry-run`.** In [planner.md](../../../../.claude/agents/planner.md), under *Writing the plan*, add about two sentences:
+1. **The planner tries each planned `move-decl` command with `--dry-run`.** In `.claude/agents/planner.md`, under *Writing the plan*, add about two sentences:
    - When a unit's item runs `npm run -s move-decl`, run that exact command with `--dry-run` before the commit. `deps --split` checks the import graph only and never runs the refactor.
    - If the dry run fails or refuses, plan the fix as a unit ahead of the move, or change the move.
 

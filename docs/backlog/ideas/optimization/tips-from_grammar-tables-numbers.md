@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-numbers run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-numbers.md`: two planners side by side (tag `a` and `trial`), two plan checks, then phases P1 to P3, 2026-12-05 08:17 to 09:18 (61 min, about 9.9M weighted tokens).
-**Related:** [conducting.md](../../../meta/procedures/conducting.md), [conductor.md](../../../../.claude/agents/conductor.md), [verify.ts](../../../../scripts/verify.ts)
+**Related:** [conducting.md](../../../meta/procedures/conducting.md), `.claude/agents/conductor.md`, [verify.ts](../../../../scripts/verify.ts)
 
 ## Problem
 

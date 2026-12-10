@@ -1,7 +1,7 @@
 # Tips from the agent-summaries run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `agent-summaries.md` (a blocked planning at 06:53, then planning and phases 1 to 3, 2026-12-07 15:40 to 16:51 UTC).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [worker.md](../../../../.claude/agents/worker.md), [conductor.md](../../../../.claude/agents/conductor.md)
+**Related:** `.claude/agents/planner.md`, [worker.md](../../../../.claude/agents/worker.md), `.claude/agents/conductor.md`
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # Tips from the runner-no-auto-reload-parallel run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after a session run of `runner-no-auto-reload-parallel.md` (lone story; the runner session wrote the plan, 02:18 to 02:25 UTC on 2026-12-08, then P1, 02:25 to 02:38 in two conductors, and P2, 02:39 to 02:46), merged as `b929d9ea8`.
-**Related:** [runs.md](../../../meta/procedures/runs.md), [queues.md](../../../meta/procedures/queues.md), [planner.md](../../../../.claude/agents/planner.md), [conduct.ts](../../../../scripts/conduct.ts)
+**Related:** [runs.md](../../../meta/procedures/runs.md), [queues.md](../../../meta/procedures/queues.md), `.claude/agents/planner.md`, [conduct.ts](../../../../scripts/conduct.ts)
 
 ## Problem
 

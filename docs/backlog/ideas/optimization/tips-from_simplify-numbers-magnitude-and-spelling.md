@@ -1,7 +1,7 @@
 # Tips from the simplify-numbers-magnitude-and-spelling run
 
 **Status:** IDEA, 2026-12-10. Written by the retro after `npm run run-queue` ran `simplify-numbers-magnitude-and-spelling.md`: one planner on fable with six research units, no revision or trim, then phases P1 to P3. The runner skipped the retro (`skipRetro`); the user ran it by hand after the merge.
-**Related:** [verify.ts](../../../../scripts/verify.ts), [brief.ts](../../../../scripts/brief.ts), [brief-procedure.ts](../../../../scripts/lib/brief-procedure.ts), [planner.md](../../../../.claude/agents/planner.md), [optimization-ledger.md](../../../meta/optimization-ledger.md)
+**Related:** [verify.ts](../../../../scripts/verify.ts), [brief.ts](../../../../scripts/brief.ts), [brief-procedure.ts](../../../../scripts/lib/brief-procedure.ts), `.claude/agents/planner.md`, [optimization-ledger.md](../../../meta/optimization-ledger.md)
 
 ## Problem
 

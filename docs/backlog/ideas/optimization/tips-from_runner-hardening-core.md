@@ -1,7 +1,7 @@
 # Tips from the runner-hardening-core run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after a queue run of `runner-hardening-core.md` (planned 04:17 to 04:25 UTC on 2026-12-08, then P1 to 04:37, P2 to 04:46, P3 to 05:17 and P4 to 05:37).
-**Related:** [brief.ts](../../../../scripts/brief.ts), [planning.md](../../../meta/procedures/planning.md), [planner.md](../../../../.claude/agents/planner.md), [worker.md](../../../../.claude/agents/worker.md), [conductor.md](../../../../.claude/agents/conductor.md)
+**Related:** [brief.ts](../../../../scripts/brief.ts), [planning.md](../../../meta/procedures/planning.md), `.claude/agents/planner.md`, [worker.md](../../../../.claude/agents/worker.md), `.claude/agents/conductor.md`
 
 ## Problem
 

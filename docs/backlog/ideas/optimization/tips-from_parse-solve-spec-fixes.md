@@ -1,7 +1,7 @@
 # Tips from the parse-solve-spec-fixes run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after `npm run run-queue` ran `parse-solve-spec-fixes.md` (a first planning at 22:15 UTC that blocked on a user decision, a second planning after a 123-minute hold, then phase 1 at about 00:20 UTC on 2026-12-09).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [planning.md, what a plan holds](../../../meta/procedures/planning.md#what-a-plan-holds)
+**Related:** `.claude/agents/planner.md`, [planning.md, what a plan holds](../../../meta/procedures/planning.md#what-a-plan-holds)
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-first-leftovers run
 
 **Status:** IDEA, 2026-12-04. Written by the retro after `npm run run-queue` ran `grammar-tables-first-leftovers.md` (planner trial, plan checks, phases P1 to P5, 2026-12-04 22:19 to 2026-12-05 00:06).
-**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [verify.ts](../../../../scripts/verify.ts), [build.mjs](../../../../scripts/build.mjs)
+**Related:** `.claude/agents/conductor.md`, [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [verify.ts](../../../../scripts/verify.ts), [build.mjs](../../../../scripts/build.mjs)
 
 ## Problem
 

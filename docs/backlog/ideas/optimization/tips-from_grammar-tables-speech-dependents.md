@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-speech-dependents run
 
 **Status:** IDEA, 2026-12-04. Written by the retro after `npm run run-queue` ran `grammar-tables-speech-dependents.md` (planner, plan check, phases P1 to P4, 2026-12-05 01:34 to 02:47).
-**Related:** [worker.md](../../../../.claude/agents/worker.md), [conductor.md](../../../../.claude/agents/conductor.md), [grammar-tables.md](../../../meta/grammar-tables.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), `scripts/lib/changed-scope.ts`, `scripts/grammar-rows.ts`, `scripts/optimization-ledger.test.ts`
+**Related:** [worker.md](../../../../.claude/agents/worker.md), `.claude/agents/conductor.md`, [grammar-tables.md](../../../meta/grammar-tables.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), `scripts/lib/changed-scope.ts`, `scripts/grammar-rows.ts`, `scripts/optimization-ledger.test.ts`
 
 ## Problem
 

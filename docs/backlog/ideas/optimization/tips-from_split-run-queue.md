@@ -1,7 +1,7 @@
 # Tips from the split-run-queue run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `split-run-queue.md` (planner, phase P1, 2026-12-07 13:48 to 13:58 UTC).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [move-decl.ts](../../../../scripts/move-decl.ts), [planning.md](../../../meta/procedures/planning.md)
+**Related:** `.claude/agents/planner.md`, [move-decl.ts](../../../../scripts/move-decl.ts), [planning.md](../../../meta/procedures/planning.md)
 
 ## Problem
 

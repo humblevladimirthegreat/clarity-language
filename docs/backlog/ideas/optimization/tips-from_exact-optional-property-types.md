@@ -1,7 +1,7 @@
 # Tips from the exact-optional-property-types run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after `npm run run-queue` ran `exact-optional-property-types.md` (planning 06:31 to 06:38 UTC, phase P1 06:38 to 06:58 UTC, 2026-12-08).
-**Related:** [engine-diff.ts](../../../../scripts/engine-diff.ts), [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [lib/verify.ts](../../../../scripts/lib/verify.ts), [conductor.md](../../../../.claude/agents/conductor.md), [planning.md, the rule digest](../../../meta/procedures/planning.md)
+**Related:** [engine-diff.ts](../../../../scripts/engine-diff.ts), [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [lib/verify.ts](../../../../scripts/lib/verify.ts), `.claude/agents/conductor.md`, [planning.md, the rule digest](../../../meta/procedures/planning.md)
 
 ## Problem
 

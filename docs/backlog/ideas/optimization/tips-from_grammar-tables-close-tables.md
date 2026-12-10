@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-close-tables run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-close-tables.md`: one planner, three model plan checks (`a`, `a-r1` after the revision, `trial`), then phases P1 to P7.
-**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [planning.md](../../../meta/procedures/planning.md)
+**Related:** `.claude/agents/conductor.md`, [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [planning.md](../../../meta/procedures/planning.md)
 
 ## Problem
 

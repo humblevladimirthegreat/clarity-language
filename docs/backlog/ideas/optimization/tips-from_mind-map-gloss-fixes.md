@@ -1,7 +1,7 @@
 # Tips from the mind-map-gloss-fixes run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after the `npm run run-queue` run of `mind-map-gloss-fixes.md` (planning and phases P1 and P2, 2026-12-09 01:51 to about 02:12 UTC).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [planning.md](../../../meta/procedures/planning.md), [brief.ts](../../../../scripts/brief.ts)
+**Related:** `.claude/agents/planner.md`, [planning.md](../../../meta/procedures/planning.md), [brief.ts](../../../../scripts/brief.ts)
 
 ## Problem
 

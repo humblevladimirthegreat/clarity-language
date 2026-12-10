@@ -1,7 +1,7 @@
 # Tips from the runner-one-stop run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after `npm run run-queue` ran `runner-one-stop.md` (planning 14:49 to 14:58 UTC, phase 1 14:58 to 15:13, phase 2 15:13 to 15:21, phase 3 15:21 to 15:38, 2026-12-08).
-**Related:** [brief.ts](../../../../scripts/brief.ts), [conductor.md](../../../../.claude/agents/conductor.md), [planner.md](../../../../.claude/agents/planner.md), [planning.md, units](../../../meta/procedures/planning.md#what-a-plan-holds), [conducting.md, consolidate](../../../meta/procedures/conducting.md#consolidate)
+**Related:** [brief.ts](../../../../scripts/brief.ts), `.claude/agents/conductor.md`, `.claude/agents/planner.md`, [planning.md, units](../../../meta/procedures/planning.md#what-a-plan-holds), [conducting.md, consolidate](../../../meta/procedures/conducting.md#consolidate)
 
 ## Problem
 

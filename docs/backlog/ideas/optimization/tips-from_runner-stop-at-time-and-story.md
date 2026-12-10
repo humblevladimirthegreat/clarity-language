@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-08.
 
-**Related:** [planner.md](../../../../.claude/agents/planner.md) (*Research*, step 2)
+**Related:** `.claude/agents/planner.md` (*Research*, step 2)
 
 The run (`npm run run-queue`, planning included) cost $13.12 and 4.2M weighted tokens over about 31 minutes: planning 7 min, phase 1 11 min, phase 2 13 min. No time cause reached 5 critical-path minutes. Every gap over 2 minutes was a conductor waiting on workers that were still running. The baseline rewrite of `src/generated/word-parser.js` (phase 1, calls 19 to 21) cost under a minute, and `follow-ups.md` already lists it.
 

@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-04
 
-**Related:** [conducting.md](../../../meta/procedures/conducting.md), [conductor.md](../../../../.claude/agents/conductor.md), [optimization-ledger.md](../../../meta/optimization-ledger.md)
+**Related:** [conducting.md](../../../meta/procedures/conducting.md), `.claude/agents/conductor.md`, [optimization-ledger.md](../../../meta/optimization-ledger.md)
 
 The run had 8 sessions (planner, plan checker twice, the planner's revision, and 4 phase conductors), 13 workers, 830 API calls and 10.2M weighted tokens. Its phases took 16.4, 16.0, 21.7 and 16.4 minutes. In each phase the workers ran for 4 to 6.5 minutes. The rest was the conductor's own steps. Both findings are causes the ledger already holds as open opportunities.
 

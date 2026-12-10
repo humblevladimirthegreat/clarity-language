@@ -1,7 +1,7 @@
 # Tips from the word-shape-leftovers run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `word-shape-leftovers.md` (planning 19:38 to 19:43 UTC, phase P1 20:33 to 21:10 UTC, 2026-12-07), in one of four slots beside `ageben-spec`, `bounded-evaluator` and `who-knows-what`.
-**Related:** [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [queues.md, slots](../../../meta/procedures/queues.md#slots), [queues.md, overload](../../../meta/procedures/queues.md#overload), [planner.md](../../../../.claude/agents/planner.md)
+**Related:** [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [queues.md, slots](../../../meta/procedures/queues.md#slots), [queues.md, overload](../../../meta/procedures/queues.md#overload), `.claude/agents/planner.md`
 
 ## Problem
 

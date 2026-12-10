@@ -1,7 +1,7 @@
 # Tips from the mind-map-view run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `mind-map-view.md` (planning 22:04 to 22:12 UTC, P1 22:27 to 23:00, P2 23:01 to 23:20, P3 23:35 to 23:51, P4 23:51 to 00:15, 2026-12-07), in one slot beside `bounded-evaluator`, `ending-grades-principle`, `scope-traits-glossary` and `simplify-numbers-grid`.
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [run-queue-planning.ts](../../../../scripts/lib/run-queue-planning.ts), [run-queue-prompts.ts](../../../../scripts/lib/run-queue-prompts.ts), [run-queue.ts](../../../../scripts/run-queue.ts), [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [queues.md](../../../meta/procedures/queues.md)
+**Related:** `.claude/agents/planner.md`, [run-queue-planning.ts](../../../../scripts/lib/run-queue-planning.ts), [run-queue-prompts.ts](../../../../scripts/lib/run-queue-prompts.ts), [run-queue.ts](../../../../scripts/run-queue.ts), [heavy-lock.mjs](../../../../scripts/lib/heavy-lock.mjs), [queues.md](../../../meta/procedures/queues.md)
 
 ## Problem
 
@@ -39,10 +39,10 @@ Below the bar, and already in `follow-ups.md`: P2's second full verify (3.6 minu
 
 ## Sketch
 
-1. **Sample sentences.** In [planner.md](../../../../.claude/agents/planner.md): when two or more units of a plan write tests over Ageben sentences of named shapes, one research unit finds a sentence for each shape with `find.mjs`, checks them all in one batched `parse.mjs` call, and the plan's digest carries the table. The brief line becomes *use the digest's sentences; find another only for a shape it lacks, with these `find.mjs` flags*. Confidence: **medium**; one run showed it, and a new module with three test-writing units is not the usual shape.
+1. **Sample sentences.** In `.claude/agents/planner.md`: when two or more units of a plan write tests over Ageben sentences of named shapes, one research unit finds a sentence for each shape with `find.mjs`, checks them all in one batched `parse.mjs` call, and the plan's digest carries the table. The brief line becomes *use the digest's sentences; find another only for a shape it lacks, with these `find.mjs` flags*. Confidence: **medium**; one run showed it, and a new module with three test-writing units is not the usual shape.
    **Tier:** deferred: a later retro finds two or more workers of one phase that each spent 8 or more calls finding sample sentences
 
-2. **The overlap report.** In [planner.md](../../../../.claude/agents/planner.md) (*Beside a busy slot*) and the matching prompt line in [run-queue-prompts.ts](../../../../scripts/lib/run-queue-prompts.ts) (line 65): report `overlaps` only with a path that a plan named in the prompt also has in its footprint; a hub path counts only when that footprint touches the same hub path; never report a folder the **May edit** lines do not list. Today's wording reads as *any hub path you cannot avoid is an overlap*. Confidence: **high** on the cause, **medium** on the wording alone being enough (see the open question).
+2. **The overlap report.** In `.claude/agents/planner.md` (*Beside a busy slot*) and the matching prompt line in [run-queue-prompts.ts](../../../../scripts/lib/run-queue-prompts.ts) (line 65): report `overlaps` only with a path that a plan named in the prompt also has in its footprint; a hub path counts only when that footprint touches the same hub path; never report a folder the **May edit** lines do not list. Today's wording reads as *any hub path you cannot avoid is an overlap*. Confidence: **high** on the cause, **medium** on the wording alone being enough (see the open question).
    **Tier:** needs-user: it changes when a plan is held, so how much runs at once, and it edits the runner's prompt file
 
 3. **Reload.** In [run-queue.ts](../../../../scripts/run-queue.ts): once `reload` is asked and no phase is running, reload before starting a retro, an optimize or a merge, and take those steps up on the new code as `--resume` does. Confidence: **medium**.

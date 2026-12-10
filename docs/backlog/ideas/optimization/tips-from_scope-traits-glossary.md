@@ -1,7 +1,7 @@
 # Tips from the scope-traits-glossary run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `scope-traits-glossary.md` (planner, phases 1 to 3, 2026-12-07 21:53 to 2026-12-08 00:51 UTC). The run cost about 6.8M weighted tokens over 86 minutes of steps (planning 10, phase 1 27, phase 2 22, phase 3 27). No revision and no trim.
-**Related:** [optimization-ledger.md](../../../meta/optimization-ledger.md), [worker.md](../../../../.claude/agents/worker.md), [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md)
+**Related:** [optimization-ledger.md](../../../meta/optimization-ledger.md), [worker.md](../../../../.claude/agents/worker.md), `.claude/agents/conductor.md`, [conducting.md](../../../meta/procedures/conducting.md)
 
 ## Problem
 

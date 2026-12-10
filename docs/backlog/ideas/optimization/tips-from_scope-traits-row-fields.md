@@ -1,7 +1,7 @@
 # Tips from the scope-traits-row-fields run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after `npm run run-queue` ran `scope-traits-row-fields.md` (planning 07:07 to 07:15 UTC, phases 1 to 3 07:15 to 07:47 UTC, 2026-12-08).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [brief.ts](../../../../scripts/brief.ts), [planning.md, the plan section](../../../meta/procedures/planning.md)
+**Related:** `.claude/agents/planner.md`, [brief.ts](../../../../scripts/brief.ts), [planning.md, the plan section](../../../meta/procedures/planning.md)
 
 ## Problem
 

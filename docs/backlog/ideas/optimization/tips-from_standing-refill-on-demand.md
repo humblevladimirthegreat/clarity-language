@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-08
 
-**Related:** `standing-refill-on-demand.md` (landed), [planning.md](../../../meta/procedures/planning.md), [conductor.md](../../../../.claude/agents/conductor.md)
+**Related:** `standing-refill-on-demand.md` (landed), [planning.md](../../../meta/procedures/planning.md), `.claude/agents/conductor.md`
 
 A `npm run run-queue` run, planning included: $17.84, 5.7M weighted tokens, about 44 minutes (planning 12, P1 6, P2 5, P3 10, P4 11). One token finding. No time cause reached 5 critical-path minutes. The largest was P4's conductor running a full `npm test` (2.3 min) after `verify -- --allow-generate` had already passed (call 33, `main 91e41387`).
 

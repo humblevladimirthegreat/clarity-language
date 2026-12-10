@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-predication-questions run
 
 **Status:** IDEA, 2026-12-05. Written by the run reviewer after the queued run of `grammar-tables-predication-questions.md` (planning and phases P1 to P4, 2026-12-05 04:39 to 05:39).
-**Related:** [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents)
+**Related:** `.claude/agents/conductor.md`, [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents)
 
 ## Problem
 

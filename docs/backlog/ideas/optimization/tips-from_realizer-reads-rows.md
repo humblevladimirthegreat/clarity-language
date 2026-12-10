@@ -1,7 +1,7 @@
 # Tips from the realizer-reads-rows run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `realizer-reads-rows.md` (planning and phases P1 to P4, 2026-12-07 17:00 to 19:22 UTC).
-**Related:** [planner.md](../../../../.claude/agents/planner.md), [conductor.md](../../../../.claude/agents/conductor.md), [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [grammar-rows.ts](../../../../scripts/grammar-rows.ts), [optimizations.md](../../../meta/procedures/optimizations.md)
+**Related:** `.claude/agents/planner.md`, `.claude/agents/conductor.md`, [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [grammar-rows.ts](../../../../scripts/grammar-rows.ts), [optimizations.md](../../../meta/procedures/optimizations.md)
 
 ## Problem
 

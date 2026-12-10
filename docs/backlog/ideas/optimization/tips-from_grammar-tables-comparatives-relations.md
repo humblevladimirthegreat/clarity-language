@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-comparatives-relations run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-comparatives-relations.md`: one planner (tag `a`), two plan checks (`trial`, then the final one), then phases P1 to P4, 2026-12-05 09:26 to 13:17 (about 3 h 51 min of wall time, about 9.4M weighted tokens).
-**Related:** [conducting.md](../../../meta/procedures/conducting.md), [conductor.md](../../../../.claude/agents/conductor.md), [verify.ts](../../../../scripts/verify.ts)
+**Related:** [conducting.md](../../../meta/procedures/conducting.md), `.claude/agents/conductor.md`, [verify.ts](../../../../scripts/verify.ts)
 
 ## Problem
 

@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-close run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-close.md`. Two planners ran side by side (tag `a`, and the trial in its own worktree), each with a check and a revision; then the trial check, and phases P1 to P4.
-**Related:** [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [guard-wait-loop.test.ts](../../../../scripts/hooks/guard-wait-loop.test.ts), [conductor.md](../../../../.claude/agents/conductor.md)
+**Related:** [guard-wait-loop.mjs](../../../../scripts/hooks/guard-wait-loop.mjs), [guard-wait-loop.test.ts](../../../../scripts/hooks/guard-wait-loop.test.ts), `.claude/agents/conductor.md`
 
 ## Problem
 

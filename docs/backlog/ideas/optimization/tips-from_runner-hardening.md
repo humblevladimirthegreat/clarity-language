@@ -1,7 +1,7 @@
 # Tips from the runner-hardening run
 
 **Status:** IDEA, 2026-12-08. Written by the retro after a queue run of `runner-hardening.md` (lone story; planned 01:55 to 02:09 UTC on 2026-12-08, trimmed 02:09 to 02:11, stopped for the window until 03:00, then P1, 03:00 to 03:15, and P2, 03:15 to 03:30).
-**Related:** [queues.md](../../../meta/procedures/queues.md), [run-queue-planning.ts](../../../../scripts/lib/run-queue-planning.ts), [run-queue-state.ts](../../../../scripts/lib/run-queue-state.ts), [planner.md](../../../../.claude/agents/planner.md), [worker.md](../../../../.claude/agents/worker.md)
+**Related:** [queues.md](../../../meta/procedures/queues.md), [run-queue-planning.ts](../../../../scripts/lib/run-queue-planning.ts), [run-queue-state.ts](../../../../scripts/lib/run-queue-state.ts), `.claude/agents/planner.md`, [worker.md](../../../../.claude/agents/worker.md)
 
 ## Problem
 

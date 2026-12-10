@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-feelings-topic run
 
 **Status:** IDEA, 2026-12-05. Written by the retro after `npm run run-queue` ran `grammar-tables-feelings-topic.md`. Two planners ran side by side (tag `a` and `trial`), then three plan checks, then phases P1, P2, a second P1 that did nothing, and P3.
-**Related:** [run-queue.ts](../../../../scripts/run-queue.ts), [run-queue-state.ts](../../../../scripts/lib/run-queue-state.ts), [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#consolidate), [cli-report.ts](../../../../src/parse/cli-report.ts)
+**Related:** [run-queue.ts](../../../../scripts/run-queue.ts), [run-queue-state.ts](../../../../scripts/lib/run-queue-state.ts), `.claude/agents/conductor.md`, [conducting.md](../../../meta/procedures/conducting.md#consolidate), [cli-report.ts](../../../../src/parse/cli-report.ts)
 
 ## Problem
 

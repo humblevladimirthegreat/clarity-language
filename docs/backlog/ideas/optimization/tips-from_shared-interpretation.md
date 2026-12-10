@@ -1,7 +1,7 @@
 # Tips from the shared-interpretation run
 
 **Status:** IDEA, 2026-12-07. Written by the retro after `npm run run-queue` ran `shared-interpretation.md` (planner, phases P1 to P3, 2026-12-07 07:05 to 13:32 UTC, with a stop for the user's decisions between P1 and P2).
-**Related:** [worker.md](../../../../.claude/agents/worker.md), [conductor.md](../../../../.claude/agents/conductor.md), [planner.md](../../../../.claude/agents/planner.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [planning.md](../../../meta/procedures/planning.md)
+**Related:** [worker.md](../../../../.claude/agents/worker.md), `.claude/agents/conductor.md`, `.claude/agents/planner.md`, [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents), [planning.md](../../../meta/procedures/planning.md)
 
 ## Problem
 
@@ -29,7 +29,7 @@ Below the threshold, so no finding: Y1 ran `verify` twice (178 s and 132 s) beca
 
 ## Sketch
 
-1. **Checked facts in a plan** (finding 1). A sentence in [planner.md](../../../../.claude/agents/planner.md): when a unit moves a declaration, the planner or its research unit runs `npm run -s deps` on the target first; and a research unit that reports a table of page anchors checks that each one resolves before it reports. Confidence **medium**: one case of each.
+1. **Checked facts in a plan** (finding 1). A sentence in `.claude/agents/planner.md`: when a unit moves a declaration, the planner or its research unit runs `npm run -s deps` on the target first; and a research unit that reports a table of page anchors checks that each one resolves before it reports. Confidence **medium**: one case of each.
    **Tier:** deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it
 
 2. **A cap stop checks with `verify --changed` only** (finding 2, the first workers). A sentence in the *Stop* section of [worker.md](../../../../.claude/agents/worker.md): at a stop with items left, run `verify --changed` and report its line; leave `engine-diff --diff` and `round-trip --check` to the worker that finishes the unit, and say in **left:** that they are still to run. Confidence **medium**.
