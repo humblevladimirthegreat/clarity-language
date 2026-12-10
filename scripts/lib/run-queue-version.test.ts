@@ -1,12 +1,20 @@
-// A store at another version than the runner's code: the run ends where it is, and writes nothing.
+// A store at another version than the runner's code: the run ends where it is, and writes nothing. And a merge that
+// raises the store's version: the runner drains, reloads, and upgrades the store before it reads the backlog.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { QueueRun } from "../run-queue.ts";
-import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
+import { migrateToStore } from "../backlog.ts";
+import { QueueRun, RELOAD_EXIT } from "../run-queue.ts";
+import { type BacklogStore, forgetStore, provideStore, storeFor } from "./backlog-store-for.ts";
+import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { RunError } from "./run-queue-life.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
-import { world } from "./run-queue-world.ts";
+import { addLone, world } from "./run-queue-world.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
 function versionError(stored: number, expected: number): Error {
@@ -94,5 +102,94 @@ describe("a store at another version", () => {
     assert.equal(JSON.stringify(inner.story("alpha")), before.alpha, "alpha's record is as the phase left it: no stop, no cost");
     assert.equal(inner.story("alpha")?.life.status, "running");
     assert.equal(w.commits.length, before.commits, "and nothing is committed for it");
+  });
+});
+
+/** Yields to the event loop until `done` holds, failing after many turns. */
+async function until(done: () => boolean): Promise<void> {
+  for (let i = 0; i < 1000 && !done(); i++) await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(done(), "the condition never held");
+}
+
+/** Whether `p` is still pending once every queued task has had its turn. */
+async function pending(p: Promise<unknown>): Promise<boolean> {
+  const mark = Symbol("pending");
+  await new Promise((resolve) => setImmediate(resolve));
+  return (await Promise.race([p, Promise.resolve(mark)])) === mark;
+}
+
+describe("a merge that raises the store's version", () => {
+  it("makes the runner drain, reload and upgrade: no new story starts, the run ends with the reload code once the story under way merges, and the store is then upgraded", async () => {
+    assert.ok(OWN_STORE_VERSION !== null, "this process loaded a store version");
+    const own = OWN_STORE_VERSION;
+    const raised = own + 1;
+
+    // The runner's side. Two slots, three one-phase stories: one merges while two's phase still runs.
+    const w = world([], { planPhases: 1, settings: { parallel: 2 } });
+    ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
+    w.usage = [10];
+    const shows: string[] = [];
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "rev-parse" && args[1] === "HEAD") return { ok: true, out: "abc123\n" };
+      if (args[0] === "diff" && args[1] === "--name-only" && args[3] === "abc123^1") return { ok: true, out: "docs/x.md\0" };
+      if (args[0] !== "show") return null;
+      shows.push(args[1]!);
+      return { ok: true, out: `{ "version": ${raised} }\n` };
+    };
+    const releaseTwo = w.gate("two", "P1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.merges.includes("one"));
+    const reason = `store version ${raised} above the runner's ${own}`;
+    const hold = `run-queue: a slot is free, but no story starts beside two: reload after one (${reason}); the runner reloads at their next phase`;
+    await until(() => w.lines.includes(hold));
+    assert.equal(shows[0], `abc123:${STORE_VERSION_FILE}`, "the version is read from the merge commit");
+    assert.ok(await pending(run), "the run waits for two, still under way");
+    assert.equal(w.story("two").status, "running");
+    assert.equal(w.story("three").status, "todo");
+    releaseTwo();
+    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual(w.merges, ["one", "two"], "two merged before the run ended");
+    assert.equal(w.story("two").status, "done");
+    assert.equal(w.story("three").status, "todo", "three never started");
+    assert.deepEqual(w.started, ["one:P1", "two:P1"]);
+    assert.ok(!w.agents.some((launch) => launch.id === "three"), "and three was never planned");
+    // The run ends on the reason alone: neither story has the reload flag, and the merges changed none of the runner's code.
+    const ends = w.lines.filter((line) => line.startsWith("run-queue: reload after "));
+    assert.equal(ends.length, 1, w.lines.join("\n"));
+    assert.equal(ends[0]!.replace(/^run-queue: reload after \w+: /, ""), reason);
+
+    // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
+    const root = mkdtempSync(join(tmpdir(), "run-queue-version-"));
+    try {
+      const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
+      sh("init", "-q", "-b", "main");
+      for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
+      // A clone with nothing to move gets an empty store at this code's version, the lower one.
+      assert.equal(migrateToStore(root).did, "empty");
+      storeFor(root).close();
+      forgetStore(root);
+
+      const logged: string[] = [];
+      let stepped = 0;
+      const deps = (more: Partial<PrepareDeps> = {}): PrepareDeps => ({
+        log: (line) => logged.push(line),
+        migrate: () => assert.fail("a clone with a store is not migrated"),
+        ...more,
+      });
+      const step = { version: raised, steps: { [own]: () => void stepped++ } };
+      assert.equal(prepareStore(root, deps()), null, "the store is at the lower version");
+      assert.deepEqual(logged, []);
+      assert.equal(prepareStore(root, deps(step)), null);
+      assert.equal(stepped, 1, "the upgrade step ran once");
+      assert.equal(logged.length, 1);
+      assert.match(logged[0]!, new RegExp(`^upgraded the backlog store at .* from version ${own} to ${raised}$`));
+      // The store is at the raised version: the new code finds nothing to do, and the old code is told it is behind.
+      assert.equal(prepareStore(root, deps(step)), null);
+      assert.deepEqual([stepped, logged.length], [1, 1]);
+      assert.equal(prepareStore(root, deps()), `the backlog store is at version ${raised} and this code is at version ${own}: this checkout is behind the store, rebase it onto main`);
+    } finally {
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

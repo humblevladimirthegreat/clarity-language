@@ -95,6 +95,8 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
+import { migrateToStore } from "./backlog.ts";
+import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
@@ -127,7 +129,7 @@ import {
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import { endOnVersionClash, moveToDone, pathsLeft, runOf, sendWithLog } from "./lib/run-queue-store.ts";
+import { endOnVersionClash, moveToDone, pathsLeft, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
@@ -1485,6 +1487,13 @@ async function main(): Promise<void> {
   }
   const lock = lockPath(REPO_ROOT);
   const held = takeLock(REPO_ROOT, reloaded);
+  // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog.
+  const unready = prepareStore(REPO_ROOT, { log: (line) => console.log(`run-queue: ${line}`), migrate: migrateToStore });
+  if (unready) {
+    console.error(`run-queue: ${unready}`);
+    rmSync(lock, { force: true });
+    process.exit(2);
+  }
   const mergedBefore = held.lock.merged.length;
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
@@ -1529,6 +1538,8 @@ async function main(): Promise<void> {
       // The launcher holds the lock until the next child takes it, keeping the run's start and the stories merged so far.
       held.handOver(process.ppid);
     } else {
+      // A store at another version ends the run while other slots may be busy: their agents and conductors end with it.
+      if (code === STORE_VERSION_EXIT) killActive();
       rmSync(lock, { force: true });
       for (const line of opportunitySummary()) console.log(line);
     }
