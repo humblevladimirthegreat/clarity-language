@@ -68,27 +68,6 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
   return { stage: slotStage(slot, idle, running), rows };
 }
 
-/**
- * How long ago `since` was, before `now`, as a card shows it beside the stage badge: `for <1m`, `for 12m`, `for 1h 05m`,
- * `for 2d 3h`; null with no time, or a time that does not parse.
- */
-export function stageAge(since: string | null, now: Date): string | null {
-  const at = since === null ? NaN : Date.parse(since);
-  if (Number.isNaN(at)) return null;
-  const min = Math.max(0, Math.floor((now.getTime() - at) / 60_000));
-  if (min < 1) return "for <1m";
-  if (min < 60) return `for ${min}m`;
-  const hours = Math.floor(min / 60);
-  if (hours < 24) return `for ${hours}h ${String(min % 60).padStart(2, "0")}m`;
-  return `for ${Math.floor(hours / 24)}d ${hours % 24}h`;
-}
-
-/** The Runner card's units row: the unit worktrees with a process running and those processes' memory, `none running` for none. */
-export function unitsText(units: { running: number; kb: number }): string {
-  if (units.running === 0) return "none running";
-  return `${units.running} running, ${(units.kb / (1024 * 1024)).toFixed(1)} GB`;
-}
-
 // ---- The backlog ----
 
 /**

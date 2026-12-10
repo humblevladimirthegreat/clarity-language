@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -7,7 +7,7 @@ import { mainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
-import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
@@ -105,8 +105,8 @@ describe("runner-status", () => {
       assert.equal(s.started, "2026-12-06T10:00:00.000Z");
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false },
       ]);
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
@@ -146,19 +146,6 @@ describe("runner-status", () => {
       const s = runnerStatus(root, {}, 0);
       assert.equal(s.stories[0]!.step, "retro");
       assert.match(runnerLine(s), /, at s-run \(retro\), /);
-    });
-
-    it("gives a story's stage time: its last command that moves it on, or the lock's later step time", () => {
-      const store = storeFor(root);
-      assert.equal(store.apply({ kind: "held", id: "s-run", for: "s-stop", paths: ["a.ts"], why: "drift" }, "runner").ok, true);
-      const heldAt = store.events({ kind: "story", id: "s-run" }).at(-1)!.at;
-      assert.equal(store.apply({ kind: "skip-retro-set", id: "s-run", on: true }, "ui").ok, true);
-      assert.equal(runnerStatus(root, {}, 0).stories[0]!.since, heldAt, "the skip-retro mark leaves the stage as it was");
-      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" }, stepAt: { "s-run": "2999-01-01T00:00:00.000Z" } });
-      assert.equal(runnerStatus(root, {}, 0).stories[0]!.since, "2999-01-01T00:00:00.000Z");
-      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" }, stepAt: { "s-run": "2000-01-01T00:00:00.000Z" } });
-      assert.equal(runnerStatus(root, {}, 0).stories[0]!.since, heldAt, "an earlier step time loses to a later command");
-      assert.match(readFileSync(lockPath(root), "utf8"), /\nstep s-run retro 2000-01-01T00:00:00\.000Z\n/);
     });
 
     it("shows each story by its stage alone: no --status line holds the status finishing", () => {
@@ -233,16 +220,11 @@ describe("runner-status", () => {
     it("shows the load log's last sample on its own line after the lock line", () => {
       writeSamples(sample("2026-12-06T10:00:00.000Z", ["load"]), sample("2026-12-06T10:05:00.000Z"));
       const s = runnerStatus(root, {}, 0);
-      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null });
+      assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [] });
       const lines = runnerLine(s).split("\n");
       assert.equal(lines.length, 2);
       assert.match(lines[0]!, /^running, pid /);
       assert.match(lines[1]!, /^load at \d\d:\d\d: memory 12\.5 GB available of 32 GB, no swap, load 3\.4 on 12 cores$/);
-    });
-
-    it("gives the units running and their memory from a sample that scanned the checkouts", () => {
-      writeSamples({ ...sample("2026-12-06T10:05:00.000Z"), units: 2, checkoutKb: { main: GB, "run/r": GB, "unit/r.U1": GB, "unit/r.U2": 2 * GB } });
-      assert.deepEqual(runnerStatus(root, {}, 0).load?.units, { running: 2, kb: 3 * GB });
     });
 
     it("names the signal an overloaded sample tripped", () => {

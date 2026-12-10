@@ -31,8 +31,7 @@ import { refillFront } from "./lib/backlog-standing.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
-import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
-import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
+import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
@@ -1688,7 +1687,7 @@ describe("run-queue lock and launch checks", () => {
     assert.deepEqual(readLock(w.root)!.stories, ["gamma", "delta"]);
     held.step("gamma", "retro");
     held.step("delta", "optimize");
-    assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\nstep gamma retro \S+Z\nstep delta optimize \S+Z\n$/);
+    assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\nstep gamma retro\nstep delta optimize\n$/);
     assert.deepEqual(readLock(w.root)!.steps, { gamma: "retro", delta: "optimize" });
     held.step("delta", null);
     held.stories(["delta"]);

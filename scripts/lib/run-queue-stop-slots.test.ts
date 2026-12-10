@@ -2,8 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { QueueRun } from "../run-queue.ts";
-import { RELOAD_EXIT } from "./run-queue-modes.ts";
+import { QueueRun, RELOAD_EXIT } from "../run-queue.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { addLone, limitsOf, world, type World } from "./run-queue-world.ts";
 
