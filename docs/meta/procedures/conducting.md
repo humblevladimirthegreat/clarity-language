@@ -241,6 +241,7 @@ The agent files under `.claude/agents/` (`worker`, `checkpoint-writer`, `style-e
    - `large`: more such files than `LARGE_MAX_FILES` in `scripts/brief.ts`; a line on stderr says what it asks of the planner
    - `survey`: two or more items, each naming `src/` or `scripts/` files that no other item names, none of them on **May edit**: a read-only survey whose subjects read different code ([the plan section](planning.md#the-plan-section))
    - `realize`: a reader or solver path on **May edit** with no `src/realize/` path ([the plan section](planning.md#the-plan-section))
+   - `store`: `scripts/lib/backlog-schemas.ts` on **May edit** with no `scripts/lib/backlog-store-version.json`; a line on stderr asks for the version raise ([the store](backlog.md#story-state-files))
    - `shared`: a file on the lists of two units of the phase, so the phase must cut
    - `shape`: no **May edit** line, an agent line without `model` or effort, or an item that tells the worker to commit
    - `link`: a same-page link in the unit's paragraph to a section the plan does not have
