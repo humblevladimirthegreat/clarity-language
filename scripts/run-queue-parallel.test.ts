@@ -50,8 +50,9 @@ function mergedAlone(w: World, id: string, others: string[]): void {
   const moved = w.commits.indexOf(`${id}: done, its story file moved to docs/backlog/done/`);
   assert.ok(moved >= 0 && moved < w.commits.indexOf(merge), `${id}'s file moves on its run branch before the merge: ${JSON.stringify(w.commits)}`);
   const own = w.store.events().flatMap((e) => (e.subject.id === id ? [e.command] : []));
-  const steps = own.slice(own.findIndex((c) => c.kind === "merge-step")).map((c) => (c.kind === "merge-step" ? c.step : c.kind));
-  assert.deepEqual(steps, ["rebased", "merged", "folded", "cleaned", "done"]);
+  const from_ = own.findIndex((c) => c.kind === "step-begun" && c.step === "rebase");
+  const steps = own.slice(from_).map((c) => (c.kind === "step-begun" ? c.step : c.kind));
+  assert.deepEqual(steps, ["rebase", "merge", "fold", "cleanup", "done"]);
 }
 
 /** A plan of `phases` phases, each a wave of `units` units. */
