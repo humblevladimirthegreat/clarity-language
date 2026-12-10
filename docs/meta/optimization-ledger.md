@@ -1326,7 +1326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** `deny-heredoc` and `diagnose-background` lines in `tmp/state/hook-fires.jsonl`; a Bash call that runs to its timeout and what the agent does after the diagnosis
 - **Harm:** a denied heredoc that the agent retries in another inline form (`node -e`, `python -c`) or a run of denials before it writes the file; a commit message that loses its body
 - **Probe:** `worker: bash /<</` or `conductor: bash /<</`
-- **Status:** trial
+- **Status:** superseded by OPT-051
 - **Runs:**
 
 ### OPT-050 End npm test's failure footer with a count
@@ -1339,5 +1339,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** an agent that pipes `npm test` through `tail` and then fixes failures in two rounds with a commit between, or reruns the tests to see a failure the tail cut
 - **Harm:** a tool or agent that reads the footer's last line as a failure name or a rerun line
 - **Probe:** `conductor: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-10, `c359d961f`, `tips-from_backlog-store-core.md` #2 (in place of OPT-049's heredoc ban)
+- **Cause:** OPT-049's cause (B2's stray `cat > /dev/null` before a heredoc, left waiting on the open stdin a heredoc command gets); the user found the heredoc ban cost more than it saved
+- **Change:** `scripts/hooks/deny-heredoc.mjs` becomes `scripts/hooks/deny-stdin-read.mjs`: in a command that holds a heredoc or here-string, it denies a statement outside a loop body whose first pipeline stage reads stdin with nothing feeding it (a filter with no file or only an unquoted `$var`, `tee`, `tr`, `xargs`, `read`, a bare `node` or `python3`); heredocs pass; `scripts/agent-rules.json` `no-inline-scripts` goes back to the researcher alone, and `.claude/agents/worker.md` and `docs/meta/procedures/conducting.md` again name a quoted heredoc as a way to write a script; `scripts/hooks/diagnose-background.mjs` stays as in OPT-049
+- **Expected:** about 15 critical-path minutes and 100k weighted tokens per run with a stdin hang; one fewer `ps` or output-file poll per call moved to the background
+- **Watch:** `deny-stdin-read` and `diagnose-background` lines in `tmp/state/hook-fires.jsonl`; a Bash call holding a heredoc that runs to its timeout, and what the agent does after the diagnosis
+- **Harm:** a `deny-stdin-read` fire on a command that would not have blocked (a reader the guard misjudged as unfed)
+- **Probe:** `hook deny-stdin-read` or `hook diagnose-background` or `worker: bash /<</` or `conductor: bash /<</`
 - **Status:** trial
 - **Runs:**
