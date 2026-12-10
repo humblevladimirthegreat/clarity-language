@@ -1,3 +1,8 @@
+/**
+ * The stale-name lint: capitalised names in the docs shaped like a named root whose root is no
+ * longer in the lexicon, left behind by a retie.
+ */
+
 import type { ClassifyTables } from "../parse/classify.js";
 
 /**

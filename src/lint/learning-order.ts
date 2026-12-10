@@ -32,7 +32,9 @@ export function pageBand(markdown: string): Band | undefined {
   return BANDS.find((b) => b === value);
 }
 
+/** A heading of a grammar page and its subtree, with its place in the learning order. */
 export type Section = {
+  /** File name of the page (`clause.md`). */
   page: string;
   /** Heading slug (or `{#custom}` id); `""` for text before the first heading. */
   slug: string;
@@ -43,6 +45,7 @@ export type Section = {
   offset: number;
   /** End of the heading's subtree: the next heading at the same or a higher level. */
   end: number;
+  /** The page's front matter `band:`, else the band of the named H2 it sits under; undefined outside every band. */
   band?: Band | undefined;
   /** In a `## See also` section: not checked. */
   ignored?: boolean;

@@ -20,10 +20,12 @@ const FENCE_RE = /^\s*```/;
 /** A block's `form` and `family` lines start at the margin; their facts (`covers:`, `composes with:`) are indented. */
 const BLOCK_RULE_LINE_RE = /^(?:form|family) /;
 
+/** One heading with an agent summary, as {@link sectionRules} reads it. */
 export type SectionRule = {
   heading: Heading;
   /** Heading text as rendered. */
   title: string;
+  /** Number of `#` marks, 1 to 6. */
   level: number;
   /** The heading's id (`{#id}` or its slug), then each `<a id>` line between the heading and the next heading. */
   ids: string[];

@@ -1,3 +1,8 @@
+/**
+ * The number-speech lint: each shorthand number example on the number pages carries its spoken
+ * form, as the block below describes.
+ */
+
 import { parseWord } from "../parse/word.js";
 import type { MorphWord } from "../parse/types.js";
 import { toSpeechText } from "../tts/plan.js";

@@ -90,15 +90,21 @@ export type PracticeSpan = { text: string; index: number; marker?: string };
 export type SpoilerLineKind = "ageben" | "also" | "english" | "speech" | "rule" | "text";
 export type SpoilerLine = { text: string; index: number; kind: SpoilerLineKind };
 
+/** One numbered item of a checkpoint: its prompt line and the lines of its spoiler. */
 export type PracticeItem = {
+  /** Set by the H4 the item sits under. */
   type: PracticeItemType;
+  /** The `N` of its `**N.**`. */
   number: number;
   /** Char index of the item's `**N.**`. */
   index: number;
   /** Char range of the prompt line. */
   prompt: { start: number; end: number };
+  /** Code spans on the prompt line, after `**N.**`, each with the text of any `<!-- … -->` comment before it. */
   promptSpans: PracticeSpan[];
+  /** The first italic text on the prompt line, or null when it has none. */
   promptEnglish: string | null;
+  /** True when the item has a `::: details` spoiler. */
   hasDetails: boolean;
   /** Non-blank lines inside the spoiler, in order. */
   spoiler: SpoilerLine[];

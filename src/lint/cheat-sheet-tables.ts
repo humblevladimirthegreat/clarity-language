@@ -8,8 +8,11 @@ export function spans(text: string): string[] {
 
 export type TableRow = { text: string; index: number };
 
+/** A pipe table of a page, with the prose and section it sits under. */
 export type Table = {
+  /** The header line as written. */
   header: string;
+  /** The lines after the header, without the divider line. */
   rows: TableRow[];
   /** Offset of the header line in the page. */
   index: number;

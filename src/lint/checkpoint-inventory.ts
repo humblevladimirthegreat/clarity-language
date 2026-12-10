@@ -48,14 +48,18 @@ export function markdownTableRows(markdown: string): TableRow[] {
 const plain = (cell: string | undefined) => (cell ?? "").replace(/[`*]/g, "").trim();
 const isNone = (cell: string) => cell === "" || cell === "—" || cell === "-";
 
+/** One row of an allowlist table in `drill-generation.md`: a sitting and whether it has a checkpoint. */
 export type AllowlistRow = {
   file: string;
   /** From the Band column; Beginner when the table has none. */
   band: Band;
+  /** Status cell, lowercased: `exists`, `skip`, or `generate`. */
   status: string;
   /** Setting cell, `""` when the cell is `—` or the table has no Setting column. */
   setting: string;
+  /** The Notes cell (a **skip** row's reason), `""` when the table has none. */
   notes: string;
+  /** 1-based line of the row in the markdown. */
   line: number;
 };
 

@@ -3,12 +3,17 @@
  * Docs: docs/meta/procedures/cheat-sheets.md#cheat-sheets.
  */
 
+/** One intended page of a sheet: the rendered blocks between two `<PageBreak />` marks. */
 export type Slice = {
+  /** Text of the slice's first block. */
   first: string;
   /** Leading blocks; Chromium's PDF may skip a floated control or the H1. */
   firsts: string[];
+  /** Text of the slice's last block. */
   last: string;
+  /** Id or text of the slice's first H1 to H3 (else the first block's id), `""` when it has none. */
   heading: string;
+  /** Rendered height from the top of the first block to the bottom of the last. */
   heightPx: number;
 };
 

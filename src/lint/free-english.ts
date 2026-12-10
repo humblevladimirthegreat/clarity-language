@@ -17,10 +17,12 @@ import { glossLabels } from "./terminology-docs.js";
  */
 export type FreeEnglishKind = "example" | "en-ag" | "ag-en" | "pick" | "fix" | "table";
 
+/** One free English line, with the Ageben and morph line it goes with. */
 export type FreeEnglishLine = {
   kind: FreeEnglishKind;
   /** The Ageben it translates (a dialogue block's lines joined), or null when the item has none. */
   ageben: string | null;
+  /** The morph line under that Ageben, or null when there is none. */
   morph: string | null;
   /** The line as written: the quote or italics and anything after them. */
   text: string;
