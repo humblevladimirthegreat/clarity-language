@@ -1,12 +1,12 @@
 /**
  * The records the backlog store keeps, each one zod schema that parses it on every read. A story's record nests its
  * lifecycle (`lifeSchema`, `run-queue-life.ts`) beside what its file no longer holds: its priority with who set it and
- * when, `skipRetro`, and when it was created. An epic's record is its priority and when it was created. The commands
+ * when, `skipRetro`, and when it was created. An epic's record is its priority, when it was created, and its park. The commands
  * that change records are `backlog-commands.ts`.
  */
 import { z } from "zod";
 
-import { priorityProblem } from "./backlog-schemas.ts";
+import { parkSchema, priorityProblem } from "./backlog-schemas.ts";
 import { lifeSchema } from "./run-queue-life.ts";
 
 /** Who may write the store: a person at the CLI, the runner UI, an agent, the runner, the runner for a carryover story, the auditor, the watcher. */
@@ -72,8 +72,11 @@ export const storyRecordSchema = z
   });
 export type StoryRecord = z.infer<typeof storyRecordSchema>;
 
-/** An epic's record: its priority (null when it has none) and when it was created (an ISO time; null when unknown). */
-export const epicRecordSchema = z.strictObject({ priority: prioritySchema.nullable(), created: z.string().nullable() });
+/**
+ * An epic's record: its priority (null when it has none), when it was created (an ISO time; null when unknown), and
+ * the park its stories wait on while a decision is open. An epic's park goes with its last answer, so it is never lifted.
+ */
+export const epicRecordSchema = z.strictObject({ priority: prioritySchema.nullable(), created: z.string().nullable(), park: parkSchema.optional() });
 export type EpicRecord = z.infer<typeof epicRecordSchema>;
 
 /** zod's issues as `path: message`, the path's parts joined with dots. */

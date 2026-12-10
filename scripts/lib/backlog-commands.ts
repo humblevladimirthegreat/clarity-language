@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { HOLD_WHYS, MERGE_STEPS, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { HOLD_WHYS, MERGE_STEPS, newParkSchema, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
 import {
   type Cloud,
   cloudHeldSchema,
@@ -31,8 +31,11 @@ import {
   addFinished,
   addSession,
   addSpent,
+  answerDecision,
+  answeredIn,
   asOpen,
   backlogProblems,
+  clearPark,
   clearStop,
   holdFor,
   lifeSchema,
@@ -40,7 +43,9 @@ import {
   markStarted,
   markTrimmed,
   narrow,
+  newPark,
   recordStop,
+  setPark,
   setRefill,
   type StoryRun,
   type StorySpec,
@@ -103,6 +108,16 @@ export const commandSchema = z.discriminatedUnion("kind", [
   /** An open story stopped; `parked` for a blocking decision the runner passes over. */
   z.strictObject({ kind: z.literal("stopped"), id, reason: z.string(), parked: z.boolean().optional() }),
   z.strictObject({ kind: z.literal("stop-cleared"), id }),
+  /** A story or an epic parked on the user's decisions, none answered yet; refused while it has a park. Its stop and hold stay. */
+  z.strictObject({ kind: z.literal("parked"), subject: subjectSchema, park: newParkSchema }),
+  /**
+   * Decision `n` of a story's or an epic's park answered at `at`: its text, and whether it accepts the recommendation.
+   * Refused with no park, no decision `n`, or one answered already. The last answer lifts a story's park and removes an
+   * epic's.
+   */
+  z.strictObject({ kind: z.literal("decision-answered"), subject: subjectSchema, n: z.number().int().min(1), text: z.string(), accepted: z.boolean(), at: z.iso.datetime() }),
+  /** A story's lifted park removed, as the runner takes the story up; refused on a park not lifted. */
+  z.strictObject({ kind: z.literal("park-cleared"), id }),
   /** An open story taken up by the runner, with the order stamp `at`; a story taken up before keeps its stamp. */
   z.strictObject({ kind: z.literal("taken-up"), id, at: z.iso.datetime() }),
   /** A cloud run's log lines, of which the story keeps the last `max`. */
@@ -174,6 +189,15 @@ function withStory(records: BacklogRecords, id: string, record: StoryRecord): Ba
   return { stories: { ...records.stories, [id]: record }, epics: records.epics };
 }
 
+/** The record of the epic in file `name`, or the one an epic with none reads as. */
+function epicOf(records: BacklogRecords, name: string, at: string): EpicRecord {
+  return Object.hasOwn(records.epics, name) ? records.epics[name]! : newEpicRecord(at);
+}
+
+function withEpic(records: BacklogRecords, name: string, record: EpicRecord): BacklogRecords {
+  return { stories: records.stories, epics: { ...records.epics, [name]: record } };
+}
+
 /** `records` with story `id`'s life changed by `change`, a transition; the rest of its record stays. */
 function withLife(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
   const record = storyOf(records, id, at);
@@ -206,6 +230,9 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "hold-lifted": true,
   stopped: true,
   "stop-cleared": true,
+  parked: true,
+  "decision-answered": false,
+  "park-cleared": true,
   "taken-up": true,
   removed: true,
   "priority-set": false,
@@ -293,14 +320,33 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => recordStop(asOpen(r), c.reason, new Date(ctx.at), c.parked ?? false));
     case "stop-cleared":
       return life(c.id, (r) => clearStop(asOpen(r)));
+    case "parked": {
+      const { kind, id: name } = c.subject;
+      if (kind === "story") return life(name, (r) => setPark(asOpen(r), c.park));
+      const epic = epicOf(records, name, ctx.at);
+      if (epic.park !== undefined) throw new Error("the epic is parked already");
+      return withEpic(records, name, { ...epic, park: newPark(c.park) });
+    }
+    case "decision-answered": {
+      const { kind, id: name } = c.subject;
+      const answer = { text: c.text, accepted: c.accepted, at: c.at };
+      if (kind === "story") return life(name, (r) => answerDecision(asOpen(r), c.n, answer));
+      const epic = Object.hasOwn(records.epics, name) ? records.epics[name]! : undefined;
+      if (epic?.park === undefined) throw new Error("the epic is not parked");
+      const park = answeredIn(epic.park, c.n, answer);
+      // An epic's park goes with its last answer: its stories are ready again.
+      const { park: _park, ...rest } = epic;
+      return withEpic(records, name, park.lifted === undefined ? { ...rest, park } : rest);
+    }
+    case "park-cleared":
+      return life(c.id, (r) => clearPark(asOpen(r)));
     case "taken-up":
       return life(c.id, (r) => (r.life.takenUp !== undefined ? r : takeUp(asOpen(r), c.at)));
     case "priority-set": {
       const priority: Priority | null = c.value === null ? null : { value: c.value, by: ctx.by, at: ctx.at };
       const { kind, id: name } = c.subject;
       if (kind === "story") return withStory(records, name, { ...storyOf(records, name, ctx.at), priority });
-      const epic = Object.hasOwn(records.epics, name) ? records.epics[name]! : newEpicRecord(ctx.at);
-      return { stories: records.stories, epics: { ...records.epics, [name]: { ...epic, priority } } };
+      return withEpic(records, name, { ...epicOf(records, name, ctx.at), priority });
     }
     case "priority-staged": {
       const record = storyOf(records, c.id, ctx.at);
