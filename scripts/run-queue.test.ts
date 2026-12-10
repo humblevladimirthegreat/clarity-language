@@ -220,7 +220,7 @@ describe("run-queue loop", () => {
       w.agents.map((a) => a.role),
       ["planner", "retro"],
     );
-    assert.match(w.agents[0]!.prompt, /at most 88 phases/);
+    assert.match(w.agents[0]!.prompt, /Budget: a room of 87\.59 pts in calculated points/);
     assert.match(w.agents[1]!.prompt, /Each step's cost: alpha cost .*planning/, "the retro sees what planning cost");
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
   });
@@ -431,12 +431,14 @@ describe("run-queue loop", () => {
 
   it("trims a plan that does not fit once, then runs the part that does", async () => {
     const w = world(["alpha"], { planPhases: 3 });
-    // Planning sees 10%; by the plan budget check other work has taken the window to 96%: room for 2 phases, not 3.
+    // Planning sees 10%; by the plan budget check other work has taken the window to 96%: a room of 2 points, under the 3 phases' 2.58.
     // Readings: planning before/after, run, trim before/after, run, phase before, then 97.5 after it.
     w.usage = [10, 96, 96, 96, 96, 96, 96, 97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const [alpha, rest] = [w.story("alpha"), w.story("alpha-rest")];
-    assert.match(w.agents.find((a) => a.tag === "trim")!.prompt, /at most 2 phases/);
+    const trim = w.agents.find((a) => a.tag === "trim")!.prompt;
+    assert.match(trim, /- 3 phase\(s\) forecast at 2\.58 pts \(conductor opus, 6 unit\(s\): opus×6\); the 7-day window is at 96%, ceiling 98%/);
+    assert.match(trim, /Budget: a room of 2\.00 pts in calculated points/);
     // The trimmed plan has one phase, which ran; the carryover story then plans for a fresh window and stops at the check.
     assert.equal(alpha.status, "done");
     assert.match(rest.stop!.reason, /^window:/);
@@ -448,7 +450,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     let story = w.story("alpha");
     assert.equal(story.status, "planned");
-    assert.match(story.stop!.reason, /^window: 2 phase\(s\) forecast at 2 points/);
+    assert.match(story.stop!.reason, /^window: 2 phase\(s\) forecast at 1\.72 pts \(conductor opus, 4 unit\(s\): opus×4\); the 7-day window is at 97\.5%, ceiling 98%/);
     assert.match(w.agents[0]!.prompt, /plan for a fresh window/);
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped story waits for --resume");
@@ -526,7 +528,7 @@ describe("run-queue loop", () => {
     const by = (role: string) => w.agents.find((a) => a.role === role)!;
     assert.deepEqual([by("planner").model, by("planner").effort], ["opus", "high"]);
     assert.deepEqual([by("retro").model, by("retro").effort], ["opus", "high"]);
-    assert.match(by("planner").prompt, /each forecast at 1 points/);
+    assert.match(by("planner").prompt, /opus 0\.20 pts, sonnet 0\.20 pts, haiku 0\.20 pts; one phase's conductor, on opus, at 0\.28 pts\./);
   });
 
   it("a standing setting edited mid-run takes effect at its next use", async () => {
@@ -940,11 +942,11 @@ describe("run-queue loop", () => {
 
   it("a plan with more phases than its budget goes back to the planner", async () => {
     const w = world(["alpha"], { planPhases: 3 });
-    // 96% of a 98% ceiling leaves room for two phases; the fake planner writes three both times.
+    // 96% of a 98% ceiling, less the planning price, leaves a room of 1.59 points, under three phases' 2.58; the fake planner writes three both times.
     w.usage = [96];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.agents[1]!.prompt, /- the plan has 3 phases, over the budget of 2/);
-    assert.match(w.story("alpha").stop!.reason, /still fails the plan check after one revision: the plan has 3 phases/);
+    assert.match(w.agents[1]!.prompt, /- the plan forecasts at 2\.58 pts \(conductor opus, 6 unit\(s\): opus×6\), over the room of 1\.59 pts: hand the rest back as a carryover story/);
+    assert.match(w.story("alpha").stop!.reason, /still fails the plan check after one revision: the plan forecasts at 2\.58 pts/);
   });
 
   it("a small story's one phase runs with no plan budget check", async () => {
@@ -1169,9 +1171,10 @@ describe("run-queue and the optimize launcher", () => {
 describe("run-queue prompts", () => {
   const args = {
     previous: null,
-    settings: { phasePrice: 1, ceiling: 98 },
+    settings: { ceiling: 98 },
+    prices: { units: [{ model: "opus" as const, runsOn: "opus" as const, points: 0.2 }], conductor: { model: "opus" as const, points: 0.28 } },
     unitCap: 4,
-    ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
+    ask: { mode: "plan" as const, room: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",
   };

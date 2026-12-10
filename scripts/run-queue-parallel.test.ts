@@ -696,8 +696,8 @@ describe("run-queue parallel slots", () => {
     await until(() => w.lines.some((l) => l.includes("two plan over budget")));
     release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 2 points; 7d 10%, ceiling 13%"), w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan, ceiling 13%); trimming to 1 phase(s)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); 7d 10%, ceiling 13%"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); the 7-day window is at 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4), ceiling 13%); trimming to the 1 phase(s) that fit the room of 1.28 pts"), w.lines.join("\n"));
     assert.equal(w.story("two").trimmed, true);
   });
 
@@ -711,9 +711,9 @@ describe("run-queue parallel slots", () => {
     await until(() => w.lines.some((l) => l.includes("three plan over budget")));
     for (const release of releases) release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 2 phase(s) forecast at 2 points; 7d 10% plus 2.0 points left in one's plan, ceiling 15%"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); 7d 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4), ceiling 15%"), w.lines.join("\n"));
     assert.ok(
-      w.lines.includes("run-queue: [three] three plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan plus 2.0 points left in two's plan, ceiling 15%); trimming to 1 phase(s)"),
+      w.lines.includes("run-queue: [three] three plan over budget (2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); the 7-day window is at 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4) plus 1.72 pts left in two's plan (conductor opus, 4 unit(s): opus×4), ceiling 15%); trimming to the 1 phase(s) that fit the room of 1.56 pts"),
       w.lines.join("\n"),
     );
     assert.equal(w.story("three").trimmed, true);
@@ -729,7 +729,7 @@ describe("run-queue parallel slots", () => {
     await until(() => w.story("two").stop !== undefined);
     release();
     assert.equal(await run, 3);
-    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 1.0 points forecast for one's running phase, and phase P1 is forecast at 1.0 points; ceiling 11%");
+    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 0.86 pts forecast for one's running phase, and phase P1 is forecast at 0.86 pts (conductor opus 0.28 (default) + 2 unit(s): opus×2 0.41 (default)); ceiling 11%");
     assert.deepEqual(w.started, ["one:P1"]);
   });
 
