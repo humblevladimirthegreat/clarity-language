@@ -6,7 +6,8 @@
  * Markdown: the headings. TypeScript / JavaScript (.ts .tsx .mts .js .mjs):
  * the top-level functions, classes, interfaces, types, enums and consts, each
  * class's members indented under it, and `// ── Title ──` banner comments as
- * section lines. A range starts at the declaration's doc comment, so ranges do
+ * section lines; a declaration with a doc comment ends its line with ` — ` and
+ * the comment's first sentence. A range starts at the declaration's doc comment, so ranges do
  * not overlap. Three or more short entries in a row (two lines or fewer, such
  * as one-line parser rules) print as one line naming the first and last.
  * A directory: its Markdown and code files, largest first.
@@ -30,6 +31,10 @@
  *                          (tests only with --tests), the first sentence of its header
  *                          comment, then one line per export: kind, name, line range and
  *                          the first sentence of its doc comment (`—` if none)
+ *          --undocumented  with --exports: only the gaps, each file with no header comment
+ *                          and each export with no doc comment (re-exports never count),
+ *                          under its file; a file with no gap prints nothing. Exits 0: a
+ *                          reading aid, not a check
  *          --cluster       a phase owner's cluster size from files and PATH:START-END
  *                          ranges (`scripts/lib/cluster-size.ts`)
  *
@@ -43,6 +48,7 @@
  *      npm run outline -- --min-tokens 200 src/interpret/translate.ts
  *      npm run outline -- src/parse
  *      npm run outline -- src/realize --exports
+ *      npm run outline -- --exports --undocumented src/parse
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -66,16 +72,17 @@ type Options = {
   through?: string;
   exports?: boolean;
   tests?: boolean;
+  undocumented?: boolean;
   cluster?: boolean;
 };
 
 const USAGE =
-  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests]] FILE|DIR …  |  npm run outline -- --cluster PATH[:START-END] …";
+  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests] [--undocumented]] FILE|DIR …  |  npm run outline -- --cluster PATH[:START-END] …";
 
 /** `--help`: the usage line, then one line per flag and one for directory mode. */
 export const HELP = [
   USAGE,
-  "  FILE                Markdown: its headings with line ranges and tokens; code (.ts .tsx .mts .js .mjs): its top-level declarations, class members indented",
+  "  FILE                Markdown: its headings with line ranges and tokens; code (.ts .tsx .mts .js .mjs): its top-level declarations, class members indented, each followed by ` — ` and its doc comment's first sentence when it has one",
   "  DIR                 directory mode: its Markdown and code files, largest first",
   "  --depth N           Markdown heading depth; on code, 1 hides class members",
   "  --min-tokens N      hide declarations and runs smaller than N tokens",
@@ -86,6 +93,7 @@ export const HELP = [
   "  --through PAGE      with --summaries: the reading path up to and including PAGE (clause.md or a path)",
   "  --exports           code map of a code file or a directory: each file's header sentence, then one line per export with its doc comment's first sentence",
   "  --tests             with --exports on a directory: include test files",
+  "  --undocumented      with --exports: only the gaps, each file with no header comment and each export (never a re-export) with no doc comment, under its file; a file with no gap prints nothing; exits 0",
   "  --cluster           a phase owner's cluster size: the tokens of each file or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split",
   "  -h, --help          print this and exit",
 ].join("\n");
@@ -171,7 +179,8 @@ function describeMember(member: ts.ClassElement, sf: ts.SourceFile): string | nu
   return null; // index signatures, stray semicolons
 }
 
-type Entry = { start: number; end: number; label: string; depth: number; banner: boolean; tokens: number };
+/** One outline line: a declaration, a class member or a banner; `doc` is the first sentence of its doc comment. */
+type Entry = { start: number; end: number; label: string; depth: number; banner: boolean; tokens: number; doc?: string };
 
 /** Top-level declarations, class members under their class, and banner comments, in line order. */
 function codeEntries(file: string, text: string, maxDepth: number): { entries: Entry[]; declarations: number } {
@@ -182,7 +191,8 @@ function codeEntries(file: string, text: string, maxDepth: number): { entries: E
   // getStart(sf, true) begins at the leading JSDoc, so the doc comment travels with its declaration.
   const push = (node: ts.Node, label: string, depth: number): void => {
     const start = node.getStart(sf, true);
-    entries.push({ start: lineOf(start), end: lineOf(node.getEnd()), label, depth, banner: false, tokens: tokensOf(text.slice(start, node.getEnd())) });
+    const doc = docComment(node, text);
+    entries.push({ start: lineOf(start), end: lineOf(node.getEnd()), label, depth, banner: false, tokens: tokensOf(text.slice(start, node.getEnd())), ...(doc ? { doc: firstSentence(doc) } : {}) });
   };
   const classes: { start: number; end: number }[] = [];
   let declarations = 0;
@@ -237,18 +247,20 @@ function collapseRuns(entries: Entry[]): Entry[] {
   return out;
 }
 
-function outlineCode(file: string, text: string, opts: Options): void {
+/** The outline of a code file: a summary line, the imports and header, then one line per entry, each declaration's doc sentence after ` — `. */
+export function outlineCode(file: string, text: string, opts: Pick<Options, "depth" | "minTokens" | "collapse">): string[] {
   const lines = text.split("\n");
   const { entries: raw, declarations } = codeEntries(file, text, opts.depth);
   const entries = (opts.collapse ? collapseRuns(raw) : raw).filter((e) => e.banner || e.tokens >= opts.minTokens);
-  console.log(`${file}: ${lines.length} lines, ~${tokensOf(text)} tokens, ${declarations} top-level declarations`);
+  const out = [`${file}: ${lines.length} lines, ~${tokensOf(text)} tokens, ${declarations} top-level declarations`];
   const first = raw[0];
-  if (first && first.start > 1) console.log(`  1-${first.start - 1}  ~${tokensOf(lines.slice(0, first.start - 1).join("\n"))}t  (imports and header)`);
+  if (first && first.start > 1) out.push(`  1-${first.start - 1}  ~${tokensOf(lines.slice(0, first.start - 1).join("\n"))}t  (imports and header)`);
   for (const e of entries) {
     const indent = "  ".repeat(e.depth);
-    if (e.banner) console.log(`${indent}${e.start}  ── ${e.label}`);
-    else console.log(`${indent}  ${e.start}-${e.end}  ~${e.tokens}t  ${e.label}`);
+    if (e.banner) out.push(`${indent}${e.start}  ── ${e.label}`);
+    else out.push(`${indent}  ${e.start}-${e.end}  ~${e.tokens}t  ${e.label}${e.doc ? ` — ${e.doc}` : ""}`);
   }
+  return out;
 }
 
 /** Every Markdown and code file under a directory, largest first. */
@@ -306,28 +318,36 @@ function headerComment(sf: ts.SourceFile, text: string): string | undefined {
   return comment;
 }
 
-/** One map line per exported declaration (`export { … }` lists included): kind, name, line range, doc's first sentence. */
-function exportLines(file: string, text: string): string[] {
+/**
+ * One map line per exported declaration (`export { … }` lists included): kind, name, line range, doc's first sentence.
+ * With `undocumented`, only the gaps: the file line when it has no header comment or an export lacks a doc comment, and
+ * each such export (re-exports never count); no lines at all for a file with no gap.
+ */
+export function exportLines(file: string, text: string, undocumented = false): string[] {
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const lineOf = (pos: number): number => sf.getLineAndCharacterOfPosition(pos).line + 1;
   const header = headerComment(sf, text);
   const out = [`${file} — ${header ? firstSentence(header) : "(no header comment)"}`];
   for (const node of sf.statements) {
     let label: string | null = null;
-    if (ts.isExportDeclaration(node)) label = `${node.isTypeOnly ? "type " : ""}re-export ${node.exportClause?.getText(sf).replace(/\s+/g, " ") ?? "*"}`;
+    const reExport = ts.isExportDeclaration(node);
+    if (reExport) label = `${node.isTypeOnly ? "type " : ""}re-export ${node.exportClause?.getText(sf).replace(/\s+/g, " ") ?? "*"}`;
     else if (isExported(node)) label = describe(node, sf)?.replace(/^export /, "") ?? null;
     if (label === null) continue;
     const doc = docComment(node, text);
     const range = `${lineOf(node.getStart(sf, true))}-${lineOf(node.getEnd())}`;
-    out.push(`  ${range} ${label} — ${doc ? firstSentence(doc) : "—"}`);
+    if (!undocumented) out.push(`  ${range} ${label} — ${doc ? firstSentence(doc) : "—"}`);
+    else if (!doc && !reExport) out.push(`  ${range} ${label}`);
   }
+  if (undocumented && header && out.length === 1) return [];
+  if (undocumented && header) out[0] = file;
   return out;
 }
 
 /** The code map of a file, or of every code file under a directory in path order (tests only with `tests`). */
 function outlineExports(path: string, opts: Options): void {
   if (!statSync(path).isDirectory()) {
-    for (const line of exportLines(path, readFileSync(path, "utf8"))) console.log(line);
+    for (const line of exportLines(path, readFileSync(path, "utf8"), opts.undocumented)) console.log(line);
     return;
   }
   const files = readdirSync(path, { recursive: true, withFileTypes: true })
@@ -335,7 +355,7 @@ function outlineExports(path: string, opts: Options): void {
     .map((e) => join(e.parentPath, e.name))
     .filter((p) => !/(?:^|\/)(?:node_modules|dist|\.[^/]+)\//.test(p))
     .sort();
-  for (const file of files) for (const line of exportLines(file, readFileSync(file, "utf8"))) console.log(line);
+  for (const file of files) for (const line of exportLines(file, readFileSync(file, "utf8"), opts.undocumented)) console.log(line);
 }
 
 function main(): void {
@@ -352,6 +372,7 @@ function main(): void {
     else if (args[i] === "--through") opts.through = args[++i] ?? "";
     else if (args[i] === "--exports") opts.exports = true;
     else if (args[i] === "--tests") opts.tests = true;
+    else if (args[i] === "--undocumented") opts.undocumented = true;
     else if (args[i] === "--cluster") opts.cluster = true;
     else if (args[i] === "--help" || args[i] === "-h") {
       console.log(HELP);
@@ -373,6 +394,10 @@ function main(): void {
   const selects = opts.band !== undefined || opts.through !== undefined;
   if ((files.length === 0 && !selects) || counts.some((n) => !Number.isInteger(n) || n < 0) || opts.depth < 1) {
     console.error(USAGE);
+    process.exit(1);
+  }
+  if (opts.undocumented && !opts.exports) {
+    console.error(`--undocumented is an --exports option\n${USAGE}`);
     process.exit(1);
   }
   if (selects && (!opts.summaries || opts.exports)) {
@@ -403,7 +428,7 @@ function main(): void {
     }
     const text = readFileSync(file, "utf8");
     if (CODE_FILE.test(file)) {
-      outlineCode(file, text, opts);
+      for (const line of outlineCode(file, text, opts)) console.log(line);
       continue;
     }
     for (const line of outlineMarkdown(file, text, opts)) console.log(line);
