@@ -12,4 +12,18 @@
 ---
 Profiles and boxes from traits (`trait-tables.md#boxes`): derive `seat`, `order`, `remark`, `escapes.holder`, `asks` and the channel's member cases from the family rows' `traits`, with cited overrides (NOTIONAL), and drop the written fields; give each nested kind a `box` trait and each traveler column its traits; derive `BOUNDARIES` with cited overrides, the written table kept as the test's fixture. Keeps each derived cell's page cite in a cite map beside the overrides, per the epic's decision on cites (`trait-tables.md#decision-cites`, (a)). Edits `src/parse/scope-rows.ts`, `src/parse/scope-profiles.ts`, `src/parse/boundaries.ts` and its test, `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/render.ts`, the family rows under `src/grammar/`, `src/grammar/word-reach.ts` (its missing-field note), `scripts/page-readers.ts` if the cell list's shape changes, and `docs/meta/interpreter.md` (*Boundaries*, *Family profiles*).
 
-**Definition of Done:** `npm run engine-diff -- --diff` shows no difference against the record saved at the story's start; `npm run grammar-rows -- --check` and `npm run unassigned-rows -- --check` pass; the `expandRows` snapshot test passes; the pair test and the derived-equals-written boundary test pass; `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+- `seat`, `order`, `remark`, `escapes.holder`, `asks` and the channel's member cases are derived from the family rows' `traits`, with cited overrides (NOTIONAL), and the written fields are gone.
+- Each nested kind has a `box` trait and each traveler column its traits.
+- `BOUNDARIES` is derived, with cited overrides, and the written table is the test's fixture.
+- Each derived cell's page cite is kept in a cite map beside the overrides (`trait-tables.md#decision-cites`, (a)).
+- `docs/meta/interpreter.md` (*Boundaries*, *Family profiles*) describes the derivation.
+- `npm run engine-diff -- --diff` shows no difference against the record saved at the story's start.
+- `npm run grammar-rows -- --check` passes.
+- `npm run unassigned-rows -- --check` passes.
+- The `expandRows` snapshot test passes.
+- The pair test passes.
+- The derived-equals-written boundary test passes.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

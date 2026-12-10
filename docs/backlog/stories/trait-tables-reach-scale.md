@@ -10,4 +10,22 @@
 ---
 One reach scale (`trait-tables.md#reach-scale`): the scale's const and type beside the trait types `scope-traits-row-fields` added, total maps from `FrameReach` and from `SCOPES` onto it, and `ConstructionRow.reach` renamed `dependsOn` across its rows, `check.ts`, the registry readers and `render.ts`. Also sets up the `expandRows` snapshot test that every later story of the epic uses (`trait-tables.md` *Checks for every story*). Edits `src/grammar/types.ts`, `src/parse/scope.ts`, the grammar files with a row `reach`, `src/grammar/check.ts`, `src/grammar/render.ts`, `docs/meta/grammar-tables.md` (*What a row holds*, *Positions and scopes*). The renamed field makes the generated blocks of the pages these rows cite stale: the conductor refreshes them at the merge.
 
-**Definition of Done:** `npm run engine-diff -- --diff` shows no difference against the record saved at the story's start; `npm run grammar-rows -- --check` and `npm run unassigned-rows -- --check` pass; the `expandRows` snapshot test passes; `npm run verify -- --changed` passes; `npm run build` clean after the block refresh.
+## Definition of Done
+
+- One reach scale: its const and type sit beside the trait types `scope-traits-row-fields` added, with total maps from `FrameReach` and from `SCOPES` onto it.
+- `ConstructionRow.reach` is renamed `dependsOn` across its rows, `check.ts`, the registry readers and `render.ts`.
+- The `expandRows` snapshot test that every later story of the epic uses is set up, and passes.
+- `docs/meta/grammar-tables.md` (*What a row holds*, *Positions and scopes*) names the scale and `dependsOn`.
+- `npm run engine-diff -- --diff` shows no difference against the record saved at the story's start.
+- `npm run grammar-rows -- --check` passes.
+- `npm run unassigned-rows -- --check` passes.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean after the generated blocks are refreshed.
+
+## Open decisions
+
+1. **Who refreshes the stale blocks.** The body says *the renamed field makes the generated blocks of the pages these rows cite stale: the conductor refreshes them at the merge*. The phase-owner runner has no conductor.
+   - (a) The phase owner refreshes them with their `--write` before the phase's full `verify`, committed alone.
+   - (b) Leave them to the runner's merge.
+
+   **Recommendation:** (a) (high). `conducting.md` already has the owner run a generated block's `--write` once its inputs change, and the runner does not regenerate blocks.

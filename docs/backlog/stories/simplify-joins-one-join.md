@@ -14,4 +14,18 @@ Pages: `beginner/joins.md`, `intermediate/list-structure.md`, `intermediate/verb
 
 Before writing SHARED rule (ii), check with one `reading.mjs` batch that a single-item `ua` + SHARED kind reads *everything but X, of kind K*; if not, it joins the exception list.
 
-**Definition of Done:** the restated sections cite one rule each and no page restates them; `npm run -s lint:forward-links` passes; `npm run verify -- --changed` passes; `npm run build` clean.
+## Definition of Done
+
+- One grouping rule is stated (a join takes every item back to the last fence, a closed fence counts as one item, groups sit on the left).
+- The two letter traits (role-filling `z d b v` against stacking `ɡ h th`, and head side) are stated, each value on the first page that teaches a letter with it, and new learner-facing trait names are in `terminology.md`.
+- One `reading.mjs` batch checks that a single-item `ua` + SHARED kind reads *everything but X, of kind K* before SHARED rule (ii) is written; if not, it joins the exception list.
+- The two SHARED rules are stated with their three named exceptions.
+- The one `/w/`-before-a-join slot (`wubam`, `wohevem`) is stated once.
+- Join-limits' Constraints are a trait legend plus the list of irreducible exceptions.
+- The `joins#right-close` sentence "back to the last word of another role" agrees with the `/h/` / `/th/` transparency join-limits states.
+- Scope statements cite the glossary in `word-reach.md`.
+- The restated sections cite one rule each, and no page restates them.
+- No row in `src/grammar/joins/` changes, or `npm run realizer-tables -- --write` is run for one that must.
+- `npm run -s lint:forward-links` passes.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

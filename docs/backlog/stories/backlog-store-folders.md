@@ -10,4 +10,24 @@
   "reload": true
 }
 ---
-Part 4, folders (backlog-store.md#part-4-folders): every epic in `docs/backlog/epics/`, ready by its **Status:** keyword and the store's parks, with `ready/` and `refining/` gone; a plan at `docs/plans/<id>/plan.md` beside its reports and notes, never moved, with `ready/`, `active/` and `run-state/` gone; a done story still moved to `done/`; `plan-paths.ts` on the new places, still finding an epic or a plan in the old ones until Part 5; the files moved in one commit on `main` by an upgrade step, after the raised version drains and reloads the runner; the procedure docs, `AGENTS.md` and the agent files that name a folder. Its proofs are the part's **Proof** list.
+Part 4, folders (backlog-store.md#part-4-folders): every epic in `docs/backlog/epics/`, ready by its **Status:** keyword and the store's parks, with `ready/` and `refining/` gone; a plan at `docs/plans/<id>/plan.md` beside its reports and notes, never moved, with `ready/`, `active/` and `run-state/` gone; a done story still moved to `done/`; `plan-paths.ts` on the new places, still finding an epic or a plan in the old ones until Part 5; the files moved in one commit on `main` by an upgrade step, after the raised version drains and reloads the runner; the procedure docs, `AGENTS.md` and the agent files that name a folder. Its proofs are its Definition of Done.
+
+## Definition of Done
+
+- Every epic is `docs/backlog/epics/<name>.md`, and `docs/backlog/epics/ready/` and `docs/backlog/epics/refining/` are gone.
+- In the test world: an epic whose **Status:** is `REFINING` makes its stories not ready, and `next --explain` says *epic refining*; changing the keyword to `READY` makes them ready, with no file moved.
+- `next --explain`, the refinement report and the runner UI read an epic's block from its **Status:** keyword through one schema, and none reads a folder for it.
+- A done story still moves to `docs/backlog/done/` in its run's merge.
+- The files move in one commit on `main`, made by an upgrade step that changes no table, after the raised store version drains and reloads the runner.
+- The upgrade step on a fixture (epics in both folders) leaves one commit, every file in its new place, and `next --explain` printing what it printed before; a second run of the step adds no commit.
+- A scan test: under `scripts/`, only `plan-paths.ts` names an epic folder.
+- `ideas.md`'s folder table, `planning.md`, `backlog.md`, `queues.md`, `conducting.md`, `runs.md`, `AGENTS.md` and each file under `.claude/agents/` that names a moved folder name the new one.
+- `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **One folder per run names the planner's plan.** The phase-owner runner writes no plan: a run keeps its handoff at `docs/plans/active/<id>.md` and its run state under `docs/plans/run-state/<id>/`, and no file moves from `ready/` to `active/` any more. Out-of-date passages: this story's *a plan at `docs/plans/<id>/plan.md` beside its reports and notes, never moved, with `ready/`, `active/` and `run-state/` gone* and *still finding an epic or a plan in the old ones*; `backlog-store.md#one-folder-per-run` (a plan written by the planner, its phase reports and unit notes, the plan's **Status:** line on phases and units done); `backlog-store.md#moving-the-files` (*an epic or a plan in the old ones*, *each plan and run-state folder*); and three bullets of the part's former Proof list, kept here and left out of the Definition of Done: *A planner's plan lands at `docs/plans/<id>/plan.md`. A full run leaves no rename of a plan in the branch's log, and no `docs/plans/<id>/` on `main` after the merge.*; *A run branch whose plan is in `docs/plans/active/` runs its next phase and merges on the new code.*; and the fixture's *a plan in `active/` with a run-state folder* and the scan test's *or a plan folder*.
+   - (a) Rewrite the half for the handoff: one folder per run, `docs/plans/<id>/`, holds the handoff and the run state and is deleted whole before the merge; `active/` and `run-state/` go. Proofs: a phase owner's handoff lands in `docs/plans/<id>/`, no `docs/plans/<id>/` is on `main` after the merge, a run branch whose handoff is in `docs/plans/active/` runs its next phase and merges on the new code, and the fixture and scan test cover the run folder.
+   - (b) Drop the half: `docs/plans/active/` and `docs/plans/run-state/` stay, and the part moves epics only.
+
+   **Recommendation:** (b) (medium). The half's reason was the move of a plan from `ready/` to `active/`, which the phase-owner runner no longer makes; (a) still saves splitting one run over two folders, if that is worth an upgrade step.

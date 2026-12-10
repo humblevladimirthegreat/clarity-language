@@ -14,4 +14,14 @@ Carry out the user's rulings on the epic's decisions: `simplify-feelings-sakes.m
 
 Pages: `intermediate/feelings.md`, `beginner/fault.md`, `intermediate/permission-consent.md`, `beginner/sakes.md` (decision 3's reason, if it goes on the page). Outside this cluster: `docs/grammar/intermediate/holder.md` (`#what-the-holder-covers`, the attitude sentence, if its wording cites the new reason), `src/interpret/` (the say-over-list row, decision D1 of the former proposal `solver-coverage.md`, and its fixtures), `docs/meta/design-decisions.md`, `docs/meta/unassigned-reserved.md`.
 
-**Definition of Done:** `npm run verify -- --changed` passes; `npm run engine-diff -- --diff` shows only the changes the rulings name; `npm run build` clean.
+## Definition of Done
+
+- Decision 2 (b): `feelings.md#speaker-attitude` states once why a speaker attitude keeps its escape from the holder and cites the holder + WANT form for someone else's hope; `src/grammar/feelings/more.ts` is unchanged.
+- Decision 4 (c): `permission-consent.md#say-reach` teaches that a say word over a list or an *every* applies to each member, a ban included, with *not both* taught by an existing joint form, or the lack of one logged and the work stopped.
+- The solver's say-over-list row and its fixtures match decision 4 (c).
+- Decision 1 (b): `fault.md#fault` teaches the *because* endings as the grade principle and drops "the hinge's own set"; `hingeStack` stays.
+- Decisions 3 (a) and 5 (a) keep their readings, with their reasons added.
+- Every decision, adopted or rejected with a reason, has its `docs/meta/design-decisions.md` entry, with any `unassigned-reserved.md` line a newly rejected spelling needs.
+- `npm run engine-diff -- --diff` shows only the changes the rulings name.
+- `npm run verify -- --changed` passes.
+- `npm run build` is clean.

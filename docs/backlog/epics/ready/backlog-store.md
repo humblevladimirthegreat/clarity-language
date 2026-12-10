@@ -146,32 +146,6 @@ From the switch until Part 2 lands, `npm run run-story -- <id> --cloud` refuses 
 
 Update every procedure that names a moved field or a state file: `backlog.md` (the frontmatter example shows only the fields that stay; a new section on the store: where it is, the one module, `show`, `state-log`, backup and restore, versions), `queues.md`, `planning.md`, `conducting.md`, `runs.md`, `ideas.md`, `.claude/agents/auditor.md`.
 
-#### Proof
-
-Of `backlog-store-core`:
-
-- The contract test passes on the database file and in memory: two processes writing at once both land; a refused command leaves every row as it was; a command that breaks a backlog-wide rule is refused whichever process sends it; each `priority.by` is recorded.
-- A record its status does not allow (a `planned` one with no `phases`) is refused when the store reads it, naming the record.
-- Opening a store of another version writes nothing and reports both versions; an upgrade step that throws leaves the store as it was.
-- In a temporary repo with a remote: a snapshot, then a database rebuilt from it, holds the same records and events; a second snapshot pushes as a fast-forward; a push from a diverged copy is refused and reported.
-- `migrate` with no `--write`, on a fixture backlog (stories in both folders, state files, an epic with a **Priority:** line and one without), builds a store that holds every value and changes no file. On the live backlog it prints its counts, makes no database and leaves `git status` as it was.
-- A scan test passes: `node:sqlite` is imported only by the store module, and the store module only by its tests and `migrate`. The switch drops the second half.
-- `npm run verify -- --changed` passes.
-
-Of `backlog-store-switch`:
-
-- A record its status does not allow is refused by `--status`, `/api/status`, `backlog show` and the launch check, each naming the record.
-- After a full run in the test world, every state the event log passed through parses with the schema, and one phase added exactly two events.
-- `migrate --write` on the fixture backlog carries every value over and strips the files; it refuses with a cloud record present.
-- A missing database stops `next` with each of the three messages.
-- Backup, then delete the database, then `restore`: `next --explain` and `refine` print the same as before.
-- `migrate --write` on a copy of the live backlog passes its own before-and-after comparison; on a fixture where one value cannot be carried over, it restores the files and stops.
-- In the test world, a pass over one small story with a carryover leaves no commit on `main` but the run's merge, and the event log shows its lifecycle and its `spent`.
-- A priority set in the runner UI and one set with `backlog priority` each add an event and no commit, with `by` `ui` and `agent`, and refinement's agent-set list reads them.
-- A merge that raises the version file makes the runner drain, reload and upgrade; a command from a worktree on the old code is refused with the rebase message.
-- `/api/backlog` answers in under 200 ms on the live backlog (it takes several seconds today).
-- `npm run verify -- --changed` passes.
-
 ### Part 2: cloud runs
 
 A cloud session clones `origin`, and its git proxy rejects a push of anything but a branch and rejects branch deletions (Claude Code's cloud environment docs, *GitHub proxy*, read 2026-12-09; the repo's probe of 2026-12-07 agrees). So the session never reads or writes the store.
@@ -184,14 +158,6 @@ A cloud session clones `origin`, and its git proxy rejects a push of anything bu
 - **The cloud record.** What `tmp/state/queues/cloud/<id>.json` says about the story (session, URL, when it fired, a held launch, the landing's step) moves into the story's record, so readiness reads one place. Files that say a process is alive (the watcher's, the landing lock) stay files.
 - **`--again`.** It writes the story's current record, with any answers given since, onto the branch's file and pushes before it fires.
 - `cloudLog` goes to a file under `tmp/logs/`, not into the record.
-
-#### Proof
-
-- In the test world: the single-story mode runs a `todo` story to `finishing` on the branch file and pushes after the plan and each phase; a stop pushes the file and exits 3; a second run on the branch resumes at its phase.
-- The watcher's copy of one tip, run twice, leaves the store's rows and event count as after the first; a `spent` entry the landing added locally survives the next copy.
-- A local `backlog` command that changes a cloud story's run fields is refused; `priority` on it is accepted.
-- In the test world's recorded git calls, the launch and `--in-cloud` push no ref but `main` and `run/<id>`.
-- Not provable in the run: the first real cloud run after the merge is the live check. `queues.md`'s *what the design rests on* names it as owed until it passes.
 
 ### Part 3: merge-only main
 
@@ -247,18 +213,6 @@ Before `git merge` in the main checkout, the runner intersects the checkout's di
 
 The user's acts that still commit a file on `main` (an answer, a refill story, a new story) go through one helper: a main checkout, paths and a message; the busy-index retry `gitMain` has; a result the caller must read; and the given paths put back as they were when the commit is refused. It replaces the runner UI's `execFileSync` pair and `scripts/lib/backlog-refill.ts`'s. Tracked files are written with `writeAtomic`.
 
-#### Proof
-
-- In the test world: a stop recorded on a parked story leaves the park; a park set on a held story leaves the hold; `--resume` clears only the stop.
-- A planner's block on an epic's story makes every story of the epic not ready with the epic still in `ready/`; the last `decide` makes them ready and leaves the answer in the epic on `main` in one commit.
-- `decide` run twice for one decision adds one line and one event.
-- A throw right after the fake `git merge` resumes at the merge step and does not merge twice; a `running` story whose worktree folder is removed stops with a message and stays `running`.
-- The doctor reports each mismatch in a fixture made with one of each, and prints nothing on a clean one.
-- A dirty file on `main` that the branch changes makes the runner wait, then stop naming the file.
-- A scan test: under `scripts/`, the git arguments `commit` and `add` on a main checkout appear only in the commit helper.
-- A full run in the test world with a park, an answer and a carryover leaves `main`'s log with the run's merge and the answer's commit only.
-- The runner UI's **Accept recommendation** on a parked story's only decision takes the story up at its next pick.
-
 ### Part 4: folders
 
 After Parts 1 to 3, three folder moves still restate what the store or a file's own **Status:** line says. Over the 30 days to 2026-12-09, `main` took 161 moves of a story to `done/`, 21 of an epic between `refining/` and `ready/`, and 5 of a plan from `ready/` to `active/`, with more of the last on run branches. This part drops the second and the third. The text of ideas, epics, stories and plans stays Markdown in git (decision 6): a cloud session and every worktree read it with no store, a story written during a run reaches `main` in the merge that carries its code, and a person reviews it as a diff.
@@ -286,15 +240,6 @@ A done story still moves to `docs/backlog/done/` in its run's merge ([what a sta
 - The files move in one commit on `main`, made by an upgrade step that changes no table. This part raises the store's version, so the runner drains, reloads and runs the step with no story under way ([versions and reloads](#versions-and-reloads)). The step moves each epic, and each plan and run-state folder that is on `main`; run again, it moves nothing. The story's own run moves no file.
 - Docs: `ideas.md`'s folder table, `planning.md`, `backlog.md`, `queues.md`, `conducting.md`, `runs.md`, `AGENTS.md`, and each file under `.claude/agents/` that names one of these folders. A plan and a finished epic are still deleted and a story still moves, so the rule against linking into `docs/backlog/` or `docs/plans/` stays.
 
-#### Proof
-
-- In the test world: an epic whose Status is `REFINING` makes its stories not ready, and `next --explain` says *epic refining*; changing the keyword to `READY` makes them ready, with no file moved.
-- A planner's plan lands at `docs/plans/<id>/plan.md`. A full run leaves no rename of a plan in the branch's log, and no `docs/plans/<id>/` on `main` after the merge.
-- A run branch whose plan is in `docs/plans/active/` runs its next phase and merges on the new code.
-- The upgrade step on a fixture (epics in both folders, a plan in `active/` with a run-state folder) leaves one commit, every file in its new place, and `next --explain` printing what it printed before; a second run of the step adds no commit.
-- A scan test: under `scripts/`, only `plan-paths.ts` names an epic folder or a plan folder.
-- `npm run verify -- --changed` passes.
-
 ### Part 5: types
 
 - **Parse-once ids.** Branded `StoryId`, `EpicFile`, `RunBranch` and `PhaseName`, each with one constructor in `scripts/lib/plan-paths.ts`. `epicFile` normalises `.md` and replaces the eight copies of `md()`; `runBranch(id)` replaces about 30 template strings; `PhaseName` is what `planPhases` returns and what `phase`, `phases` and `finished` hold, with one formatter, which ends `"2"` against `"P2"` and indexes taken from list position (`482281ed9`, `48cc3d19b`). The store's keys take `StoryId` or `EpicFile`.
@@ -306,14 +251,6 @@ A done story still moves to `docs/backlog/done/` in its run's merge ([what a sta
 - **The old folders.** `plan-paths.ts` stops looking in `epics/ready/`, `epics/refining/`, `plans/ready/` and `plans/active/` ([moving the files](#moving-the-files)). The doctor reports a run branch whose plan is still in one of them, with the `git mv` that settles it.
 - **Compiler flags.** `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch` and `noImplicitOverride` on.
 - **The clock.** `loadBacklog` takes today's date from its caller, so readiness against `defer_until` uses the runner's injected clock.
-
-#### Proof
-
-- A `// @ts-expect-error` test file: a `StoryId` passed where an `EpicFile` is wanted, a run worktree passed to a writer of tracked files, a bare string passed to `plan-paths.ts`, `stepDone` with a misspelt step.
-- The store refuses a `spent` entry with an unknown step.
-- `tsc -p scripts/runner-ui` fails when a server field is renamed; posting `{ "priority": "2" }` gets a 400 naming `priority`.
-- The lint's test file has a case for a dropped `await` on a stop.
-- `tsc` passes with the three flags on; `npm run verify` passes.
 
 ## Findings
 <a id="findings"></a>
