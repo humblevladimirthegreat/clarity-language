@@ -7,9 +7,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { StoryState } from "./backlog.ts";
 import type { CloudHeld } from "./backlog-record.ts";
+import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedState } from "./backlog-store-seed.ts";
 import { mainCheckout } from "./checkouts.ts";
+import type { Life } from "./run-queue-life.ts";
 import { git as realGit } from "./run-queue-procs.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand } from "./run-story-land.ts";
@@ -280,6 +282,21 @@ describe("run-story watcher", () => {
     assert.deepEqual([record.cloud?.tip, record.life], ["aaa", { status: "running", phases: PHASES, phase: "P1", rest: false, finished: [], stop }]);
     assert.equal(cloudViews(root)[0]?.seen?.stop, "phase P1 BLOCKED");
     assert.match(record.cloud?.stop ?? "", /parked on run\/w: phase P1 BLOCKED/);
+  });
+
+  it("exits 3 on a park recorded on the branch, naming its open decisions, and lands nothing", async () => {
+    const decisions = [
+      { n: 1, text: "Which reading?", recommendation: "the first", confidence: "high" as const, answer: { text: "the first", accepted: true, at: "2026-12-07T11:10:00.000Z" } },
+      { n: 2, text: "Which order?", recommendation: null, confidence: null },
+    ];
+    const park = { at: "2026-12-07T11:00:00.000Z", by: "phase" as const, phase: "P1", decisions };
+    const life: Life = { status: "running", phases: PHASES, phase: "P1", rest: false, finished: [], park };
+    const record = branchFileText("w", { life, priority: null, skipRetro: false, created: null, staged: {} });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa") }, files: { aaa: { record } }, ends: 5 });
+    assert.equal(await watchStory(root, "w", w.deps), 3);
+    assert.ok(w.lines.some((l) => /PARKED: parked by phase in phase P1, decisions open: 2; session /.test(l)), w.lines.join("\n"));
+    assert.equal(w.merged.length, 0);
+    assert.match(cloudOf(root, "w")?.stop ?? "", /^parked on run\/w: parked by phase in phase P1, decisions open: 2$/);
   });
 
   it("a watcher started again stops on the stop the store's copy holds, reading nothing", async () => {
