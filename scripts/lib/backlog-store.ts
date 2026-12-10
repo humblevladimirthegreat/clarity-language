@@ -70,7 +70,28 @@ function readVersionFile(): number {
 export const STORE_VERSION: number = readVersionFile();
 
 /** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
-const UPGRADE_STEPS: UpgradeSteps = {};
+const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog };
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The step from version 1: in each story's `life`, every `spent` entry gets the id `runner-<n>`, `n` its place in
+ * the list from 1, and `cloudLog` is deleted. It works on the stored JSON; a story with neither is not rewritten.
+ * Throws on a `spent` that is not a list of objects, so the upgrade leaves such a store as it was.
+ */
+function spentIdsAndNoCloudLog(store: StoreUpgrade): void {
+  for (const [id, record] of Object.entries(store.records().stories)) {
+    if (!isObject(record) || !isObject(record.life)) continue;
+    const { cloudLog, ...life } = record.life;
+    const spent = life.spent;
+    if (spent === undefined && cloudLog === undefined) continue;
+    if (spent !== undefined) {
+      if (!Array.isArray(spent) || !spent.every(isObject)) throw new Error(`the stored story ${id}: life.spent is not a list of entries`);
+      life.spent = spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` }));
+    }
+    store.put({ kind: "story", id }, { ...record, life });
+  }
+}
 
 /** How long a connection waits for another process's write to end before SQLite reports the file busy. */
 const BUSY_TIMEOUT_MS = 5000;

@@ -438,3 +438,78 @@ describe("a store's version", () => {
     assert.deepEqual(upgradeStore(file), { from: STORE_VERSION, to: STORE_VERSION });
   });
 });
+
+describe("the upgrade from version 1 to 2", () => {
+  afterEach(cleanup);
+
+  const entry = (step: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({ step, points: 3, ...more });
+  /** A store's stories as version 1 kept them: with spent entries that have no id, and a cloud run's log. */
+  const oldStories = (): Record<string, unknown> => ({
+    both: {
+      life: { status: "doing", spent: [entry("plan", { usd: 1.5 }), entry("phase 1", { model: "opus", exit: 0 }), entry("retro", { points: null, skipped: "skipRetro" })], sessions: ["s1"], cloudLog: ["one", "two"], stops: 2 },
+      priority: { value: 3, by: "user", at: "2026-01-01T00:00:00.000Z" },
+      skipRetro: false,
+      created: "2026-01-01T00:00:00.000Z",
+      staged: {},
+    },
+    "log-only": { life: { status: "done", cloudLog: [] }, priority: null, skipRetro: true, created: "2026-01-02T00:00:00.000Z", staged: {} },
+    "spent-only": { life: { status: "todo", spent: [entry("plan")] }, priority: null, skipRetro: false, created: "2026-01-03T00:00:00.000Z", staged: {} },
+    "no-spent": { life: { status: "todo", spent: [] }, priority: null, skipRetro: false, created: "2026-01-04T00:00:00.000Z", staged: {} },
+    plain: { life: { status: "todo" }, priority: null, skipRetro: false, created: "2026-01-05T00:00:00.000Z", staged: {} },
+  });
+  const oldDump = (stories: Record<string, unknown> = oldStories()): StoreDump => ({ ...sampleDump(), version: 1, stories, epics: { "e.md": { priority: null } } });
+
+  function oldStore(dump: StoreDump): string {
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 1 }).close();
+    return file;
+  }
+
+  function dumpOf(file: string, version: number): StoreDump {
+    const store = openStore(file, laxRules, { version });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  }
+
+  it("numbers every spent entry in order, drops each cloud log and keeps every other value", () => {
+    const file = oldStore(oldDump());
+    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 1, to: 2 });
+    assert.equal(storeVersion(file), 2);
+    const after = dumpOf(file, 2);
+
+    // What the step should leave, built from the old stories by hand.
+    const want = oldStories() as Record<string, { life: { spent?: Record<string, unknown>[]; cloudLog?: string[] } }>;
+    for (const story of Object.values(want)) {
+      delete story.life.cloudLog;
+      story.life.spent?.forEach((e, i) => (e.id = `runner-${i + 1}`));
+    }
+    assert.deepEqual(after, { ...oldDump(want), version: 2 });
+
+    const stories = after.stories as Record<string, { life: { spent?: { id?: string }[] } }>;
+    assert.deepEqual(stories.both!.life.spent!.map((e) => e.id), ["runner-1", "runner-2", "runner-3"]);
+    assert.deepEqual(stories["spent-only"]!.life.spent!.map((e) => e.id), ["runner-1"]);
+    assert.deepEqual(stories["no-spent"]!.life.spent, []);
+    for (const [id, story] of Object.entries(after.stories)) assert.ok(!("cloudLog" in (story as { life: object }).life), id);
+  });
+
+  it("changes nothing when it is run a second time", () => {
+    const file = oldStore(oldDump());
+    upgradeStore(file, { version: 2 });
+    const first = dumpOf(file, 2);
+    assert.deepEqual(upgradeStore(file, { version: 2 }), { from: 2, to: 2 });
+    assert.deepEqual(dumpOf(file, 2), first);
+    assert.equal(storeVersion(file), 2);
+  });
+
+  it("leaves the store at version 1, with every record, when the step throws", () => {
+    // The step rewrites the stories before `zz-broken` and then meets a spent list it cannot number.
+    const stories = { ...oldStories(), "zz-broken": { life: { status: "todo", spent: "none" } } };
+    const file = oldStore(oldDump(stories));
+    assert.throws(() => upgradeStore(file, { version: 2 }), /zz-broken: life\.spent is not a list of entries/);
+    assert.equal(storeVersion(file), 1);
+    assert.deepEqual(dumpOf(file, 1), oldDump(stories));
+  });
+});
