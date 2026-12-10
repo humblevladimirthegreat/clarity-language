@@ -1,6 +1,6 @@
 /**
  * The backlog's rules that need no file: the schemas of the parts of a story's execution state (a phase's cost, a
- * step's usage, a stop, a park, a refill's outcome, a hold, a merge's steps) and the check on a priority value. A leaf module,
+ * step's usage, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
  * importing nothing of the backlog, so that `backlog.ts`, `run-queue-life.ts`, `backlog-record.ts` and
  * `backlog-commands.ts` can read it at load time without a module cycle.
  */
@@ -99,6 +99,21 @@ export const heldSchema = <const W extends readonly [string, ...string[]]>(whys:
  * `unverified` when its verify is owed.
  */
 export const MERGE_STEPS = ["unverified", "rebased", "merged", "folded", "cleaned"] as const;
+
+/** The steps of the end of a story, in their order: what a finishing story's journal entry (`end`) names as about to run. */
+export const JOURNAL_STEPS = ["audit", "retro", "optimize", "rebase", "verify", "merge", "fold", "cleanup"] as const;
+export type JournalStep = (typeof JOURNAL_STEPS)[number];
+
+/**
+ * A journal entry, written before a step's side effects: the step about to run, among `steps`, the commit ids of
+ * `main` and of the branch tip when it began, and when (an ISO time). A resume reads what was being attempted from it.
+ */
+export const journalEntrySchema = <const S extends readonly [string, ...string[]]>(steps: S) => z.strictObject({ step: z.enum(steps), main: z.string(), tip: z.string(), at: z.string() });
+export type JournalEntry = z.infer<ReturnType<typeof journalEntrySchema<typeof JOURNAL_STEPS>>>;
+
+/** A reload of the runner's code owed after a merge changed it: why, and since when (an ISO time). */
+export const reloadOwedSchema = z.strictObject({ why: z.string(), at: z.string() });
+export type ReloadOwed = z.infer<typeof reloadOwedSchema>;
 
 /** A priority as a file writes it: a plain decimal (`2`, `1.5`, `-1`), the only shape an epic's **Priority:** line reads. */
 const PRIORITY_TEXT = /^-?\d+(?:\.\d+)?$/;

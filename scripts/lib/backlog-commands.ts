@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { HOLD_WHYS, MERGE_STEPS, newParkSchema, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { HOLD_WHYS, JOURNAL_STEPS, MERGE_STEPS, newParkSchema, type Park, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
 import {
   type Cloud,
   cloudHeldSchema,
@@ -35,7 +35,9 @@ import {
   answeredIn,
   asOpen,
   backlogProblems,
+  beginStep,
   clearPark,
+  clearReload,
   clearStop,
   holdFor,
   lifeSchema,
@@ -44,6 +46,8 @@ import {
   markTrimmed,
   narrow,
   newPark,
+  oweReload,
+  parkOf,
   recordStop,
   setPark,
   setRefill,
@@ -94,7 +98,16 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("finishing"), id }),
   /** A step of a finishing story's merge ended. */
   z.strictObject({ kind: z.literal("merge-step"), id, step: z.enum(MERGE_STEPS) }),
-  /** A finishing story merged. Each priority it staged becomes that story's own. */
+  /**
+   * Step `step` of a finishing story's end about to run, with the commit ids of `main` and the branch tip and when it
+   * began (`at`): its journal entry, which replaces the one before. Refused for a step before the recorded one.
+   */
+  z.strictObject({ kind: z.literal("step-begun"), id, step: z.enum(JOURNAL_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
+  /** A finishing or done story's merge owes the runner a reload, for `why`, since `at`; one owed before is replaced. */
+  z.strictObject({ kind: z.literal("reload-owed"), id, why: z.string(), at: z.iso.datetime() }),
+  /** The reload a finishing or done story owed done; refused when it owes none. */
+  z.strictObject({ kind: z.literal("reloaded"), id }),
+  /** A finishing story merged. Each priority it staged becomes that story's own; a reload owed stays. */
   z.strictObject({ kind: z.literal("done"), id }),
   /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
   z.strictObject({ kind: z.literal("spend-recorded"), id, spent: stepCostSchema }),
@@ -143,11 +156,17 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("cloud-stopped"), id, reason: z.string() }),
   /** A step of the landing of a story in the cloud ended. */
   z.strictObject({ kind: z.literal("cloud-landing"), id, step: z.enum(LANDING_STEPS) }),
+  /**
+   * A step of the landing of a story in the cloud about to run, with the commit ids of `main` and the branch tip and
+   * when it began (`at`): the landing's journal entry, which replaces the one before. The last step done stays.
+   */
+  z.strictObject({ kind: z.literal("cloud-landing-begun"), id, step: z.enum(LANDING_STEPS), main: z.string().min(1), tip: z.string().min(1), at: z.iso.datetime() }),
   /** A story's time in the cloud over: its `cloud` goes, and its run fields are the store's again. One not in the cloud stays so. */
   z.strictObject({ kind: z.literal("cloud-ended"), id }),
   /**
    * The run on a cloud story's branch at `tip`, copied into its record by the watcher: `life` whole, but for `spent`,
-   * where the store's own entries follow the branch's. A tip copied before is refused, so a second copy changes nothing.
+   * where the store's own entries follow the branch's, and for a park the store holds too (the same `at`), whose
+   * answers and `lifted` the store keeps. A tip copied before is refused, so a second copy changes nothing.
    */
   z.strictObject({ kind: z.literal("cloud-copied"), id, tip: z.string().min(1), life: lifeSchema }),
 ]);
@@ -222,6 +241,9 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "phase-skipped": true,
   finishing: true,
   "merge-step": true,
+  "step-begun": true,
+  "reload-owed": true,
+  reloaded: false,
   done: true,
   "spend-recorded": true,
   "session-added": true,
@@ -242,6 +264,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "cloud-fired": false,
   "cloud-stopped": false,
   "cloud-landing": false,
+  "cloud-landing-begun": false,
   "cloud-ended": false,
   "cloud-copied": false,
 };
@@ -262,10 +285,27 @@ function withCloud(records: BacklogRecords, id: string, change: (cloud: Cloud) =
 /** The `cloud` of a story launched and not fired yet. */
 const NOT_FIRED: Cloud = Object.freeze({ session: null, url: null, fired: null });
 
-/** `cloud` without a launch's hold, a stop and a landing step: what a held launch or a fire keeps of the run before it. */
+/**
+ * `cloud` without a launch's hold, a stop, a landing step and the landing's journal entry: what a held launch or a fire
+ * keeps of the run before it.
+ */
 function cleared(cloud: Cloud): Cloud {
-  const { held: _held, stop: _stop, landing: _landing, ...kept } = cloud;
+  const { held: _held, stop: _stop, landing: _landing, landingBegun: _begun, ...kept } = cloud;
   return kept;
+}
+
+/**
+ * The park a cloud copy writes: the branch's `copied`, with the answers and `lifted` of the store's park `kept` when it
+ * is the same park (the same `at`), since only the store takes the user's answers. A new park replaces the store's.
+ */
+function copiedPark(copied: Park, kept: Park | undefined): Park {
+  if (kept === undefined || kept.at !== copied.at) return copied;
+  const decisions = copied.decisions.map((d) => {
+    const answer = kept.decisions.find((k) => k.n === d.n)?.answer ?? d.answer;
+    return answer === undefined ? d : { ...d, answer };
+  });
+  const lifted = kept.lifted ?? copied.lifted;
+  return { ...copied, decisions, ...(lifted === undefined ? {} : { lifted }) };
 }
 
 /** The records after `c`, unchecked. Throws when a transition does: a story in the wrong status, a hold for itself. */
@@ -299,6 +339,12 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => toFinishing(narrow(r, "running")));
     case "merge-step":
       return life(c.id, (r) => toMergeStep(narrow(r, "finishing"), c.step));
+    case "step-begun":
+      return life(c.id, (r) => beginStep(narrow(r, "finishing"), { step: c.step, main: c.main, tip: c.tip, at: c.at }));
+    case "reload-owed":
+      return life(c.id, (r) => oweReload(narrow(r, "finishing", "done"), { why: c.why, at: c.at }));
+    case "reloaded":
+      return life(c.id, (r) => clearReload(narrow(r, "finishing", "done")));
     case "done": {
       const record = storyOf(records, c.id, ctx.at);
       const stories: Record<string, StoryRecord> = { ...records.stories, [c.id]: { ...record, life: toDone(narrow(runOf(c.id, record), "finishing")).life, staged: {} } };
@@ -368,6 +414,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return withCloud(records, c.id, (cloud) => ({ ...cloud, stop: c.reason }));
     case "cloud-landing":
       return withCloud(records, c.id, (cloud) => ({ ...cloud, landing: c.step }));
+    case "cloud-landing-begun":
+      return withCloud(records, c.id, (cloud) => ({ ...cloud, landingBegun: { step: c.step, main: c.main, tip: c.tip, at: c.at } }));
     case "cloud-ended": {
       const { cloud: _cloud, ...record } = storyOf(records, c.id, ctx.at);
       return withStory(records, c.id, record);
@@ -379,7 +427,10 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       // The store's side adds entries of its own while the session runs (the landing's steps): they follow the branch's.
       const branch = c.life.spent ?? [];
       const own = (record.life.spent ?? []).filter((entry) => entry.id !== undefined && !branch.some((b) => b.id === entry.id));
-      const life = own.length ? { ...c.life, spent: [...branch, ...own] } : c.life;
+      let life = own.length ? { ...c.life, spent: [...branch, ...own] } : c.life;
+      // The user answers a cloud story's park in the store: the answers stay through a copy of the same park.
+      const storePark = parkOf(record.life);
+      if (life.status !== "done" && life.park !== undefined && storePark !== undefined) life = { ...life, park: copiedPark(life.park, storePark) };
       return withStory(records, c.id, { ...record, life, cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
     }
     default:

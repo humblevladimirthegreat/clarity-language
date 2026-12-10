@@ -8,6 +8,8 @@ import {
   addSession,
   addSpent,
   backlogProblems,
+  beginStep,
+  clearReload,
   clearStop,
   holdFor,
   liftHold,
@@ -18,6 +20,7 @@ import {
   mergeProgress,
   nextSpentId,
   type Finishing,
+  oweReload,
   parseRun,
   recordStop,
   saveParts,
@@ -149,6 +152,25 @@ describe("the transitions", () => {
     const finishing = toMergeStep(setRefill(toFinishing(moved), { at: "2026-12-07", written: 1, auto: 0 }), "merged");
     assert.deepEqual([finishing.life.merge, finishing.life.refill], ["merged", { at: "2026-12-07", written: 1, auto: 0 }]);
     for (const step of [started, costed, moved, finishing]) assert.deepEqual(issues(step), [], step.life.status);
+  });
+
+  it("journal the end's steps in order, a step again replacing its entry, and keep a reload owed to done", () => {
+    const entry = (step: "audit" | "rebase" | "merge", at = NOW.toISOString()) => ({ step, main: `m-${step}`, tip: `t-${step}`, at });
+    let finishing = run<Finishing>("s", { status: "finishing", phases: ["P1"], finished: ["P1"] });
+    for (const step of ["audit", "rebase", "merge"] as const) {
+      finishing = beginStep(finishing, entry(step));
+      assert.deepEqual(finishing.life.end, entry(step), step);
+      assert.deepEqual(issues(finishing), [], step);
+    }
+    assert.throws(() => beginStep(finishing, entry("rebase")), /^Error: s began step merge already: rebase comes before it$/);
+    assert.deepEqual(beginStep(finishing, entry("merge", "2026-12-08T00:00:00.000Z")).life.end, entry("merge", "2026-12-08T00:00:00.000Z"));
+
+    const owed = oweReload(finishing, { why: "the runner's code changed", at: NOW.toISOString() });
+    const done = toDone(owed);
+    assert.deepEqual(done.life, { status: "done", phases: ["P1"], finished: ["P1"], reloadOwed: { why: "the runner's code changed", at: NOW.toISOString() } }, "the journal entry goes, the reload owed stays");
+    assert.deepEqual(issues(done), []);
+    assert.deepEqual(clearReload(done).life, { status: "done", phases: ["P1"], finished: ["P1"] });
+    assert.throws(() => clearReload(clearReload(done)), /^Error: s owes no reload$/);
   });
 
   it("add the history: taken up, usage, sessions once", () => {

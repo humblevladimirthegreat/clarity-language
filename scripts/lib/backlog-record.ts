@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-import { parkSchema, priorityProblem } from "./backlog-schemas.ts";
+import { journalEntrySchema, parkSchema, priorityProblem } from "./backlog-schemas.ts";
 import { lifeSchema } from "./run-queue-life.ts";
 
 /** Who may write the store: a person at the CLI, the runner UI, an agent, the runner, the runner for a carryover story, the auditor, the watcher. */
@@ -36,7 +36,8 @@ export type CloudHeld = z.infer<typeof cloudHeldSchema>;
  * What a story's record says of its run in the cloud: the session's id and URL and when it was fired (an ISO time),
  * each null until the routine fires; `held` while the launch waits, so a held launch has `held` and no session; the
  * branch tip last copied into the record (`tip`) and when (`copied`); a stop its watcher met, the branch's or a failed
- * landing's (`stop`); and the landing's last step done (`landing`).
+ * landing's (`stop`); the landing's last step done (`landing`); and its journal entry (`landingBegun`), the step about
+ * to run with the commit ids of `main` and the branch tip when it began.
  */
 export const cloudSchema = z.strictObject({
   session: z.string().nullable(),
@@ -47,6 +48,7 @@ export const cloudSchema = z.strictObject({
   copied: z.string().optional(),
   stop: z.string().optional(),
   landing: z.enum(LANDING_STEPS).optional(),
+  landingBegun: journalEntrySchema(LANDING_STEPS).optional(),
 });
 export type Cloud = z.infer<typeof cloudSchema>;
 
