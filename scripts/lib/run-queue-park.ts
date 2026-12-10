@@ -7,8 +7,8 @@ import { relative, join } from "node:path";
 import { mergeJsonl, sessionKey } from "../fold-run-state.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { readiness, loadBacklog, storyParked } from "./backlog.ts";
-import { planFile, runStateDir } from "./plan-paths.ts";
-import { settledStatusLine } from "./run-queue-blocked.ts";
+import { planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { blockerOnMain, settledStatusLine } from "./run-queue-blocked.ts";
 import { type StoryRun, storyOf, phaseOf } from "./run-queue-life.ts";
 import { rebaseOntoMain, skipGonePhase } from "./run-queue-phases.ts";
 import { planText } from "./run-queue-planning.ts";
@@ -84,4 +84,19 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
   const commit = tr.deps.git(cwd, "commit", "-m", `run state of ${id}.md, stopped by the runner`, "--", ...moved);
   if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) return commit.out.trim();
   return null;
+}
+
+/**
+ * A phase's `BLOCKED`: the run state moves on the run branch, then one commit on main holds it and the report's
+ * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
+ */
+export async function blocked(tr: QueueRun, id: string, cwd: string, phase: string): Promise<never> {
+  const unmoved = moveRunState(tr, id);
+  if (unmoved !== null) return tr.stop(id, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
+  try {
+    await tr.onMain(() => blockerOnMain({ git: (...a) => tr.gitMain(...a), root: tr.deps.root, worktree: cwd, id: id, phase }));
+  } catch (e) {
+    return tr.stop(id, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  return tr.stop(id,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${id}/ and its Open decisions in ${STORIES_DIR}/${id}.md`, true);
 }

@@ -24,6 +24,7 @@ import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resol
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type RunPhase, planPhases, phaseUnits, phaseWave, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
+import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
@@ -111,7 +112,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (outcome === null) await stopEnded(`the report of phase ${phase.name} has no Outcome`);
     if (outcome === "BLOCKED") {
       tr.apply({ ...ended, next: null });
-      await tr.blocked(id, cwd, phase.name);
+      await blocked(tr, id, cwd, phase.name);
     }
     const now = planText(cwd, id);
     const next = now === null ? [] : planPhases(now);

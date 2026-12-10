@@ -100,8 +100,7 @@ import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { RUN_STATE_DIR, runLogFile, STORIES_DIR } from "./lib/plan-paths.ts";
-import { blockerOnMain } from "./lib/run-queue-blocked.ts";
+import { runLogFile, STORIES_DIR } from "./lib/plan-paths.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
@@ -1187,21 +1186,6 @@ export class QueueRun {
     this.flush(id);
     this.deps.log(`run-queue: the runner is stopping; ${id} goes on at ${next}, with no stop recorded`);
     throw new SlotEnd("halted");
-  }
-
-  /**
-   * A phase's `BLOCKED`: the run state moves on the run branch, then one commit on main holds it and the report's
-   * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
-   */
-  async blocked(id: string, cwd: string, phase: string): Promise<never> {
-    const unmoved = moveRunState(this, id);
-    if (unmoved !== null) return this.stop(id, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
-    try {
-      await this.onMain(() => blockerOnMain({ git: (...a) => this.gitMain(...a), root: this.deps.root, worktree: cwd, id: id, phase }));
-    } catch (e) {
-      return this.stop(id, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
-    }
-    return this.stop(id,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${id}/ and its Open decisions in ${STORIES_DIR}/${id}.md`, true);
   }
 
   /**
