@@ -340,7 +340,7 @@ describe("token-report --story and --retro", () => {
   it("--story finds the story's transcripts in a worktree's folder and prints Steps and Phases after the header", () => {
     const out = story("--story", "demo");
     assert.match(out, /^Token report for story demo\n1 sessions, 0 subagents/);
-    assert.match(out, /## Steps\n\nphase 1: 2 pts\n {2}c1000000 conductor 1: \$\S+ \(recorded \$1\.00\)/);
+    assert.match(out, /## Steps\n\nphase 1: 2 pts\n {2}c1000000 phase-owner 1: \$\S+ \(recorded \$1\.00\)/);
     assert.match(out, /No transcript: gone0000-1/);
     assert.ok(out.indexOf("## Steps") < out.indexOf("## Phases") && out.indexOf("## Phases") < out.indexOf("## Spend by component"));
   });
