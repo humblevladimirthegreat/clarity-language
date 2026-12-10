@@ -1,8 +1,8 @@
 # Phase owners: handoff
 
-**Status:** DONE (not yet landed). Phase 4 finished C4c on 2026-12-10, and every Definition of Done item holds. The file stays in place for the user; a landing phase `git rm`s it.
+**Status:** IN PROGRESS. Phase 4 finished C4c on 2026-12-10, and D1 to D3 hold. Between phases 4 and 5 the user added a fourth Done item to the story (D4: cluster sizes, a 200k threshold, and `npm test` and closed-file verify between phases); phase 5 takes C6a, then C6b.
 
-**Story:** `phase-owners.md` (lone story). This file is the story's handoff (story part 3): the only thing passed from one phase to the next. Done item ids follow the story's top-level `## Definition of Done` bullets: D1 `npm test` with its tests, D2 `planner.md` and `conductor.md` gone, D3 the procedure pages and `AGENTS.md`.
+**Story:** `phase-owners.md` (lone story). This file is the story's handoff (story part 3): the only thing passed from one phase to the next. Done item ids follow the story's top-level `## Definition of Done` bullets: D1 `npm test` with its tests, D2 `planner.md` and `conductor.md` gone, D3 the procedure pages and `AGENTS.md`, D4 the runner's test and verify gate, the 200k threshold, and cluster sizes in `phase-owner.md`.
 
 ## Work map
 
@@ -23,6 +23,11 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 | D2 | `planner.md` and `conductor.md` gone; nothing in `scripts/`, `.claude/`, `docs/meta/` names them as live roles | C4c | held |
 | D3a | `queues.md`, `runs.md`, `cloud-runs.md`, `backlog.md` (`size`) describe phase owners and the handoff | C3 | held |
 | D3b | `planning.md`, `conducting.md`, `AGENTS.md` (plans, procedures, unit worktrees rows) describe phase owners and the handoff | C4c | held |
+| D4a | test: the runner fails a handed-off phase on a failing `npm test`, resumes it once, then stops the story | C6a | left |
+| D4b | test: the runner fails a handed-off phase on a new verify error in a closed file (not one a cluster left owns), resumes it once, then stops | C6a | left |
+| D4c | test: the context threshold's default is 200k, the same in `contextThreshold` (`run-queue-settings.ts`), `conduct.ts` and `count-calls.mjs` | C6b | left |
+| D4d | `phase-owner.md` carries part 1's revised wording: cluster sizes, a cluster over about 100k split at a seam, and handing off rather than starting a cluster that would pass the threshold | C6b | left |
+| D4e | *(part 3)* docs: `queues.md` and `runs.md` describe the between-phase `npm test` and verify, and the 200k default | C6b | left |
 | P5 | *(part 5)* per-unit briefs go; the tag matching and the brief rules move to the edit-time hook | C2, C4a, C4c | held |
 | P6 | *(part 6)* footprints from the map; cloud runs follow the loop; no carryovers | C3 | held |
 | P10 | *(part 10)* retro and `token-report` group by phase owner; file-closure measure in the retro pack and a ledger watch; ledger entries re-pointed | C5 | held |
@@ -34,7 +39,7 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 - P6 (phase 2); P10 (phase 3); P5 (phases 1 and 3).
 - D1, D2, D3, D3b (phase 4): the full `npm test` passed (4 shards, 7705 tests), and `npm run verify -- --since origin/main` passed (every job, 128 test files). `lint:meta-docs`, `lint:anchors` and `agent-rules` are clean.
 - P5 (phase 4): the `flaky` and `split-code` rules are in `agent-rules.json` for `worker`.
-- **Every Done item holds** (D1, D1a to D1i, D2, D3, D3a, D3b). D3 is D3a with D3b.
+- D1 to D3 hold (D1, D1a to D1i, D2, D3, D3a, D3b). D3 is D3a with D3b. D4 is left (see *Clusters left*).
 
 ## Closed files
 
@@ -59,7 +64,10 @@ Phase 4:
 
 ## Clusters left
 
-None. C4c (D2, D3b) was phase 4's and is done.
+Sizes are tokens (bytes / 4) of the files each cluster reads and edits, read whole; the docs count only the sections named. Phase 5 starts with the user's four additions in the story (parts 1, 3 and 4, and the fourth Done bullet); read them first. Both clusters reopen closed files, which is the user's call, not a closure failure.
+
+1. **C6a Between-phase gate** (D4a, D4b), about 35k. In `scripts/lib/run-queue-phases.ts` (13k; the phase loop around the `handoffCheck` call, about lines 120-140, and the merge verify at about line 597 for the pattern), after a `HANDOFF` passes the handoff check, run the full `npm test` and `npm run verify -- --since` the run's base through `tr.deps.npm` (as the merge does). A failing test, or a new verify error in a file under the handoff's *Closed files* (`sectionPaths` in `scripts/lib/handoff-check.ts`, closed), fails the phase like a failed handoff check: one fresh owner session on the same phase with the failures in its prompt (`--fix-handoff` or a sibling flag: `scripts/conduct.ts`, `scripts/lib/run-queue-prompts.ts`), then the story stops. An error in a file a cluster left still owns does not count. Tests in `scripts/run-queue.test.ts` (16k; find its handoff-check resume test and extend beside it). Decide how verify's output names a file (read `scripts/verify.ts`'s output format, not the whole file); if verify cannot name files, the gate may count any new error and say so under *Facts*.
+2. **C6b Threshold 200k and docs** (D4c, D4d, D4e), about 30k. `DEFAULT_CONTEXT_THRESHOLD` (`scripts/lib/run-queue-settings.ts`, and its describe line at about 426, + `scripts/lib/run-queue-settings.test.ts`), `DEFAULT_CONTEXT` in `scripts/conduct.ts` (and its usage comment), `DEFAULT_THRESHOLD` in `scripts/hooks/count-calls.mjs` (+ `scripts/hooks/count-calls.test.ts`; `scripts/hooks/context-threshold.mjs` re-exports it and its comment says 300000); a test that the three agree. `scripts/agent-rules.json` rules `context-hook` and `context-hook-report` (*300k tokens* → *200k tokens*), then `npm run agent-rules -- --write`, and the allowlist span in `scripts/lib/meta-docs-content.ts` (+ its test at about line 57). `.claude/agents/phase-owner.md` (2k): *Choosing your work* and *Hand off at a cluster boundary* take part 1's revised wording. Docs: `docs/meta/procedures/queues.md` (`contextThreshold` at line 78, *The context hook*, the loop step 5 at line 113, *The handoff check*), `docs/meta/procedures/runs.md` (*After each phase*), and `docs/meta/procedures/conducting.md` only if it restates the threshold or the owner's cluster choice.
 
 ## Open files
 
@@ -83,7 +91,8 @@ None.
 - **Deleted in phase 4:** `.claude/agents/planner.md`, `.claude/agents/conductor.md`. `agent-rules.json` lost the rules `brief-names-procedure`, `parser-with-grammar`, `commit-around-write` and `explore-delegation` (each named only the old roles, and each is in `AGENTS.md`).
 - **`conducting.md` tasks:** `own-phase`, `run-leaf`, `settle-decision`, `apply-user-decision`, `log-decision`, `audited-epic`, `commit`, `rebase`, `hand-off`, `land-story`, `resume`, `in-session`. Kept ids: `#folder-and-links`, `#phases` (*Owning a phase*), `#quiet-verification`, `#script-bulk-work`, `#running-with-subagents` (*Leaves and specialists*), `#open-decisions`, `#decision-classes`, `#settling-a-decision`, `#audited-runs`, `#stop-and-alert`, `#commits`, `#rebasing-onto-main`, `#fence-automated-rewrites`, `#consolidate` (*The handoff*), `#a-plan-that-lands` (*A story that lands*), `#resuming`; new `#in-session`.
 - **`planning.md` tasks:** `write-epic`, `write-story`, `size-story`, `check-ready`. `#what-a-plan-holds` is *How a story is built*, `#phases` is *Sizing a story*, `#the-unit-cap` is *The leaf cap*.
-- **Ledger opportunities** `unit-engine-diff-queue` and `runner-test-folded-plan-fixture` are still open (see above); their status is the user's or the backlog's to set.
+- **Shared reads** (commit after phase 4, the user's): `token-report --session` / `--story` and the retro pack print a *Shared reads* section (`sharedReadLines` in `scripts/lib/token-report-closure.ts`): files a subagent read that its owner or an earlier sibling had read first. Its numbers are a watch for the cluster-size rule; nothing in C6 changes it.
+- **The story's Done list was reordered** so the new bullet is last (D4); D1 to D3 keep their meanings.
 
 ## Decisions settled
 
