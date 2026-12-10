@@ -20,7 +20,8 @@ import { changedFiles, resultPath, statusEntries, type GitRun } from "./run-queu
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
 import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type RunPhase, planPhases, phaseUnits, phaseWave, nextPhase, runnable, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, planPhases, phaseUnits, phaseWave, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { nextPhase, runnable } from "./run-queue-life.ts";
 import { retroGate } from "./retro-gate.ts";
 import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";

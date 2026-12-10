@@ -19,7 +19,8 @@ import { STORE_VERSION, type StoreDump, type StoreEvent, StoreRecordError, type 
 import type { BacklogStore } from "./backlog-store-for.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { EPIC_DIRS, epicFile, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
-import { loadRun, RunError, saveParts, type StorySpec } from "./run-queue-life.ts";
+import { RunError, saveParts, type StorySpec } from "./run-queue-life.ts";
+import { loadRun } from "./run-queue-load.ts";
 
 /** What a caller may set when it makes the store: the clock. */
 export type LegacyStoreOptions = { now?: () => Date };

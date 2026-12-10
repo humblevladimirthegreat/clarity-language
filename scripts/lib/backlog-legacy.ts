@@ -11,7 +11,8 @@ import { epicPriority, firstCommit, loadBacklog } from "./backlog.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
 import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS, storyFile } from "./plan-paths.ts";
-import { loadRun, type RunResult } from "./run-queue-life.ts";
+import { type RunResult } from "./run-queue-life.ts";
+import { loadRun } from "./run-queue-load.ts";
 import { git } from "./run-queue-procs.ts";
 import { cloudRecords } from "./run-story-record.ts";
 

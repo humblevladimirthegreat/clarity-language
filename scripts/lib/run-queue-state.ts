@@ -252,32 +252,6 @@ export function phaseWave(p: RunPhase): number {
   }
 }
 
-/**
- * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
- * alone. A folded `Done` bullet is not.
- */
-export function runnable(p: RunPhase): boolean {
-  switch (p.kind) {
-    case "units":
-    case "conductor":
-      return true;
-    case "folded":
-      return false;
-    default:
-      return assertNever(p, "phase kind");
-  }
-}
-
-/**
- * The phase to run next, of `phases` as `planPhases` gives them: the first `runnable` one whose name is not in
- * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
- * this story finished is never taken again (`runner-skips-finished-phases.md`).
- */
-export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
-  const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
-  return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
-}
-
 export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";
 
 /** A phase report's outcome: its **Outcome:** field, `DONE`, `PARTIAL` or `BLOCKED`; null for any other word. */

@@ -18,7 +18,6 @@ import {
   holdFor,
   liftHold,
   type Life,
-  loadRun,
   markStarted,
   markTrimmed,
   MERGE_STEPS,
@@ -42,6 +41,7 @@ import {
   toRunning,
   type Todo,
 } from "./run-queue-life.ts";
+import { loadRun } from "./run-queue-load.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const NOW = new Date("2026-12-07T10:00:00.000Z");

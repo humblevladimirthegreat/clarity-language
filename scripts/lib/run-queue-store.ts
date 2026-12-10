@@ -10,7 +10,8 @@ import { relative } from "node:path";
 import { loadBacklog, setStoryStatus, writeStoryState } from "./backlog.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
-import { backlogProblems, loadRun, parseRun, RunError, saveParts, type StoryRun } from "./run-queue-life.ts";
+import { backlogProblems, parseRun, RunError, saveParts, type StoryRun } from "./run-queue-life.ts";
+import { loadRun } from "./run-queue-load.ts";
 
 export class RunStore {
   constructor(readonly root: MainCheckout) {}

@@ -1,21 +1,21 @@
 /**
  * A story's run as one value, and its lifecycle as a type per status (`queues.md`). A story's status lives in its
- * story file and the rest of its run in `<id>.state.json`; `loadRun` reads both and parses them together through one
- * zod schema, and `saveParts` splits a run back into the two. `Life` is `z.infer` of `lifeSchema`, a variant per
- * status that holds only the fields that status may have, so a step that changes a run is a function from the
- * variants it is defined on to the next one (`toPlanned`, `holdFor`, ...), and a caller narrows first. Rules a type
- * cannot state are the schemas' `superRefine` (one story) and `backlogProblems` (across stories). The store that
- * writes runs is `run-queue-store.ts`.
+ * story file and the rest of its run in `<id>.state.json`; `loadRun` (`run-queue-load.ts`) reads both and parses
+ * them together through one zod schema, and `saveParts` splits a run back into the two. `Life` is `z.infer` of
+ * `lifeSchema`, a variant per status that holds only the fields that status may have, so a step that changes a run is
+ * a function from the variants it is defined on to the next one (`toPlanned`, `holdFor`, ...), and a caller narrows
+ * first. Rules a type cannot state are the schemas' `superRefine` (one story) and `backlogProblems` (across stories).
+ * The store that writes runs is `run-queue-store.ts`. This module imports only types from `backlog.ts` and
+ * `run-queue-state.ts`, so `backlog.ts` can reach the store seam without a load-time cycle.
  */
-import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { readStory, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
+import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, refillSchema, stateFileSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
-import { nextPhase, type PhaseCost, type StepCost } from "./run-queue-state.ts";
+import type { PhaseCost, RunPhase, StepCost } from "./run-queue-state.ts";
 
 type Refill = z.infer<typeof refillSchema>;
 
@@ -192,28 +192,6 @@ export function parseRun(root: string, id: string, value: unknown): RunResult {
   const ofStory = issues.some((i) => i.path[0] === "life" && i.path[1] === "status") || issues.some((i) => i.path[0] !== "life");
   const file = relative(root, ofStory ? storyFile(root, id) : storyStateFile(root, id));
   return { ok: false, problem: { file, issues: issues.map((i) => `${(i.path[0] === "life" ? i.path.slice(1) : i.path).join(".") || "(root)"}: ${i.message}`) } };
-}
-
-/** Story `id`'s run in the checkout at `root`: its story file and its state file (none reads as `{}`), parsed together. */
-export function loadRun(root: string, id: string): RunResult {
-  let story: Story;
-  try {
-    story = readStory(root, id);
-  } catch (e) {
-    return { ok: false, problem: { file: relative(root, storyFile(root, id)), issues: [(e as Error).message] } };
-  }
-  const file = storyStateFile(root, id);
-  let state: unknown = {};
-  if (existsSync(file)) {
-    try {
-      state = JSON.parse(readFileSync(file, "utf8"));
-    } catch (e) {
-      return { ok: false, problem: { file: relative(root, file), issues: [`not JSON: ${(e as Error).message}`] } };
-    }
-  }
-  if (typeof state !== "object" || state === null || Array.isArray(state)) return { ok: false, problem: { file: relative(root, file), issues: ["(root): not a JSON object"] } };
-  const { status, ...spec } = story;
-  return parseRun(root, id, { id, spec, life: { ...state, status } });
 }
 
 /** A run split into the two files' parts: the story file's status and the state file's object. */
@@ -470,4 +448,30 @@ export function backlogProblems(runs: StoryRun[]): string[] {
   for (const run of open) if (run.life.takenUp !== undefined) stamps.set(run.life.takenUp, [...(stamps.get(run.life.takenUp) ?? []), run.id]);
   for (const [at, ids] of stamps) if (ids.length > 1) problems.push(`takenUp ${at} is shared by ${ids.join(", ")}`);
   return problems;
+}
+
+/**
+ * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
+ * alone. A folded `Done` bullet is not.
+ */
+export function runnable(p: RunPhase): boolean {
+  switch (p.kind) {
+    case "units":
+    case "conductor":
+      return true;
+    case "folded":
+      return false;
+    default:
+      return assertNever(p, "phase kind");
+  }
+}
+
+/**
+ * The phase to run next, of `phases` as `planPhases` gives them: the first `runnable` one whose name is not in
+ * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
+ * this story finished is never taken again (`runner-skips-finished-phases.md`).
+ */
+export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
+  const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
+  return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }

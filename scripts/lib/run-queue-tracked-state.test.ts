@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { loadBacklog, readStoryState } from "./backlog.ts";
-import { backlogProblems, loadRun } from "./run-queue-life.ts";
+import { backlogProblems } from "./run-queue-life.ts";
+import { loadRun } from "./run-queue-load.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
