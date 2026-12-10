@@ -10,6 +10,9 @@
  * input plus cache read plus cache write of the session's latest call, read from the tail of its transcript as
  * count-calls.mjs reads a worker's. A marker file per session under tmp/cache/context-threshold/ keeps it to once.
  *
+ * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
+ * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
+ *
  * Any other input and any internal error let the call through silently: the hook never blocks.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -64,6 +67,36 @@ export function due(input, env, dir, context = (file) => contextTokens(readTail(
   return warning(tokens, limit);
 }
 
+/** Whether Bash hook input `input` runs `git commit` (with any `-C DIR` before it). */
+export function isCommit(input) {
+  const command = input?.tool_name === "Bash" ? input?.tool_input?.command : undefined;
+  return typeof command === "string" && /\bgit(?:\s+-C\s+\S+)*\s+commit(?![\w-])/.test(command);
+}
+
+/** The text the owner gets after a commit: its context, the threshold, and what is left for the next cluster. */
+export function commitReport(context, limit) {
+  const k = (n) => `${Math.round(n / 1000)}k`;
+  return (
+    `Context after this commit: ${k(context)} tokens, ${k(limit - context)} left before the context threshold of ${k(limit)}. ` +
+    "Before you start the next cluster, size it with `npm run -s outline -- --cluster PATH[:START-END] …`; if its size is more than what is left, hand off now."
+  );
+}
+
+/**
+ * The commit report due for hook input `input` in the environment `env`, or null: only for a phase owner's own
+ * `git commit` under the threshold (past it, the warning of `due` has been given).
+ */
+export function commitDue(input, env, context = (file) => contextTokens(readTail(file))) {
+  const limit = threshold(env);
+  if (limit === null || !isCommit(input)) return null;
+  if (typeof input?.agent_id === "string" && input.agent_id) return null;
+  const file = input?.transcript_path;
+  if (typeof file !== "string" || !file) return null;
+  const tokens = context(file);
+  if (typeof tokens !== "number" || tokens >= limit) return null;
+  return commitReport(tokens, limit);
+}
+
 function main() {
   let input;
   try {
@@ -71,7 +104,8 @@ function main() {
   } catch {
     process.exit(0);
   }
-  const text = due(input, process.env, tmpPath("cache", "context-threshold"));
+  const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
+  const text = warned ?? commitDue(input, process.env);
   if (text) {
     logFire("context-threshold", "nudge", input);
     process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
