@@ -66,7 +66,7 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
-import { PROCEDURE_WARN_TOKENS, procedurePart } from "./lib/brief-procedure.ts";
+import { procedurePart, procedureWarning } from "./lib/brief-procedure.ts";
 import { briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
@@ -469,12 +469,13 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         checks: ctx.checks,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
+      const oversize = procedureWarning(procedure);
       const warnings = [
         ...unitWarnings(job.unit, job.wave),
         ...missing.map((id) => `link #${id} not found`),
         ...cited.missing.map((cite) => `cite ${cite}`),
         ...procedure.missing.map((cite) => `cite ${cite}`),
-        ...(procedure.tokens > PROCEDURE_WARN_TOKENS ? [`procedure ~${procedure.tokens}t`] : []),
+        ...(oversize ? [oversize] : []),
         ...checks,
       ];
       if (warnings.includes("large")) advice.push(largeAdvice(job.unit));

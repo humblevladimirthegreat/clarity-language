@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { tokensOf } from "../outline.ts";
-import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS, type UnitMatch, agentCites, procedurePart } from "./brief-procedure.ts";
+import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS, type UnitMatch, agentCites, procedurePart, procedureWarning } from "./brief-procedure.ts";
 
 const THINGS = [
   "# Things",
@@ -146,9 +146,9 @@ describe("agentCites", () => {
 
 describe("procedurePart", () => {
   it("is one line when the agent line cites nothing", () => {
-    assert.deepEqual(part("Procedure: *no procedure*."), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
-    assert.deepEqual(part(""), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
-    assert.deepEqual(part("Procedure: `nowhere.md`, *Steps*."), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
+    assert.deepEqual(part("Procedure: *no procedure*."), { lines: [NO_PROCEDURE], tokens: 0, blocks: [], missing: [] });
+    assert.deepEqual(part(""), { lines: [NO_PROCEDURE], tokens: 0, blocks: [], missing: [] });
+    assert.deepEqual(part("Procedure: `nowhere.md`, *Steps*."), { lines: [NO_PROCEDURE], tokens: 0, blocks: [], missing: [] });
   });
 
   it("prints a task cite as the resolver does, headings one level down, closed by the left-out list", () => {
@@ -178,6 +178,7 @@ describe("procedurePart", () => {
         `  Sorting  #sorting  ~${SORTING_SIZE}t`,
       ],
       tokens: size(...lines),
+      blocks: [{ file: THINGS_FILE, tokens: size(...lines), cited: true, matched: false }],
       missing: [],
     });
   });
@@ -237,6 +238,7 @@ describe("procedurePart", () => {
         "- `docs/plans/gone.md`: list its headings with `npm run -s outline -- <wt>/docs/plans/gone.md`, then read only the ranges you need, when the item that needs it starts.",
       ],
       tokens: 0,
+      blocks: [],
       missing: [],
     });
     assert.match(part("Procedure: `plain.md`.").lines[0]!, /`npm run -s outline -- docs\/meta\/plain\.md`/);
@@ -270,6 +272,17 @@ describe("procedurePart", () => {
   it("sizes the part by its sections, which the warning limit is compared with", () => {
     assert.equal(PROCEDURE_WARN_TOKENS, 4000);
     assert.equal(part("Procedure: `things#sorting`.").tokens, size(...SORTING));
+  });
+
+  it("warns procedure with each block's size and how it got in, and says to leave a small overrun", () => {
+    const block = (file: string, tokens: number, cited: boolean, matched: boolean) => ({ file, tokens, cited, matched });
+    const at = (blocks: ReturnType<typeof block>[]) => procedureWarning({ lines: [], tokens: blocks.reduce((n, b) => n + b.tokens, 0), blocks, missing: [] });
+    assert.equal(at([block("docs/meta/a.md", 4000, true, false)]), null);
+    assert.equal(
+      at([block("docs/meta/grammar-docs.md", 1900, true, false), block("docs/meta/cheat-sheets.md", 1436, false, true), block("docs/meta/runs.md", 800, true, true)]),
+      "procedure ~4136t, 3% over (grammar-docs ~1900t cited, cheat-sheets ~1436t matched, runs ~800t cited and matched): leave it unless a cite is unneeded",
+    );
+    assert.equal(at([block("docs/meta/a.md", 4400, true, false)]), "procedure ~4400t, 10% over (a ~4400t cited)");
   });
 
   it("adds a section matched by edits to its page's block, named after the cited ones, and counts it", () => {
@@ -315,9 +328,9 @@ describe("procedurePart", () => {
   });
 
   it("matches nothing for a unit no tag names, and nothing when no unit is given", () => {
-    assert.deepEqual(part("No procedure.", null, NO_MATCH), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
+    assert.deepEqual(part("No procedure.", null, NO_MATCH), { lines: [NO_PROCEDURE], tokens: 0, blocks: [], missing: [] });
     assert.deepEqual(part("No procedure.", null, { edits: ["docs/other/a.md", "docs/meta"], runs: ["sort", "verify"] }).lines, [NO_PROCEDURE]);
     assert.deepEqual(part("Procedure: `things sort`.", null, NO_MATCH), part("Procedure: `things sort`."));
-    assert.deepEqual(part("No procedure."), { lines: [NO_PROCEDURE], tokens: 0, missing: [] });
+    assert.deepEqual(part("No procedure."), { lines: [NO_PROCEDURE], tokens: 0, blocks: [], missing: [] });
   });
 });

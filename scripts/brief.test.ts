@@ -678,11 +678,11 @@ describe("the Procedure part", () => {
     assert.deepEqual(printed.parts[0], [NO_PROCEDURE]);
   });
 
-  it("warns procedure for a part over the size limit, with its size", (t) => {
+  it("warns procedure for a part over the size limit, with its size, how far over, and each block's size", (t) => {
     const { parts, out } = briefs(t, ["T6", "T1"]);
     const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
     assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
-    assert.match(out[0]!, new RegExp(`^out/brief-T6\\.md \\d+ lines  \\[procedure ~${size}t\\]$`));
+    assert.match(out[0]!, new RegExp(`^out/brief-T6\\.md \\d+ lines  \\[procedure ~${size}t, 20% over \\(big ~${size}t cited\\)\\]$`));
     assert.match(out[1]!, /^out\/brief-T1\.md \d+ lines$/);
     assert.ok(!parts[0]!.some((line) => line.includes("[procedure")));
   });
@@ -726,7 +726,7 @@ describe("the Procedure part", () => {
     assert.match(parts[0]![2]!, /^docs\/meta\/big\.md: matched #long, ~\d+t of ~\d+t$/);
     const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
     assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
-    assert.match(out[0]!, new RegExp(`^out/brief-T10\\.md \\d+ lines  \\[procedure ~${size}t\\]$`));
+    assert.match(out[0]!, new RegExp(`^out/brief-T10\\.md \\d+ lines  \\[procedure ~${size}t, 20% over \\(big ~${size}t matched\\)\\]$`));
   });
 
   it("matches a folder on the May edit list through its tracked files, never by its own path, after the cited pages' blocks", (t) => {

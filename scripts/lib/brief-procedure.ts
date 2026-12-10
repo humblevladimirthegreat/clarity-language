@@ -49,8 +49,30 @@ export type Cite =
 /** A cite before the words after it are known. */
 type Draft = Exclude<Cite, { kind: "bare" }> | { kind: "bare"; span: string; file: string; what?: string };
 
-/** The part: its lines, the size of the sections in it, and each cite that did not resolve, as `SPAN: why`. */
-export type ProcedurePart = { lines: string[]; tokens: number; missing: string[] };
+/** One page's block in the part: its file, its size, and whether a cite or the unit's match put sections in it. */
+export type PartBlock = { file: string; tokens: number; cited: boolean; matched: boolean };
+
+/**
+ * The part: its lines, the size of the sections in it, its blocks in the part's order, and each cite that did not
+ * resolve, as `SPAN: why`.
+ */
+export type ProcedurePart = { lines: string[]; tokens: number; blocks: PartBlock[]; missing: string[] };
+
+/** Under this share over `PROCEDURE_WARN_TOKENS`, the warning says to leave the part unless a cite is unneeded. */
+const SMALL_OVERRUN = 0.1;
+
+/**
+ * The brief warning `procedure` for a part over `PROCEDURE_WARN_TOKENS`, or null: its size, how far over, and each
+ * block's size and whether it was cited or matched, since dropping a cite does not shrink a matched block.
+ */
+export function procedureWarning(part: ProcedurePart): string | null {
+  if (part.tokens <= PROCEDURE_WARN_TOKENS) return null;
+  const over = (part.tokens - PROCEDURE_WARN_TOKENS) / PROCEDURE_WARN_TOKENS;
+  const how = (b: PartBlock): string => (b.cited && b.matched ? "cited and matched" : b.cited ? "cited" : "matched");
+  const sizes = part.blocks.map((b) => `${posix.basename(b.file, ".md")} ~${b.tokens}t ${how(b)}`).join(", ");
+  const advice = over < SMALL_OVERRUN ? ": leave it unless a cite is unneeded" : "";
+  return `procedure ~${part.tokens}t, ${Math.max(1, Math.round(over * 100))}% over (${sizes})${advice}`;
+}
 
 /**
  * What a unit's tags are matched against: `edits`, its **May edit** paths as the plan writes them, and `runs`, the
@@ -293,13 +315,15 @@ export function procedurePart(agentLine: string, planDir: string, wt: string | n
     else lines.push(`${named}list its headings with \`npm run -s outline -- ${wt ? "<wt>/" : ""}${file}\`, then read only the ranges you need, when the item that needs it starts.`);
   }
   let tokens = 0;
+  const sized: PartBlock[] = [];
   for (const { page, tasks, ids, matched, selections } of blocks.values()) {
     const selection = joinSelections(page, selections);
     tokens += selection.tokens;
+    sized.push({ file: page.file, tokens: selection.tokens, cited: tasks.length + ids.length > 0, matched: matched.length > 0 });
     const cited = [...(tasks.length > 0 ? [`the core and ${tasks.join(", ")}`] : []), ...ids.map((id) => `#${id}`)].join(", ");
     const what = [...(cited ? [cited] : []), ...(matched.length > 0 ? [`matched ${matched.join(", ")}`] : [])].join("; ");
     lines.push(...(lines.length > 0 ? [""] : []), ...printed(root, page, { ...selection, lines: underPart(selection.lines) }, what));
   }
-  if (lines.length === 0) return { lines: [NO_PROCEDURE], tokens, missing };
-  return { lines: blocks.size > 0 ? [PROCEDURE_OPENER, "", ...lines] : lines, tokens, missing };
+  if (lines.length === 0) return { lines: [NO_PROCEDURE], tokens, blocks: sized, missing };
+  return { lines: blocks.size > 0 ? [PROCEDURE_OPENER, "", ...lines] : lines, tokens, blocks: sized, missing };
 }
