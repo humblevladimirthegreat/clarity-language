@@ -286,7 +286,7 @@
     ]
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "cf569d3aefa7",
+    "hash": "52d5522dc5f8",
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
@@ -335,7 +335,7 @@
     ]
   },
   "scripts/lib/backlog-record.test.ts": {
-    "hash": "f949d4e49fb8",
+    "hash": "31c60eb94f85",
     "reads": []
   },
   "scripts/lib/backlog-refill.test.ts": {
@@ -358,6 +358,10 @@
     "hash": "32d51c2e6f7b",
     "reads": []
   },
+  "scripts/lib/backlog-store-branch.test.ts": {
+    "hash": "cb303485e83e",
+    "reads": []
+  },
   "scripts/lib/backlog-store-cli.test.ts": {
     "hash": "ed225f121a6a",
     "reads": []
@@ -367,7 +371,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-contract.test.ts": {
-    "hash": "0a64d5938431",
+    "hash": "121bec873a56",
     "reads": []
   },
   "scripts/lib/backlog-store-for.test.ts": {
@@ -401,7 +405,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "f6dd72bc40cd",
+    "hash": "a695e5a382ce",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
@@ -991,7 +995,7 @@
     "reads": []
   },
   "scripts/lib/plan-paths.test.ts": {
-    "hash": "2fbf922703c9",
+    "hash": "9aaacb4af2a2",
     "reads": []
   },
   "scripts/lib/procedure-sections.test.ts": {
@@ -1031,7 +1035,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-events.test.ts": {
-    "hash": "6c010349c389",
+    "hash": "97ad6cee3a03",
     "reads": []
   },
   "scripts/lib/run-queue-fable.test.ts": {
@@ -1043,7 +1047,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-life.test.ts": {
-    "hash": "13370355dc4c",
+    "hash": "4f67330c432c",
     "reads": [
       "docs/backlog/done/s.md",
       "docs/backlog/stories/s.md"
@@ -1135,6 +1139,10 @@
   },
   "scripts/lib/run-stats.test.ts": {
     "hash": "15f301a7986f",
+    "reads": []
+  },
+  "scripts/lib/run-story-branch.test.ts": {
+    "hash": "6955616fa2dc",
     "reads": []
   },
   "scripts/lib/run-story-deps.test.ts": {
@@ -1456,22 +1464,22 @@
     "reads": []
   },
   "scripts/run-queue-cloud.test.ts": {
-    "hash": "7cdd2200d0ee",
+    "hash": "9e8d8ead732e",
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "2049bfb6229a",
+    "hash": "15051497863c",
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "e64a5c347764",
+    "hash": "69ec545c2151",
     "reads": [
       "docs/backlog/done/p.md",
       "docs/backlog/stories/p.md"
     ]
   },
   "scripts/run-story.test.ts": {
-    "hash": "fcd6ce0ac9b3",
+    "hash": "c33ed5828ec4",
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
