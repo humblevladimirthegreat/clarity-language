@@ -7,7 +7,7 @@ import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
 import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { dumpToFiles } from "./backlog-snapshot.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, PLANS_ACTIVE_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
@@ -25,13 +25,13 @@ const finishing = (end?: JournalEntry): Life => ({ status: "finishing", phases: 
 const entry = (step: JournalEntry["step"], tip: string): JournalEntry => ({ step, main: "m0", tip, at: "2026-12-01T10:00:00Z" });
 
 /**
- * A fixture: the records, each story's file (in `stories/` or `done/`, or none), its worktree with or without a plan,
+ * A fixture: the records, each story's file (in `stories/` or `done/`, or none), whether it has a worktree,
  * its branch's tip, and the commits main holds.
  */
 type World = {
   stories: Record<string, StoryRecord>;
   files: Record<string, "open" | "done">;
-  worktrees: Record<string, { plan: boolean }>;
+  worktrees: string[];
   branches: Record<string, string>;
   main: string[];
   /** A story file's text by story id (empty when not given), and each epic's file in ready/ by its name. */
@@ -59,10 +59,7 @@ function depsOf(w: World): DoctorDeps {
     paths.add(join(ROOT, EPICS_READY_DIR, name));
     texts.set(join(ROOT, EPICS_READY_DIR, name), text);
   }
-  for (const [id, { plan }] of Object.entries(w.worktrees)) {
-    paths.add(worktreePath(id, ROOT));
-    if (plan) paths.add(join(worktreePath(id, ROOT), PLANS_ACTIVE_DIR, `${id}.md`));
-  }
+  for (const id of w.worktrees) paths.add(worktreePath(id, ROOT));
   const git = (_cwd: string, ...args: string[]): GitResult => {
     if (args[0] === "rev-parse") {
       const id = /^refs\/heads\/run\/(.+)\^\{commit\}$/.exec(args.at(-1)!)?.[1];
@@ -103,7 +100,7 @@ function clean(): World {
       cloud1: rec(running(), { cloud: { session: null, url: null, fired: null } }),
     },
     files: { todo1: "open", done1: "done", plan1: "open", run1: "open", fin1: "open", fin2: "open", cloud1: "open" },
-    worktrees: { plan1: { plan: false }, run1: { plan: true }, fin1: { plan: false }, fin2: { plan: false } },
+    worktrees: ["plan1", "run1", "fin1", "fin2"],
     branches: { plan1: "t-plan1", run1: "t-run1", fin1: "t-fin1", fin2: "t-fin2" },
     main: ["m0"],
     texts: {},
@@ -157,7 +154,7 @@ describe("backlog doctor", () => {
     const w = clean();
     Object.assign(w.stories, { filed: rec({ status: "todo", park: park() }), stored: rec({ status: "running", phases: ["P1"], phase: "P1", rest: false, finished: [], park: park({ 2: "later" }) }) });
     Object.assign(w.files, { filed: "open", stored: "open" });
-    Object.assign(w.worktrees, { stored: { plan: true } });
+    w.worktrees.push("stored");
     Object.assign(w.branches, { stored: "t-stored" });
     w.texts.filed = decisionsText({ 1: "yes", 2: "only on Sundays" });
     w.texts.stored = decisionsText();
@@ -222,12 +219,11 @@ describe("backlog doctor", () => {
       gone: rec(planned()),
       nowt: rec(planned()),
       nobranch: rec(running()),
-      noplan: rec(running()),
       journal: rec(finishing(entry("fold", "t-journal"))),
     });
-    Object.assign(w.files, { folder: "open", nowt: "open", nobranch: "open", noplan: "open", journal: "open" });
-    Object.assign(w.worktrees, { gone: { plan: false }, nobranch: { plan: true }, noplan: { plan: false }, journal: { plan: false } });
-    Object.assign(w.branches, { gone: "t-gone", nowt: "t-nowt", noplan: "t-noplan", journal: "t-journal" });
+    Object.assign(w.files, { folder: "open", nowt: "open", nobranch: "open", journal: "open" });
+    w.worktrees.push("gone", "nobranch", "journal");
+    Object.assign(w.branches, { gone: "t-gone", nowt: "t-nowt", journal: "t-journal" });
     const lines = doctor(ROOT, depsOf(w));
     assert.deepEqual(
       lines.map((l) => [l.check, l.subject, l.severity]),
@@ -236,7 +232,6 @@ describe("backlog doctor", () => {
         ["story-file", "gone", "stop"],
         ["journal", "journal", "stop"],
         ["branch", "nobranch", "stop"],
-        ["plan", "noplan", "stop"],
         ["worktree", "nowt", "stop"],
       ],
     );
@@ -245,7 +240,6 @@ describe("backlog doctor", () => {
     assert.match(fix.gone!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
     assert.equal(fix.journal, "git merge --no-ff run/journal");
     assert.equal(fix.nobranch, "git -C .claude/worktrees/nobranch switch -c run/nobranch");
-    assert.match(fix.noplan!, new RegExp(`-- ${PLANS_ACTIVE_DIR}/noplan\\.md$`));
     assert.equal(fix.nowt, "git worktree add .claude/worktrees/nowt run/nowt");
   });
 
@@ -259,7 +253,7 @@ describe("backlog doctor", () => {
       folder2: rec(finishing(entry("fold", "t-folder2"))),
     });
     Object.assign(w.files, { early: "open", moved: "open", lost: "open", folded: "done", folder2: "done" });
-    Object.assign(w.worktrees, { early: { plan: false }, moved: { plan: false }, lost: { plan: false } });
+    w.worktrees.push("early", "moved", "lost");
     Object.assign(w.branches, { early: "t-early", moved: "t-new" });
     w.main.push("t-early", "t-folded", "t-folder2");
     const lines = doctor(ROOT, depsOf(w));

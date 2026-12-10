@@ -12,17 +12,17 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, PLAN_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
- * worktree, branch or plan, a journal entry with git, a park's answers with its file's **User decision** lines, a
+ * worktree or branch, a journal entry with git, a park's answers with its file's **User decision** lines, a
  * story in the cloud with its branch on `origin` or with its watcher, and the store with its backup.
  */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "plan" | "journal" | "decision" | "cloud" | "watcher" | "backup";
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "journal" | "decision" | "cloud" | "watcher" | "backup";
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
@@ -109,7 +109,11 @@ function mergeLanded(ctx: Ctx, id: string, record: StoryRecord): boolean {
   return tip !== undefined && inMain(ctx, tip);
 }
 
-/** A story planned, running or finishing against its worktree, its branch `run/<id>` and, while running, its plan. */
+/**
+ * A story planned, running or finishing against its worktree and its branch `run/<id>`. Its handoff is not checked: a
+ * running story has none before its first phase's preflight commit or after its last phase removes it, and the runner
+ * checks for one after each phase that hands off.
+ */
 function underWay(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
   const life = record.life;
   if (!UNDER_WAY.has(life.status) || mergeLanded(ctx, id, record)) return [];
@@ -129,10 +133,6 @@ function underWay(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
     // With the branch gone too, its own line settles that first.
     out.push({ check: "worktree", subject: id, problem: `${id} is ${life.status} in the store, and its worktree ${wtRel} is missing`, fix: `git worktree add ${wtRel} ${branch}`, severity: "stop" });
     return out;
-  }
-  if (life.status === "running" && !PLAN_DIRS.some((dir) => ctx.deps.exists(join(wt, dir, `${id}.md`)))) {
-    const rel = `${PLAN_DIRS[0]}/${id}.md`;
-    out.push({ check: "plan", subject: id, problem: `${id} is running in the store, and its worktree has no plan ${id}.md in ${PLAN_DIRS.join(" or ")}`, fix: `git -C ${wtRel} checkout "$(git -C ${wtRel} rev-list -1 HEAD -- ${rel})^" -- ${rel}`, severity: "stop" });
   }
   return out;
 }
