@@ -147,6 +147,33 @@ describe("resolveStory", () => {
     assert.deepEqual(run.reports, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]);
   });
 
+  it("reads a run worktree's own records and phase reports, which the fold has not yet carried to main, and puts its P1 owner in step phase 1", () => {
+    const root4 = mkdtempSync(join(tmpdir(), "story-root-"));
+    const wt = mkdtempSync(join(tmpdir(), "story-worktree-"));
+    try {
+      storyFileIn(root4, "stories", "four", null);
+      seedRoot(root4, [story("four", { status: "running", priority: 1 })], { four: { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }], sessions: [] } });
+      mkdirSync(join(wt, "tmp", "state", "full-runs"), { recursive: true });
+      writeFileSync(join(wt, "tmp", "state", "full-runs", "four-phase-1.md"), "DONE\n");
+      writeFileSync(
+        join(wt, "tmp", "state", "full-runs.jsonl"),
+        jsonl([{ schema: 2, role: "phase", story: "four", proposal: "four.md", phase: "P1", session: "d0000000-4", start: at("10:00"), end: at("10:20"), exit: 0, report: "tmp/state/full-runs/four-phase-1.md" }]),
+      );
+      const before = resolveStory(root4, "four", projects);
+      assert.deepEqual(before.sessions, []);
+      assert.deepEqual(before.reports, []);
+      const four = resolveStory(root4, "four", projects, wt);
+      assert.equal(four.sessions[0]?.role, "phase-owner");
+      assert.equal(four.sessions[0]?.phase, "P1");
+      assert.deepEqual(four.reports, [join(wt, "tmp", "state", "full-runs", "four-phase-1.md")]);
+      assert.equal(sessionSteps(four).get("d0000000-4"), 0);
+    } finally {
+      forgetStore(root4);
+      rmSync(root4, { recursive: true, force: true });
+      rmSync(wt, { recursive: true, force: true });
+    }
+  });
+
   it("shows a schema 2 phase line as the phase owner, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
     const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
     try {

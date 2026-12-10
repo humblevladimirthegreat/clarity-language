@@ -65,6 +65,14 @@ export function mainCheckoutRoot(cwd = process.cwd()): string {
 }
 
 /**
+ * The root of the checkout `cwd` is in: a run worktree's own root, where the runner keeps the run's session records
+ * and phase reports until the fold carries them to main.
+ */
+export function checkoutRoot(cwd = process.cwd()): string {
+  return execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd, encoding: "utf8" }).trim();
+}
+
+/**
  * Every folder under `projects` (default `TOKEN_REPORT_PROJECTS`, else `~/.claude/projects`) that holds this repo's
  * transcripts: the main checkout's slug and every folder whose name starts with it (run and unit worktrees). Main first.
  */
@@ -110,10 +118,12 @@ function storyState(mainRoot: string, id: string): StoryState {
 /**
  * Story `id`'s run: its state (`storyState`), its session records (`<id>.md` lines, and its optimization applier's
  * `opt-<id>.md` lines, of the main checkout's `tmp/state/full-runs.jsonl` and the run state's copy), each session
- * with its transcript found across `repoProjectDirs`, and its phase reports. A session with no transcript is listed
- * in `missing`. Throws when the story does not exist, and when its state can be read from nowhere.
+ * with its transcript found across `repoProjectDirs`, and its phase reports. A `checkout` other than `mainRoot` (the run
+ * worktree the retro pack is built in, before the fold) adds its own `tmp/state` records and phase reports, so the
+ * pack sees the phases the fold has not yet carried to main. A session with no transcript is listed in `missing`.
+ * Throws when the story does not exist, and when its state can be read from nowhere.
  */
-export function resolveStory(mainRoot: string, id: string, projects?: string): StoryRun {
+export function resolveStory(mainRoot: string, id: string, projects?: string, checkout?: string): StoryRun {
   const file = storyFile(mainRoot, id);
   if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
   // Only the epic is wanted of the story file, so its frontmatter is read here.
@@ -121,7 +131,8 @@ export function resolveStory(mainRoot: string, id: string, projects?: string): S
   const epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
   const state = storyState(mainRoot, id);
   const seen = new Set<string>();
-  const fullRuns = [path.join(mainRoot, "tmp", "state", "full-runs.jsonl"), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]
+  const roots = checkout && path.resolve(checkout) !== path.resolve(mainRoot) ? [mainRoot, checkout] : [mainRoot];
+  const fullRuns = [...roots.map((r) => path.join(r, "tmp", "state", "full-runs.jsonl")), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]
     .flatMap((f) => runLines(f, id))
     .filter((l) => {
       const key = `${l.session}|${l.start ?? ""}`;
@@ -147,15 +158,20 @@ export function resolveStory(mainRoot: string, id: string, projects?: string): S
       exit: typeof line?.exit === "number" ? line.exit : null,
     };
   });
-  const reportDir = path.join(mainRoot, "tmp", "state", "full-runs");
-  const named = fullRuns.flatMap((l) => (typeof l.report === "string" ? [path.join(mainRoot, l.report)] : []));
-  const listed = fs.existsSync(reportDir)
-    ? fs
-        .readdirSync(reportDir)
-        .filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"))
-        .map((f) => path.join(reportDir, f))
-    : [];
-  const reports = [...new Set([...listed, ...named])].filter((f) => fs.existsSync(f)).sort();
+  // A report is kept once, by name: main's copy first, else the checkout's.
+  const byName = new Map<string, string>();
+  for (const root of roots) {
+    const reportDir = path.join(root, "tmp", "state", "full-runs");
+    const named = fullRuns.flatMap((l) => (typeof l.report === "string" ? [path.join(root, l.report)] : []));
+    const listed = fs.existsSync(reportDir)
+      ? fs
+          .readdirSync(reportDir)
+          .filter((f) => f.startsWith(`${id}-phase-`) && f.endsWith(".md"))
+          .map((f) => path.join(reportDir, f))
+      : [];
+    for (const f of [...listed, ...named]) if (!byName.has(path.basename(f)) && fs.existsSync(f)) byName.set(path.basename(f), f);
+  }
+  const reports = [...byName.values()].sort();
   return { id, state, storyFile: file, epic: typeof epic === "string" ? epic : null, fullRuns, sessions, missing: sessions.filter((s) => !s.file).map((s) => s.id), reports };
 }
 
@@ -287,6 +303,12 @@ export function storyAnalyses(run: StoryRun): StoryAnalysis[] {
 // ── Steps ──
 
 /** A step of `spent` with the sessions it holds; `nth` counts earlier steps of the same name. */
+/** A `phase <p>` step's name with its phase as `phaseLabel` spells it (`phase 1` → `phase P1`); null for any other step. */
+function stepPhaseLabel(step: string): string | null {
+  const m = /^phase (\S+)$/.exec(step);
+  return m ? `phase ${phaseLabel(m[1]) ?? m[1]}` : null;
+}
+
 type Step = { entry: NonNullable<StoryState["spent"]>[number]; nth: number; sessions: StorySession[] };
 
 const ms = (iso: string | null | undefined): number | null => (iso ? Date.parse(iso) : null);
@@ -302,7 +324,8 @@ export function sessionSteps(run: StoryRun, readings: Reading[] = []): Map<strin
   const spent = run.state.spent ?? [];
   const named = (s: StorySession): string | null => {
     if (s.role === "planner") return s.tag === "trim" ? "trim" : "planning";
-    if (s.role === PHASE_OWNER && s.phase) return `phase ${s.phase}`;
+    // The step spells the phase bare (`phase 1`), a schema 2 line as `P1`: both read through `phaseLabel`.
+    if (s.role === PHASE_OWNER && s.phase) return `phase ${phaseLabel(s.phase) ?? s.phase}`;
     return ({ "plan-checker": "plan check", auditor: "audit", retro: "retro", "optimization-applier": "optimize" } as Record<string, string>)[s.role] ?? null;
   };
   const out = new Map<string, number>();
@@ -319,7 +342,7 @@ export function sessionSteps(run: StoryRun, readings: Reading[] = []): Map<strin
   for (const s of run.sessions) {
     const name = named(s);
     if (name === null) continue;
-    const at = spent.findIndex((e) => e.step === name);
+    const at = spent.findIndex((e) => e.step === name || stepPhaseLabel(e.step) === name);
     out.set(s.id, at);
     const t = ms(s.start);
     if (at >= 0 && t !== null) starts[at] = Math.min(starts[at] ?? t, t);

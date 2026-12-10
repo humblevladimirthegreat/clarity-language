@@ -266,7 +266,7 @@ const opts = parseArgs(process.argv.slice(2));
 // every module is loaded once, so the views share one store.
 const { register } = await import("tsx/esm/api");
 register();
-const { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
+const { checkoutRoot, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
 
 // ---------- report ----------
 
@@ -299,13 +299,14 @@ if (opts.session) {
     .join(",");
 }
 
-// --story reads its run from the main checkout of the checkout it is run in, and its transcripts from every folder of the repo.
+// --story reads its run from the main checkout of the checkout it is run in (and, in a run worktree, that worktree's own
+// records and phase reports, which the fold has not yet carried to main), and its transcripts from every folder of the repo.
 let mainRoot, run, inWindow, sessionTranscripts;
 let readDirs = [opts.dir];
 try {
   if (opts.story) {
     mainRoot = mainCheckoutRoot();
-    run = resolveStory(mainRoot, opts.story);
+    run = resolveStory(mainRoot, opts.story, undefined, checkoutRoot());
     inWindow = storyAnalyses(run).filter((x) => x.n > 0);
   } else {
     const window = { since: opts.since ? new Date(opts.since) : null, until: opts.until === "9999" ? null : new Date(opts.until), skip: opts.skip === undefined ? [] : [opts.skip] };
