@@ -11,10 +11,11 @@ import { readFileSync } from "node:fs";
 import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import { type Backlog, parseStoryText, type Story } from "./backlog.ts";
 import type { Cloud, CloudHeld, LandingStep, StoryRecord } from "./backlog-record.ts";
+import { blockers } from "./backlog-blockers.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, storeFor } from "./backlog-store-for.ts";
 import { storyFile } from "./plan-paths.ts";
-import { phaseOf, stopOf } from "./run-queue-life.ts";
+import { phaseOf } from "./run-queue-life.ts";
 import { liveWatchers, watcherPid } from "./run-story-record.ts";
 import { type EndStep, nextEndStep } from "./story-stage.ts";
 
@@ -124,13 +125,15 @@ function refillFile(root: string, id: string): boolean {
 }
 
 /**
- * What a view shows of the run copied from the branch; none until a watcher has copied a tip. A stop older than the
- * fire is the lost session's, which `--again` resumes: it does not show. The end step counts the retro as owed
- * whatever the local `skipRetro` says, since a cloud run lands only with its retro recorded.
+ * What a view shows of the run copied from the branch; none until a watcher has copied a tip. Its stop is the stop
+ * among the story's blockers; a park or a hold is not one. A stop older than the fire is the lost session's, which
+ * `--again` resumes: it does not show. The end step counts the retro as owed whatever the local `skipRetro` says,
+ * since a cloud run lands only with its retro recorded.
  */
-function seenOf({ cloud, life }: CloudRecord, refill: () => boolean): CloudView["seen"] {
+function seenOf(record: CloudRecord, refill: () => boolean): CloudView["seen"] {
+  const { cloud, life } = record;
   if (cloud.tip === undefined || cloud.copied === undefined) return undefined;
-  const recorded = stopOf(life) ?? null;
+  const recorded = blockers(record, null).flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0] ?? null;
   const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
   const step = life.status === "finishing" ? nextEndStep(refill(), life.spent ?? [], false) : null;
   return { tip: cloud.tip, status: life.status, step, phase: phaseOf(life) ?? null, stop: stop?.reason ?? null, at: cloud.copied };

@@ -21,6 +21,11 @@ const NEXT = STORE_VERSION + 1;
 const TODO = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
 const PLANNED = { ...TODO, life: { status: "planned", phases: ["1"], phase: "1" } };
 const PARKED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", stop: { reason: "set aside", at: "2026-01-02T03:04:05.000Z", parked: true } } };
+const PARK = { at: "2026-01-02T03:04:05.000Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+/** Under way with a park and no stop, one with its park lifted, and one with a stop that is not a park. */
+const WITH_PARK = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", park: PARK } };
+const LIFTED = { ...TODO, life: { status: "planned", phases: ["1"], phase: "1", park: { ...PARK, decisions: [{ ...PARK.decisions[0], answer: { text: "This way.", accepted: false, at: "2026-01-03T00:00:00.000Z" } }], lifted: "2026-01-03T00:00:00.000Z" } } };
+const STOPPED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", stop: { reason: "a step failed", at: "2026-01-02T03:04:05.000Z" } } };
 
 /** A story file's text with `front` over the keys every story file holds. */
 const storyText = (front: Record<string, unknown>): string => `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nA story.\n`;
@@ -93,6 +98,18 @@ describe("prepareStore", () => {
     database(STORE_VERSION, { a: PLANNED, b: TODO });
     assert.equal(prepareStore(root, deps(upgrade())), inFlight("under way: a"));
     assert.deepEqual([logged, storeVersion(db())], [[], STORE_VERSION]);
+  });
+
+  it("upgrades an older store past stories under way whose lifecycle has a park, lifted or not", () => {
+    database(STORE_VERSION, { a: WITH_PARK, b: LIFTED, c: TODO });
+    assert.equal(prepareStore(root, deps(upgrade())), null);
+    assert.equal(storeVersion(db()), NEXT);
+  });
+
+  it("leaves an older store alone while a story under way has a stop and no park", () => {
+    database(STORE_VERSION, { a: WITH_PARK, b: STOPPED });
+    assert.equal(prepareStore(root, deps(upgrade())), inFlight("under way: b"));
+    assert.equal(storeVersion(db()), STORE_VERSION);
   });
 
   it("leaves an older store alone while a cloud story's watcher is alive, by its pid file", () => {

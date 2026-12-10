@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
 import type { Backlog, Story, StoryState } from "./backlog.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { storyFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
@@ -125,6 +125,20 @@ describe("run-story-cloud", () => {
     const parked = viewOf(backlog, "p");
     assert.deepEqual(parked.seen, { tip: "abc", status: "finishing", step: "retro", phase: "2", stop: "park", at: COPIED });
     assert.deepEqual(cloudLines([parked]), [`cloud: p ${URL}, fired ${FIRED}, watcher not watched, branch parked at retro, stop: parked on run/p: park`]);
+  });
+
+  it("shows in `seen` the stop among the branch's blockers, never its park", () => {
+    const backlog = seed(story("a"));
+    seedState(root, "a", P2, "running");
+    seedCloud(root, "a", copied);
+    const dumped = storeFor(root).dump();
+    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
+    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
+    assert.equal(viewOf(backlog, "a").seen?.stop, null);
+    const stop = { reason: "verify failed", at: "2026-12-07T10:40:00.000Z" };
+    seedDump(root, { stories: { a: { ...(dumped.stories["a"] as object), life: { ...life, park, stop } } }, epics: dumped.epics });
+    assert.equal(viewOf(backlog, "a").seen?.stop, "verify failed");
   });
 
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
