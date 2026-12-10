@@ -285,8 +285,16 @@
       "docs/grammar/"
     ]
   },
+  "scripts/lib/backlog-blockers.test.ts": {
+    "hash": "8ca47f3cf3e7",
+    "reads": []
+  },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "59bed1673fb6",
+    "hash": "c28eeb99a4a5",
+    "reads": []
+  },
+  "scripts/lib/backlog-decisions.test.ts": {
+    "hash": "9209a616dc83",
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
@@ -407,7 +415,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "a695e5a382ce",
+    "hash": "04c4f7ab1914",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
@@ -890,6 +898,10 @@
     "hash": "294cb66f888d",
     "reads": []
   },
+  "scripts/lib/main-commit.test.ts": {
+    "hash": "7beee2ae4feb",
+    "reads": []
+  },
   "scripts/lib/meta-docs-code-cites.test.ts": {
     "hash": "2a54b40d91db",
     "reads": []
@@ -1036,6 +1048,10 @@
     "hash": "26af7913263b",
     "reads": []
   },
+  "scripts/lib/run-queue-dirty.test.ts": {
+    "hash": "09824d92bec6",
+    "reads": []
+  },
   "scripts/lib/run-queue-events.test.ts": {
     "hash": "97ad6cee3a03",
     "reads": []
@@ -1064,7 +1080,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "6edfbbfa684a",
+    "hash": "26f2aa0d6d37",
     "reads": []
   },
   "scripts/lib/run-queue-npm-ci.test.ts": {
@@ -1489,8 +1505,20 @@
     "hash": "6025fec97959",
     "reads": []
   },
+  "scripts/run-queue-park.test.ts": {
+    "hash": "3c8cc2634a96",
+    "reads": []
+  },
+  "scripts/run-queue-planner-block.test.ts": {
+    "hash": "8ea6600d9e0e",
+    "reads": []
+  },
+  "scripts/run-queue-standing.test.ts": {
+    "hash": "c4ede00846a1",
+    "reads": []
+  },
   "scripts/run-queue.test.ts": {
-    "hash": "0a6cd98d36f7",
+    "hash": "93af3fe47b09",
     "reads": []
   },
   "scripts/run-story.test.ts": {
