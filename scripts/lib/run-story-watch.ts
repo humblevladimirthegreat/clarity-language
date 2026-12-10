@@ -56,13 +56,13 @@ function send(root: string, command: Command): string | null {
 type Wait = { reason: string; at: string; parked: boolean };
 
 /**
- * What keeps the copied `record` from landing, read from its blockers (`blockers`), or null: its stop first (a stop
- * that marks a decision as parked reads as parked), else its park on the story, its reason naming the open decisions.
+ * What keeps the copied `record` from landing, read from its blockers (`blockers`), or null: its stop first, which reads
+ * as stopped, else its open park on the story, which reads as parked, its reason naming the open decisions.
  * A hold does not count: a story in the cloud is not held. The copied record carries no epic, so no epic's park counts.
  */
 function waitOf(record: StoryRecord): Wait | null {
   const found = blockers(record, null);
-  for (const b of found) if (b.kind === "stopped") return { reason: b.stop.reason, at: b.stop.at, parked: b.stop.parked === true };
+  for (const b of found) if (b.kind === "stopped") return { reason: b.stop.reason, at: b.stop.at, parked: false };
   for (const b of found) {
     if (b.kind !== "parked") continue;
     const open = b.park.decisions.filter((d) => d.answer === undefined).map((d) => d.n);

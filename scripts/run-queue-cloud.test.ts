@@ -181,7 +181,7 @@ describe("run-queue single story on its branch file", () => {
     w.checkHook = () => ({ issues: ["the plan names no unit"] });
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
     const stop = stopOf(onFile(w, "alpha").life);
-    assert.ok(stop && !stop.parked, "the file holds the stop");
+    assert.ok(stop, "the file holds the stop");
     assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
     assert.deepEqual(w.phases, []);
   });

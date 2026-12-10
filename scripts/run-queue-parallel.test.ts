@@ -12,6 +12,7 @@ import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun, RELOAD_EXIT } from "./run-queue.ts";
 import { addLone, limitsOf, planWith, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
+import { sendCommand } from "./lib/run-queue-store.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -815,9 +816,11 @@ describe("run-queue parallel slots", () => {
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
-  it("with --resume, resumes a parked blocker a held cloud story waits for", () => {
+  it("with --resume, resumes a parked blocker a held cloud story waits for, once its decision is answered", () => {
     const w = heldEpicWorld();
-    seedState(w.root, "alpha", { stop: { reason: "waits on a user decision", at: "2026-12-07T00:00:00.000Z", parked: true } });
+    const park = { at: "2026-12-07T00:00:00.000Z", by: "planner" as const, decisions: [{ n: 1, text: "Which?", recommendation: null, confidence: null }] };
+    sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park }, "runner");
+    sendCommand(w.root, { kind: "decision-answered", subject: { kind: "story", id: "alpha" }, n: 1, text: "settled", accepted: true, at: "2026-12-07T01:00:00.000Z" }, "user");
     toHeldCloud(w, "beta", ["alpha"]);
     assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), "alpha");
     // Not a story beside it that the record does not wait for.

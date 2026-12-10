@@ -253,15 +253,15 @@ export type Blocked = { parked: boolean; stop: StoryState["stop"]; held: StorySt
 
 /**
  * What blocks a story at `status` with lifecycle `state`, read through `blockers` from its own record (its epic's park
- * left out). `parked` is an open park on the story, or a stop marked `parked`, which the planner's path still records;
- * `stop` is its stop, a parked one too, and `held` its hold. A lifted park parks nothing.
+ * left out). `parked` is an open park on the story, `stop` is its stop and `held` its hold: three separate fields, so a
+ * parked story may be stopped or held too. A lifted park parks nothing.
  */
 export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
   const life = { status, ...state } as Life;
   const found = blockers({ life, priority: null, skipRetro: false, created: null, staged: {} }, null);
   const stop = found.flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0];
   const held = found.flatMap((b) => (b.kind === "held" ? [b.held] : []))[0];
-  return { parked: found.some((b) => b.kind === "parked") || stop?.parked === true, stop, held };
+  return { parked: found.some((b) => b.kind === "parked"), stop, held };
 }
 
 /**
@@ -346,7 +346,7 @@ export class Mutex {
 
 /**
  * Whether `pick` carries on a story not in a slot before any new one: one under way (past `todo`, or stopped), and not
- * parked (`blockedBy`, from its `stop` and its `park`), so a stop or a reload goes on where it was. A story whose park
+ * parked (`blockedBy`, from its `park`), so a stop or a reload goes on where it was. A story whose park
  * is lifted is carried as any other. A done story is never carried.
  */
 export function carried(status: StoryStatus, stop: StoryState["stop"], park?: Park): boolean {
@@ -370,11 +370,11 @@ export function carried(status: StoryStatus, stop: StoryState["stop"], park?: Pa
 /**
  * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does one a phase's `BLOCKED`
  * parked, with or without `--resume`, and one parked before planning that `--resume` takes up. Parked here is a park on
- * its record (`park`), lifted or not, since the runner removes it only at the take-up, or a stop marked `parked`. Any
- * other pick, a refill included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
+ * its record (`park`), lifted or not, since the runner removes it only at the take-up. Any other pick, a refill
+ * included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
  */
 export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean, park?: Park): boolean {
-  const parked = park !== undefined || stop?.parked === true;
+  const parked = park !== undefined;
   return carried(status, stop, park) || (parked && (resume || status !== "todo"));
 }
 

@@ -28,7 +28,7 @@ function plain(w: World): string[] {
 
 /** Asserts that no story has a stop recorded and no stop was committed. */
 function noRecord(w: World): void {
-  for (const s of w.stories()) assert.ok(s.stop === undefined || s.stop.parked, `${s.id} has no stop`);
+  for (const s of w.stories()) assert.ok(s.stop === undefined, `${s.id} has no stop`);
   assert.ok(!w.commits.some((c) => c.includes("stopped")), `no stop committed: ${w.commits.join("\n")}`);
 }
 

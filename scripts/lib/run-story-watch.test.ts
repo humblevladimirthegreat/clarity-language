@@ -273,15 +273,15 @@ describe("run-story watcher", () => {
   });
 
   it("exits 3 on a stop recorded on the branch, keeping the story in the cloud with the stop", async () => {
-    const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z", parked: true };
+    const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z" };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 5 });
     assert.equal(await watchStory(root, "w", w.deps), 3);
-    assert.ok(w.lines.some((l) => /PARKED: phase P1 BLOCKED; session https:\/\/claude.ai\/code\/session_w/.test(l)));
+    assert.ok(w.lines.some((l) => /STOPPED: phase P1 BLOCKED; session https:\/\/claude.ai\/code\/session_w/.test(l)));
     assert.equal(w.merged.length, 0);
     const record = storeFor(root).story("w")!;
     assert.deepEqual([record.cloud?.tip, record.life], ["aaa", { status: "running", phases: PHASES, phase: "P1", rest: false, finished: [], stop }]);
     assert.equal(cloudViews(root)[0]?.seen?.stop, "phase P1 BLOCKED");
-    assert.match(record.cloud?.stop ?? "", /parked on run\/w: phase P1 BLOCKED/);
+    assert.match(record.cloud?.stop ?? "", /^stopped on run\/w: phase P1 BLOCKED$/);
   });
 
   it("exits 3 on a park recorded on the branch, naming its open decisions, and lands nothing", async () => {
@@ -319,7 +319,7 @@ describe("run-story watcher", () => {
   });
 
   it("logs no stop in the seen line for a stop older than the session", async () => {
-    const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z", parked: true };
+    const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: running("aaa", { stop }) }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const seen = w.lines.filter((l) => /run\/w at aaa: status running, phase P1/.test(l));

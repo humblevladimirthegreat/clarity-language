@@ -301,18 +301,18 @@ describe("run-queue-slots", () => {
       lone("six", { status: "planned" }),
     ]);
     const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
-    const states: Record<string, StoryState> = {
+    const states: Record<string, BlockedState> = {
       two: held("one"),
       three: held("two"),
       four: held("gone"),
       five: { ...held("one"), stop: { reason: "x", at: "2026-12-07T00:00:00Z" } },
-      parked: { stop: { reason: "a decision", at: "2026-12-07T00:00:00Z", parked: true } },
+      parked: { park: phasePark(false) },
       six: held("parked"),
     };
     const waiting = waitingStories(backlog, new Set(["one"]), (s) => states[s.id] ?? {});
     assert.deepEqual([...waiting].sort(), [["three", "two"], ["two", "one"]], "a missing, stopped or parked story keeps none waiting, nor does a stop of its own");
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})].sort(), [["three", "two"], ["two", "one"]], "one under way off a slot still keeps two waiting");
-    const mutual: Record<string, StoryState> = { ...states, one: held("two") };
+    const mutual: Record<string, BlockedState> = { ...states, one: held("two") };
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
   });
 
@@ -327,12 +327,11 @@ describe("run-queue-slots", () => {
 
   it("blockedBy, underWayOutside, carried and takenUp: a park on the record is told apart from a stop", () => {
     const stop = { reason: "a failed verify", at: "2026-12-07T00:00:00Z" };
-    const marked = { ...stop, parked: true };
     const open = phasePark(false);
     const lifted = phasePark(true);
     assert.deepEqual(blockedBy("running", { stop, park: open }), { parked: true, stop, held: undefined }, "a park and a stop both show");
     assert.deepEqual(blockedBy("running", { park: lifted }), { parked: false, stop: undefined, held: undefined }, "a lifted park parks nothing");
-    assert.equal(blockedBy("todo", { stop: marked }).parked, true, "a stop marked parked still parks");
+    assert.equal(blockedBy("todo", { stop }).parked, false, "a stop alone parks nothing");
     assert.deepEqual(blockedBy("done", { stop, park: open }), { parked: false, stop: undefined, held: undefined }, "a done story has no blockers");
     const running = lone("r", { status: "running" });
     assert.equal(underWayOutside(running, {}, "h"), true);
@@ -345,12 +344,12 @@ describe("run-queue-slots", () => {
     assert.equal(carried("running", undefined, lifted), true);
     assert.equal(carried("todo", stop), true);
     assert.equal(carried("todo", undefined, lifted), false);
-    assert.equal(carried("running", marked), false);
+    assert.equal(carried("running", stop), true, "a stopped story with no park is carried");
     assert.equal(takenUp("running", undefined, false, lifted), true, "a mid-run park is taken up");
     assert.equal(takenUp("todo", undefined, false, lifted), false, "a park before planning is a start without --resume");
     assert.equal(takenUp("todo", undefined, true, lifted), true);
-    assert.equal(takenUp("todo", marked, false), false);
-    assert.equal(takenUp("planned", marked, false), true);
+    assert.equal(takenUp("todo", undefined, false, open), false);
+    assert.equal(takenUp("planned", undefined, false, open), true);
     assert.equal(takenUp("todo", undefined, true), false, "no park, no stop: a start");
   });
 
