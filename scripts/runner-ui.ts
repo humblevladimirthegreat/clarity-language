@@ -65,7 +65,7 @@ import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
-import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-watch.ts";
+import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
 import { landingLive } from "./lib/run-story-record.ts";
 
 const DEFAULT_PORT = 4780;

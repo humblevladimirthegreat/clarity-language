@@ -13,7 +13,9 @@ import { seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
-import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import type { WatchDeps } from "./lib/run-story-land.ts";
+import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
+import { watchStory } from "./lib/run-story-watch.ts";
 import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
 import {
   backlogWhere,
