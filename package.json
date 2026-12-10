@@ -71,6 +71,7 @@
     "conduct": "tsx scripts/conduct.ts",
     "brief": "tsx scripts/brief.ts",
     "unit-cap": "tsx scripts/lib/unit-cap.ts",
+    "handoff-check": "tsx scripts/lib/handoff-check.ts",
     "plan-check": "tsx scripts/lib/plan-check.ts",
     "fold-run-state": "tsx scripts/fold-run-state.ts",
     "usage-window": "tsx scripts/usage-window.ts",
