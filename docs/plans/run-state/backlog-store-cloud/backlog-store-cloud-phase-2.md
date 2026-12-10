@@ -1,8 +1,0 @@
-- **Outcome:** DONE
-- **Phase:** 2 of `backlog-store-cloud.md`, all four units merged, plan consolidated; next is phase 3.
-- **Commits:** f05abbc5b (decision), cdbe47541 C1, b85abf7aa N1, fcb95721e N2, 868072e00 S1, 42982641f test records, 3ce790c01 consolidation.
-- **Decided by agent:** the session's log lines travel on the branch in `cloud.log` (review later, medium, not flagged; f05abbc5b). Autonomous ones are on the plan's Status line: only the runner writes the branch file (option c, pinned by a test), and a tip with no record file is a stop (W1).
-- **Checks:** `verify: PASS, 0 new, 0 resolved, 16 baseline still open`; the split's four test files run 43 tests, as before.
-- **Units:** 4 (C1, N1, N2, S1).
-- **Incidents:** none
-- **Inefficient:** the plan missed two tests of `scripts/run-queue.test.ts` that pinned N2's old behaviour (one caught before the brief, one by the worker); it did not say the joined backlog carries no `cloud`, which cost C1 a long stretch; C1 and N2 ended past 100k context (126k, 142k; N2 at 71 calls).
