@@ -33,7 +33,13 @@ function main(): void {
   const measured = new Map<string, number>();
   const tests = new Map<string, number>();
   for (const log of logs) {
-    const times = JSON.parse(readFileSync(tmpPath("logs", log), "utf8")) as RunTimes | Record<string, number>;
+    let times: RunTimes | Record<string, number>;
+    try {
+      times = JSON.parse(readFileSync(tmpPath("logs", log), "utf8")) as RunTimes | Record<string, number>;
+    } catch {
+      console.error(`skipped ${tmpRel("logs", log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
+      continue;
+    }
     // A log from before the reporter recorded single tests is the files object itself.
     const run: RunTimes = "files" in times && typeof times.files === "object" ? (times as RunTimes) : { files: times as Record<string, number>, tests: {} };
     for (const [path, seconds] of Object.entries(run.files)) measured.set(path, seconds);

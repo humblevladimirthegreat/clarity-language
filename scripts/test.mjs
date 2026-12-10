@@ -108,7 +108,8 @@ function runShard(index) {
     child.stderr.on("data", (d) => (out += d));
     child.on("close", (code) => {
       const secs = ((Date.now() - start) / 1000).toFixed(1);
-      const count = (label) => out.match(new RegExp(`ℹ ${label} (\\d+)`))?.[1] ?? "?";
+      // The shard's own summary is the last one: a child a test runs may print its own summary first.
+      const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
       if (verbose || (raw && code !== 0)) process.stdout.write(out);
       const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${secs}s)`;
       console.log(status);
