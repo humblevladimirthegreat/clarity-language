@@ -32,6 +32,10 @@
  * MultiEdit, or by a Bash command that names the file and is not a plain read (`cat`, `head`, `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>`
  * redirect). Wired on Bash and on Edit|Write|MultiEdit.
  *
+ * Denied the same way, by Edit, Write or MultiEdit or by a Bash command that names it and is not a plain read: a write to
+ * the command at reload (`tmp/state/queues/reload-command.json`), the shell command the launcher runs at the runner's
+ * next reload, outside any session's permissions; the user sets it from the runner UI.
+ *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
  * error lets the call run.
  */
@@ -189,13 +193,28 @@ export const callsUiControl = (command) =>
 export const isSettingsFile = (path) => /(?:^|\/)tmp\/state\/queues\/runner\.settings\.json$/.test(path);
 
 const SETTINGS_MENTION = /\brunner\.settings\.json\b/;
+
+/** True when a path is the command at reload, which the launcher runs at the runner's next reload. */
+export const isReloadCommandFile = (path) => /(?:^|\/)tmp\/state\/queues\/reload-command\.json$/.test(path);
+
+const COMMAND_MENTION = /\breload-command\.json\b/;
 const READERS = new Set(["cat", "head", "tail", "less", "more", "grep", "rg", "jq", "wc", "ls", "stat", "diff", "file"]);
 
 /** True when a shell command may write the runner's settings file: it names it outside a plain read. */
 export function writesSettings(command) {
+  return writesMentioned(command, SETTINGS_MENTION);
+}
+
+/** True when a shell command may write the command at reload: it names it outside a plain read. */
+export function writesReloadCommand(command) {
+  return writesMentioned(command, COMMAND_MENTION);
+}
+
+/** True when a segment of a shell command names a file (`mention`) outside a plain read. */
+function writesMentioned(command, mention) {
   return maskCommand(command)
     .split(/&&|\|\||[;|\n]|\$\(|`/)
-    .filter((segment) => SETTINGS_MENTION.test(segment))
+    .filter((segment) => mention.test(segment))
     .some((segment) => {
       // Redirects of stderr or to /dev/null write nothing that matters.
       const bare = segment.replace(/\d*>&\d+/g, "").replace(/[&\d]*>>?\s*\/dev\/null/g, "");
@@ -232,6 +251,11 @@ export const CONTROL_REASON =
   "start and resume the runner and run a story in the cloud, and the user does that from the page. Give the user the change to make there " +
   "instead. Reading /api/status, /api/backlog and /api/logs is allowed.";
 
+export const COMMAND_REASON =
+  "The command at reload (tmp/state/queues/reload-command.json) is a shell command the runner's launcher runs at its next " +
+  "reload, outside this session's permissions: the user sets it in the runner UI's At next reload part. Give the user the " +
+  "command to set there instead. Reading it (Read, cat, jq) is allowed.";
+
 /** The deny reason for a tool call, or null to let it run. */
 export function denial(input) {
   const tool = input?.tool_input ?? {};
@@ -241,8 +265,10 @@ export function denial(input) {
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
     if (writesSettings(tool.command)) return SETTINGS_REASON;
+    if (writesReloadCommand(tool.command)) return COMMAND_REASON;
   }
   if (typeof tool.file_path === "string" && isSettingsFile(tool.file_path)) return SETTINGS_REASON;
+  if (typeof tool.file_path === "string" && isReloadCommandFile(tool.file_path)) return COMMAND_REASON;
   return null;
 }
 

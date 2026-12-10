@@ -74,6 +74,8 @@ type RunnerStatus = {
   stopAfterFired: string | null;
   /** How many snapshots of the backlog's store `origin` lacks, after a backup whose push failed; null with no snapshot. */
   backupBehind: number | null;
+  /** The shell command the launcher runs at the runner's next reload, and when it was set; null with none. */
+  reloadCommand: { command: string; setAt: string } | null;
 };
 
 type BacklogStoryView = {
@@ -1009,6 +1011,7 @@ function press(button: HTMLButtonElement, on: boolean): void {
 }
 
 function renderControls(status: RunnerStatus): void {
+  renderReloadCommand(status.reloadCommand);
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
   for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
@@ -1069,6 +1072,33 @@ for (const button of stopButtons) {
 }
 
 reloadButton.addEventListener("click", () => void post("reload", { on: reloadButton.getAttribute("aria-pressed") !== "true" }));
+
+// ---- Command at reload ----
+
+const commandForm = byId<HTMLFormElement>("command-form");
+const commandInput = byId<HTMLInputElement>("reload-command");
+const commandWaiting = byId<HTMLDivElement>("command-waiting");
+const commandText = byId<HTMLElement>("command-text");
+const commandClear = byId<HTMLButtonElement>("command-clear");
+
+/** The **At next reload** part: the waiting command with its **Clear** button, hidden while none waits. */
+function renderReloadCommand(waiting: RunnerStatus["reloadCommand"]): void {
+  commandWaiting.hidden = waiting === null;
+  commandText.textContent = waiting?.command ?? "";
+  commandText.title = waiting ? `set ${when(waiting.setAt)}` : "";
+}
+
+// Set replaces a waiting command; the input empties once the server has taken it.
+commandForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const command = commandInput.value.trim();
+  if (command === "") return;
+  void post("reload-command", { command }).then((answer) => {
+    if (answer.ok) commandInput.value = "";
+  });
+});
+
+commandClear.addEventListener("click", () => void post("reload-command", { command: null }));
 
 stopAfterMark.addEventListener("click", () => {
   const id = stopAfterMark.dataset.story;

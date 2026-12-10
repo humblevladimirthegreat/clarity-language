@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { COMMAND_REASON, CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env.HOOK_FIRE_LOG = devNull;
@@ -218,6 +218,18 @@ describe("deny-run-queue", () => {
       `node -e "require('fs').writeFileSync('${file}', '{}')"`,
     ]) {
       assert.equal(denial({ tool_input: { command } }), SETTINGS_REASON, command);
+    }
+  });
+
+  it("denies a write to the command at reload, by a tool or the shell, and lets a read through", () => {
+    const file = "tmp/state/queues/reload-command.json";
+    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), COMMAND_REASON);
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/lib/reload-command.ts" } }), null);
+    for (const command of [`echo '{"command":"rm -rf x"}' > ${file}`, `cp /tmp/c.json ${file}`, `node -e "require('fs').writeFileSync('${file}', '{}')"`]) {
+      assert.equal(denial({ tool_input: { command } }), COMMAND_REASON, command);
+    }
+    for (const command of [`cat ${file}`, `jq . ${file}`, "npm test -- scripts/lib/reload-command.test.ts"]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
     }
   });
 });

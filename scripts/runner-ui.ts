@@ -9,12 +9,15 @@
 // backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
-// writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
-// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority`
+// `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
+// string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
+// not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
+// break or too long, and 403 unless the connection comes from this machine; `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
@@ -63,6 +66,7 @@ import {
 } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
+import { setReloadCommand } from "./lib/reload-command.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
@@ -78,7 +82,9 @@ const MAX_BODY = 64 * 1024;
 /** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
 const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 /** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "cloud", "cancel"];
+const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "cloud", "cancel"];
+/** The peer addresses of a connection from this machine: the `reload-command` write takes no other. */
+const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 /** An answer slower than this is logged. */
 const SLOW_MS = 3000;
 /** A request after this long without one is logged, with the gap: the page polls every 2 to 3 seconds. */
@@ -167,6 +173,11 @@ function control(root: string, action: string, body: Record<string, unknown>, de
       const running = isRunning(root).running;
       const asked = askStop(root, when as StopWhen);
       return replied(running ? asked : { ok: false, message: asked.message });
+    }
+    case "reload-command": {
+      const command = body.command;
+      if (command !== null && typeof command !== "string") return refused(400, "command must be a string, or null to clear it");
+      return replied(setReloadCommand(root, command));
     }
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
@@ -449,6 +460,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
   if (type !== "application/json") return sendJson(res, refused(415, "a write needs Content-Type: application/json"));
   const action = url.pathname.startsWith("/api/control/") ? url.pathname.slice("/api/control/".length) : null;
   if (action === null || !ACTIONS.includes(action)) return sendJson(res, refused(404, "not found"));
+  // A shell command runs only when typed on this machine, even if the server is ever reached through a proxy or a tunnel.
+  if (action === "reload-command" && !LOOPBACK.has(req.socket.remoteAddress ?? "")) return sendJson(res, refused(403, "a command at reload is set from this machine only"));
   const text = await bodyText(req);
   writeBodies.set(req, text ?? `(over ${MAX_BODY} bytes)`);
   const body = jsonObject(text);

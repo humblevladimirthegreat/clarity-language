@@ -701,3 +701,15 @@ button.stop-after:disabled {
   border: 0;
   border-top: 1px solid var(--line);
 }
+
+/* The command at reload: its input takes the row, and the waiting command wraps anywhere. */
+#reload-command {
+  flex: 1;
+  min-width: 10rem;
+  font-family: monospace;
+}
+
+#command-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}

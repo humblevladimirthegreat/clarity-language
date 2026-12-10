@@ -17,6 +17,7 @@ import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
 import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import {
   backlogWhere,
   cancelAction,
@@ -378,6 +379,25 @@ describe("runner-ui server", () => {
       assert.equal(got.status, 400, String(when));
       assert.deepEqual(JSON.parse(got.text), { ok: false, message: "when must be one of now, after-story, clear" });
     }
+  });
+
+  it("sets, replaces and clears the command at reload, with no runner running, and shows it in the status", async () => {
+    const set = async (command: unknown) => send("POST", "/api/control/reload-command", JSON.stringify({ command }));
+    const shown = async () => (JSON.parse((await send("GET", "/api/status")).text) as { reloadCommand: { command: string } | null }).reloadCommand;
+    assert.equal(await shown(), null);
+    assert.equal((await set("echo one")).status, 200);
+    assert.equal((await set("  echo two  ")).status, 200);
+    assert.equal(readReloadCommand(root)?.command, "echo two", "a second set replaces the first, trimmed");
+    assert.equal((await shown())?.command, "echo two");
+    assert.equal((await set("echo a\necho b")).status, 409);
+    assert.equal((await set("x".repeat(MAX_COMMAND + 1))).status, 409);
+    assert.equal((await set(3)).status, 400);
+    assert.equal(readReloadCommand(root)?.command, "echo two", "a refused set keeps the waiting command");
+    const cleared = await set(null);
+    assert.equal(cleared.status, 200);
+    assert.deepEqual(JSON.parse(cleared.text), { ok: true, message: "cleared the command at reload" });
+    assert.equal(existsSync(reloadCommandPath(root)), false);
+    assert.equal(await shown(), null);
   });
 
   it("refuses a reload whose on is not true or false", async () => {

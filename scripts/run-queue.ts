@@ -85,7 +85,7 @@
 // the runner's code (<files>); no reload without the story's reload flag, so the runner goes on with its launch code
 // until a reload (--reload or the runner UI)` and keep a stale-code note in the lock, which
 // `--status` and the runner UI show as `runner code changed since launch (by <id>: <files>); reload to pick it up`
-// until any reload, whose new child starts a fresh lock.
+// until any reload, whose new child starts a fresh lock. Between the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -164,6 +164,7 @@ import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_REL
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { machineLoadLog, startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
+import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget, planText } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseBeforePhase, rebaseOntoMain, runPhases, merge, cloudFinish, skipGonePhase } from "./lib/run-queue-phases.ts";
@@ -1426,6 +1427,7 @@ async function main(): Promise<void> {
       });
       if (code !== RELOAD_EXIT) break;
       emit(`${logStamp()} run-queue: ${name} reloading: starting again on the current code\n`);
+      await runReloadCommand(REPO_ROOT, emit);
       argv = [];
       env = { ...env, [QUEUE_RELOAD_ENV]: "1" };
     }

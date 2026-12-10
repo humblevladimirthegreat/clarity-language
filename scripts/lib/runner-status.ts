@@ -22,6 +22,7 @@ import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 import { staleLine } from "./run-queue-reload.ts";
+import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 
 /** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
@@ -94,6 +95,8 @@ export type RunnerStatus = {
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
   backupBehind: number | null;
+  /** The command the launcher runs at the runner's next reload (scripts/lib/reload-command.ts); null with none. */
+  reloadCommand: ReloadCommand | null;
 };
 
 /** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
@@ -205,6 +208,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
     backupBehind: (opts.backupBehind ?? backupBehind)(root),
+    reloadCommand: readReloadCommand(root),
   };
 }
 
@@ -269,7 +273,8 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const backup = backupBehindText(status.backupBehind);
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${cloud}`;
+  const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
+  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}`;
 }
 
 /**
