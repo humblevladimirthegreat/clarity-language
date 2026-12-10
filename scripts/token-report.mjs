@@ -130,6 +130,12 @@
 //     continuation   an Agent launch whose description or prompt names a continuation
 //     edit-fail      an Edit, MultiEdit, Write or NotebookEdit the tool refused, with its reason (unread,
 //                    stale, no-match, not-unique, no-change, bad-input, denied, other) and file
+//     chain          3 or more turns in a row that each issued only exploration calls with results under 2k
+//                    tokens, none using an earlier turn's result (a file name or a 4+ letter word of its
+//                    input that no earlier input or user text held, or a line near a line number it
+//                    showed); one turn of parallel calls or one script would have done. A command rerun
+//                    with only its pipe changed joins either way; a user's message ends the run. Its
+//                    weighted tokens are the turns after the first, and it names each turn's first call
 //
 // Costs are weighted by relative price: input 1×, cache write 2× (1 h) or 1.25× (5 min), cache
 // read 0.1×, output 5×. Token sizes of carried items are estimated at 3.6 characters per token,

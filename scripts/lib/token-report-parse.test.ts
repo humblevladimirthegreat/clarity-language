@@ -17,6 +17,14 @@ function threeCalls(): Transcript {
   return { session: "aaaa1111", sub: false, lines: lines.map((o) => JSON.stringify(o)), start: "2026-01-01T10:00:00.000Z", id: "", desc: "", type: "", parent: null, depth: 0 };
 }
 
+/** Transcript lines of one Bash call per API call (100 input tokens each), each with its result. */
+function oneCallTurns(steps: [string, string][]): string[] {
+  return steps.flatMap(([command, result], i) => [
+    { type: "assistant", timestamp: `2026-01-01T10:00:0${i}.000Z`, message: { id: `m${i + 1}`, usage: { input_tokens: 100 }, content: [{ type: "tool_use", id: `t${i + 1}`, name: "Bash", input: { command } }] } },
+    { type: "user", timestamp: `2026-01-01T10:00:0${i}.500Z`, message: { content: [{ type: "tool_result", tool_use_id: `t${i + 1}`, content: result }] } },
+  ]).map((o) => JSON.stringify(o));
+}
+
 describe("token-report-parse", () => {
   it("weighs one usage object by relative price", () => {
     const u = { input_tokens: 10, cache_creation: { ephemeral_1h_input_tokens: 100, ephemeral_5m_input_tokens: 40 }, cache_read_input_tokens: 1000, output_tokens: 20 };
@@ -64,6 +72,37 @@ describe("token-report-parse", () => {
     assert.deepEqual(a.flags.map((f) => [f.kind, f.calls, f.note]), [["edit-fail", [1], "stale: docs/a.md"]]);
     assert.equal(editFailReason("<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>"), "unread");
     assert.equal(editFailReason("<tool_use_error>Found 3 matches of the string to replace, but replace_all is false."), "not-unique");
+  });
+
+  it("flags a chain of turns that used no earlier result, and not one whose turns did", () => {
+    const flagsOf = (steps: [string, string][]) => analyse({ ...threeCalls(), lines: oneCallTurns(steps) }).flags.map((f) => [f.kind, f.calls, f.cost]);
+    // Three greps on separate files: none names a word or line an earlier result showed.
+    assert.deepEqual(
+      flagsOf([
+        ["grep -n alpha docs/one.md", "12:alpha here"],
+        ["grep -n beta docs/two.md", "40:beta there"],
+        ["grep -n gamma docs/three.md", "7:gamma"],
+      ]),
+      [["chain", [1, 2, 3], 200]],
+    );
+    // Each turn reads what the one before found: a path from a grep -l, then lines near its hit.
+    assert.deepEqual(
+      flagsOf([
+        ["grep -rl alpha docs", "docs/found.md"],
+        ["grep -n alpha docs/found.md", "120:alpha"],
+        ["sed -n 110,140p docs/found.md", "text"],
+      ]),
+      [],
+    );
+    // The same command read again in another slice joins the run, though its line numbers are near the first result's.
+    assert.deepEqual(
+      flagsOf([
+        ["grep -n alpha docs/one.md | head -20", "12:alpha\n30:alpha"],
+        ["grep -n alpha docs/one.md | sed -n 21,40p", "45:alpha"],
+        ["grep -n beta docs/two.md", "3:beta"],
+      ]),
+      [["chain", [1, 2, 3], 200]],
+    );
   });
 
   it("marks the row of a call whose result was an error, and leaves the others without the field", () => {

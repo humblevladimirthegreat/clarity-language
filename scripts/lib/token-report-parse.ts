@@ -76,7 +76,7 @@ export type GapCall = { n: number; kind: string; label: string };
 export type Gap = { start: string; end: string; ms: number; before: GapCall | null; after: GapCall | null; running: { n: number; name: string }[] };
 
 /** The kinds of waste the Flags section lists, each named by a fixed word. */
-export type FlagKind = "rerun" | "heavy-in-unit" | "big-read" | "saved-output" | "timeout" | "continuation" | "edit-fail";
+export type FlagKind = "rerun" | "heavy-in-unit" | "big-read" | "saved-output" | "timeout" | "continuation" | "edit-fail" | "chain";
 
 /** One waste candidate of a transcript: its kind, the tool calls it names, the weighted tokens of its costly call, and what it was. */
 export type Flag = { kind: FlagKind; calls: number[]; cost: number; note: string };
@@ -299,6 +299,35 @@ export function editFailReason(text: string): string {
   if (/user doesn't want|rejected|denied|Blocked/i.test(text)) return "denied";
   return "other";
 }
+/** The fewest turns (API calls) a `chain` flag names. */
+export const CHAIN_MIN_TURNS = 3;
+/** The result tokens under which an exploration call can join a chain. */
+export const CHAIN_RESULT_TOKENS = 2_000;
+/** How near a line an input names must be to a line number an earlier result showed to read as taken from it (a range around a grep hit). */
+const CHAIN_LINE_SLACK = 50;
+/** The words a chain compares: file names (`doc-reads.ts`), whose parts are common words, and identifiers of 4 or more characters. */
+export const chainWords = (text: string): string[] => text.match(/[A-Za-z_][\w-]*\.[A-Za-z]{1,5}\b|[A-Za-z_][A-Za-z0-9_]{3,}/g) ?? [];
+/** The line numbers a call's input names: a Read's offset, a `sed -n` start, an awk `NR` bound. */
+function inputLines(name: string, input: ToolInput): number[] {
+  if (name === "Read") return typeof input.offset === "number" ? [input.offset] : [];
+  if (name !== "Bash") return [];
+  const cmd = input.command ?? "";
+  return [...cmd.matchAll(/sed -n ['"]?(\d+)|\bNR\s*[=<>]=?\s*(\d+)/g)].map((m) => Number(m[1] ?? m[2]));
+}
+/** The line numbers a result shows: grep -n hits (`file:12:`, `12:`, `12-`), Read's numbered lines, wc -l counts. */
+const resultLines = (text: string): number[] => [...text.matchAll(/^\s*(\d+)(?:[:\t→-]|\s+\S)|:(\d+)[:-]/gm)].map((m) => Number(m[1] ?? m[2]));
+/** A chain turn's first call, in 48 characters: a Bash command without its tool name or leading `cd …&&`, or `Read <path>`. */
+const chainLabel = (r: { name: string; input: ToolInput }): string => {
+  const text = r.name === "Bash" ? (r.input.command ?? "").replace(/^\s*cd [^;&]+(;|&&)\s*/, "") : callLabel(r.name, r.input).replace(/^(\w+): /, "$1 ");
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > 48 ? `${flat.slice(0, 47)}…` : flat;
+};
+/** The text of a tool input a chain compares: its string and number values, without the Bash `description` (written after reading). */
+const inputText = (input: ToolInput): string =>
+  Object.entries(input)
+    .filter(([key, v]) => key !== "description" && (typeof v === "string" || typeof v === "number"))
+    .map(([, v]) => String(v))
+    .join(" ");
 
 // ── Per-transcript pass ──
 
@@ -322,6 +351,10 @@ type CallRecord = {
   failed?: boolean;
   /** Whether its result was an error (`is_error`). */
   error?: boolean;
+  /** The words of its input that no earlier input and no user or reminder text held: what it may have taken from a result. */
+  newWords: string[];
+  /** Its result's text, kept only for an exploration call whose result is under `CHAIN_RESULT_TOKENS`: the calls a chain can hold. */
+  smallResult?: string;
 };
 /** A flag found during the pass; its cost is the weighted tokens of call `costN`, read once the rows exist. */
 type PendingFlag = { kind: FlagKind; calls: number[]; costN: number; note: () => string };
@@ -338,6 +371,11 @@ export function analyse(t: Transcript): Analysis {
   const lastRun = new Map<string, CallRecord>(); // a check's bare command -> its last run since the last edit
   const savedPaths = new Map<string, number>(); // a saved output's path -> the call whose result named it
   const msgIndex = new Map<string, number>(); // message id -> its index in order
+  const known = new Set<string>(); // the words of every tool input, user text and reminder so far
+  const learn = (text: string) => {
+    for (const w of chainWords(text)) known.add(w);
+  };
+  const userTurns = new Set<number>(); // the API call indexes a user's own message came before
   // The flags a tool call shows when it is issued: a rerun, a heavy run in a worker, a saved output read whole, a continuation.
   const flagCall = (rec: CallRecord) => {
     if (coarse(rec.kind) === "edit") lastRun.clear();
@@ -400,8 +438,11 @@ export function analyse(t: Transcript): Analysis {
           const seen = tools.get(c.id)?.rec;
           const input: ToolInput = c.input ?? {};
           const bg = (c.name === "Bash" || c.name === "Agent") && input.run_in_background === true;
-          const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId: o.message.id, msgAt: msgIndex.get(o.message.id)!, before: textBefore, bg };
+          const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId: o.message.id, msgAt: msgIndex.get(o.message.id)!, before: textBefore, bg, newWords: [] };
           if (!seen) {
+            const text = inputText(input);
+            rec.newWords = [...new Set(chainWords(text))].filter((w) => !known.has(w));
+            learn(text);
             callList.push(rec);
             textBefore = "";
             flagCall(rec);
@@ -431,16 +472,22 @@ export function analyse(t: Transcript): Analysis {
             tool.rec.resultChars = text.length;
             if (!tool.rec.bg && o.timestamp) tool.rec.end ??= Date.parse(o.timestamp);
             if (c.is_error === true) tool.rec.error = true;
+            if (tool.rec.kind === "exploration" && outIt.tok < CHAIN_RESULT_TOKENS) tool.rec.smallResult = text;
             flagResult(tool.rec, text, outIt.tok, c.is_error === true);
           }
         } else if (c.type === "text") {
           items.push(item({ kind: o.isMeta ? "reminders" : "user text", tok: proseTok(c.text ?? ""), at: order.length + 1 }));
+          learn(c.text ?? "");
+          if (!o.isMeta) userTurns.add(order.length);
         }
       }
     } else if (o.type === "user" && typeof o.message?.content === "string") {
       items.push(item({ kind: "user text", tok: proseTok(o.message.content), at: order.length + 1 }));
+      learn(o.message.content);
+      if (!o.isMeta) userTurns.add(order.length);
     } else if (o.type === "attachment") {
       const text = (o.rendered ?? []).map((x: { content?: string }) => x.content ?? "").join("") || (o.attachment?.content ?? "");
+      learn(String(text));
       if (o.attachment?.type === "skill_listing") {
         const content = String(o.attachment.content ?? text);
         const syncedChars = content
@@ -497,8 +544,68 @@ export function analyse(t: Transcript): Analysis {
     const row = toolCalls[p.costN - 1];
     return { kind: p.kind, calls: p.calls, cost: (row?.ownCost ?? 0) + (row?.carry ?? 0), note: p.note() };
   });
+  // A chain is found once every call has its result; the flags stay in call order, by the last call each names.
+  flags.push(...chainFlags(callList, toolCalls, userTurns));
+  flags.sort((a, b) => a.calls.at(-1)! - b.calls.at(-1)!);
   const { lines: _lines, ...rest } = t;
   return { ...rest, toolCalls, n, cost, comp, w5m, w1h, gap, gaps, items, flags, skills, listing, ctx0: ctxs[0] ?? 0, ctxMax: Math.max(0, ...ctxs) };
+}
+
+/**
+ * The `chain` flags: each run of `CHAIN_MIN_TURNS` or more consecutive turns (API calls) that issued only small
+ * exploration calls, where no turn after the first used what an earlier turn of the run returned, so one turn of
+ * parallel calls, or one script, would have done. A call uses a result when a word of its input that no earlier
+ * input or user text held appears in the result, or when a line it names lies near a line number the result
+ * showed. A Bash command run again with only its trailing pipe changed (the same output read in another slice)
+ * joins the run either way. A user's own message ends a run. The flag's cost is the turns after the first: what
+ * merging them saves.
+ */
+function chainFlags(callList: CallRecord[], rows: ToolCallRow[], userTurns: Set<number>): Flag[] {
+  const turns: CallRecord[][] = [];
+  for (const r of callList) {
+    const last = turns.at(-1);
+    if (last && last[0]!.msgAt === r.msgAt) last.push(r);
+    else turns.push([r]);
+  }
+  type Run = { turns: CallRecord[][]; words: Set<string>; lines: number[]; commands: Set<string> };
+  const flags: Flag[] = [];
+  let run: Run | null = null;
+  const take = (into: Run, turn: CallRecord[]) => {
+    into.turns.push(turn);
+    for (const r of turn) {
+      for (const w of chainWords(r.smallResult ?? "")) into.words.add(w);
+      into.lines.push(...resultLines(r.smallResult ?? ""));
+      if (r.name === "Bash") into.commands.add(bareCommand(r.input.command ?? ""));
+    }
+  };
+  const uses = (into: Run, turn: CallRecord[]) =>
+    turn.some((r) => {
+      if (r.name === "Bash" && into.commands.has(bareCommand(r.input.command ?? ""))) return false;
+      return r.newWords.some((w) => into.words.has(w)) || inputLines(r.name, r.input).some((l) => into.lines.some((m) => Math.abs(m - l) <= CHAIN_LINE_SLACK));
+    });
+  const close = () => {
+    if (run && run.turns.length >= CHAIN_MIN_TURNS) {
+      const saved = run.turns.slice(1).reduce((a, turn) => a + (rows[turn[0]!.n - 1]?.msgCost ?? 0), 0);
+      flags.push({ kind: "chain", calls: run.turns.flat().map((r) => r.n), cost: saved, note: `${run.turns.length} turns: ${run.turns.map((turn) => chainLabel(turn[0]!)).join(" · ")}` });
+    }
+    run = null;
+  };
+  let prevAt = -2;
+  for (const turn of turns) {
+    const at = turn[0]!.msgAt;
+    const small = turn.every((r) => r.kind === "exploration" && r.smallResult !== undefined);
+    if (!small || at !== prevAt + 1 || userTurns.has(at)) close();
+    prevAt = at;
+    if (!small) continue;
+    if (run && !uses(run, turn)) take(run, turn);
+    else {
+      close();
+      run = { turns: [], words: new Set(), lines: [], commands: new Set() };
+      take(run, turn);
+    }
+  }
+  close();
+  return flags;
 }
 
 /** A tool call as a gap names it, its label clipped to 120 characters. */
