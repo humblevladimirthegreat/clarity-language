@@ -112,6 +112,24 @@ describe("run-queue parked stories", () => {
     assert.equal(life.status === "done" ? undefined : life.held?.by, "beta", "the park leaves the hold");
   });
 
+  it("park with an epic puts the park on the epic's record, not the story's, and names the epic to answer", async () => {
+    const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    const park = { at: "2026-12-05T10:00:00.000Z", by: "planner" as const, decisions: [{ n: 1, text: "Split the epic?", recommendation: null, confidence: null }] };
+    await assert.rejects(new QueueRun(w.deps, { resume: false }).park("alpha", park, "alpha-epic.md"), (e: Error & { kind?: string }) => e.kind === "parked");
+    assert.equal(parkIn(w, "alpha"), undefined, "the story has no park of its own");
+    assert.ok(w.store.events().some((e) => e.command.kind === "parked" && e.command.subject.kind === "epic" && e.command.subject.id === "alpha-epic.md"));
+    assert.ok(lines.includes('run-queue: answer with npm run backlog -- decide alpha-epic.md <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)'), lines.join("\n"));
+  });
+
+  it("skip ends the slot with no stop and no park", async () => {
+    const w = world(["alpha"]);
+    assert.throws(() => new QueueRun(w.deps, { resume: false }).skip("alpha", "not ready"), (e: Error & { kind?: string }) => e.kind === "skipped");
+    assert.equal(stopOf(w.run("alpha").life), undefined);
+    assert.equal(parkIn(w, "alpha"), undefined);
+  });
+
   it("a BLOCKED phase whose run state fails to commit parks the story and records a stop beside the park", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];

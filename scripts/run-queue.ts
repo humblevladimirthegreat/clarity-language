@@ -235,9 +235,11 @@ export type Deps = {
  * - `requested`: at a step boundary `stories` reads 0 for another reason (a `--stop`, the runner UI, a hand edit, or a
  *   signal); the run ends there as for `no-stories-left`, no stop recorded;
  * - `halted`: at a boundary in one slot once a stop in another ends the run; the state is saved, no stop recorded;
- * - `held`: at a boundary the story is held for another under way; it gives up its slot and waits off it, no stop recorded.
+ * - `held`: at a boundary the story is held for another under way; it gives up its slot and waits off it, no stop recorded;
+ * - `skipped`: the story turned out not ready to plan; no stop or park is recorded, and `next` checks its readiness
+ *   again at the next pick.
  */
-type SlotEndKind = "stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held";
+type SlotEndKind = "stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "held" | "skipped";
 
 /** `n` stories, as the merged count of a log line: `1 story`, `2 stories`. */
 const mergedWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
@@ -385,6 +387,7 @@ export class CloudMode implements RunMode {
         case "requested":
         case "halted":
         case "held":
+        case "skipped":
           exit = 3;
           break;
         case "reload":
@@ -748,6 +751,7 @@ export class QueueRun {
             break;
           case "halted":
           case "held":
+          case "skipped":
             break;
           case "reload":
             exit ??= RELOAD_EXIT;
@@ -1157,15 +1161,17 @@ export class QueueRun {
   /**
    * Parks story `id` on `park`'s decisions in the backlog's store and ends its slot: the loop goes on with the next
    * story, which a pick takes up again once each decision is answered (`parkedNow` notes it). A started run's state moves into git first, as at a stop;
-   * when that fails, a stop is recorded beside the park, which stays, and the runner stops as at any stop.
+   * when that fails, a stop is recorded beside the park, which stays, and the runner stops as at any stop. With `epic`
+   * (the epic's file name), the park goes on the epic's record instead, which keeps every story of the epic not ready
+   * until its last decision is answered; the decisions are answered on the epic (`decide <epic file> <n>`).
    */
-  async park(id: string, park: NewPark): Promise<never> {
+  async park(id: string, park: NewPark, epic?: string): Promise<never> {
     if (this.open.has(id)) this.spend(id);
     const { status } = this.get(id).life;
     const unmoved = status === "running" ? moveRunState(this, id) : null;
-    this.apply({ kind: "parked", subject: { kind: "story", id }, park });
+    this.apply({ kind: "parked", subject: epic === undefined ? { kind: "story", id } : { kind: "epic", id: epic }, park });
     this.parkedNow.add(id);
-    const by = park.phase === undefined ? `the ${park.by}` : `phase ${park.phase}`;
+    const by = `${park.phase === undefined ? `the ${park.by}` : `phase ${park.phase}`}${epic === undefined ? "" : `, on its epic ${epic}`}`;
     if (unmoved !== null) {
       const reason = `parked by ${by}; committing its run state on the run branch failed: ${unmoved}`;
       this.apply({ kind: "stopped", id, reason });
@@ -1174,9 +1180,20 @@ export class QueueRun {
     this.mode.push(this, id, true);
     this.deps.log(`run-queue: PARKED ${id} (${status}) by ${by}, on ${park.decisions.length === 1 ? "1 decision" : `${park.decisions.length} decisions`}:`);
     for (const d of park.decisions) this.deps.log(`run-queue:   ${d.n}. ${d.text.split("\n")[0]}`);
-    this.deps.log(`run-queue: answer with npm run backlog -- decide ${id} <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)`);
+    this.deps.log(`run-queue: answer with npm run backlog -- decide ${epic ?? id} <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)`);
     this.deps.log("run-queue: going on with the next story");
     throw new SlotEnd("parked", `parked by ${by}`);
+  }
+
+  /**
+   * Ends story `id`'s slot with no stop and no park, when it turns out not ready to plan (`reason`): its step is
+   * measured and written, and `next` checks its readiness again at the next pick.
+   */
+  skip(id: string, reason: string): never {
+    if (this.open.has(id)) this.spend(id);
+    this.flush(id);
+    this.deps.log(`run-queue: skipped ${id}: ${reason}; the slot is free for another story`);
+    throw new SlotEnd("skipped", reason);
   }
 
   /**
