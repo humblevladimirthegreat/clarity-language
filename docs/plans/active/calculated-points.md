@@ -1,6 +1,6 @@
 # Calculated points: the runner's spend, forecasts by units, and Unaccounted Points
 
-**Status:** READY, 2026-12-10, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-10, phase 1 under way (run conductor).
 
 **Story:** `calculated-points.md` (all of it)
 
