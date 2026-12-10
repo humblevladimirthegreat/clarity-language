@@ -5,9 +5,12 @@
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, explainNext, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
+import { blockers } from "./backlog-blockers.ts";
+import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { covers } from "./plan-check.ts";
+import type { Life } from "./run-queue-life.ts";
 import { formatSettings, parseSettings, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
@@ -242,16 +245,36 @@ export function exceptCloudHolders(underWay: readonly Story[], cloudHeld: Readon
 
 // ── Held stories ──
 
+/** A story's lifecycle fields but its status, as a record's `life` holds them: `StoryState` and the park beside the stop. */
+export type BlockedState = StoryState & { park?: Park | undefined };
+
+/** What keeps a story from moving, as the slots read it: whether it is parked, its stop and its hold. */
+export type Blocked = { parked: boolean; stop: StoryState["stop"]; held: StoryState["held"] };
+
+/**
+ * What blocks a story at `status` with lifecycle `state`, read through `blockers` from its own record (its epic's park
+ * left out). `parked` is an open park on the story, or a stop marked `parked`, which the planner's path still records;
+ * `stop` is its stop, a parked one too, and `held` its hold. A lifted park parks nothing.
+ */
+export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
+  const life = { status, ...state } as Life;
+  const found = blockers({ life, priority: null, skipRetro: false, created: null, staged: {} }, null);
+  const stop = found.flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0];
+  const held = found.flatMap((b) => (b.kind === "held" ? [b.held] : []))[0];
+  return { parked: found.some((b) => b.kind === "parked") || stop?.parked === true, stop, held };
+}
+
 /**
  * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
  * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
  * for `holder` in turn does not: two stories held for each other (a state file written by hand, or before `hold`
  * refused loops) would wait forever.
  */
-export function underWayOutside(by: Story | undefined, state: StoryState, holder: string): boolean {
-  if (!by || by.status === "done" || state.stop?.parked) return false;
-  if (by.status === "todo" && !state.stop) return false;
-  return state.held?.by !== holder;
+export function underWayOutside(by: Story | undefined, state: BlockedState, holder: string): boolean {
+  if (!by || by.status === "done") return false;
+  const { parked, stop, held } = blockedBy(by.status, state);
+  if (parked || (by.status === "todo" && !stop)) return false;
+  return held?.by !== holder;
 }
 
 /**
@@ -275,20 +298,19 @@ function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["wh
 
 /**
  * The held stories that wait, each mapped to the story it waits for: an open story not in a slot (`inSlot`), with no
- * stop, whose state holds `held` for a story in a slot or one `underWayOutside` says is under way. A held story that
+ * stop and no open park (`blockedBy`), whose state holds `held` for a story in a slot or one `underWayOutside` says is under way. A held story that
  * waits takes no slot, and the runner takes it up again once the story it is held for merges.
  */
-export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, stateOf: (s: Story) => StoryState): Map<string, string> {
+export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, stateOf: (s: Story) => BlockedState): Map<string, string> {
   const open = new Map(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
   const out = new Map<string, string>();
   for (const s of open.values()) {
     if (inSlot.has(s.id)) continue;
-    const state = stateOf(s);
-    const held = state.held;
-    if (!held || state.stop || held.by === s.id || !holdWaits(s.status, held.why)) continue;
+    const { parked, stop, held } = blockedBy(s.status, stateOf(s));
+    if (!held || stop || parked || held.by === s.id || !holdWaits(s.status, held.why)) continue;
     const by = held.by;
     const other = open.get(by);
-    if (inSlot.has(by) ? other !== undefined && stateOf(other).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
+    if (inSlot.has(by) ? other !== undefined && blockedBy(other.status, stateOf(other)).held?.by !== s.id : underWayOutside(other, other ? stateOf(other) : {}, s.id)) out.set(s.id, by);
   }
   return out;
 }
@@ -324,10 +346,11 @@ export class Mutex {
 
 /**
  * Whether `pick` carries on a story not in a slot before any new one: one under way (past `todo`, or stopped), and not
- * parked, so a stop or a reload goes on where it was. A done story is never carried.
+ * parked (`blockedBy`, from its `stop` and its `park`), so a stop or a reload goes on where it was. A story whose park
+ * is lifted is carried as any other. A done story is never carried.
  */
-export function carried(status: StoryStatus, stop: StoryState["stop"]): boolean {
-  if (stop?.parked) return false;
+export function carried(status: StoryStatus, stop: StoryState["stop"], park?: Park): boolean {
+  if (blockedBy(status, { stop, park }).parked) return false;
   switch (status) {
     case "todo":
       return stop !== undefined;
@@ -346,11 +369,13 @@ export function carried(status: StoryStatus, stop: StoryState["stop"]): boolean 
 
 /**
  * Whether a pick takes up a story rather than starting one: one `carried` goes on, and so does one a phase's `BLOCKED`
- * parked, with or without `--resume`, and one parked before planning that `--resume` takes up. Any other pick, a refill
- * included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
+ * parked, with or without `--resume`, and one parked before planning that `--resume` takes up. Parked here is a park on
+ * its record (`park`), lifted or not, since the runner removes it only at the take-up, or a stop marked `parked`. Any
+ * other pick, a refill included, is a start, which a `stopAt` or `stopAfter` holds (`stopHold`).
  */
-export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean): boolean {
-  return carried(status, stop) || (stop?.parked === true && (resume || status !== "todo"));
+export function takenUp(status: StoryStatus, stop: StoryState["stop"], resume: boolean, park?: Park): boolean {
+  const parked = park !== undefined || stop?.parked === true;
+  return carried(status, stop, park) || (parked && (resume || status !== "todo"));
 }
 
 /**

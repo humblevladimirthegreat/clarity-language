@@ -8,7 +8,7 @@
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, next, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
+import { blockedBy, exceptCloudHolders, parallelBlock, slotBlock, waitingStories } from "./run-queue-slots.ts";
 
 /**
  * One story the runner holds or would take: `underWay` for one a slot already holds, else `next`'s pick, with the
@@ -85,8 +85,8 @@ export function underWayNow(backlog: Backlog, lockStories: readonly string[], st
   const inSlot: Story[] = [...lock];
   for (const s of open) {
     if (inSlot.includes(s) || holds.has(s.id) || cloudIds.has(s.id)) continue;
-    const stop = stateOf(s).stop;
-    if ((begun(s.status) || stop) && !stop?.parked) inSlot.push(s);
+    const { parked, stop } = blockedBy(s.status, stateOf(s));
+    if ((begun(s.status) || stop) && !parked) inSlot.push(s);
   }
   const waiting = open.flatMap((story) => (holds.has(story.id) && !cloudIds.has(story.id) ? [{ story, by: holds.get(story.id)! }] : []));
   return { inSlot, waiting, cloud: open.filter((s) => cloudIds.has(s.id)) };

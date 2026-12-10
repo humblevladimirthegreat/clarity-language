@@ -5,11 +5,19 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
+import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
-import { exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
+
+/** A phase's park of one decision, answered and lifted when `lifted`. */
+function phasePark(lifted: boolean): Park {
+  const answer = { text: "yes", accepted: true, at: "2026-12-08T00:00:00Z" };
+  const decision = { n: 1, text: "Which way?", recommendation: "this way", confidence: "high" as const };
+  return { at: "2026-12-07T00:00:00Z", by: "phase", phase: "1", decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
+}
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -306,6 +314,44 @@ describe("run-queue-slots", () => {
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})].sort(), [["three", "two"], ["two", "one"]], "one under way off a slot still keeps two waiting");
     const mutual: Record<string, StoryState> = { ...states, one: held("two") };
     assert.deepEqual([...waitingStories(backlog, new Set(), (s) => mutual[s.id] ?? {})], [["three", "two"]], "two stories held for each other do not wait");
+  });
+
+  it("waitingStories: a story with an open park keeps none waiting and waits itself for none; a lifted park blocks nothing", () => {
+    const backlog = checkout([lone("one", { status: "running" }), lone("two", { status: "planned" }), lone("three", { status: "planned" }), lone("four", { status: "planned" })]);
+    const held = (by: string): StoryState => ({ held: { by, paths: ["scripts/a.ts"], why: "footprint", at: "2026-12-07" } });
+    const states: Record<string, BlockedState> = { one: { park: phasePark(false) }, two: held("one"), three: { ...held("four"), park: phasePark(false) }, four: { park: phasePark(true) } };
+    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => states[s.id] ?? {})], [], "a parked story is not under way, and a parked held story does not wait");
+    const lifted: Record<string, BlockedState> = { ...states, one: { park: phasePark(true) } };
+    assert.deepEqual([...waitingStories(backlog, new Set(), (s) => lifted[s.id] ?? {})], [["two", "one"]], "a lifted park is under way again");
+  });
+
+  it("blockedBy, underWayOutside, carried and takenUp: a park on the record is told apart from a stop", () => {
+    const stop = { reason: "a failed verify", at: "2026-12-07T00:00:00Z" };
+    const marked = { ...stop, parked: true };
+    const open = phasePark(false);
+    const lifted = phasePark(true);
+    assert.deepEqual(blockedBy("running", { stop, park: open }), { parked: true, stop, held: undefined }, "a park and a stop both show");
+    assert.deepEqual(blockedBy("running", { park: lifted }), { parked: false, stop: undefined, held: undefined }, "a lifted park parks nothing");
+    assert.equal(blockedBy("todo", { stop: marked }).parked, true, "a stop marked parked still parks");
+    assert.deepEqual(blockedBy("done", { stop, park: open }), { parked: false, stop: undefined, held: undefined }, "a done story has no blockers");
+    const running = lone("r", { status: "running" });
+    assert.equal(underWayOutside(running, {}, "h"), true);
+    assert.equal(underWayOutside(running, { park: open }, "h"), false);
+    assert.equal(underWayOutside(running, { park: lifted }, "h"), true);
+    assert.equal(underWayOutside(lone("t", { status: "todo" }), { stop }, "h"), true);
+    assert.equal(underWayOutside(lone("t", { status: "todo" }), { stop, park: open }, "h"), false);
+    assert.equal(carried("running", undefined, open), false);
+    assert.equal(carried("running", stop, open), false, "a parked story with a stop is not carried");
+    assert.equal(carried("running", undefined, lifted), true);
+    assert.equal(carried("todo", stop), true);
+    assert.equal(carried("todo", undefined, lifted), false);
+    assert.equal(carried("running", marked), false);
+    assert.equal(takenUp("running", undefined, false, lifted), true, "a mid-run park is taken up");
+    assert.equal(takenUp("todo", undefined, false, lifted), false, "a park before planning is a start without --resume");
+    assert.equal(takenUp("todo", undefined, true, lifted), true);
+    assert.equal(takenUp("todo", marked, false), false);
+    assert.equal(takenUp("planned", marked, false), true);
+    assert.equal(takenUp("todo", undefined, true), false, "no park, no stop: a start");
   });
 
   it("waitingStories: a finishing story held by drift does not wait, one held otherwise does", () => {
