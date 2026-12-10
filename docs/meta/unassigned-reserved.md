@@ -58,9 +58,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
 <!-- /generated -->
 
-### Mantissa `0` + named exp `0` (`…0e0`)
+### Ordinal `#0e0`
 
-- **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
+- Ordinal **`#0e0`** (and its overlays): a rank with mantissa **`0`** and named exp **`0`**. A free **`±0e0`** reads as any **`±0eK`** does, zero measured to the ones place ([zero × exponent](/special-values#zero-exponent)); a rank at zero with the ones place written out has no job yet.
 
 ### Codes (`_`)
 
