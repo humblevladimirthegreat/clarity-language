@@ -15,19 +15,31 @@ import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-pat
 export type AgentSetting = { model: string; effort: string };
 
 /**
- * One finished phase's cost, for the per-phase forecast. `model` is the conductor's resolved model for the phase;
- * missing on a phase recorded before the runner kept it, which counts as `opus`.
+ * One finished phase's cost, for the per-phase forecast: its units, its dollars (`usd`, the phase step's), and its
+ * 7-day window points (`delta`, missing on a phase whose readings straddled a reset). `model` is the conductor's
+ * resolved model for the phase; missing on a phase recorded before the runner kept it, which counts as `opus`.
  */
-export type PhaseCost = { phase: string; units: number; delta: number; model?: string | undefined };
+export type PhaseCost = { phase: string; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
+
+/** One usage reading as a step record keeps it: the 7-day window's used share, and its reset time as an ISO string. */
+export type StepReading = { used: number; resets_at: string | null };
+
+/** A usage reading (`Reading`, `run-queue-procs.ts`, whose `resetsAt` is in epoch seconds) as a step record keeps it. */
+export function stepReading(r: { used: number; resetsAt: number }): StepReading {
+  return { used: r.used, resets_at: Number.isFinite(r.resetsAt) ? new Date(r.resetsAt * 1000).toISOString() : null };
+}
 
 /**
- * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): of the 7-day
- * window in points, null when a reading failed or the window reset between the two readings, so the step went
- * unmeasured; and in dollars, the `total_cost_usd` its sessions recorded.
+ * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): its usage
+ * readings before and after, each missing when that reading failed; of the 7-day window in points, null when a reading
+ * failed or the window reset between the two readings, so the step went unmeasured, and missing on an entry that keeps
+ * only its readings; and in dollars, the `total_cost_usd` its sessions recorded.
  */
 export type StepCost = {
   step: string;
-  points: number | null;
+  points?: number | null | undefined;
+  before?: StepReading | undefined;
+  after?: StepReading | undefined;
   /** The step's dollar cost (`stepCost`); missing on a step recorded before the runner kept costs. */
   usd?: number | undefined;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
@@ -39,7 +51,7 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
-  /** The conductor's resolved model for a phase step; missing on other steps and older entries. */
+  /** The resolved model of the step's agent: the conductor's on a phase step, the planner's on planning and a trim; missing on other steps and older entries. */
   model?: string | undefined;
 };
 
@@ -88,9 +100,9 @@ export function planBudgetCheck(used: number, phases: number, settings: Limits):
   return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
 }
 
-/** The cost of a unit over the finished phases given: their deltas summed over their units summed; 0 with none. */
+/** The cost of a unit over the finished phases given that have a delta: their deltas summed over their units summed; 0 with none. */
 function pooledUnitCost(costs: PhaseCost[]): number {
-  const usable = costs.filter((c) => c.units > 0);
+  const usable = costs.filter((c): c is PhaseCost & { delta: number } => c.units > 0 && c.delta !== undefined);
   const units = usable.reduce((n, c) => n + c.units, 0);
   return units ? usable.reduce((n, c) => n + c.delta, 0) / units : 0;
 }

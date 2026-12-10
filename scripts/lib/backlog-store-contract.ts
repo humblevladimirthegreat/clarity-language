@@ -68,9 +68,11 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
     }
 
     it("walks a story from no record to done, one event per command, two for a phase", () => {
-      const spent1 = { step: "phase 1", points: 1.5, usd: 2, model: "opus", exit: 0 };
+      const at = "2026-12-10T12:00:00.000Z";
+      const spent1 = { step: "phase 1", points: 1.5, before: { used: 10, resets_at: at }, after: { used: 11.5, resets_at: at }, usd: 2, model: "opus", exit: 0 };
+      // An entry as the runner wrote it before it kept readings: points alone, null when unmeasured.
       const spent2 = { step: "phase 2", points: null, usd: 1, model: "opus" };
-      const cost1 = { phase: "1", units: 3, delta: 1.5, model: "opus" };
+      const cost1 = { phase: "1", units: 3, delta: 1.5, usd: 2, model: "opus" };
       const sent: Command[] = [];
       let created = "";
       /** Sends `command` and checks the one record the store then holds. */

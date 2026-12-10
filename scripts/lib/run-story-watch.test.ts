@@ -217,7 +217,7 @@ describe("run-story watcher", () => {
   });
 
   it("records a stop naming the record file and zod's issue paths for a record that is no lifecycle of its status, and copies nothing", async () => {
-    const state = { phase: 3, spent: [{ step: "retro" }] } as unknown as StoryState;
+    const state = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state } }, ends: 2 });
     assert.equal(await watchStory(root, "w", w.deps), 3);
     const logged = w.lines.find((l) => /STOPPED/.test(l)) ?? "";
@@ -234,7 +234,7 @@ describe("run-story watcher", () => {
   });
 
   it("--land records a stop with zod's issue paths for a record that is no lifecycle of its status", async () => {
-    const state = { phase: 3, spent: [{ step: "retro" }] } as unknown as StoryState;
+    const state = { phase: 3, spent: [{ step: "retro", points: "2" }] } as unknown as StoryState;
     const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "finishing", state } }, ends: 2 });
     assert.equal(await landByHand(root, "w", w.deps), 3);
     const stop = cloudOf(root, "w")!.stop ?? "";

@@ -80,6 +80,12 @@ export function queueRunSession(tr: QueueRun, id: string, session: string | null
   if (session) tr.apply({ kind: "session-added", id, session });
 }
 
+/** Ends a planner step (planning or a trim), recording its cost with the planner's resolved model. */
+function spendPlanner(tr: QueueRun, id: string): void {
+  const { entry } = tr.spend(id, false);
+  if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, model: tr.settings.planner.model } });
+}
+
 /**
  * The planner's result, read through its schema; null when it wrote none, or a plan it says it wrote is missing. A
  * result that does not parse stops the story, naming the result file (the launch's `tag`) and zod's issue paths.
@@ -139,7 +145,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   }
   const result = await queueRunChecked(tr, id, cwd, ask, planned, run.session);
   // Before `accept`, whose status commit then carries what planning used, and the hold.
-  tr.spend(id);
+  spendPlanner(tr, id);
   holdOnFootprint(tr, id, cwd, result);
   await accept(tr, id, cwd, result);
 }
@@ -454,7 +460,7 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     const r = await queueRunPlanned(tr, id, run, cwd, "trim");
     if (!r || r.outcome !== "planned") return tr.stop(id, `the planner could not trim the plan (log ${run.log})`);
     const checked = await queueRunChecked(tr, id, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r, run.session);
-    tr.spend(id);
+    spendPlanner(tr, id);
     await accept(tr, id, cwd, checked);
   }
   tr.apply({ kind: "run-started", id });

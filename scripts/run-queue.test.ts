@@ -24,6 +24,7 @@ import {
   planBudgetCheck,
   remainingLine,
   storySpentLine,
+  type StepReading,
 } from "./lib/run-queue-state.ts";
 import { writeCarryover } from "./lib/run-queue-planning.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -52,6 +53,12 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
     return null;
   };
   return commits;
+}
+
+/** A step's two readings as its `spent` entry keeps them: the world's readings all reset at epoch second 1. */
+function readings(before: number, after: number): { before: StepReading; after: StepReading } {
+  const at = "1970-01-01T00:00:01.000Z";
+  return { before: { used: before, resets_at: at }, after: { used: after, resets_at: at } };
 }
 
 describe("run-queue state", () => {
@@ -241,11 +248,11 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, usd: 1.5 },
-      { id: "runner-2", step: "phase P1", points: 3, usd: 2, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, usd: 2, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, usd: 0.25, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
+      { id: "runner-1", step: "planning", points: 2, ...readings(10, 12), usd: 1.5, model: "opus" },
+      { id: "runner-2", step: "phase P1", points: 3, ...readings(12, 15), usd: 2, model: "opus" },
+      { id: "runner-3", step: "phase P2", points: 5, ...readings(15, 20), usd: 2, model: "opus" },
+      { id: "runner-4", step: "retro", points: 1, ...readings(20, 21), usd: 0.25, exit: 0 },
+      { id: "runner-5", step: "optimize", points: 0, ...readings(21, 21), usd: 0 },
     ]);
     assert.ok(lines.some((l) => /^run-queue: alpha phase P2 cost \$2\.00 in \S+; 7d 20%$/.test(l)), lines.join("\n"));
     assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25"));
@@ -270,14 +277,22 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, usd: 0 },
-      { id: "runner-2", step: "phase P1", points: 3, usd: 0, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, usd: 0, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, usd: 0, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
-      { id: "runner-6", step: "rebase", points: 2, usd: 0 },
+      { id: "runner-1", step: "planning", points: 2, ...readings(10, 12), usd: 0, model: "opus" },
+      { id: "runner-2", step: "phase P1", points: 3, ...readings(12, 15), usd: 0, model: "opus" },
+      { id: "runner-3", step: "phase P2", points: 5, ...readings(15, 20), usd: 0, model: "opus" },
+      { id: "runner-4", step: "retro", points: 1, ...readings(20, 21), usd: 0, exit: 0 },
+      { id: "runner-5", step: "optimize", points: 0, ...readings(21, 21), usd: 0 },
+      { id: "runner-6", step: "rebase", points: 2, ...readings(21, 23), usd: 0 },
     ]);
     assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
+  });
+
+  it("records the planner's resolved model on planning: fable with fableOverride on and the default planner", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 98 }, { ...NO_STANDING, fableOverride: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.agents.filter((a) => a.role === "planner").map((a) => a.model), ["fable"]);
+    assert.equal(w.story("alpha").spent!.find((e) => e.step === "planning")?.model, "fable");
   });
 
   it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {

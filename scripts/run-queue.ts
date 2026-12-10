@@ -124,6 +124,7 @@ import {
   backlogSpentLine,
   dollars,
   stepCost,
+  stepReading,
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
@@ -881,8 +882,9 @@ export class QueueRun {
   }
 
   /**
-   * Ends the story's step being measured: takes the `after` reading, writes the step's points to the story's `spent`
-   * through the store (null when a reading failed or the window reset in between) with its dollar cost, and logs the
+   * Ends the story's step being measured: takes the `after` reading, writes the step's readings and points to the story's
+   * `spent` through the store (points null when a reading failed or the window reset in between, a failed reading left
+   * out) with its dollar cost, and logs the
    * cost with the step's wall-clock time and the window's reading. The cost is what the story's sessions in the step's
    * checkout recorded during the step (`stepCost`). A step during which another slot was busy, at its begin or now, is
    * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
@@ -900,7 +902,8 @@ export class QueueRun {
     }
     const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
     const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
-    const entry = { step: o.step, points: used, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
+    const readings = { ...(o.before ? { before: stepReading(o.before) } : {}), ...(after ? { after: stepReading(after) } : {}) };
+    const entry = { step: o.step, points: used, ...readings, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
     const took = duration(this.deps.now().getTime() - o.since.getTime());
     const window = used !== null ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
     this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);

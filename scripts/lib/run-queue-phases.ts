@@ -99,7 +99,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       tr.apply({ kind: "spend-recorded", id, spent });
       return tr.stop(id, `phase ${phase.name} failed: ${run.line}`);
     }
-    const cost = after && after.resetsAt === before.resetsAt ? { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, model } : null;
+    const cost = after && after.resetsAt === before.resetsAt ? { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, usd: entry.usd, model } : null;
     const outcome = reportOutcome(run.report);
     const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}), ...(outcome === "DONE" ? { finished: phase.name } : {}) } as const;
     // A stop after the phase records how it ended first, leaving the phase as it is, so a `--resume` after one never

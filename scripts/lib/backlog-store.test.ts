@@ -604,3 +604,23 @@ describe("the upgrade from version 2 to 3", () => {
     assert.deepEqual(dumpOf(file, 2), oldDump(stories));
   });
 });
+
+describe("the upgrade from version 3 to 4", () => {
+  afterEach(cleanup);
+
+  it("keeps every record as it was, an entry with only the old fields included", () => {
+    const spent = [{ id: "runner-1", step: "planning", points: 1.5, usd: 4 }];
+    const stories = { a: { life: { status: "running", spent, costs: [{ phase: "1", units: 2, delta: 3 }] }, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {} } };
+    const dump: StoreDump = { ...sampleDump(), version: 3, stories };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 3 }).close();
+    assert.deepEqual(upgradeStore(file, { version: 4 }), { from: 3, to: 4 });
+    assert.equal(storeVersion(file), 4);
+    const store = openStore(file, laxRules, { version: 4 });
+    try {
+      assert.deepEqual(store.dump(), { ...dump, version: 4 });
+    } finally {
+      store.close();
+    }
+  });
+});

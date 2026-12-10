@@ -717,6 +717,7 @@ describe("run-queue parallel slots", () => {
       w.lines.join("\n"),
     );
     assert.equal(w.story("three").trimmed, true);
+    assert.equal(w.story("three").spent!.find((e) => e.step === "trim")?.model, "opus", "the trim records the planner's model");
     assert.equal(w.story("two").trimmed, undefined);
   });
 
@@ -739,7 +740,9 @@ describe("run-queue parallel slots", () => {
     await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
     for (const release of releases) release();
     assert.equal(await run, 0);
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", points: 0, usd: 0, shared: true, model: "opus" });
+    // The world's readings stay at 10% and all reset at epoch second 1.
+    const reading = { used: 10, resets_at: "1970-01-01T00:00:01.000Z" };
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", points: 0, before: reading, after: reading, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);
