@@ -1,6 +1,6 @@
 # Backlog store, merge-only main: parks in the store, answered with `decide`, a journal for the end of a story, and a doctor
 
-**Status:** READY, 2026-12-10, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-10, phase 1 under way.
 
 **Epic:** `backlog-store.md`, Part 3, merge-only main (story `backlog-store-parks.md`, all of it)
 
