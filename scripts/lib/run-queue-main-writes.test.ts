@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { readStory, writeStory } from "./backlog.ts";
+import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
@@ -116,7 +116,10 @@ describe("run-queue writes on main", () => {
     w.usage = [10];
     const file = storyFile(w.root, "solo");
     const before = readFileSync(file, "utf8");
-    blockedPlanner(w, (cwd) => writeStory(cwd, { ...readStory(w.root, "solo"), body: `${readStory(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` }));
+    blockedPlanner(w, (cwd) => {
+      const story = parseStoryFile("solo", readFileSync(storyFile(cwd, "solo"), "utf8"), false).file;
+      writeStoryFile(cwd, { ...story, body: `${story.body}\n## Open decisions\n\nwhich spelling\n` });
+    });
     refusing(w, (cwd, args) => cwd === w.root && args[0] === "commit" && /in its body/.test(args[2] ?? ""));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const solo = w.story("solo");

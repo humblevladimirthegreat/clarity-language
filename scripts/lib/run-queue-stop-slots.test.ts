@@ -152,7 +152,9 @@ describe("a failure stop", () => {
     w.deps.usage = () => null;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
     assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before planning");
-    assert.ok(w.commits.some((c) => c.includes("stopped")), `the stop is committed: ${w.commits.join("\n")}`);
+    const sent = w.store.events({ kind: "story", id: "alpha" }).map((e) => [e.by, e.command]);
+    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before planning" }], "the stop is the last command sent");
+    assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
     w.deps.usage = usage;
     // A plain launch leaves the stopped story as it is.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));

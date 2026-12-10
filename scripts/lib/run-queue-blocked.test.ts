@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { readStory, type Story, writeStory } from "./backlog.ts";
+import { parseStoryFile, type StoryFile, writeStoryFile } from "./backlog-files.ts";
+import { STORIES_DIR } from "./plan-paths.ts";
 import { blockerOnMain, reportDecisions, settledStatusLine, withDecisions } from "./run-queue-blocked.ts";
 import { classifyGit, type GitResult } from "./run-queue-procs.ts";
 
@@ -92,6 +93,9 @@ describe("blockerOnMain", () => {
     writeFileSync(join(root, rel), text);
   }
 
+  /** Story `x`'s file in the checkout at `root`, as it parses. */
+  const fileOf = (root: string): StoryFile => parseStoryFile("x", readFileSync(join(root, STORIES_DIR, "x.md"), "utf8"), false).file;
+
   it("commits the run state and the story's decisions on main, and the run branch's rebase drops its run-state commit", () => {
     dir = mkdtempSync(join(tmpdir(), "run-queue-blocked-"));
     const root = join(dir, "main");
@@ -101,9 +105,9 @@ describe("blockerOnMain", () => {
     must(root, "config", "user.name", "Test");
     must(root, "config", "user.email", "test@example.com");
     must(root, "config", "commit.gpgsign", "false");
+    must(root, "config", "core.hooksPath", "/dev/null");
     write(root, "README.md", "repo\n");
-    const story: Story = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id: "x", body: "The part.\n" };
-    writeStory(root, story);
+    writeStoryFile(root, { epic: null, after: [], related: [], size: 1, defer_until: null, id: "x", body: "The part.\n", done: false });
     must(root, "add", "-A");
     must(root, "commit", "-q", "-m", "start");
     must(root, "worktree", "add", "-q", "-b", "run/x", run);
@@ -122,11 +126,12 @@ describe("blockerOnMain", () => {
     assert.deepEqual(must(root, "show", "--name-only", "--format=", "HEAD").trim().split("\n").sort(), expected);
     assert.equal(must(root, "log", "-1", "--format=%s").trim(), "x: phase P1 BLOCKED, its open decisions and run state");
     assert.equal(must(root, "status", "--porcelain").trim(), "");
-    assert.ok(readStory(root, "x").body.includes(`## Open decisions\n\n${DECISIONS}`));
+    assert.ok(fileOf(root).body.includes(`## Open decisions\n\n${DECISIONS}`));
+    assert.equal(fileOf(root).parked, true);
     assert.equal(readFileSync(join(root, "docs/plans/run-state/x/x-phase-P1.md"), "utf8"), `${REPORT}\n`);
 
     must(run, "rebase", "main");
     assert.deepEqual(must(root, "log", "--format=%s", "main..run/x").trim().split("\n"), ["x: unrelated"]);
-    assert.ok(readStory(run, "x").body.includes(DECISIONS));
+    assert.ok(fileOf(run).body.includes(DECISIONS));
   });
 });

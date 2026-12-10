@@ -4,10 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { type Backlog, loadBacklog, type Story, type StoryState, writeStory } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, touchesHub, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { writeStoryFileOf } from "./run-queue-world.ts";
 
 describe("run-queue-slots", () => {
   let root = "";
@@ -23,17 +25,25 @@ describe("run-queue-slots", () => {
   const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
   function epic(name: string): [string, string] {
-    return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n`];
+    return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
   }
 
-  /** A checkout with `stories` and two ready epics, `e.md` and `f.md`. */
+  /** The lifecycle a story under way is seeded with when a test names none: one phase, not yet begun. */
+  const UNDER_WAY: StoryState = { phases: ["P1"], phase: "P1" };
+
+  /**
+   * A checkout with `stories` and two ready epics, `e.md` and `f.md`, each of priority 1: the stories' files, and a
+   * store seeded with each story's status and priority and each epic's priority.
+   */
   function checkout(stories: Story[]): Backlog {
     root = mkdtempSync(join(tmpdir(), "run-queue-slots-"));
     for (const [rel, text] of [epic("e.md"), epic("f.md")]) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), text);
     }
-    for (const s of stories) writeStory(root, s);
+    for (const s of stories) writeStoryFileOf(root, s);
+    const states = Object.fromEntries(stories.filter((s) => s.status === "planned" || s.status === "running").map((s) => [s.id, UNDER_WAY]));
+    seedRoot(root, stories, states, { "e.md": 1, "f.md": 1 });
     const backlog = loadBacklog(root);
     backlog.today = "2026-12-07";
     return backlog;

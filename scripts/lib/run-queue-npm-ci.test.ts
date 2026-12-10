@@ -45,7 +45,8 @@ describe("run-queue: npm ci after the merge rebase", () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] }, "finishing");
-    mkdirSync(wt, { recursive: true });
+    // The run worktree holds main's backlog, so the merge finds the story's file to move.
+    assert.ok(w.deps.makeWorktree("alpha").ok);
     const link = linkModules(w, wt);
     let inMain = false;
     let based = false;
@@ -93,10 +94,11 @@ describe("run-queue: the rebase between phases", () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     let link = "";
-    w.deps.makeWorktree = () => {
-      mkdirSync(wt, { recursive: true });
+    const { makeWorktree } = w.deps;
+    w.deps.makeWorktree = (id) => {
+      const made = makeWorktree(id);
       if (!link) link = linkModules(w, wt);
-      return { ok: true, out: "" };
+      return made;
     };
     // main moves while P1 runs; the rebase before P2 catches the branch up.
     let moved = false;
