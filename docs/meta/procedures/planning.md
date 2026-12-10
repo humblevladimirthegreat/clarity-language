@@ -29,7 +29,7 @@ The epic's **priority** is no header line: it is its record's in the [store](bac
 
 **Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no phases, units, digest, checks, or commit plan: those are the plan's.
 
-An epic sits in `docs/backlog/epics/refining/` while any of its open decisions is unsettled, and in `docs/backlog/epics/ready/` when none is. When the user settles the last one, `git mv` it to `ready/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while a plan is written, goes into the epic's **Open decisions**, and the epic moves back to `refining/`. One that a run's phase meets goes into the story's body on `main`, and the epic stays in `ready/` ([a parked story](queues.md#a-blocked-epic)). A plan's cites still resolve, because they name the file and not the folder.
+An epic sits in `docs/backlog/epics/refining/` while any of its open decisions is unsettled, and in `docs/backlog/epics/ready/` when none is. When the user settles the last one, `git mv` it to `ready/` and set Status to `READY` with the date. A decision the user must settle that turns up later, while the planner plans a story, parks the epic in the [store](backlog.md#story-state-files), and one that a run's phase meets parks the story; the epic stays in `ready/` either way, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A plan's cites still resolve, because they name the file and not the folder.
 
 When a plan lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will plan is cut back to an idea per [ideas.md](ideas.md#rules); an epic with nothing left unplanned is deleted once it is [done](#definition-of-done).
 
@@ -90,6 +90,7 @@ A **story** is ready to run when all of these hold:
 
 - Its status is `todo`, and it has a priority, both its record's in the [store](backlog.md#story-state-files); only the user, the runner or the auditor sets a priority ([who sets a priority](backlog.md#who-sets-a-priority)).
 - Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
+- No park in the store, on the story or on its epic, waits on an answer ([a parked story](queues.md#a-parked-story)).
 - For a story in an epic: the epic is in `ready/` and has a priority, and every epic on the epic's **Depends on:** line has landed.
 - For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
 
@@ -107,7 +108,7 @@ The agent writes the plan and sets its Status to `READY` with the date; in a que
 
 The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. A story in an epic names the epic and, optionally, the `part` to plan. The planner writes the story's plan straight to `docs/plans/ready/`, and the runner's plan check passes it; a standing epic's refill story is the one exception, its plan written by the runner from the epic's `## Refill` section ([standing epics](standing-epics.md)). What does not fit in the plan comes back as a **carryover story** with a `part` naming what is left, in the same epic, or a lone story when its parent was one. A story whose whole part is one phase of units with no order between them is a small story, and its one-phase plan runs at once ([small stories](queues.md#small-stories)).
 
-A planner that meets a decision the user must settle writes it into the epic's **Open decisions**, and the runner moves the epic to `refining/` on `main`. For a lone story, the decision goes into the story's body, and the story is not ready until the user settles it.
+A planner that meets a decision the user must settle reports it, and the runner parks the story's epic in the [store](backlog.md#story-state-files), or the story itself when it is a lone story; nothing is committed on `main`. Neither the epic's stories nor the lone story is ready while the park has an open decision. `npm run backlog -- decide` writes the user's answer into the epic or the story file and records it in the store, and the last answer lifts the park ([lifting a park](queues.md#lifting-a-park)).
 
 ## Definition of Done
 <a id="definition-of-done"></a>

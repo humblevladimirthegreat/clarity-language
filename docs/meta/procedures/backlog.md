@@ -44,17 +44,17 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise. A merge that changes the runner's code does not reload it by itself, at any `parallel`, so the flag is how a story gets the runner onto its new code; the runner UI marks such a story with a `reload` badge until it is done.
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](cloud-runs.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its plan and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.
 - **`global`** is `true` for a story whose change reaches across much of the repo, such as a compiler flag that touches every folder of `src/`, so that it conflicts with any other run. The runner starts it only while `parallel` is `1` and no other story is under way, and starts no other story beside it ([slots](queues.md#slots)); it is left out otherwise.
-- **`parked`** is `true` while the story waits on decisions the runner wrote into its body when it parked it ([the parked flag](queues.md#the-parked-flag)); it is left out otherwise. The runner sets it. Whoever records the user's answer deletes it, in the same commit as the **User decision** line that settles the last open decision; the runner never clears it. While it is set the story is not ready, and a story parked mid-run is not taken up again.
 - **`kind`**, **`audit`** and **`opportunity`** are a standing epic's story fields: the story's kind, `auto` or `review`, and the ledger opportunity it fixes ([standing epics](standing-epics.md)).
 - **`standing`** is a [refill](standing-epics.md#refill) story's standing epic, its file name, such as `"optimization.md"`; it is left out on every other story. A refill story has `epic: null`, so it is a lone story that names the epic it refills.
 
-Three things are the story's **record**'s, in [the store](#story-state-files), and never keys of its file:
+Four things are the story's **record**'s, in [the store](#story-state-files), and never keys of its file:
 
 - **Its status** is `todo`, `planned`, `running`, `finishing` or `done`, and only the runner moves it. A new story is `todo`. A `done` story's file sits in `done/`, every other in `stories/`.
 - **Its priority** is a number, lower first, set with `npm run backlog -- priority` ([who sets a priority](#who-sets-a-priority)). Decimals are allowed, so `1.5` slots between `1` and `2` with no renumbering. In an epic it ranks the story among that epic's stories only; for a lone story it ranks the story among the epics and the other lone stories. A story with none is not ready yet ([no priority](#no-priority-not-ready)).
 - **`skipRetro`** is set for a story whose run needs no retro and no optimize ([the loop](queues.md#the-loop), step 7): the runner skips both, whatever the retro gate or the settings file says. `npm run backlog -- skip-retro <id> on|off` and the runner UI's **Skip retro** button set and clear it ([the runner UI](queues.md#the-runner-ui)); both are refused once the story's retro has run.
+- **Its park** is there while the story waits on decisions the user must settle that the runner met (its planner's, or a phase's `BLOCKED`): who raised it and when, each decision with its recommendation, and each answer. The runner sets it; `npm run backlog -- decide` records each answer, and the last one lifts it ([lifting a park](queues.md#lifting-a-park)). It is apart from a stop and a hold: setting one never changes another. While a decision is open the story is not ready, and the runner takes a story parked mid-run up again once its park is lifted, at its next launch. A planner's decision on a story in an epic parks the epic instead ([the store](#story-state-files)).
 
-A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. When the runner wrote the decision, the story also has `parked: true`, which is deleted once the last decision is settled.
+A lone story has no epic to plan from, so its body holds the whole spec, in words a planner with no other context can plan from, with a **Design authority:** line as an epic has. Its plan cites it by its file name. A decision the user must settle when the story is written goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. One the runner meets parks the story in the store, and `decide` writes the user's answer into the body.
 
 ### Links
 <a id="links"></a>
@@ -76,7 +76,9 @@ When the planner's budget holds less than the story's part, it plans what fits a
 <a id="story-state-files"></a>
 <!-- when: edits=scripts/lib/backlog-store*.ts; runs=run-queue -->
 
-**The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, its carryover) and each epic's priority. `scripts/lib/backlog-record.ts` has the record's fields.
+**The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park, its carryover) and each epic's priority and park. `scripts/lib/backlog-record.ts` has the record's fields.
+
+- **Parks.** A park's decisions and their answers are in the store. The runner parks a story on a phase's `BLOCKED` or a lone story's planner's decisions, and the story's epic on the planner's decisions for a story in an epic: the epic stays in `ready/`, and none of its stories is ready while the park has an open decision. No park writes a file. `decide` writes each answer into the story file, or the epic with a clause on its **Status:** line, commits that file alone on `main`, and then records the answer in the store; the last answer lifts a story's park and removes an epic's ([lifting a park](queues.md#lifting-a-park)).
 
 - **Where.** It is one database, `backlog/store.db` under the folder `git rev-parse --git-common-dir` prints. That folder is outside every working tree, so git tracks none of it, and the main checkout and every worktree of the clone share the one store.
 - **One module.** Only `scripts/lib/backlog-store.ts` opens the database, and every reader and writer gets the store from `storeFor(root)` (`scripts/lib/backlog-store-for.ts`). A write is a command that names who made it, is checked by the backlog's rules, and is logged as one event. Never change the database any other way.
@@ -86,7 +88,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 - **A missing store.** A command that needs the store and finds no database stops with one line that names what to run: `migrate --write` while the story files still hold their state, `restore` when the clone or `origin` has a snapshot, and `migrate --write` for an empty store when neither holds.
 - **Versions.** The store's version is the number in `scripts/lib/backlog-store-version.json`. A change to the record's schema or to the tables raises it and adds an upgrade step. Code that meets a store at another version writes nothing and prints both versions: a checkout behind the store is rebased onto `main`. Only the runner upgrades a store, at startup with no story in flight; when a merge raises the version, it starts no new story, lets those under way merge, reloads and upgrades. With no runner alive, `migrate --write` upgrades it by hand.
 
-The runner makes no commit on `main` for a story's state. What a run changes in the backlog's files (a carryover's file, the story file's move to `done/`, a closed epic) is committed on its run branch and reaches `main` with the merge. Every other story and every epic stay yours to edit while the runner runs.
+The runner makes no commit on `main` for a story's state, a park's included. What a run changes in the backlog's files (a carryover's file, the story file's move to `done/`, a closed epic) is committed on its run branch and reaches `main` with the merge. Every other story and every epic stay yours to edit while the runner runs.
 
 ## The queue
 <a id="the-queue"></a>
@@ -133,7 +135,7 @@ Every other story an agent writes, with `backlog new` in a planner's split or as
 
 A story is **ready** when all of these hold ([Definition of Ready](planning.md#definition-of-ready) has the epic's and the plan's lists beside it):
 
-- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and it has no `parked` flag;
+- its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and neither it nor its epic has a park in [the store](#story-state-files) with a decision still open;
 - in an epic: the epic is in `docs/backlog/epics/ready/` and has a priority, and every epic on its **Depends on:** line has landed;
 - a lone story: it meets a lone story's [Definition of Ready](planning.md#definition-of-ready).
 
@@ -188,12 +190,22 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
 | `priority <id\|epic file> <n\|none> [--by WHO]` | Sets a story's or an epic's priority in the store, or takes it away ([who sets a priority](#who-sets-a-priority)) |
 | `skip-retro <id> on\|off` | Sets or clears a story's `skipRetro` |
+| `decide <id\|epic file> <n> "<answer>"` | Answers decision `<n>` of a story's or an epic's park: writes it and its **User decision** line into the file, commits that file alone on `main`, then records the answer in the store; `--accept` and `--accept-all` take the recommendations ([lifting a park](queues.md#lifting-a-park)) |
+| `doctor` | Compares the store with the files and git, and prints each mismatch with the command that settles it ([the doctor](#the-doctor)) |
 | `state-log [<id>]` | Prints the store's events, or those about one story or epic file |
 | `backup` | Pushes a snapshot of the store to `origin` ([the store](#story-state-files)) |
 | `restore` | Builds the clone's store from the snapshot; it never replaces a store |
 | `migrate --write` | Makes the clone's store from the story files, or upgrades an older one; refused while a runner is alive |
 
-`new`, `turn-down` and `close-epic` write as `agent` in a Claude Code session, as `user` otherwise.
+`new`, `turn-down`, `close-epic` and `decide` write as `agent` in a Claude Code session, as `user` otherwise.
+
+### The doctor
+<a id="the-doctor"></a>
+<!-- when: task=refine; edits=scripts/backlog.ts, scripts/lib/backlog*.ts, scripts/lib/run-queue-doctor.ts; runs=backlog, run-queue -->
+
+`npm run backlog -- doctor` (`scripts/lib/backlog-doctor.ts`) compares the store with what is on disk and in git: each record with its story file's folder, each story under way with its run worktree, branch and plan, each step the runner began with git, each park's answers with its file's **User decision** lines, each story in the cloud with its branch on `origin` and its watcher, and the store with its backup. It prints each mismatch with the command that settles it, and nothing on a clean backlog. A line is a `stop` or a `note`; the doctor exits 1 when any is a `stop`. It writes nothing.
+
+The runner runs it at each start and resume, before it takes a story (`runDoctor`, `scripts/lib/run-queue-doctor.ts`). A line that carries a store command the runner may apply itself, as when a file holds an answer the store lacks, it applies as `runner`; it logs each `note`, and it stops on any other `stop` line until you settle it and launch again. The runner UI shows the lines above the slots.
 
 ### What the tests check
 <a id="story-checks"></a>
@@ -245,4 +257,4 @@ The entries are copied word for word, with their confidence, flag and commit has
 - **no retro (skipRetro)**: each story not `done` whose record sets `skipRetro`, with its epic's file name or `lone`, for the user to check that it should skip its retro;
 - the [optimization ledger](../optimization-ledger.md)'s open opportunities.
 
-A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links or size into the story; a priority into the store, with `priority`; a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run (a launch flag, [the settings file](queues.md#the-settings-file)); an epic's design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
+A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links or size into the story; a priority into the store, with `priority`; an answer to a parked story's or epic's decision into its file and the store, with `decide`; a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run (a launch flag, [the settings file](queues.md#the-settings-file)); an epic's design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
