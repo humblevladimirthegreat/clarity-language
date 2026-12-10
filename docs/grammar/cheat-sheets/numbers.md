@@ -170,7 +170,7 @@ Each comma is spoken as the separator `the`, on every marker.
 
 On a rank, each comma opens a place within the one before. A large ordinal is one group (`g#1005`).
 
-In casual talk a stretch may set an ambient order of magnitude, so bare numbers are heard at that size until cancelled. Write `Ne0` to insist on ones ([ambient](/digitless-exponents#ambient-magnitude)).
+A number with no exponent is always the ones place; `Ne0` is the same number with the ones place written out ([exponents](/digitless-exponents#exponents)).
 
 <PageBreak />
 
@@ -446,7 +446,7 @@ Two marker vowels in one word: speak `u` first.
 <!-- cheat-sheet: numbers -->
 | Stack | Spoken | Use | Stage |
 |-------|--------|-----|-------|
-| [`#_`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
+| [`_-`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
 | [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`gruagel`) | A |
 | [`#-`](/stacked-markers#stacked-markers) | `ruo` | count from the end | A |
 | [`_#`](/stacked-markers#stacked-markers) | `roe` | a calendar date | A |

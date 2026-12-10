@@ -754,8 +754,8 @@ A label body may have fields, with `the` between them as in a free [code](/digit
 
 Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says *how the catalog names it*.
 
-#### A label below zero (`#_N`) {#label-below-zero}
-<!-- Agent summary: Example of the prefix rule: a free label below zero (`#_N`, stacked marker `rue`) is a body too; before `x` = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
+#### A label below zero (`_-N`) {#label-below-zero}
+<!-- Agent summary: Example of the prefix rule: a free label below zero (`_-N`, stacked marker `rue`) is a body too; before `x` = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
@@ -764,7 +764,7 @@ row numeric.body.codeBelowZero | word | allowed
   accept: zruebaxezuyol vayebel.
 -->
 
-A free [label below zero](/stacked-markers#stacked-markers), `#_N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too. As with a plain label, the code is [part of the kind](#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue` stands where a plain label has `re`: `drebadoxurahal` is *room-12*.
+A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too. As with a plain label, the code is [part of the kind](#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue` stands where a plain label has `re`: `drebadoxurahal` is *room-12*.
 
 > `zazozon druebaxurahal vayebel.`
 >

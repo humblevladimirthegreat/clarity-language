@@ -85,7 +85,7 @@ The `/h/` form goes where an adverb goes and says which time this is, counted fr
 The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second from the end.* The `/y/` form stands alone as an exclamation (`yruodol.` *Penultimate!*). An `/x/` form opens a sentence and numbers it as a point in a list that you count from the end, as in `x#-1 zazozon vowurol.` *Starting with the last one: Azozon walks.*
 
 ### Stacked markers {#stacked-markers}
-<!-- Agent summary: two marker symbols on one number word, written in their conventional order; the vowels are spoken `u` first. `#_` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
+<!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
@@ -112,19 +112,17 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 
-Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. Each stack has one written order for its two marker symbols, shown in the table below, and you say the two vowels with `u` first. So you spell and say **`rue`** for a negative digit-string label (`#_`) and **`rua`** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
+Some numbers need two marks at once: a label for a value below zero, such as a basement floor, or a value with an uncertainty of plus or minus N, written `+-N`. A stack writes the symbols of its two vowels, and the vowels are spoken `u` first. So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`). These stacked forms take the ordinary number endings, so a floor label or an error bound works as one number word.
 
 Write the role letter, then the symbol stack, then the digits: `gruebal` labels a floor numbered −1, and `gruagel` gives an uncertainty of ±3.
 
 <!-- cheat-sheet: numbers -->
 | Symbol stack | Spelled and spoken marker | Use |
 |--------------|---------------------------|-----|
-| **`#_`** | `rue` | A digit-string label whose value is negative (for example, a below-ground floor label). |
+| **`_-`** | `rue` | A digit-string label whose value is negative (for example, a below-ground floor label). |
 | **`+-`** | `rua` | A symmetric error bound of ±N. |
 | **`#-`** | `ruo` | Count from the end ([from the end](#from-the-end)). |
 | **`_#`** | `roe` | A calendar date, day then month then year ([time](/digit-strings#time)). |
-
-As a memory aid for the three stacks that start with `u`, read the second vowel as the marker you know: `e` is the label marker, `a` the amount marker, and `o` the rank marker.
 
 A plain label and a label below zero differ in the marker, `re` or `rue`. Here a room is labeled 1, and then −1:
 
@@ -253,5 +251,5 @@ z-car | h-2nd-from-end | v-sit
 
 z-Azozon | [d-parking | g-negative-label-1] | v-see
 
-**`rue`** (`#_`) labels a value below zero; **`ruo`** (`#-`) would count from the end: the last stall.
+**`rue`** (`_-`) labels a value below zero; **`ruo`** (`#-`) would count from the end: the last stall.
 :::

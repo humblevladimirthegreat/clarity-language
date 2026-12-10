@@ -515,7 +515,7 @@ export const grammar = {
       slots: [{ body: { markers: ["rue"], digits: { min: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: { anchor: "numeric-derivation.md#label-below-zero", quote: "A free [label below zero](/stacked-markers#stacked-markers), `#_N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too." },
+      cite: { anchor: "numeric-derivation.md#label-below-zero", quote: "A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too." },
       accept: ["zruebaxezuyol vayebel.", "zazozon druebaxurahal vayebel."],
       reject: [],
     },
