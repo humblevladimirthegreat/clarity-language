@@ -10,7 +10,22 @@ import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { HOLD_WHYS, MERGE_STEPS, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
-import { type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, priorityValueSchema, type StoryRecord, type Who, WHOS, whoSchema } from "./backlog-record.ts";
+import {
+  type Cloud,
+  cloudHeldSchema,
+  type EpicRecord,
+  LANDING_STEPS,
+  newEpicRecord,
+  newStoryRecord,
+  parseEpic,
+  parseStory,
+  type Priority,
+  priorityValueSchema,
+  type StoryRecord,
+  type Who,
+  WHOS,
+  whoSchema,
+} from "./backlog-record.ts";
 import {
   addCloudLog,
   addCost,
@@ -21,6 +36,7 @@ import {
   backlogProblems,
   clearStop,
   holdFor,
+  lifeSchema,
   liftHold,
   markStarted,
   markTrimmed,
@@ -102,6 +118,25 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
   /** A story's or an epic's record deleted: a story turned down, an epic closed. One with no record stays so. */
   z.strictObject({ kind: z.literal("removed"), subject: subjectSchema }),
+  /**
+   * A story launched into the cloud: its record gets a `cloud` with no session yet. With `held`, the launch waits on
+   * the slot checks: `held` is set or replaced, and a session that fired before, its stop and its landing step go.
+   * With none, a story that is in the cloud already stays as it is.
+   */
+  z.strictObject({ kind: z.literal("cloud-launched"), id, held: cloudHeldSchema.optional() }),
+  /** A launched story's routine fired: its session, the session's URL, and when (an ISO time). A hold, a stop and a landing step go. */
+  z.strictObject({ kind: z.literal("cloud-fired"), id, session: z.string(), url: z.string(), fired: z.string() }),
+  /** A stop the watcher of a story in the cloud met: the branch's, or a failed landing's. */
+  z.strictObject({ kind: z.literal("cloud-stopped"), id, reason: z.string() }),
+  /** A step of the landing of a story in the cloud ended. */
+  z.strictObject({ kind: z.literal("cloud-landing"), id, step: z.enum(LANDING_STEPS) }),
+  /** A story's time in the cloud over: its `cloud` goes, and its run fields are the store's again. One not in the cloud stays so. */
+  z.strictObject({ kind: z.literal("cloud-ended"), id }),
+  /**
+   * The run on a cloud story's branch at `tip`, copied into its record by the watcher: `life` whole, but for `spent`,
+   * where the store's own entries follow the branch's. A tip copied before is refused, so a second copy changes nothing.
+   */
+  z.strictObject({ kind: z.literal("cloud-copied"), id, tip: z.string().min(1), life: lifeSchema }),
 ]);
 export type Command = z.infer<typeof commandSchema>;
 
@@ -152,6 +187,63 @@ function without<T>(of: Record<string, T>, key: string): Record<string, T> {
   return Object.fromEntries(Object.entries(of).filter(([k]) => k !== key));
 }
 
+/**
+ * Whether each kind changes a story's run fields (its `life`) or removes its record. While a story is in the cloud its
+ * session owns those, so such a command is taken only from the watcher, which carries the session's changes over.
+ */
+const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
+  planned: true,
+  "plan-trimmed": true,
+  "run-started": true,
+  "phase-started": true,
+  "phase-ended": true,
+  "phase-skipped": true,
+  finishing: true,
+  "merge-step": true,
+  done: true,
+  "spend-recorded": true,
+  "session-added": true,
+  "refill-recorded": true,
+  held: true,
+  "hold-lifted": true,
+  stopped: true,
+  "stop-cleared": true,
+  "taken-up": true,
+  removed: true,
+  "cloud-log-added": false,
+  "priority-set": false,
+  "priority-staged": false,
+  "skip-retro-set": false,
+  "cloud-launched": false,
+  "cloud-fired": false,
+  "cloud-stopped": false,
+  "cloud-landing": false,
+  "cloud-ended": false,
+  "cloud-copied": false,
+};
+
+/** Story `id`'s record with its `cloud`. Throws when the story is not in the cloud. */
+function inCloud(records: BacklogRecords, id: string): StoryRecord & { cloud: Cloud } {
+  const record = Object.hasOwn(records.stories, id) ? records.stories[id] : undefined;
+  if (record?.cloud === undefined) throw new Error("the story is not in the cloud");
+  return { ...record, cloud: record.cloud };
+}
+
+/** `records` with the `cloud` of story `id`, which must be in the cloud, changed by `change`; the rest of its record stays. */
+function withCloud(records: BacklogRecords, id: string, change: (cloud: Cloud) => Cloud): BacklogRecords {
+  const record = inCloud(records, id);
+  return withStory(records, id, { ...record, cloud: change(record.cloud) });
+}
+
+/** The `cloud` of a story launched and not fired yet. */
+const NOT_FIRED: Cloud = Object.freeze({ session: null, url: null, fired: null });
+
+/** `cloud` without a launch's hold, a stop and a landing step: what a held launch or a fire keeps of the run before it. */
+function cleared(cloud: Cloud): Cloud {
+  const { held: _held, stop: _stop, landing: _landing, ...kept } = cloud;
+  return kept;
+}
+
 /** The records after `c`, unchecked. Throws when a transition does: a story in the wrong status, a hold for itself. */
 function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords {
   const life = (story: string, change: (run: StoryRun) => StoryRun): BacklogRecords => withLife(records, story, ctx.at, change);
@@ -169,7 +261,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       });
     case "phase-ended":
       return life(c.id, (r) => {
-        let run = addSpent(narrow(r, "running"), c.spent);
+        let run = addSpent(narrow(r, "running"), c.spent, ctx.by);
         if (c.cost) run = addCost(run, c.cost);
         if (c.finished !== undefined) run = addFinished(run, c.finished);
         return c.next === null ? run : toPhase(run, c.next);
@@ -191,7 +283,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return { stories, epics: records.epics };
     }
     case "spend-recorded":
-      return life(c.id, (r) => addSpent(r, c.spent));
+      return life(c.id, (r) => addSpent(r, c.spent, ctx.by));
     case "session-added":
       return life(c.id, (r) => addSession(r, c.session));
     case "refill-recorded":
@@ -224,6 +316,31 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return withStory(records, c.id, { ...storyOf(records, c.id, ctx.at), skipRetro: c.on });
     case "removed":
       return c.subject.kind === "story" ? { stories: without(records.stories, c.subject.id), epics: records.epics } : { stories: records.stories, epics: without(records.epics, c.subject.id) };
+    case "cloud-launched": {
+      const record = storyOf(records, c.id, ctx.at);
+      if (c.held === undefined) return withStory(records, c.id, { ...record, cloud: record.cloud ?? NOT_FIRED });
+      return withStory(records, c.id, { ...record, cloud: { ...(record.cloud ? cleared(record.cloud) : {}), ...NOT_FIRED, held: c.held } });
+    }
+    case "cloud-fired":
+      return withCloud(records, c.id, (cloud) => ({ ...cleared(cloud), session: c.session, url: c.url, fired: c.fired }));
+    case "cloud-stopped":
+      return withCloud(records, c.id, (cloud) => ({ ...cloud, stop: c.reason }));
+    case "cloud-landing":
+      return withCloud(records, c.id, (cloud) => ({ ...cloud, landing: c.step }));
+    case "cloud-ended": {
+      const { cloud: _cloud, ...record } = storyOf(records, c.id, ctx.at);
+      return withStory(records, c.id, record);
+    }
+    case "cloud-copied": {
+      if (ctx.by !== "watcher") throw new Error("only the watcher copies a cloud story's run");
+      const record = inCloud(records, c.id);
+      if (record.cloud.tip === c.tip) throw new Error(`tip ${c.tip} is copied already`);
+      // The store's side adds entries of its own while the session runs (the landing's steps): they follow the branch's.
+      const branch = c.life.spent ?? [];
+      const own = (record.life.spent ?? []).filter((entry) => entry.id !== undefined && !branch.some((b) => b.id === entry.id));
+      const life = own.length ? { ...c.life, spent: [...branch, ...own] } : c.life;
+      return withStory(records, c.id, { ...record, life, cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
+    }
     default:
       return assertNever(c, "command");
   }
@@ -257,8 +374,9 @@ function named(command: unknown): string {
 /**
  * `records` after `command`, applied by `ctx.by` at `ctx.at` (an ISO time), with what the command was about; or why it
  * is refused, naming the story or epic. Pure: `records` is left as it was, and nothing is thrown. Refused are a value
- * that is no command, a `by` that is none of `WHOS`, an `at` that is no time, a transition that throws, a record its
- * schema refuses, and a problem across the open stories that was not there before.
+ * that is no command, a `by` that is none of `WHOS`, an `at` that is no time, a command on a story in the cloud that
+ * only its session's watcher may send (`OWNED_BY_SESSION`), a transition that throws, a record its schema refuses, and
+ * a problem across the open stories that was not there before.
  */
 export function applyCommand(records: BacklogRecords, command: Command, ctx: { by: string; at: string }): BacklogApplied {
   const read = commandSchema.safeParse(command);
@@ -270,6 +388,8 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
   const by = whoSchema.safeParse(ctx.by);
   if (!by.success) return refuse(`by ${JSON.stringify(ctx.by)} is not one of ${WHOS.join(", ")}`);
   if (!z.iso.datetime().safeParse(ctx.at).success) return refuse(`at ${JSON.stringify(ctx.at)} is not an ISO time`);
+  const cloud = subject.kind === "story" && Object.hasOwn(records.stories, subject.id) && records.stories[subject.id]!.cloud !== undefined;
+  if (cloud && OWNED_BY_SESSION[c.kind] && by.data !== "watcher") return refuse("the story is in the cloud, and its session owns its run");
   let after: BacklogRecords;
   try {
     after = parsed(records, changed(records, c, { by: by.data, at: ctx.at }));

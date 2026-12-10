@@ -16,6 +16,11 @@ export const phaseCostSchema = z.strictObject({
 
 /** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
 export const stepCostSchema = z.strictObject({
+  /**
+   * The entry's name within its story's list, `<writer>-<n>` (`addSpent`, `run-queue-life.ts`): what a copy of a cloud
+   * run tells the branch's entries from the store's own by. Missing on an entry no writer has added yet.
+   */
+  id: z.string().optional(),
   step: z.string(),
   points: z.number().nullable(),
   usd: z.number().optional(),

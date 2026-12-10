@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
-import { type EpicRecord, type StoryRecord, WHOS } from "./backlog-record.ts";
+import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
+import { memoryStore } from "./backlog-store.ts";
 import { type Life, MERGE_STEPS } from "./run-queue-life.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
@@ -56,14 +57,14 @@ describe("a story's walk through the commands", () => {
     assert.deepEqual(at, record({ status: "running", phases: ["1", "2"], phase: "1", rest: true, finished: [], sessions: ["sess-1"] }));
 
     at = apply(at, { kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: "1", next: "2" });
-    const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [spent1], costs: [cost1] };
+    const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
     assert.deepEqual(at, record({ status: "running", ...afterOne, phase: "2", rest: false }));
 
     at = apply(at, { kind: "phase-started", id: "s" });
     assert.deepEqual(at, record({ status: "running", ...afterOne, phase: "2", rest: true }));
 
     at = apply(at, { kind: "phase-ended", id: "s", spent: spent2, finished: "2", next: "2" });
-    const history = { ...afterOne, finished: ["1", "2"], spent: [spent1, spent2] };
+    const history = { ...afterOne, finished: ["1", "2"], spent: [...afterOne.spent, { ...spent2, id: "runner-2" }] };
     assert.deepEqual(at, record({ status: "running", ...history, phase: "2", rest: false }));
 
     at = apply(at, { kind: "finishing", id: "s" });
@@ -81,7 +82,7 @@ describe("a story's walk through the commands", () => {
   it("leaves a phase that ended unfinished to be resumed", () => {
     const started = of({ s: rec({ ...running, rest: true }) });
     const spent = { step: "phase 1", points: 0.5, model: "sonnet" };
-    assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [spent] });
+    assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
   });
 });
 
@@ -104,10 +105,23 @@ describe("each command", () => {
   it("records a step's spend in any status, and a session once", () => {
     const retro = { step: "retro", points: 0, usd: 0, skipped: "skipRetro", exit: 0 };
     let at = apply(of({ s: rec(done) }), { kind: "spend-recorded", id: "s", spent: retro });
-    assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [retro] });
+    assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [{ ...retro, id: "runner-1" }] });
     at = apply(at, { kind: "session-added", id: "s", session: "sess-9" });
     at = apply(at, { kind: "session-added", id: "s", session: "sess-9" });
-    assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [retro], sessions: ["sess-9"] });
+    assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [{ ...retro, id: "runner-1" }], sessions: ["sess-9"] });
+  });
+
+  it("names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
+    const step = { step: "rebase", points: 1 };
+    let at = of({ s: rec({ ...running, spent: [{ ...step, id: "runner-4" }, { ...step, id: "watcher-1" }, { ...step, id: "runner-carryover-9" }, step] }) });
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: step }, "runner");
+    at = apply(at, { kind: "phase-ended", id: "s", spent: step, next: null }, "watcher");
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: step }, "auditor");
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: { ...step, id: "runner-2" } }, "user");
+    assert.deepEqual(
+      lifeOf(at, "s").spent?.map((entry) => entry.id),
+      ["runner-4", "watcher-1", "runner-carryover-9", undefined, "runner-5", "watcher-2", "auditor-1", "runner-2"],
+    );
   });
 
   it("records a refill's outcome on the day it is applied", () => {
@@ -258,11 +272,16 @@ describe("a refused command", () => {
   });
 });
 
-describe("the union of commands", () => {
-  type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject } };
-  const story = (life: Life): BacklogRecords => of({ s: rec(life), b: rec(planned) });
+/** The `cloud` of a story launched and not fired, and of one whose session runs. */
+const launched: Cloud = { session: null, url: null, fired: null };
+const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 };
+
+/** A command of each kind with records it applies to: story `s` in the life the kind needs, beside a planned `b`. */
+type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject; by?: Who } };
+const samples: Sample = (() => {
+  const story = (life: Life, more: Partial<StoryRecord> = {}): BacklogRecords => of({ s: rec(life, more), b: rec(planned) });
   const spent = { step: "phase 1", points: 1 };
-  const samples: Sample = {
+  return {
     planned: { from: story(todo), command: { kind: "planned", id: "s", phases: ["1"], small: false } },
     "plan-trimmed": { from: story(planned), command: { kind: "plan-trimmed", id: "s" } },
     "run-started": { from: story(planned), command: { kind: "run-started", id: "s" } },
@@ -285,14 +304,197 @@ describe("the union of commands", () => {
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
     removed: { from: story(todo), command: { kind: "removed", subject: { kind: "story", id: "s" } } },
+    "cloud-launched": { from: story(todo), command: { kind: "cloud-launched", id: "s" } },
+    "cloud-fired": { from: story(todo, { cloud: launched }), command: { kind: "cloud-fired", id: "s", session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 } },
+    "cloud-stopped": { from: story(running, { cloud: fired }), command: { kind: "cloud-stopped", id: "s", reason: "r" } },
+    "cloud-landing": { from: story(finishing, { cloud: fired }), command: { kind: "cloud-landing", id: "s", step: "merged" } },
+    "cloud-ended": { from: story(done, { cloud: fired }), command: { kind: "cloud-ended", id: "s" } },
+    "cloud-copied": { from: story(todo, { cloud: fired }), command: { kind: "cloud-copied", id: "s", tip: "abc123", life: planned }, by: "watcher" },
   };
+})();
 
+/** The kinds that change a story's run fields or remove its record: its session's alone while it is in the cloud. */
+const RUN_KINDS = [
+  "planned",
+  "plan-trimmed",
+  "run-started",
+  "phase-started",
+  "phase-ended",
+  "phase-skipped",
+  "finishing",
+  "merge-step",
+  "done",
+  "spend-recorded",
+  "session-added",
+  "refill-recorded",
+  "held",
+  "hold-lifted",
+  "stopped",
+  "stop-cleared",
+  "taken-up",
+  "removed",
+] as const satisfies readonly Command["kind"][];
+
+describe("a story in the cloud", () => {
+  /** `records` with story `s` in the cloud, its session running. */
+  const cloudy = (records: BacklogRecords): BacklogRecords => of({ ...records.stories, s: { ...records.stories.s!, cloud: fired } }, records.epics);
+  /** `records` with no story in the cloud. */
+  const grounded = (records: BacklogRecords): BacklogRecords => of(Object.fromEntries(Object.entries(records.stories).map(([name, { cloud: _cloud, ...record }]) => [name, record])), records.epics);
+
+  it("takes a change to its run fields, or its removal, from the watcher alone", () => {
+    for (const kind of RUN_KINDS) {
+      const { from, command } = samples[kind];
+      const inCloud = cloudy(from);
+      for (const by of ["runner", "user", "ui", "agent"]) {
+        assert.equal(refusal(inCloud, command, by), `story s: ${kind} refused: the story is in the cloud, and its session owns its run`, `${kind} by ${by}`);
+        assert.notDeepEqual(apply(from, command, by), from, `${kind} by ${by}, on the same story not in the cloud`);
+      }
+      const after = apply(inCloud, command, "watcher");
+      assert.notDeepEqual(after, inCloud, `${kind} by the watcher`);
+      if (kind !== "removed") assert.deepEqual(after.stories.s!.cloud, fired, `${kind} leaves the cloud part`);
+      assert.deepEqual(grounded(after), apply(from, command, "watcher"), `${kind} does to the life what it does to a story not in the cloud`);
+    }
+  });
+
+  it("takes from anyone what is not its session's: a priority, a staged one, `skipRetro`", () => {
+    let at = of({ s: rec(running, { cloud: fired }) });
+    at = apply(at, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
+    at = apply(at, { kind: "priority-staged", id: "s", story: "carry", value: 3 }, "agent");
+    at = apply(at, { kind: "skip-retro-set", id: "s", on: true }, "ui");
+    const priority = { value: 2, by: "user" as const, at: AT };
+    assert.deepEqual(at, of({ s: rec(running, { cloud: fired, priority, skipRetro: true, staged: { carry: { value: 3, by: "agent", at: AT } } }) }));
+  });
+
+  it("leaves an epic, and a story beside it, to every writer", () => {
+    const at = of({ s: rec(running, { cloud: fired }), b: rec(planned) }, { "e.md": { priority: null, created: T0 } });
+    assert.deepEqual(apply(at, { kind: "removed", subject: { kind: "epic", id: "e.md" } }, "user").epics, {});
+    assert.equal(lifeOf(apply(at, { kind: "run-started", id: "b" }), "b").status, "running");
+    assert.deepEqual(lifeOf(apply(at, { kind: "held", id: "b", for: "s", paths: ["x.ts"], why: "footprint" }), "b"), { ...planned, held: { by: "s", paths: ["x.ts"], why: "footprint", at: "2026-12-07" } });
+  });
+
+  it("is launched held, fired, stopped, landed step by step, and ended", () => {
+    const held = { by: ["b"], why: "footprint", since: T0, ceiling: 40 };
+    const cloudOf = (records: BacklogRecords): Cloud | undefined => records.stories.s!.cloud;
+
+    let at = apply(NONE, { kind: "cloud-launched", id: "s", held }, "user");
+    assert.deepEqual(at, of({ s: rec(todo, { created: AT, cloud: { ...launched, held } }) }), "a story with no record gets one");
+    at = apply(at, { kind: "cloud-launched", id: "s", held: { ...held, by: ["b", "c"], why: "hub" } }, "watcher");
+    assert.deepEqual(cloudOf(at), { ...launched, held: { ...held, by: ["b", "c"], why: "hub" } }, "a later hold replaces the one before");
+    assert.deepEqual(cloudOf(apply(at, { kind: "cloud-launched", id: "s" }, "watcher")), cloudOf(at), "a launch with no hold leaves a story in the cloud as it is");
+
+    at = apply(at, { kind: "cloud-fired", id: "s", session: "sess-c", url: "https://claude.ai/code/sess-c", fired: LATER }, "watcher");
+    assert.deepEqual(cloudOf(at), { ...fired, fired: LATER }, "the fire fills the session and drops the hold");
+
+    at = apply(at, { kind: "cloud-stopped", id: "s", reason: "verify failed" }, "watcher");
+    assert.deepEqual(cloudOf(at), { ...fired, fired: LATER, stop: "verify failed" });
+
+    for (const step of LANDING_STEPS) {
+      at = apply(at, { kind: "cloud-landing", id: "s", step }, "watcher");
+      assert.deepEqual(cloudOf(at), { ...fired, fired: LATER, stop: "verify failed", landing: step });
+    }
+
+    at = apply(at, { kind: "cloud-ended", id: "s" }, "watcher");
+    assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }), "no `cloud` key is left");
+    assert.deepEqual(apply(at, { kind: "cloud-ended", id: "s" }, "watcher"), at, "a story not in the cloud stays so");
+    assert.deepEqual(apply(at, { kind: "cloud-launched", id: "s" }, "user"), of({ s: rec(todo, { created: AT, cloud: launched }) }), "a launch that is not held");
+  });
+
+  it("keeps the tip it copied through a held launch and a fire, which drop the run before", () => {
+    const before: Cloud = { ...fired, tip: "abc123", copied: T0, stop: "a decision is open", landing: "merged" };
+    const held = { by: ["b"], why: "footprint", since: AT, ceiling: null };
+    let at = apply(of({ s: rec(running, { cloud: before }) }), { kind: "cloud-launched", id: "s", held }, "user");
+    assert.deepEqual(at.stories.s!.cloud, { ...launched, tip: "abc123", copied: T0, held });
+    at = apply(of({ s: rec(running, { cloud: { ...before, held } }) }), { kind: "cloud-fired", id: "s", session: "sess-d", url: "https://claude.ai/code/sess-d", fired: LATER }, "user");
+    assert.deepEqual(at.stories.s!.cloud, { session: "sess-d", url: "https://claude.ai/code/sess-d", fired: LATER, tip: "abc123", copied: T0 });
+  });
+
+  it("refuses a fire, a stop, a landing step and a copy for a story that is not there", () => {
+    const commands: Command[] = [samples["cloud-fired"].command, samples["cloud-stopped"].command, samples["cloud-landing"].command, samples["cloud-copied"].command];
+    for (const command of commands) {
+      assert.equal(refusal(of({ s: rec(todo) }), command, "watcher"), `story s: ${command.kind} refused: the story is not in the cloud`);
+      assert.equal(refusal(NONE, command, "watcher"), `story s: ${command.kind} refused: the story is not in the cloud`, "and for a story with no record");
+    }
+  });
+
+  it("refuses a `cloud` part no command writes", () => {
+    const bad = { ...fired, watcher: 12 } as unknown as Cloud;
+    assert.match(refusal(of({ s: rec(todo, { cloud: bad }) }), { kind: "cloud-stopped", id: "s", reason: "r" }, "watcher"), /^story s: cloud-stopped refused: cloud: Unrecognized key: "watcher"/);
+  });
+});
+
+describe("the copy of a cloud story's branch", () => {
+  const priority = { value: 2, by: "user" as const, at: T0 };
+  const staged = { carry: { value: 3, by: "agent" as const, at: T0 } };
+  const step = (name: string, id: string): { step: string; points: number; id: string } => ({ step: name, points: 1, id });
+  /** The run on the branch: two phases in, with the session's entries. */
+  const branch: Life = { ...running, phase: "2", finished: ["1"], sessions: ["sess-c"], takenUp: T0, spent: [step("plan", "runner-1"), step("phase 1", "runner-2")], stops: 1 };
+  const copy = (tip: string, life: Life): Command => ({ kind: "cloud-copied", id: "s", tip, life });
+
+  it("sets the run fields whole, and keeps the priority, `skipRetro`, the staged priorities and the rest of `cloud`", () => {
+    const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, cloudLog: ["a line"], spent: [step("plan", "runner-1")] };
+    const cloud: Cloud = { ...fired, tip: "old111", copied: T0, stop: "a stop", landing: "merged" };
+    const at = apply(of({ s: rec(store, { priority, skipRetro: true, staged, cloud }), b: rec(planned) }), copy("new222", branch), "watcher", LATER);
+    assert.deepEqual(at.stories.s, rec(branch, { priority, skipRetro: true, staged, cloud: { ...cloud, tip: "new222", copied: LATER } }));
+    assert.deepEqual(at.stories.b, rec(planned));
+  });
+
+  it("keeps the store's own spent entries, after the branch's", () => {
+    const landing = { ...step("rebase", "watcher-1"), usd: 0.5 };
+    const store: Life = { ...running, spent: [step("plan", "runner-1"), landing, step("verify", "watcher-2")] };
+    let at = apply(of({ s: rec(store, { cloud: fired }) }), copy("new222", branch), "watcher");
+    assert.deepEqual(lifeOf(at, "s"), { ...branch, spent: [step("plan", "runner-1"), step("phase 1", "runner-2"), landing, step("verify", "watcher-2")] });
+
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: { step: "merge", points: 2 } }, "watcher");
+    const next: Life = { ...branch, spent: [...branch.spent!, step("phase 2", "runner-3")] };
+    at = apply(at, copy("new333", next), "watcher");
+    assert.deepEqual(
+      lifeOf(at, "s").spent?.map((entry) => entry.id),
+      ["runner-1", "runner-2", "runner-3", "watcher-1", "watcher-2", "watcher-3"],
+    );
+    assert.deepEqual(lifeOf(at, "s").spent?.at(-1), { step: "merge", points: 2, id: "watcher-3" });
+  });
+
+  it("is refused for a tip copied before, leaving the record and the store's events as after the first", () => {
+    const store = memoryStore(backlogRules, null, { now: () => new Date(AT) });
+    try {
+      for (const command of [{ kind: "cloud-launched", id: "s" }, { kind: "spend-recorded", id: "s", spent: { step: "rebase", points: 1 } }, copy("new222", branch)] satisfies Command[]) {
+        const landed = store.apply(command, "watcher");
+        assert.ok(landed.ok, landed.ok ? "" : landed.refusal);
+      }
+      const first = { record: store.story("s"), events: store.events().length, dump: store.dump() };
+      assert.deepEqual(first.record, rec({ ...branch, spent: [...branch.spent!, step("rebase", "watcher-1")] }, { created: AT, cloud: { ...launched, tip: "new222", copied: AT } }));
+      assert.equal(first.events, 3);
+
+      assert.deepEqual(store.apply(copy("new222", branch), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
+      assert.deepEqual(store.apply(copy("new222", { ...branch, phase: "1" }), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
+      assert.deepEqual(store.story("s"), first.record);
+      assert.equal(store.events().length, first.events);
+      assert.deepEqual(store.dump(), first.dump);
+    } finally {
+      store.close();
+    }
+  });
+
+  it("is refused from any writer but the watcher", () => {
+    const at = of({ s: rec(running, { cloud: fired }) });
+    for (const by of WHOS.filter((who) => who !== "watcher")) assert.equal(refusal(at, copy("new222", branch), by), "story s: cloud-copied refused: only the watcher copies a cloud story's run", by);
+  });
+
+  it("is refused when the record it makes is none: a hold for the story itself, a done story that stages a priority", () => {
+    const at = of({ s: rec(running, { cloud: fired, staged }) });
+    assert.equal(refusal(at, copy("new222", { ...running, held: { by: "s", paths: [], why: "drift", at: "2026-12-07" } }), "watcher"), "story s: cloud-copied refused: life.held.by: s is held for itself");
+    assert.match(refusal(at, copy("new222", done), "watcher"), /^story s: cloud-copied refused: staged: a done story stages no priority/);
+    assert.match(refusal(at, { kind: "cloud-copied", id: "s", tip: "new222", life: { status: "planned" } } as unknown as Command, "watcher"), /^story s: not a command: life\.phases: /);
+  });
+});
+
+describe("the union of commands", () => {
   it("has a sample of every kind, and each applies through the store's rules", () => {
     assert.deepEqual(Object.keys(samples).sort(), [...COMMAND_KINDS].sort());
     for (const kind of COMMAND_KINDS) {
-      const { from, command, subject } = samples[kind];
+      const { from, command, subject, by } = samples[kind];
       const before = structuredClone(from);
-      const r = backlogRules.apply(from, command, { by: "runner", at: AT });
+      const r = backlogRules.apply(from, command, { by: by ?? "runner", at: AT });
       assert.deepEqual(r.ok && r.subject, subject ?? { kind: "story", id: "s" }, r.ok ? kind : r.refusal);
       assert.deepEqual(from, before, `${kind} left its input as it was`);
       assert.notDeepEqual(r.ok && r.records, from, `${kind} changed a record`);

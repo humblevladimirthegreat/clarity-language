@@ -253,11 +253,11 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { step: "planning", points: 2, usd: 1.5 },
-      { step: "phase P1", points: 3, usd: 2, model: "opus" },
-      { step: "phase P2", points: 5, usd: 2, model: "opus" },
-      { step: "retro", points: 1, usd: 0.25, exit: 0 },
-      { step: "optimize", points: 0, usd: 0 },
+      { id: "runner-1", step: "planning", points: 2, usd: 1.5 },
+      { id: "runner-2", step: "phase P1", points: 3, usd: 2, model: "opus" },
+      { id: "runner-3", step: "phase P2", points: 5, usd: 2, model: "opus" },
+      { id: "runner-4", step: "retro", points: 1, usd: 0.25, exit: 0 },
+      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
     ]);
     assert.ok(lines.some((l) => /^run-queue: alpha phase P2 cost \$2\.00 in \S+; 7d 20%$/.test(l)), lines.join("\n"));
     assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25"));
@@ -282,12 +282,12 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { step: "planning", points: 2, usd: 0 },
-      { step: "phase P1", points: 3, usd: 0, model: "opus" },
-      { step: "phase P2", points: 5, usd: 0, model: "opus" },
-      { step: "retro", points: 1, usd: 0, exit: 0 },
-      { step: "optimize", points: 0, usd: 0 },
-      { step: "rebase", points: 2, usd: 0 },
+      { id: "runner-1", step: "planning", points: 2, usd: 0 },
+      { id: "runner-2", step: "phase P1", points: 3, usd: 0, model: "opus" },
+      { id: "runner-3", step: "phase P2", points: 5, usd: 0, model: "opus" },
+      { id: "runner-4", step: "retro", points: 1, usd: 0, exit: 0 },
+      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
+      { id: "runner-6", step: "rebase", points: 2, usd: 0 },
     ]);
     assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
@@ -1451,7 +1451,7 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.detached, []);
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro in the settings file)"));
     assert.equal(w.story("alpha").status, "done");
-    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro" }, "the skip is recorded");
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { id: "runner-4", step: "retro", points: 0, usd: 0, skipped: "skipRetro" }, "the skip is recorded");
   });
 
   it("skips the retro and the optimize of a small story with no incident, records the skip, and merges", async () => {
@@ -1466,7 +1466,7 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.detached, [], "no optimize");
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "done");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
+    assert.deepEqual(alpha.spent!.at(-1), { id: "runner-3", step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
@@ -1497,7 +1497,7 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.captured, [], "no retro pack");
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "done");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    assert.deepEqual(alpha.spent!.at(-1), { id: "runner-4", step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
@@ -1509,7 +1509,7 @@ describe("run-queue and the optimize launcher", () => {
     smallRun(w);
     sendCommand(w.root, { kind: "skip-retro-set", id: "alpha", on: true }, "user");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { id: "runner-3", step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story)"), w.lines.join("\n"));
   });
 
@@ -1537,7 +1537,7 @@ describe("run-queue and the optimize launcher", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
-    assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    assert.deepEqual(w.story("alpha").spent!.at(-1), { id: "runner-4", step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
   });
 
   it("writes the retro pack from the two commands, in order, and names it in the retro's prompt", async () => {
@@ -1800,6 +1800,6 @@ describe("run-queue commands", () => {
     assert.equal(w.story("alpha").spent, undefined);
     assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
     tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
-    assert.deepEqual(w.story("alpha").spent, [JSON.parse(JSON.stringify(entry))]);
+    assert.deepEqual(w.story("alpha").spent, [{ ...JSON.parse(JSON.stringify(entry)), id: "runner-1" }]);
   });
 });

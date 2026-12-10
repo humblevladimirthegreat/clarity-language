@@ -17,6 +17,7 @@ import {
   markTrimmed,
   MERGE_STEPS,
   mergeProgress,
+  nextSpentId,
   type Finishing,
   parseRun,
   recordStop,
@@ -149,16 +150,38 @@ describe("the transitions", () => {
 
   it("add the history: taken up, usage, sessions once, the cloud log's last lines", () => {
     let r: StoryRun = takeUp(run<Todo>("s", { status: "todo" }), "2026-12-07T10:00:00.000Z");
-    r = addSpent(addSpent(r, { step: "plan", points: 2 }), { step: "retro", points: null, shared: true });
+    r = addSpent(addSpent(r, { step: "plan", points: 2 }, "runner"), { step: "retro", points: null, shared: true }, "runner");
     r = addSession(addSession(addSession(r, "x"), "y"), "x");
     r = addCloudLog(addCloudLog(addCloudLog(r, "one", 2), "two", 2), "three", 2);
     assert.deepEqual(r.life, {
       status: "todo",
       takenUp: "2026-12-07T10:00:00.000Z",
-      spent: [{ step: "plan", points: 2 }, { step: "retro", points: null, shared: true }],
+      spent: [
+        { step: "plan", points: 2, id: "runner-1" },
+        { step: "retro", points: null, shared: true, id: "runner-2" },
+      ],
       sessions: ["x", "y"],
       cloudLog: ["two", "three"],
     });
+    assert.deepEqual(issues(r), []);
+  });
+
+  it("give a spent entry its writer's next id, counting that writer's alone, and keep the id an entry has", () => {
+    const step = { step: "rebase", points: 1 };
+    const spent = [{ ...step, id: "runner-7" }, { ...step, id: "watcher-2" }, { ...step, id: "runner-carryover-30" }, { ...step, id: "runner-x" }, { ...step, id: "runner-" }, step];
+    assert.deepEqual(
+      ["runner", "watcher", "runner-carryover", "user"].map((writer) => nextSpentId(spent, writer)),
+      ["runner-8", "watcher-3", "runner-carryover-31", "user-1"],
+    );
+    assert.equal(nextSpentId([], "runner"), "runner-1");
+
+    let r: StoryRun = run<Todo>("s", { status: "todo", spent });
+    r = addSpent(addSpent(addSpent(r, step, "watcher"), step, "watcher"), { ...step, id: "runner-3" }, "watcher");
+    assert.deepEqual(
+      r.life.spent?.slice(spent.length).map((entry) => entry.id),
+      ["watcher-3", "watcher-4", "runner-3"],
+    );
+    assert.deepEqual(r.life.spent?.slice(0, spent.length), spent, "the entries before stay as they were");
     assert.deepEqual(issues(r), []);
   });
 

@@ -21,11 +21,41 @@ export const priorityValueSchema = z.number().refine((value) => priorityProblem(
 export const prioritySchema = z.strictObject({ value: priorityValueSchema, by: whoSchema, at: z.string() });
 export type Priority = z.infer<typeof prioritySchema>;
 
+/** The steps of a cloud story's landing, in order; its record keeps the last one done, so that a retry goes on after it. */
+export const LANDING_STEPS = ["merged", "pushed", "branch-deleted"] as const;
+export type LandingStep = (typeof LANDING_STEPS)[number];
+
+/**
+ * A launch that waits on the slot checks: the stories it waits for (`by`), the check's reason (`why`), since when (an
+ * ISO time), and the ceiling the later fire uses. Not a life's `held`, a story waiting on another's footprint.
+ */
+export const cloudHeldSchema = z.strictObject({ by: z.array(z.string()), why: z.string(), since: z.string(), ceiling: z.number().nullable() });
+export type CloudHeld = z.infer<typeof cloudHeldSchema>;
+
+/**
+ * What a story's record says of its run in the cloud: the session's id and URL and when it was fired (an ISO time),
+ * each null until the routine fires; `held` while the launch waits, so a held launch has `held` and no session; the
+ * branch tip last copied into the record (`tip`) and when (`copied`); a stop its watcher met, the branch's or a failed
+ * landing's (`stop`); and the landing's last step done (`landing`).
+ */
+export const cloudSchema = z.strictObject({
+  session: z.string().nullable(),
+  url: z.string().nullable(),
+  fired: z.string().nullable(),
+  held: cloudHeldSchema.optional(),
+  tip: z.string().optional(),
+  copied: z.string().optional(),
+  stop: z.string().optional(),
+  landing: z.enum(LANDING_STEPS).optional(),
+});
+export type Cloud = z.infer<typeof cloudSchema>;
+
 /**
  * A story's record: its lifecycle, its priority (null when it has none), whether its retro is skipped, and when it was
  * created (an ISO time; null when unknown). `staged` holds the priorities set for stories whose files are not on main
  * yet, by story id: they wait on the record of the story whose run branch holds those files, and become records of
- * their own when that story is done. So a done story stages none.
+ * their own when that story is done. So a done story stages none. `cloud` is on the record while the story is in the
+ * cloud, where its session owns its lifecycle; a record with no `cloud` key is a story that is not there.
  */
 export const storyRecordSchema = z
   .strictObject({
@@ -34,6 +64,7 @@ export const storyRecordSchema = z
     skipRetro: z.boolean(),
     created: z.string().nullable(),
     staged: z.record(z.string(), prioritySchema).default(() => ({})),
+    cloud: cloudSchema.optional(),
   })
   .superRefine((record, ctx) => {
     const staged = Object.keys(record.staged);

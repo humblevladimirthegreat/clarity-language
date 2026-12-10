@@ -90,12 +90,13 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
 
       const beforePhase = store.events().length;
       step({ kind: "phase-started", id: "s", session: "sess-1" }, { status: "running", phases: ["1", "2"], phase: "1", rest: true, finished: [], sessions: ["sess-1"] });
-      const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [spent1], costs: [cost1] };
+      // The record gives each entry an id by its writer and its place among that writer's; the command sent has none.
+      const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
       step({ kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: "1", next: "2" }, { status: "running", ...afterOne, phase: "2", rest: false });
       assert.deepEqual(store.events().slice(beforePhase).map((e) => e.command.kind), ["phase-started", "phase-ended"], "one phase is exactly two events");
 
       step({ kind: "phase-started", id: "s" }, { status: "running", ...afterOne, phase: "2", rest: true });
-      const history = { ...afterOne, finished: ["1", "2"], spent: [spent1, spent2] };
+      const history = { ...afterOne, finished: ["1", "2"], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
       step({ kind: "phase-ended", id: "s", spent: spent2, finished: "2", next: "2" }, { status: "running", ...history, phase: "2", rest: false });
       step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: "2", rest: false });
       for (const merge of MERGE_STEPS) step({ kind: "merge-step", id: "s", step: merge }, { status: "finishing", ...history, phase: "2", rest: false, merge });

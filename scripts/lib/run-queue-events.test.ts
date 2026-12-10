@@ -77,11 +77,12 @@ describe("the events of a story's run", () => {
     assert.deepEqual(w.store.story("alpha-rest")?.priority, { value: 1, by: "runner-carryover", at: w.deps.now().toISOString() });
     assert.equal(w.store.story("alpha-rest")?.life.status, "todo");
 
-    // What the run spent, each step in the event that ended it, is what the done story's record holds.
+    // What the run spent, each step in the event that ended it, is what the done story's record holds, each entry
+    // with the id the record gave it: the runner's, counted from 1.
     const spent = events.flatMap((event) => (event.command.kind === "spend-recorded" || event.command.kind === "phase-ended" ? [event.command.spent] : []));
     assert.deepEqual(spent.map((entry) => [entry?.step, entry?.usd]), [["planning", 1.5], ["phase P1", 0.8], ["retro", 0], ["optimize", 0]]);
     const done = w.store.story("alpha")!.life;
     assert.equal(done.status, "done");
-    assert.deepEqual(done.spent, spent);
+    assert.deepEqual(done.spent, spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` })));
   });
 });

@@ -14,7 +14,7 @@ describe("run-queue single story", () => {
   const trail = (w: World): string[] => w.mainGit.filter((a) => a[0] === "commit" || a[0] === "push").map((a) => (a[0] === "push" ? `push ${a[2]}` : a[2]!));
   /** The commands the store took, by kind, but the log lines a cloud run copies into its story. */
   const kinds = (w: World): string[] => w.store.events().flatMap((e) => (e.command.kind === "cloud-log-added" ? [] : [e.command.kind]));
-  /** The step of the last cost the store took. */
+  /** The last cost the store took, as its command sent it: with no id, which the record gives it. */
   const lastSpent = (w: World): unknown => w.store.events().flatMap((e) => (e.command.kind === "spend-recorded" ? [e.command.spent] : [])).at(-1);
   const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");
 
@@ -51,10 +51,11 @@ describe("run-queue single story", () => {
     assert.equal(alpha.status, "finishing");
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
+    const skip = { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" };
+    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-3" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", alpha.spent!.at(-1), "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 
@@ -67,9 +68,10 @@ describe("run-queue single story", () => {
     assert.equal(alpha.status, "finishing");
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    const skip = { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" };
+    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-4" });
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", alpha.spent!.at(-1), "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 

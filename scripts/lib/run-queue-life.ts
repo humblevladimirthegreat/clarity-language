@@ -358,9 +358,23 @@ export function takeUp<L extends Open>(run: StoryRun<L>, at: string): StoryRun<L
   return withLife(run, { ...run.life, takenUp: at });
 }
 
-/** One step's usage added to `run`'s, after the steps before it. */
-export function addSpent<L extends Life>(run: StoryRun<L>, entry: StepCost): StoryRun<L> {
-  return withLife(run, { ...run.life, spent: [...(run.life.spent ?? []), { ...entry }] });
+/** One step's usage as a story keeps it: a `StepCost` with the id its writer gave it. */
+export type SpentEntry = z.infer<typeof stepCostSchema>;
+
+/** The id `writer`'s next entry in `spent` takes: `<writer>-<n>`, `n` one above the highest that writer has there, from 1. */
+export function nextSpentId(spent: readonly SpentEntry[], writer: string): string {
+  const prefix = `${writer}-`;
+  const counts = spent.flatMap(({ id }) => (id?.startsWith(prefix) && /^\d+$/.test(id.slice(prefix.length)) ? [Number(id.slice(prefix.length))] : []));
+  return `${prefix}${Math.max(0, ...counts) + 1}`;
+}
+
+/**
+ * One step's usage added to `run`'s, after the steps before it. An entry that comes with no `id` gets `writer`'s next
+ * one (`nextSpentId`), so the entries two writers add apart, a cloud session and the store's side, never share an id.
+ */
+export function addSpent<L extends Life>(run: StoryRun<L>, entry: SpentEntry, writer: string): StoryRun<L> {
+  const spent = run.life.spent ?? [];
+  return withLife(run, { ...run.life, spent: [...spent, { ...entry, id: entry.id ?? nextSpentId(spent, writer) }] });
 }
 
 /** A claude session `run` started, once. */

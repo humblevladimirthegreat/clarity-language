@@ -849,8 +849,10 @@ describe("run-story watcher", () => {
       ["stop-cleared", "planned", "plan-trimmed", "taken-up", "run-started", "phase-ended", "phase-ended", "spend-recorded", "phase-skipped", "phase-skipped", "phase-started", "session-added", "cloud-log-added", "finishing"],
     );
     for (const command of commands) assert.deepEqual(store.apply(command, "watcher"), { ok: true, event: store.events().at(-1) }, command.kind);
-    // The record's own count of stops stays: no command carries the branch's.
-    assert.deepEqual(stateOf(root, "w"), { ...state, stops: 1 });
+    // The record's own count of stops stays: no command carries the branch's. The entry the record held keeps its
+    // place with no id, and each one the watcher adds gets the watcher's next id.
+    const spent = [{ step: "plan", points: 1 }, { id: "watcher-1", step: "P1", points: 2, usd: 1.5 }, { id: "watcher-2", step: "P2", points: 3 }, { id: "watcher-3", step: "retro", points: 1 }];
+    assert.deepEqual(stateOf(root, "w"), { ...state, spent, stops: 1 });
     assert.equal(store.story("w")!.life.status, "finishing");
     assert.deepEqual([...new Set(store.events().map((e) => e.by))], ["watcher"]);
   });
