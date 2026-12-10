@@ -131,6 +131,7 @@ import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib
 import type { NewPark } from "./lib/backlog-schemas.ts";
 import { addLogLines, asideDoneAfter, commitRunFiles, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
+import { clearOwedReloads, owedReload, owedReloads } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
   clearedStops,
@@ -487,10 +488,15 @@ export class QueueRun {
   readonly holding = new AsyncLocalStorage<boolean>();
   /** The runner's code as it stood at launch: a merge that changes one of these files leaves a stale-code note. */
   readonly runnerFiles: ReadonlySet<string>;
-  /** The merged story that asks for a reload before the next story, and why; null when none does. */
-  reloadAfter: { id: string; reason: string } | null = null;
-  /** The stories under way when a merge set `reloadAfter`: each ends at its next phase, as a reload asked in the file ends it. */
-  readonly reloadSlots = new Set<string>();
+  /** The merged story whose record owes a reload before the next story, and why, whichever process merged it; null when none does. */
+  get reloadAfter(): { id: string; reason: string } | null {
+    return owedReload(this.deps.root);
+  }
+  /** The stories under way but those whose records owe a reload: while one is owed, each ends at its next phase, as a reload asked in the file ends it. */
+  get reloadSlots(): ReadonlySet<string> {
+    const owing = new Set(owedReloads(this.deps.root).map((o) => o.id));
+    return new Set(this.busy.map((s) => s.id).filter((id) => !owing.has(id)));
+  }
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
   /** The order each story was first taken up, by id (`seqOf`): its `takenUp` in milliseconds; a held story keeps its place. */
@@ -1406,6 +1412,8 @@ async function main(): Promise<void> {
     rmSync(lock, { force: true });
     process.exit(2);
   }
+  // A runner just started is on the checkout's code, so no reload a merge owed is owed any longer.
+  for (const id of clearOwedReloads(REPO_ROOT, "runner")) console.log(`run-queue: ${id}'s reload is done: this runner started on the current code`);
   const mergedBefore = held.lock.merged.length;
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);

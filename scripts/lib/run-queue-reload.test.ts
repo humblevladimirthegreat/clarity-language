@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, clearOwedReloads, owedReload, owedReloads, reloadDecision, runnerCode, skipLine, staleLine, storeVersionOf } from "./run-queue-reload.ts";
+import { putRun, world } from "./run-queue-world.ts";
 
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
@@ -64,5 +65,26 @@ describe("run-queue reload", () => {
       "run-queue: s1 changed the runner's code (a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)",
     );
     assert.equal(staleLine("s1", files), "runner code changed since launch (by s1: a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); reload to pick it up");
+  });
+});
+
+describe("a reload owed in the records", () => {
+  it("lists the stories that owe one, earliest first, and clears each as the runner", () => {
+    const w = world(["alpha", "beta", "gamma"]);
+    assert.deepEqual(owedReloads(w.root), []);
+    assert.equal(owedReload(w.root), null);
+    putRun(w.root, "alpha", { status: "done", reloadOwed: { why: "story flag", at: "2026-01-02T00:00:00.000Z" } });
+    putRun(w.root, "beta", { status: "finishing", reloadOwed: { why: "store version 3 above the runner's 2", at: "2026-01-01T00:00:00.000Z" } });
+    putRun(w.root, "gamma", { status: "done" });
+    assert.deepEqual(owedReloads(w.root), [
+      { id: "beta", reason: "store version 3 above the runner's 2" },
+      { id: "alpha", reason: "story flag" },
+    ]);
+    assert.deepEqual(owedReload(w.root), { id: "beta", reason: "store version 3 above the runner's 2" });
+    assert.deepEqual(clearOwedReloads(w.root, "runner"), ["beta", "alpha"]);
+    assert.deepEqual(owedReloads(w.root), []);
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(w.story("beta").status, "finishing");
+    assert.deepEqual(clearOwedReloads(w.root, "runner"), [], "nothing is left to clear");
   });
 });

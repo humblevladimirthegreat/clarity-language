@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 import type { QueueRun } from "../run-queue.ts";
+import type { Who } from "./backlog-record.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { importsOf } from "./deps.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 
@@ -96,7 +98,7 @@ export function staleLine(by: string, files: string[]): string {
 }
 
 /**
- * Sets `tr.reloadAfter` when the story just merged asks the runner to reload on its new code (story
+ * Records a reload owed on story `id`'s record (`reload-owed`, with the reason) when the story just merged asks the runner to reload on its new code (story
  * `runner-reload-after-story.md`): its `"reload": true` only. A merge commit whose diff touches the runner's code
  * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
  * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
@@ -122,9 +124,39 @@ export function reloadCheck(tr: QueueRun, id: string): void {
     tr.deps.staleCode(id, skipped);
   }
   if (reason === null) return;
-  tr.reloadAfter = { id, reason };
-  // Each story under way in another slot reloads at its next phase.
-  for (const s of tr.busy) if (s.id !== id) tr.reloadSlots.add(s.id);
+  // The record holds the reload until a runner starts on the new code, so a merge in another process owes it too.
+  tr.apply({ kind: "reload-owed", id, why: reason, at: tr.deps.now().toISOString() });
+}
+
+/**
+ * The reloads merges owe the runner, read from the records of the store at `root`: each story whose record holds one,
+ * with its reason, the earliest owed first.
+ */
+export function owedReloads(root: string): { id: string; reason: string }[] {
+  const owed: { id: string; reason: string; at: string }[] = [];
+  for (const [id, record] of Object.entries(storeFor(root).all().stories)) {
+    const reload = record.life.status === "finishing" || record.life.status === "done" ? record.life.reloadOwed : undefined;
+    if (reload) owed.push({ id, reason: reload.why, at: reload.at });
+  }
+  return owed.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)).map(({ id, reason }) => ({ id, reason }));
+}
+
+/** The reload a merge owes the runner (`owedReloads`): the earliest owed, and null when no record holds one. */
+export function owedReload(root: string): { id: string; reason: string } | null {
+  return owedReloads(root)[0] ?? null;
+}
+
+/**
+ * Clears every reload the records of the store at `root` hold, as `by`, since a runner just started is on the
+ * checkout's code; returns the ids of the stories that owed one.
+ */
+export function clearOwedReloads(root: string, by: Who): string[] {
+  const ids = owedReloads(root).map((o) => o.id);
+  for (const id of ids) {
+    const result = storeFor(root).apply({ kind: "reloaded", id }, by);
+    if (!result.ok) throw new Error(`${id}: the reload it owed was not cleared: ${result.refusal}`);
+  }
+  return ids;
 }
 
 /**
