@@ -17,6 +17,7 @@ import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { finishedOf, heldOf, mergeProgress, narrow, phaseOf, storyOf, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { JOURNAL_STEPS, type JournalStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
@@ -44,6 +45,12 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   for (;;) {
     const text = planText(cwd, id);
     if (text === null) {
+      // A plan gone is no evidence alone (a removed worktree has none): the story moves to `finishing` only with its
+      // run worktree here and each phase of its accepted plan finished, a skipped one counted finished.
+      if (!existsSync(cwd)) return tr.stop(id, `the run worktree ${relative(tr.deps.root, cwd)} is missing`);
+      const { phases: accepted, finished } = running().life;
+      const open = accepted.filter((p) => !finished.includes(p));
+      if (open.length) return tr.stop(id, `the plan is gone from the run worktree, but ${open.length > 1 ? `phases ${open.join(", ")} of the accepted plan are` : `phase ${open[0]} of the accepted plan is`} not finished`);
       tr.apply({ kind: "finishing", id });
       return;
     }
@@ -353,8 +360,9 @@ function storiesLimitNote(tr: QueueRun, id: string): string {
 
 /**
  * The steps of a merge before its rebase, in the run worktree: the wait for a drift hold, a refill's audit, the
- * retro and the optimize. Each step `spent` already records is skipped, and the retro gate (`retro`) may skip the
- * retro and the optimize, recording the skip in `spent`, so a resume and the landing skip them too.
+ * retro and the optimize. Each step the story's journal is past (`past`) is skipped, and the retro gate (`retro`) may
+ * skip the retro and the optimize, recording the skip in `spent`, so a resume and the landing skip them too. Once they
+ * end, the journal names the rebase, so neither a stop before the merge nor the landing runs them again.
  */
 export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -363,6 +371,7 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
   if (tr.get(id).spec.kind === REFILL_KIND) await audit(tr, id, cwd);
   await optimize(tr, id, cwd, await retro(tr, id, cwd));
+  beginEnd(tr, id, "rebase");
 }
 
 /**
@@ -388,34 +397,32 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const branch = `run/${id}`;
   // A merge resumed past its merge commit has its retro and optimize on main already, and may have no worktree left.
-  if (!mergeReached(tr, id, "merged")) await mergePrep(tr, id);
+  if (!mergeLanded(tr, id)) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
   // One held section from the rebase to the story's end: no other slot writes anything on main in between, and a
   // write made inside it (a stop) runs as part of it (`onMain`).
   await withMergeLock(root, () => tr.onMain(async () => {
-    // A crash between the merge commit and its record leaves a branch main already holds: it counts as merged.
-    if (!mergeReached(tr, id, "merged") && tr.deps.git(root, "merge-base", "--is-ancestor", branch, "main").ok) {
-      tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
-      mergeStep(tr, id, "merged");
-    }
-    if (!mergeReached(tr, id, "merged")) {
+    if (!mergeLanded(tr, id)) {
       await closeOnBranch(tr, id, cwd);
       await mergeCommit(tr, id, cwd);
+    } else if (!past(tr, id, "merge")) {
+      // A crash between the merge commit and the next step's record leaves a branch main already holds: it counts as merged.
+      tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
     }
-    if (!mergeReached(tr, id, "folded")) {
+    if (!past(tr, id, "fold")) {
       const at = relative(root, cwd);
+      beginEnd(tr, id, "fold");
       // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
       if (!(await tr.deps.npm(root, "fold-run-state", at))) await tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`);
-      mergeStep(tr, id, "folded");
     }
-    if (!mergeReached(tr, id, "cleaned")) {
-      // A worktree an earlier, stopped pass removed is passed over: only the branch is left to delete.
-      const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ["branch", "-d", branch]];
+    if (!past(tr, id, "cleanup")) {
+      beginEnd(tr, id, "cleanup");
+      // A worktree or a branch an earlier, stopped pass removed is passed over: git confirms what is left to remove.
+      const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ...(tr.deps.git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-d", branch]] : [])];
       for (const args of steps) {
         const r = tr.deps.git(root, ...args);
         if (!r.ok) await tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`);
       }
-      mergeStep(tr, id, "cleaned");
     }
     tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
     tr.previous = id;
@@ -470,26 +477,71 @@ function closeEpic(cwd: string, main: string, story: Story): { changes: BranchCh
   return { changes, line: `${basename(file)} is finished: its file is deleted${entries} in ${story.id}'s last commit on its run branch` };
 }
 
-/** Whether the merge of story `id`, at `finishing`, has ended `step` (in this pass or an earlier, stopped one). */
-function mergeReached(tr: QueueRun, id: string, step: MergeStep): boolean {
-  return mergeProgress(narrow(tr.get(id), "finishing").life.merge) >= mergeProgress(step);
-}
+/**
+ * The step of a merge a record written before the journal reads its end's step as ended by, in its `merge`; the
+ * audit, the retro and the optimize it reads in its `spent`.
+ */
+const UNJOURNALED: Partial<Record<JournalStep, MergeStep>> = { merge: "merged", fold: "folded", cleanup: "cleaned" };
 
-/** Records that the merge of story `id` has ended `step`, in its state file. */
-function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
-  tr.apply({ kind: "merge-step", id, step });
+/**
+ * Whether the end of story `id`, at `finishing`, is past step `step`, in this pass or an earlier, stopped one: its
+ * journal (`end`) names a later step, so `step` ended. A record with no journal entry, written before the journal was
+ * kept, reads its old encodings instead (`UNJOURNALED`).
+ */
+function past(tr: QueueRun, id: string, step: JournalStep): boolean {
+  const { life } = narrow(tr.get(id), "finishing");
+  if (life.end !== undefined) return JOURNAL_STEPS.indexOf(life.end.step) > JOURNAL_STEPS.indexOf(step);
+  const merged = UNJOURNALED[step];
+  return merged === undefined ? (life.spent ?? []).some((e) => e.step === step) : mergeProgress(life.merge) >= mergeProgress(merged);
 }
 
 /**
- * The rebases onto main with their verify, then the merge commit, in the merge lock: each recorded once it ends
- * (`mergeStep`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
- * verify. A rebase whose verify is owed records `unverified` before the verify's stop check, and `rebased` once the
- * verify passes, so a merge stopped at or in that verify (`stories` 0, a failed verify) runs it first when it goes on,
- * with no rebase while main has not moved again; when main has, the rebase runs and the verify stays owed after it.
+ * Whether main holds the merge of story `id`, at `finishing`: its journal is past the merge, or at it with main holding
+ * the branch tip it recorded (a crash after `git merge`, before the fold began). A record with no journal entry asks
+ * git about the branch itself.
+ */
+function mergeLanded(tr: QueueRun, id: string): boolean {
+  if (past(tr, id, "merge")) return true;
+  const { end } = narrow(tr.get(id), "finishing").life;
+  if (end !== undefined && end.step !== "merge") return false;
+  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? `run/${id}`, "main").ok;
+}
+
+/**
+ * The commit ids of `main` and of story `id`'s branch tip, read in the main checkout; a ref git cannot read (no such
+ * branch in a cloud session's checkout) stands for itself.
+ */
+function endCommits(tr: QueueRun, id: string): { main: string; tip: string } {
+  const read = (ref: string): string => {
+    const r = tr.deps.git(tr.deps.root, "rev-parse", "--verify", "--quiet", ref);
+    return r.ok && r.out !== "" ? r.out : ref;
+  };
+  return { main: read("main"), tip: read(`run/${id}`) };
+}
+
+/**
+ * Records in story `id`'s journal (`step-begun`) that step `step` of its end is about to run, with the commit ids of
+ * `main` and of the branch tip, before the step's side effects. Records nothing when the journal names a later step
+ * already: a rebase after its verify began, as main moving during the verify makes, runs under that entry.
+ */
+function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
+  const { end } = narrow(tr.get(id), "finishing").life;
+  if (end !== undefined && JOURNAL_STEPS.indexOf(end.step) > JOURNAL_STEPS.indexOf(step)) return;
+  tr.apply({ kind: "step-begun", id, step, ...endCommits(tr, id), at: tr.deps.now().toISOString() });
+}
+
+/**
+ * The rebases onto main with their verify, then the merge commit, in the merge lock, each begun in the story's journal
+ * (`beginEnd`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
+ * verify. A verify the rebase made owed is begun before its stop check, so a merge stopped at or in that verify
+ * (`stories` 0, a failed verify) runs it first when it goes on, with no rebase while main has not moved again; when main
+ * has, the rebase runs and the verify stays owed after it. A merge begun and stopped before its commit (a dirty main, a
+ * refused `git merge`) owes a verify again only when the branch tip moved since it began, a rebase made after it.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
-  let owed = narrow(tr.get(id), "finishing").life.merge === "unverified";
+  const { end, merge: unjournaled } = narrow(tr.get(id), "finishing").life;
+  let owed = unjournaled === "unverified" || end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
   // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
   for (let rebases = 0; ; ) {
@@ -499,26 +551,26 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
       rebases++;
       if (rebases > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
       if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
+      beginEnd(tr, id, "rebase");
       await tr.checkStop(id, "the rebase onto main");
       const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
-      if (buildReads(changed) && !owed) {
-        owed = true;
-        mergeStep(tr, id, "unverified");
-      }
+      if (buildReads(changed)) owed = true;
     } else {
       // The verify an earlier, stopped pass owed after its rebase, measured as part of the rebase.
       tr.begin(id, cwd, "rebase");
     }
     if (owed) {
+      // Begun again after each rebase, so the entry holds the tip the verify checks.
+      beginEnd(tr, id, "verify");
       await tr.checkStop(id, "the verify after the rebase");
       if (!(await tr.deps.npm(cwd, "verify"))) await tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
       owed = false;
-      mergeStep(tr, id, "rebased");
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     tr.spend(id);
   }
-  mergeStep(tr, id, "rebased");
+  // Before the wait for main's dirty files, so a stop there goes on at the merge, with no verify run again.
+  beginEnd(tr, id, "merge");
   // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); the loop above left main an
   // ancestor, so the commit adds nothing the verify did not see.
   tr.deps.log(`run-queue: ${id} merging ${branch} into main`);
@@ -531,7 +583,6 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   if (!merge.ok) await tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
-  mergeStep(tr, id, "merged");
 }
 
 /** How many more times the merge reads main's dirty files after the first, and the wait before each read. */
@@ -620,11 +671,6 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   tr.spend(id);
 }
 
-/** Whether story `id`'s `spent` records step `step`. */
-function stepDone(tr: QueueRun, id: string, step: string): boolean {
-  return (tr.get(id).life.spent ?? []).some((e) => e.step === step);
-}
-
 /** Story `id`'s usage line, as its state file holds it. */
 function spentLine(tr: QueueRun, id: string): string {
   return storySpentLine({ id, spent: tr.get(id).life.spent });
@@ -634,11 +680,12 @@ function spentLine(tr: QueueRun, id: string): string {
  * A refill's audit (`standing-epics.md#auditor`), after its phases and before the retro: the auditor, on the
  * stories the run branch added, then the refill's outcome in its story's state file, for the refinement report's
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
- * An auditor that fails is logged, and the runner goes on. A resumed story that already has the step recorded skips it.
+ * An auditor that fails is logged, and the runner goes on. A resumed story whose journal is past the step skips it.
  */
 async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const story = narrow(tr.get(id), "running", "finishing");
-  if (stepDone(tr, id, "audit") || story.life.refill) return;
+  if (past(tr, id, "audit") || story.life.refill) return;
+  beginEnd(tr, id, "audit");
   const added = refillAdded((...args) => tr.deps.git(cwd, ...args), id);
   // Counted before the auditor, which turns an `auto` story that fails to `review`.
   const outcome = refillOutcome(cwd, added, tr.deps.now());
@@ -658,8 +705,8 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
 
 /**
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
- * next planner reads it. A resumed story that already has the step recorded skips it: a recorded skip skips the
- * optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `small`
+ * next planner reads it. A resumed story whose journal is past the step skips it, reading its outcome from its `spent`
+ * entry: a recorded skip skips the optimize too. Else the retro gate (`retroGate`, `queues.md#the-loop`, step 7) decides, on the story's `small`
  * flag, its `spent`, stops and carryover, the run worktree's phase reports and the settings file read now: a small
  * story with nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its
  * `spent` gets a `retro` entry with `usd` 0 and the `skipped` reason; a story that is not small runs it. A story
@@ -670,9 +717,12 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
  * has none).
  */
 async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
-  const recorded = (tr.get(id).life.spent ?? []).find((e) => e.step === "retro");
-  if (recorded?.skipped !== undefined) return { kind: "skipped" };
-  if (recorded) return { kind: "recorded", exit: recorded.exit ?? null };
+  if (past(tr, id, "retro")) {
+    // The last entry: a retro begun again after a crash records a second one.
+    const recorded = (tr.get(id).life.spent ?? []).filter((e) => e.step === "retro").at(-1);
+    return recorded?.skipped !== undefined ? { kind: "skipped" } : { kind: "recorded", exit: recorded?.exit ?? null };
+  }
+  beginEnd(tr, id, "retro");
   const dir = join(cwd, "tmp", "state", "full-runs");
   const prefix = `${id}-phase-`;
   const reports = (existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".md")) : []).map((f) => ({ file: f, phase: f.slice(prefix.length, -".md".length), text: readFileSync(join(dir, f), "utf8") }));
@@ -768,7 +818,7 @@ function retroSucceeded(retro: RetroRun): boolean {
  * after a retro that ran before it was set.
  */
 async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun): Promise<void> {
-  if (stepDone(tr, id, "optimize") || !retroSucceeded(retro) || tr.refreshLimits().skipRetro) return;
+  if (past(tr, id, "optimize") || !retroSucceeded(retro) || tr.refreshLimits().skipRetro) return;
   // While another slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
   const others = tr.otherSlots(id).map((s) => s.id);
   if (others.length) {
@@ -778,6 +828,7 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   const { root } = tr.deps;
   const logFile = optimizeLogPath(id, root);
   const log = relative(root, logFile);
+  beginEnd(tr, id, "optimize");
   tr.deps.step(id, "optimize");
   tr.begin(id, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
