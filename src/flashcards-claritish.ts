@@ -32,16 +32,22 @@ export type ClaritishMeaning = { head: string; context?: string; also?: ({ form:
 
 export type ClaritishLesson = { title: string; slug: string; page: string };
 
+/** One Claritish note: a distinct cheat-sheet form, its meanings, and the lesson deck it is filed under. */
 export type ClaritishNote = {
+  /** The form as the cheat sheet writes it: the note's front. */
   form: string;
   /** Sheet section id of the form's first place. */
   section: string;
   meanings: ClaritishMeaning[];
   /** Lesson page the sheet links the form's first place to (row, then column, then heading), if any. */
   sheetLesson?: string;
+  /** The lesson the note is filed under: `sheetLesson` when set, else the first lesson that teaches the form. */
   lesson: ClaritishLesson;
+  /** Anki GUID from claritishGuid. */
   guid: string;
+  /** Root, lesson and release tags; empty until buildClaritishPack fills them. */
   tags: string[];
+  /** Anki field values: front, HTML back, lesson title. */
   fields: ClaritishFields;
 };
 

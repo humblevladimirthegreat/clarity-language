@@ -19,8 +19,11 @@ export type PageSet =
 /** The part of a page a contract reads. */
 export type PagePart = "h1" | "section" | "anchor" | "tables" | "practice" | "examples" | "marker" | "links";
 
+/** One page-shape dependency: the pages it covers, the part code reads there, and what that part must hold. */
 export type PageContract = {
+  /** The pages that must have the part. */
   pages: PageSet;
+  /** The kind of part code reads (title, section, table, …). */
   part: PagePart;
   /** The section or anchor id (`section`, `anchor`). */
   id?: string;

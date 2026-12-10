@@ -28,16 +28,20 @@ export type Pointer = {
   target: number;
 };
 
+/** One WordNet synset, parsed from a `data.*` line. */
 export type Synset = {
+  /** Byte offset of the line in its `data.*` file: with `pos`, the synset's id. */
   offset: number;
   pos: WordnetPos;
   /** Lemmas with `_` turned into spaces, in WordNet order. */
   words: string[];
+  /** The text after ` | `: the definition, then any quoted examples. */
   gloss: string;
   /** Offsets of direct hyponyms (`~`). Instance hyponyms (`~i`) are names and are left out. */
   hyponyms: number[];
   /** Offsets of direct hypernyms (`@`). */
   hypernyms: number[];
+  /** Every pointer on the line, of any kind. */
   pointers: Pointer[];
 };
 

@@ -1,3 +1,8 @@
+/**
+ * English-to-root conversion: three-letter root candidates ranked by how well they echo a CMU
+ * pronunciation, plus root enumeration and letter counts for the root-inventory tools.
+ */
+
 import { lookupPronunciation } from "./cmu-dict.ts";
 import { echo } from "./echo-metric.ts";
 import { ENGLISH_IN_CODE } from "./english-in-code.ts";

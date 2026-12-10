@@ -4,6 +4,7 @@
  * at least seven letters and ends in `n` + a vowel, so it never looks like a three- or five-letter root.
  * The shape check lives in src/root-shape.ts so the browser parser can share it.
  */
+
 export { isPlaceRootShape } from "./root-shape.ts";
 
 /** CMU phoneme → Ageben letters. Seam letters (`x`, `th`) never occur, and diphthongs keep their glide. */

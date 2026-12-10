@@ -51,13 +51,16 @@ export type BankGroup = "roots" | "new" | "review";
 
 export type BankEntry = { root: string; english: string; ageben: string; group: BankGroup; /** 1-based. */ line: number };
 
+/** One stage checkpoint: a practice heading in one band of a page, with the roots its bank lists. */
 export type Checkpoint = {
   /** `page.md#id` of the checkpoint heading (`### Practice`, or legacy `### Translation practice`). */
   anchor: string;
+  /** Page key from the reading order (`page.md`). */
   page: string;
   band: Band;
   /** 1-based line of the checkpoint heading. */
   line: number;
+  /** Whether the bank is in the converted **New words** / **Review** form, not legacy **Roots used here**. */
   converted: boolean;
   /** On a level review page: review roots only (docs/meta/translation-exercises.md#level-reviews). */
   review: boolean;
@@ -396,6 +399,7 @@ export function lookAlikesNear(
     .map((r) => r.root);
 }
 
+/** One way to space a look-alike root, as lookAlikeMoves lists them; checkpoint numbers index the path. */
 export type LookAlikeMove = {
   /** Checkpoints whose banks would drop the root (each needs its items rewritten). */
   replaceAt: number[];

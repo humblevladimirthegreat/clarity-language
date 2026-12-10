@@ -1,3 +1,5 @@
+/** Flag-row labels: recognize the `-flag` suffix on a concrete label and strip it to the place name. */
+
 /**
  * Flag rows (country and territory flag emoji) label their concrete sense `<place>-flag`: **-l** is the
  * flag, **-n** names the place. The suffix is not part of the place's sound, so root placement and the

@@ -1,3 +1,5 @@
+/** Markdown file listing for the doc tools: every `.md` file under a path, skipping dot dirs and dependencies. */
+
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 

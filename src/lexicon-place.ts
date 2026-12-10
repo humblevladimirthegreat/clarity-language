@@ -31,15 +31,20 @@ const MARKED: Record<string, string> = { "🤝": "pronoun", "😐": "pronoun", "
 /** A root that stays put this run, with its overlay groups, so new short roots keep their spacing from it. */
 export type FixedRoot = { root: string; groups: Set<string> };
 
+/** A published-lexicon row as placement reads it: its English, its current root, and its root-tail columns. */
 export type PlaceRow = {
   emoji: string;
+  /** English label of the concrete sense: its pronunciation is what a new root echoes. */
   concrete: string;
+  /** English label of the abstract sense; with `concrete` and `englishByPos`, sets the row's frequency priority. */
   abstract: string;
+  /** The raw `english_by_pos` cell (`v:see; m.v:intuit`). */
   englishByPos: string;
   /** Current root, if any: its length is kept. */
   root?: string;
   /** Root tail (`kind`, `shape` columns); a three- or five-letter row needs both, a `named` row only `kind`. */
   kind?: string;
+  /** Root tail: the job (`shape` column). */
   shape?: string;
   /** Middle-vowel preference (`size` column), src/root-tails.ts. */
   size?: string;

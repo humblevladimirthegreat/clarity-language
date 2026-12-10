@@ -1,3 +1,5 @@
+/** Plain CSV reading and writing for the data/ files: quoted fields, a header row, one record per line. */
+
 export function escapeCsvField(value: string): string {
   if (/[",\n\r]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`;

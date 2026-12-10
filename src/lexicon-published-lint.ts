@@ -1,3 +1,8 @@
+/**
+ * Published-lexicon sense check: a row's concrete and abstract glosses must not be the same English
+ * word, nor share a stem once an inflectional ending (`-s`, `-ed`, `-ing`) is dropped.
+ */
+
 import { normalizeEnglish } from "./lint/word-bank-docs.js";
 import type { PublishedRow } from "./lexicon-search.js";
 

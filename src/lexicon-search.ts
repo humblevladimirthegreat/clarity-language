@@ -1,3 +1,9 @@
+/**
+ * Lexicon rows and their CSVs: published roots (data/lexicon-published.csv) with their role-letter
+ * English, overlay senses (data/lexicon-overlays.csv) and the check that each hosted overlay spells a
+ * published root, plus the query and overlay helpers lexicon search uses.
+ */
+
 import { parseCsv } from "./csv.js";
 
 export const ROLE_LETTERS = ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] as const;
@@ -14,9 +20,12 @@ export type PosEnglishMap = {
   abstract: Partial<Record<RoleLetter, string>>;
 };
 
+/** One row of data/lexicon-published.csv, with its `english_by_pos` and `english_aliases` cells parsed. */
 export type PublishedRow = {
   emoji: string;
+  /** English label of the concrete sense (`glasses`). */
   concrete: string;
+  /** The Ageben root, spelled without a PoS letter (`agebe`). */
   root: string;
   /** Root tail: the kind of the concrete sense (`kind`), five-letter rows only (src/root-tails.ts). */
   kind?: string;
@@ -26,9 +35,13 @@ export type PublishedRow = {
   size?: string;
   /** English echo: the Ageben letter for the concrete label's first consonant (`onset`), five-letter tail rows only; the placer reads it as the first consonant to aim for (src/root-tails-place.ts). */
   onset?: string;
+  /** English label of the abstract sense (`clarity`); empty when the root has none. */
   abstract: string;
+  /** Learner hint tying the emoji to both senses. */
   mnemonic: string;
+  /** The raw `english_by_pos` cell: per-role-letter English where a sense's label does not fit (`v:see; m.v:intuit`). */
   englishByPos: string;
+  /** `englishByPos` parsed by parseEnglishByPos: bare keys under `concrete`, `m.` keys under `abstract`. */
   posEnglish: PosEnglishMap;
   /** Search-only English cues (`english_aliases`); never used for morph glosses. */
   englishAliases?: string[];
@@ -76,13 +89,20 @@ export function isJoinOverlayKind(kind: OverlayKind): boolean {
   return kind === "list_verb" || kind === "join_relation";
 }
 
+/** One row of data/lexicon-overlays.csv: a fixed sense an overlay kind gives a form in one PoS slot. */
 export type OverlayRow = {
+  /** The form without its PoS letter (`unam`); a hosted one starts with its published root. */
   senseForm: string;
+  /** The PoS letter the sense holds in (`th`, `w`, …). */
   pos: string;
+  /** The emoji of the published row it is hosted on; empty for an unhosted overlay. */
   emoji: string;
   kind: OverlayKind;
+  /** Short English reading (`autonomy`). */
   gloss: string;
+  /** Longer English reading, the one search and flashcards show (`autonomy sake (choice / agency)`). */
   definition: string;
+  /** Learner hint for the sense. */
   mnemonic: string;
   /** Home section (`page.md#heading-id`) that teaches this overlay. */
   anchor: string;

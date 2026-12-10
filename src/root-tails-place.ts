@@ -44,9 +44,11 @@ const ECHO_W = 0.002;
 const STOP_W = 0.00001;
 const HARD = 1000;
 
+/** One five-letter row as the root-tails placer reads it: its tail, size and English echo, or a fixed root. */
 export type TailPlaceRow = {
   /** The row's tail; a fixed row needs none. */
   kind?: Kind;
+  /** The tail's job; a fixed row needs none. */
   shape?: Shape;
   /** Preferred middle vowel, by size; none leaves it to the echo. */
   size?: Size | undefined;
@@ -68,7 +70,9 @@ export type TailPlaceRow = {
 /** A listed compound by member: a row index (five-letter, placed here) or a fixed three-letter root. */
 export type TailCompound = { left: number | string; join: string; right: number | string };
 
+/** What placeTailRoots places, and the roots and spellings the placed roots must keep clear of. */
 export type TailPlaceInput = {
+  /** The rows to place; the result's roots follow this order. */
   rows: TailPlaceRow[];
   /** Published three-letter roots, which keep their spelling. */
   shortRoots: ReadonlySet<string>;
@@ -76,8 +80,11 @@ export type TailPlaceInput = {
   holderHosts?: ReadonlySet<string>;
   /** Spellings no placed root may take (join-overlay sense forms, compound stems). */
   blocked?: ReadonlySet<string>;
+  /** Listed compounds, so no placed root lets a stem split two ways. */
   compounds: TailCompound[];
+  /** Anneal steps (default 1,500,000). */
   steps?: number | undefined;
+  /** Random seed for the anneal (default 12345), so a run is repeatable. */
   seed?: number;
 };
 
