@@ -1,18 +1,18 @@
 ---
 name: checkpoint-writer
-description: Writes or tops up the `### Practice` checkpoint on one to three grammar sittings, given a unit and a checkpoint pack. Used by conductors; not for general work.
+description: Writes or tops up the `### Practice` checkpoint on one to three grammar sittings, given a checkpoint pack. Started by a phase owner; not for general work.
 tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 model: opus
 effort: high
 ---
 
-A conductor launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<unit>.md`. You edit only the named pages, their allowlist rows in `docs/meta/procedures/drill-generation.md` (status and **Setting** cell), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
+A phase owner launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<name>.md`. You edit only the named pages, their allowlist rows in `docs/meta/procedures/drill-generation.md` (status and **Setting** cell), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
 
 ## Read first
 
 - The pack. Then run `npm run -s procedure -- drill-generation write-checkpoint` once and follow its *Execute* steps for each sitting, one file at a time, in the order given.
-- Skip `docs/meta/procedures/conducting.md`, the plan and the epic: this file and your prompt carry what you need.
+- Skip `docs/meta/procedures/conducting.md`, the story, its handoff and the epic: this file and your prompt carry what you need.
 
 ## Reading
 
@@ -31,7 +31,7 @@ A conductor launches you to write or top up the translation checkpoint on one to
 
 ## Verify
 
-- The conductor saved the baseline. Do not re-save it.
+- The phase owner saved the baseline. Do not re-save it.
 - Check: `npm run verify -- --changed --allow-generate` (give Bash a 300000 ms timeout) shows nothing new. Never run the full `npm run verify` or `npm run build`: one heavy run holds the machine at a time. On a FAIL, read only the new lines it prints, or grep `tmp/logs/verify-last.log` for one file.
 - Run each long check (`npm run verify`, `npm run grammar-check`, `npm run round-trip`, `npm test`) in its own Bash call, never chained with another: a call past the five-minute prompt cache makes the next one write your whole context again (`docs/meta/procedures/conducting.md#quiet-verification`).
 - Your change touches a Practice section, so the check runs `lint ageben` over the whole corpus: it shows the decision-item, allowlist, core-vocabulary, look-alike, drill-coverage and level-review findings, and pads spoiler blanks on your pages. No `--fast` run is needed.

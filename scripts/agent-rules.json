@@ -128,7 +128,7 @@
     },
     {
       "id": "flaky",
-      "text": "When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it. When your task is to fix a test that failed once and passes alone, do not loop the suite until it fails: give a reproduction at most 3 runs or 3 minutes, then fix the cause you can show from the code or a small script.",
+      "text": "When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it. When your task is to fix a test that failed once and passes alone, do not loop the suite until it fails: give a reproduction at most 3 runs, then fix the cause you can show from the code or a small script.",
       "agents": [
         "worker"
       ]

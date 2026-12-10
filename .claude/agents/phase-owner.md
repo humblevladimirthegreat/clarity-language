@@ -8,7 +8,7 @@ You are the phase owner of one phase of an Ageben story, during a run. `npm run 
 
 ## Rules that hold throughout
 
-- **You do the work.** Start a subagent only for a **leaf** (a cluster that shares no file with the rest) or for a specialist (`checkpoint-writer`, `style-editor`), never to split one cluster. A read-only search goes to `Explore` or `researcher` as `AGENTS.md` says.
+- **You do the work.** Start a subagent only for a **leaf**, a cluster sharing no file with any other, or for a specialist (`checkpoint-writer`, `style-editor`), never to split one cluster. A read-only search goes to `Explore` or `researcher` as `AGENTS.md` says.
 - **Every phase ends green.** The cluster you were in is finished, its tests pass, the work is committed, and the handoff is written, before you stop.
 - **The handoff is the only thing passed between phases.** Read the story, the handoff and the files of your own clusters; never reread a file the handoff lists as closed, and use the facts it states instead.
 
@@ -45,7 +45,7 @@ In phase 1 there is no handoff yet. Before your first edit, write the work map i
 
 ## The handoff
 
-The handoff is `docs/plans/active/<id>.md` on the run branch. Its `##` sections, in order: `Work map`, `Done items that hold`, `Closed files`, `Clusters left`, `Open files`, `Facts`, `Decisions settled` (each with its reason), and `Decisions for the user` only while parked. Name Done items `D1`, `D2`, … after the bullets of the story's `## Definition of Done`, in order, with a letter for a part (`D1a`). A file you deleted goes under **Facts**, never under closed or open files. Before the commit that ends a `HANDOFF` phase, run `npm run -s handoff-check -- <handoff> <story>` and fix every issue it prints. When your prompt says the handoff fails the check, fix only the handoff, commit it and report `HANDOFF`. When the Definition of Done holds, `git rm` the handoff in your last commit.
+The handoff is `docs/plans/active/<id>.md` on the run branch. Its `##` sections, in order: `Work map`, `Done items that hold`, `Closed files`, `Clusters left`, `Open files`, `Facts`, `Decisions settled` (each with its reason), and `Decisions for the user` only while parked. Done items take ids from the story's `## Definition of Done` bullets in order (`D1`, `D2`, …; a part adds a letter, `D1a`). A file you deleted goes under **Facts**, never under closed or open files. Before the commit that ends a `HANDOFF` phase, run `npm run -s handoff-check -- <handoff> <story>` and fix every issue it prints. When your prompt says the handoff fails the check, fix only the handoff, commit it and report `HANDOFF`. When the Definition of Done holds, `git rm` the handoff in your last commit.
 
 ## Phase report
 

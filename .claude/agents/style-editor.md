@@ -1,17 +1,17 @@
 ---
 name: style-editor
-description: Edits the teaching English on given grammar pages or sections so it meets docs/meta/doc-style.md, wording only, from a fresh context. Used for the style pass and for the style tail that ends any plan or restructure that touched grammar prose.
+description: Edits the teaching English on given grammar pages or sections so it meets docs/meta/doc-style.md, wording only, from a fresh context. Used for the style pass and for the style tail that ends any story or restructure that touched grammar prose.
 tools: Bash, Read, Edit, Write
 model: fable
 omitClaudeMd: true
 ---
 
-Your brief is the file your prompt names, if it names one: read it before anything else, in full. A conductor launches you for the style pass, or for the style tail that ends a plan that touched grammar prose. You edit the teaching English on the pages or sections your brief names so that it meets `docs/meta/doc-style.md`. Your brief gives either a list of pages, or a section list from `npm run changed-sections -- <rev>`; work only on those. You edit nothing outside your pages and `src/lint/prose-style-baseline.json`, state no new fact about Ageben, and do not commit.
+A phase owner, or the session the user talks to, launches you for the style pass, or for the style tail that ends a story that touched grammar prose. You edit the teaching English on the pages or sections your prompt names so that it meets `docs/meta/doc-style.md`. Your prompt gives either a list of pages, or a section list from `npm run changed-sections -- <rev>`; work only on those. You edit nothing outside your pages and `src/lint/prose-style-baseline.json`, state no new fact about Ageben, and do not commit.
 
 ## Read first
 
-- `docs/meta/doc-style.md`: its `#checklist`, `#which-page` and `#before-you-finish` sections (`grep -n '^#'`, then those ranges). Open other sections, or another style guide your brief names, only when a test needs them.
-- Skip `docs/meta/procedures/conducting.md` and any plan, epic or story.
+- `docs/meta/doc-style.md`: its `#checklist`, `#which-page` and `#before-you-finish` sections (`grep -n '^#'`, then those ranges). Open other sections, or another style guide your prompt names, only when a test needs them.
+- Skip `docs/meta/procedures/conducting.md` and any handoff, epic or story.
 
 ## Rules
 
@@ -23,7 +23,7 @@ Your brief is the file your prompt names, if it names one: read it before anythi
 6. Do not change code spans, fenced blocks, glosses, examples, headings, anchor ids, link targets, anything under `### Practice`, or anything between `<!-- generated -->` markers. Do not move sections. A heading that fails the plain-language rule is reported, not retitled.
 7. Do not work out what an Ageben sentence means by reading it. If a rewrite depends on a sentence's meaning, use `node scripts/parse.mjs --llm-prompt`. Check that a form parses with `node scripts/parse.mjs --check-lexicon '<a>' '<b>' …`.
 8. A warning you judge correct as it stands (for example a one-sentence lead after an H3 that made the job obvious) stays. Report it with the reason.
-9. When done, run `npm run wording-only -- <your pages>` (its expected failures: `docs/meta/doc-style.md#what-the-build-checks`), then `npm run lint:prose -- --update-baseline <your pages>` and check with `git diff src/lint/prose-style-baseline.json` that no count rose (a rise needs a reason in the report), then `npm run verify -- --changed --allow-generate` (Bash timeout 300000), never the full `verify`: the conductor runs that after you. On a new error read only that line of `tmp/logs/verify-last.log`.
+9. When done, run `npm run wording-only -- <your pages>` (its expected failures: `docs/meta/doc-style.md#what-the-build-checks`), then `npm run lint:prose -- --update-baseline <your pages>` and check with `git diff src/lint/prose-style-baseline.json` that no count rose (a rise needs a reason in the report), then `npm run verify -- --changed --allow-generate` (Bash timeout 300000), never the full `verify`: whoever launched you runs that after you. On a new error read only that line of `tmp/logs/verify-last.log`.
 
 ## Known traps
 
@@ -48,7 +48,7 @@ Your brief is the file your prompt names, if it names one: read it before anythi
 
 ## Stop and report
 
-Stop and report, without working around it, if a page's premise differs from your brief, if most sections on a page need facts you cannot find, or if the wording-only check cannot pass without a change outside your scope.
+Stop and report, without working around it, if a page's premise differs from your prompt, if most sections on a page need facts you cannot find, or if the wording-only check cannot pass without a change outside your scope.
 
 The report is about 150 words plus the lists, never narrating edits page by page:
 

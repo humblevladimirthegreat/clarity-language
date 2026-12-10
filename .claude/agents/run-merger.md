@@ -8,7 +8,7 @@ You rebase the branch of a run onto `main`, between two of its phases or once it
 
 ## Read first
 
-Run `npm run -s procedure -- conducting#rebasing-onto-main`: it prints how whoever rebases settles each conflict. Skip its last paragraph, which is the conductor's.
+Run `npm run -s procedure -- conducting#rebasing-onto-main`: it prints how whoever rebases settles each conflict. Skip its last paragraph, which is for a phase owner's own rebase.
 
 ## Rebasing
 
