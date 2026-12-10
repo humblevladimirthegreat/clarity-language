@@ -173,6 +173,7 @@ import { countMerge, runPhases } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
+import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
 
 // ── Dependencies ──
 
@@ -526,6 +527,7 @@ export class QueueRun {
       try {
         const ended = this.mode.exit(ok, error);
         if (ended !== null) return ended;
+        if (ok || (error instanceof SlotEnd && (error.kind === "stop" || error.kind === "parked"))) this.usageReport(slot.id, this.busy.length + 1);
         if (ok) {
           this.merged++;
           this.deps.merged(slot.id);
@@ -907,8 +909,28 @@ export class QueueRun {
     const took = duration(this.deps.now().getTime() - o.since.getTime());
     const window = used !== null ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
     this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);
+    addUsd(this.deps.root, cost);
     if (write) this.apply({ kind: "spend-recorded", id, spent: entry });
     return { after, points: used, entry };
+  }
+
+  /**
+   * After story `id` ended done, parked or stopped, with `busy` slots under way then (itself included): takes a reading
+   * in the main checkout and logs the run's usage report (`storyReport`); a reading that fails skips the report.
+   */
+  usageReport(id: string, busy: number): void {
+    const reading = this.deps.usage(this.deps.root, `after ${id}.md story`);
+    if (!reading) {
+      this.deps.log(`run-queue: ${id}: no usage report: the usage reading failed`);
+      return;
+    }
+    try {
+      const takenUp = this.get(id).life.takenUp;
+      const report = storyReport(this.deps.root, { story: id, runId: `${id}@${takenUp ?? "unknown"}`, reading: stepReading(reading), busy, now: this.deps.now() });
+      for (const line of report.lines) this.deps.log(`run-queue: ${line}`);
+    } catch (e) {
+      this.deps.log(`run-queue: ${id}: no usage report: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   /**
@@ -1079,6 +1101,27 @@ function launchCeiling(): { ceiling: number; why: string } {
   return { ceiling, why };
 }
 
+/**
+ * Starts the run's usage tracking at a launch, from a fresh reading in the main checkout; a reloaded child
+ * (`QUEUE_RELOAD_ENV` in `env`) and a `resume` that finds a tracking file continue it instead. A reading that fails
+ * leaves no tracking, so the first story's report starts it.
+ */
+export function launchTracking(deps: Pick<Deps, "root" | "usage" | "now" | "log">, opts: { env: NodeJS.ProcessEnv; resume: boolean }): void {
+  const tracking = loadTracking(deps.root);
+  if (tracking && (opts.env[QUEUE_RELOAD_ENV] === "1" || opts.resume)) {
+    deps.log(`run-queue: usage tracking continues from ${tracking.started} ($${tracking.usd.toFixed(2)} so far)`);
+    return;
+  }
+  const reading = deps.usage(deps.root, "run tracking start");
+  if (!reading) {
+    rmSync(trackingPath(deps.root), { force: true });
+    deps.log("run-queue: usage tracking not started: the usage reading failed; the first story's report starts it");
+    return;
+  }
+  const started = startTracking(deps.root, stepReading(reading), deps.now());
+  deps.log(`run-queue: usage tracking starts from 7d ${started.start.used}%`);
+}
+
 export { opportunitySummary, statusLines };
 
 async function main(): Promise<void> {
@@ -1239,6 +1282,7 @@ async function main(): Promise<void> {
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
   try {
+    launchTracking(deps, { env: process.env, resume: args.resume });
     code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null }).run();
   } finally {
     stopSampler();
