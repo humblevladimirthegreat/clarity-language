@@ -7,7 +7,8 @@ import { mainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import type { Park } from "./backlog-schemas.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
@@ -86,6 +87,33 @@ function setUp(): void {
   write(join(wt, "conduct-other-phase-P1.log"), "not this worktree's\n");
 }
 
+/**
+ * Sets `park` on story `id`'s record, or on epic `epic`'s (made with no priority when it has none), in the store
+ * seeded for `root`. A later `put` or `setState` seeds the store again, so a park is set last.
+ */
+function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
+  const dump = storeFor(root).dump();
+  if ("id" in subject) {
+    const record = storeFor(root).story(subject.id)!;
+    dump.stories[subject.id] = { ...record, life: { ...record.life, park } };
+  } else dump.epics[subject.epic] = { ...(dump.epics[subject.epic] ?? { priority: null, created: null }), park };
+  seedDump(root, dump);
+}
+
+/** A park a phase raised, with two decisions: the first open, the second answered. */
+const TWO: Park = {
+  at: "2026-12-04T00:00:00Z",
+  by: "phase",
+  phase: "P2",
+  decisions: [
+    { n: 1, text: "Which form?", recommendation: "the short one", confidence: "medium" },
+    { n: 2, text: "Keep the old name?", recommendation: "keep it", confidence: "high", answer: { text: "", accepted: true, at: "2026-12-04T01:00:00Z" } },
+  ],
+};
+
+/** A park the planner raised, with one open decision. */
+const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{ n: 1, text: "Split the epic?", recommendation: null, confidence: null }] };
+
 function tearDown(): void {
   forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
@@ -105,8 +133,8 @@ describe("runner-status", () => {
       assert.equal(s.started, "2026-12-06T10:00:00.000Z");
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, reload: false, skipRetro: false },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a decision", parked: true }, held: null, reload: false, skipRetro: false },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a decision", parked: true }, held: null, park: null, reload: false, skipRetro: false },
       ]);
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
@@ -198,6 +226,35 @@ describe("runner-status", () => {
       assert.deepEqual(s.stops, []);
       assert.deepEqual(s.idle.map((x) => [x.id, x.status, x.step]).sort(), [["s-finishing", "finishing", "retro"], ["s-running", "running", null]]);
       assert.match(runnerLine(s), /^not running, idle with no slot: s-finishing \(goes on at retro on the next launch\), s-running \(goes on at P1 on the next launch\)$/);
+    });
+
+    it("shows a parked story's park on its slot and in the parked list, and an idle parked story not as idle", () => {
+      put(story("s-idle", "running", null), { phases: ["P1", "P2"], phase: "P2" });
+      parkIn({ id: "s-run" }, TWO);
+      parkIn({ id: "s-idle" }, TWO);
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stories[0]!.park, { on: "story", park: TWO });
+      assert.deepEqual(s.idle, []);
+      assert.deepEqual(s.parked.map((p) => [p.id, p.on, p.park]), [["s-idle", "story", TWO], ["s-run", "story", TWO]]);
+      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(phase, phase P2\), at s-stop \(parked at starting\), parked: s-idle \(phase, phase P2\), s-run \(phase, phase P2\), 2 stories merged/);
+    });
+
+    it("shows a parked epic in the parked list, and on its story's slot as its epic's", () => {
+      parkIn({ epic: "e.md" }, PLANNER);
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stories[0]!.park, { on: "epic", park: PLANNER });
+      assert.deepEqual(s.parked, [{ id: "e.md", on: "epic", park: PLANNER }]);
+      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(planner\) on its epic, .*, parked: epic e\.md \(planner\), 2 stories merged/);
+    });
+
+    it("shows a story both parked and stopped in the stops and in the parked list", () => {
+      parkIn({ id: "s-stop" }, PLANNER);
+      const s = runnerStatus(root, {}, 0);
+      assert.deepEqual(s.stories[1]!.stop, { reason: "a decision", parked: true });
+      assert.deepEqual(s.stories[1]!.park, { on: "story", park: PLANNER });
+      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
+      assert.deepEqual(s.parked, [{ id: "s-stop", on: "story", park: PLANNER }]);
+      assert.match(runnerLine(s), /, at s-stop \(parked at starting\), parked \(planner\), parked: s-stop \(planner\), /);
     });
 
     it("shows a held slot, and the workers line when parallel is 2", () => {

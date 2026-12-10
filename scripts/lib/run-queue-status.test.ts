@@ -8,7 +8,8 @@ import { mainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import type { Park } from "./backlog-schemas.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
@@ -84,6 +85,35 @@ function checkout(): Backlog {
 }
 
 const noLedger = (): string => join(root, "no-ledger.md");
+
+/**
+ * Sets `park` on story `id`'s record, or on epic `epic`'s (made with no priority when it has none), in the store
+ * seeded for `root`. A later `put` or `setState` seeds the store again, so a park is set last.
+ */
+function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
+  const dump = storeFor(root).dump();
+  if ("id" in subject) {
+    const record = storeFor(root).story(subject.id)!;
+    dump.stories[subject.id] = { ...record, life: { ...record.life, park } };
+  } else dump.epics[subject.epic] = { ...(dump.epics[subject.epic] ?? { priority: null, created: null }), park };
+  seedDump(root, dump);
+}
+
+/** A park a phase raised, with two decisions: the first open with a recommendation, the second answered. */
+const TWO: Park = {
+  at: "2026-12-04T00:00:00Z",
+  by: "phase",
+  phase: "P1",
+  decisions: [
+    { n: 1, text: "Which form does the list take?\n\nMore on it.", recommendation: "the short one\nwhy", confidence: "high" },
+    { n: 2, text: "Keep the old name?", recommendation: null, confidence: null, answer: { text: "yes, keep it", accepted: false, at: "2026-12-04T01:00:00Z" } },
+  ],
+};
+
+/** A park the planner raised, with one open decision. */
+const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{ n: 1, text: "Split the epic?", recommendation: "split it", confidence: "low" }] };
+
+const TWO_LINES = ["    decision 1: Which form does the list take?; recommends the short one (high)", "    decision 2: Keep the old name?; answered: yes, keep it"];
 
 describe("run-queue status", () => {
   afterEach(() => {
@@ -187,6 +217,7 @@ describe("run-queue status", () => {
       rest: false,
       stop: null,
       settled: false,
+      park: null,
       ready: true,
       blocks: [],
       spent: { usd: 3.25, unpriced: 1 },
@@ -252,6 +283,46 @@ describe("run-queue status", () => {
     const c = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "c")!;
     assert.deepEqual([c.stop, c.settled], [null, true]);
     assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  c:"))!, /^ {2}c: goes on at P1;/);
+  });
+
+  it("shows a parked story with its decisions, one answered, in the view and under its `--status` line", () => {
+    checkout();
+    put(lone("p", { status: "planned", priority: 3 }), PLAN);
+    parkIn({ id: "p" }, TWO);
+    const backlog = load();
+    const p = backlogView(backlog, noLedger()).items.find((i) => i.name === "p")!.stories[0]!;
+    assert.deepEqual([p.park, p.stop], [TWO, null]);
+    const lines = statusLines(backlog, noLedger());
+    const at = lines.findIndex((l) => l.startsWith("  p:"));
+    assert.match(lines[at]!, /^ {2}p: planned at phase P1, parked \(phase, phase P1\); blocked /);
+    assert.deepEqual(lines.slice(at + 1, at + 3), TWO_LINES);
+    assert.equal(lines[at + 3], "opportunities: none");
+  });
+
+  it("shows a parked epic's park on its head, its decisions under it, and not on its stories", () => {
+    checkout();
+    parkIn({ epic: "e.md" }, PLANNER);
+    const backlog = load();
+    const e = backlogView(backlog, noLedger()).items.find((i) => i.name === "e.md")!;
+    assert.deepEqual([e.park, e.stories.map((s) => s.park)], [PLANNER, [null, null]]);
+    assert.equal(backlogView(backlog, noLedger()).items.find((i) => i.name === "z")!.park, null);
+    const lines = statusLines(backlog, noLedger());
+    const at = lines.findIndex((l) => l.startsWith("epic e.md"));
+    assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; ready"]);
+  });
+
+  it("shows a story both parked and stopped with its stop and its park", () => {
+    checkout();
+    put(lone("r", { status: "running", priority: 3 }), { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    put(lone("q", { status: "planned", priority: 4 }), { ...PLAN, stop: { reason: "the plan check failed", at: "2026-12-01T00:00:00Z" } });
+    parkIn({ id: "r" }, TWO);
+    parkIn({ id: "q" }, PLANNER);
+    const backlog = load();
+    const r = backlogView(backlog, noLedger()).items.find((i) => i.name === "r")!.stories[0]!;
+    assert.deepEqual([r.stop, r.park], [{ reason: "the verify failed", parked: false }, TWO]);
+    const lines = statusLines(backlog, noLedger());
+    assert.match(lines.find((l) => l.startsWith("  r:"))!, /^ {2}r: stopped at P1: the verify failed, parked \(phase, phase P1\); blocked /);
+    assert.match(lines.find((l) => l.startsWith("  q:"))!, /^ {2}q: planned at phase P1, stopped: the plan check failed, parked \(planner\); blocked /);
   });
 
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
