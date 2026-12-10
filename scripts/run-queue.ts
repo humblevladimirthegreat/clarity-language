@@ -99,8 +99,8 @@ import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
-import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { runLogFile, STORIES_DIR } from "./lib/plan-paths.ts";
+import { cloudReadiness, explainNext, loadBacklog, next, readiness, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
+import { runLogFile } from "./lib/plan-paths.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
@@ -127,7 +127,8 @@ import {
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
-import { heldOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
+import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
+import type { NewPark } from "./lib/backlog-schemas.ts";
 import { addLogLines, asideDoneAfter, commitRunFiles, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
@@ -167,7 +168,7 @@ import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
 import { countMerge, rebaseBeforePhase, runPhases, merge, cloudFinish } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
-import { carryDecision, settled, moveRunState } from "./lib/run-queue-park.ts";
+import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
 
 // ── Dependencies ──
 
@@ -456,8 +457,8 @@ export class QueueRun {
   previous: string | null = null;
   resume: boolean;
   /**
-   * The stories parked in this process with no `parked` flag in their story file (a stop kept parked, such as a refused
-   * rebase on taking one up): none goes on again before the next launch. A flagged one waits on its flag instead.
+   * The stories parked in this process: one a stop parked (such as a refused rebase on taking one up) goes on again no
+   * sooner than the next launch, and one parked in the store keeps its stop under `--resume`; a park waits on its answers.
    */
   readonly parkedNow = new Set<string>();
   /** The last good settings read from the settings file, and the text they were read from. */
@@ -786,6 +787,7 @@ export class QueueRun {
         }
       }
       const backlog = loadBacklog(this.deps.root);
+      if (this.resume) clearParkedStops(this, backlog);
       const id = this.mode.pick(this, backlog);
       if (!id) return busy ? null : this.mode.none(this, backlog);
       if (!busy) {
@@ -806,18 +808,22 @@ export class QueueRun {
         }
       }
       let resumed = false;
-      const { status } = this.get(id).life;
-      const stop = stopOf(this.get(id).life);
-      // A story a phase's `BLOCKED` parked: its decision is on main, and the run branch takes it before the phase reruns.
-      const unblocked = stop?.parked === true && status !== "todo";
+      const { life } = this.get(id);
+      const { status } = life;
+      const stop = stopOf(life);
+      // A park whose decisions are all answered: the story is taken up, and the park cleared before its phase goes on.
+      const lifted = parkOf(life)?.lifted !== undefined;
+      // A story parked mid-run: the run branch takes main in before the phase reruns.
+      const unblocked = (lifted || stop?.parked === true) && status !== "todo";
       // A passed `stopAt` or a fired `stopAfter` holds a start; a story taken up goes on whatever holds.
       const hold = stopHold(this, backlog);
-      if (hold !== null && !takenUp(status, stop, this.resume)) {
+      if (hold !== null && !takenUp(status, stop, this.resume) && !(lifted && (this.resume || status !== "todo"))) {
         if (!busy) return stopsEnd(this, hold, id);
         this.logHold(hold);
         return null;
       }
       this.held = null;
+      // `--resume` clears only the stop: a park goes with its last answer, and the take-up below.
       if (stop) {
         // A parked story comes back once its decision is settled: one parked before planning through `next`, like any
         // ready story, and one parked mid-run through `pick`'s settled check.
@@ -830,6 +836,10 @@ export class QueueRun {
         this.deps.log(`run-queue: resuming ${id} at status ${status} (was: ${stop.reason})`);
         this.apply({ kind: "stop-cleared", id });
         resumed = true;
+      }
+      if (lifted) {
+        this.deps.log(`run-queue: taking up ${id} at status ${status}: each decision of its park is answered`);
+        this.apply({ kind: "park-cleared", id });
       }
       this.start(id, resumed, unblocked);
     }
@@ -893,18 +903,20 @@ export class QueueRun {
     const waiting = waitingStories(backlog, inSlot, stateOf);
     // Each held story that waits keeps its place ahead of any story taken up after it (`earlier`).
     for (const id of waiting.keys()) this.seqOf(id);
-    // The stories under way as the launch and `next --slots` count them (`underWayNow`), the busy slots' own runs first.
-    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, new Set(cloudIds(backlog)))).filter((s) => !inSlot.has(s.id));
+    // The stories under way as the launch and `next --slots` count them (`underWayNow`), the busy slots' own runs first;
+    // a parked story is not under way.
+    const parkedRun = (s: Story) => parkOf((runs.find((r) => r.id === s.id) ?? this.get(s.id)).life) !== undefined;
+    const others = allUnderWay(underWayNow(backlog, [...inSlot], stateOf, new Set(cloudIds(backlog)))).filter((s) => !inSlot.has(s.id) && !parkedRun(s));
     const underWay = [...busy, ...others];
-    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && cloud(storyOf(r)) === null && !waiting.has(r.id));
+    const carry = runs.filter((r) => carried(r.life.status, stopOf(r.life)) && parkOf(r.life) === undefined && cloud(storyOf(r)) === null && !waiting.has(r.id));
     const under = carry.find((r) => !heldOf(r.life)) ?? carry[0];
     if (under) return under.id;
     const parallel = this.settings.parallel;
     const held = (s: Story): string | null =>
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
-    // A story parked mid-run comes back once its `parked` flag is gone, in this launch or a later one, `--resume` or not;
-    // one parked before planning comes through `next`.
-    const back = runs.find((r) => stopOf(r.life)?.parked && (this.resume || r.life.status !== "todo") && !this.parkedNow.has(r.id) && held(storyOf(r)) === null && settled(this, r));
+    // A story parked mid-run comes back once each decision of its park is answered, in this launch or a later one,
+    // `--resume` or not; one parked before planning comes through `next`.
+    const back = runs.find((r) => (parkOf(r.life) !== undefined || stopOf(r.life)?.parked) && (this.resume || r.life.status !== "todo") && (parkOf(r.life) !== undefined || !this.parkedNow.has(r.id)) && held(storyOf(r)) === null && settled(this, r));
     if (back) return back.id;
     const result = next(backlog, { exclude: held });
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
@@ -923,9 +935,9 @@ export class QueueRun {
       this.deps.log(`run-queue: the backlog used ${this.spentLine()} in all`);
       return 0;
     }
-    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.get(s.id)).filter((r) => stopOf(r.life)?.parked);
-    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${stopOf(r.life)!.reason}`);
-    if (parked.some((r) => r.life.status !== "todo")) this.deps.log(`run-queue: a story parked mid-run goes on once ${STORIES_DIR}/<id>.md on main has a **User decision (date):** line under each decision and no \`parked\` flag: add the lines, delete the flag, and launch again (no --resume needed)`);
+    const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.get(s.id)).filter((r) => stopOf(r.life)?.parked || openPark(r.life));
+    for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${parkLine(r.life) ?? stopOf(r.life)!.reason}`);
+    if (parked.some((r) => openPark(r.life))) this.deps.log('run-queue: a parked story goes on once each decision is answered with npm run backlog -- decide <id> <n> "<answer>"; launch again then (no --resume needed)');
     // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
     const cloud = inCloud(backlog);
     const inCloudNow = cloudIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
@@ -959,7 +971,7 @@ export class QueueRun {
   /** The open stories the runner would take after story `id`: those under way, then those ready. */
   after(id: string): StoryRun[] {
     const backlog = loadBacklog(this.deps.root);
-    return this.others(id).filter((r) => r.life.status !== "done" && !stopOf(r.life)?.parked && (r.life.status !== "todo" || readiness(backlog, storyOf(r)).ready));
+    return this.others(id).filter((r) => r.life.status !== "done" && !stopOf(r.life)?.parked && !openPark(r.life) && (r.life.status !== "todo" || readiness(backlog, storyOf(r)).ready));
   }
 
   /**
@@ -1109,8 +1121,7 @@ export class QueueRun {
 
   /**
    * Records a stop, moves a started run's state into git and ends the loop; a `parked` stop (a blocking decision)
-   * ends only this story, and the loop goes on with the next. Nothing is committed on main for it: a park's story
-   * file is committed where its decision is written.
+   * ends only this story, and the loop goes on with the next. Nothing is committed on main for it.
    */
   async stop(id: string, reason: string, parked = false): Promise<never> {
     // The step the stop ends still used the window: record it.
@@ -1123,26 +1134,49 @@ export class QueueRun {
       parked = false;
     }
     const { status } = this.apply({ kind: "stopped", id, reason, ...(parked ? { parked } : {}) })!.life;
-    // Every other slot ends at its next boundary.
-    if (!parked) this.stopping = true;
+    if (!parked) return this.stopped(id, status, reason);
     // A cloud run's stop lives on its branch: the landing reads it there.
     this.mode.push(this, id, true);
-    if (!parked) {
-      this.deps.log(`run-queue: STOPPED at ${id} (${status}): ${reason}`);
-      this.deps.log("run-queue: resume with npm run run-queue -- --resume");
-      throw new SlotEnd("stop", reason);
-    }
-    const flagged = storyParked(this.deps.root, id);
-    if (!flagged) this.parkedNow.add(id);
+    this.parkedNow.add(id);
     this.deps.log(`run-queue: PARKED ${id} (${status}): ${reason}`);
-    const back =
-      status === "todo"
-        ? "it is taken up again once its decision is settled"
-        : flagged
-          ? `add a **User decision (date):** line under each decision in ${STORIES_DIR}/${id}.md on main, then delete its \`parked\` flag, and the runner takes it up again at its next pick (no --resume needed)`
-          : "the next launch takes it up again (no --resume needed)";
+    const back = status === "todo" ? "it is taken up again once its decision is settled" : "the next launch takes it up again (no --resume needed)";
     this.deps.log(`run-queue: going on with the next story; ${back}`);
     throw new SlotEnd("parked", reason);
+  }
+
+  /** Ends the loop on story `id`'s stop, recorded at `status`: every other slot ends at its next boundary. */
+  private stopped(id: string, status: string, reason: string): never {
+    this.stopping = true;
+    // A cloud run's stop lives on its branch: the landing reads it there.
+    this.mode.push(this, id, true);
+    this.deps.log(`run-queue: STOPPED at ${id} (${status}): ${reason}`);
+    this.deps.log("run-queue: resume with npm run run-queue -- --resume");
+    throw new SlotEnd("stop", reason);
+  }
+
+  /**
+   * Parks story `id` on `park`'s decisions in the backlog's store and ends its slot: the loop goes on with the next
+   * story, which a pick takes up again once each decision is answered (`parkedNow` notes it). A started run's state moves into git first, as at a stop;
+   * when that fails, a stop is recorded beside the park, which stays, and the runner stops as at any stop.
+   */
+  async park(id: string, park: NewPark): Promise<never> {
+    if (this.open.has(id)) this.spend(id);
+    const { status } = this.get(id).life;
+    const unmoved = status === "running" ? moveRunState(this, id) : null;
+    this.apply({ kind: "parked", subject: { kind: "story", id }, park });
+    this.parkedNow.add(id);
+    const by = park.phase === undefined ? `the ${park.by}` : `phase ${park.phase}`;
+    if (unmoved !== null) {
+      const reason = `parked by ${by}; committing its run state on the run branch failed: ${unmoved}`;
+      this.apply({ kind: "stopped", id, reason });
+      return this.stopped(id, status, reason);
+    }
+    this.mode.push(this, id, true);
+    this.deps.log(`run-queue: PARKED ${id} (${status}) by ${by}, on ${park.decisions.length === 1 ? "1 decision" : `${park.decisions.length} decisions`}:`);
+    for (const d of park.decisions) this.deps.log(`run-queue:   ${d.n}. ${d.text.split("\n")[0]}`);
+    this.deps.log(`run-queue: answer with npm run backlog -- decide ${id} <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)`);
+    this.deps.log("run-queue: going on with the next story");
+    throw new SlotEnd("parked", `parked by ${by}`);
   }
 
   /**

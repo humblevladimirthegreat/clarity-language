@@ -6,26 +6,56 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rename
 import { relative, join } from "node:path";
 import { mergeJsonl, sessionKey } from "../fold-run-state.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { readiness, loadBacklog, storyParked } from "./backlog.ts";
-import { planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
-import { blockerOnMain, settledStatusLine } from "./run-queue-blocked.ts";
-import { type StoryRun, storyOf, phaseOf } from "./run-queue-life.ts";
+import { type Backlog, readiness, loadBacklog } from "./backlog.ts";
+import { planFile, runStateDir } from "./plan-paths.ts";
+import { phaseDecisions, settledStatusLine } from "./run-queue-blocked.ts";
+import { type Life, type StoryRun, storyOf, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
 import { rebaseOntoMain, skipGonePhase } from "./run-queue-phases.ts";
 import { planText } from "./run-queue-planning.ts";
 import { planPhases } from "./run-queue-state.ts";
 
 /**
- * Whether a parked story's decision is settled, read on main: for a story parked before planning, its readiness; for
- * one parked mid-run, its story file with no `parked` flag left (`queues.md#a-parked-story`).
+ * Whether a parked story's decisions are settled: with a park in the backlog's store, once each of its decisions is
+ * answered (`lifted`); for a story a stop parked before planning, its readiness; for one a stop parked mid-run, at once.
  */
 export function settled(tr: QueueRun, r: StoryRun): boolean {
-  if (r.life.status === "todo") return readiness(loadBacklog(tr.deps.root), storyOf(r)).ready;
-  return !storyParked(tr.deps.root, r.id);
+  const park = parkOf(r.life);
+  if (park !== undefined) return park.lifted !== undefined;
+  return r.life.status !== "todo" || readiness(loadBacklog(tr.deps.root), storyOf(r)).ready;
+}
+
+/** Whether `life` has a park with a decision still unanswered. */
+export function openPark(life: Life): boolean {
+  const park = parkOf(life);
+  return park !== undefined && park.lifted === undefined;
+}
+
+/** A log line on the park on `life`: what raised it and how many decisions are open; null with no park. */
+export function parkLine(life: Life): string | null {
+  const park = parkOf(life);
+  if (park === undefined) return null;
+  const open = park.decisions.filter((d) => d.answer === undefined).length;
+  return `parked by ${park.phase === undefined ? `the ${park.by}` : `phase ${park.phase}`} since ${park.at}, ${open} of ${park.decisions.length} decisions open`;
+}
+
+/**
+ * With `--resume`: clears the stop of each story whose park still waits on a decision, which no pick takes up while
+ * it waits; its park stays. A story parked in this process (`parkedNow`) keeps its stop.
+ */
+export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
+  for (const s of backlog.stories) {
+    if (s.status === "done" || tr.parkedNow.has(s.id)) continue;
+    const { life } = tr.get(s.id);
+    const stop = stopOf(life);
+    if (stop === undefined || !openPark(life)) continue;
+    tr.deps.log(`run-queue: --resume clears the stop of ${s.id} (was: ${stop.reason}); it stays parked until each decision is answered`);
+    tr.apply({ kind: "stop-cleared", id: s.id });
+  }
 }
 
 /**
  * On taking up a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
- * onto main, where the user's decision is in the story's body (a conflict goes to the run merger), then notes the
+ * onto main, which may have moved while it waited (a conflict goes to the run merger), then notes the
  * restart on the plan's Status line and commits the plan alone in the run worktree
  * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
  * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
@@ -87,16 +117,12 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
 }
 
 /**
- * A phase's `BLOCKED`: the run state moves on the run branch, then one commit on main holds it and the report's
- * open decisions in the story's body (`blockerOnMain`), and the story parks. The epic stays where it is.
+ * A phase's `BLOCKED`: the story parks in the backlog's store on the open decisions of the phase's report
+ * (`phaseDecisions`), and its run state moves on the run branch, where the report stays. Nothing is written on main.
  */
 export async function blocked(tr: QueueRun, id: string, cwd: string, phase: string): Promise<never> {
-  const unmoved = moveRunState(tr, id);
-  if (unmoved !== null) return tr.stop(id, `phase ${phase} BLOCKED; committing its run state on the run branch failed: ${unmoved}`);
-  try {
-    await tr.onMain(() => blockerOnMain({ git: (...a) => tr.gitMain(...a), root: tr.deps.root, worktree: cwd, id: id, phase }));
-  } catch (e) {
-    return tr.stop(id, `phase ${phase} BLOCKED, but recording it on main failed: ${e instanceof Error ? e.message : String(e)}`);
-  }
-  return tr.stop(id,`phase ${phase} BLOCKED; read its report in ${RUN_STATE_DIR}/${id}/ and its Open decisions in ${STORIES_DIR}/${id}.md`, true);
+  const name = `${id}-phase-${phase}.md`;
+  const report = [join(cwd, "tmp", "state", "full-runs", name), join(runStateDir(cwd, id), name)].find((f) => existsSync(f));
+  const decisions = phaseDecisions(report === undefined ? null : readFileSync(report, "utf8"));
+  return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions });
 }

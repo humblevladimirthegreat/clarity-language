@@ -8,6 +8,7 @@ import { QueueRun } from "../run-queue.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR } from "./plan-paths.ts";
 import { parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
+import { parkOf } from "./run-queue-life.ts";
 import { addLone, limitsOf, world, type World, putStory } from "./run-queue-world.ts";
 
 /** A moment an hour after the world's clock at launch. */
@@ -145,7 +146,7 @@ describe("stop after a story", () => {
     w.limits = limitsOf({ ceiling: 98, stopAfter: "two" }, { parallel: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one"]);
-    assert.equal(w.story("two").stop?.parked, true);
+    assert.equal(parkOf(w.run("two").life)?.phase, "P1");
     assert.ok(neverStarted(w, "three"));
     assert.equal(settingsIn(w).stopAfter, null);
   });
