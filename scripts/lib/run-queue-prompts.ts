@@ -4,7 +4,7 @@
  */
 import type { Story } from "./backlog.ts";
 import type { QueueSettings } from "./run-queue-settings.ts";
-import { EPICS_READY_DIR, EPICS_REFINING_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
 export type PlanAsk =
@@ -46,11 +46,13 @@ function storyLine(s: PromptStory): string {
     : `Story \`${storyPath(s.id)}\`, of the epic \`${EPICS_READY_DIR}/${md(s.epic)}\`: the story's body is the part to plan, the epic its design.`;
 }
 
-/** Where a decision the user must settle goes, and what the runner then does with it. */
+/**
+ * Where a decision the user must settle goes: the result file's `decisions`, never the epic or the story; the runner
+ * parks the epic, or the lone story, on them in the backlog's store.
+ */
 function blockedLine(s: PromptStory): string {
-  return s.epic === null
-    ? `A decision the user must settle: write it into the story's body under **Open decisions** in \`${storyPath(s.id)}\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The runner commits it on \`main\`, which keeps the story from being ready until the user settles it.`
-    : `A decision the user must settle: write it into the epic's **Open decisions** in \`${EPICS_READY_DIR}/\`, leave the file uncommitted and in place, and report \`{ "outcome": "blocked", "blocking": "<the decision>" }\`. The runner moves the epic to \`${EPICS_REFINING_DIR}/\` on \`main\`.`;
+  const parks = s.epic === null ? "the story, which keeps it from being ready" : `the epic \`${md(s.epic)}\`, which keeps every story of the epic from being ready`;
+  return `A decision the user must settle: edit no epic and no story, and report \`{ "outcome": "blocked", "decisions": [{ "text": "<the decision, in Markdown, with its options>", "recommendation": "<the option you recommend, or null>", "confidence": "high" | "medium" | "low" | null }, …] }\`, one entry per decision, in the order to settle them. The runner parks ${parks}, in the backlog's store until the user answers each decision.`;
 }
 
 /** The unit cap in one line, for the planner: it bounds a phase's wave and the research units of one round. */
@@ -76,7 +78,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
   if (a.ask.mode === "revise" && a.ask.resumed)
     return [
       `The queue's plan check, a script (\`npm run -s plan-check -- ${plan}\`), found issues in your plan \`${plan}\`. Revise it as the Revise rule of your agent file says, and commit the change alone. Your budget, the unit cap and the carryover and blocked rules stand as given above. The issues:\n${issueList(a.ask.issues)}`,
-      `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": …, "small": … }\` (both as they now stand) or the \`blocked\` result.`,
+      `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": …, "small": … }\` (both as they now stand) or the \`blocked\` result with its \`decisions\`, editing no epic and no story.`,
     ].join("\n\n");
   const budget = a.ask.fresh
     ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The runner will stop before running it.`
@@ -98,7 +100,7 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
     blockedLine(a.story),
     a.previous ? `The story before this one was \`${a.previous}\`: read its phase reports \`tmp/state/full-runs/${a.previous}-phase-*.md\` and its lines of \`npm run usage-window -- --deltas\`.` : "No story ran before this one.",
     `A small story, one whose whole spec is a single phase of units with no order between them, gets a one-phase plan and \`"small": true\` in the result: the runner then starts that phase at once, with no plan budget check.`,
-    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above.`,
+    `Write your result to \`${a.result}\` as your last act: \`{ "outcome": "planned", "carryover": …, "small": true | false }\` or the \`blocked\` result above, with its \`decisions\`.`,
   ].join("\n\n");
 }
 

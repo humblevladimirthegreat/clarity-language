@@ -3,16 +3,17 @@
  * readiness checks on `main`, the refill plan, and the plan checks and budget before a run. `scripts/run-queue.ts`
  * calls them, with its `QueueRun` passed as `tr`.
  */
-import { readFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { relative, join } from "node:path";
 import { z } from "zod";
 
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
-import { parseStoryText, loadBacklog, type Story } from "./backlog.ts";
-import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
+import { loadBacklog, type Story } from "./backlog.ts";
+import { writeStoryFile } from "./backlog-files.ts";
+import { CONFIDENCES, type NewPark } from "./backlog-schemas.ts";
 import type { PlanCheck } from "./plan-check.ts";
-import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, storyFile } from "./plan-paths.ts";
+import { planFile, epicFile, storyFile } from "./plan-paths.ts";
 import { commitChanges, type BranchChange } from "./run-queue-branch-files.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
@@ -20,7 +21,7 @@ import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillPlan } from "./run-queue-standing.ts";
 import { sendCommand } from "./run-queue-store.ts";
-import { finishedOf, heldOf, narrow, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
+import { finishedOf, heldOf, narrow, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
 import { planPhases, phaseWave, plannerBudget, planBudgetCheck, points, type Carryover } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
@@ -28,16 +29,21 @@ import { overCap } from "./unit-cap.ts";
 /**
  * `small`: the planner judged the whole ticket one phase of units that need no order between them. `overlaps`: the
  * story cannot keep off the footprints of the plans under way in other slots, on `paths`
- * (`runner-parallel-slots.md#3-the-footprint-check`).
+ * (`runner-parallel-slots.md#3-the-footprint-check`). `decisions`: with `blocked`, the user decisions the plan waits
+ * on, each its Markdown with its options, and its recommendation and confidence when the planner gives one; a blocked
+ * result with `blocking` alone reads as one decision of that text.
  */
-const plannerResultSchema = z.object({
-  outcome: z.enum(["planned", "blocked"]),
-  carryover: z.object({ id: z.string(), part: z.string() }).nullable().optional(),
-  small: z.boolean().optional(),
-  blocking: z.string().optional(),
-  overlaps: z.boolean().optional(),
-  paths: z.array(z.string()).optional(),
-});
+const plannerResultSchema = z
+  .object({
+    outcome: z.enum(["planned", "blocked"]),
+    carryover: z.object({ id: z.string(), part: z.string() }).nullable().optional(),
+    small: z.boolean().optional(),
+    blocking: z.string().optional(),
+    decisions: z.array(z.object({ text: z.string().min(1), recommendation: z.string().nullable().optional(), confidence: z.enum(CONFIDENCES).nullable().optional() })).optional(),
+    overlaps: z.boolean().optional(),
+    paths: z.array(z.string()).optional(),
+  })
+  .refine((r) => r.outcome !== "blocked" || (r.decisions?.length ?? 0) > 0 || (r.blocking ?? "").trim() !== "", { message: "a blocked result needs at least one decision", path: ["decisions"] });
 
 /** The planner's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 type PlannerResult = z.infer<typeof plannerResultSchema>;
@@ -87,18 +93,30 @@ async function queueRunPlanned(tr: QueueRun, id: string, run: AgentRun, cwd: str
   return { ...r, overlaps: r.overlaps === true ? true : undefined };
 }
 
+/**
+ * A blocked result's decisions, numbered from 1 in the order written, each with its recommendation and confidence or
+ * null; the result's `blocking` alone is one decision of that text.
+ */
+function plannerDecisions(r: PlannerResult): NewPark["decisions"] {
+  const given = r.decisions?.length ? r.decisions : [{ text: r.blocking ?? "" }];
+  return given.map((d, i) => ({ n: i + 1, text: d.text, recommendation: d.recommendation ?? null, confidence: d.confidence ?? null }));
+}
+
 /** Plans the story: the planner, then the plan check with one revision, then the carryover story. */
 export async function plan(tr: QueueRun, id: string): Promise<void> {
   const { spec } = tr.get(id);
   if (spec.kind === REFILL_KIND) return planRefill(tr, id);
   await tr.checkStop(id, "planning");
-  await checkReady(tr, id);
+  checkReady(tr, id);
+  // A park whose decisions are all answered goes once the story's planning starts.
+  if (parkOf(tr.get(id).life)?.lifted !== undefined) tr.apply({ kind: "park-cleared", id });
   const since = tr.deps.now();
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
   if (!made.ok) await tr.stop(id, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(id);
   tr.deps.log(`run-queue: ${id} planning starts; run worktree ${relative(tr.deps.root, cwd)}`);
-  // A worktree kept from a blocked stop carries no commits, so it catches up with the user's answer on main.
+  // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
+  // answers.
   // One whose branch has commits of its own refuses the fast-forward and stays as it was.
   // The result is ignored on purpose: a refused fast-forward is that case, and the plan starts from the branch as is.
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
@@ -114,8 +132,10 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   const planned = await queueRunPlanned(tr, id, run, cwd);
   if (!planned) return tr.stop(id, `the planner wrote no plan or no result (exit ${run.exit}, log ${run.log})`);
   if (planned.outcome === "blocked") {
-    const where = spec.epic === null ? await decisionOnMain(tr, id, cwd) : await refiningOnMain(tr, id, spec.epic, cwd);
-    await tr.stop(id, `blocking decision before the first phase, in the Open decisions of \`${where}\` on main: ${planned.blocking ?? "see the planner's log"}`, true);
+    // The planner's decisions park the story, or its epic when it has one, in the backlog's store; nothing goes to main.
+    const park: NewPark = { at: tr.deps.now().toISOString(), by: "planner", decisions: plannerDecisions(planned) };
+    if (spec.epic === null) await tr.park(id, park);
+    else await tr.park(id, park, spec.epic.endsWith(".md") ? spec.epic : `${spec.epic}.md`);
   }
   const result = await queueRunChecked(tr, id, cwd, ask, planned, run.session);
   // Before `accept`, whose status commit then carries what planning used, and the hold.
@@ -245,95 +265,15 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
 }
 
 /**
- * A blocked planner's epic moves to refining/ on main, with the Open decisions the planner wrote in the run
- * worktree, in one commit of those two paths alone; the run branch carries neither, so the planner's edit is
- * undone there. Returns the epic's new path.
+ * The story is ready to plan (`docs/meta/procedures/backlog.md#ready-and-next`): a story that is not, such as one whose
+ * epic is parked, ends its slot here with its blocks and no stop or park, as no decision is due; `next` checks it again
+ * at the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`).
  */
-async function refiningOnMain(tr: QueueRun, id: string, epic: string, cwd: string): Promise<string> {
-  const name = epic.endsWith(".md") ? epic : `${epic}.md`;
-  const from = `${EPICS_READY_DIR}/${name}`;
-  const to = `${EPICS_REFINING_DIR}/${name}`;
-  const edited = join(cwd, from);
-  if (!existsSync(edited)) await tr.stop(id, `the planner reported a blocking decision but \`${from}\` is not in the run worktree; read the planner's log`);
-  const root = tr.deps.root;
-  const refused = await tr.onMain(() => {
-    const was = readFileSync(join(root, from), "utf8");
-    const there = existsSync(join(root, to)) ? readFileSync(join(root, to), "utf8") : null;
-    mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
-    writeFileSync(join(root, to), readFileSync(edited, "utf8"));
-    rmSync(join(root, from));
-    const failed = commitOnMain(tr, `${id}: ${name} waits on a user decision, moved to refining`, [from, to]);
-    if (failed === null) return null;
-    // A refused move leaves main as it was: the epic back in ready/, refining/ as it was, neither path staged.
-    writeFileSync(join(root, from), was);
-    if (there === null) rmSync(join(root, to));
-    else writeFileSync(join(root, to), there);
-    return failed + unstage(tr, [from, to]);
-  });
-  if (refused !== null) await tr.stop(id, `the planner reported a blocking decision, but moving \`${from}\` to refining/ on main failed: ${refused}`);
-  const undone = tr.deps.git(cwd, "checkout", "--", from);
-  if (!undone.ok) await tr.stop(id, `\`${from}\` moved to refining/ on main, but undoing the planner's edit of \`${from}\` in the run worktree failed: ${undone.out.trim()}`);
-  return to;
-}
-
-/** `git add` and `git commit` of `paths` alone in the main checkout; null when both pass, else git's message. */
-function commitOnMain(tr: QueueRun, message: string, paths: string[]): string | null {
-  const add = tr.gitMain("add", "--", ...paths);
-  if (!add.ok) return add.out.trim();
-  const commit = tr.gitMain("commit", "-m", message, "--", ...paths);
-  return commit.ok ? null : commit.out.trim();
-}
-
-/** Unstages `paths` in the main checkout after a refused commit: empty when it did, else a note to add to the stop. */
-function unstage(tr: QueueRun, paths: string[]): string {
-  const reset = tr.gitMain("reset", "-q", "--", ...paths);
-  return reset.ok ? "" : `; unstaging ${paths.join(", ")} failed too: ${reset.out.trim()}`;
-}
-
-/**
- * A blocked planner's lone story: the decision the planner wrote into the story's body in the run worktree goes
- * into the story's body on main, with the story's `parked` flag set, in a commit of that file alone, where both keep
- * the story from being ready; the run
- * branch's copy is undone. Returns the story file's path.
- */
-async function decisionOnMain(tr: QueueRun, id: string, cwd: string): Promise<string> {
-  const root = tr.deps.root;
-  const rel = relative(root, storyFile(root, id));
-  const edited = join(cwd, rel);
-  let body: string | null = null;
-  try {
-    body = parseStoryText(readFileSync(edited, "utf8")).body;
-  } catch {
-    body = null;
-  }
-  if (body === null || body === tr.get(id).spec.body) return tr.stop(id, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
-  const decided = body;
-  const refused = await tr.onMain(() => {
-    const was = readFileSync(join(root, rel), "utf8");
-    // The file alone is rewritten: the story's state is its record's, which a park leaves to the stop.
-    writeStoryFile(root, { ...parseStoryFile(id, was, false).file, parked: true, body: decided });
-    const failed = commitOnMain(tr, `${id}: waits on a user decision, in its body`, [rel]);
-    if (failed === null) return null;
-    // A refused commit leaves the story file on main as it was.
-    writeFileSync(join(root, rel), was);
-    return failed + unstage(tr, [rel]);
-  });
-  if (refused !== null) await tr.stop(id, `the planner reported a blocking decision, but writing the decision into \`${rel}\` on main failed: ${refused}`);
-  const undone = tr.deps.git(cwd, "checkout", "--", rel);
-  if (!undone.ok) await tr.stop(id, `the decision is in \`${rel}\` on main, but undoing the planner's edit of \`${rel}\` in the run worktree failed: ${undone.out.trim()}`);
-  return rel;
-}
-
-/**
- * The story is ready to plan (`docs/meta/procedures/backlog.md#ready-and-next`): a resumed story whose epic is still in
- * refining/, or whose decision is still open, stops here with its blocks. A cloud run's story needs no priority, as
- * its launch does not (`cloudReadiness`).
- */
-async function checkReady(tr: QueueRun, id: string): Promise<void> {
+function checkReady(tr: QueueRun, id: string): void {
   const backlog = loadBacklog(tr.deps.root);
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
   const r = tr.mode.readiness(backlog, spec);
-  if (!r.ready) await tr.stop(id, `the story is not ready to plan: ${r.blocks.join("; ")}`, true);
+  if (!r.ready) tr.skip(id, `the story is not ready to plan: ${r.blocks.join("; ")}`);
 }
 
 /**

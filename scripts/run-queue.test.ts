@@ -783,7 +783,7 @@ describe("run-queue loop", () => {
     );
     const solo = w.agents.find((a) => a.role === "planner" && a.id === "solo")!.prompt;
     assert.match(solo, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
-    assert.match(solo, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.match(solo, /The runner parks the story, which keeps it from being ready/);
     assert.deepEqual(
       w.stories().map((s) => s.status),
       ["done", "done", "done"],
@@ -1164,18 +1164,18 @@ describe("run-queue prompts", () => {
     const prompt = plannerPrompt({ ...args, story: { id: "pronouns", epic: "grammar-tables.md" } });
     assert.match(prompt, /Story `[^`]*stories\/pronouns\.md`, of the epic `[^`]*ready\/grammar-tables\.md`/);
     assert.match(prompt, /pronouns\.md/);
-    assert.match(prompt, /Open decisions\*\* in `[^`]*ready\/`, leave the file uncommitted/);
-    assert.match(prompt, /The runner moves the epic to `[^`]*refining\/` on `main`/);
-    assert.match(prompt, /"outcome": "blocked"/);
+    assert.match(prompt, /The runner parks the epic `grammar-tables\.md`/);
+    assert.doesNotMatch(prompt, /refining/);
+    assert.match(prompt, /"outcome": "blocked", "decisions"/);
     assert.match(prompt, /"carryover"/);
     const other = plannerPrompt({ ...args, story: { id: "p", epic: "x" } });
     assert.match(other, /of the epic `[^`]*ready\/x\.md`/);
   });
 
-  it("gives a lone story its body as the whole spec, and the decision goes into that body", () => {
+  it("gives a lone story its body as the whole spec, and the runner parks the story on a decision", () => {
     const prompt = plannerPrompt({ ...args, story: { id: "solo", epic: null } });
     assert.match(prompt, /Story `[^`]*stories\/solo\.md`, a lone story: its body is the whole spec\./);
-    assert.match(prompt, /write it into the story's body under \*\*Open decisions\*\* in `[^`]*stories\/solo\.md`/);
+    assert.match(prompt, /The runner parks the story, which keeps it from being ready/);
     assert.doesNotMatch(prompt, /refining/);
   });
 });

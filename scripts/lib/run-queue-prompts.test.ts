@@ -49,6 +49,27 @@ describe("plannerPrompt beside a story under way", () => {
   });
 });
 
+describe("plannerPrompt's blocked rule", () => {
+  it("asks for each decision in the result file's decisions, with its recommendation and confidence, and no edit of the story", () => {
+    const prompt = plannerPrompt(args);
+    assert.ok(prompt.includes('"outcome": "blocked", "decisions": [{ "text": "<the decision, in Markdown, with its options>", "recommendation": "<the option you recommend, or null>", "confidence": "high" | "medium" | "low" | null }'), prompt);
+    assert.ok(prompt.includes("edit no epic and no story"), prompt);
+    assert.ok(prompt.includes("The runner parks the story, which keeps it from being ready, in the backlog's store"), prompt);
+    assert.doesNotMatch(prompt, /Open decisions|uncommitted|"blocking"/);
+  });
+
+  it("names the epic the runner parks for a story in one, and no move to refining/", () => {
+    const prompt = plannerPrompt({ ...args, story: { id: "second", epic: "big" } });
+    assert.ok(prompt.includes("The runner parks the epic `big.md`, which keeps every story of the epic from being ready"), prompt);
+    assert.doesNotMatch(prompt, /refining/);
+  });
+
+  it("keeps the decisions in the resumed revision's result", () => {
+    const prompt = plannerPrompt({ ...args, ask: { mode: "revise", maxPhases: 3, fresh: false, issues: ["x"], resumed: true } });
+    assert.ok(prompt.includes("or the `blocked` result with its `decisions`, editing no epic and no story."), prompt);
+  });
+});
+
 describe("retroPrompt", () => {
   const sessions = ["s-1", "p-1"];
   const inefficient = ["alpha-phase-P1.md: none"];
