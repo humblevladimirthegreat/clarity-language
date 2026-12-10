@@ -75,6 +75,9 @@
  *                         forced; exits 1 when `origin` does not hold the snapshot afterwards
  *   restore               builds the clone's store from the snapshot, fetched from `origin` when the clone has none;
  *                         it never replaces a store, and exits 1 when it builds none
+ *   doctor                compares the store with the story files, the run worktrees, their branches and plans, and
+ *                         git: prints each mismatch with the command that settles it, nothing on a clean backlog, and
+ *                         exits 1 when one stops the runner (`scripts/lib/backlog-doctor.ts`)
  *
  * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
  * this file only parses flags and prints.
@@ -111,6 +114,7 @@ import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backl
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
+import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
@@ -138,7 +142,8 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- decide <id|epic file> <n> "<answer>" | <n> --accept | --accept-all [--by WHO]
        npm run backlog -- state-log [<id>]
        npm run backlog -- backup
-       npm run backlog -- restore`;
+       npm run backlog -- restore
+       npm run backlog -- doctor`;
 
 /** A story or an epic, as a command names it. */
 type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -174,7 +179,8 @@ export type BacklogArgs =
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
   | { command: "state-log"; of: Subject | null }
   | { command: "backup" }
-  | { command: "restore" };
+  | { command: "restore" }
+  | { command: "doctor" };
 
 const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
@@ -294,6 +300,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
       return { command, write: flags.has("--write") };
     case "backup":
     case "restore":
+    case "doctor":
       allow();
       positionals(0);
       return { command };
@@ -481,7 +488,8 @@ function showLines(backlog: Backlog, id: string): string[] {
     const phases = new Set(state.costs.map((c) => c.phase)).size;
     out.push(`  spent    ${units} unit${units === 1 ? "" : "s"} in ${phases} phase${phases === 1 ? "" : "s"}`);
   }
-  if (state.merge) out.push(`  merge    ${state.merge}`);
+  const end = record.life.status === "finishing" ? record.life.end : undefined;
+  if (end) out.push(`  merge    ${end.step} begun ${end.at} (main ${end.main.slice(0, 12)}, tip ${end.tip.slice(0, 12)})`);
   if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
   if (state.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
   const park = parkOf(record.life);
@@ -887,6 +895,12 @@ export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "vi
   return migrateWrite(root, { views: migrationViews, ...opts });
 }
 
+/** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`. */
+function doctorRun(root: string): { lines: string[]; code: number } {
+  const found = doctor(root);
+  return { lines: found.flatMap(doctorText), code: found.some((l) => l.severity === "stop") ? 1 : 0 };
+}
+
 /** The `--help` text: this file's header comment. */
 const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
 
@@ -922,9 +936,10 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
       store.close();
       return { lines, code };
     }
-    // These six load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
+    // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
     if (args.command === "backup") return backup(root);
     if (args.command === "restore") return restore(root);
+    if (args.command === "doctor") return doctorRun(root);
     if (args.command === "priority") return { lines: setPriority(root, args, env), code: 0 };
     if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
     if (args.command === "decide") return { lines: answerDecisions(root, args, env), code: 0 };

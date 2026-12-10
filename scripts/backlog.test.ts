@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -150,7 +150,7 @@ describe("backlog: parseArgs", () => {
       for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "state-log [<id>]", "decide <id|epic file> <n>", "--accept", "--accept-all"]) {
         assert.ok(help.includes(flag), flag);
       }
-      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "decide", "state-log", "backup", "restore"]) {
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "decide", "state-log", "backup", "restore", "doctor"]) {
         assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
       }
     }
@@ -163,6 +163,37 @@ describe("backlog: parseArgs", () => {
     } finally {
       cleanup();
     }
+  });
+});
+
+describe("backlog: doctor", () => {
+  afterEach(cleanup);
+
+  it("prints nothing and exits 0 on a clean backlog", () => {
+    checkout([story("a"), story("b", { status: "done" })]);
+    assert.deepEqual(cli("doctor"), { lines: [], code: 0 });
+  });
+
+  it("prints a note with its fix and exits 0", () => {
+    checkout([story("d", { status: "done" })]);
+    renameSync(join(root, DONE_STORIES_DIR, "d.md"), join(root, STORIES_DIR, "d.md"));
+    const { lines, code } = cli("doctor");
+    assert.equal(code, 0);
+    assert.deepEqual(lines, [`note folder d: d is done in the store, and its file is in ${STORIES_DIR}/`, `  fix: git mv ${STORIES_DIR}/d.md ${DONE_STORIES_DIR}/d.md`]);
+  });
+
+  it("exits 1 when a line stops the runner", () => {
+    checkout([story("r", { status: "running" })]);
+    const { lines, code } = cli("doctor");
+    assert.equal(code, 1);
+    assert.match(lines.join("\n"), /^stop branch r: r is running in the store, and there is no branch run\/r$/m);
+    assert.match(lines.join("\n"), /^stop worktree r: /m);
+  });
+
+  it("takes no argument or flag", () => {
+    assert.deepEqual(parseArgs(["doctor"]), { command: "doctor" });
+    assert.throws(() => parseArgs(["doctor", "a"]), /takes no argument/);
+    assert.throws(() => parseArgs(["doctor", "--write"]), /takes no `--write`/);
   });
 });
 
@@ -280,6 +311,14 @@ describe("backlog: next, ready, show", () => {
     const out = cli("show", "n").lines;
     assert.equal(out[0], "n: todo, lone, no priority, size 1");
     assert.match(out.at(-1)!, /record +none/);
+  });
+
+  it("shows a finishing story's merge line from its journal entry", () => {
+    checkout([story("f", { status: "finishing" })]);
+    const good = storeFor(root).dump();
+    const end = { step: "verify", main: "0123456789abcdef", tip: "fedcba9876543210", at: "2026-12-01T10:00:00Z" };
+    seedDump(root, { stories: { f: { ...good.stories.f!, life: { status: "finishing", end } } }, epics: good.epics });
+    assert.match(cli("show", "f").lines.join("\n"), /^ {2}merge +verify begun 2026-12-01T10:00:00Z \(main 0123456789ab, tip fedcba987654\)$/m);
   });
 
   it("show --json: the story's file fields, its record and its events, as one JSON object", () => {
