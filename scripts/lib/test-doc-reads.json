@@ -357,7 +357,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-for.test.ts": {
-    "hash": "725f23d2e574",
+    "hash": "0f64565091c3",
     "reads": []
   },
   "scripts/lib/backlog-store-legacy.test.ts": {
@@ -389,7 +389,7 @@
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "0e5699c06d2c",
+    "hash": "848db302b85e",
     "reads": []
   },
   "scripts/lib/brief-procedure.test.ts": {
@@ -1098,7 +1098,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-store.test.ts": {
-    "hash": "88673c93ee8b",
+    "hash": "280c46656f87",
     "reads": []
   },
   "scripts/lib/run-queue-tracked-state.test.ts": {
@@ -1451,7 +1451,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "c499d236cf9b",
+    "hash": "ed9ce547c440",
     "reads": [
       "docs/backlog/done/p.md",
       "docs/backlog/stories/p.md"
