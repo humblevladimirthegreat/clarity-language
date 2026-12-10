@@ -1,23 +1,27 @@
 import assert from "node:assert/strict";
-import type { spawn } from "node:child_process";
+import { type spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { mainCheckout, runCheckout } from "./lib/checkouts.ts";
 
-import { type Story, type StoryState, storyText, writeStory, writeStoryState } from "./lib/backlog.ts";
-import { EPICS_READY_DIR } from "./lib/plan-paths.ts";
+import { type Story, type StoryState, storyText } from "./lib/backlog.ts";
+import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
+import { forgetStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
+import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { type GitResult, git as realGit } from "./lib/run-queue-procs.ts";
-import type { StoryRun } from "./lib/run-queue-life.ts";
+import type { Life, StoryRun } from "./lib/run-queue-life.ts";
 import { type FireResult, fireRoutine, type Routine } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, parseStoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLogPath, type CloudRecord, landingLive, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./lib/run-story-record.ts";
-import { landByHand, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
+import { landByHand, landingCommands, landStory, rewriteStoryFiles, storyPaths, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { headerHelp } from "./lib/run-queue-args.ts";
 import { parseSettings } from "./lib/run-queue-settings.ts";
 import { writeLock } from "./lib/runner-lock.ts";
-import { LANDING_SETTINGS } from "./run-story.ts";
+import { LANDING_SETTINGS, launchRefusal } from "./run-story.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -28,6 +32,36 @@ function lone(id: string, spec: StorySpec = {}): Story {
 }
 
 const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n", ...spec });
+
+/** The ready epic `e.md`'s file, with no priority in it: the store holds that. */
+function putEpic(root: string): void {
+  const epic = join(root, EPICS_READY_DIR, "e.md");
+  mkdirSync(join(epic, ".."), { recursive: true });
+  writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
+}
+
+/** The stories a test put under its root so far, each with the state its record was seeded with. */
+type Known = Map<string, { story: Story; state: StoryState }>;
+
+/**
+ * Puts `list` among the stories of `root` that a test put before (`known`): each one's file, with no state in it, in
+ * the folder its status belongs in, and the store of `root` seeded with a record per story so far, in its state of
+ * `states`, else a plan of one phase for a story planned or running, and with epic `e.md` at priority 1 once it has a file.
+ */
+function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
+  for (const story of list) {
+    const state = states[story.id] ?? (story.status === "planned" || story.status === "running" ? { phases: ["1"], phase: "1" } : {});
+    known.set(story.id, { story, state });
+    for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${story.id}.md`), { force: true });
+    const done = story.status === "done";
+    const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
+  }
+  const all = [...known.values()];
+  const epics = existsSync(join(root, EPICS_READY_DIR, "e.md")) ? { "e.md": 1 } : {};
+  seedRoot(root, all.map((k) => k.story), Object.fromEntries(all.map((k) => [k.story.id, k.state])), epics);
+}
 
 const ROUTINE: Routine = { id: "trig_1", token: "sk-secret" };
 
@@ -79,21 +113,21 @@ const launchArgs = (id: string, extra: { again?: boolean; ceiling?: number | nul
 
 describe("run-story launch", () => {
   let root = mainCheckout("");
+  let known: Known = new Map();
 
   beforeEach(() => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-")));
-    const epic = join(root, EPICS_READY_DIR, "e.md");
-    mkdirSync(join(epic, ".."), { recursive: true });
-    writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    known = new Map();
+    putEpic(root);
+    put(root, known, []);
   });
 
   afterEach(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   });
 
-  const stories = (...list: Story[]): void => {
-    for (const s of list) writeStory(root, s);
-  };
+  const stories = (...list: Story[]): void => put(root, known, list);
 
   const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "session_old", url: "https://claude.ai/code/session_old", fired: "2026-12-06T09:00:00.000Z", watcher: null, ...over });
 
@@ -182,7 +216,7 @@ describe("run-story launch", () => {
     assert.deepEqual(w.fires, []);
 
     rmSync(join(root, "tmp"), { recursive: true, force: true });
-    writeStoryState(root, "s", { stop: { reason: "an open decision", at: "2026-12-06T09:00:00.000Z", parked: true } });
+    seedState(root, "s", { phases: ["1"], phase: "1", stop: { reason: "an open decision", at: "2026-12-06T09:00:00.000Z", parked: true } });
     const v = fakes();
     assert.equal(await launch(root, launchArgs("a"), v.deps), 0);
     assert.deepEqual(v.fires, ["a"]);
@@ -367,7 +401,7 @@ type WatchWorld = {
  * null for no branch), `show` reads `branches` by the tip fetched last, a push of `main` fails when `pushFails`,
  * `merge` runs `mergeFn`, `main` is `ahead` commits past `origin/main`, the routine's fire answers with `fire` (else a
  * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
- * `main`'s copy of the story file says `mainStatus` (none when unset), and the landing's pid is `pid` (777 by default).
+ * The landing's pid is `pid` (777 by default).
  * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
  */
 function watchFakes(o: {
@@ -379,7 +413,6 @@ function watchFakes(o: {
   ahead?: number;
   fire?: () => FireResult;
   onPause?: (n: number) => void;
-  mainStatus?: Story["status"];
   pid?: number;
   lsRemote?: (args: string[]) => GitResult;
   now?: () => Date;
@@ -407,10 +440,6 @@ function watchFakes(o: {
       return { ok: true, out: "" };
     }
     if (cmd === "rev-parse") return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision", reason: "no-such-ref" };
-    if (cmd === "show" && args[1]!.startsWith("main:")) {
-      if (o.mainStatus === undefined || args[1]!.endsWith(".state.json")) return { ok: false, out: "no such path", reason: "other" };
-      return { ok: true, out: storyText(lone("w", { status: o.mainStatus })) };
-    }
     if (cmd === "show") {
       const b = fetched ? o.branches[fetched] : undefined;
       if (!b) return { ok: false, out: "no such path", reason: "other" };
@@ -456,17 +485,24 @@ function watchFakes(o: {
   return { deps, fires, gitCalls, merged, worktrees, lines };
 }
 
+/** The phases of the plan a branch's state names. */
+const PHASES = ["P1", "P2"];
+
 const RETRO: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 1 }] };
 
 describe("run-story watcher", () => {
   let root = mainCheckout("");
+  let known: Known = new Map();
 
   beforeEach(() => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-watch-")));
+    known = new Map();
+    put(root, known, []);
     writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
   });
 
   afterEach(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -476,11 +512,8 @@ describe("run-story watcher", () => {
 
   /** Story `w` held for its sibling `x` of the ready epic `e.md`, with `--ceiling 30`; `x` with `xSpec`. */
   const heldBy = (xSpec: StorySpec = { status: "running" }): NonNullable<CloudRecord["held"]> => {
-    const epic = join(root, EPICS_READY_DIR, "e.md");
-    mkdirSync(join(epic, ".."), { recursive: true });
-    writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
-    writeStory(root, inEpic("w"));
-    writeStory(root, inEpic("x", xSpec));
+    putEpic(root);
+    put(root, known, [inEpic("w"), inEpic("x", xSpec)]);
     const held = { by: ["x"], why: "same epic as x", since: "2026-12-07T09:00:00.000Z", ceiling: 30 };
     writeCloudRecord(root, "w", { session: null, url: null, fired: null, watcher: null, held });
     return held;
@@ -488,7 +521,7 @@ describe("run-story watcher", () => {
 
   it("stays held while its sibling is under way, checking locally, and rewrites by when it changes", async () => {
     const held = heldBy();
-    const w = watchFakes({ tips: [null], branches: {}, ends: 3, onPause: (n) => n === 1 && writeStory(root, inEpic("y", { status: "running" })) });
+    const w = watchFakes({ tips: [null], branches: {}, ends: 3, onPause: (n) => n === 1 && put(root, known, [inEpic("y", { status: "running" })]) });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     assert.deepEqual([w.fires, w.gitCalls], [[], []], "nothing fetched, pushed or fired");
     assert.deepEqual(readCloudRecord(root, "w"), { session: null, url: null, fired: null, watcher: 777, held: { ...held, by: ["x", "y"] } });
@@ -509,7 +542,7 @@ describe("run-story watcher", () => {
 
   it("writes stop and exits 3 without firing when the held story turns not ready", async () => {
     const held = heldBy();
-    const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => writeStory(root, inEpic("w", { after: ["ghost"] })) });
+    const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => put(root, known, [inEpic("w", { after: ["ghost"] })]) });
     assert.equal(await watchStory(root, "w", w.deps), 3);
     assert.deepEqual(w.fires, []);
     const record = readCloudRecord(root, "w")!;
@@ -548,7 +581,7 @@ describe("run-story watcher", () => {
 
   it("writes its pid, waits for the branch, and does nothing on an unchanged tip", async () => {
     writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T11:45:00.000Z", watcher: null });
-    const w = watchFakes({ tips: [null, "aaa", "aaa", "aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1" } } }, ends: 4 });
+    const w = watchFakes({ tips: [null, "aaa", "aaa", "aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phases: PHASES, phase: "P1" } } }, ends: 4 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     assert.equal(w.gitCalls.filter((a) => a[0] === "ls-remote").length, 4);
     assert.equal(w.gitCalls.filter((a) => a[0] === "fetch").length, 1);
@@ -585,15 +618,16 @@ describe("run-story watcher", () => {
     assert.match(readCloudRecord(root, "w")!.stop ?? "", /no run\/w on origin 30 minutes after the fire/);
   });
 
-  it("records a stop naming the file and zod's issue paths for a state file that does not fit its schema", async () => {
+  it("records a stop naming the file and zod's issue paths for a state file that is no lifecycle of the story's status", async () => {
     const state = { phase: 3, spent: [{ step: "retro" }] } as unknown as StoryState;
     for (const status of ["running", "finishing"] as const) {
       writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
       const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status, state } }, ends: 2 });
       assert.equal(await (status === "running" ? watchStory(root, "w", w.deps) : landByHand(root, "w", w.deps)), 3, status);
       const stop = readCloudRecord(root, "w")!.stop ?? "";
-      assert.match(stop, /origin\/run\/w:\S+\/w\.state\.json does not fit the state file's schema: /, status);
-      assert.match(stop, /phase: .*; spent\.0\.points: /, status);
+      assert.match(stop, /origin\/run\/w:\S+\/w\.state\.json does not fit the lifecycle's schema: /, status);
+      assert.match(stop, /spent\.0\.points: /, status);
+      assert.match(stop, /[ ;]phase: /, status);
       assert.equal(w.merged.length, 0);
     }
   });
@@ -603,7 +637,7 @@ describe("run-story watcher", () => {
     const steps: (string | null | undefined)[] = [];
     const seenStep = () => void steps.push(readCloudRecord(root, "w")?.seen?.step);
     const branches = {
-      aaa: { tip: "aaa", status: "running" as const, state: { phase: "P2" } },
+      aaa: { tip: "aaa", status: "running" as const, state: { phases: PHASES, phase: "P2" } },
       ccc: { tip: "ccc", status: "finishing" as const, state: { phase: "P2", spent: [{ step: "P1", points: 2 }] } },
       bbb: { tip: "bbb", status: "finishing" as const, state: RETRO },
     };
@@ -626,7 +660,7 @@ describe("run-story watcher", () => {
     const steps: (string | null | undefined)[] = [];
     const seenStep = () => void steps.push(readCloudRecord(root, "w")?.seen?.step);
     const branches = {
-      aaa: { tip: "aaa", status: "running" as const, state: { phase: "P2" } },
+      aaa: { tip: "aaa", status: "running" as const, state: { phases: PHASES, phase: "P2" } },
       bbb: { tip: "bbb", status: "finishing" as const, state: skipped },
     };
     const w = watchFakes({ tips: ["aaa", "bbb"], branches, ends: 5, onPause: seenStep, mergeFn: async () => seenStep() });
@@ -643,7 +677,7 @@ describe("run-story watcher", () => {
 
   it("exits 3 on a stop recorded on the branch, keeping the record with the stop", async () => {
     const stop = { reason: "phase P1 BLOCKED", at: "2026-12-07T11:00:00.000Z", parked: true };
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 5 });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phases: PHASES, phase: "P1", stop } } }, ends: 5 });
     assert.equal(await watchStory(root, "w", w.deps), 3);
     const record = readCloudRecord(root, "w")!;
     assert.match(record.stop ?? "", /parked on run\/w: phase P1 BLOCKED/);
@@ -654,7 +688,7 @@ describe("run-story watcher", () => {
 
   it("bug M: passes over a stop older than the session, the lost session's, and waits, showing no stop in seen", async () => {
     const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z" };
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 2 });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phases: PHASES, phase: "P1", stop } } }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const record = readCloudRecord(root, "w")!;
     assert.equal(record.stop, undefined);
@@ -663,7 +697,7 @@ describe("run-story watcher", () => {
 
   it("logs no stop in the seen line for a stop older than the session", async () => {
     const stop = { reason: "the session ended", at: "2026-12-07T09:00:00.000Z", parked: true };
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P1", stop } } }, ends: 2 });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phases: PHASES, phase: "P1", stop } } }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
     const seen = w.lines.filter((l) => /run\/w at aaa: status running, phase P1/.test(l));
     assert.deepEqual(seen, ["watch: w run/w at aaa: status running, phase P1"]);
@@ -708,7 +742,7 @@ describe("run-story watcher", () => {
   });
 
   it("--land refuses a branch that is not at finishing", async () => {
-    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phase: "P2" } } } });
+    const w = watchFakes({ tips: ["aaa"], branches: { aaa: { tip: "aaa", status: "running", state: { phases: PHASES, phase: "P2" } } } });
     assert.equal(await landStory(root, "w", w.deps), 2);
     assert.equal(w.merged.length, 0);
     assert.deepEqual(w.worktrees, []);
@@ -770,9 +804,10 @@ describe("run-story watcher", () => {
     assert.deepEqual([retry.merged, retry.worktrees], [[], []]);
     assert.deepEqual(pushes(retry), ["push origin main", "push origin --delete run/w"]);
     assert.equal(readCloudRecord(root, "w"), null);
-    // A watcher that died between the merge and the push: no step recorded, but main says done.
+    // A watcher that died between the merge and the push: no step recorded, but the store says done.
+    put(root, known, [lone("w", { status: "done" })]);
     writeCloudRecord(root, "w", { session: "session_w", url: "https://claude.ai/code/session_w", fired: "2026-12-07T10:00:00.000Z", watcher: null });
-    const died = watchFakes({ tips: ["aaa"], branches, mainStatus: "done" });
+    const died = watchFakes({ tips: ["aaa"], branches });
     assert.equal(await landByHand(root, "w", died.deps), 0);
     assert.deepEqual([died.merged, died.worktrees], [[], []]);
     assert.deepEqual(pushes(died), ["push origin main", "push origin --delete run/w"]);
@@ -783,6 +818,55 @@ describe("run-story watcher", () => {
     assert.equal(await landStory(root, "w", pushed.deps), 0);
     assert.deepEqual(pushes(pushed), ["push origin --delete run/w"]);
     assert.equal(readCloudRecord(root, "w"), null);
+  });
+
+  /** Story `w`'s run as its branch holds it: `finishing`, in `state`. */
+  const onBranch = (state: StoryState, status: Life["status"] = "finishing"): StoryRun => {
+    const { status: _status, ...spec } = lone("w");
+    return { id: "w", spec, life: { ...state, status } as Life };
+  };
+
+  it("brings the story's record to the run its branch holds, as the watcher's commands in the steps' order", () => {
+    const before: StoryState = { spent: [{ step: "plan", points: 1 }], sessions: ["s0"], stops: 1, stop: { reason: "window", at: "2026-12-06T09:00:00.000Z" } };
+    put(root, known, [lone("w")], { w: before });
+    const state: StoryState = {
+      phases: PHASES,
+      phase: "P2",
+      rest: true,
+      finished: ["P1", "P2"],
+      small: true,
+      trimmed: true,
+      costs: [{ phase: "P1", units: 3, delta: 2 }, { phase: "P2", units: 4, delta: 5, model: "opus" }],
+      spent: [{ step: "plan", points: 1 }, { step: "P1", points: 2, usd: 1.5 }, { step: "P2", points: 3 }, { step: "retro", points: 1 }],
+      sessions: ["s0", "s1"],
+      takenUp: "2026-12-07T08:00:00.000Z",
+      cloudLog: ["one", "two"],
+    };
+    const store = storeFor(root);
+    const commands = landingCommands(store.story("w")!.life, onBranch(state));
+    assert.deepEqual(
+      commands.map((c) => c.kind),
+      ["stop-cleared", "planned", "plan-trimmed", "taken-up", "run-started", "phase-ended", "phase-ended", "spend-recorded", "phase-skipped", "phase-skipped", "phase-started", "session-added", "cloud-log-added", "finishing"],
+    );
+    for (const command of commands) assert.deepEqual(store.apply(command, "watcher"), { ok: true, event: store.events().at(-1) }, command.kind);
+    // The record's own count of stops stays: no command carries the branch's.
+    assert.deepEqual(stateOf(root, "w"), { ...state, stops: 1 });
+    assert.equal(store.story("w")!.life.status, "finishing");
+    assert.deepEqual([...new Set(store.events().map((e) => e.by))], ["watcher"]);
+  });
+
+  it("only clears the stop of a record already finishing, starts a story with no record from its plan, and refuses any other", () => {
+    const run = onBranch({ ...RETRO, phases: PHASES, finished: PHASES, refill: { at: "2026-12-01", written: 2, auto: 1 } });
+    const stop = { reason: "verify failed", at: "2026-12-07T11:00:00.000Z" };
+    assert.deepEqual(landingCommands({ status: "finishing", merge: "rebased", stop }, run), [{ kind: "stop-cleared", id: "w" }]);
+    assert.deepEqual(landingCommands({ status: "finishing", merge: "rebased" }, run), []);
+    const fresh = landingCommands(null, run);
+    assert.deepEqual(fresh[0], { kind: "planned", id: "w", phases: PHASES, small: false });
+    assert.deepEqual(fresh.slice(-2), [{ kind: "refill-recorded", id: "w", written: 2, auto: 1 }, { kind: "finishing", id: "w" }]);
+    assert.throws(() => landingCommands({ status: "running", phases: PHASES, phase: "P1", rest: false, finished: [] }, run), /^Error: w is running in the store, not todo, planned or finishing$/);
+    assert.throws(() => landingCommands({ status: "done" }, run), /w is done in the store/);
+    assert.throws(() => landingCommands(null, onBranch({ phases: PHASES, phase: "P1" }, "running")), /w is running on its branch, not finishing/);
+    assert.throws(() => landingCommands(null, onBranch(RETRO)), /w: the run on its branch names no phase/);
   });
 
   it("bug O: gives the landing's merge usable settings, so the runner logs no 'settings file is not usable'", () => {
@@ -837,6 +921,15 @@ describe("run-story watcher", () => {
     assert.equal(realGit(wt, "cat-file", "-e", `run/w:${statePath}`).ok, false);
     assert.equal(run(wt, "status", "--porcelain"), "");
     assert.equal(run(wt, "for-each-ref", "refs/original"), "");
+  });
+});
+
+describe("run-story --cloud", () => {
+  it("refuses with one line naming the story that brings cloud runs back, exit 2, whatever the story", () => {
+    assert.equal(launchRefusal("a"), "run-story: a not launched: cloud runs are off until the story backlog-store-cloud lands; a story marked cloud runs locally meanwhile");
+    const script = fileURLToPath(new URL("./run-story.ts", import.meta.url));
+    const ran = spawnSync(process.execPath, ["--import", "tsx", script, "no-such-story", "--cloud", "--again", "--ceiling", "30"], { cwd: dirname(dirname(script)), encoding: "utf8" });
+    assert.deepEqual([ran.status, ran.stdout], [2, `${launchRefusal("no-such-story")}\n`], ran.stderr);
   });
 });
 

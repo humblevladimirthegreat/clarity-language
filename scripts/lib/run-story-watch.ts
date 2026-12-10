@@ -11,11 +11,12 @@
 // this file comes in through `WatchDeps`, so tests need no network.
 import type { RunCheckout } from "./checkouts.ts";
 import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
-import { stateFileSchema } from "./backlog-schemas.ts";
+import type { Command } from "./backlog-commands.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
-import { parseRun, type StoryRun } from "./run-queue-life.ts";
+import { type Life, parseRun, saveParts, type StoryRun } from "./run-queue-life.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { fireStory, launchBlock } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
@@ -70,8 +71,9 @@ export type Branch = { tip: string; spec: Story; state: StoryState };
 
 /**
  * Fetches `run/<id>` from `origin` and reads its story file and state file; a string names what failed, which a later
- * fetch may mend. A state file that is not JSON or does not fit `stateFileSchema` is a `stop`, naming the file and
- * zod's issue paths: the session wrote a state no runner can read.
+ * fetch may mend. A state file that is not JSON, or that with the story file's status is no lifecycle a story can be
+ * in (`parseRun`), is a `stop`, naming the file and zod's issue paths: the session wrote a state no runner can read.
+ * A branch with no state file reads as an empty state, unchecked.
  */
 function readBranch(root: string, id: string, deps: WatchDeps): Branch | string | { stop: string } {
   const ref = `origin/run/${id}`;
@@ -98,12 +100,14 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
     } catch (e) {
       return { stop: `${ref}:${statePath} is not JSON: ${(e as Error).message}` };
     }
-    const parsed = stateFileSchema.safeParse(data);
-    if (!parsed.success) {
-      const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
-      return { stop: `${ref}:${statePath} does not fit the state file's schema: ${issues.join("; ")}` };
+    const { status, ...rest } = spec;
+    const life = typeof data === "object" && data !== null && !Array.isArray(data) ? { ...data, status } : data;
+    const parsed = parseRun(root, id, { id, spec: rest, life });
+    if (!parsed.ok) {
+      const at = parsed.problem.file.endsWith(".state.json") ? statePath : storyPath;
+      return { stop: `${ref}:${at} does not fit the lifecycle's schema: ${parsed.problem.issues.join("; ")}` };
     }
-    state = parsed.data;
+    state = saveParts(parsed.run).state;
   }
   return { tip: tip.out.trim(), spec, state };
 }
@@ -111,6 +115,59 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
 /** Whether the branch is ready to land: `finishing`, with the retro recorded in `spent`. */
 function landable(b: Branch): boolean {
   return b.spec.status === "finishing" && (b.state.spent ?? []).some((e) => e.step === "retro");
+}
+
+/** `spent` without the entries it starts with that `have` starts with too. */
+function past<T>(spent: readonly T[], have: readonly T[]): T[] {
+  let same = 0;
+  while (same < spent.length && same < have.length && JSON.stringify(spent[same]) === JSON.stringify(have[same])) same++;
+  return spent.slice(same);
+}
+
+/**
+ * The commands that bring story `run.id`'s record, at `main` (null for a story with no record), to `run`, the
+ * `finishing` run its branch holds, so the runner's `merge` reads it from the store: the steps the cloud run took,
+ * sent again in their order. A record that is `todo` or `planned` is planned, started, given the branch's phases
+ * finished, its usage past what the record has, its sessions, its refill and its log, and set `finishing`; a stop or a
+ * hold on it is cleared first. A record already `finishing` (a landing whose merge stopped) only has its stop cleared,
+ * so the merge goes on from the step it recorded. Throws for a branch that is not `finishing` or names no phase, and
+ * for a record that is `running` or `done`.
+ *
+ * Not carried, since no command sets them: the count of stops, a phase cost whose phase has no usage entry of its
+ * name, and the dates of the refill and of a hold, which become the landing's.
+ */
+export function landingCommands(main: Life | null, run: StoryRun): Command[] {
+  const { id, life } = run;
+  if (life.status !== "finishing") throw new Error(`${id} is ${life.status} on its branch, not finishing`);
+  const at: Life = main ?? { status: "todo" };
+  if (at.status === "finishing") return at.stop ? [{ kind: "stop-cleared", id }] : [];
+  if (at.status !== "todo" && at.status !== "planned") throw new Error(`${id} is ${at.status} in the store, not todo, planned or finishing`);
+  const phases = life.phases ?? [];
+  if (!phases.length) throw new Error(`${id}: the run on its branch names no phase`);
+  const commands: Command[] = [];
+  if (at.stop) commands.push({ kind: "stop-cleared", id });
+  if (at.held) commands.push({ kind: "hold-lifted", id });
+  commands.push({ kind: "planned", id, phases, small: life.small === true, ...(life.carryover !== undefined ? { carryover: life.carryover } : {}) });
+  if (life.trimmed && !(at.status === "planned" && at.trimmed)) commands.push({ kind: "plan-trimmed", id });
+  if (life.takenUp !== undefined && at.takenUp === undefined) commands.push({ kind: "taken-up", id, at: life.takenUp });
+  commands.push({ kind: "run-started", id });
+  // A phase's cost goes with the first usage entry of the phase's name, as the phase's end recorded the two.
+  const costs = [...(life.costs ?? [])];
+  for (const spent of past(life.spent ?? [], at.spent ?? [])) {
+    const cost = costs.findIndex((c) => c.phase === spent.step);
+    if (cost < 0) commands.push({ kind: "spend-recorded", id, spent });
+    else commands.push({ kind: "phase-ended", id, spent, cost: costs.splice(cost, 1)[0]!, next: null });
+  }
+  const finished = life.finished ?? [];
+  finished.forEach((name, i) => commands.push({ kind: "phase-skipped", id, finished: name, next: i === finished.length - 1 ? (life.phase ?? null) : null }));
+  if (life.rest) commands.push({ kind: "phase-started", id });
+  for (const session of life.sessions ?? []) if (!at.sessions?.includes(session)) commands.push({ kind: "session-added", id, session });
+  if (life.refill) commands.push({ kind: "refill-recorded", id, written: life.refill.written, auto: life.refill.auto });
+  if (life.cloudLog?.length) commands.push({ kind: "cloud-log-added", id, lines: life.cloudLog, max: life.cloudLog.length });
+  commands.push({ kind: "finishing", id });
+  if (life.held) commands.push({ kind: "held", id, for: life.held.by, paths: life.held.paths, why: life.held.why });
+  if (life.merge) commands.push({ kind: "merge-step", id, step: life.merge });
+  return commands;
 }
 
 /** Writes `stop` into story `id`'s cloud record, when it still has one. */
@@ -171,8 +228,8 @@ export function rewriteStoryFiles(cwd: string, id: string, git: WatchDeps["git"]
  * story, a hand `--land` and a watcher, never run at once: while another landing's pid is alive it refuses (exit 2);
  * a lock whose pid is dead it takes over. Each step after the branch's merge is written into the record's `landing`
  * (`merged`, `pushed`, `branch-deleted`), and a landing goes on after the step recorded. With no step recorded but
- * `main` saying the story is `done` (a landing that died before writing it), it goes on after the merge too, so a
- * second landing never merges again.
+ * the backlog's store saying the story is `done` (a landing that died before writing it), it goes on after the merge
+ * too, so a second landing never merges again.
  */
 export async function landStory(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number> {
   const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
@@ -182,7 +239,7 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   }
   if (lock.tookOver !== null) deps.log(`watch: ${id} took over the landing lock of pid ${lock.tookOver || "none"}, which is not alive`);
   try {
-    const done = readCloudRecord(root, id)?.landing ?? (mainSaysDone(root, id, deps) ? "merged" : null);
+    const done = readCloudRecord(root, id)?.landing ?? (mainSaysDone(root, id) ? "merged" : null);
     if (done !== null) deps.log(`watch: ${id} main holds the merge already (landing step ${done}); going on after it`);
     else {
       const code = await mergeBranch(root, id, deps, read);
@@ -195,16 +252,9 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   }
 }
 
-/** Whether `main`'s copy of story `id`'s file says `done`: a landing merged it before. */
-function mainSaysDone(root: string, id: string, deps: WatchDeps): boolean {
-  const [storyPath] = storyPaths(id);
-  const text = deps.gitRaw(root, "show", `main:${storyPath}`);
-  if (!text.ok) return false;
-  try {
-    return storyFront(parseStoryText(text.out.endsWith("\n") ? text.out : `${text.out}\n`).front).status === "done";
-  } catch {
-    return false;
-  }
+/** Whether the backlog's store says story `id` is `done`: a landing merged it before. */
+function mainSaysDone(root: string, id: string): boolean {
+  return storeFor(root).story(id)?.life.status === "done";
 }
 
 /** Writes the landing's last step done into story `id`'s cloud record, when it still has one. */

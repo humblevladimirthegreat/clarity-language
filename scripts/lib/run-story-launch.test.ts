@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { type spawn, spawnSync } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
-import { loadBacklog, type Story, writeStory, writeStoryState } from "./backlog.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
+import { type StoryFile, storyFileText } from "./backlog-files.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./run-queue-procs.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
@@ -23,6 +26,29 @@ function lone(id: string, spec: StorySpec = {}): Story {
 }
 
 const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n", ...spec });
+
+/** The stories a test put under its root so far, each with the state its record was seeded with. */
+type Known = Map<string, { story: Story; state: StoryState }>;
+
+/**
+ * Puts `list` among the stories of `root` that a test put before (`known`): each one's file, with no state in it, in
+ * the folder its status belongs in, and the store of `root` seeded with a record per story so far, in its state of
+ * `states`, else a plan of one phase for a story planned or running, and with each ready epic's file at priority 1.
+ */
+function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
+  for (const story of list) {
+    const state = states[story.id] ?? (story.status === "planned" || story.status === "running" ? { phases: ["1"], phase: "1" } : {});
+    known.set(story.id, { story, state });
+    for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${story.id}.md`), { force: true });
+    const done = story.status === "done";
+    const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
+  }
+  const all = [...known.values()];
+  const epics = Object.fromEntries(readdirSync(join(root, EPICS_READY_DIR)).map((name) => [name, 1]));
+  seedRoot(root, all.map((k) => k.story), Object.fromEntries(all.map((k) => [k.story.id, k.state])), epics);
+}
 
 type World = { deps: LaunchDeps; fires: string[]; gitCalls: string[][]; spawns: string[][]; lines: string[] };
 
@@ -65,21 +91,23 @@ const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "se
 
 describe("run-story launch checks", () => {
   let root = mainCheckout("");
+  let known: Known = new Map();
 
   beforeEach(() => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-launch-")));
+    known = new Map();
     const epic = join(root, EPICS_READY_DIR, "e.md");
     mkdirSync(join(epic, ".."), { recursive: true });
-    writeFileSync(epic, "# e.md\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
+    put(root, known, []);
   });
 
   afterEach(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   });
 
-  const stories = (...list: Story[]): void => {
-    for (const s of list) writeStory(root, s);
-  };
+  const stories = (...list: Story[]): void => put(root, known, list);
 
   /** Makes `root` a git checkout on `main` with everything in it committed. */
   const commitAll = (): void => {
@@ -122,15 +150,13 @@ describe("run-story launch checks", () => {
   });
 
   it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
-    for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n`);
+    for (const name of ["f.md", "g.md", "h.md"]) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n\n## Problem\n`);
     const held = { held: { by: "x", paths: ["src/a.ts"], why: "footprint" as const, at: "2026-12-07" } };
     // Each candidate `c<n>` shares its epic with one story under way, `x` (a lone story the runner carries on) apart.
-    stories(lone("x", { status: "running" }), inEpic("c1"), inEpic("h1"), inEpic("c2", { epic: "f.md" }), inEpic("h2", { epic: "f.md", status: "running" }));
-    stories(inEpic("c3", { epic: "g.md" }), inEpic("s3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" }), inEpic("s4", { epic: "h.md", status: "running" }));
-    writeStoryState(root, "h1", held);
-    writeStoryState(root, "h2", held);
-    writeStoryState(root, "s3", { stop: { reason: "window", at: "2026-12-05" } });
-    writeStoryState(root, "s4", { phase: "P2", stop: { reason: "a dirty worktree", at: "2026-12-05" } });
+    const plan = { phases: ["P1", "P2"], phase: "P2" };
+    const states: Record<string, StoryState> = { h1: held, h2: { ...plan, ...held }, s3: { stop: { reason: "window", at: "2026-12-05" } }, s4: { ...plan, stop: { reason: "a dirty worktree", at: "2026-12-05" } } };
+    const under = [lone("x", { status: "running" }), inEpic("h1"), inEpic("h2", { epic: "f.md", status: "running" }), inEpic("s3", { epic: "g.md" }), inEpic("s4", { epic: "h.md", status: "running" })];
+    put(root, known, [...under, inEpic("c1"), inEpic("c2", { epic: "f.md" }), inEpic("c3", { epic: "g.md" }), inEpic("c4", { epic: "h.md" })], states);
     const backlog = loadBacklog(root);
     const holdOf = (id: string) => {
       const block = launchBlock(root, backlog, id);
