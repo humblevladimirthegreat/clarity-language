@@ -9,10 +9,9 @@ import { mainCheckout } from "./checkouts.ts";
 import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
-import { cloudRecordPath } from "./run-story-record.ts";
 
 let root = mainCheckout("");
 
@@ -301,17 +300,49 @@ describe("run-queue status", () => {
     assert.deepEqual(statusLines(load(), noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
   });
 
-  it("shows a story whose cloud record does not parse as unusable, with why, in the view and on its `--status` line", () => {
-    const backlog = checkout();
-    const file = cloudRecordPath(root, "z");
-    mkdirSync(join(file, ".."), { recursive: true });
-    writeFileSync(file, "{");
+  it("shows a story in the cloud as its record's `cloud` says: running, held, or stopped, and no other story", () => {
+    checkout();
+    put(lone("h", { priority: 3 }));
+    put(lone("w", { priority: 4 }));
+    put(lone("x", { priority: 5 }));
+    seedCloud(root, "z");
+    seedCloud(root, "h", { held: { by: ["z"], why: "z is in the cloud", since: "2026-12-01T00:00:00Z", ceiling: null } });
+    seedCloud(root, "w", { stop: "the session ended with no retro" });
+    seedCloud(root, "x", { held: { by: ["z"], why: "z is in the cloud", since: "2026-12-01T00:00:00Z", ceiling: null }, stop: "the routine did not fire" });
+    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    assert.deepEqual(
+      ["z", "h", "w", "x", "a"].map((id) => [stories.get(id)!.cloud, stories.get(id)!.cloudError, stories.get(id)!.cloudBlock]),
+      [["running", null, null], ["held", null, null], ["stopped", null, null], ["stopped", null, null], [null, null, null]],
+    );
+  });
+
+  it("shows a cloud story's status, phase and stop as its last copy left them, in the view and on its `--status` line", () => {
+    checkout();
+    put(lone("c", { status: "running", priority: 3 }), { ...PLAN });
+    put(lone("f", { status: "running", priority: 4 }), { ...PLAN });
+    seedCloud(root, "c", { tip: "abc", copied: "2026-12-02T00:00:00Z" });
+    seedCloud(root, "f", { tip: "def", copied: "2026-12-02T00:00:00Z" });
+    // The copy of a branch replaces the lifecycle and leaves the record's `cloud` as it was.
+    seedState(root, "c", { phases: ["P1", "P2"], phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T12:00:00Z" } });
+    seedState(root, "f", { phases: ["P1", "P2"], phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] }, "finishing");
+    const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
-    const z = stories.get("z")!;
-    assert.equal(z.cloud, "unusable");
-    assert.match(z.cloudError ?? "", /z\.json is not usable: /);
-    assert.deepEqual([stories.get("a")!.cloud, stories.get("a")!.cloudError], [null, null]);
-    const line = statusLines(backlog, noLedger()).find((l) => l.startsWith("  z:"))!;
-    assert.equal(line, `  z: todo; ready; cloud record unusable: ${z.cloudError}`);
+    const shape = (id: string) => [stories.get(id)!.status, stories.get(id)!.phase, stories.get(id)!.rest, stories.get(id)!.stop, stories.get(id)!.cloud];
+    assert.deepEqual(shape("c"), ["running", "P2", true, { reason: "the verify failed", parked: false }, "running"]);
+    assert.deepEqual(shape("f"), ["finishing", "P2", false, null, "running"]);
+    assert.deepEqual(
+      statusLines(backlog, noLedger()).filter((l) => /^ {2}[cf]:/.test(l)),
+      ["  c: stopped at P2: the verify failed; blocked status running", "  f: retro; blocked status finishing"],
+    );
+  });
+
+  it("throws the store's error for a record whose `cloud` does not parse, and never shows a cloud story as unusable", () => {
+    checkout();
+    const good = seedRoot(root, world.stories, world.states, world.epics).dump();
+    seedDump(root, { stories: { ...good.stories, z: { ...(good.stories["z"] as object), cloud: { session: 1 } } }, epics: good.epics });
+    const backlog = load();
+    const refusal = { name: "StoreRecordError", message: /^the stored story z is not valid: / };
+    assert.throws(() => backlogView(backlog, noLedger()), refusal);
+    assert.throws(() => statusLines(backlog, noLedger()), refusal);
   });
 });
