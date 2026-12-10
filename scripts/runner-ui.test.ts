@@ -168,6 +168,7 @@ describe("runner-ui server", () => {
     const status = await send("GET", "/api/status");
     assert.equal(status.status, 200);
     assert.equal(JSON.parse(status.text).running, false);
+    assert.deepEqual(JSON.parse(status.text).doctor, []);
     const backlog = await send("GET", "/api/backlog");
     assert.equal(backlog.status, 200);
     assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
@@ -745,6 +746,32 @@ describe("runner-ui server", () => {
     assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
   });
 
+  it("answers /api/status with the doctor's lines, run at most once a minute and cached between", async () => {
+    let at = Date.parse("2026-12-10T09:00:00.000Z");
+    const own = await createRunnerUi({ root, port: 0, now: () => new Date(at) });
+    const first = ui;
+    ui = own;
+    try {
+      const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor;
+      assert.deepEqual(await doctor(), [], "a clean backlog has no lines");
+      at += 60_000;
+      // A record with no story file: the doctor names the command that brings the file back.
+      const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+      seedRoot(root, [lone]);
+      const lines = await doctor();
+      assert.deepEqual(lines.map((l) => [l.check, l.subject, l.severity]), [["story-file", "lone", "note"]]);
+      assert.match(lines[0]!.fix, /^git checkout /);
+      put([lone]);
+      at += 59_999;
+      assert.deepEqual(await doctor(), lines, "within the minute, the cached lines");
+      at += 1;
+      assert.deepEqual(await doctor(), [], "a minute on, the doctor runs again");
+    } finally {
+      ui = first;
+      await own.close();
+    }
+  });
+
   it("answers /api/status with the store's error, naming the record, when a record does not parse", async () => {
     // No story file is the record's, so nothing on the page asks for it: the status still refuses.
     seedDump(root, { stories: { "s-bad": { life: "nope" } } });
@@ -951,12 +978,12 @@ describe("runner-ui page", () => {
   };
   const story: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: null, cloudBlock: null };
 
-  it("badges a held record held, and one with a stop stopped at its stage", () => {
+  it("badges a held record held, and one with a stop stopped at its stage, a `parked …` stop with no park included", () => {
     assert.deepEqual(cloudStep(held), { word: "held", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
     assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), { word: "stopped at starting", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
     assert.deepEqual(cloudStep(fired), { word: "starting", tone: null, title: "status: not read yet" });
     const seen = { tip: "abc", status: "running", phase: "P2", stop: null, at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudStep({ ...fired, seen, stop: "parked on run/lone: ask" }), { word: "parked at P2", tone: "warn", title: "status: running" });
+    assert.deepEqual(cloudStep({ ...fired, seen, stop: "parked on run/lone: ask" }), { word: "stopped at P2", tone: "warn", title: "status: running" });
   });
 
   it("badges a record fired again by its branch's phase, not the stop its branch still carries", () => {
@@ -1076,12 +1103,12 @@ describe("runner-ui page", () => {
     assert.equal(epicSummary([{ ...backlog, status: "planned" }, { ...backlog, id: "f", status: "finishing" }, todo], []), "3 stories · 2 running, 1 todo · ~4 units (1 unsized) · spend $3.00");
   });
 
-  it("reads a cloud story's park as parked, its parked stop giving way, and a slot's park in its backlog cell", () => {
+  it("reads a cloud story's park as parked, a `parked …` stop giving way to it, and a slot's park in its backlog cell", () => {
     const record: CloudView = { id: "c", session: "s", url: null, fired: "2026-12-10T09:00:00Z", watcher: null, watching: true, seen: { tip: "t", status: "running", phase: "P1", stop: null, at: "2026-12-10T09:05:00Z" } };
     const park = { decisions: [{}] };
     assert.match(cloudStep({ ...record, park }).word, /^parked/);
     assert.doesNotMatch(cloudStep({ ...record, park, stop: "parked on decision 1" }).word, /stopped/);
-    assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^parked/);
+    assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^stopped/, "with no park, a stop like any other");
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
     assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
     const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, park };
@@ -1098,14 +1125,14 @@ describe("runner-ui page", () => {
       ["epic", [{ text: "e" }]],
       ["park", [{ text: "2 decisions, 1 answered", tone: "warn" }]],
     ]);
-    const stop = { reason: "verify failed", parked: false };
+    const stop = { reason: "verify failed" };
     const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
     assert.equal(both.stage.word, "parked and stopped at 2 / 2");
     assert.deepEqual(both.rows.slice(1), [
       ["park", [{ text: "1 decision", tone: "warn" }]],
       ["stop", [{ text: "verify failed", tone: "warn" }]],
     ]);
-    assert.equal(stopText({ reason: "ask", parked: true }), "ask", "no `(parked)` on a stop");
+    assert.equal(stopText({ reason: "ask" }), "ask");
   });
 
   it("shows a stopped or held slot story in its backlog cell as its card does, not by its phase alone", () => {
@@ -1121,7 +1148,7 @@ describe("runner-ui page", () => {
       held: null,
     };
     const backlog = { status: "running" };
-    const stopped = { ...slot, stop: { reason: "verify failed", parked: false } };
+    const stopped = { ...slot, stop: { reason: "verify failed" } };
     const held = { ...slot, held: { by: "sib", paths: ["src/a.ts"] } };
     for (const [one, word] of [
       [stopped, "stopped at 2 / 2"],

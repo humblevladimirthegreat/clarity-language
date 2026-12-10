@@ -9,8 +9,8 @@ import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
 
 // ---- The shapes read ----
 
-/** A story's stop as the API gives it: its reason and whether it is parked (a stop from before parks had their own field). */
-export type Stop = { reason: string; parked: boolean };
+/** A story's stop as the API gives it: its reason. A park is a field of its own, not a stop. */
+export type Stop = { reason: string };
 
 /** What a story card reads of a runner slot (the API's `RunnerSlot`). */
 export type CardSlot = {

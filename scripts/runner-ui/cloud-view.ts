@@ -83,8 +83,8 @@ export function isHeldView(record: CloudView): boolean {
 }
 
 /**
- * A cloud story's stage, as `storyStage` gives a local one: from its park, its stop that counts (`effectiveStop`; parked
- * when it reads `parked …` and the record has no park, and none beside a park), its launch's hold (held for the stories
+ * A cloud story's stage, as `storyStage` gives a local one: from its park, its stop that counts (`effectiveStop`; none
+ * when it reads `parked …` beside a park), its launch's hold (held for the stories
  * it waits on, with the reason) and its branch's status, end step and phase as the watcher last read them (`starting`
  * before the first read).
  */
@@ -98,7 +98,7 @@ export function cloudStep(record: CloudView): Stage {
     phase: record.seen?.phase ?? null,
     rest: false,
     // A `parked …` stop gives way to the park, which says the same.
-    stop: stop === null || (park && parkedWord) ? null : { parked: parkedWord },
+    stop: stop === null || (park && parkedWord) ? null : { reason: stop },
     park,
     held: record.held ? { by: record.held.by.join(", "), paths: [record.held.why] } : null,
     idle: false,
@@ -140,8 +140,8 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 
 // ---- The backlog row ----
 
-/** A slot story's stop as the runner's status gives it: its reason and whether it is parked. */
-export type LiveStop = { reason: string; parked: boolean };
+/** A slot story's stop as the runner's status gives it: its reason. */
+export type LiveStop = { reason: string };
 
 /** A slot story's hold as the runner's status gives it: the story it waits for and the paths they share. */
 export type LiveHold = { by: string; paths: readonly string[] };

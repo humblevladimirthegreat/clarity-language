@@ -60,6 +60,9 @@ type RunnerSlot = {
   skipRetro: boolean;
 };
 
+/** One of the backlog doctor's lines: a mismatch between the store and the files or git, and the command that settles it. */
+type DoctorLine = { check: string; subject: string; problem: string; fix: string; severity: "stop" | "note" };
+
 type RunnerStatus = {
   running: boolean;
   pid: number | null;
@@ -89,6 +92,8 @@ type RunnerStatus = {
   backupBehind: number | null;
   /** The shell command the launcher runs at the runner's next reload, and when it was set; null with none. */
   reloadCommand: { command: string; setAt: string } | null;
+  /** The backlog doctor's lines, run at most once a minute; empty with none. */
+  doctor?: DoctorLine[];
 };
 
 /** A slot as the API gives it: the park it waits on is `{ on, park }`. */
@@ -330,7 +335,8 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, with a `code` row in amber after the
- * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
+ * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
+ * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
  * (`parkPanel`).
@@ -355,7 +361,21 @@ function renderStatus(status: RunnerStatus): void {
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
-  statusBox.replaceChildren(head, cards, fields([["merged", merged]]));
+  statusBox.replaceChildren(head, ...doctorBlock(status.doctor ?? []), cards, fields([["merged", merged]]));
+}
+
+/**
+ * The backlog doctor's lines, above the cards: each mismatch, red for one the runner stops on and amber for a note,
+ * with the command that settles it under it. Nothing when there are none.
+ */
+function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
+  if (lines.length === 0) return [];
+  const box = el("div", "doctor");
+  for (const line of lines) {
+    const problem = el("div", line.severity === "stop" ? "error" : "warn", `${line.check} ${line.subject}: ${line.problem}`);
+    box.append(el("div", "doctor-line", problem, el("div", "muted", "fix: ", el("code", undefined, line.fix))));
+  }
+  return [box];
 }
 
 /** The status words for the settings file's `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
