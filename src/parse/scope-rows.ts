@@ -14,6 +14,7 @@ import type { FrameFamily, FrameKeyRow } from "./scope.js";
 
 /** A table entry whose value comes from the grammar files. */
 export const FROM_ROWS = "fromRows";
+/** The type of the `FROM_ROWS` marker a table entry holds in place of its value. */
 export type FromRows = typeof FROM_ROWS;
 
 /** A cite's anchor, which names its page (`page.md#id`); a bare `id` or `#id` is an error at load. */

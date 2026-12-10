@@ -5,6 +5,7 @@
  */
 import type { OverlayKind } from "../lexicon-search.js";
 
+/** Where a graded `/th/` stance sits on the settled-to-passing scale. */
 export type StanceGrade = "settled" | "middle" | "passing";
 
 /** The grade each scale ending names. */
