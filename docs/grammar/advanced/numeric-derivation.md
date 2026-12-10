@@ -568,7 +568,7 @@ The ending on the whole word works as on any numeric prefix: `-m` for the root's
 - `+0e-xROOT`, sterile grain: `zramowuxeguyom`, *sterile hope*
 - `+0eKxROOT`, zero at the 10^K place: `zrawubayamoxobevam`, *a problem measured as zero to the tenths*
 
-Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo` is the exponent's own digit, right after `wa`, and there is no mantissa. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
+Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo` is the exponent's own digit, right after `wa`, and there is no mantissa. Bare `grawamol` (`g+e0`) is instead [a bare order of magnitude](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
 On a free number, `+0e-1` is zero measured to the tenths. Before a root, the same bodies measure the kind as zero, or leave a residue of it, at that place.
 

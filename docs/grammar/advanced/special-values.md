@@ -32,7 +32,7 @@ English has words for amounts and places past ordinary counting: *infinitely man
 
 A word has only one such group, and that group takes no percent closer. All three kinds keep their meaning as a stance, where they say how sure you are.
 
-In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless means no power digits after that mark. The bare or asserting `e0` writes the power `0`, so it is not digitless ([a bare order of magnitude](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
+In writing, `e` stands for spoken `wa`, and `e-` for spoken `wu`. Digitless means no power digits after that mark. An `e0`, bare (`g+e0`) or after a mantissa (`g+3e0`), writes the power `0`, so it is not digitless ([a bare order of magnitude](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra` for a positive amount, `ru` for a negative one, `ro` for a rank. A code has no magnitude, so it takes no exponent.
 
 ### Special values {#special-values}
 <a id="extremum-digitless"></a>
