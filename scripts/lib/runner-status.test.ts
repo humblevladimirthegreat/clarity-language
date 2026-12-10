@@ -248,6 +248,26 @@ describe("runner-status", () => {
       assert.match(lines[2]!, /^load at /);
     });
 
+    it("counts the snapshots origin lacks, and shows them on their own line before the load line when above 0", () => {
+      writeSamples(sample("2026-12-06T10:05:00.000Z"));
+      const asked: string[] = [];
+      const s = runnerStatus(root, {}, 0, { backupBehind: (r) => (asked.push(r), 2) });
+      assert.deepEqual(asked, [root]);
+      assert.equal(s.backupBehind, 2);
+      const lines = runnerLine(s).split("\n");
+      assert.equal(lines.length, 3);
+      assert.equal(lines[1], "backlog backup: origin is 2 snapshots behind");
+      assert.match(lines[2]!, /^load at /);
+      assert.equal(runnerLine({ ...s, backupBehind: 1 }).split("\n")[1], "backlog backup: origin is 1 snapshot behind");
+    });
+
+    it("gives no backup line when origin lacks no snapshot, or the clone has none", () => {
+      // The test's folder is no git repo, so the real count finds no snapshot.
+      const s = runnerStatus(root, {}, 0);
+      assert.equal(s.backupBehind, null);
+      for (const backupBehind of [null, 0]) assert.doesNotMatch(runnerLine({ ...s, backupBehind }), /backlog backup/);
+    });
+
     it("gives no stale-code note and no line for a lock without one", () => {
       const s = runnerStatus(root, {}, 0);
       assert.equal(s.staleCode, null);

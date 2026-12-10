@@ -72,6 +72,8 @@ type RunnerStatus = {
   staleCode: { by: string; files: string[]; line: string } | null;
   /** The `stopAfter` story the runner saw under way, which holds new stories until the slots empty; null otherwise. */
   stopAfterFired: string | null;
+  /** How many snapshots of the backlog's store `origin` lacks, after a backup whose push failed; null with no snapshot. */
+  backupBehind: number | null;
 };
 
 type BacklogStoryView = {
@@ -303,7 +305,7 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, with a `code` row in amber after the
- * load while the runner's code is stale, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
+ * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
  * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows.
  */
@@ -316,6 +318,8 @@ function renderStatus(status: RunnerStatus): void {
     ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
+  const behind = status.backupBehind ?? 0;
+  if (behind > 0) rows.push(["backup", el("span", "warn", `origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`)]);
   for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
   if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
   if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
@@ -448,7 +452,7 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
 /**
  * Story `id`'s **Skip retro** button, on its card, in its backlog row and in the story viewer, pressed while its
  * `skipRetro` is set (none for a `done` story): a press writes the other value through `POST /api/control/skip-retro`,
- * which commits the story file, and shows the answer, a refusal (its retro already recorded) included.
+ * which sends the store a command and commits nothing, and shows the answer, a refusal (its retro already recorded) included.
  */
 function skipRetroButton(id: string, on: boolean, status: string | null): HTMLButtonElement | null {
   if (status === "done") return null;

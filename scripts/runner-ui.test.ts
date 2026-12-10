@@ -8,11 +8,12 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
-import { type BacklogStore, forgetStore } from "./lib/backlog-store-for.ts";
-import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
+import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
+import { seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { cloudRecordPath, landingLockPath, readCloudRecord, writeCloudRecord, type CloudRecord } from "./lib/run-story-record.ts";
+import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark, type WatchDeps, watchStory } from "./lib/run-story-watch.ts";
 import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
 import {
   backlogWhere,
@@ -633,6 +634,198 @@ describe("runner-ui server", () => {
     rmSync(lock);
     await send("GET", "/api/status");
     assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
+  });
+
+  it("answers /api/status with the store's error, naming the record, when a record does not parse", async () => {
+    // No story file is the record's, so nothing on the page asks for it: the status still refuses.
+    seedDump(root, { stories: { "s-bad": { life: "nope" } } });
+    const got = await send("GET", "/api/status");
+    assert.equal(got.status, 500);
+    const body = JSON.parse(got.text) as { ok: boolean; message: string };
+    assert.equal(body.ok, false);
+    assert.match(body.message, /^the stored story s-bad is not valid: /);
+    assert.ok(logged.some((l) => l.startsWith("GET /api/status threw: ")), "the throw is in the terminal log");
+  });
+
+  describe("a store at another version", () => {
+    /** A store whose every call throws as a clone's store at `stored` does under code at `expected`. */
+    function otherVersion(stored: number, expected: number): BacklogStore {
+      return new Proxy({}, {
+        get: () => () => {
+          throw wrapped(stored, expected);
+        },
+      }) as BacklogStore;
+    }
+
+    /** A second server on the test's folder, with `restart` recorded, closed by the test. */
+    async function restartable(restartedFor: string | null): Promise<{ marks: string[]; lines: string[]; get(path: string): Promise<Got>; close(): Promise<void> }> {
+      const marks: string[] = [];
+      const lines: string[] = [];
+      const own = await createRunnerUi({ root, port: 0, log: (l) => lines.push(l), restart: (mark) => marks.push(mark), restartedFor });
+      const first = ui;
+      return {
+        marks,
+        lines,
+        get: async (path) => {
+          ui = own;
+          try {
+            const got = await send("GET", path);
+            // The restart is asked for once the answer is on its way.
+            await new Promise((resolve) => setImmediate(resolve));
+            return got;
+          } finally {
+            ui = first;
+          }
+        },
+        close: () => own.close(),
+      };
+    }
+
+    it("answers the store's message and starts itself again once, however many calls throw", async () => {
+      provideStore(root, otherVersion(3, 4));
+      const server = await restartable(null);
+      try {
+        const got = await server.get("/api/status");
+        assert.equal(got.status, 500);
+        assert.match((JSON.parse(got.text) as { message: string }).message, /^the backlog store is at version 3 and this code is at version 4: /);
+        assert.deepEqual(server.marks, ["3:4"]);
+        await server.get("/api/status");
+        await server.get("/api/backlog");
+        assert.deepEqual(server.marks, ["3:4"], "one restart per process");
+        assert.equal(server.lines.filter((l) => l.endsWith("; starting again as a fresh process")).length, 1);
+      } finally {
+        await server.close();
+      }
+    });
+
+    it("starts nothing in the fresh process of that same error, and says so once", async () => {
+      provideStore(root, otherVersion(3, 4));
+      const server = await restartable("3:4");
+      try {
+        assert.equal((await server.get("/api/status")).status, 500);
+        assert.equal((await server.get("/api/status")).status, 500);
+        assert.deepEqual(server.marks, []);
+        assert.equal(server.lines.filter((l) => l.endsWith("; started again for it once already, so not again")).length, 1);
+      } finally {
+        await server.close();
+      }
+    });
+
+    it("starts nothing for any other error", async () => {
+      seedDump(root, { stories: { "s-bad": { life: "nope" } } });
+      const server = await restartable(null);
+      try {
+        assert.equal((await server.get("/api/status")).status, 500);
+        assert.deepEqual(server.marks, []);
+      } finally {
+        await server.close();
+      }
+    });
+  });
+});
+
+/** The store's version error as the clone's store throws it: its own error under one whose message says what to do. */
+function wrapped(stored: number, expected: number): Error {
+  const cause = Object.assign(new Error(`the store is at version ${stored} and this code is at version ${expected}`), { name: "StoreVersionError", stored, expected });
+  return new Error(`the backlog store is at version ${stored} and this code is at version ${expected}: the runner upgrades the store at its next reload`, { cause });
+}
+
+describe("what a long-lived process does about a store at another version", () => {
+  it("finds the version error itself or under another error, by its name and its two versions", () => {
+    assert.deepEqual(storeVersions(wrapped(3, 4)), { stored: 3, expected: 4 });
+    assert.deepEqual(storeVersions(wrapped(5, 4).cause), { stored: 5, expected: 4 });
+    assert.equal(storeVersions(new Error("the stored story s-bad is not valid")), null);
+    assert.equal(storeVersions(Object.assign(new Error("x"), { name: "StoreVersionError" })), null, "no versions, no version error");
+    assert.equal(storeVersions("the store is at version 3"), null);
+  });
+
+  it("starts again once per error: not for another error, and not in the fresh process of the same versions", () => {
+    const e = wrapped(3, 4);
+    assert.equal(restartDecision(new Error("disk full"), null, "ui"), null);
+    assert.deepEqual(restartDecision(e, null, "ui"), { restart: true, mark: "3:4", line: `ui: ${e.message}; starting again as a fresh process` });
+    assert.deepEqual(restartDecision(e, "3:4", "ui"), { restart: false, line: `ui: ${e.message}; started again for it once already, so not again` });
+    // A fresh process that meets other versions (the store was upgraded past it meanwhile) starts again for those.
+    assert.deepEqual(restartDecision(wrapped(5, 4), "3:4", "ui"), { restart: true, mark: "5:4", line: `ui: ${wrapped(5, 4).message}; starting again as a fresh process` });
+  });
+
+  it("takes the restart mark out of the environment, so no process it starts inherits it", () => {
+    const env: NodeJS.ProcessEnv = { [STORE_RESTART_ENV]: "3:4", OTHER: "kept" };
+    assert.equal(takeRestartMark(env), "3:4");
+    assert.deepEqual(env, { OTHER: "kept" });
+    assert.equal(takeRestartMark(env), null);
+  });
+
+  describe("a watcher", () => {
+    let folder = "";
+    let lines: string[] = [];
+    let restarts: string[] = [];
+
+    beforeEach(() => {
+      folder = mkdtempSync(join(tmpdir(), "runner-ui-watch-"));
+      lines = [];
+      restarts = [];
+      // A held record: the watcher's first step reads the backlog, and so the store, before any git or network.
+      writeCloudRecord(folder, "w", { session: null, url: null, fired: null, watcher: null, held: { by: ["a"], why: "same epic as a", since: "2026-12-06T09:00:00.000Z", ceiling: null } });
+    });
+
+    afterEach(() => {
+      forgetStore(folder);
+      rmSync(folder, { recursive: true, force: true });
+    });
+
+    /** A watcher's deps that reach nothing: any call but the log, the pid, the polls and the restart fails the test. */
+    function deps(restartedFor: string | null, started: number | null): WatchDeps {
+      const never = (what: string) => (): never => assert.fail(`the watcher called ${what}`);
+      return {
+        git: never("git"),
+        gitRaw: never("gitRaw"),
+        makeWorktree: never("makeWorktree"),
+        worktree: never("worktree"),
+        merge: never("merge"),
+        pause: never("pause"),
+        now: () => new Date("2026-12-06T12:00:00.000Z"),
+        log: (line) => lines.push(line),
+        pid: 777,
+        pollMs: 1,
+        fire: never("fire"),
+        routine: never("routine"),
+        heldPollMs: 1,
+        restart: (_root, id, mark) => (restarts.push(`${id} ${mark}`), started),
+        restartedFor,
+      };
+    }
+
+    function throwingStore(e: Error): BacklogStore {
+      return new Proxy({}, { get: () => () => { throw e; } }) as BacklogStore;
+    }
+
+    it("starts itself again as a fresh process and ends with 0 when a store call finds another version", async () => {
+      const e = wrapped(3, 4);
+      provideStore(folder, throwingStore(e));
+      assert.equal(await watchStory(folder, "w", deps(null, 4242)), 0);
+      assert.deepEqual(restarts, ["w 3:4"]);
+      assert.deepEqual(lines.slice(-2), [`watch: w: ${e.message}; starting again as a fresh process`, "watch: w fresh watcher started, pid 4242; this one ends"]);
+    });
+
+    it("ends with 1 when no fresh watcher could be started", async () => {
+      provideStore(folder, throwingStore(wrapped(3, 4)));
+      assert.equal(await watchStory(folder, "w", deps(null, null)), 1);
+      assert.equal(lines.at(-1), "watch: w no fresh watcher started; this one ends");
+    });
+
+    it("starts none in the fresh process of that same error: it logs both versions and ends with 1", async () => {
+      const e = wrapped(3, 4);
+      provideStore(folder, throwingStore(e));
+      assert.equal(await watchStory(folder, "w", deps("3:4", 4242)), 1);
+      assert.deepEqual(restarts, []);
+      assert.equal(lines.at(-1), `watch: w: ${e.message}; started again for it once already, so not again`);
+    });
+
+    it("throws any other error on, and starts nothing", async () => {
+      provideStore(folder, throwingStore(new Error("disk full")));
+      await assert.rejects(watchStory(folder, "w", deps(null, 4242)), /disk full/);
+      assert.deepEqual(restarts, []);
+    });
   });
 });
 

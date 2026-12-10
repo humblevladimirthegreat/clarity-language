@@ -30,7 +30,7 @@
 // spell (the page polls every few seconds, so a gap means it lost the server), every refusal with its Host and Origin, a
 // thrown handler with its stack, a slow answer, a connection closed before its answer, a malformed request, and every
 // write as it starts and as it is answered, with its body and its answer.
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -65,6 +65,7 @@ import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
+import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-watch.ts";
 import { landingLive } from "./lib/run-story-record.ts";
 
 const DEFAULT_PORT = 4780;
@@ -465,6 +466,12 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher` and `o.commitStory` stand in for the runner's launch,
  * the cloud launch, its cancel, B2's `startWatcher` and the `refill` write's commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
+ *
+ * A request whose store call finds the store at another version than this code is answered 500 with the store's
+ * message, like any other throw, and then decided on (`restartDecision`, with `o.restartedFor` the restart mark this
+ * process was started with): the first such error calls `o.restart` with the mark for the fresh process, once the
+ * answer is on its way, and no later one does; in the fresh process of that same error none does, and the line saying
+ * so is logged once. Without `o.restart`, as in a test, nothing is started.
  */
 export async function createRunnerUi(o: {
   root: string;
@@ -476,6 +483,8 @@ export async function createRunnerUi(o: {
   commitStory?: CommitStory;
   log?: (line: string) => void;
   verbose?: boolean;
+  restart?: (mark: string) => void;
+  restartedFor?: string | null;
 }): Promise<{ server: Server; port: number; close(): Promise<void> }> {
   const log = o.log ?? (() => {});
   const watch = requestWatch(log, o.verbose ?? false);
@@ -488,12 +497,20 @@ export async function createRunnerUi(o: {
     commitStory: o.commitStory ?? gitCommitStory,
   };
   let port = o.port;
+  // Whether a version error was decided on already: one restart, or one line saying there is none, per process.
+  let decided = false;
   const server = createServer((req, res) => {
     watch(req, res);
     handle(req, res, o.root, port, assets, deps).catch((e: unknown) => {
       log(`${req.method} ${req.url} threw: ${(e as Error).stack ?? String(e)}`);
       if (res.headersSent) res.end();
       else sendJson(res, refused(500, (e as Error).message ?? String(e)));
+      const decision = restartDecision(e, o.restartedFor ?? null, "the backlog store");
+      if (decision === null || decided) return;
+      decided = true;
+      log(decision.line);
+      const restart = o.restart;
+      if (decision.restart && restart) setImmediate(() => restart(decision.mark));
     });
   });
   server.on("clientError", (e: Error, socket) => {
@@ -589,7 +606,20 @@ async function main(): Promise<void> {
     process.exit(0);
   }
   const { port, verbose } = args;
-  const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose }).catch((e: unknown) => {
+  const restartedFor = takeRestartMark();
+  // The same command as a fresh process, on the code the checkout holds now: this one frees the port, then only
+  // waits for the fresh one and ends with its exit code, so the terminal and its Ctrl-C stay with the server.
+  const restart = (mark: string): void => {
+    void ui.close().catch(() => {}).then(() => {
+      const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, [STORE_RESTART_ENV]: mark } });
+      child.on("error", (e) => {
+        console.error(`runner-ui: not started again: ${e.message}`);
+        process.exit(1);
+      });
+      child.on("exit", (code) => process.exit(code ?? 1));
+    });
+  };
+  const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose, restart, restartedFor }).catch((e: unknown) => {
     console.error(`runner-ui: cannot listen on ${HOST}:${port}: ${(e as Error).message}`);
     process.exit(1);
   });

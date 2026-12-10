@@ -8,7 +8,10 @@
 // `origin`. A stop on the branch or a failed landing is written into the story's cloud record and exits 3. Neither
 // ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
 // minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
-// this file comes in through `WatchDeps`, so tests need no network.
+// this file comes in through `WatchDeps`, so tests need no network. A watcher whose store call finds the store at
+// another version than its code has nothing in flight, so it starts itself again as a fresh process, once
+// (`restartDecision`), which the runner UI's server does too.
+import { spawn } from "node:child_process";
 import type { RunCheckout } from "./checkouts.ts";
 import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
@@ -18,7 +21,7 @@ import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
 import { type Life, parseRun, saveParts, type StoryRun } from "./run-queue-life.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
-import { fireStory, launchBlock } from "./run-story-launch.ts";
+import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
 import { nextEndStep } from "./story-stage.ts";
@@ -31,6 +34,56 @@ export const HELD_POLL_MS = 60 * 1000;
 
 /** How long after the fire the watcher waits for the session's first push of `run/<id>`: 30 minutes. */
 const FIRST_PUSH_MS = 30 * 60 * 1000;
+
+/**
+ * The environment variable a process that starts itself again sets for the fresh one: the versions of the error it
+ * met ({@link restartDecision}'s `mark`), so the fresh process does not start a third for the same error.
+ */
+export const STORE_RESTART_ENV = "BACKLOG_STORE_RESTARTED_FOR";
+
+/**
+ * The store's version error in `e` or in its causes, as its two versions, or null when there is none. It is told by
+ * its name, since only the store's own modules may import its class.
+ */
+export function storeVersions(e: unknown): { stored: number; expected: number } | null {
+  for (let at = e, depth = 0; at instanceof Error && depth < 8; at = at.cause, depth++) {
+    const { stored, expected } = at as Error & { stored?: unknown; expected?: unknown };
+    if (at.name === "StoreVersionError" && typeof stored === "number" && typeof expected === "number") return { stored, expected };
+  }
+  return null;
+}
+
+/** What a long-lived process does about an error: start itself again with `mark`, or not, and the line to log. */
+export type RestartDecision = { restart: true; mark: string; line: string } | { restart: false; line: string };
+
+/**
+ * What a long-lived process with nothing in flight (`who`: the runner UI's server, a watcher) does about `e`, thrown
+ * by a store call. Null when `e` is not the store at another version than the code. Else it starts itself again, the
+ * same command as a fresh process on the code the checkout holds now, unless `restartedFor` (what
+ * `STORE_RESTART_ENV` held at its own start) says it is itself the fresh process of an error with these versions:
+ * a second start would meet the same error, so it starts none. Either way it has written nothing.
+ */
+export function restartDecision(e: unknown, restartedFor: string | null, who: string): RestartDecision | null {
+  const versions = storeVersions(e);
+  if (versions === null) return null;
+  const mark = `${versions.stored}:${versions.expected}`;
+  const what = `${who}: ${(e as Error).message}`;
+  if (restartedFor === mark) return { restart: false, line: `${what}; started again for it once already, so not again` };
+  return { restart: true, mark, line: `${what}; starting again as a fresh process` };
+}
+
+/** The restart mark this process was started with, taken out of `env` so that no process it starts inherits it. */
+export function takeRestartMark(env: NodeJS.ProcessEnv = process.env): string | null {
+  const mark = env[STORE_RESTART_ENV] ?? null;
+  delete env[STORE_RESTART_ENV];
+  return mark;
+}
+
+/** Starts story `id`'s watcher again as `startWatcher` does, the fresh process told of `mark`; its pid, or null. */
+function restartWatcher(root: string, id: string, mark: string): number | null {
+  return startWatcher(root, id, ((command: string, args: readonly string[], options: object) =>
+    spawn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
+}
 
 /** What the watcher and the landing do outside their own logic. */
 export type WatchDeps = {
@@ -59,6 +112,10 @@ export type WatchDeps = {
   routine(): Routine | string;
   /** How often a held record is checked (`HELD_POLL_MS`). */
   heldPollMs: number;
+  /** Starts story `id`'s watcher again as a fresh process told of `mark`; left out, the real start (`startWatcher`). */
+  restart?(root: string, id: string, mark: string): number | null;
+  /** The restart mark this watcher was started with; left out, taken from the environment (`takeRestartMark`). */
+  restartedFor?: string | null;
 };
 
 /** The repo-relative story file and state file of story `id` on its run branch. */
@@ -318,6 +375,8 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
   try {
     stopped = await deps.merge(parsed.run);
   } catch (e) {
+    // A store at another version is no failed merge: nothing was written, and the watcher starts again on it.
+    if (storeVersions(e) !== null) throw e;
     return failed(root, id, deps, `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
   }
   return stopped === null ? null : failed(root, id, deps, stopped);
@@ -411,8 +470,28 @@ async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise
  * older one is the lost session's, which `--again` resumes) is written into the record and logged with the session
  * URL: exit 3. `finishing` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
  * once its record is gone (a landing by hand), 0.
+ *
+ * A store call that finds the store at another version than this code ends it too (`restartDecision`): it starts
+ * itself again as a fresh process and exits 0, or, when it is itself the fresh process of that error, logs both
+ * versions and exits 1. Any other error is thrown on.
  */
 export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
+  const restartedFor = deps.restartedFor === undefined ? takeRestartMark() : deps.restartedFor;
+  try {
+    return await watch(root, id, deps);
+  } catch (e) {
+    const decision = restartDecision(e, restartedFor, `watch: ${id}`);
+    if (decision === null) throw e;
+    deps.log(decision.line);
+    if (!decision.restart) return 1;
+    const pid = (deps.restart ?? restartWatcher)(root, id, decision.mark);
+    deps.log(pid === null ? `watch: ${id} no fresh watcher started; this one ends` : `watch: ${id} fresh watcher started, pid ${pid}; this one ends`);
+    return pid === null ? 1 : 0;
+  }
+}
+
+/** The watcher's own work, which {@link watchStory} describes; throws what a store call throws. */
+async function watch(root: string, id: string, deps: WatchDeps): Promise<number> {
   const start = readCloudRecord(root, id);
   if (!start) {
     deps.log(`watch: ${id} has no cloud record`);
