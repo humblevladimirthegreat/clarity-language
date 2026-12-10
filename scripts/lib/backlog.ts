@@ -15,12 +15,12 @@ import type { z } from "zod";
 
 import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
-import { joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, validateFiles } from "./backlog-files.ts";
+import { joinBacklog, LEGACY_KEYS, loadFiles, validateFiles } from "./backlog-files.ts";
 import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
-import type { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
+import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -52,11 +52,6 @@ export type StoryFront = StoryLinks & {
   global?: boolean;
   /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#stories`); left out otherwise. */
   skipRetro?: boolean;
-  /**
-   * `true` while the story waits on decisions the runner wrote into its body when it parked it (`queues.md#a-parked-story`):
-   * the runner sets it, and whoever settles the last decision deletes it; left out otherwise.
-   */
-  parked?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
   /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
@@ -97,7 +92,6 @@ export type StoryState = {
    * moves past it.
    */
   finished?: string[] | undefined;
-  merge?: (typeof MERGE_STEPS)[number] | undefined;
   /** Every step's usage, in the order the steps ran. */
   spent?: z.infer<typeof stepCostSchema>[] | undefined;
   /** Every claude session the story started. */
@@ -161,8 +155,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "kind", "standing", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.
@@ -379,19 +373,6 @@ export function hasOpenDecision(body: string): boolean {
   return false;
 }
 
-/** The block a story's `parked` flag gives in `readiness` and the runner's logs. */
-export const PARKED_BLOCK = "parked: settle its Open decisions, then delete `parked` from its frontmatter";
-
-/**
- * Whether the story file at `root` still has `parked` set, read fresh from disk: false when the file is missing. The
- * runner reads it on `main` for a story a phase's `BLOCKED` parked; once the user deletes the flag, the runner takes
- * the story up again (`queues.md#a-parked-story`).
- */
-export function storyParked(root: string, id: string): boolean {
-  const file = storyFile(root, id);
-  return existsSync(file) && parseStoryFile(id, readFileSync(file, "utf8"), false).file.parked === true;
-}
-
 /** The unanswered decisions of `park`, as a block's count. */
 const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.answer === undefined).length} open decisions`;
 
@@ -422,7 +403,6 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
     else if (other.status !== "done") blocks.push(`after ${id} (${other.status})`);
   }
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
-  if (story.parked) blocks.push(PARKED_BLOCK);
   blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
     const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
@@ -440,16 +420,11 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
 }
 
 /**
- * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
- * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story),
- * and for one parked mid-run whose `parked` flag is gone and whose `blockers` hold no park, since the runner's next pick
- * takes it up: the views then show it as going on at its phase. One parked mid-run keeps its stop while either stays.
+ * The stop the status views show for `story`: its state's stop, or null when it has none. A park is no stop, so a
+ * parked story shows its stop only when a step failed too.
  */
-export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
-  if (!state.stop) return null;
-  if (state.stop.parked && story.status === "todo" && readiness(backlog, story).ready) return null;
-  if (state.stop.parked && story.status !== "todo" && !story.parked && parkBlocks(backlog, story).length === 0) return null;
-  return state.stop;
+export function shownStop(_backlog: Backlog, _story: Story, state: StoryState): StoryState["stop"] | null {
+  return state.stop ?? null;
 }
 
 /** The not-done stories whose `after` reaches story `id`, directly or through others. */

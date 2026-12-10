@@ -20,8 +20,6 @@ import {
   readiness,
   type Story,
   type StoryState,
-  PARKED_BLOCK,
-  storyParked,
   storyText,
   unblocks,
   validate,
@@ -292,27 +290,6 @@ describe("backlog: readiness", () => {
     const b = checkout([lone("decided", { body: decided }), lone("half", { body: half })]);
     assert.deepEqual(blocksOf(b, "decided"), []);
     assert.deepEqual(blocksOf(b, "half"), ["user decision open"]);
-  });
-
-  it("reads a story's `parked` flag from its file on disk, whatever its body or its epic's folder", () => {
-    const b = checkout([story("p", { parked: true }), story("q")]);
-    const p = b.stories.find((s) => s.id === "p")!;
-    assert.equal(storyParked(b.root, "p"), true);
-    assert.equal(storyParked(b.root, "q"), false);
-    assert.equal(storyParked(b.root, "gone"), false);
-    assert.match(readFileSync(storyFile(b.root, "p"), "utf8"), /\n  "parked": true\n/);
-    // A settled body does not clear the flag: only deleting it does.
-    writeStoryFile(b.root, fileOf({ ...p, body: "## Open decisions\n\n1. **Which?**\n   **User decision (2026-12-06):** (a).\n" }));
-    assert.equal(storyParked(b.root, "p"), true);
-    const { parked: _parked, ...cleared } = p;
-    writeStoryFile(b.root, fileOf(cleared));
-    assert.equal(storyParked(b.root, "p"), false);
-  });
-
-  it("holds a parked story back from being ready, in an epic or lone", () => {
-    const b = checkout([story("p", { parked: true }), lone("l", { parked: true })]);
-    assert.ok(blocksOf(b, "p").includes(PARKED_BLOCK));
-    assert.ok(blocksOf(b, "l").includes(PARKED_BLOCK));
   });
 
   /** `b`'s backlog read again once `change` has edited the records of its store. */

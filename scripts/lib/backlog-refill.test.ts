@@ -104,7 +104,7 @@ describe("backlog-refill: writeRefill", () => {
     const root = repo();
     const done = `opt-refill-${TODAY}`;
     const story: Story = { ...refillFront("opt.md"), status: "done", priority: 1, id: done, body: `${AUTHORITY}\n` };
-    const { status: _status, priority: _priority, parked: _parked, ...file } = story;
+    const { status: _status, priority: _priority, ...file } = story;
     mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
     writeFileSync(join(root, DONE_STORIES_DIR, `${done}.md`), storyFileText({ ...file, done: true } as StoryFile));
     seedRoot(root, [story]);

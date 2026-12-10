@@ -47,8 +47,6 @@ export const storyFileSchema = z.strictObject({
   cloud: z.boolean().exactOptional(),
   /** `true` marks a story whose change reaches across much of the repo, so it runs alone. */
   global: z.boolean().exactOptional(),
-  /** `true` while the story waits on decisions the runner wrote into its body when it parked it. */
-  parked: z.literal(true).exactOptional(),
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill`. */
   kind: z.string().refine((kind) => kind.trim() !== "").exactOptional(),
   /** A refill story's standing epic, its file name. */
@@ -76,8 +74,8 @@ export const LEGACY_KEYS = ["status", "priority", "skipRetro"] as const;
 export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state and the epics' priorities are in the store";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "parked", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
-const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "parked", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
+const OPTIONAL_KEYS: readonly FrontKey[] = ["supersedes", "from", "reload", "cloud", "global", "kind", "standing", "audit", "opportunity"];
 
 /** What is wrong with a key's value, in the words a story's author reads. */
 const KEY_PROBLEMS: Record<FrontKey, string> = {
@@ -91,7 +89,6 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   reload: "`reload` must be true or false, or left out",
   cloud: "`cloud` must be true or false, or left out",
   global: "`global` must be true or false, or left out",
-  parked: "`parked` must be true, or left out",
   kind: "`kind` must be a kind's name, or left out",
   standing: "standing must be an epic file name",
   audit: `\`audit\` must be one of ${AUDITS.join(", ")}, or left out`,
