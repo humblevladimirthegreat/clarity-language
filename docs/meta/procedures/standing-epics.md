@@ -2,7 +2,7 @@
 
 Read this page to write a refill, to audit the stories a refill wrote, or to write or edit a standing epic. The rest of the backlog, its story files and its order, is [backlog.md](backlog.md)'s; running a refill story is [the loop](queues.md#the-loop)'s.
 
-A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its own stories: a [refill](#refill), a research story written on demand, finds work in its charter and writes it as stories of the epic. It carries a **Standing:** header line, and it is never done and never deleted. With no **Priority:** line it does nothing, as any epic. The backlog loads every epic in `ready/` with a **Standing:** line, even one no story names yet.
+A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its own stories: a [refill](#refill), a research story written on demand, finds work in its charter and writes it as stories of the epic. It carries a **Standing:** header line, and it is never done and never deleted. With no priority it does nothing, as any epic ([what an epic holds](planning.md#what-an-epic-holds)). The backlog loads every epic in `ready/` with a **Standing:** line, even one no story names yet.
 
 | Task | Load it with `npm run -s procedure -- standing-epics <task>` when you |
 |------|------|
@@ -43,7 +43,7 @@ A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`),
 
 A **refill** is the research story that finds a standing epic's work. Nothing writes one by itself, and `next` never does: you write one on demand, with `npm run backlog -- refill <epic>` or the **New refill** button on the epic's head in [the runner UI](queues.md#the-runner-ui).
 
-Either way, the writer adds the lone story `<epic stem>-refill-<date>`, dated the day it is written (a `-2` suffix when the id is taken). Its frontmatter has `status: "todo"`, `epic: null`, `standing` naming the epic, `kind: "refill"`, `priority: null`, `size: 1` and no links, and no `cloud` field, since a refill never runs in the cloud. Its body is one sentence naming the standing epic and saying that the runner writes the plan from the epic's `## Refill` section when the story starts, then the epic's **Design authority:** line as it is, so the story meets a lone story's [Definition of Ready](planning.md#definition-of-ready) once it has a priority. The writer commits that file alone, as `refill <id>: written for <epic>`, with ` (runner UI)` at the end when the button wrote it.
+Either way, the writer adds the lone story `<epic stem>-refill-<date>`, dated the day it is written (a `-2` suffix when the id is taken). Its frontmatter has `epic: null`, `standing` naming the epic, `kind: "refill"`, `size: 1` and no links, and no `cloud` field, since a refill never runs in the cloud. The writer sends the store nothing, so the story reads as `todo` with no priority. Its body is one sentence naming the standing epic and saying that the runner writes the plan from the epic's `## Refill` section when the story starts, then the epic's **Design authority:** line as it is, so the story meets a lone story's [Definition of Ready](planning.md#definition-of-ready) once it has a priority. The writer commits that file alone, as `refill <id>: written for <epic>`, with ` (runner UI)` at the end when the button wrote it.
 
 It writes nothing, and says why, when the first of these holds:
 
@@ -51,7 +51,7 @@ It writes nothing, and says why, when the first of these holds:
 2. `open refill <id>`: the epic already has a refill story that is not `done`;
 3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item.
 
-So a standing epic has at most one open refill, and `npm test` checks that too ([commands and checks](backlog.md#commands-and-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI's **No priority** list, in refinement, or by hand. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no other story is under way, and no story starts beside it ([slots](queues.md#slots)).
+So a standing epic has at most one open refill, and `npm test` checks that too ([commands and checks](backlog.md#commands-and-checks)). The new story has no priority: the user gives it one, as any lone story ([who sets a priority](backlog.md#who-sets-a-priority)), in the runner UI's **No priority** list, in refinement, or with `npm run backlog -- priority <id> <n>`. With one, it ranks at the top level by that priority, and `next` picks it when it is ready, as any lone story ([ready and next](backlog.md#ready-and-next)). It starts only while no other story is under way, and no story starts beside it ([slots](queues.md#slots)).
 
 ### The refill's plan
 <a id="refill-plan"></a>
@@ -59,7 +59,7 @@ So a standing epic has at most one open refill, and `npm test` checks that too (
 
 When the runner starts the refill story, it writes the story's plan from the epic's `## Refill` section, with the plan header lines and `{story}` filled in, and runs it with no planner and no plan check ([the loop](queues.md#the-loop)): the template was checked when the epic was written, so a refill's cost is known.
 
-The refill's plan finds the work and writes it down. In `optimization.md` it is one phase: read-only scouts in parallel, one per lens, each writing its candidates (evidence, kind, proof commands) to the run-state folder, starting from the lines of its kinds on `## Left out` and skipping anything on `## Turned down` or already an open story of the epic; then a synthesizer, the phase's tail, that writes at most `stories` story files with `npm run backlog -- new`, each with its whole spec, evidence, kind, `audit` label and proof commands, all with `priority: null`, and marks each story that meets the `cloud` field's rule ([stories](backlog.md#stories)) cloud-safe. It labels a story `auto` only for a kind whose tier is `auto`. A story for a ledger opportunity names it in `opportunity`, and the synthesizer sets the opportunity to `queued: <story id>`. A candidate it leaves out for rank gets a line on `## Left out`.
+The refill's plan finds the work and writes it down. In `optimization.md` it is one phase: read-only scouts in parallel, one per lens, each writing its candidates (evidence, kind, proof commands) to the run-state folder, starting from the lines of its kinds on `## Left out` and skipping anything on `## Turned down` or already an open story of the epic; then a synthesizer, the phase's tail, that writes at most `stories` story files with `npm run backlog -- new`, each with its whole spec, evidence, kind, `audit` label and proof commands, none with a priority, and marks each story that meets the `cloud` field's rule ([stories](backlog.md#stories)) cloud-safe. It labels a story `auto` only for a kind whose tier is `auto`. A story for a ledger opportunity names it in `opportunity`, and the synthesizer sets the opportunity to `queued: <story id>`. A candidate it leaves out for rank gets a line on `## Left out`.
 
 ## The auditor
 <a id="auditor"></a>
@@ -67,8 +67,8 @@ The refill's plan finds the work and writes it down. In `optimization.md` it is 
 
 After a [refill](#refill)'s phases, before the retro, the runner starts an **auditor** agent in the run worktree, on the stories the refill added. It is a fresh context and made none of them. For each story labeled `auto` it checks the story against its kind's row in the epic's `## Kinds` table and the [always-review list](#kinds), re-running a measurement where the story gives a command:
 
-- A story that passes gets a priority, by expected benefit, after the epic's existing priorities, in a commit whose message starts `audit <id>:`.
-- A story that fails becomes `audit: "review"`, keeps `priority: null`, and gets one line saying why.
+- A story that passes gets a priority, by expected benefit, after the epic's existing priorities, with `npm run backlog -- priority <id> <n> --by auditor` and no commit. The story's file is not on `main` yet, so the priority is staged on the refill's record and becomes the story's when the refill is done ([who sets a priority](backlog.md#who-sets-a-priority)).
+- A story that fails becomes `audit: "review"`, gets no priority, and gets one line saying why, in a commit whose message starts `audit <id>:`.
 
 It never touches a `review` story: that one waits for the user at [refinement](backlog.md#refinement). What the runner records of the refill's outcome, and what an auditor that fails leaves, are in [the loop](queues.md#the-loop), step 6.
 
