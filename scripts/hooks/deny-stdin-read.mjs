@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+/**
+ * PreToolUse hook on Bash: deny a stdin read that nothing feeds, in a command that holds a heredoc (`<<`, `<<-`) or a
+ * here-string (`<<<`). The Bash tool runs most commands with `/dev/null` as stdin, but leaves the shell's stdin open
+ * (a socket that never closes) when the command holds either, so another statement there that reads stdin waits
+ * until the call times out: a stray `cat > /dev/null` before a heredoc held a worker for 400 seconds and then in the
+ * background. Heredocs themselves pass. Wired in .claude/settings.json; `diagnose-background.mjs` names the blocked
+ * process when a hang gets past this guard.
+ *
+ * Only a command for which `hasHeredoc` holds is inspected. In it, each statement outside a loop body is split into
+ * its pipeline; the first stage is denied when no `<`, `<<` or `<<<` feeds it and it is:
+ * - `cat`, `head`, `tail`, `wc`, `sort`, `uniq`, `grep` (not `-r`), `sed`, `awk`, `cut` or `jq` (not `-n`) with no
+ *   file operand, or with only `-`;
+ * - `tee`, `tr`, `xargs` (not `-a`) or `read` (not `-u`), which read stdin whatever their operands;
+ * - `node`, `python` or `python3` with no script (bare, or `-`);
+ * - one of the filters above whose only file operand is an unquoted `$var`, which zsh drops when it is empty.
+ *
+ * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
+ * error lets the call run.
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { maskCommand } from "./deny-run-queue.mjs";
+import { logFire } from "./fire-log.mjs";
+
+/** Arithmetic `((…))` and `$((…))`, one level of inner parentheses, where `<<` is a shift. */
+const ARITHMETIC = /\$?\(\([^()]*(?:\([^()]*\)[^()]*)*\)\)/g;
+
+/** The command with each single-quoted string outside double quotes blanked; double-quoted text stays. */
+export function blankSingleQuoted(command) {
+  let out = "";
+  let inDouble = false;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (c === "\\") {
+      out += command.slice(i, i + 2);
+      i++;
+    } else if (c === '"') {
+      inDouble = !inDouble;
+      out += c;
+    } else if (c === "'" && !inDouble) {
+      const end = command.indexOf("'", i + 1);
+      const stop = end < 0 ? command.length : end;
+      out += `'${"_".repeat(stop - i - 1)}'`;
+      i = stop;
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+
+/** A shell given its script with `-c`, then a quoted script holding `<<`. */
+const SHELL_C = /(?:^|[\s;&|(`/])(?:ba|z|da)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\s+(?:'[^']*<<|"[^"]*<<)/;
+
+/** True when a shell command holds a heredoc or a here-string that the shell would run. */
+export function hasHeredoc(command) {
+  if (!command.includes("<<")) return false;
+  if (maskCommand(command).replace(ARITHMETIC, "").includes("<<")) return true;
+  if (/\$\([^)]*<<|`[^`]*<</.test(blankSingleQuoted(command).replace(ARITHMETIC, ""))) return true;
+  return SHELL_C.test(command);
+}
+
+/**
+ * Filters that read stdin when given no file: the short options that take a separate argument, how many leading
+ * operands are not files (a pattern, a script), the options that make every operand a file, and those that stop it
+ * reading stdin at all.
+ */
+const FILTERS = {
+  cat: { args: "", lead: 0 },
+  head: { args: "nc", lead: 0 },
+  tail: { args: "ncs", lead: 0 },
+  wc: { args: "", lead: 0 },
+  sort: { args: "ktoST", lead: 0 },
+  uniq: { args: "fsw", lead: 0 },
+  cut: { args: "dfcb", lead: 0 },
+  grep: { args: "efmABCdD", lead: 1, allFiles: "ef", noStdin: "rR", long: ["--recursive", "--dereference-recursive"] },
+  egrep: { args: "efmABCdD", lead: 1, allFiles: "ef", noStdin: "rR" },
+  fgrep: { args: "efmABCdD", lead: 1, allFiles: "ef", noStdin: "rR" },
+  sed: { args: "efl", lead: 1, allFiles: "ef" },
+  awk: { args: "fvF", lead: 1, allFiles: "f" },
+  jq: { args: "fL", lead: 1, allFiles: "f", noStdin: "n", long: ["--null-input"], longTwo: ["--arg", "--argjson", "--slurpfile", "--rawfile"] },
+};
+
+/** Commands that read stdin whatever their operands, unless one of the listed short options is given. */
+const ALWAYS = { tee: "", tr: "", xargs: "a", read: "u" };
+
+/** Words before the command that leave its stdin alone. */
+const PREFIXES = new Set(["if", "then", "else", "elif", "!", "{", "time", "command", "builtin", "nohup", "env", "exec"]);
+
+/** A word that is an unquoted `$var` or `${var}`: zsh drops it when the variable is empty. */
+const BARE_VAR = /^\$(?:\w+|\{\w+\})$/;
+
+const unquote = (w) => w.replace(/^(["'])(.*)\1$/, "$2");
+
+/**
+ * The operands of a filter call, with the flags that change how they count: options and their arguments are left
+ * out, and everything after `--` is an operand.
+ */
+function parseOperands(words, spec) {
+  const operands = [];
+  const flags = new Set();
+  for (let i = 0; i < words.length; i++) {
+    const w = unquote(words[i]);
+    if (w === "--") {
+      operands.push(...words.slice(i + 1));
+      break;
+    }
+    if (w.startsWith("--")) {
+      const name = w.split("=")[0];
+      if ((spec.long ?? []).includes(name)) flags.add(name);
+      if ((spec.longTwo ?? []).includes(name)) i += 2;
+      continue;
+    }
+    if (w.startsWith("-") && w !== "-") {
+      for (let k = 1; k < w.length; k++) {
+        flags.add(w[k]);
+        if (spec.args.includes(w[k])) {
+          if (k === w.length - 1) i++;
+          break;
+        }
+      }
+      continue;
+    }
+    operands.push(words[i]);
+  }
+  return { operands, flags };
+}
+
+const hasAny = (flags, letters = "", long = []) => [...letters].some((l) => flags.has(l)) || long.some((l) => flags.has(l));
+
+/** Why the first stage of a pipeline reads stdin with nothing feeding it, or null. */
+export function stageReadsStdin(words) {
+  let at = 0;
+  while (at < words.length && (PREFIXES.has(words[at]) || /^\w+=/.test(words[at]))) at++;
+  const name = words[at]?.replace(/^.*\//, "");
+  const rest = words.slice(at + 1);
+  if (!name) return null;
+  if (name in ALWAYS) {
+    const letters = ALWAYS[name];
+    const flagged = rest.some((w) => /^-[a-zA-Z]+$/.test(w) && [...letters].some((l) => w.includes(l)));
+    return flagged ? null : `\`${name}\` reads stdin`;
+  }
+  if (["node", "python", "python3"].includes(name)) {
+    return rest.length === 0 || (rest.length === 1 && rest[0] === "-") ? `\`${name}\` with no script reads stdin` : null;
+  }
+  const spec = FILTERS[name];
+  if (!spec) return null;
+  const { operands, flags } = parseOperands(rest, spec);
+  if (hasAny(flags, spec.noStdin, spec.long)) return null;
+  const files = hasAny(flags, spec.allFiles, []) ? operands : operands.slice(spec.lead);
+  if (files.length === 0 || files.every((f) => unquote(f) === "-")) return `\`${name}\` with no file reads stdin`;
+  if (files.every((f) => BARE_VAR.test(f))) {
+    return `\`${name}\`'s only file is an unquoted \`${files[0]}\`, which zsh drops when it is empty, so it would read stdin; quote it`;
+  }
+  return null;
+}
+
+/** Output redirections (`> f`, `2>&1`, `&>> f`, `>| f`), removed before the command is split at `&`. */
+const OUTPUT_REDIRECT = /(?:\d*|&)>{1,2}[&|]?\s*[^\s<>;|&()]*/g;
+
+/**
+ * Why a command would block reading stdin, or null: only a command that holds a heredoc or here-string is inspected,
+ * since only such a command gets an open stdin. Statements inside a loop body (`do … done`) are skipped, since a
+ * `done < file` or a pipe into the loop may feed them.
+ */
+export function stdinReader(command) {
+  if (!hasHeredoc(command)) return null;
+  const masked = maskCommand(command).replace(ARITHMETIC, " ").replace(OUTPUT_REDIRECT, " ");
+  let depth = 0;
+  for (const statement of masked.split(/&&|\|\||[;&\n()]|\$\(|`/)) {
+    let words = statement.trim().split(/\s+/).filter(Boolean);
+    const outer = depth === 0;
+    for (const w of words) {
+      if (w === "do") depth++;
+      if (w === "done") depth = Math.max(0, depth - 1);
+    }
+    if (!outer || words.some((w) => ["while", "until", "for", "select", "do", "done"].includes(w))) continue;
+    const stage = statement.split(/\|/)[0];
+    if (stage.includes("<")) continue;
+    words = stage.trim().split(/\s+/).filter(Boolean);
+    const why = stageReadsStdin(words);
+    if (why) return { statement: stage.trim(), why };
+  }
+  return null;
+}
+
+export const reason = ({ statement, why }) =>
+  `Denied: \`${statement}\`: ${why}. This command holds a heredoc or here-string, so the Bash tool leaves the ` +
+  "shell's stdin open and that read would wait until the call times out. Give it a file, feed it with `<` or a pipe, " +
+  "or drop it; the heredoc itself is fine.";
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    const input = JSON.parse(readFileSync(0, "utf8"));
+    const command = input?.tool_input?.command;
+    const found = typeof command === "string" ? stdinReader(command) : null;
+    if (found) {
+      logFire("deny-stdin-read", "deny", input);
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            permissionDecision: "deny",
+            permissionDecisionReason: reason(found),
+          },
+        }),
+      );
+    }
+  } catch {
+    // Never block on a hook failure.
+  }
+  process.exit(0);
+}

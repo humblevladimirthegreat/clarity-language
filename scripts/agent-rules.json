@@ -111,16 +111,9 @@
     },
     {
       "id": "no-inline-scripts",
-      "text": "Write scripts with the Write tool and run them; never a heredoc or here-string (`<<`, `<<<`: a hook denies them), `node -e` or `python -c`. A commit message takes `-m \"subject\" -m \"body\"`.",
+      "text": "Write scripts as files and run them, never inline heredocs, `node -e` or `python -c`.",
       "agents": [
-        "auditor",
-        "checkpoint-writer",
-        "conductor",
-        "planner",
-        "researcher",
-        "retro",
-        "style-editor",
-        "worker"
+        "researcher"
       ]
     },
     {

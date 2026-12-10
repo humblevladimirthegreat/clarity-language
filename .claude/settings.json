@@ -40,7 +40,7 @@
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-heredoc.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/deny-stdin-read.mjs\"",
             "timeout": 10
           },
           {

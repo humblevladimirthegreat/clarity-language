@@ -36,7 +36,7 @@ Beyond the generated rule: there are no speakers, so a changed grammar costs no 
 - Run a repo-wide grep with `-l` or `-c` first.
 - When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
-- Write scripts with the Write tool and run them; never a heredoc or here-string (`<<`, `<<<`: a hook denies them), `node -e` or `python -c`. A commit message takes `-m "subject" -m "body"`.
+- Write scripts as files and run them, never inline heredocs, `node -e` or `python -c`.
 - Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Batch Ageben probes: gather every form a task will cite, test or propose, then check them in one `parse.mjs` call (and one `find.mjs --batch` or `reading.mjs` file), never one call per question.

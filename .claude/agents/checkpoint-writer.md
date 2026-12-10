@@ -44,7 +44,6 @@ A conductor launches you to write or top up the translation checkpoint on one to
 - Examples carry no leading assertion turn when it is omissible. **`SELF`** is the reader's name, only where the name is the form (greeting, self-introduction); plain *I* is not the slot.
 - Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
 - When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
-- Write scripts with the Write tool and run them; never a heredoc or here-string (`<<`, `<<<`: a hook denies them), `node -e` or `python -c`. A commit message takes `-m "subject" -m "body"`.
 - Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
