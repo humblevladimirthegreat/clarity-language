@@ -9,11 +9,11 @@ import { z } from "zod";
 
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
-import { parseStoryText, loadBacklog } from "./backlog.ts";
+import { parseStoryText, loadBacklog, type Story } from "./backlog.ts";
 import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, storyFile } from "./plan-paths.ts";
-import { commitChanges } from "./run-queue-branch-files.ts";
+import { commitChanges, type BranchChange } from "./run-queue-branch-files.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
@@ -21,7 +21,7 @@ import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./
 import { writeRefillPlan } from "./run-queue-standing.ts";
 import { sendCommand } from "./run-queue-store.ts";
 import { finishedOf, heldOf, narrow, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
-import { planPhases, phaseWave, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
+import { planPhases, phaseWave, plannerBudget, planBudgetCheck, points, type Carryover } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
 
@@ -534,4 +534,25 @@ async function recheck(tr: QueueRun, id: string, cwd: string): Promise<void> {
 /** The phase costs the other stories recorded, for the phase forecast. */
 export function earlierCosts(tr: QueueRun, id: string) {
   return tr.others(id).flatMap((e) => ("costs" in e.life ? (e.life.costs ?? []) : []));
+}
+
+/**
+ * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`) as a story file in the
+ * run worktree `cwd`, where the caller commits it, so it reaches `main` with the run's merge: the parent's epic (none
+ * for a lone parent), `from` and `after` naming the parent, and the planner's words as its body, with a lone parent's
+ * **Design authority:** line, which a lone story needs to be ready. The parent's `reload` and `global` carry over,
+ * since the rest of a part touches what its first plan touched. An id taken in the run worktree or in the checkout at
+ * `main` gets `-2`, `-3`, … Returns the story, with the parent's priority, which the file does not hold, and the
+ * file as the change the caller commits.
+ */
+export function writeCarryover(cwd: string, parent: Story, carryover: Carryover, main = cwd): { story: Story; change: BranchChange & { kind: "write" } } {
+  const taken = (id: string): boolean => [cwd, main].some((root) => existsSync(storyFile(root, id)));
+  let id = carryover.id;
+  for (let n = 2; taken(id); n++) id = `${carryover.id}-${n}`;
+  const authority = parent.epic === null ? parent.body.match(/^\*\*Design authority:\*\*.*$/m)?.[0] : undefined;
+  const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
+  const marks = { ...(parent.reload ? { reload: true } : {}), ...(parent.global ? { global: true } : {}) };
+  const front = { id, epic: parent.epic, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, ...marks, body };
+  const path = writeStoryFile(cwd, { ...front, done: false });
+  return { story: { ...front, status: "todo", priority: parent.priority }, change: { kind: "write", path: relative(cwd, path), content: readFileSync(path, "utf8") } };
 }

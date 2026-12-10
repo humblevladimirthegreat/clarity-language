@@ -127,8 +127,8 @@ import {
   stepCost,
   type StepCost,
   validCeiling,
-  passedOverLines,
 } from "./lib/run-queue-state.ts";
+import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import { endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";

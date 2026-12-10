@@ -5,15 +5,11 @@
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
  */
-import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
-import { explainNext, type NextResult, type Story } from "./backlog.ts";
-import { writeStoryFile } from "./backlog-files.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
-import type { BranchChange } from "./run-queue-branch-files.ts";
+import { isEditorNote, storyStateFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
@@ -68,27 +64,6 @@ export function validCeiling(n: number): boolean {
 }
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
-
-/**
- * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`) as a story file in the
- * run worktree `cwd`, where the caller commits it, so it reaches `main` with the run's merge: the parent's epic (none
- * for a lone parent), `from` and `after` naming the parent, and the planner's words as its body, with a lone parent's
- * **Design authority:** line, which a lone story needs to be ready. The parent's `reload` and `global` carry over,
- * since the rest of a part touches what its first plan touched. An id taken in the run worktree or in the checkout at
- * `main` gets `-2`, `-3`, … Returns the story, with the parent's priority, which the file does not hold, and the
- * file as the change the caller commits.
- */
-export function writeCarryover(cwd: string, parent: Story, carryover: Carryover, main = cwd): { story: Story; change: BranchChange & { kind: "write" } } {
-  const taken = (id: string): boolean => [cwd, main].some((root) => existsSync(storyFile(root, id)));
-  let id = carryover.id;
-  for (let n = 2; taken(id); n++) id = `${carryover.id}-${n}`;
-  const authority = parent.epic === null ? parent.body.match(/^\*\*Design authority:\*\*.*$/m)?.[0] : undefined;
-  const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
-  const marks = { ...(parent.reload ? { reload: true } : {}), ...(parent.global ? { global: true } : {}) };
-  const front = { id, epic: parent.epic, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, ...marks, body };
-  const path = writeStoryFile(cwd, { ...front, done: false });
-  return { story: { ...front, status: "todo", priority: parent.priority }, change: { kind: "write", path: relative(cwd, path), content: readFileSync(path, "utf8") } };
-}
 
 /** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
 export type Limits = { phasePrice: number; ceiling: number };
@@ -310,15 +285,4 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
 /** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
 export function buildReads(paths: string[]): boolean {
   return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
-}
-
-/** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
-export function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
-  const passedOver = result.passedOver.flatMap((i) => {
-    const stories = i.stories.filter((s) => !inSlot.has(s.id));
-    return stories.length || !i.stories.length ? [{ ...i, stories }] : [];
-  });
-  if (!passedOver.length) return [];
-  // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
-  return explainNext({ story: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }

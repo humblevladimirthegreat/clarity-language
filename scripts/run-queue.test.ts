@@ -24,8 +24,8 @@ import {
   planBudgetCheck,
   remainingLine,
   storySpentLine,
-  writeCarryover,
 } from "./lib/run-queue-state.ts";
+import { writeCarryover } from "./lib/run-queue-planning.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
