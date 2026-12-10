@@ -1354,3 +1354,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook deny-stdin-read` or `hook diagnose-background` or `worker: bash /<</` or `conductor: bash /<</`
 - **Status:** trial
 - **Runs:**
+
+### OPT-052 Plan lists the tests that compare a changed value whole
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `4d197ff19`, `tips-from_backlog-store-cloud.md` #1
+- **Cause:** R1 gave every spent entry an `id`, which broke 15 `deepStrictEqual` assertions in six test files none of which its edit list held; it stopped at its cap and needed a continuation (about 170k weighted tokens, about 5 critical-path minutes); *The edit list* had a grep for the files a new value must reach, none for the tests that assert it whole
+- **Change:** `docs/meta/procedures/planning.md`: *The edit list*: a unit that adds or renames a field of a value that tests compare whole also lists the test files that build that value, found with one grep for the value's type or writer in the test files
+- **Expected:** about 110k weighted tokens and about 5 critical-path minutes per run whose unit adds a field to a value tests compare whole
+- **Watch:** units that add or rename a field of a record, entry or event: whether their edit list holds the tests that compare it whole, and whether a unit stopped or needed a continuation over assertions in test files outside its list
+- **Harm:** edit lists padded with test files that only build the value and never compare it, so units read files they never edit
+- **Probe:** `report /continuation/i`
+- **Status:** trial
+- **Runs:**
