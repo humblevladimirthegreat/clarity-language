@@ -12,6 +12,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parkOf, saveParts, type StorySpec } from "./run-queue-life.ts";
 import { worktreePath } from "./run-queue-procs.ts";
+import { handoffProgress, type DoneProgress } from "./handoff-progress.ts";
 import { phaseCapOf, readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
 import { stopNotes } from "./runner-stops.ts";
@@ -39,7 +40,8 @@ export type ParkView = { on: "story" | "epic"; park: Park };
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `size` is its forecast in phases,
- * null with none, and `cap` the settings file's phase cap; `held` is null unless its state holds it; `step` is the end-of-story step the
+ * null with none, and `cap` the settings file's phase cap; `done` is how many of its Done items its handoff lists as
+ * holding (`handoffProgress` in its run worktree), null with no handoff; `held` is null unless its state holds it; `step` is the end-of-story step the
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
  * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`; `since` is when it entered its
  * current stage (`stageSince`), null when nothing records it. For an idle story
@@ -55,6 +57,7 @@ export type RunnerSlot = {
   phase: string | null;
   size: number | null;
   cap: number;
+  done: DoneProgress | null;
   rest: boolean;
   stop: StoryStop | null;
   held: StoryHeld | null;
@@ -278,12 +281,13 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const parkFor = (id: string, epic: string | null): ParkView | null => parkViewOf(reads.blockersOf(id, epic));
   const sinceOf = stageSince(root);
   const phaseCap = phaseCapOf(readSettings(settingsPath(root)));
+  const progressOf = (id: string): DoneProgress | null => handoffProgress(worktreePath(id, root), id);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const park = parkFor(id, spec?.epic ?? null);
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, size: spec?.size ?? null, cap: phaseCap, rest: !!state.rest, stop: stopOf(state), held, park, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true, since: sinceOf(id, lock?.stepAt?.[id]) };
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, size: spec?.size ?? null, cap: phaseCap, done: progressOf(id), rest: !!state.rest, stop: stopOf(state), held, park, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true, since: sinceOf(id, lock?.stepAt?.[id]) };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -293,7 +297,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .map((spec) => {
       const state = stateOf(spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, rest: !!state.rest, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) };
+      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, done: progressOf(spec.id), rest: !!state.rest, stop: null, held, park: parkFor(spec.id, spec.epic ?? null), reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) };
     });
   const stops: RunnerStatus["stops"] = [];
   const parked: RunnerStatus["parked"] = [];
@@ -321,7 +325,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
       if (parkFor(spec.id, spec.epic ?? null)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, rest: !!state.rest, stop: null, held: null, park: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) }];
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, size: spec.size ?? null, cap: phaseCap, done: progressOf(spec.id), rest: !!state.rest, stop: null, held: null, park: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) }];
     });
   return {
     running,

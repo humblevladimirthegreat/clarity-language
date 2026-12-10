@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, relative, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, parseStoryText, type Story } from "./backlog.ts";
+import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
@@ -30,8 +30,9 @@ import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
-import { handoffIssues, refillDone } from "./handoff-check.ts";
+import { handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
+import { withRefillDone } from "./handoff-progress.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -198,24 +199,6 @@ async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[
   const errors = closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
   if (errors?.held) tr.deps.log(`run-queue: ${id}: ${errors.held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
   return errors?.failing.length === 0 ? issues : [...issues, verifyIssue(errors?.failing ?? null)];
-}
-
-/**
- * Story `id`'s text `text`, and for a refill story (a string `standing` front field) its standing epic's
- * `### Definition of Done` bullets under `## Refill` as the story's `## Definition of Done`, with `{story}` read as
- * `id`, so the handoff check sees the epic's Done items as the story's. A missing epic or list leaves the text as it is.
- */
-function withRefillDone(cwd: string, id: string, text: string): string {
-  let standing: unknown;
-  try {
-    standing = parseStoryText(text).front.standing;
-  } catch {
-    return text;
-  }
-  const file = typeof standing === "string" ? epicFile(cwd, standing) : null;
-  if (file === null) return text;
-  const items = refillDone(readFileSync(file, "utf8"), id);
-  return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;
 }
 
 /**

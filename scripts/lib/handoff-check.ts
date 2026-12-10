@@ -62,7 +62,7 @@ export function refillDone(epicText: string, id: string): string[] {
 }
 
 /** The item ids a section names: `D1`, and `D1` for a part `D1a`. */
-function namedIds(lines: readonly string[]): Set<string> {
+export function namedIds(lines: readonly string[]): Set<string> {
   const ids = new Set<string>();
   for (const line of lines) for (const m of line.matchAll(/\bD(\d+)[a-z]?\b/g)) ids.add(`D${m[1]}`);
   return ids;

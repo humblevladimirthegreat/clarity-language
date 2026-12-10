@@ -21,6 +21,8 @@ export type CardSlot = {
   phase: string | null;
   size: number | null;
   cap: number | null;
+  /** How many of its Done items its handoff lists as holding, of how many; null or absent with no handoff. */
+  done?: { hold: number; total: number } | null | undefined;
   rest: boolean;
   stop: Stop | null;
   park?: CardPark | null | undefined;
@@ -61,6 +63,11 @@ export function parkText(park: CardPark): string {
 
 // ---- The story card ----
 
+/** A card's Done items row: how many hold of how many, `3 / 7 hold`. */
+export function doneText(done: { hold: number; total: number }): string {
+  return `${done.hold} / ${done.total} hold`;
+}
+
 /** One piece of a card row's value: its text and the class it shows in, if any. */
 export type CardText = { text: string; tone?: "muted" | "warn" | "rest" };
 
@@ -76,12 +83,13 @@ export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stag
 }
 
 /**
- * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, park,
- * stop and hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
+ * A card for a story under way (in a slot, off a slot, or with no slot when `idle`): its stage, then its epic, its
+ * Done items by its handoff (`3 / 7 hold`, when it has one), park, stop and hold. The page draws the stage's badge as a `status` row after the epic; the badge's title gives the file's status,
  * and its word the phase, so no row repeats either.
  */
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
   const rows: [string, CardText[]][] = [["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]]];
+  if (slot.done) rows.push(["done items", [{ text: doneText(slot.done) }]]);
   if (slot.park) rows.push(["park", [{ text: parkText(slot.park), tone: "warn" }]]);
   if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "warn" }]]);
   if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);

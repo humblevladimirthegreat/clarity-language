@@ -49,6 +49,8 @@ type RunnerSlot = {
   phase: string | null;
   size: number | null;
   cap: number;
+  /** How many of its Done items its handoff lists as holding, of how many; null with no handoff. */
+  done: { hold: number; total: number } | null;
   rest: boolean;
   stop: Stop | null;
   held: { by: string; paths: string[] } | null;

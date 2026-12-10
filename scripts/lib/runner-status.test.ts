@@ -142,8 +142,8 @@ describe("runner-status", () => {
       assert.equal(s.started, "2026-12-06T10:00:00.000Z");
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", size: 3, cap: 6, rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", size: 3, cap: 6, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, skipRetro: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false, since: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, skipRetro: false, since: null },
       ]);
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);

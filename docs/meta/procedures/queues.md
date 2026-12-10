@@ -46,7 +46,7 @@ With no open story in the backlog, the runner exits 0. With open stories but non
 ### The stage
 <!-- when: task=start-runner, use-runner-ui; edits=scripts/lib/story-stage.ts -->
 
-`--status` and the runner UI show a story under way by its **stage**: one word that implies the story's status, so the status itself is left out (`taking up`, `P1 mapping`, `P2 of ~3`, `retro`, `held`, `stopped at P2`, `goes on at retro`). One function, `storyStage` in `scripts/lib/story-stage.ts`, gives it for every view; its doc comments list the words. A runner UI card also shows how long its story has been at its stage (`stageSince` in `scripts/lib/runner-status.ts`).
+`--status` and the runner UI show a story under way by its **stage**: one word that implies the story's status, so the status itself is left out (`taking up`, `P1 mapping`, `P2 of ~3`, `retro`, `held`, `stopped at P2`, `goes on at retro`). One function, `storyStage` in `scripts/lib/story-stage.ts`, gives it for every view; its doc comments list the words. A runner UI card also shows how long its story has been at its stage (`stageSince` in `scripts/lib/runner-status.ts`), and, while its run worktree holds a handoff, how many of its Done items the handoff lists as holding (`3 / 7 hold`, `handoffProgress` in `scripts/lib/handoff-progress.ts`).
 
 ### Dependency sync
 <!-- when: task=start-runner; edits=scripts/lib/node-modules-sync.ts, scripts/npm-ci.mjs -->

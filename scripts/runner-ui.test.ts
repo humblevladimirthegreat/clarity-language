@@ -1099,6 +1099,8 @@ describe("runner-ui page", () => {
     assert.equal(running, "P2 of ~2");
     assert.equal(storyCardView({ ...slot, status: "running", rest: true, size: 3 }, false, true).stage.word, "P2 of ~3 (rest)");
     assert.equal(storyCardView({ ...slot, status: "running", size: null }, false, true).stage.word, "P2");
+    const done = storyCardView({ ...slot, status: "running", done: { hold: 3, total: 7 } }, false, true);
+    assert.deepEqual(done.rows[1], ["done items", [{ text: "3 / 7 hold" }]]);
     assert.deepEqual(storyCardView({ ...slot, status: "running", size: 1 }, false, true).stage.tone, "warn");
     assert.ok(card.rows.every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
