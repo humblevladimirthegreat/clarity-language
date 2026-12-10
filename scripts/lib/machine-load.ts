@@ -1,5 +1,6 @@
 /**
- * Machine load samples: reads memory, swap traffic, OOM kills and load average from `/proc`, records
+ * Machine load samples: reads memory, swap traffic, OOM kills, load average and the memory of the
+ * clone's processes by checkout from `/proc`, records
  * one JSON line per sample in `<main checkout>/tmp/state/machine-load.jsonl`, and names the overload
  * signals a sample trips. The run queue starts the sampler; the machine-load report and the heavy-run
  * history read the log back.
@@ -8,6 +9,7 @@
 import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
+import { checkoutMemory } from "./machine-load-checkouts.ts";
 
 // ── Thresholds ──
 
@@ -60,6 +62,10 @@ export type LoadSample = {
   cores: number;
   stories: string[];
   slotsHeld: number | null;
+  /** Unit worktrees with a process running in them; absent when the sample had no main checkout to scan for. */
+  units?: number;
+  /** Memory in kB of the processes working in each checkout of the clone (`main`, `run/<name>`, `unit/<key>`). */
+  checkoutKb?: Record<string, number>;
   overload: OverloadSignal[];
 };
 
@@ -124,10 +130,12 @@ function readProc(procDir: string, name: string): string | null {
 /**
  * Takes one sample from `procDir`: memory and load as they stand, swap traffic and OOM kills as the
  * rise since `prev` (left out on the first sample, or when `/proc/vmstat` is missing). Never reads
- * `/proc/pressure`. Returns the sample and the state to pass as `prev` next time.
+ * `/proc/pressure`. With `mainRoot`, also scans the processes for `units` and `checkoutKb`
+ * (machine-load-checkouts.ts). Returns the sample and the state to pass as `prev` next time.
  */
 export function takeSample(opts: {
   procDir?: string | undefined;
+  mainRoot?: string | undefined;
   prev?: SampleState | undefined;
   stories?: string[];
   slotsHeld?: number | null;
@@ -161,6 +169,7 @@ export function takeSample(opts: {
   sample.stories = opts.stories ?? [];
   sample.slotsHeld = opts.slotsHeld ?? null;
   sample.overload = overloadSignals(sample);
+  const checkouts = opts.mainRoot === undefined ? undefined : checkoutMemory(procDir, opts.mainRoot);
   // Re-key so the line reads in the documented field order.
   const ordered: LoadSample = {
     t: sample.t,
@@ -169,6 +178,7 @@ export function takeSample(opts: {
     cores: sample.cores,
     stories: sample.stories,
     slotsHeld: sample.slotsHeld,
+    ...(checkouts && { units: checkouts.units, checkoutKb: checkouts.checkoutKb }),
     overload: sample.overload,
   };
   return { sample: ordered, state: { at: now.getTime(), ...(vmstat && { vmstat }) } };
@@ -280,19 +290,20 @@ export function loadStatusLine(sample: LoadSample): string {
 // ── The sampler ──
 
 /**
- * Starts sampling into `file`: trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
+ * Starts sampling into `file` (by default the main checkout's log, `machineLoadLog(mainRoot)`): trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
  * once and then every `intervalMs` (on an `unref`'d timer, so it never keeps the process alive),
  * appends each as a line, and trims again once an hour. A failed sample or trim is skipped, never
- * thrown. Returns a function that stops the sampler.
+ * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. Returns a function
+ * that stops the sampler.
  */
 export function startSampler(opts: {
-  file: string;
   intervalMs?: number;
   procDir?: string | undefined;
   stories: () => string[];
   slotsHeld: () => number | null;
-}): () => void {
-  const { file, procDir } = opts;
+} & ({ file: string; mainRoot?: string | undefined } | { file?: undefined; mainRoot: string })): () => void {
+  const { procDir, mainRoot } = opts;
+  const file = opts.file ?? machineLoadLog(opts.mainRoot!);
   const intervalMs = opts.intervalMs ?? 30_000;
   let prev: SampleState | undefined;
   let lastTrim = 0;
@@ -309,7 +320,7 @@ export function startSampler(opts: {
   const tick = () => {
     try {
       if (Date.now() - lastTrim >= TRIM_EVERY_MS) trim();
-      const taken = takeSample({ procDir, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld() });
+      const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld() });
       prev = taken.state;
       appendFileSync(file, `${JSON.stringify(taken.sample)}\n`);
     } catch {

@@ -1,6 +1,6 @@
 /**
  * The summary of `npm run machine-load`: how the machine fared at each number of stories under
- * way, from the load samples, and how heavy runs fared at each number of slots held, from the
+ * way and the memory used at each number of units running, from the load samples, and how heavy runs fared at each number of slots held, from the
  * heavy-run log. Pure: the caller reads both logs and writes the listing.
  */
 
@@ -29,6 +29,10 @@ export interface LoadSample {
   stories: string[];
   /** Heavy slots held, or null when they cannot be read. */
   slotsHeld: number | null;
+  /** Unit worktrees with a process running in them; absent on samples taken before the field. */
+  units?: number;
+  /** Memory in kB of the processes working in each checkout (`main`, `run/<name>`, `unit/<key>`). */
+  checkoutKb?: Record<string, number>;
   /** The overload signals tripped (`oom`, `swap-in`, `memory`, `load`); empty when calm. */
   overload: string[];
 }
@@ -61,7 +65,8 @@ const SIGNAL_ORDER = ["oom", "swap-in", "memory", "load"];
 
 /**
  * Summarizes load samples and heavy runs: `lines` is the short summary (time share and overload at
- * each number of stories under way, heavy runs by slots held, waits, OOM kills), `listing` one line
+ * each number of stories under way, memory used at each number of units running, heavy runs by
+ * slots held, waits, OOM kills), `listing` one line
  * per heavy run, oldest first. Each sample weighs its `intervalS`; the first sample, with none,
  * weighs nothing. An empty log, or one with nothing since `since`, is said plainly.
  */
@@ -75,7 +80,7 @@ export function machineLoadSummary(
   const keptRuns = runs.filter((r) => since === null || timeMs(r.asked) >= since).sort((a, b) => timeMs(a.asked) - timeMs(b.asked));
   const window = since === null ? "" : ` since ${new Date(since).toISOString()}`;
   return {
-    lines: [...sampleLines(kept, samples.length, window), ...runLines(keptRuns, runs.length, window), oomLine(kept)],
+    lines: [...sampleLines(kept, samples.length, window), ...unitLines(kept), ...runLines(keptRuns, runs.length, window), oomLine(kept)],
     listing: runListing(keptRuns, window),
   };
 }
@@ -102,6 +107,44 @@ function sampleLines(samples: readonly LoadSample[], all: number, window: string
     lines.push(`  ${count(n, "story", "stories")} under way: ${percent(time / total)} of time, ${overShare}${detail}`);
   }
   return lines;
+}
+
+/**
+ * Memory lines for the samples that scanned the checkouts (those with `units`): used memory (total
+ * less available) at each number of units running, all samples and those with a heavy slot held,
+ * then the memory of one unit checkout across every sample that had one. None when no sample has
+ * the field.
+ */
+function unitLines(samples: readonly LoadSample[]): string[] {
+  const scanned = samples.filter((s) => typeof s.units === "number" && s.memTotalKb !== undefined && s.memAvailableKb !== undefined);
+  if (scanned.length === 0) return [];
+  const used = (s: LoadSample) => s.memTotalKb! - s.memAvailableKb!;
+  const lines = [`Memory used by units running (${count(scanned.length, "sample")}; median / 90th percentile):`];
+  const groups = new Map<number, LoadSample[]>();
+  for (const s of scanned) groups.set(s.units!, [...(groups.get(s.units!) ?? []), s]);
+  for (const n of [...groups.keys()].sort((a, b) => a - b)) {
+    const group = groups.get(n)!;
+    const heavy = group.filter((s) => (s.slotsHeld ?? 0) > 0);
+    const heavyPart = heavy.length ? `; heavy slot held ${spread(heavy.map(used))} (${count(heavy.length, "sample")})` : "";
+    lines.push(`  ${count(n, "unit")} running: ${spread(group.map(used))} (${count(group.length, "sample")})${heavyPart}`);
+  }
+  const perUnit = scanned.flatMap((s) => Object.entries(s.checkoutKb ?? {}).filter(([label]) => label.startsWith("unit/")).map(([, kb]) => kb));
+  if (perUnit.length) {
+    const sorted = [...perUnit].sort((a, b) => a - b);
+    lines.push(`  one unit checkout: ${spread(perUnit)}, largest ${gb(sorted.at(-1)!)} (${count(perUnit.length, "reading")})`);
+  }
+  return lines;
+}
+
+/** Median and 90th percentile of kB values, as `6.3 / 13.4 GB`. */
+function spread(kb: readonly number[]): string {
+  const sorted = [...kb].sort((a, b) => a - b);
+  return `${gb(percentile(sorted, 0.5), false)} / ${gb(percentile(sorted, 0.9))}`;
+}
+
+/** kB as GB (GiB) to one decimal, with the unit unless `unit` is false. */
+function gb(kb: number, unit = true): string {
+  return `${(kb / (1024 * 1024)).toFixed(1)}${unit ? " GB" : ""}`;
 }
 
 /** Summary lines for the heavy runs: count and waits, then run time at each number of slots held. */

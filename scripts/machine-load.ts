@@ -3,7 +3,8 @@
  * `--history` the heavy builds past phases ran, read from their transcripts.
  *
  *   npm run machine-load                        time share and overload at each number of stories
- *                                               under way; heavy runs by slots held, waits, OOM kills
+ *                                               under way; memory used at each number of units
+ *                                               running; heavy runs by slots held, waits, OOM kills
  *   npm run machine-load -- --since 2026-12-01  only samples and runs from that time on
  *   npm run machine-load -- --history           also each past phase's heavy builds and their share
  *                                               of its wall time (from tmp/state/full-runs.jsonl)

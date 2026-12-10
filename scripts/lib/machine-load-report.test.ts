@@ -41,6 +41,32 @@ describe("machineLoadSummary", () => {
     assert.match(lines[0] ?? "", /1 sample, no time measured yet/);
   });
 
+  it("memory by units running: used memory per count, heavy-slot share, and one unit checkout", () => {
+    const GB = 1024 * 1024;
+    const at = (min: number, units: number, usedGb: number, slotsHeld: number, unitKb: number[]) =>
+      sample(min, ["s1"], {
+        memTotalKb: 32 * GB,
+        memAvailableKb: (32 - usedGb) * GB,
+        slotsHeld,
+        units,
+        checkoutKb: Object.fromEntries([["main", GB], ...unitKb.map((kb, i) => [`unit/s1.U${i + 1}`, kb])]),
+      });
+    const samples = [sample(0, ["s1"]), at(1, 0, 6, 0, []), at(2, 2, 8, 0, [GB, 2 * GB]), at(3, 2, 14, 1, [GB, 3 * GB])];
+    const { lines } = machineLoadSummary(samples, []);
+    const start = lines.indexOf("Memory used by units running (3 samples; median / 90th percentile):");
+    assert.notEqual(start, -1);
+    assert.deepEqual(lines.slice(start + 1, start + 4), [
+      "  0 units running: 6.0 / 6.0 GB (1 sample)",
+      "  2 units running: 8.0 / 14.0 GB (2 samples); heavy slot held 14.0 / 14.0 GB (1 sample)",
+      "  one unit checkout: 1.0 / 3.0 GB, largest 3.0 GB (4 readings)",
+    ]);
+  });
+
+  it("no memory lines when no sample scanned the checkouts", () => {
+    const { lines } = machineLoadSummary([sample(0, ["s1"]), sample(1, ["s1"])], []);
+    assert.equal(lines.some((l) => l.startsWith("Memory used")), false);
+  });
+
   it("one story under way all the time, calm", () => {
     const samples = [sample(0, ["s1"], { intervalS: undefined }), sample(1, ["s1"]), sample(2, ["s1"])];
     const { lines } = machineLoadSummary(samples, []);
