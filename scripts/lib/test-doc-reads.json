@@ -391,7 +391,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-seed.test.ts": {
-    "hash": "97530e029864",
+    "hash": "b0d07bf9def3",
     "reads": []
   },
   "scripts/lib/backlog-store-snapshot.test.ts": {
@@ -1110,7 +1110,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "7525598a97e0",
+    "hash": "f5ac8ec9e971",
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
@@ -1149,12 +1149,24 @@
     "hash": "6955616fa2dc",
     "reads": []
   },
+  "scripts/lib/run-story-cloud.test.ts": {
+    "hash": "52c9cf550e53",
+    "reads": []
+  },
   "scripts/lib/run-story-deps.test.ts": {
-    "hash": "195b1f309e70",
+    "hash": "c44aad13abd5",
     "reads": []
   },
   "scripts/lib/run-story-fire.test.ts": {
     "hash": "1e9d2ebb6504",
+    "reads": []
+  },
+  "scripts/lib/run-story-land.test.ts": {
+    "hash": "5b37ad428e98",
+    "reads": []
+  },
+  "scripts/lib/run-story-launch-flow.test.ts": {
+    "hash": "4ce310fcbdd3",
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
@@ -1162,7 +1174,11 @@
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
-    "hash": "b98097c95eb0",
+    "hash": "8c005480011c",
+    "reads": []
+  },
+  "scripts/lib/run-story-watch.test.ts": {
+    "hash": "f550d4475f2b",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1468,7 +1484,7 @@
     "reads": []
   },
   "scripts/run-queue-cloud.test.ts": {
-    "hash": "9e8d8ead732e",
+    "hash": "fb54ad0525b4",
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
@@ -1476,18 +1492,15 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "69ec545c2151",
-    "reads": [
-      "docs/backlog/done/p.md",
-      "docs/backlog/stories/p.md"
-    ]
+    "hash": "2d7b2d84a529",
+    "reads": []
   },
   "scripts/run-story.test.ts": {
-    "hash": "c33ed5828ec4",
+    "hash": "14603623ae88",
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "d47dde2efe43",
+    "hash": "08ddab334579",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
