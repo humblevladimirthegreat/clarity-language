@@ -197,7 +197,7 @@ describe("run-queue parked stories", () => {
     assert.equal(parkIn(w, "alpha")!.lifted, undefined);
   });
 
-  it("a parked story whose take-up rebase is refused records a plain stop, its park cleared, and --resume reruns the phase with --rest", async () => {
+  it("a parked story whose take-up rebase is refused records a stop beside its lifted park, and --resume takes it up again with its rebase and reruns the phase with --rest", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.outcomes = ["BLOCKED"];
@@ -218,14 +218,25 @@ describe("run-queue parked stories", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(other\)/);
-    assert.equal(parkIn(w, "alpha"), undefined, "the take-up cleared the park before its rebase");
+    assert.ok(parkIn(w, "alpha")!.lifted !== undefined, "the refused rebase leaves the lifted park");
+    assert.ok(!w.store.events().some((e) => e.command.kind === "park-cleared"), "no park-cleared before the rebase goes through");
     assert.deepEqual(w.phases, ["alpha:P1"]);
     refuse = false;
-    // A plain stop waits for --resume.
+    // The stop beside the park waits for --resume.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:P1"]);
+    assert.ok(parkIn(w, "alpha")!.lifted !== undefined);
+    const start = w.phases.length;
+    w.afterPhase = (count) => {
+      if (count === start + 1) inRun.push("phase");
+    };
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"]);
+    assert.equal(parkIn(w, "alpha"), undefined, "the take-up clears the park once its rebase has gone through");
+    // --resume carries the decisions: the rebase, then the Status note's commit, then the phase.
+    const rebase = inRun.indexOf("rebase main");
+    const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
+    assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
     assert.equal(w.story("alpha").status, "done");
   });
 

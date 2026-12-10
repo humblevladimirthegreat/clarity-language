@@ -6,22 +6,17 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rename
 import { relative, join } from "node:path";
 import { mergeJsonl, sessionKey } from "../fold-run-state.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { type Backlog, readiness, loadBacklog } from "./backlog.ts";
+import type { Backlog } from "./backlog.ts";
 import { planFile, runStateDir } from "./plan-paths.ts";
 import { phaseDecisions, settledStatusLine } from "./run-queue-blocked.ts";
-import { type Life, type StoryRun, storyOf, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
+import { type Life, type StoryRun, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
 import { rebaseOntoMain, skipGonePhase } from "./run-queue-phases.ts";
 import { planText } from "./run-queue-planning.ts";
 import { planPhases } from "./run-queue-state.ts";
 
-/**
- * Whether a parked story's decisions are settled: with a park in the backlog's store, once each of its decisions is
- * answered (`lifted`); for a story a stop parked before planning, its readiness; for one a stop parked mid-run, at once.
- */
-export function settled(tr: QueueRun, r: StoryRun): boolean {
-  const park = parkOf(r.life);
-  if (park !== undefined) return park.lifted !== undefined;
-  return r.life.status !== "todo" || readiness(loadBacklog(tr.deps.root), storyOf(r)).ready;
+/** Whether a parked story's decisions are settled: once each decision of its park is answered (`lifted`). */
+export function settled(r: StoryRun): boolean {
+  return parkOf(r.life)?.lifted !== undefined;
 }
 
 /** Whether `life` has a park with a decision still unanswered. */
@@ -55,8 +50,9 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
 
 /**
  * On taking up a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
- * onto main, which may have moved while it waited (a conflict goes to the run merger), then notes the
- * restart on the plan's Status line and commits the plan alone in the run worktree
+ * onto main, which may have moved while it waited (a conflict goes to the run merger), clears the park once the rebase
+ * has gone through (a refused one leaves its stop beside the lifted park, and `--resume` takes it up again with its
+ * rebase), then notes the restart on the plan's Status line and commits the plan alone in the run worktree
  * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
  * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
  * (docs/meta/procedures/queues.md#a-parked-story). A rest after `PARTIAL` takes no such rebase.
@@ -65,8 +61,9 @@ export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const parked = phaseOf(tr.get(id).life);
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in. A refused rebase records a
-  // plain stop.
+  // stop, and the park stays.
   if (tr.mode.rebasesOnResume) await rebaseOntoMain(tr, id, cwd, `rebase before phase ${parked}, the user's decisions`);
+  if (parkOf(tr.get(id).life) !== undefined) tr.apply({ kind: "park-cleared", id });
   tr.spend(id);
   const text = planText(cwd, id);
   const fresh = text === null ? null : await skipGonePhase(tr, id, planPhases(text));
