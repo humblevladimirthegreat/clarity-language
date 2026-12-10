@@ -1,6 +1,6 @@
 # Simplify numbers: explicit magnitude and a stack that spells its vowels
 
-**Status:** READY, 2026-12-09, planned by the run queue.
+**Status:** IN PROGRESS, phase 1 started 2026-12-10 (planned by the run queue 2026-12-09).
 
 **Epic:** `simplify-numbers.md` (the part `#magnitude-and-spelling`, story `simplify-numbers-magnitude-and-spelling`: the negative label written `_-`, the conversation-set exponent removed, every `±0eK` read literally, and the `unassigned-reserved.md` and `design-decisions.md` edits batched at the end).
 
