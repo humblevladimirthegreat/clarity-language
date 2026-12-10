@@ -299,7 +299,7 @@ describe("run-queue status", () => {
     assert.equal(lines[at + 3], "opportunities: none");
   });
 
-  it("shows a parked epic's park on its head, its decisions under it, and not on its stories", () => {
+  it("shows a parked epic's park on its head, its decisions under it, and its stories blocked by it", () => {
     checkout();
     parkIn({ epic: "e.md" }, PLANNER);
     const backlog = load();
@@ -308,7 +308,7 @@ describe("run-queue status", () => {
     assert.equal(backlogView(backlog, noLedger()).items.find((i) => i.name === "z")!.park, null);
     const lines = statusLines(backlog, noLedger());
     const at = lines.findIndex((l) => l.startsWith("epic e.md"));
-    assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; ready"]);
+    assert.deepEqual(lines.slice(at, at + 3), ["epic e.md (p2): 2 open, parked (planner)", "    decision 1: Split the epic?; recommends split it (low)", "  a: todo; blocked epic e.md parked: 1 open decisions"]);
   });
 
   it("shows a story both parked and stopped with its stop and its park", () => {
