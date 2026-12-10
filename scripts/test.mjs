@@ -20,7 +20,7 @@ import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { testFailureLines } from "./lib/build-output.ts";
+import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
@@ -124,6 +124,9 @@ mkdirSync(tmpPath("logs"), { recursive: true });
 writeFileSync(tmpPath("logs", "test-last.log"), results.map((r) => r.out).join("\n"));
 if (failed.length && !verbose && !raw) {
   console.log(`\nFailing tests (full output: ${LOG}; BUILD_VERBOSE=1 prints it all):`);
-  for (const line of testFailureLines(failed.map((r) => r.out).join("\n"), root)) console.log(line);
+  const out = failed.map((r) => r.out).join("\n");
+  for (const line of testFailureLines(out, root)) console.log(line);
+  // Last, so a `tail` that cuts the first failure blocks still shows how many there are.
+  console.log(testFailureClose(out, failed.length, LOG, root));
 }
 process.exit(failed.length ? 1 : 0);

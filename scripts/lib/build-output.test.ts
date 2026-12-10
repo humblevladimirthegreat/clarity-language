@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, parseTestFailures, rerunLine, testAssertions, testFailureLines, testFilesByName } from "./build-output.ts";
+import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, jobFooter, keysWithAssertions, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";
@@ -123,6 +123,11 @@ describe("test failures", () => {
     assert.equal(lines[1], "  scripts/lib/demo.test.ts:4");
     assert.equal(lines.at(-1), "  rerun: npm test -- scripts/lib/demo.test.ts");
     assert.ok(!lines.some((l) => /\bat (Test|TestContext)\b/.test(l)));
+  });
+
+  it("closes the failure blocks with the count and the files, or the failed shards when none parsed", () => {
+    assert.equal(testFailureClose(TEST_OUT, 1, "tmp/logs/test-last.log", ROOT), "2 failing tests in scripts/lib/demo.test.ts; each is listed above (full output: tmp/logs/test-last.log)");
+    assert.equal(testFailureClose("ℹ fail 1\n", 2, "tmp/logs/test-last.log", ROOT), "2 shards failed with no test parsed; the shard's last lines are above (full output: tmp/logs/test-last.log)");
   });
 
   it("reruns the file that declares the test, not a helper that asserted", () => {

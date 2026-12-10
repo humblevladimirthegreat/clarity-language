@@ -170,6 +170,18 @@ export function testFailureLines(output: string, root = process.cwd()): string[]
   ]);
 }
 
+/**
+ * `npm test`'s last line after its failure blocks: how many tests failed in which files, so a `tail` that cuts the
+ * first blocks still shows the count. With no failure parsed, the number of failed shards.
+ */
+export function testFailureClose(output: string, failedShards: number, log: string, root = process.cwd()): string {
+  const failures = parseTestFailures(output, root);
+  if (!failures.length) return `${failedShards} shard${failedShards === 1 ? "" : "s"} failed with no test parsed; the shard's last lines are above (full output: ${log})`;
+  const files = [...new Set(failures.map((f) => f.testFile))];
+  const tests = `${failures.length} failing test${failures.length === 1 ? "" : "s"}`;
+  return `${tests} in ${files.join(", ")}; each is listed above (full output: ${log})`;
+}
+
 /** The footer for a failed build: each failed job's lines under a `✗ label` line, last on stdout. */
 export function buildFooter(failed: readonly { label: string; out: string }[], log: string): string[] {
   const out = [`Failures (full output: ${log}; BUILD_VERBOSE=1 prints it all):`];
