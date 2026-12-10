@@ -32,7 +32,7 @@ import {
   liveStories,
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
-import { type CardSlot, epicSummary, itemReadiness, shownBlocks, statusCell, statusCellText, stopText, storyCardView } from "./runner-ui/stage-view.ts";
+import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
 import { reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
@@ -1064,6 +1064,19 @@ describe("runner-ui page", () => {
     assert.deepEqual(cloudAction(lone), cloudAction({ ...lone, cloud: null }));
     assert.equal(cloudAction({ ...lone, cloudReady: false }), null);
     assert.equal(cloudAction({ ...lone, cloudSafe: false }), null);
+  });
+
+  it("a card's stage age and the Runner card's units row", () => {
+    const now = new Date("2026-12-10T12:00:00Z");
+    assert.equal(stageAge(null, now), null);
+    assert.equal(stageAge("not a time", now), null);
+    assert.equal(stageAge("2026-12-10T11:59:30Z", now), "for <1m");
+    assert.equal(stageAge("2026-12-10T12:00:30Z", now), "for <1m");
+    assert.equal(stageAge("2026-12-10T11:48:00Z", now), "for 12m");
+    assert.equal(stageAge("2026-12-10T10:55:00Z", now), "for 1h 05m");
+    assert.equal(stageAge("2026-12-08T09:00:00Z", now), "for 2d 3h");
+    assert.equal(unitsText({ running: 0, kb: 0 }), "none running");
+    assert.equal(unitsText({ running: 3, kb: 4.1 * 1024 * 1024 }), "3 running, 4.1 GB");
   });
 
   it("shows a finishing story in its retro as retro, on its card, its backlog cell and its epic's summary, never as finishing", () => {

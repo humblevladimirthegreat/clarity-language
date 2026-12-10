@@ -12,8 +12,9 @@ import { END_STEPS, type EndStep } from "./story-stage.ts";
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `pid-start <ticks>`, when that
  * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
- * under way, one per slot, while the runner works on any; `step <id> <step>`, the end-of-story step a story under way is
- * in (`EndStep`), one line per such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
+ * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the end-of-story step a story
+ * under way is in (`EndStep`) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
+ * such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
  * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
  * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
@@ -38,6 +39,7 @@ const runnerLockSchema = z.object({
   merged: z.array(z.string()),
   stories: z.array(z.string()),
   steps: z.record(z.string(), z.enum(END_STEPS)).optional(),
+  stepAt: z.record(z.string(), z.iso.datetime()).optional(),
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
   stopAfter: z.string().nullable().optional(),
 });
@@ -270,7 +272,8 @@ export const USAGE =
 /**
  * The lock under `root`, read through its schema: the lock, null when there is none, or why it is not usable (its file
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
- * instead of naming them, and gives no ids; a `step` line naming no known step is passed over. A lock with no
+ * instead of naming them, and gives no ids; a `step` line naming no known step is passed over, and its time is kept only
+ * when it is an ISO time. A lock with no
  * `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
  */
 export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
@@ -289,8 +292,11 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
     else if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
-    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) (lock.steps ??= {})[values[0]] = values[1]!;
-    else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
+    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) {
+      (lock.steps ??= {})[values[0]] = values[1]!;
+      const at = values[2];
+      if (at && z.iso.datetime().safeParse(at).success) (lock.stepAt ??= {})[values[0]] = at;
+    } else if (key === "stale" && values[0]) lock.stale = { by: values[0], files: values.slice(1) };
     else if (key === "stop-after" && values[0]) lock.stopAfter = values[0];
   }
   const parsed = runnerLockSchema.safeParse(lock);
@@ -310,10 +316,18 @@ export function lockText(lock: RunnerLock): string {
   if (lock.started) lines.push(`started ${lock.started}`);
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
-  for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}`);
+  for (const [id, step] of Object.entries(lock.steps ?? {})) lines.push(`step ${id} ${step}${lock.stepAt?.[id] ? ` ${lock.stepAt[id]}` : ""}`);
   if (lock.stale) lines.push(`stale ${[lock.stale.by, ...lock.stale.files].join(" ")}`);
   if (lock.stopAfter) lines.push(`stop-after ${lock.stopAfter}`);
   return `${lines.join("\n")}\n`;
+}
+
+/** Drops story `id`'s step and its time from `lock`, and the maps once empty. */
+function clearStep(lock: RunnerLock, id: string): void {
+  if (lock.steps) delete lock.steps[id];
+  if (lock.stepAt) delete lock.stepAt[id];
+  if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
+  if (lock.stepAt && Object.keys(lock.stepAt).length === 0) delete lock.stepAt;
 }
 
 /** Writes the lock under `root`, through its schema: a lock a read would refuse throws, naming the issues. */
@@ -332,7 +346,7 @@ export type HeldLock = {
   merged(id: string): void;
   /** Records the stories under way, one per slot; empty for none. A story no longer under way loses its step. */
   stories(ids: string[]): void;
-  /** Records the end-of-story step story `id` is in; null clears it. */
+  /** Records the end-of-story step story `id` is in, and the time it entered a step it was not in already; null clears both. */
   step(id: string, step: EndStep | null): void;
   /**
    * Notes that merge `id` changed the runner's `files` with no reload (the lock's `stale` line): the first call names
@@ -368,15 +382,15 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     },
     stories: (ids) => {
       lock.stories = [...ids];
-      if (lock.steps) for (const id of Object.keys(lock.steps)) if (!ids.includes(id)) delete lock.steps[id];
-      if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
+      for (const id of Object.keys(lock.steps ?? {})) if (!ids.includes(id)) clearStep(lock, id);
       writeLock(root, lock);
     },
     step: (id, step) => {
-      if (step === null) {
-        if (lock.steps) delete lock.steps[id];
-        if (lock.steps && Object.keys(lock.steps).length === 0) delete lock.steps;
-      } else (lock.steps ??= {})[id] = step;
+      if (step === null) clearStep(lock, id);
+      else if (lock.steps?.[id] !== step) {
+        (lock.steps ??= {})[id] = step;
+        (lock.stepAt ??= {})[id] = new Date().toISOString();
+      }
       writeLock(root, lock);
     },
     staleCode: (id, files) => {

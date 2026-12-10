@@ -46,6 +46,30 @@ describe("runner lock", () => {
     assert.deepEqual(readLock(root)?.stale, { by: "s1", files: ["a.ts", "b.ts", "c.ts"] });
   });
 
+  it("times a story's entry into an end step, keeps the time while the step stays, and clears both together", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stories(["s1", "s2"]);
+    held.step("s1", "retro");
+    const at = held.lock.stepAt?.["s1"];
+    assert.ok(at && !Number.isNaN(Date.parse(at)));
+    assert.deepEqual(readLock(root)?.stepAt, { s1: at });
+    held.lock.stepAt!["s1"] = "2026-01-01T00:00:00.000Z";
+    held.step("s1", "retro");
+    assert.equal(readLock(root)?.stepAt?.["s1"], "2026-01-01T00:00:00.000Z", "the same step again keeps its time");
+    held.step("s1", "optimize");
+    assert.notEqual(readLock(root)?.stepAt?.["s1"], "2026-01-01T00:00:00.000Z");
+    held.step("s2", "merge");
+    held.step("s1", null);
+    assert.deepEqual(Object.keys(readLock(root)?.stepAt ?? {}), ["s2"]);
+    held.stories([]);
+    assert.equal(readLock(root)?.stepAt, undefined);
+    assert.equal(readLock(root)?.steps, undefined);
+    writeFileSync(lockPath(root), "42\nstep s3 retro\nstep s4 merge yesterday\n");
+    assert.deepEqual(readLock(root)?.steps, { s3: "retro", s4: "merge" });
+    assert.equal(readLock(root)?.stepAt, undefined, "a line with no ISO time has none");
+  });
+
   it("drops the note when a reload's child takes the lock", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);
