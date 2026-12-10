@@ -19,7 +19,7 @@ Inbound links: npm run page-refs -- digitless-exponents.md
 
 # How many and how big {#how-many-and-how-big}
 
-English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *how big?*), or say how big a number is (*27 million*, *thousands*). In Ageben a number word with its digits dropped leaves the amount, rank, or code open, and the same word with another ending asks for one. An exponent inside the number word gives its size: with digits after it, the one word is a large or tiny amount, and alone the exponent names a band such as *thousands*. In casual talk, a conversation may also set an exponent for the numbers that follow. A long number is said group by group, with a spoken comma between groups.
+English can leave an amount open (*some*, *a few*), ask for it (*how many?*, *how big?*), or say how big a number is (*27 million*, *thousands*). In Ageben a number word with its digits dropped leaves the amount, rank, or code open, and the same word with another ending asks for one. An exponent inside the number word gives its size: with digits after it, the one word is a large or tiny amount, and alone the exponent names a band such as *thousands*. A long number is said group by group, with a spoken comma between groups.
 
 Everyday *three cats* and *the second book* stay in [numbers](/numbers).
 
@@ -170,7 +170,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 > "When does the dog run?"
 
 ### Exponents {#exponents}
-<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). Ordinary amounts usually omit exponent `0` (`gragel`). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa` (positive) / `wu` (negative) + exponent digits, then `ya` if mantissa digits follow, then the mantissa; writing: mantissa, then `e` for `wa` / `e-` for `wu`: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya` (*e9* = `wa` + `na`). `ye` = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo` = percent closer (*25%*); `yu` = percentage-point closer (*+2 pp*). No exponent = always the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). Default: engineering notation, exponents usually multiples of 3 (`27e6`). Cues: `a` ≈ add, `u` ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
@@ -258,7 +258,17 @@ An exponent sits in a sentence like any other number word:
 >
 > "There are 4 million cats."
 
-Ordinary amounts usually omit exponent `0`: write `gragel`. When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
+A number with no exponent is always the ones place: `gragel` is 3. `Ne0` is the same number with the ones place written out, so `g+3e0` is 3 as well:
+
+> `zogozelx g+3e0 vuzuvem.`
+>
+> 🔊 `zogozelx grawamoyagel vuzuvem.`
+>
+> [z-cat-x | g-3e0] | v-exist
+>
+> "There are three cats."
+
+When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
 
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>
@@ -297,35 +307,6 @@ A bare OoM never gives a count. For an exact count inside a band, write a mantis
 > [z-cat-x | g-4e3] | v-exist
 >
 > "There are 4000 cats."
-
-### An exponent the conversation sets (casual) {#exponent-the-conversation-sets}
-<a id="ambient-magnitude"></a>
-<!-- Agent summary: careful writing: an omitted exponent = ones place (`gragel` = 3); write the exponent when the magnitude matters. Casual measure-heavy talk: a stretch of conversation may set an ambient order of magnitude (often an engineering `e3` / `e6`); numbers written without an exponent are then heard at that magnitude until cancelled. Topic change → new stretch, bare numbers back to ones until an ambient is set again. Written `e0` = ones outright, cancels the ambient. Ambient OoM 3: `g+3` often 3×10³; `g+3e3` three at 10³; `g+3e0` = 3 (`zogozelx g+3e0 vuzuvem.`); `g+e0` = ones band (bare OoM), not ambient thousands. `Ne0` (nonzero mantissa N) insists on ones; formal prose with no ambient rarely needs `e0`: leave it out when ones are already clear. -->
-
-When everyone in a conversation is counting in thousands, English speakers often say *three* and mean three thousand. Casual Ageben allows the same thing. In measure-heavy talk, a stretch of conversation may set an **ambient** order of magnitude: a size that applies to every number written without an exponent (often an engineering `e3` / `e6` / …). Those numbers are then heard at that magnitude until you cancel it. A [topic change](/topic#topic-resets) starts a new stretch, so bare numbers go back to ones until an ambient magnitude is set again.
-
-Careful writing doesn't rely on this. There, an omitted exponent means the ones place, so `gragel` is 3, as [exponents](#exponents) says. Prefer writing the exponent when the magnitude matters.
-
-Writing `e0` says *ones* outright and cancels the ambient magnitude:
-
-| In a stretch where ambient OoM = 3 | Reading |
-|------------------------------------|---------|
-| `g+3` (casual ambient) | *three at ambient* → often 3×10³ |
-| `g+3e3` | *three at 10³* (exponent written) |
-| `g+3e0` | *three at OoM 0* → 3×10⁰ = 3 (break out of ambient) |
-| `g+e0` | *ones-band amount* (bare OoM), not ambient thousands |
-
-Suppose the talk is counting in thousands. `zogozelx gragel vuzuvem.` is then often heard as three thousand cats. To say that there are three, write the `e0`:
-
-> `zogozelx g+3e0 vuzuvem.`
->
-> 🔊 `zogozelx grawamoyagel vuzuvem.`
->
-> [z-cat-x | g-3e0] | v-exist
->
-> "There are three cats."
-
-The `e0` that cancels needs a mantissa in front of it: `Ne0`, with any nonzero N. With no mantissa, `g+e0` is the bare [ones band](#bare-oom), an amount from 1 to 9, and never an amount in ambient thousands. Formal prose that never sets an ambient magnitude rarely needs `e0`: leave it out when ones are already clear.
 
 ### Group separator {#group-separator}
 <!-- Agent summary: a comma splits by marker: amount (`+` / `-`) → thousands groups, where English writes its commas (*5,860*); label (`_`) → a code's fields (`d_555,123,4567`); rank (`#`) → a place within the place before it, inner place first (`g#2,3`). A count's group with no exponent that is not the last counts in thousands: `g+5,860` = 5860, `g+12,345,678` = 12,345,678; so after the first group of such a run each group has three digits (`g+1,5` is rejected: *1.5* is `g+1.5`). A group with an exponent adds as written: `g+5e3,860` = 5860. A number with more than one digit group: each written comma is said `the`, whatever the marker; written text keeps the comma. `g+5e3,860` = `grawageyazatheluvomol` (5860). A separator exactly where a comma is written, nowhere else (`g+860` none). Sign said once, at the start of the word (`g-1e9,265e3,4` = −1,000,265,004). Cue: `e` of `the` = the vowel of order. Nested rank: on an ordinal each comma opens a place within the place before it, innermost first, as in dates: `g#2,3` seat 2 in row 3, `g#16,4` verse 16 of chapter 4 (`zuzohel g#2,3 vuzuvem.`); a large ordinal = one group of plain digits (`g#1005`). -->
