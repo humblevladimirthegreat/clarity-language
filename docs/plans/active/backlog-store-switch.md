@@ -1,6 +1,6 @@
 # Backlog store, the switch: the loop, the CLI and the runner UI on the store, and the migration
 
-**Status:** IN PROGRESS, 2026-12-09, planned by the run queue. Phase 1 under way.
+**Status:** IN PROGRESS, 2026-12-09, planned by the run queue. Phase 1 stopped at its tail, W1, on a stop-and-alert finding (2026-12-10): S1, J1, O1, O2, B1 and R1 are merged and the tree is green (full verify and full `npm test`); W1 landed nothing, and its two findings wait on the user ([found in phase 1](#found-in-phase-1)). Steps 2 to 4 of [after phase 1](#after-phase-1) ran on the merged wave. Settled in phase 1 (2026-12-09, autonomous, with S1's commit): the store over today's files throws only on a record whose data is bad, and a story file `readStory` refuses gets no record.
 
 **Epic:** `backlog-store.md`, Part 1, the store, its second story (story `backlog-store-switch.md`, all of it)
 
@@ -47,25 +47,44 @@ export function provideStore(root: string, store: BacklogStore): void; // a test
 export function forgetStore(root?: string): void;
 export function stateOf(root: string, id: string): StoryState;         // a record's lifecycle in today's flat shape; {} with no record
 // scripts/lib/backlog-store-legacy.ts (S1; deleted in phase 4)
-export function legacyStore(root: string): BacklogStore;
+export function legacyStore(root: string, opts?: { now?: () => Date }): BacklogStore;
 // scripts/lib/backlog-store-seed.ts (S1; test support)
+export const SEED_AT = "2026-01-02T03:04:05.000Z";                      // the `created` of every seeded record
 export function seedRoot(root: string, stories: Story[], states?: Record<string, StoryState>, epics?: Record<string, number | null>): BacklogStore;
-export function seedState(root: string, id: string, state: StoryState): void;
+export function seedState(root: string, id: string, state: StoryState, status?: StoryStatus): void;
+export function seedPriority(root: string, subject: Subject, value: number | null, by: Who, at?: string): void;
+export function seedDump(root: string, dump: SeedDump): BacklogStore;   // records stored unchecked: an invalid one throws on read
 // scripts/lib/backlog-files.ts (J1)
-export type StoryFile; export type BacklogFiles;                        // no status, priority or skipRetro
+export type StoryFile; export type EpicFile;                            // no status, priority or skipRetro
+export type BacklogFiles = { root; stories: StoryFile[]; epics: Map<string, EpicFile>; problems; unparsed; today; legacy: string[] };
+export const storyFileSchema; export const LEGACY_KEYS;                 // `status`, `priority`, `skipRetro`
 export function loadFiles(root: string): BacklogFiles;
 export function validateFiles(files: BacklogFiles): string[];
 export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backlog;
-export function writeStoryFile(root: string, file: StoryFile): string;
+export function parseStoryFile(id: string, text: string, done: boolean): { file: StoryFile; legacy: string[] };
+export function storyFileText(file: StoryFile): string;
+export function writeStoryFile(root: string, file: StoryFile): string;  // the absolute path; throws on a file with `done: true`
 // scripts/lib/backlog-store-clone.ts (O1)
-export function openClone(root: string): BacklogStore;                  // throws one line when it cannot
+export function openClone(root: string, opts?: CloneStoreOptions): BacklogStore; // throws a `CloneStoreError`, one line, when it cannot
+export function retryLocked<S, E, C>(store: Store<S, E, C>, opts?: BusyOptions): Store<S, E, C>;
+export class CloneStoreError extends Error { problem: "unmigrated" | "snapshot" | "empty" | "newer" | "older-runner" | "older" }
 // scripts/lib/backlog-store-backup.ts (O2)
-export function backupStore(repo: string, store: BacklogStore, git?: SnapshotGit): BackupOutcome;
-export function restoreStore(repo: string, file: string, git?: SnapshotGit): RestoreOutcome;
+export const SNAPSHOT_ORIGIN_REF = "refs/backlog/origin";               // local only: the snapshot commit `origin` last took
+export type BackupOutcome = { ok: boolean; snapshot: "committed" | "unchanged" | "failed"; commit: string | null; push: "pushed" | "not-fast-forward" | "failed" | "skipped"; out: string };
+export type RestoreOutcome = { ok: true; fetched: boolean; stories: number; epics: number; events: number } | { ok: false; reason: "exists" | "no-snapshot" | "failed"; message: string };
+export function backupStore(repo: string, store: Pick<BacklogStore, "dump">, git?: SnapshotGit): BackupOutcome;
+export function restoreStore(repo: string, file: string, git?: SnapshotGit): RestoreOutcome;   // throws nothing
 export function backupBehind(repo: string, git?: SnapshotGit): number | null;
 // scripts/lib/run-queue-branch-files.ts (B1)
-export type FileChange = { kind: "write"; path: string; text: string } | { kind: "delete"; path: string } | { kind: "move"; from: string; to: string };
-export function commitChanges(git: GitRun, worktree: string, changes: FileChange[], message: string): string | null;
+export type BranchChange = { kind: "write"; path: string; content: string } | { kind: "delete"; path: string } | { kind: "move"; from: string; to: string };
+export function commitChanges(git: GitRun, worktree: string, changes: readonly BranchChange[], message: string): string | null;
+// scripts/lib/run-queue-reload.ts (R1)
+export type StoreVersions = { own: number; merged: number };
+export const STORE_VERSION_FILE; export const OWN_STORE_VERSION: number | null;   // read once at module load
+export function storeVersionOf(text: string): number | null;
+export function reloadDecision(flag, changed, code, store: StoreVersions | null = null);
+// scripts/lib/backlog.ts (J1)
+// `Story` and `EpicInfo` have `created?: string | null`; `storyText` leaves it out of a file.
 ```
 
 - **One seam.** Code reaches state only through `storeFor(root)`, where `root` is any checkout of the clone. Nothing but `scripts/lib/backlog-store-*.ts` imports `scripts/lib/backlog-store.ts`. A signature another unit's file calls stays as it is: a function that took `root` still takes `root` and gets its store from `storeFor`.
@@ -86,8 +105,8 @@ This story's own run is driven by a runner that holds the old code in memory (`b
 
 ### Phases
 
-- **Phase 1, the seam.** Units: S1, J1, O1, O2, B1, R1. Tail: W1. Then the steps in [after phase 1](#after-phase-1).
-  - Ownership: S1 holds the three `backlog-store-for`, `-legacy` and `-seed` modules; J1 `backlog-files.ts` and `backlog.ts`; O1 `backlog-store-clone.ts` and the scan test; O2 `backlog-store-backup.ts`; B1 `run-queue-branch-files.ts`; R1 `run-queue-reload.ts` and `run-queue-phases.ts`. No file sits on two lists. Each writes to the [contract](#contract)'s shapes and tests on values of its own, so none needs another's output. W1 runs after the merge and is the first code to put them together. The cut after it: phase 2's units call the merged seam.
+- **Phase 1, the seam.** Tail: W1, which waits on [found in phase 1](#found-in-phase-1). Then the steps in [after phase 1](#after-phase-1).
+  - The wave is merged (the Status line names it). W1 runs in the checkout and is the first code to put the wave's modules together. The cut after it: phase 2's units call the merged seam.
 - **Phase 2, everything onto the seam.** Units: C1, C2, C3, C4, C5, C6, C7, C8. Then the steps in [after phase 2](#after-phase-2).
   - Ownership: one source file group each (C1 `run-queue-phases.ts`; C2 `run-queue-planning.ts`; C3 `run-queue.ts` and `run-story-deps.ts`; C4 the CLI and `backlog-queue.ts`; C5 the status views and the launch check; C6 the runner UI's server; C7 `backlog-refine.ts`, `backlog-standing.ts`, `backlog-refill.ts`; C8 the cloud launch, the watcher and the token report), each with its tests. No file sits on two lists, and each unit keeps every signature that another unit's file calls. Each reads only phase 1's seam. The cut after it: phase 3 deletes `QueueRun.update`, which needs every caller gone.
 - **Phase 3, the test world, the migration, the backup.** Units: X1, M1, U1. Tail: W3. Then the steps in [after phase 3](#after-phase-3).
@@ -95,40 +114,16 @@ This story's own run is driven by a runner that holds the old code in memory (`b
 - **Phase 4, the flip, the docs, the rehearsal.** Units: X2, D1, K1, K2, K3. Tail: Z1. Then the steps in [after phase 4](#after-phase-4).
   - Ownership: X2 holds the loop's modules and tests; D1 `backlog.ts`, `backlog-files.ts`, the seam modules, `plan-paths.ts` and their tests; K1 `backlog.md`; K2 `queues.md`; K3 the seven other procedure pages. No file sits on two lists. D1 deletes only exports with no caller left in its own worktree, and X2 adds no call to an old export, so the two merge clean; Z1 deletes what the merge leaves and runs the rehearsal on the merged tree.
 
+### Found in phase 1
+
+W1 stopped with nothing landed, and neither finding is fixed inside its **May edit** list. Both wait on the user; the write-up with options is in the phase 1 report. W1's own implementation of item (1) is `docs/plans/run-state/backlog-store-switch/w1-item1.patch` (it applies with `git apply` on the merged wave).
+
+- **A, a module cycle.** `backlog.ts` cannot import `backlog-store-for.ts`: `backlog.ts` → `backlog-store-for.ts` → `backlog-store-legacy.ts` → `backlog-commands.ts` → `backlog-record.ts` → `run-queue-life.ts` → `backlog.ts`, and `backlog-store-for.ts` → `run-queue-life.ts` (`saveParts`) as well. `run-queue-life.ts` reads the state schemas of `backlog.ts` at module load (`stepCostSchema` and the others), `backlog-record.ts` reads `lifeSchema`, and `backlog-commands.ts` reads constants of `backlog.ts`. With the import in place, loading `backlog.ts` first throws `Cannot access 'stepCostSchema' before initialization`, and `run-queue-life.ts` first throws `Cannot access 'lifeSchema' before initialization`; the conductor saw both again with the patch applied. The real store needs the same rules, so the cycle outlasts `legacyStore`. Breaking it means moving the state schemas and `priorityProblem` out of `backlog.ts` to a leaf module, and taking `readStory` and the path through `run-queue-state.ts` out of `run-queue-life.ts`, which edits `backlog-commands.ts` and `backlog-record.ts` (both reserved) and files phase 3's X1 holds.
+- **B, the store over today's files refuses fixtures the old readers took.** `legacyStore` reads each story through `loadRun`, as S1's paragraph asked, and `loadRun` refuses a `planned` or `running` story with no state file, a `planned` one with `phases` and no `phase`, and a `todo` one whose state file has `phase`, `phases`, `rest` or `costs`. Today's `loadBacklog` reads none of that, so tests seed such stories freely. With the join patched in and the store side loaded first, a full `npm test` fails 40 tests in 12 files: `scripts/backlog.test.ts`, `scripts/run-story.test.ts`, and under `scripts/lib/` `backlog.test.ts`, `backlog-legacy.test.ts`, `backlog-migrate.test.ts`, `run-queue-merge.test.ts`, `run-queue-slots.test.ts`, `run-queue-status.test.ts`, `run-story-launch.test.ts`, `runner-launch.test.ts`, `runner-status.test.ts` and `token-report.test.ts` (a few may come from the probe's preload reaching child processes). Two of them, in `scripts/lib/backlog.test.ts`, assert checks the join drops by design (*reports each check*, the `status` value; *reports a story in the wrong folder for its status, and one in both*). So W1's *every existing test must pass unchanged* does not hold, and `legacyStore.apply`, which reads `all()` first, refuses every command in a folder that holds one such story.
+
+What W1 builds on from the wave, whatever is decided: the legacy store's records have `created: null`, so `next`'s ties still follow git age; `joinBacklog` leaves out a record with no file, sets `skipRetro` only when the record's is true, and looks an epic record up by its file name with `.md`; `validateFiles` takes a `BacklogFiles`, which a `Backlog` does not carry; in `loadFiles` an unknown frontmatter key makes a file unparsed.
+
 ### Units
-
-**S1 The seam: `storeFor`, the store over today's files, the test seeds** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test`.
-(1) `scripts/lib/backlog-store-for.ts` and `scripts/lib/backlog-store-legacy.ts`, to the [contract](#contract). `storeFor(root)` returns the store provided for `root`, else builds one with the default provider and keeps it; the default is `legacyStore`, a module-level value phase 4 changes, and it throws when `BACKLOG_STORE_DEFAULT` is `none`. `stateOf(root, id)` returns the record's lifecycle in the flat shape of `StoryState` (`scripts/lib/backlog.ts` line 165), using `saveParts` (`scripts/lib/run-queue-life.ts` line 219), and `{}` for a story with no record; a record that does not parse throws the store's `StoreRecordError`. `legacyStore(root)` implements `Store` over today's files, reading them on every call and caching nothing, since `RunStore.update` writes the same files beside it: `all()`, `story` and `epic` read each story through `loadRun` (`run-queue-life.ts` line 197) with its frontmatter `priority` and `skipRetro` (`by` `user`; `at` and `created` null or the read time, no git call), and each epic's line through `epicPriority` (`backlog.ts` line 420); a story file with no `status` key reads as `todo` with no priority; a story `loadRun` refuses throws `StoreRecordError` naming it. `apply(command, by)` runs `backlogRules.apply` over `all()` and writes each changed record back with the old writers (`setStoryStatus` line 307, `writeStoryState` 393, `setStoryPriority` 335, `setStorySkipRetro` 356, `setEpicPriority` 430); `staged` priorities live in memory only, `events()` returns the events of this instance, `dump()` works. It exists only so that a test that still seeds files keeps passing; no real run uses it. Test both modules in `scripts/lib/backlog-store-for.test.ts` and `scripts/lib/backlog-store-legacy.test.ts`, on temp folders: a provided store wins; the fallback reads a fixture of files as `loadBacklog` does today; a `planned` command lands in the story file and the state file; the `none` setting throws.
-(2) `scripts/lib/backlog-store-seed.ts`, test support. `seedRoot(root, stories, states?, epics?)` builds the records from each story's `status`, `priority` and `skipRetro` and its `StoryState` (through `parseRun`, so an impossible seed fails loudly), makes a `memoryStore` with a fixed clock, provides it for `root` and returns it; `seedState(root, id, state)` replaces one story's lifecycle in the provided store; add what a test needs to seed a priority's `by` or an invalid record (a raw dump). Test in `scripts/lib/backlog-store-seed.test.ts`. Run `npm test --` on the three test files.
-**May edit:** `scripts/lib/backlog-store-for.ts`, `scripts/lib/backlog-store-for.test.ts`, `scripts/lib/backlog-store-legacy.ts`, `scripts/lib/backlog-store-legacy.test.ts`, `scripts/lib/backlog-store-seed.ts`, `scripts/lib/backlog-store-seed.test.ts`.
-
-**J1 The story file's type and the join** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test`.
-(1) `scripts/lib/backlog-files.ts`, per `backlog-store.md#records-commands-and-events` (*The story file's type has no status*) and the [contract](#contract). `storyFileSchema` is a zod schema of the frontmatter that stays (`backlog-store.md#what-moves-and-what-stays`), with every known key named and no index signature, in place of `storyFront`'s hand checks (`scripts/lib/backlog.ts` lines 213-245); it reads past `status`, `priority` and `skipRetro` and reports the file as old-format ([the crossover](#the-crossover)). `StoryFile` is its type plus the id, the body and whether the file sits in `done/`. `loadFiles(root)` returns the story files, the epics a story names (no priority), the problems, the unparsed files, `today` and `legacy`, the files with old-format fields; it takes no store and runs no git. `validateFiles(files)` holds every check of `validate` (`backlog.ts` lines 899-924) that needs no status, and takes *done* from the folder where a check needs it; the folder-matches-status check (line 580) is not carried over. `joinBacklog(files, records)` returns today's `Backlog`, per the contract. `writeStoryFile(root, file)` writes a story file with only the keys that stay, into `stories/`. Test in `scripts/lib/backlog-files.test.ts`: each key that stays round-trips; an unknown key is a problem; an old-format file loads and is listed; a file with no record joins as `todo` with no priority; `validateFiles` passes on the live backlog (`loadFiles` of the repo root).
-(2) In `scripts/lib/backlog.ts`, add `created` to `Story` and `EpicInfo` (optional, a string or null) and make `storyOrder` (line 793) and `byAge` (756) use it where it is set, falling back to `commitAges` (747) where it is not. Change nothing else there: `loadBacklog` stays as it is until W1. Run `npm test -- scripts/lib/backlog-files.test.ts scripts/lib/backlog.test.ts scripts/backlog-data.test.ts`.
-**May edit:** `scripts/lib/backlog-files.ts`, `scripts/lib/backlog-files.test.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog.test.ts`.
-
-**O1 Opening the clone's store: the no-store lines, another version, a busy writer** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test`.
-(1) `scripts/lib/backlog-store-clone.ts`, per `backlog-store.md#backup-and-restore` (*No store*) and `backlog-store.md#versions-and-reloads`. `openClone(root)` opens `storePath(root)` with `openStore` and `backlogRules`. With no database it throws an error whose message is one line: when a story file has old-format fields (`"status"` in a frontmatter under `docs/backlog/stories/`, or a tracked `*.state.json`), the line names `npm run backlog -- migrate --write`; else when a snapshot exists at `refs/backlog/state`, here or on `origin` (`readSnapshot`, `fetchSnapshot`, `scripts/lib/backlog-snapshot.ts` lines 252 and 242), it names `npm run backlog -- restore`; else it says there is no store and no snapshot, and names `migrate --write` as what makes an empty one. On a `StoreVersionError` the line prints both versions and what to do: a store newer than the code, *rebase onto `main`*; a store older than the code with a runner alive (`isRunning`, `scripts/lib/runner-lock.ts`), *the runner upgrades at its next reload*; older with no runner, `npm run backlog -- migrate --write`. Wrap the store's `apply` so that a `database is locked` error is retried (a few tries, a short pause) before it is thrown: a writer can be starved past the 5 s busy timeout by another process's long burst. Take the clock, git and the pause as options. Test in `scripts/lib/backlog-store-clone.test.ts`, in temp git repos: each of the three no-store lines; each version line, with nothing written; a busy `apply` that succeeds on the second try.
-(2) `scripts/lib/backlog-store-scan.test.ts`: drop the second half (the list of who may import the store module, `STORE_USERS` line 13, and its self-test lines 86-98), since the switch imports it widely; keep the half that allows `node:sqlite` only in `scripts/lib/backlog-store.ts`, and add: `scripts/lib/backlog-store.ts` is imported only by files named `scripts/lib/backlog-store-*`, its own test and the two migrate files. Run `npm test --` on both test files.
-**May edit:** `scripts/lib/backlog-store-clone.ts`, `scripts/lib/backlog-store-clone.test.ts`, `scripts/lib/backlog-store-scan.test.ts`.
-
-**O2 Backup and restore** (phase 1).
-Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test`.
-(1) `scripts/lib/backlog-store-backup.ts`, per `backlog-store.md#backup-and-restore`. `backupStore(repo, store, git?)` exports `store.dump()` with `dumpToFiles`, commits it on the previous snapshot with `commitSnapshot` (`scripts/lib/backlog-snapshot.ts` line 187) and pushes with `pushSnapshot` (232), never forced; it returns what happened (committed or unchanged; pushed, refused as not a fast-forward, or failed with git's message) and throws nothing. `restoreStore(repo, file, git?)` fetches the snapshot when the clone has none (`fetchSnapshot` 242), reads it (`readSnapshot` 252) and builds the database with `createStore(file, backlogRules, filesToDump(…))`; it refuses when `file` exists or no snapshot is found, and a dump of another version is refused by `createStore` as it is today. `backupBehind(repo, git?)` returns how many snapshot commits `origin` lacks, from refs already in the clone (no network), or null when there is no snapshot. Test in `scripts/lib/backlog-store-backup.test.ts`, in a temp repo with a bare remote (the setup of `scripts/lib/backlog-store-snapshot.test.ts`): backup, delete the database, restore, and the records and events are equal; a second backup pushes as a fast-forward; a backup from a diverged copy is refused and reported; a failed push leaves `backupBehind` above 0. Run `npm test -- scripts/lib/backlog-store-backup.test.ts` and `npm run -s lint:unused-results`.
-**May edit:** `scripts/lib/backlog-store-backup.ts`, `scripts/lib/backlog-store-backup.test.ts`.
-
-**B1 File changes committed on the run branch** (phase 1).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `code-layout write-test`.
-(1) `scripts/lib/run-queue-branch-files.ts`, per `backlog-store.md#what-a-status-change-used-to-commit`. `commitChanges(git, worktree, changes, message)` applies a typed list in the run worktree (`write` a file, `delete` one with `git rm`, `move` one with `git mv`, each path relative to the repo), stages exactly those paths and commits them with `message`; it returns null when it committed or when there was nothing to commit (the changes were already there, so a resumed step can call it again), and git's message when a step failed, after putting the paths back as they were. Model the add, commit and *nothing to commit* handling on `moveRunState` (`scripts/run-queue.ts` lines 1276-1304) and read every `GitResult`. Nothing calls it yet. Test in `scripts/lib/run-queue-branch-files.test.ts`, in a temp git repo: each kind; a second call with the same list commits nothing and returns null; a failed commit leaves the tree as it was. Run `npm test -- scripts/lib/run-queue-branch-files.test.ts` and `npm run -s lint:unused-results`.
-**May edit:** `scripts/lib/run-queue-branch-files.ts`, `scripts/lib/run-queue-branch-files.test.ts`.
-
-**R1 A raised store version reloads the runner** (phase 1).
-Agent `worker`, `model: opus`, effort `medium`. Procedure: `code-layout write-test`.
-(1) Per `backlog-store.md#versions-and-reloads` (*A raised version reloads the runner*). `reloadDecision` (`scripts/lib/run-queue-reload.ts` line 48) gains a reason: the merged `main` holds a store version above the runner's own. `reloadCheck` (`scripts/lib/run-queue-phases.ts` lines 519-539) reads `scripts/lib/backlog-store-version.json` from the merge commit with `git show` after the merge at line 506, compares it with the version this process loaded at its start (read the same file with `readFileSync` once, at module load; do not import `scripts/lib/backlog-store.ts`), and passes the result in. A raised version sets `tr.reloadAfter` whatever the story's `reload` flag says, so the runner starts no new story, lets those under way finish, and reloads, as a story flag does today; a `git show` that fails is logged and reloads nothing. Test in `scripts/lib/run-queue-reload.test.ts`: the reason with and without the story flag, an equal version, a lower one. Run that test and `npm test -- scripts/lib/run-queue-merge.test.ts`.
-**May edit:** `scripts/lib/run-queue-reload.ts`, `scripts/lib/run-queue-reload.test.ts`, `scripts/lib/run-queue-phases.ts`.
 
 **W1 `loadBacklog` and the loop meet the seam** (phase 1, tail).
 Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test`.
@@ -194,7 +189,7 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test
 
 **U1 The backup after a push, and what a long-lived process does on another version** (phase 3).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: `code-layout write-test`.
-(1) Per `backlog-store.md#backup-and-restore` (*Backup*): after `pushMain` (`scripts/lib/push-main.ts` line 11) pushes `main`, it calls `backupStore(root, storeFor(root))`, logs a failed or refused push of the snapshot and stops nothing; a caller in a test passes a fake. `RunnerStatus` (`scripts/lib/runner-status.ts` lines 70-89) gains how far `origin`'s snapshot is behind (`backupBehind`), `runnerLine` (228) prints it when it is above 0, and the page shows it as a row (`renderStatus`, `scripts/runner-ui/page.ts` lines 306-316, and the type the page declares again at line 51). Tests in `scripts/lib/push-main.test.ts` and `scripts/lib/runner-status.test.ts`.
+(1) Per `backlog-store.md#backup-and-restore` (*Backup*): after `pushMain` (`scripts/lib/push-main.ts` line 11) pushes `main`, it calls `backupStore(root, storeFor(root))`, logs a failed or refused push of the snapshot and stops nothing; a caller in a test passes a fake. `RunnerStatus` (`scripts/lib/runner-status.ts` lines 70-89) gains how far `origin`'s snapshot is behind (`backupBehind`), `runnerLine` (228) prints it when it is above 0, and the page shows it as a row (`renderStatus`, `scripts/runner-ui/page.ts` lines 306-316, and the type the page declares again at line 51). Tests in `scripts/lib/push-main.test.ts` and `scripts/lib/runner-status.test.ts`. From phase 1: `backupBehind` counts from the local ref `refs/backlog/origin` (`SNAPSHOT_ORIGIN_REF`), which only a pushed backup and a restore's fetch set; `openClone` looks on `origin` with `fetchSnapshot` and does not set it, so after a failed open the count is every snapshot commit until the next pushed backup. Report it under **left** if the row shows a wrong count in your tests; `scripts/lib/backlog-store-clone.ts` is not on your list.
 (2) Per `backlog-store.md#versions-and-reloads` (*Code that meets a store of another version writes nothing*): the runner UI's server (`scripts/runner-ui.ts`, `main` lines 563-579) and a watcher (`scripts/lib/run-story-watch.ts`) start themselves again when a store call throws `StoreVersionError`, since they have nothing in flight: the same command, a fresh process, once per error, with a line in the log. Test the decision as a function in `scripts/runner-ui.test.ts`. Run `npm test --` on the test files you changed.
 **May edit:** `scripts/lib/push-main.ts`, `scripts/lib/push-main.test.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-status.test.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui.test.ts`, `scripts/lib/run-story-watch.ts`.
 
@@ -240,7 +235,7 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-scri
 
 ### After phase 1
 
-1. Merge the wave, then brief W1 with the six reports' **interfaces** lines and run it in the checkout; commit it.
+1. The wave is merged. Once [found in phase 1](#found-in-phase-1) is settled, brief W1 from the [contract](#contract), which holds the wave's interfaces, and run it in the checkout; commit it.
 2. `npm run test-doc-reads -- --write` with the phase's new and changed test files, and `npm run -s lint:meta-docs`, which must print `OK`.
 3. One full `npm run verify -- --allow-generate` against the phase's baseline, with no `npm test` before it. If `node_modules/.bin/vue-tsc` is missing, its build stops before the tests: then also run a full `npm test`, and report the build as blocked by the missing `vue-tsc`.
 4. `ls "$(git rev-parse --git-common-dir)"` shows no `backlog` entry: nothing made the real store.
