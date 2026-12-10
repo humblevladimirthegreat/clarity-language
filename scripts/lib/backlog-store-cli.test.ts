@@ -1,0 +1,262 @@
+/**
+ * The backlog command line over a clone's own store file, with no store provided: what it prints in a clone that has
+ * no database, that a database rebuilt from its backup answers as the lost one did, and that a database newer than
+ * the code stops every command before it writes. Each test runs in a temp folder that is a git repository of its own,
+ * so the database is in that folder's git folder and in no other clone's.
+ */
+import assert from "node:assert/strict";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, sep } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { run } from "../backlog.ts";
+import { type Story, type StoryState, storyText } from "./backlog.ts";
+import { backlogRules } from "./backlog-commands.ts";
+import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.ts";
+import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
+import { EPICS_READY_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
+import { git } from "./run-queue-procs.ts";
+
+const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
+const MIGRATE = "`npm run backlog -- migrate --write`";
+const RESTORE = "`npm run backlog -- restore`";
+const SNAPSHOT_REF = "refs/backlog/state";
+
+let root = "";
+let setting: string | undefined;
+
+/** A temp folder, with the clone's own store allowed whatever the environment says; `tearDown` puts the setting back. */
+const setUp = (): void => {
+  root = mkdtempSync(join(tmpdir(), "backlog-store-cli-"));
+  setting = process.env[DEFAULT_ENV];
+  delete process.env[DEFAULT_ENV];
+};
+const tearDown = (): void => {
+  forgetStore(root);
+  rmSync(root, { recursive: true, force: true });
+  if (setting === undefined) delete process.env[DEFAULT_ENV];
+  else process.env[DEFAULT_ENV] = setting;
+};
+
+/** The command line as the user runs it in the temp checkout: no Claude Code session in the environment. */
+const cli = (...argv: string[]) => run(argv, root, {});
+
+/** Runs git in the temp checkout and returns what it printed; fails the test when git does. */
+function must(...args: string[]): string {
+  const r = git(root, ...args);
+  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+  return r.out;
+}
+
+type StorySpec = Partial<Omit<Story, "id" | "body">>;
+
+/** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
+function story(id: string, spec: StorySpec = {}): Story {
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...spec, id, body: "The part.\n" };
+}
+
+/** What of `s` its file holds: every field but the record's. */
+function fileOf(s: Story): StoryFile {
+  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, id, body, ...front } = s;
+  const set = Object.fromEntries(Object.entries(front).filter(([, value]) => value !== undefined));
+  return { ...storyFileSchema.parse(set), id, body, done: status === "done" };
+}
+
+const EPICS: Record<string, number | null> = { "e.md": 1, "f.md": 2 };
+
+/**
+ * Makes the temp folder a git repository of its own with a local identity and no hooks: epics `e.md` and `f.md` in
+ * ready/ and each story's file in the folder for its status, holding no state, all committed on `main`. No database.
+ */
+function checkout(stories: Story[]): void {
+  must("init", "-q", "-b", "main");
+  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) must("config", key, value);
+  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+  for (const name of Object.keys(EPICS)) writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n## Problem\n`);
+  for (const done of [false, true]) mkdirSync(join(root, storyDir(done)), { recursive: true });
+  for (const s of stories) writeFileSync(join(root, storyDir(s.status === "done"), `${s.id}.md`), storyFileText(fileOf(s)));
+  must("add", "-A");
+  must("commit", "-q", "-m", "fixture");
+}
+
+/** Where the temp checkout's database belongs: in its own git folder. Fails the test should that ever be elsewhere. */
+function database(): string {
+  const file = storePath(root);
+  assert.ok(file.startsWith(join(root, ".git") + sep), `${file} is not in the temp checkout's git folder`);
+  return file;
+}
+
+/**
+ * Makes the temp checkout's database at `version`, with a record for each of `stories` (its status, priority and
+ * state in `states`) and each epic's priority, and leaves it closed: the command line opens it as any process would.
+ * Returns what it holds.
+ */
+function makeStore(stories: Story[], states: Record<string, StoryState> = {}, version = STORE_VERSION): StoreDump {
+  const seeded = seedRoot(root, stories, states, EPICS);
+  const dump = { ...seeded.dump(), version };
+  seeded.close();
+  forgetStore(root);
+  createStore(database(), backlogRules, dump, { version }).close();
+  return dump;
+}
+
+/** Loses the temp checkout's database: closes this process's connection, then deletes the file and its logs. */
+function deleteDatabase(): void {
+  forgetStore(root);
+  const file = database();
+  for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
+}
+
+/** A bare repository in the temp folder as the checkout's `origin`, holding its `main`; the checkout does not see it as a file of its own. */
+function addOrigin(): string {
+  const origin = join(root, "origin.git");
+  must("init", "-q", "--bare", "-b", "main", origin);
+  appendFileSync(join(root, ".git", "info", "exclude"), "origin.git/\n");
+  must("remote", "add", "origin", origin);
+  must("push", "-q", "origin", "main");
+  return origin;
+}
+
+/** The files beside the database, none where its folder was never made. */
+const storeFiles = (): string[] => (existsSync(dirname(database())) ? readdirSync(dirname(database())).sort() : []);
+
+/** The one line `next` stops with in a clone that has no database, after `backlog: there is no backlog store at <file>`. */
+function stopped(rest: string): { lines: string[]; code: number } {
+  return { lines: [`backlog: there is no backlog store at ${database()}${rest}`], code: 2 };
+}
+
+describe("the backlog command line in a clone with no database", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("stops next with the line that names the migration where the story files still hold their state", () => {
+    checkout([story("a")]);
+    // A story file with its status in its frontmatter, as a clone that was never migrated holds it.
+    writeFileSync(join(root, STORIES_DIR, "b.md"), storyText(story("b", { priority: 2 })));
+    const unmigrated = stopped(`, and the story files still hold their state: run ${MIGRATE} to make the store from them`);
+    assert.deepEqual(cli("next"), unmigrated);
+    assert.deepEqual(cli("next", "--explain"), unmigrated);
+    assert.deepEqual(storeFiles(), [], "and makes no database");
+  });
+
+  it("stops next with the line that names the restore where this clone or origin has a snapshot", () => {
+    const stories = [story("a")];
+    checkout(stories);
+    makeStore(stories);
+    const origin = addOrigin();
+    assert.equal(cli("backup").code, 0);
+    deleteDatabase();
+    assert.deepEqual(cli("next"), stopped(`, and this clone has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`));
+    // With no snapshot ref of its own, as a fresh clone is, it asks origin for one.
+    const snapshot = must("rev-parse", SNAPSHOT_REF);
+    must("update-ref", "-d", SNAPSHOT_REF);
+    assert.deepEqual(cli("next"), stopped(`, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`));
+    assert.equal(git(origin, "rev-parse", SNAPSHOT_REF).out, snapshot);
+    assert.deepEqual(storeFiles(), [], "and makes no database");
+  });
+
+  it("stops next with the line that names an empty store where there is neither", () => {
+    checkout([story("a")]);
+    const empty = (where: string) => stopped(` and no snapshot at ${SNAPSHOT_REF} ${where}: ${MIGRATE} makes an empty store`);
+    assert.deepEqual(cli("next"), empty("in this clone, and origin could not be asked for one"));
+    addOrigin();
+    assert.deepEqual(cli("next"), empty("in this clone or on origin"));
+    assert.deepEqual(storeFiles(), [], "and makes no database");
+    assert.equal(must("for-each-ref", "refs/backlog/"), "", "and no snapshot");
+  });
+});
+
+describe("the backlog command line after a restore", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  /** A backlog with a pick, a story that waits on it, one under way, one done and one nobody has sized or ranked. */
+  const STORIES = [
+    story("a"),
+    story("b", { priority: 2, after: ["a"] }),
+    story("c", { epic: "f.md", status: "running" }),
+    story("d", { status: "done" }),
+    story("u", { epic: null, priority: null, size: null }),
+  ];
+
+  /** What the restored store must answer as the lost one did: the pick with its reasons, the report, and the log. */
+  const views = () => ({ next: cli("next", "--explain"), refine: cli("refine"), log: cli("state-log") });
+
+  it("prints next --explain and refine as before the database was deleted", () => {
+    checkout(STORIES);
+    makeStore(STORIES, { c: { phases: ["P1", "P2"], phase: "P2", rest: true, finished: ["P1"] } });
+    addOrigin();
+    // Two writes through the command line, so the store holds events and a state its seed did not.
+    assert.equal(cli("priority", "u", "3").code, 0);
+    assert.equal(cli("skip-retro", "b", "on").code, 0);
+    const before = views();
+    for (const [name, view] of Object.entries(before)) {
+      assert.equal(view.code, 0, `${name}: ${view.lines.join("\n")}`);
+      assert.ok(view.lines.length > 0, `${name} prints something`);
+    }
+    assert.match(before.next.lines.join("\n"), /\ba\b/);
+    assert.equal(before.log.lines.length, 2, "an event for each write");
+    const backup = cli("backup");
+    assert.match(backup.lines.join("\n"), /^snapshot committed \([0-9a-f]{12}\), pushed to origin$/);
+    assert.equal(backup.code, 0);
+
+    deleteDatabase();
+    assert.equal(cli("next", "--explain").code, 2);
+    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 5, epics 2, events 2"], code: 0 });
+    assert.deepEqual(storeFiles().includes("store.db"), true);
+    assert.deepEqual(views(), before);
+
+    // The same from origin's snapshot alone, as on a machine that never held this clone's.
+    deleteDatabase();
+    must("update-ref", "-d", SNAPSHOT_REF);
+    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot, fetched from origin: stories 5, epics 2, events 2"], code: 0 });
+    assert.deepEqual(views(), before);
+  });
+});
+
+describe("the backlog command line on a store of a newer version", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  it("refuses each command with the line that says to rebase, and writes nothing", () => {
+    const stories = [story("a"), story("b", { priority: 2 })];
+    checkout(stories);
+    const newer = STORE_VERSION + 1;
+    const dump = makeStore(stories, {}, newer);
+    addOrigin();
+    const file = database();
+    const bytes = readFileSync(file);
+    const refused = {
+      lines: [`backlog: the backlog store is at version ${newer} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`],
+      code: 2,
+    };
+    const commands = [
+      ["next"],
+      ["next", "--explain"],
+      ["ready"],
+      ["show", "a"],
+      ["refine"],
+      ["state-log"],
+      ["priority", "a", "3"],
+      ["skip-retro", "a", "on"],
+      ["new", "n", "--part", "The whole spec."],
+      ["backup"],
+    ];
+    for (const argv of commands) assert.deepEqual(cli(...argv), refused, argv.join(" "));
+
+    assert.deepEqual(readFileSync(file), bytes, "the database is byte for byte as it was");
+    assert.deepEqual(storeFiles(), ["store.db"], "with no log left beside it");
+    assert.equal(must("status", "--porcelain"), "", "no story file was written or changed");
+    assert.equal(must("for-each-ref", "refs/backlog/"), "", "and no snapshot was taken");
+    // Read as code of that version would: the records and the event log are the ones it was made with.
+    const store = openStore(file, backlogRules, { version: newer });
+    try {
+      assert.deepEqual(store.dump(), dump);
+    } finally {
+      store.close();
+    }
+  });
+});
