@@ -86,6 +86,8 @@ export type RunLine = {
   // A phase's units and its conductor's own dollars (`cost_usd` less every subagent's)
   units?: UnitLine[];
   conductor_usd?: number;
+  /** The conductor's resolved model (`fable` under `--fable-override`, else `opus`); older phase lines have none. */
+  conductor_model?: string;
   [key: string]: unknown;
 };
 

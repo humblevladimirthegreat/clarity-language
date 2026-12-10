@@ -25,7 +25,8 @@
 // the session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
 // scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents, and units: each of
 // the phase's planned units with its workers' count, dollars, output tokens and model); conductor_usd (`cost_usd` less
-// the subagents' dollars, which are priced from their transcripts); and the report's outcome, units_done and verify
+// the subagents' dollars, which are priced from their transcripts); conductor_model (`conductorModel`: the conductor's
+// model, `opus` read as `fable` under --fable-override); and the report's outcome, units_done and verify
 // (`reportFields`). One result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
@@ -210,6 +211,11 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
  */
 export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false): NodeJS.ProcessEnv {
   return { ...env, CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
+}
+
+/** The phase line's `conductor_model` field: the conductor's model, `opus` read as `fable` when `fableOverride` is on. */
+export function conductorModel(args: Pick<ConductArgs, "model" | "fableOverride">): { conductor_model: string } {
+  return { conductor_model: args.fableOverride && args.model === "opus" ? "fable" : args.model };
 }
 
 /** Appends the start line of a run to the JSONL file. */
@@ -439,6 +445,7 @@ async function main(): Promise<void> {
     ...lineStats,
     ...ends,
     ...conductorUsd(output.cost_usd, ends.agents),
+    ...conductorModel(args),
     ...reportFields(ok ? readFileSync(report, "utf8") : null),
   });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));
