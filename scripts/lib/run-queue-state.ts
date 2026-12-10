@@ -5,11 +5,12 @@
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
  */
+import { existsSync, readdirSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { isEditorNote, storyStateFile } from "./plan-paths.ts";
+import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
@@ -266,16 +267,20 @@ export function reportInefficient(report: string): string {
 /**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
  * (docs/meta/procedures/runs.md#after-each-phase, step 3): every path but Markdown editor notes that are not the
- * running plan and that the plan does not name, and the story's own state file, which the runner writes: in a cloud
- * run the run tree is the checkout that holds it. `root` is the checkout the entries come from, where the state file
- * is found beside the story file; the current directory when not given.
+ * running plan and that the plan does not name, and the story's own record and log files on its branch
+ * (`runRecordFile`, `runLogFile`), which the runner writes: in a cloud run the run tree is the checkout that holds
+ * them. Their folder is passed over too when git lists it as one entry, as it does a folder it tracks nothing of,
+ * while it holds no other file. `root` is the checkout the entries come from; the current directory when not given.
  */
 export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, planText: string, root = "."): string[] {
-  const stateFile = relative(root, storyStateFile(root, planId));
+  const own = [runRecordFile(root, planId), runLogFile(root, planId)].map((file) => relative(root, file));
+  const dir = runStateDir(root, planId);
+  const ownDir = `${relative(root, dir)}/`;
   return status
     .map((e) => e.path)
     .filter((path) => {
-      if (path === stateFile) return false;
+      if (own.includes(path)) return false;
+      if (path === ownDir && existsSync(dir) && readdirSync(dir).every((name) => own.includes(`${ownDir}${name}`))) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
       if (path.endsWith(`/${planId}.md`)) return true;
       return planText.includes(path);

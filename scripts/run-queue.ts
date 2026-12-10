@@ -100,7 +100,7 @@ import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
+import { planFile, RUN_STATE_DIR, runLogFile, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
@@ -130,7 +130,7 @@ import {
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import { endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
+import { addLogLines, asideDoneAfter, commitRunFiles, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
@@ -271,7 +271,7 @@ export const INDEX_LOCK_PAUSE_MS = 2000;
 /** In a cloud run (`CloudMode`), how often the push at the end and a stop's push are retried, and how far apart. */
 export const PUSH_RETRIES = 3;
 export const PUSH_PAUSE_MS = 5000;
-/** The most runner log lines a cloud run keeps in its story's state file (`cloudLog`). */
+/** The most runner log lines a cloud run keeps in its story's log file on the branch (`runLogFile`). */
 export const CLOUD_LOG_LINES = 200;
 
 /**
@@ -289,7 +289,7 @@ export interface RunMode {
   readiness(backlog: Backlog, spec: Story): Readiness;
   /** Whether the run may write story `id`'s state file in its checkout. */
   mayWriteState(id: string): boolean;
-  /** The story whose `cloudLog` takes each log line (`QueueRun.copyLine`); null while none does. */
+  /** The story whose log file on the branch takes each log line (`QueueRun.copyLine`); null while none does. */
   logStory(): string | null;
   /** Whether a resumed story's run branch is rebased onto main (`checkPlanBudget`, `carryDecision`). */
   readonly rebasesOnResume: boolean;
@@ -297,7 +297,7 @@ export interface RunMode {
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
-  /** Pushes `run/<id>`; a `final` push is the push at the end or a stop's. True when it went through. */
+  /** Commits the run's record and log on `run/<id>` and pushes it; a `final` push is the push at the end or a stop's. True when both went through. */
   push(tr: QueueRun, id: string, final?: boolean): boolean;
   /** The step at `finishing`. */
   finishEnd(tr: QueueRun, id: string): Promise<void>;
@@ -344,7 +344,7 @@ export class LocalMode implements RunMode {
  */
 export class CloudMode implements RunMode {
   readonly rebasesOnResume = false;
-  /** The story's id once `pick` took it up: each log line is copied into its `cloudLog`. */
+  /** The story's id once `pick` took it up: each log line is copied into its log file on the branch. */
   private taken: string | null = null;
   /** True once the push at the end or a stop's push failed after its retries: the run then exits 1. */
   private pushFailed = false;
@@ -400,9 +400,9 @@ export class CloudMode implements RunMode {
     return this.pushFailed ? 1 : exit;
   }
 
-  /** The story needs no priority, as its launch does not. */
+  /** The story needs no priority, as its launch does not, and waits on no story whose file is among the done ones (`asideDoneAfter`). */
   readiness(backlog: Backlog, spec: Story): Readiness {
-    return cloudReadiness(backlog, spec);
+    return asideDoneAfter(backlog.root, spec, cloudReadiness(backlog, spec));
   }
 
   /** Only its own story's: its checkout is the run's, where another story's state file left changed would block the run as dirty. */
@@ -416,27 +416,33 @@ export class CloudMode implements RunMode {
 
   async rebaseBeforePhase(): Promise<void> {}
 
-  /** Flushes the log and pushes, so a lost session loses at most one phase. */
+  /** Pushes, so a lost session loses at most one phase. */
   async phaseEnded(tr: QueueRun, id: string): Promise<void> {
-    tr.flush(id);
     this.push(tr, id);
   }
 
   /**
-   * A failed push is logged and the run goes on. A `final` push is retried `PUSH_RETRIES` times, `PUSH_PAUSE_MS` apart,
-   * and when the last try fails too, the run exits 1.
+   * Writes the waiting log lines, commits the story's record and log in the run tree when either changed, then pushes.
+   * A failed commit or push is logged and the run goes on. A `final` push is retried `PUSH_RETRIES` times,
+   * `PUSH_PAUSE_MS` apart, and when the last try fails too, or the commit failed, the run exits 1.
    */
   push(tr: QueueRun, id: string, final = false): boolean {
+    tr.flush(id);
+    const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on run/${id} failed: ${uncommitted.split("\n")[0] ?? ""}`);
     const retries = final ? PUSH_RETRIES : 0;
-    for (let attempt = 0; ; attempt++) {
+    let pushed = false;
+    for (let attempt = 0; !pushed; attempt++) {
       const r = tr.deps.git(tr.deps.root, "push", "origin", `run/${id}`);
-      if (r.ok) return true;
+      pushed = r.ok;
+      if (pushed) continue;
       tr.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);
       if (attempt >= retries) break;
       tr.deps.pause(PUSH_PAUSE_MS);
     }
-    if (final) this.pushFailed = true;
-    return false;
+    const ok = pushed && uncommitted === null;
+    if (final && !ok) this.pushFailed = true;
+    return ok;
   }
 
   finishEnd(tr: QueueRun, id: string): Promise<void> {
@@ -501,7 +507,7 @@ export class QueueRun {
   fired: string | null;
   /** The local runner's steps, or a cloud session's single-story run's (`RunMode`). */
   readonly mode: RunMode;
-  /** The log lines `copyLine` took for the cloud story's `cloudLog` since its last write; its next write (`apply`, `update`) carries them. */
+  /** The log lines `copyLine` took for the cloud story's log file since its last write; the next `flush` writes them. */
   private cloudLines: string[] = [];
   /** Who this run's commands are applied as (`apply`): the runner, or the watcher for its landing. */
   readonly writer: Who;
@@ -610,8 +616,8 @@ export class QueueRun {
   }
 
   /**
-   * Once the mode names a story to log to (`RunMode.logStory`, a cloud run's story once taken up), appends `line` to
-   * its `cloudLog`, kept to the last `CLOUD_LOG_LINES`; the story's next write carries it, so the landing can show it.
+   * Once the mode names a story to log to (`RunMode.logStory`, a cloud run's story once taken up), keeps `line` for
+   * its log file, the last `CLOUD_LOG_LINES` at most; the next `flush` writes it there, so the landing can show it.
    */
   copyLine(line: string): void {
     if (this.mode.logStory() === null) return;
@@ -625,24 +631,18 @@ export class QueueRun {
   }
 
   /**
-   * Sends `command` to the backlog's store as this run's `writer`, after the cloud story's log lines since its last
-   * write (`copyLine`) as a command of their own when `command` names that story. Returns the record, after it, of the
-   * story the command names by `id` (null for one about a `subject`). Throws a `RunError` on a refusal, which changes nothing.
+   * Sends `command` to the backlog's store as this run's `writer`. Returns the record, after it, of the story the
+   * command names by `id` (null for one about a `subject`). Throws a `RunError` on a refusal, which changes nothing.
    */
   apply(command: Command): StoryRecord | null {
-    return sendWithLog(this.deps.root, command, this.writer, { story: this.mode.logStory(), lines: this.cloudLines, max: CLOUD_LOG_LINES });
+    return sendWithLog(this.deps.root, command, this.writer);
   }
 
-  /** Writes the cloud story's log lines since its last write, at a boundary where the story ends its slot. */
+  /** Adds the cloud story's log lines since its last write to its log file in the run tree, before each push and where the story ends its slot. */
   flush(id: string): void {
     if (id !== this.mode.logStory() || !this.cloudLines.length) return;
-    const lines = this.cloudLines.splice(0);
-    try {
-      this.apply({ kind: "cloud-log-added", id, lines, max: CLOUD_LOG_LINES });
-    } catch (e) {
-      this.cloudLines.unshift(...lines);
-      throw e;
-    }
+    addLogLines(runLogFile(this.deps.worktree(id), id), this.cloudLines, CLOUD_LOG_LINES);
+    this.cloudLines.length = 0;
   }
 
   /**

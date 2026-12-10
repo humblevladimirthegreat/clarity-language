@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
 import { type RunPhase, blockingDirtyPaths, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, storySpentLine } from "./run-queue-state.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
@@ -99,12 +99,25 @@ describe("run-queue-state", () => {
     assert.equal(stepCost(new Map(), new Map()), 0);
   });
 
-  it("bug G: keeps going past a done story's own state file, which sits beside its story file in done/", () => {
+  it("keeps going past the story's own record and log files on its branch, and past no other story's or any state file", () => {
     const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
-    mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
-    writeFileSync(join(root, DONE_STORIES_DIR, "p.md"), "---\nstatus: done\n---\n");
-    const status = [`${DONE_STORIES_DIR}/p.state.json`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/q.state.json`].map((path) => ({ code: " M", path }));
-    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), [`${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/q.state.json`]);
+    const own = [runRecordFile(root, "p"), runLogFile(root, "p")].map((file) => relative(root, file));
+    const others = [relative(root, runRecordFile(root, "q")), `${relative(root, runStateDir(root, "p"))}/full-runs.jsonl`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/p.state.json`];
+    const status = [...own, ...others].map((path) => ({ code: " M", path }));
+    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), others);
+  });
+
+  it("keeps going past the story's run-state folder, listed whole as git lists a folder it tracks nothing of, while it holds only those two files", () => {
+    const root = mkdtempSync(join(tmpdir(), "dirty-paths-"));
+    const dir = runStateDir(root, "p");
+    const status = [{ code: "??", path: `${relative(root, dir)}/` }];
+    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), status.map((e) => e.path), "a folder that is not there is not passed over");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(runRecordFile(root, "p"), "{}\n");
+    writeFileSync(runLogFile(root, "p"), "a line\n");
+    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), []);
+    writeFileSync(join(dir, "p-phase-P1.md"), "a report\n");
+    assert.deepEqual(blockingDirtyPaths(status, "p", "", root), status.map((e) => e.path), "another file in it stops the run");
   });
 
   it("reads a phase report's Incidents field, bold or plain, and null when it has none", () => {

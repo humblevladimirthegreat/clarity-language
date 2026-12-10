@@ -141,9 +141,9 @@ describe("run-queue state", () => {
     assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
-  it("keeps going past the story's own state file, which a cloud run writes in its run tree", () => {
-    const status = entries(" M docs/backlog/stories/p.state.json", " M docs/backlog/stories/q.state.json", "R  src/c.ts");
-    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/backlog/stories/q.state.json", "src/c.ts"]);
+  it("keeps going past the story's own record and log files, which a cloud run writes in its run tree", () => {
+    const status = entries(" M docs/plans/run-state/p/record.json", "?? docs/plans/run-state/p/cloud.log", " M docs/plans/run-state/q/record.json", " M docs/backlog/stories/p.state.json", "R  src/c.ts");
+    assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/plans/run-state/q/record.json", "docs/backlog/stories/p.state.json", "src/c.ts"]);
   });
 
   it("knows which changes reach the build", () => {
@@ -1767,7 +1767,7 @@ describe("run-queue commands", () => {
     }
   });
 
-  it("apply writes the cloud story's waiting log lines first, as a command of their own", () => {
+  it("apply sends a cloud story's command alone: its waiting log lines go to its log file at the next flush, never into the store", () => {
     const w = world(["alpha", "beta"]);
     const store = seedRoot(w.root, [storyOf("alpha"), storyOf("beta")]);
     try {
@@ -1775,14 +1775,20 @@ describe("run-queue commands", () => {
       assert.equal(tr.mode.pick(tr, loadBacklog(w.root)), "alpha");
       tr.copyLine("one");
       tr.copyLine("two");
-      // A command about another story leaves the lines waiting.
-      tr.apply({ kind: "skip-retro-set", id: "beta", on: true });
-      assert.deepEqual(store.events().map((e) => e.command.kind), ["skip-retro-set"]);
       const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });
-      assert.deepEqual(record?.life.cloudLog, ["one", "two"]);
-      assert.deepEqual(store.events().map((e) => e.command.kind), ["skip-retro-set", "cloud-log-added", "taken-up"]);
-      tr.apply({ kind: "skip-retro-set", id: "alpha", on: true });
-      assert.equal(store.events().length, 4);
+      assert.equal(record?.life.cloudLog, undefined);
+      assert.deepEqual(store.events().map((e) => e.command.kind), ["taken-up"]);
+      const file = join(runStateDir(w.deps.worktree("alpha"), "alpha"), "cloud.log");
+      assert.ok(!existsSync(file), "the lines wait until a flush");
+      // Another story's flush leaves them waiting.
+      tr.flush("beta");
+      assert.ok(!existsSync(file));
+      tr.flush("alpha");
+      assert.equal(readFileSync(file, "utf8"), "one\ntwo\n");
+      tr.copyLine("three");
+      tr.flush("alpha");
+      assert.equal(readFileSync(file, "utf8"), "one\ntwo\nthree\n");
+      assert.equal(store.events().length, 1);
     } finally {
       forgetStore(w.root);
     }
