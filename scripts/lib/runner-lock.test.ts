@@ -70,6 +70,20 @@ describe("runner lock", () => {
     assert.equal(readLock(root)?.stepAt, undefined, "a line with no ISO time has none");
   });
 
+  it("records an in-phase step as it records an end step, and reads one back", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.stories(["s1"]);
+    held.step("s1", "gate");
+    assert.deepEqual(readLock(root)?.steps, { s1: "gate" });
+    held.step("s1", "fix");
+    assert.deepEqual(readLock(root)?.steps, { s1: "fix" });
+    held.step("s1", null);
+    assert.equal(readLock(root)?.steps, undefined);
+    writeFileSync(lockPath(root), "42\nstep s2 rebase\nstep s3 planning\n");
+    assert.deepEqual(readLock(root)?.steps, { s2: "rebase" }, "a step no list knows is passed over");
+  });
+
   it("drops the note when a reload's child takes the lock", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);

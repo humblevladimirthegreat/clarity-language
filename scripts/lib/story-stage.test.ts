@@ -24,6 +24,12 @@ describe("storyStage", () => {
     ["a running story past its size", { status: "running", phase: "4", size: 3, cap: 6 }, { word: "P4, sized 3", tone: "warn", title: "status: running" }],
     ["a running story at the phase cap", { status: "running", phase: "6", size: 3, cap: 6 }, { word: "P6, cap 6", tone: "warn", title: "status: running" }],
     ["a running story within its size at the phase cap", { status: "running", phase: "2", size: 4, cap: 2 }, { word: "P2, cap 2", tone: "warn", title: "status: running" }],
+    ["a running story rebasing before its phase", { status: "running", phase: "2", size: 3, step: "rebase" }, { word: "rebasing", tone: "ok", title: "status: running" }],
+    ["a running story at its gate", { status: "running", phase: "2", size: 3, step: "gate" }, { word: "P2 gate", tone: "ok", title: "status: running" }],
+    ["a running story at its fix", { status: "running", phase: "2", size: 3, step: "fix" }, { word: "P2 fix", tone: "warn", title: "status: running" }],
+    ["a story stopped at its gate", { status: "running", phase: "2", step: "gate", stop: { reason: "the gate failed" } }, { word: "stopped at P2", tone: "warn", title: "status: running" }],
+    ["an idle story with an in-phase step left", { status: "running", phase: "2", step: "fix", idle: true }, { word: "goes on at P2", tone: "warn", title: "status: running" }],
+    ["a finishing story with an in-phase step left", { status: "finishing", step: "gate" }, { word: "merging", tone: "ok", title: "status: finishing" }],
     ["a running story with no phase yet", { status: "running", phase: null }, { word: "taking up", tone: "ok", title: "status: running" }],
     ["a running story at a phase stored as a bare number", { status: "running", phase: "2" }, { word: "P2", tone: "ok", title: "status: running" }],
     [

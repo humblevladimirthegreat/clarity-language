@@ -6,14 +6,14 @@ import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { askRunner, launchSettings, limitsLine, readSettings, settingsPath, STOP_WHENS, stopLimits, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
-import { END_STEPS, type EndStep } from "./story-stage.ts";
+import { RUN_STEPS, type RunStep } from "./story-stage.ts";
 
 /**
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `pid-start <ticks>`, when that
  * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
- * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the end-of-story step a story
- * under way is in (`EndStep`) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
+ * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the step a story under way
+ * is in (`RunStep`: an in-phase step or an end step) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
  * such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
  * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
  * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
@@ -38,7 +38,7 @@ const runnerLockSchema = z.object({
   started: z.string().nullable(),
   merged: z.array(z.string()),
   stories: z.array(z.string()),
-  steps: z.record(z.string(), z.enum(END_STEPS)).optional(),
+  steps: z.record(z.string(), z.enum(RUN_STEPS)).optional(),
   stepAt: z.record(z.string(), z.iso.datetime()).optional(),
   stale: z.object({ by: z.string(), files: z.array(z.string()) }).optional(),
   stopAfter: z.string().nullable().optional(),
@@ -292,7 +292,7 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
     else if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
-    else if (key === "step" && values[0] && (END_STEPS as readonly string[]).includes(values[1] ?? "")) {
+    else if (key === "step" && values[0] && (RUN_STEPS as readonly string[]).includes(values[1] ?? "")) {
       (lock.steps ??= {})[values[0]] = values[1]!;
       const at = values[2];
       if (at && z.iso.datetime().safeParse(at).success) (lock.stepAt ??= {})[values[0]] = at;
@@ -346,8 +346,8 @@ export type HeldLock = {
   merged(id: string): void;
   /** Records the stories under way, one per slot; empty for none. A story no longer under way loses its step. */
   stories(ids: string[]): void;
-  /** Records the end-of-story step story `id` is in, and the time it entered a step it was not in already; null clears both. */
-  step(id: string, step: EndStep | null): void;
+  /** Records the step story `id` is in (`RunStep`), and the time it entered a step it was not in already; null clears both. */
+  step(id: string, step: RunStep | null): void;
   /**
    * Notes that merge `id` changed the runner's `files` with no reload (the lock's `stale` line): the first call names
    * the merge, and each call adds its files. A reload's child takes a fresh lock, which clears the note.

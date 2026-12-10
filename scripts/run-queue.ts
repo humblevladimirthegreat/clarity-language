@@ -161,7 +161,8 @@ import { Mutex, carried, exceptCloudHolders, heldReason, parallelBlock, slotBloc
 import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
-import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock, type EndStep } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
+import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
@@ -213,8 +214,8 @@ export type Deps = {
   merged(id: string): void;
   /** Told the stories under way, one per slot, each time that list changes; empty once none is. */
   stories(ids: string[]): void;
-  /** Told the end-of-story step a story under way is in (audit, retro, optimize, merge); null when it leaves them. */
-  step(id: string, step: EndStep | null): void;
+  /** Told the step a story under way is in (rebase, gate, fix inside a phase; audit, retro, optimize, merge at its end); null when it leaves one. */
+  step(id: string, step: RunStep | null): void;
   /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
   staleCode(id: string, files: string[]): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's fired mark, `stop-after`); null clears it. */

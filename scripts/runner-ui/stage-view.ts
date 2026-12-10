@@ -5,7 +5,7 @@
  */
 
 import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
-import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
 import { backlogWhere, type CloudState, type LiveStory } from "./cloud-view.ts";
 
 // ---- The shapes read ----
@@ -17,7 +17,7 @@ export type Stop = { reason: string };
 export type CardSlot = {
   epic: string | null;
   status: string | null;
-  step: EndStep | null;
+  step: RunStep | null;
   phase: string | null;
   size: number | null;
   cap: number | null;

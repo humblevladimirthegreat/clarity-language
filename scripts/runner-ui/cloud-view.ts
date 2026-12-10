@@ -5,7 +5,7 @@
  * the `held` of the story's record (a story waiting on footprints), which the page shows on its `off slot` cards.
  */
 
-import { type EndStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import { type EndStep, type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
 
@@ -43,7 +43,7 @@ export type LiveSource = {
   stories: {
     id: string;
     status: string | null;
-    step: EndStep | null;
+    step: RunStep | null;
     phase: string | null;
     size?: number | null | undefined;
     cap?: number | null | undefined;
@@ -156,7 +156,7 @@ export type LiveHold = { by: string; paths: readonly string[] };
 export type LiveStory = {
   id: string;
   status: string | null;
-  step: EndStep | null;
+  step: RunStep | null;
   phase: string | null;
   size?: number | null | undefined;
   cap?: number | null | undefined;

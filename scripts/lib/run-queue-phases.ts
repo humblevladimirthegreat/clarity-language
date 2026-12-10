@@ -74,6 +74,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const model = resolveModel(s.owner.model, s);
     tr.begin(id, cwd, `phase ${phase}`, before);
     const launch: PhaseLaunch = { rest, model, effort: s.owner.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
+    // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
+    tr.deps.step(id, null);
     const run = await tr.deps.phase(cwd, id, phase, launch);
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
@@ -123,19 +125,24 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       if (issues.length) return { what: "the handoff check", issues, gate: false };
       return { what: "the gate", issues: await phaseGate(tr, id, cwd), gate: true };
     };
+    // The gate's step, and the fix's below, show on the slot's stage (`P2 gate`, `P2 fix`) until the checks are through.
+    if (handsOff(outcome)) tr.deps.step(id, "gate");
     const first = handsOff(outcome) ? await check() : null;
     if (first?.issues.length) {
       tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
       tr.begin(id, cwd, `phase ${phase} fix`);
+      tr.deps.step(id, "fix");
       const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
       const fix = await tr.deps.phase(cwd, id, phase, fixLaunch);
       queueRunSession(tr, id, fix.session);
       const fixed = tr.spend(id, false).entry;
       if (fixed) fixes.push({ ...fixed, model });
       await dirtyCheck();
+      if (fix.ok && fix.report !== null) tr.deps.step(id, "gate");
       const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
       if (still.issues.length) await stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
     }
+    tr.deps.step(id, null);
     const done = outcome === "DONE";
     // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
     record({ finished: phase, next: done ? null : String(phaseNumber(phase) + 1) });
@@ -694,7 +701,9 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
     tr.deps.log(`run-queue: ${id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
     return;
   }
+  tr.deps.step(id, "rebase");
   await rebaseOntoMain(tr, id, cwd, `rebase before phase ${phase}`);
+  tr.deps.step(id, null);
   tr.spend(id);
 }
 

@@ -352,7 +352,7 @@ describe("run-story-cloud", () => {
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", step: "optimize" } }, { ...base, seen: { ...seen, status: "todo", phase: null } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch optimizing",
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch planning",
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch taking up",
     ]);
     // A branch's stop the watcher did not count (`seen.stop` with no `stop`) prints as no stop.
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, stop: "verify failed" } }]), ["cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch P2"]);

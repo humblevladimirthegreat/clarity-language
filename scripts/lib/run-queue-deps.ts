@@ -9,7 +9,7 @@ import { logStamp } from "./run-queue-args.ts";
 import { realNpmCi } from "./node-modules-sync.ts";
 import { capture, git, gitRaw, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
 import { runnerCode } from "./run-queue-reload.ts";
-import type { EndStep } from "./runner-lock.ts";
+import type { RunStep } from "./story-stage.ts";
 import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
 
 /** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's leaf cap. */
@@ -18,8 +18,8 @@ export type QueueDepsOptions = {
   merged(id: string): void;
   /** Told the stories under way (the lock's `stories`). */
   stories(ids: string[]): void;
-  /** Told the end-of-story step a story is in (the lock's `step` lines). */
-  step(id: string, step: EndStep | null): void;
+  /** Told the step a story is in, inside a phase or at its end (the lock's `step` lines). */
+  step(id: string, step: RunStep | null): void;
   /** Told the runner files a merge changed with no reload (the lock's `stale` line). */
   staleCode(id: string, files: string[]): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's `stop-after` line). */

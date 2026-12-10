@@ -21,7 +21,7 @@ import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { cloudLogPath } from "./run-story-record.ts";
-import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-stage.ts";
+import { nextEndStep, storyStage, type RunStep, type StageInput } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
 import { staleLine } from "./run-queue-reload.ts";
@@ -41,8 +41,8 @@ export type ParkView = { on: "story" | "epic"; park: Park };
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
  * null when its story file does not parse; `phase` is null before the first phase; `size` is its forecast in phases,
  * null with none, and `cap` the settings file's phase cap; `done` is how many of its Done items its handoff lists as
- * holding (`handoffProgress` in its run worktree), null with no handoff; `held` is null unless its state holds it; `step` is the end-of-story step the
- * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
+ * holding (`handoffProgress` in its run worktree), null with no handoff; `held` is null unless its state holds it; `step` is the step the lock says it
+ * is in (an in-phase step: rebase, gate, fix; or an end step: audit, retro, optimize, merge), null with none; `reload` is whether its front
  * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`; `since` is when it entered its
  * current stage (`stageSince`), null when nothing records it. For an idle story
  * (`RunnerStatus.idle`) `step` is the end step it goes on at (`nextEndStep` over its `spent`), null while it still has
@@ -53,7 +53,7 @@ export type RunnerSlot = {
   id: string;
   epic: string | null;
   status: StoryStatus | null;
-  step: EndStep | null;
+  step: RunStep | null;
   phase: string | null;
   size: number | null;
   cap: number;

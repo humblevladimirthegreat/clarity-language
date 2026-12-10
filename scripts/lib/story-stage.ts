@@ -8,6 +8,27 @@ export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
 /** One of the end steps (`END_STEPS`). */
 export type EndStep = (typeof END_STEPS)[number];
 
+/**
+ * The runner's steps inside a running phase, each its own stage: the rebase onto `main` before the phase, the gate
+ * (the handoff check, then the full `npm test` and verify) once its owner has returned, and the one fix session after a
+ * handoff or a gate that fails. The phase owner's own session has no step.
+ */
+export const PHASE_STEPS = ["rebase", "gate", "fix"] as const;
+
+/** One of the in-phase steps (`PHASE_STEPS`). */
+export type PhaseStep = (typeof PHASE_STEPS)[number];
+
+/** Every step the runner lock records for a story: the in-phase steps and the end steps. */
+export const RUN_STEPS = [...PHASE_STEPS, ...END_STEPS] as const;
+
+/** One of the steps the runner lock records (`RUN_STEPS`). */
+export type RunStep = (typeof RUN_STEPS)[number];
+
+/** Whether `step` is an end step. */
+function isEndStep(step: RunStep): step is EndStep {
+  return (END_STEPS as readonly string[]).includes(step);
+}
+
 /** The stage word of each end step: `auditing`, `retro`, `optimizing`, `merging`. */
 export const END_STEP_WORDS: Record<EndStep, string> = { audit: "auditing", retro: "retro", optimize: "optimizing", merge: "merging" };
 
@@ -24,8 +45,8 @@ export function nextEndStep(refill: boolean, spent: readonly { step: string; ski
 
 /**
  * What `storyStage` reads of a story. `status` is the story file's (for a cloud story, its branch's), null when the
- * file is unreadable or, for a cloud story, not read yet. `step` is the end step: the runner lock's for a slot,
- * `nextEndStep`'s for an idle story, the record's `seen.step` for a cloud story. `phase` is the phase under way and
+ * file is unreadable or, for a cloud story, not read yet. `step` is the step: the runner lock's for a slot (an
+ * in-phase step or an end step), `nextEndStep`'s for an idle story, the record's `seen.step` for a cloud story. `phase` is the phase under way and
  * `rest` whether it rests; `stop` the story's stop, when a step failed; `park` the story's park, when it waits on the user's decisions;
  * `held` the story it waits for and the paths they share. `idle` says
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
@@ -34,7 +55,7 @@ export function nextEndStep(refill: boolean, spent: readonly { step: string; ski
  */
 export type StageInput = {
   status: string | null;
-  step: EndStep | null;
+  step: RunStep | null;
   phase: string | null;
   size?: number | null | undefined;
   cap?: number | null | undefined;
@@ -69,7 +90,7 @@ export function storyStage(input: StageInput): Stage {
   }
   if (input.held) return { word: "held", tone: "warn", title };
   if (input.idle) {
-    const at = input.step ?? phaseWord(input.phase ?? "1");
+    const at = input.step !== null && isEndStep(input.step) ? input.step : phaseWord(input.phase ?? "1");
     return { word: `goes on at ${at}${input.running ? "" : " on the next launch"}`, tone: "warn", title };
   }
   return { ...statusWord(input, true), title };
@@ -105,9 +126,9 @@ function phaseStage(input: StageInput, phase: string, rest: boolean): Omit<Stage
 
 /**
  * The word and tone a story's status gives: `todo` and `planned` (the runner taking the story up before its first
- * phase) `taking up`; a cloud story not read yet `starting`; `running` its phase (`phaseStage` when `full`, else the
- * bare `P2`; `taking up` with no phase); `finishing` its end step's word (the merge's when none); any other status
- * itself.
+ * phase) `taking up`; a cloud story not read yet `starting`; `running` its phase (when `full`, by its in-phase step
+ * `rebasing`, `P2 gate` or `P2 fix` (amber), else `phaseStage`; when not, the bare `P2`; `taking up` with no phase);
+ * `finishing` its end step's word (the merge's when none); any other status itself.
  */
 function statusWord(input: StageInput, full: boolean): Omit<Stage, "title"> {
   switch (input.status) {
@@ -118,9 +139,13 @@ function statusWord(input: StageInput, full: boolean): Omit<Stage, "title"> {
       return { word: "taking up", tone: "ok" };
     case "running":
       if (input.phase === null) return { word: "taking up", tone: "ok" };
-      return full ? phaseStage(input, input.phase, input.rest) : { word: phaseWord(input.phase), tone: "ok" };
+      if (!full) return { word: phaseWord(input.phase), tone: "ok" };
+      if (input.step === "rebase") return { word: "rebasing", tone: "ok" };
+      if (input.step === "gate") return { word: `${phaseWord(input.phase)} gate`, tone: "ok" };
+      if (input.step === "fix") return { word: `${phaseWord(input.phase)} fix`, tone: "warn" };
+      return phaseStage(input, input.phase, input.rest);
     case "finishing":
-      return { word: END_STEP_WORDS[input.step ?? "merge"], tone: "ok" };
+      return { word: END_STEP_WORDS[input.step !== null && isEndStep(input.step) ? input.step : "merge"], tone: "ok" };
     default:
       return { word: input.status, tone: null };
   }

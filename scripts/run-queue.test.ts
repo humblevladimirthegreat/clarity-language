@@ -146,6 +146,9 @@ describe("run-queue loop", () => {
     );
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.merges, ["alpha"]);
+    // Each phase clears any step for its owner's session, a handoff's checks show as the gate, and the step clears
+    // once they pass; the last phase, `DONE`, has no gate.
+    assert.deepEqual(w.stepMarks, ["alpha -", "alpha gate", "alpha -", "alpha -", "alpha gate", "alpha -", "alpha -", "alpha -", "alpha retro", "alpha optimize", "alpha merge"]);
   });
 
   it("gives a handoff that fails the handoff check one fix session on the same phase, and the story goes on", async () => {
@@ -161,6 +164,7 @@ describe("run-queue loop", () => {
     assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha phase 1's handoff fails the handoff check (")), w.lines.join("\n"));
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "phase 1 fix"), "the fix is a step of its own");
     assert.equal(w.story("alpha").status, "done");
+    assert.deepEqual(w.stepMarks.slice(0, 5), ["alpha -", "alpha gate", "alpha fix", "alpha gate", "alpha -"], "the fix shows as its own step, then the gate again");
   });
 
   it("stops a story whose handoff still fails the handoff check after its one fix", async () => {
@@ -355,6 +359,8 @@ describe("run-queue loop", () => {
     assert.deepEqual(calls, ["rebase after 1"]);
     assert.equal(verifies, 0, "the next phase owner's checks take main in");
     assert.ok(w.story("alpha").spent!.some((e) => e.step === "rebase before phase 2"));
+    const at = w.stepMarks.indexOf("alpha rebase");
+    assert.ok(at > 0 && w.stepMarks[at + 1] === "alpha -", `the rebase shows as its own step, cleared once done: ${w.stepMarks.join(", ")}`);
     assert.equal(w.story("alpha").status, "done");
   });
 
@@ -1085,7 +1091,9 @@ describe("run-queue lock and launch checks", () => {
     w.afterPhase = () => seen.push(readLock(w.root)!.stories);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(seen, [["alpha"], ["alpha"], ["beta"], ["beta"]]);
-    assert.deepEqual(steps, ["alpha retro", "alpha optimize", "alpha merge", "beta retro", "beta optimize", "beta merge"], "the retro, the optimize and the merge each show as their own step");
+    const ends = steps.filter((step) => !/ (-|gate)$/.test(step));
+    assert.deepEqual(ends, ["alpha retro", "alpha optimize", "alpha merge", "beta retro", "beta optimize", "beta merge"], "the retro, the optimize and the merge each show as their own step");
+    assert.ok(steps.includes("alpha gate"), "a handoff's gate shows in the lock");
     assert.equal(readFileSync(lockPath(w.root), "utf8"), "4242\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n", "the story and step lines are dropped once it finishes");
     held.stories(["gamma", "delta"]);
     assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\n$/, "one story line holds every slot's story");

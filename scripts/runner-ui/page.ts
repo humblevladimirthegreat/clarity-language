@@ -27,7 +27,7 @@ import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, typ
 import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, type Stop, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
-import type { EndStep, Stage } from "../lib/story-stage.ts";
+import type { RunStep, Stage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
 
@@ -45,7 +45,7 @@ type RunnerSlot = {
   id: string;
   epic: string | null;
   status: string | null;
-  step: EndStep | null;
+  step: RunStep | null;
   phase: string | null;
   size: number | null;
   cap: number;
