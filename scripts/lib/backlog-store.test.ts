@@ -513,3 +513,83 @@ describe("the upgrade from version 1 to 2", () => {
     assert.deepEqual(dumpOf(file, 1), oldDump(stories));
   });
 });
+
+describe("the upgrade from version 2 to 3", () => {
+  afterEach(cleanup);
+
+  const at = "2026-02-01T00:00:00.000Z";
+  /** A store's stories as version 2 kept them: a parked stop is a stop with `parked: true`. */
+  const oldStories = (): Record<string, unknown> => ({
+    parked: {
+      life: { status: "running", stop: { reason: "Which form should the guide use?", at, parked: true }, stops: 2, sessions: ["s1"] },
+      priority: { value: 3, by: "user", at: "2026-01-01T00:00:00.000Z" },
+      skipRetro: false,
+      created: "2026-01-01T00:00:00.000Z",
+      staged: {},
+    },
+    "planned-parked": { life: { status: "planned", stop: { reason: "Two designs.", at, parked: true }, stops: 1 }, priority: null, skipRetro: false, created: "2026-01-02T00:00:00.000Z", staged: {} },
+    stopped: { life: { status: "running", stop: { reason: "the phase failed", at }, stops: 1 }, priority: null, skipRetro: false, created: "2026-01-03T00:00:00.000Z", staged: {} },
+    "not-parked": { life: { status: "todo", stop: { reason: "no budget", at, parked: false } }, priority: null, skipRetro: false, created: "2026-01-04T00:00:00.000Z", staged: {} },
+    plain: { life: { status: "done" }, priority: null, skipRetro: true, created: "2026-01-05T00:00:00.000Z", staged: {} },
+  });
+  const oldDump = (stories: Record<string, unknown> = oldStories()): StoreDump => ({ ...sampleDump(), version: 2, stories, epics: { "e.md": { priority: null } } });
+
+  function oldStore(dump: StoreDump): string {
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 2 }).close();
+    return file;
+  }
+
+  function dumpOf(file: string, version: number): StoreDump {
+    const store = openStore(file, laxRules, { version });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  }
+
+  const park = (text: string) => ({ at, by: "phase", decisions: [{ n: 1, text, recommendation: null, confidence: null }] });
+
+  it("turns each parked stop into a park, keeps its stop count and every other value", () => {
+    const file = oldStore(oldDump());
+    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 2, to: 3 });
+    assert.equal(storeVersion(file), 3);
+    const after = dumpOf(file, 3);
+
+    // What the step should leave, built from the old stories by hand.
+    const want = oldStories() as Record<string, { life: Record<string, unknown> }>;
+    for (const id of ["parked", "planned-parked"]) {
+      const life = want[id]!.life;
+      life.park = park((life.stop as { reason: string }).reason);
+      delete life.stop;
+    }
+    assert.deepEqual(after, { ...oldDump(want), version: 3 });
+
+    const stories = after.stories as Record<string, { life: Record<string, unknown> }>;
+    assert.deepEqual(stories.parked!.life.park, park("Which form should the guide use?"));
+    assert.ok(!("stop" in stories.parked!.life));
+    assert.equal(stories.parked!.life.stops, 2);
+    assert.deepEqual(stories.stopped!.life.stop, { reason: "the phase failed", at });
+    assert.ok(!("park" in stories.stopped!.life));
+    assert.ok(!("park" in stories["not-parked"]!.life));
+  });
+
+  it("changes nothing when it is run a second time", () => {
+    const file = oldStore(oldDump());
+    upgradeStore(file, { version: 3 });
+    const first = dumpOf(file, 3);
+    assert.deepEqual(upgradeStore(file, { version: 3 }), { from: 3, to: 3 });
+    assert.deepEqual(dumpOf(file, 3), first);
+    assert.equal(storeVersion(file), 3);
+  });
+
+  it("leaves the store at version 2, with every record, when the step throws", () => {
+    // The step rewrites the stories before `zz-broken` and then meets a parked stop with no reason.
+    const stories = { ...oldStories(), "zz-broken": { life: { status: "running", stop: { at, parked: true } } } };
+    const file = oldStore(oldDump(stories));
+    assert.throws(() => upgradeStore(file, { version: 3 }), /zz-broken: life\.stop is parked but has no time or reason/);
+    assert.equal(storeVersion(file), 2);
+    assert.deepEqual(dumpOf(file, 2), oldDump(stories));
+  });
+});
