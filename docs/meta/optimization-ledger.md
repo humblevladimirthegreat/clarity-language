@@ -1390,7 +1390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that add or rename a field of a record, entry or event: whether their edit list holds the tests that compare it whole, and whether a unit stopped or needed a continuation over assertions in test files outside its list
 - **Harm:** edit lists padded with test files that only build the value and never compare it, so units read files they never edit
 - **Probe:** `report /continuation/i`
-- **Status:** trial
+- **Status:** superseded by OPT-054
 - **Runs:**
 
 ### OPT-053 Research checks an epic's claims about today's code
@@ -1404,4 +1404,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** research rounds that spend calls confirming epic sentences no unit builds on
 - **Probe:** `report /premise/i`
 - **Status:** deferred: a later retro finds another unit that spent 5 or more calls tracing a claim about today's code that its brief's epic or linked sections stated and the code contradicts
+- **Runs:**
+
+### OPT-054 Plan lists the tests that compare a changed list whole
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `91870192a`, `tips-from_backlog-store-parks.md` #1
+- **Cause:** refines OPT-052, which covered only a field added to a value: E1 sent new `step-begun` events and D2 added a line to the doctor's output, and the tests that compare those lists whole (five `run-queue`/`run-story` test files, `scripts/runner-ui.test.ts`, `scripts/backlog.test.ts`) were on no unit's list, so the phase 3 and 4 conductors fitted them by hand after the merge (about 650k weighted tokens) and each phase ran the full verify twice
+- **Change:** `docs/meta/procedures/planning.md`: *The edit list*: a unit that adds, drops or renames a field of a value tests compare whole, or adds or drops an entry of a list they compare whole (an event the runner sends, a line a command prints), lists the test files that compare it, found with one grep for the value's type or writer, or for a kind or line already in that list
+- **Expected:** about 500k weighted tokens and about 9 critical-path minutes per run whose unit adds an event or an output line that tests compare whole
+- **Watch:** units that add, drop or rename a field of a value, or add or drop an event or output line, that tests compare whole: whether their edit list holds those test files, and whether a conductor fitted them by hand after the merge or ran the full verify twice
+- **Harm:** edit lists padded with test files that only build the value or mention the kind and never compare it, so units read files they never edit
+- **Probe:** `report /full verify ran twice|first full verify failed/i`
+- **Status:** trial
 - **Runs:**
