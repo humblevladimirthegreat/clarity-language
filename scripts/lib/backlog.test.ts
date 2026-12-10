@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
 import {
@@ -32,6 +32,9 @@ import {
   writeStory,
   writeStoryState,
 } from "./backlog.ts";
+import { type StoryFile, storyFileText } from "./backlog-files.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { SEED_AT, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { inCloud, writeCloudRecord } from "./run-story-record.ts";
 
@@ -680,5 +683,106 @@ describe("backlog: validate", () => {
   it("reports a standing epic with more than one refill story not done, naming each", () => {
     const b = checkout([refill("r1"), refill("r2"), refill("r3", { status: "done" }), refill("r4")], [opt]);
     assert.deepEqual(validate(b), ["story `r1`: standing epic `opt.md` has more than one refill story not done: `r1`, `r2`, `r4`"]);
+  });
+});
+
+describe("backlog: loadBacklog over a store", () => {
+  const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
+  let setting: string | undefined;
+  beforeEach(() => {
+    setting = process.env[DEFAULT_ENV];
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-join-")));
+  });
+  afterEach(() => {
+    forgetStore(root);
+    if (setting === undefined) delete process.env[DEFAULT_ENV];
+    else process.env[DEFAULT_ENV] = setting;
+    cleanup();
+  });
+
+  /** Writes `s` as a story file with no state in it, in `done/` when `done`. */
+  function putFile(s: Story, done = false): void {
+    const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${s.id}.md`), storyFileText({ ...s, done } as unknown as StoryFile));
+  }
+
+  function putEpic(name: string, header = ""): void {
+    const [rel, text] = epic(name, header);
+    mkdirSync(join(root, rel, ".."), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  }
+
+  const RUNNING = { phases: ["1", "2"], phase: "2", rest: true, finished: ["1"] };
+
+  it("joins each story file with its record, and each epic with its own", () => {
+    const [a, b, c, d] = [story("a", { priority: 3 }), story("b", { status: "running", priority: null, skipRetro: true }), story("c"), story("d", { status: "done", priority: 7 })];
+    for (const s of [a, b, c]) putFile(s);
+    putFile(d, true);
+    putEpic("e.md");
+    seedRoot(root, [a, b, d, story("gone", { priority: 9 })], { b: RUNNING }, { "e.md": 2 });
+    assert.ok(!readFileSync(storyFile(root, "b"), "utf8").includes("status"));
+    const backlog = loadBacklog(root);
+    assert.deepEqual(backlog.problems, []);
+    assert.deepEqual(
+      backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null, s.created]),
+      [
+        ["a", "todo", 3, null, SEED_AT],
+        ["b", "running", null, true, SEED_AT],
+        // A file with no record is a story not started, with no priority.
+        ["c", "todo", null, null, null],
+        ["d", "done", 7, null, SEED_AT],
+      ],
+    );
+    assert.deepEqual([...backlog.epics.values()].map((e) => [e.name, e.folder, e.priority, e.created]), [["e.md", "ready", 2, SEED_AT]]);
+    assert.deepEqual(validate(backlog), []);
+    assert.equal(next(backlog).story?.id, "a");
+  });
+
+  it("reads past the state a file still holds", () => {
+    writeStory(root, story("a", { status: "finishing", priority: 9, skipRetro: true }));
+    putEpic("e.md", "**Priority:** 5\n");
+    seedRoot(root, [story("a", { priority: 2 })]);
+    const backlog = loadBacklog(root);
+    assert.deepEqual(backlog.problems, []);
+    assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null]), [["a", "todo", 2, null]]);
+    assert.equal(backlog.epics.get("e.md")?.priority, null);
+  });
+
+  it("reads the folder's files while its store is the fallback, and the store once one is provided", () => {
+    delete process.env[DEFAULT_ENV];
+    writeStory(root, story("a", { status: "planned", priority: 4 }));
+    putEpic("e.md", "**Priority:** 5\n");
+    const fromFiles = loadBacklog(root);
+    assert.deepEqual(fromFiles.stories.map((s) => [s.id, s.status, s.priority]), [["a", "planned", 4]]);
+    assert.equal(fromFiles.epics.get("e.md")?.priority, 5);
+    seedRoot(root, [story("a", { priority: 1 })], {}, { "e.md": 3 });
+    const joined = loadBacklog(root);
+    assert.deepEqual(joined.stories.map((s) => [s.id, s.status, s.priority]), [["a", "todo", 1]]);
+    assert.equal(joined.epics.get("e.md")?.priority, 3);
+  });
+
+  it("reports a record that does not parse, and leaves its story out", () => {
+    for (const s of [story("a"), story("bad"), story("worse", { epic: "f.md" })]) putFile(s);
+    putEpic("e.md");
+    putEpic("f.md");
+    const good = seedRoot(root, [story("a", { priority: 3 })], {}, { "f.md": 6 }).dump();
+    seedDump(root, { stories: { ...good.stories, bad: { life: "nope" }, worse: 7 }, epics: { ...good.epics, "e.md": { priority: "high" } } });
+    const backlog = loadBacklog(root);
+    assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority]), [["a", "todo", 3]]);
+    assert.deepEqual(backlog.unparsed, ["bad", "worse"]);
+    assert.deepEqual(backlog.problems.map((p) => p.replace(/(does not parse): [^]*$/, "$1")), ["story `bad`: its record does not parse", "story `worse`: its record does not parse", "epic `e.md`: its record does not parse"]);
+    assert.ok(backlog.problems.every((p) => /does not parse: \S/.test(p)), backlog.problems.join("\n"));
+    // An epic whose record does not parse has no priority; one that does keeps its own.
+    assert.deepEqual([...backlog.epics.values()].map((e) => [e.name, e.priority]), [["e.md", null], ["f.md", 6]]);
+    assert.deepEqual(validate(backlog).filter((m) => /does not parse/.test(m)), backlog.problems);
+  });
+
+  it("throws when no store was provided and the default is set to none", () => {
+    process.env[DEFAULT_ENV] = "none";
+    writeStory(root, story("a"));
+    assert.throws(() => loadBacklog(root), /BACKLOG_STORE_DEFAULT=none/);
+    seedRoot(root, [story("a")]);
+    assert.deepEqual(loadBacklog(root).stories.map((s) => s.id), ["a"]);
   });
 });

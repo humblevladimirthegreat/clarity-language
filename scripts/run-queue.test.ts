@@ -32,6 +32,9 @@ import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
+import { forgetStore } from "./lib/backlog-store-for.ts";
+import { seedRoot } from "./lib/backlog-store-seed.ts";
+import { RunError } from "./lib/run-queue-life.ts";
 import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions } from "./lib/run-queue-world.ts";
 
 /** As the user does once each decision is settled: deletes story `id`'s `parked` flag on main. */
@@ -1719,4 +1722,87 @@ describe("run-queue lock and launch checks", () => {
     assert.deepEqual(askStop(root, "now"), { ok: true, message: `run-queue: the runner (pid ${child.pid}) has no settings file; sent SIGTERM, so it stops after its running step` });
     assert.equal(await exited, "SIGTERM");
   });
+});
+
+describe("run-queue commands", () => {
+  const AT = "2026-12-07T10:00:00.000Z";
+  const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
+
+  /** Runs `body` with the store built over a folder's files allowed, whatever the environment says. */
+  async function onFiles(body: () => Promise<void>): Promise<void> {
+    const setting = process.env[DEFAULT_ENV];
+    delete process.env[DEFAULT_ENV];
+    try {
+      await body();
+    } finally {
+      if (setting !== undefined) process.env[DEFAULT_ENV] = setting;
+    }
+  }
+
+  it("apply sends a command to the store as the runner, or as the writer the options name", () => {
+    const w = world(["alpha"]);
+    const store = seedRoot(w.root, [storyOf("alpha")]);
+    try {
+      const record = new QueueRun(w.deps, { resume: false }).apply({ kind: "taken-up", id: "alpha", at: AT });
+      assert.equal(record?.life.takenUp, AT);
+      assert.equal(new QueueRun(w.deps, { resume: false, writer: "watcher" }).apply({ kind: "priority-set", subject: { kind: "story", id: "alpha" }, value: 4 }), null);
+      assert.deepEqual(store.events().map((e) => [e.by, e.command.kind]), [["runner", "taken-up"], ["watcher", "priority-set"]]);
+      assert.throws(() => new QueueRun(w.deps, { resume: false }).apply({ kind: "run-started", id: "alpha" }), (e: unknown) => e instanceof RunError && /run-started refused/.test(e.message));
+      assert.equal(store.events().length, 2);
+    } finally {
+      forgetStore(w.root);
+    }
+  });
+
+  it("apply writes the cloud story's waiting log lines first, as a command of their own", () => {
+    const w = world(["alpha", "beta"]);
+    const store = seedRoot(w.root, [storyOf("alpha"), storyOf("beta")]);
+    try {
+      const tr = new QueueRun(w.deps, { resume: false, single: "alpha" });
+      assert.equal(tr.mode.pick(tr, loadBacklog(w.root)), "alpha");
+      tr.copyLine("one");
+      tr.copyLine("two");
+      // A command about another story leaves the lines waiting.
+      tr.apply({ kind: "skip-retro-set", id: "beta", on: true });
+      assert.deepEqual(store.events().map((e) => e.command.kind), ["skip-retro-set"]);
+      const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });
+      assert.deepEqual(record?.life.cloudLog, ["one", "two"]);
+      assert.deepEqual(store.events().map((e) => e.command.kind), ["skip-retro-set", "cloud-log-added", "taken-up"]);
+      tr.apply({ kind: "skip-retro-set", id: "alpha", on: true });
+      assert.equal(store.events().length, 4);
+    } finally {
+      forgetStore(w.root);
+    }
+  });
+
+  it("setStatus takes a command, and commits the story's files where they are and where they were", () =>
+    onFiles(async () => {
+      const w = world(["alpha"]);
+      writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
+      writeStoryState(w.root, "alpha", { phases: ["P1"] });
+      await new QueueRun(w.deps, { resume: false }).setStatus("alpha", { kind: "done", id: "alpha" }, "done", ["extra.md"]);
+      forgetStore(w.root);
+      assert.equal(w.story("alpha").status, "done");
+      assert.ok(storyFile(w.root, "alpha").includes(DONE_STORIES_DIR));
+      const add = w.mainGit.find((a) => a[0] === "add")!;
+      assert.deepEqual(add.slice(2).sort(), [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, "extra.md"].sort());
+      assert.deepEqual(w.commits, ["alpha: done"]);
+    }));
+
+  it("spend hands its entry back without writing it, for a later command to carry", () =>
+    onFiles(async () => {
+      const w = world(["alpha"]);
+      const tr = new QueueRun(w.deps, { resume: false });
+      w.usage = [10, 12.5];
+      tr.begin("alpha", w.root, "plan");
+      const { entry, points } = tr.spend("alpha", false);
+      assert.equal(points, 2.5);
+      assert.equal(entry?.step, "plan");
+      assert.equal(entry?.points, 2.5);
+      assert.equal(w.story("alpha").spent, undefined);
+      assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
+      tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
+      forgetStore(w.root);
+      assert.deepEqual(w.story("alpha").spent, [JSON.parse(JSON.stringify(entry))]);
+    }));
 });

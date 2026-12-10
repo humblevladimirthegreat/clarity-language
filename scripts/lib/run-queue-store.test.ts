@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 
 import { readStory, readStoryState, type StoryStatus, writeStory } from "./backlog.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
 import { holdFor, RunError, type StoryRun, toDone, toPlanned } from "./run-queue-life.ts";
-import { RunStore } from "./run-queue-store.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { pathsLeft, RunStore, sendCommand } from "./run-queue-store.ts";
 
 const NOW = new Date("2026-12-07T10:00:00.000Z");
 const roots: string[] = [];
@@ -84,5 +85,49 @@ describe("RunStore", () => {
     // A change that adds no problem goes through.
     store.update("c", (r) => holdFor(narrow(r, "planned"), "d", ["x.ts"], "overlaps", NOW));
     assert.equal(readStoryState(root, "c").held?.by, "d");
+  });
+});
+
+describe("commands through the store of a folder's files", () => {
+  const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
+  let setting: string | undefined;
+  /** These tests are about the store built over the files, so they allow it whatever the environment says. */
+  beforeEach(() => {
+    setting = process.env[DEFAULT_ENV];
+    delete process.env[DEFAULT_ENV];
+  });
+  afterEach(() => {
+    for (const r of roots.splice(0)) {
+      forgetStore(r);
+      rmSync(r, { recursive: true, force: true });
+    }
+    if (setting !== undefined) process.env[DEFAULT_ENV] = setting;
+  });
+
+  it("sendCommand writes the files an update writes, and returns the story's record", () => {
+    const root = checkout([{ id: "a", status: "todo" }]);
+    const record = sendCommand(root, { kind: "planned", id: "a", phases: ["P1"], small: true }, "runner");
+    assert.equal(readStory(root, "a").status, "planned");
+    assert.deepEqual(readStoryState(root, "a"), { phases: ["P1"], phase: "P1", rest: false, small: true });
+    assert.deepEqual(record?.life, new RunStore(root).get("a").life);
+    assert.equal(sendCommand(root, { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }, "user"), null);
+    assert.equal(readStory(root, "a").priority, 3);
+  });
+
+  it("sendCommand throws a RunError naming the file on a refusal, and leaves both files as they were", () => {
+    const root = checkout([{ id: "a", status: "todo" }]);
+    const was = files(root, "a");
+    assert.throws(() => sendCommand(root, { kind: "run-started", id: "a" }, "runner"), (e: unknown) => e instanceof RunError && e.file === "docs/backlog/stories/a.md" && /run-started refused/.test(e.issues[0]!));
+    assert.throws(() => sendCommand(root, { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: "high" as unknown as number }, "user"), (e: unknown) => e instanceof RunError && e.file === "e.md" && e.issues.length === 1);
+    assert.deepEqual(files(root, "a"), was);
+  });
+
+  it("pathsLeft names where a story's files were before a command moved them", () => {
+    const root = checkout([{ id: "a", status: "finishing", state: { phases: ["P1"] } }]);
+    assert.deepEqual(pathsLeft(root, "a", () => {}), []);
+    const left = pathsLeft(root, "a", () => void sendCommand(root, { kind: "done", id: "a" }, "runner"));
+    assert.deepEqual(left.sort(), ["docs/backlog/stories/a.md", "docs/backlog/stories/a.state.json"]);
+    assert.ok(storyFile(root, "a").includes("/done/"));
+    assert.equal(readStory(root, "a").status, "done");
   });
 });

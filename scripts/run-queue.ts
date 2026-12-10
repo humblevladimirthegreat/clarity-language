@@ -123,10 +123,13 @@ import {
   dollars,
   planPhases,
   stepCost,
+  type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { addCloudLog, addSpent, asOpen, clearStop, heldOf, phaseOf, recordStop, saveParts, stopOf, storyOf, takeUp, type StoryRun } from "./lib/run-queue-life.ts";
-import { RunStore } from "./lib/run-queue-store.ts";
+import { pathsLeft, RunStore, sendWithLog } from "./lib/run-queue-store.ts";
+import type { Command } from "./lib/backlog-commands.ts";
+import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
   clearedStops,
   launchSettings,
@@ -511,6 +514,8 @@ export class QueueRun {
   private cloudLines: string[] = [];
   /** The one store every run is read and written through. */
   readonly store: RunStore;
+  /** Who this run's commands are applied as (`apply`): the runner, or the watcher for its landing. */
+  readonly writer: Who;
 
   /**
    * The settings come from `base.limits()`, read again at each check; `resume` clears the stopped story's stop, and
@@ -518,10 +523,11 @@ export class QueueRun {
    * `merged` is the stories this run merged before a reload; `defaultCeiling` is the ceiling while the settings file sets
    * none, fixed at launch (`defaultCeiling` of run-queue-state.ts), the max when not given; `single`, the one story a
    * cloud session runs (`CloudMode`), the local runner (`LocalMode`) when not given; `fired`, the `stopAfter` story a
-   * reload's lock recorded as seen under way, none when not given.
+   * reload's lock recorded as seen under way, none when not given; `writer`, who `apply` writes as, `runner` when not given.
    */
-  constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number; single?: string; fired?: string | null }) {
+  constructor(base: Deps, options: { resume: boolean; merged?: number; defaultCeiling?: number; single?: string; fired?: string | null; writer?: Who }) {
     this.mode = options.single === undefined ? new LocalMode() : new CloudMode(options.single);
+    this.writer = options.writer ?? "runner";
     this.store = new RunStore(base.root);
     this.deps = this.logged(base);
     this.resume = options.resume;
@@ -642,6 +648,15 @@ export class QueueRun {
       this.cloudLines.unshift(...lines);
       throw e;
     }
+  }
+
+  /**
+   * Sends `command` to the backlog's store as this run's `writer`, after the cloud story's log lines since its last
+   * write (`copyLine`) as a command of their own when `command` names that story. Returns the record, after it, of the
+   * story the command names by `id` (null for one about a `subject`). Throws a `RunError` on a refusal, which changes nothing.
+   */
+  apply(command: Command): StoryRecord | null {
+    return sendWithLog(this.deps.root, command, this.writer, { story: this.mode.logStory(), lines: this.cloudLines, max: CLOUD_LOG_LINES });
   }
 
   /** Writes the cloud story's log lines since its last write, at a boundary where the story ends its slot. */
@@ -1000,13 +1015,13 @@ export class QueueRun {
   }
 
   /**
-   * Moves story `id` on to another status through the store, by `change` (a transition: `toRunning`, `toDone`, ...),
-   * and commits its story file and state file; `also` adds paths to the commit.
+   * Moves story `id` on to another status through the store, by `change` (a transition: `toRunning`, `toDone`, ..., or
+   * a command for `apply`), and commits its story file and state file, where they are and were; `also` adds paths.
    */
-  setStatus(id: string, change: (run: StoryRun) => StoryRun, message: string, also: string[] = []): Promise<void> {
+  setStatus(id: string, change: ((run: StoryRun) => StoryRun) | Command, message: string, also: string[] = []): Promise<void> {
     return this.onMain(async () => {
-      const { left } = this.update(id, change);
-      await this.commitStory(id, message, [...left.map((f) => relative(this.deps.root, f)), ...also]);
+      const left = typeof change === "function" ? this.update(id, change).left.map((f) => relative(this.deps.root, f)) : pathsLeft(this.deps.root, id, () => void this.apply(change));
+      await this.commitStory(id, message, [...left, ...also]);
     });
   }
 
@@ -1119,11 +1134,11 @@ export class QueueRun {
    * through the store (null when a reading failed or the window reset in between) with its dollar cost, and logs the
    * cost with the step's wall-clock time and the window's reading. The cost is what the story's sessions in the step's
    * checkout recorded during the step (`stepCost`). A step during which another slot was busy, at its begin or now, is
-   * marked `shared`.
+   * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
    */
-  spend(id: string): { after: Reading | null; points: number | null } {
+  spend(id: string, write = true): { after: Reading | null; points: number | null; entry: StepCost | null } {
     const o = this.open.get(id);
-    if (!o) return { after: null, points: null };
+    if (!o) return { after: null, points: null, entry: null };
     this.open.delete(id);
     const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
     try {
@@ -1138,8 +1153,8 @@ export class QueueRun {
     const took = duration(this.deps.now().getTime() - o.since.getTime());
     const window = used !== null ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
     this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);
-    this.update(id, (run) => addSpent(run, entry));
-    return { after, points: used };
+    if (write) this.update(id, (run) => addSpent(run, entry));
+    return { after, points: used, entry };
   }
 
   /**

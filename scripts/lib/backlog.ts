@@ -15,6 +15,8 @@ import { z } from "zod";
 
 import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
+import { joinBacklog, loadFiles } from "./backlog-files.ts";
+import { recordsOf, storeIsLegacy } from "./backlog-store-for.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 import { priorityProblem, stateFileSchema } from "./backlog-schemas.ts";
@@ -467,8 +469,26 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on content. */
+/**
+ * The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on
+ * content. Over a store, it is the folder's files joined with the store's records: a story's status, priority and
+ * `skipRetro` and an epic's priority come from the record, and a record that does not parse is a problem. While the
+ * folder's store is the fallback over its own files, those files are read directly, frontmatter state and all.
+ */
 export function loadBacklog(root: string): Backlog {
+  if (storeIsLegacy(root)) return loadBacklogFiles(root);
+  const files = loadFiles(root);
+  const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()]);
+  // A story whose record does not parse has no status to show, so it is left out as a file that does not parse is.
+  const unread = new Set(bad.filter((b) => b.subject.kind === "story").map((b) => b.subject.id));
+  const backlog = joinBacklog({ ...files, stories: files.stories.filter((s) => !unread.has(s.id)) }, records);
+  for (const { subject, problem } of bad) backlog.problems.push(`${subject.kind} \`${subject.id}\`: its record does not parse: ${problem}`);
+  backlog.unparsed.push(...unread);
+  return backlog;
+}
+
+/** The backlog as the folder's files alone give it, each story's status, priority and `skipRetro` read from its frontmatter. */
+function loadBacklogFiles(root: string): Backlog {
   const backlog: Backlog = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
   const seen = new Map<string, string>();
   for (const folder of STORY_DIRS) {

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import { memoryStore, StoreRecordError } from "./backlog-store.ts";
-import { type BacklogStore, forgetStore, provideStore, stateOf, storeFor } from "./backlog-store-for.ts";
+import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor, storeIsLegacy } from "./backlog-store-for.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 
 const NOW = new Date("2026-03-04T05:06:07.000Z");
@@ -132,6 +132,59 @@ describe("storeFor", () => {
       forgetStore(other);
       rmSync(other, { recursive: true, force: true });
     }
+  });
+});
+
+describe("storeIsLegacy", () => {
+  beforeEach(setUp);
+  afterEach(restore);
+
+  it("is true for the store built over a folder's files, and false once one is provided", () => {
+    put(story("alpha", { priority: 2 }));
+    assert.equal(storeIsLegacy(root), true);
+    assert.equal(storeIsLegacy(`${root}/`), true);
+    const store = memory();
+    provideStore(root, store);
+    assert.equal(storeIsLegacy(root), false);
+    forgetStore(root);
+    assert.equal(storeIsLegacy(root), true);
+    store.close();
+  });
+
+  it("asks for the root's store, so it throws when the default is set to none", () => {
+    process.env[DEFAULT_ENV] = "none";
+    assert.throws(() => storeIsLegacy(root), /BACKLOG_STORE_DEFAULT=none/);
+    const store = memory();
+    provideStore(root, store);
+    assert.equal(storeIsLegacy(root), false);
+    store.close();
+  });
+});
+
+describe("recordsOf", () => {
+  beforeEach(setUp);
+  afterEach(restore);
+
+  it("is every record of the store when all of them parse", () => {
+    put(story("alpha", { priority: 2 }));
+    put(story("beta", { status: "running" }), RUNNING);
+    const { records, bad } = recordsOf(root, ["alpha"], []);
+    assert.deepEqual(bad, []);
+    assert.deepEqual(records, storeFor(root).all());
+    assert.deepEqual(Object.keys(records.stories), ["alpha", "beta"]);
+  });
+
+  it("reads the records asked for one by one when one does not parse, and lists that one", () => {
+    put(story("alpha", { priority: 2 }));
+    put(story("beta"));
+    put(story("mixed"), { phases: ["1"], phase: "1" });
+    const { records, bad } = recordsOf(root, ["alpha", "mixed", "missing"], ["e.md"]);
+    assert.deepEqual(Object.keys(records.stories), ["alpha"]);
+    assert.equal(records.stories.alpha?.priority?.value, 2);
+    assert.deepEqual(records.epics, {});
+    assert.equal(bad.length, 1);
+    assert.deepEqual(bad[0]?.subject, { kind: "story", id: "mixed" });
+    assert.ok(bad[0]!.problem.length > 0 && !bad[0]!.problem.startsWith("the stored"), bad[0]!.problem);
   });
 });
 
