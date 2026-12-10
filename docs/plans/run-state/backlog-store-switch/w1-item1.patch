@@ -1,0 +1,118 @@
+diff --git a/scripts/lib/backlog-store-for.ts b/scripts/lib/backlog-store-for.ts
+index cb4f9a3b9..b7ba55692 100644
+--- a/scripts/lib/backlog-store-for.ts
++++ b/scripts/lib/backlog-store-for.ts
+@@ -6,9 +6,9 @@
+ import { resolve } from "node:path";
+ 
+ import type { StoryState } from "./backlog.ts";
+-import type { Command } from "./backlog-commands.ts";
++import type { BacklogRecords, Command } from "./backlog-commands.ts";
+ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
+-import type { Store } from "./backlog-store.ts";
++import { type Store, StoreRecordError, type Subject } from "./backlog-store.ts";
+ import { legacyStore } from "./backlog-store-legacy.ts";
+ import { saveParts, type StorySpec } from "./run-queue-life.ts";
+ 
+@@ -63,6 +63,37 @@ export function forgetStore(root?: string): void {
+   for (const key of root === undefined ? [...kept.keys()] : [resolve(root)]) drop(key);
+ }
+ 
++/** A record the store holds and its rules refuse: what it is the record of, and why. */
++export type BadRecord = { subject: Subject; problem: string };
++
++/**
++ * The records of `root`'s store for a reader that never throws on content. Every record, when all of them parse.
++ * When one does not, the record of each story in `stories` and of each epic in `epics` (file names with `.md`) that
++ * does, and each one that does not under `bad`.
++ */
++export function recordsOf(root: string, stories: readonly string[], epics: readonly string[]): { records: BacklogRecords; bad: BadRecord[] } {
++  const store = storeFor(root);
++  try {
++    return { records: store.all(), bad: [] };
++  } catch (e) {
++    if (!(e instanceof StoreRecordError)) throw e;
++  }
++  const records: BacklogRecords = { stories: {}, epics: {} };
++  const bad: BadRecord[] = [];
++  const read = <R>(into: Record<string, R>, id: string, get: (id: string) => R | null): void => {
++    try {
++      const record = get(id);
++      if (record) into[id] = record;
++    } catch (e) {
++      if (!(e instanceof StoreRecordError)) throw e;
++      bad.push({ subject: e.subject, problem: e.cause instanceof Error ? e.cause.message : String(e.cause) });
++    }
++  };
++  for (const id of stories) read(records.stories, id, (id) => store.story(id));
++  for (const file of epics) read(records.epics, file, (file) => store.epic(file));
++  return { records, bad };
++}
++
+ /** No reader of a lifecycle looks at the story file, so a record's life is wrapped with this in its place. */
+ const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
+ 
+diff --git a/scripts/lib/backlog.ts b/scripts/lib/backlog.ts
+index 665631bc9..e6027eea7 100644
+--- a/scripts/lib/backlog.ts
++++ b/scripts/lib/backlog.ts
+@@ -15,6 +15,8 @@ import { z } from "zod";
+ 
+ import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+ import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
++import { joinBacklog, loadFiles } from "./backlog-files.ts";
++import { recordsOf } from "./backlog-store-for.ts";
+ import type { MainCheckout } from "./checkouts.ts";
+ import { PLAN_ID } from "./run-queue-state.ts";
+ 
+@@ -568,43 +570,13 @@ function today(): string {
+ 
+ /** The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on content. */
+ export function loadBacklog(root: string): Backlog {
+-  const backlog: Backlog = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
+-  const seen = new Map<string, string>();
+-  for (const folder of STORY_DIRS) {
+-    const dir = join(root, folder);
+-    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
+-    for (const file of files) {
+-      const id = file.slice(0, -3);
+-      const twin = seen.get(id);
+-      if (twin !== undefined) {
+-        backlog.problems.push(`story \`${id}\`: a file in both \`${twin}/\` and \`${folder}/\``);
+-        continue;
+-      }
+-      seen.set(id, folder);
+-      try {
+-        const story = storyFromText(id, readFileSync(join(dir, file), "utf8"));
+-        backlog.stories.push(story);
+-        if (folder !== storyDir(story.status)) backlog.problems.push(`story \`${id}\`: status \`${story.status}\` belongs in \`${storyDir(story.status)}/\`, not \`${folder}/\` (move it and its state file with \`git mv\`)`);
+-      } catch (e) {
+-        backlog.problems.push(`story \`${id}\`: ${(e as Error).message}`);
+-        backlog.unparsed.push(id);
+-      }
+-    }
+-  }
+-  // One order by file name across both folders, as a single folder's listing gives (`alpha-rest.md` before `alpha.md`).
+-  const name = (s: Story): string => `${s.id}.md`;
+-  backlog.stories.sort((a, b) => (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0));
+-  for (const story of backlog.stories) {
+-    if (story.epic === null) continue;
+-    const name = md(story.epic);
+-    if (!backlog.epics.has(name)) backlog.epics.set(name, epicInfo(root, name));
+-  }
+-  const ready = join(root, EPICS_READY_DIR);
+-  for (const name of existsSync(ready) ? readdirSync(ready).filter((f) => f.endsWith(".md")).sort() : []) {
+-    if (backlog.epics.has(name)) continue;
+-    const info = epicInfo(root, name);
+-    if (info.standing) backlog.epics.set(name, info);
+-  }
++  const files = loadFiles(root);
++  const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()]);
++  // A story whose record does not parse has no status to show, so it is left out as a file that does not parse is.
++  const unread = new Set(bad.filter((b) => b.subject.kind === "story").map((b) => b.subject.id));
++  const backlog = joinBacklog({ ...files, stories: files.stories.filter((s) => !unread.has(s.id)) }, records);
++  for (const { subject, problem } of bad) backlog.problems.push(`${subject.kind} \`${subject.id}\`: its record does not parse: ${problem}`);
++  backlog.unparsed.push(...unread);
+   return backlog;
+ }
+ 
