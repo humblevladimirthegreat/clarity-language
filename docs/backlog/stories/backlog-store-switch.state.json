@@ -6,17 +6,43 @@
     "4"
   ],
   "phase": "1",
-  "rest": false,
+  "rest": true,
+  "costs": [
+    {
+      "phase": "1",
+      "units": 7,
+      "delta": 2,
+      "model": "fable"
+    }
+  ],
   "finished": [],
   "spent": [
     {
       "step": "planning",
       "points": 1,
       "usd": 15.48
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 1",
+      "points": 2,
+      "usd": 18.86,
+      "model": "fable"
     }
   ],
   "sessions": [
-    "c45f94a5-c1f3-4193-a5d4-8300daad7eb1"
+    "c45f94a5-c1f3-4193-a5d4-8300daad7eb1",
+    "59e188e0-8944-4487-858c-480bed910f53"
   ],
+  "stop": {
+    "reason": "phase 1 BLOCKED; read its report in docs/plans/run-state/backlog-store-switch/ and its Open decisions in docs/backlog/stories/backlog-store-switch.md",
+    "at": "2026-12-10T00:24:55.284Z",
+    "parked": true
+  },
+  "stops": 1,
   "takenUp": "2026-12-09T23:32:14.721Z"
 }
