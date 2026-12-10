@@ -1207,7 +1207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs whose start baseline did not reach some jobs: whether the scoped verifies print the note, and whether workers or the conductor still set edits aside or rerun the job on the unchanged tree to learn whether the keys are theirs
 - **Harm:** a note on keys that the change did cause, after which an agent leaves a real new error unfixed, or a baseline summary that names jobs it did run
 - **Probe:** `worker: bash /lint.ageben/` or `report /lint ageben.*(baseline|new)/i`
-- **Status:** trial
+- **Status:** superseded by OPT-046
 - **Runs:**
   - realizer-gaps-stances-joins 2026-12-09: helped, the note printed in 5 of 7 unit verifies (U3, U4, U5, U7, S1). U4, U5, U7 and S1 moved on with 0 extra calls. U1 and U6 piped verify through `tail -15`, which cut the summary and the note off the top. They and U3 spent 3, 2 and 2 calls on it (about 32k weighted), against about 135k across 5 agents in the run before
   - browser-checks 2026-12-09: not exercised, probe matched nothing
@@ -1249,5 +1249,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that run `lint:cheat-sheet-print` with `--json`: whether they save it to a file with `-s` and query it, or pipe it through `tail`, and whether they rerun the lint with no edit between
 - **Harm:** a worker that reads a stale saved report after an edit instead of running the lint again, and so misjudges a split
 - **Probe:** `bash /lint:cheat-sheet-print.*--json/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-046 Print verify's unbaselined note where tail keeps it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `52f39b8f2`, `tips-from_simplify-numbers-magnitude-and-spelling.md` #1
+- **Cause:** refines OPT-042: its note printed right after the summary line, ahead of up to 22 key lines, and never reached `verify-last.log`; every worker piped `verify -- --changed` through `tail -15` or `tail -25`, which cut it, so five agents still searched the log to learn the `lint ageben` keys predated them (about 136k weighted tokens)
+- **Change:** `scripts/verify.ts`: a scoped verify prints the `N of the new keys come from <job>, which the baseline did not run …` lines after the key lines and the rerun line, just before `full log:`, and adds them to the new-keys list that closes `verify-last.log` (so `--last` prints them too)
+- **Expected:** about 125k weighted tokens per run whose start baseline's build stopped early
+- **Watch:** runs whose start baseline did not reach some jobs: whether workers that `tail` a scoped verify still search `verify-last.log`, set edits aside or rerun to learn whether the keys are theirs
+- **Harm:** a note on keys the change did cause, after which an agent leaves a real new error unfixed, or a key line pushed out of a worker's `tail` that it then had to look up
+- **Probe:** `worker: bash /verify-last\.log/` or `report /lint ageben.*(baseline|new)/i`
 - **Status:** trial
 - **Runs:**
