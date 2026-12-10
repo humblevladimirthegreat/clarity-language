@@ -5,10 +5,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { loadBacklog, readiness } from "./lib/backlog.ts";
+import { decide } from "./lib/backlog-decide.ts";
 import { plan } from "./lib/run-queue-planning.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR } from "./lib/plan-paths.ts";
 import { parkOf, stopOf } from "./lib/run-queue-life.ts";
@@ -68,6 +69,34 @@ describe("run-queue planner block", () => {
     assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
     assert.equal(existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")), false);
     assert.equal(wroteMain(w), false, w.mainGit.map((a) => a.join(" ")).join("\n"));
+  });
+
+  it("after a planner's block on an epic's story, the last decide makes every story of the epic ready and leaves the answer in the epic in one commit", async () => {
+    const w = world(["alpha"]);
+    putStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+    w.usage = [10];
+    blockedPlanner(w, { decisions: [{ text: "**Which spelling.**", recommendation: "(a)", confidence: "high" }, { text: "**Which page.**", recommendation: null }] });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.ok(w.store.epic("alpha-epic.md")?.park, "the epic is parked");
+    const ready = (): boolean[] => {
+      const backlog = loadBacklog(w.root);
+      return backlog.stories.map((s) => readiness(backlog, s).ready);
+    };
+    const deps = { git: w.deps.git, now: w.deps.now, pause: () => {} };
+
+    const first = decide(w.root, { target: "alpha-epic.md", n: 1, answer: { accept: true } }, "user", deps);
+    assert.ok(first.ok && !first.lifted, JSON.stringify(first));
+    assert.deepEqual(ready(), [false, false], "one decision is still open");
+    const from = w.mainGit.length;
+    const last = decide(w.root, { target: "alpha-epic.md", n: 2, answer: { text: "the grammar page" } }, "user", deps);
+    assert.ok(last.ok && last.lifted, JSON.stringify(last));
+    assert.equal(w.store.epic("alpha-epic.md")?.park, undefined, "the last answer removes the epic's park");
+    assert.deepEqual(ready(), [true, true], "every story of the epic is ready");
+
+    const file = join(EPICS_READY_DIR, "alpha-epic.md");
+    const written = w.mainGit.slice(from).filter((a) => a[0] === "add" || a[0] === "commit").map((a) => a.join(" "));
+    assert.deepEqual(written, [`add --all -- ${file}`, `commit --only --quiet -m alpha-epic.md: user decision 2 -- ${file}`]);
+    assert.match(readFileSync(join(w.root, file), "utf8"), /the grammar page/);
   });
 
   it("a planner's block on a lone story parks the story, a `blocking` alone as one decision", async () => {

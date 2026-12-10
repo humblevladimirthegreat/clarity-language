@@ -5,7 +5,9 @@ import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { applyCommand, type BacklogRecords } from "./backlog-commands.ts";
+import { decide } from "./backlog-decide.ts";
 import { parseStory } from "./backlog-record.ts";
+import { parkOf } from "./run-queue-life.ts";
 import { limitsOf, smallRun, world } from "./run-queue-world.ts";
 
 describe("the events of a story's run", () => {
@@ -86,5 +88,34 @@ describe("the events of a story's run", () => {
     const done = w.store.story("alpha")!.life;
     assert.equal(done.status, "done");
     assert.deepEqual(done.spent, spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` })));
+  });
+
+  it("a run parked by a BLOCKED phase, answered through decide, taken up and merged with a carryover leaves on main the answer's commit and the run's merge only", async () => {
+    const w = world(["alpha"], { planPhases: 1, carryover: true });
+    smallRun(w);
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (b) two\n   - **Recommendation:** (a).\n";
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+    };
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.phases, ["alpha:P1"]);
+    assert.ok(parkOf(w.run("alpha").life), "the BLOCKED phase parks the story");
+
+    // The user's answer, as `npm run backlog -- decide alpha 1 --accept` gives it, with the world's git on its root.
+    const answer = decide(w.root, { target: "alpha", n: 1, answer: { accept: true } }, "user", { git: w.deps.git, now: w.deps.now, pause: () => {} });
+    assert.ok(answer.ok && answer.lifted, JSON.stringify(answer));
+    // One story may merge, so the pass ends before it takes the carryover story up.
+    w.limits = limitsOf({ ceiling: 98, stories: 1 });
+    await new QueueRun(w.deps, { resume: false }).run();
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest"], "the next pick takes the story up and reruns its phase");
+    assert.equal(w.story("alpha").status, "done");
+    assert.equal(parkOf(w.run("alpha").life), undefined);
+
+    const file = "docs/backlog/stories/alpha.md";
+    const written = w.mainGit.filter((a) => ["commit", "add", "mv", "rm", "merge"].includes(a[0]!)).map((a) => a.join(" "));
+    assert.deepEqual(written, [`add --all -- ${file}`, `commit --only --quiet -m alpha: user decision 1 -- ${file}`, "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"]);
+    assert.ok(existsSync(join(w.root, "docs/backlog/stories/alpha-rest.md")), "the carryover reaches main with the merge");
   });
 });
