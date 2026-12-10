@@ -742,7 +742,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0);
     // The world's readings stay at 10% and all reset at epoch second 1.
     const reading = { used: 10, resets_at: "1970-01-01T00:00:01.000Z" };
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", points: 0, before: reading, after: reading, usd: 0, shared: true, model: "opus" });
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", before: reading, after: reading, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);

@@ -16,12 +16,9 @@ import {
   blockingDirtyPaths,
   buildReads,
   defaultCeiling,
-  phaseForecast,
   planPhases,
-  plannerBudget,
   reportOutcome,
   reportUnits,
-  planBudgetCheck,
   remainingLine,
   storySpentLine,
   type StepReading,
@@ -66,32 +63,6 @@ describe("run-queue state", () => {
     assert.equal(remainingLine([{ phases: ["P1", "P2", "P3"], phase: "P2" }, {}], "b", 1), "left: 1 phase(s) of b; 2 stories after it (1 planned with 2 phase(s), 1 not planned yet)");
     assert.equal(remainingLine([{}], "b", 0, "; x"), "left: 0 phase(s) of b; 1 story after it (1 not planned yet); x");
     assert.equal(remainingLine([], "a", 2), "left: 2 phase(s) of a; no story after it");
-  });
-
-  it("budgets the planner to the room under the ceiling, or a fresh window when not one phase fits", () => {
-    assert.deepEqual(plannerBudget(50, { phasePrice: 1, ceiling: 98 }), { maxPhases: 48, fresh: false });
-    assert.deepEqual(plannerBudget(97.5, { phasePrice: 1, ceiling: 98 }), { maxPhases: 98, fresh: true });
-    assert.deepEqual(plannerBudget(40, { phasePrice: 1, ceiling: 45 }), { maxPhases: 5, fresh: false });
-  });
-
-  it("checks a whole plan's budget as phases times the phase price", () => {
-    assert.deepEqual(planBudgetCheck(80, 18, { phasePrice: 1, ceiling: 98 }), { fits: true, forecast: 18 });
-    assert.deepEqual(planBudgetCheck(80, 19, { phasePrice: 1, ceiling: 98 }), { fits: false, forecast: 19, room: 18 });
-  });
-
-  it("forecasts a phase from this run's unit costs first, then earlier stories', else 1 point", () => {
-    assert.equal(phaseForecast(4, [], []), 1);
-    assert.equal(phaseForecast(4, [], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
-    assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
-  });
-
-  it("pools whole-point deltas over units, and passes over a pool that reads 0", () => {
-    // 1 point over 4 + 4 units, not the median of 0 and 0.25.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }, { phase: "P2", units: 4, delta: 1 }], []), 0.625);
-    // This run's phases read 0: the earlier stories' pool stands in.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 1 }, { phase: "P2", units: 2, delta: 0 }]), 1.25);
-    // Every pool reads 0: 1 point, as with no history.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 0 }]), 1);
   });
 
   it("sums a story's and the backlog's cost, counting steps with no cost recorded apart", () => {
@@ -197,14 +168,13 @@ describe("run-queue arguments", () => {
   });
 
   it("takes the standing settings' flags", () => {
-    assert.deepEqual(parseArgs(["--phase-price", "2", "--planner", "fable/high", "--checker", "opus/medium"]), {
+    assert.deepEqual(parseArgs(["--planner", "fable/high", "--checker", "opus/medium"]), {
       mode: "run",
       resume: false,
-      phasePrice: 2,
       planner: { model: "fable", effort: "high" },
       checker: { model: "opus", effort: "medium" },
     });
-    assert.throws(() => parseArgs(["--phase-price", "0"]), /--phase-price needs a positive number/);
+    assert.throws(() => parseArgs(["--phase-price", "2"]), /unknown option --phase-price/);
     assert.throws(() => parseArgs(["--planner", "fable"]), /--planner needs MODEL\/EFFORT/);
   });
 });
@@ -248,11 +218,11 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, ...readings(10, 12), usd: 1.5, model: "opus" },
-      { id: "runner-2", step: "phase P1", points: 3, ...readings(12, 15), usd: 2, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, ...readings(15, 20), usd: 2, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, ...readings(20, 21), usd: 0.25, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, ...readings(21, 21), usd: 0 },
+      { id: "runner-1", step: "planning", ...readings(10, 12), usd: 1.5, model: "opus" },
+      { id: "runner-2", step: "phase P1", ...readings(12, 15), usd: 2, model: "opus" },
+      { id: "runner-3", step: "phase P2", ...readings(15, 20), usd: 2, model: "opus" },
+      { id: "runner-4", step: "retro", ...readings(20, 21), usd: 0.25, exit: 0 },
+      { id: "runner-5", step: "optimize", ...readings(21, 21), usd: 0 },
     ]);
     assert.ok(lines.some((l) => /^run-queue: alpha phase P2 cost \$2\.00 in \S+; 7d 20%$/.test(l)), lines.join("\n"));
     assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25"));
@@ -277,12 +247,12 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, ...readings(10, 12), usd: 0, model: "opus" },
-      { id: "runner-2", step: "phase P1", points: 3, ...readings(12, 15), usd: 0, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, ...readings(15, 20), usd: 0, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, ...readings(20, 21), usd: 0, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, ...readings(21, 21), usd: 0 },
-      { id: "runner-6", step: "rebase", points: 2, ...readings(21, 23), usd: 0 },
+      { id: "runner-1", step: "planning", ...readings(10, 12), usd: 0, model: "opus" },
+      { id: "runner-2", step: "phase P1", ...readings(12, 15), usd: 0, model: "opus" },
+      { id: "runner-3", step: "phase P2", ...readings(15, 20), usd: 0, model: "opus" },
+      { id: "runner-4", step: "retro", ...readings(20, 21), usd: 0, exit: 0 },
+      { id: "runner-5", step: "optimize", ...readings(21, 21), usd: 0 },
+      { id: "runner-6", step: "rebase", ...readings(21, 23), usd: 0 },
     ]);
     assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
@@ -540,7 +510,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, parallel 1"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -915,7 +885,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, parallel 1$/.test(l)));
     assert.equal(w.limits, "{ stories: 3 ");
   });
 
@@ -1344,12 +1314,12 @@ describe("run-queue commands", () => {
     const tr = new QueueRun(w.deps, { resume: false });
     w.usage = [10, 12.5];
     tr.begin("alpha", w.root, "plan");
-    const { entry, points } = tr.spend("alpha", false);
-    assert.equal(points, 2.5);
+    const { entry } = tr.spend("alpha", false);
     assert.equal(entry?.step, "plan");
-    assert.equal(entry?.points, 2.5);
+    assert.deepEqual([entry?.before?.used, entry?.after?.used], [10, 12.5]);
+    assert.ok(!("points" in entry!), "a step keeps its readings, never a delta");
     assert.equal(w.story("alpha").spent, undefined);
-    assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
+    assert.deepEqual(tr.spend("alpha", false), { after: null, entry: null });
     tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
     assert.deepEqual(w.story("alpha").spent, [{ ...JSON.parse(JSON.stringify(entry)), id: "runner-1" }]);
   });

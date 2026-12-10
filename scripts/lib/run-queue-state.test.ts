@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
 
@@ -144,26 +144,6 @@ describe("run-queue-state", () => {
     assert.equal(reportIncidents("**Outcome:** DONE\n**Incidents:** none\n"), "none");
     assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
     assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
-  });
-
-  it("forecasts a phase from the costs recorded on the same conductor model, else the fallback", () => {
-    const opus = { phase: "P1", units: 2, delta: 8, model: "opus" };
-    const old = { phase: "P2", units: 1, delta: 2 };
-    const fable = { phase: "P3", units: 1, delta: 2, model: "fable" };
-    // A phase whose readings straddled a reset keeps its dollars and no delta, and the pool leaves it out.
-    const reset = { phase: "P4", units: 5, usd: 3, model: "opus" };
-    // fable: the opus entry and the one with no model are left out; 2 per unit, times 2 units, plus a quarter
-    assert.equal(phaseForecast(2, [opus, old, fable], [], "fable", 9), 5);
-    assert.equal(phaseForecast(2, [], [opus, old, fable], "fable", 9), 5);
-    // opus: the entry with no model counts; (8 + 2) / 3 per unit
-    assert.equal(phaseForecast(3, [opus, old, fable], [], "opus", 9), 12.5);
-    assert.equal(phaseForecast(3, [opus, old, fable, reset], [], "opus", 9), 12.5);
-    assert.equal(phaseForecast(2, [reset], [], "opus", 9), 9);
-    // the defaults keep the old behavior: opus, and 1 with no history
-    assert.equal(phaseForecast(3, [old], []), 2 * 3 * 1.25);
-    assert.equal(phaseForecast(3, [], []), 1);
-    // no entry on the model: the fallback
-    assert.equal(phaseForecast(2, [opus, old], [opus], "fable", 9), 9);
   });
 });
 

@@ -78,54 +78,8 @@ export function validCeiling(n: number): boolean {
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
-export type Limits = { phasePrice: number; ceiling: number };
-
-/**
- * How many phases the planner may plan: the room left under the ceiling, in phases. When not even one phase fits,
- * the planner plans for a fresh window (`fresh`), and the plan budget check then stops the runner before the run.
- */
-export function plannerBudget(used: number, settings: Limits): { maxPhases: number; fresh: boolean } {
-  const room = Math.floor((settings.ceiling - used) / settings.phasePrice);
-  if (room >= 1) return { maxPhases: room, fresh: false };
-  return { maxPhases: Math.max(1, Math.floor(settings.ceiling / settings.phasePrice)), fresh: true };
-}
-
-export type PlanCheck = { fits: true; forecast: number } | { fits: false; forecast: number; room: number };
-
-/** The plan budget check: whether a plan of `phases` phases fits under the ceiling; `room` is how many phases would fit now. */
-export function planBudgetCheck(used: number, phases: number, settings: Limits): PlanCheck {
-  const forecast = phases * settings.phasePrice;
-  if (used + forecast <= settings.ceiling) return { fits: true, forecast };
-  return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
-}
-
-/** The cost of a unit over the finished phases given that have a delta: their deltas summed over their units summed; 0 with none. */
-function pooledUnitCost(costs: PhaseCost[]): number {
-  const usable = costs.filter((c): c is PhaseCost & { delta: number } => c.units > 0 && c.delta !== undefined);
-  const units = usable.reduce((n, c) => n + c.units, 0);
-  return units ? usable.reduce((n, c) => n + c.delta, 0) / units : 0;
-}
-
-/**
- * The phase budget check's forecast for the next phase: its unit count times the pooled cost of a unit, plus a
- * quarter. The 7-day window reads in whole points, so one phase's delta is often 0; pooling evens that out as phases
- * add up. Only phases recorded on the conductor model `model` count (a phase with no model counts as `opus`), since
- * other models cost differently. The cost of a unit is this run's, else earlier stories' when this run's is still 0;
- * `fallback` when both are 0, as with no history on that model.
- */
-export function phaseForecast(
-  units: number,
-  runCosts: PhaseCost[],
-  earlierCosts: PhaseCost[],
-  model = "opus",
-  fallback = 1,
-): number {
-  const same = (costs: PhaseCost[]) => costs.filter((c) => (c.model ?? "opus") === model);
-  const perUnit = pooledUnitCost(same(runCosts)) || pooledUnitCost(same(earlierCosts));
-  if (perUnit <= 0) return fallback;
-  return Math.max(units, 1) * perUnit * 1.25;
-}
+/** The ceiling the planner's budget, the plan budget check and the phase budget check weigh, in 7-day points. */
+export type Limits = { ceiling: number };
 
 /** A number of 7-day window points to one decimal place. */
 export function points(n: number): string {

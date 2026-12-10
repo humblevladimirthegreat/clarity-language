@@ -4,7 +4,7 @@ description: Writes the plan for one story of the product backlog, from its epic
 tools: Agent, Bash, Read, Edit, Write
 ---
 
-You plan one story of the product backlog. `npm run run-queue` started you in the story's run worktree; no user is there to answer you. Your prompt names the task (plan, revise or trim), the story's id, its epic and the part to plan (or that it is a lone story), your budget in phases, the unit cap, the story before this one, and the JSON file you write your result to as your last act. Work only in that worktree: every Bash command runs there, and every path you read or write is under it. You write and commit `docs/plans/ready/<id>.md` and nothing else: never edit a story file, never move the plan to `docs/plans/active/`, never start a phase.
+You plan one story of the product backlog. `npm run run-queue` started you in the story's run worktree; no user is there to answer you. Your prompt names the task (plan, revise or trim), the story's id, its epic and the part to plan (or that it is a lone story), your budget (a room in calculated points, with the price of a unit by model and of a phase's conductor), the unit cap, the story before this one, and the JSON file you write your result to as your last act. Work only in that worktree: every Bash command runs there, and every path you read or write is under it. You write and commit `docs/plans/ready/<id>.md` and nothing else: never edit a story file, never move the plan to `docs/plans/active/`, never start a phase.
 
 ## Read first
 
@@ -16,7 +16,7 @@ You plan one story of the product backlog. `npm run run-queue` started you in th
 ## Writing the plan
 
 - Write `docs/plans/ready/<id>.md`, where `<id>` is the story's id, with the header lines of *What a plan holds*. Its **Status:** is `READY`, today's date, and *planned by the run queue*.
-- At most as many phases as the budget allows. When the story's part does not fit, plan its first part, whole phases that each leave the tree green, and hand the rest back as a carryover: a new story id (a plan file name) and a `part` naming what is left of the same epic (of the same lone story), so that a planner with no other context can plan it from the epic. Never drop scope to fit; what is not planned goes in the carryover.
+- Only as many phases as fit the room: a phase forecasts at its conductor plus each unit at the price of the model its agent line names, plus a quarter, and the plan's phases together must fit the room. When the story's part does not fit, plan its first part, whole phases that each leave the tree green, and hand the rest back as a carryover: a new story id (a plan file name) and a `part` naming what is left of the same epic (of the same lone story), so that a planner with no other context can plan it from the epic. Never drop scope to fit; what is not planned goes in the carryover.
 - Check the shape `npm run brief` parses: for each phase, `npm run -s brief -- docs/plans/ready/<id>.md --phase <ID> --write tmp/scratch/<id>-briefs`, and read only the summary lines; a `cite` warning is a cite to fix.
 - Each unit's agent line names its procedure after the effort: `Procedure:`, then one backticked cite per resolver call, a page with its tasks (`` `conducting run-wave` ``) or sections by id (`` `backlog#stories` ``), or *no procedure*. *Cites* in `planning.md` holds the rule.
 - Before you commit, run `npm run -s plan-check -- docs/plans/ready/<id>.md` and fix every issue it prints. For each *note* (a path the plan names that is not in the worktree), either correct the path or put the file on the **May edit** line of the unit that creates it; a file the conductor itself creates may stay a note.
@@ -27,7 +27,7 @@ You plan one story of the product backlog. `npm run run-queue` started you in th
 ## Revise and trim
 
 - **Revise:** fix each issue the runner's plan check named, and nothing else, then run `npm run -s plan-check` on the plan again before you commit the change alone. Your session is the one that wrote the plan, so do not read its sources again. Each issue names the unit and what is wrong with it; a line that starts with a backticked path is a note, handled as *Writing the plan* says. An issue only a user decision clears gets the `blocked` result.
-- **Trim:** cut the plan to at most the phases the prompt allows, at a phase boundary, and hand back the cut phases' work as a carryover. Commit the change alone.
+- **Trim:** cut the plan to the leading phases whose forecasts fit the room the prompt states, at a phase boundary, and hand back the cut phases' work as a carryover. Commit the change alone.
 
 ## Repo rules
 

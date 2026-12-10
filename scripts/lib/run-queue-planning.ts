@@ -575,11 +575,6 @@ function plannerBudget(tr: QueueRun, id: string, used: number): { room: number; 
   return { room: fresh, fresh: true, text: `${told}: less than one phase (conductor ${p.conductor}, 1 unit) fits, so a fresh window's room of ${formatPoints(fresh)}` };
 }
 
-/** The phase costs the other stories recorded, for the phase forecast. */
-export function earlierCosts(tr: QueueRun, id: string) {
-  return tr.others(id).flatMap((e) => ("costs" in e.life ? (e.life.costs ?? []) : []));
-}
-
 /**
  * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`) as a story file in the
  * run worktree `cwd`, where the caller commits it, so it reaches `main` with the run's merge: the parent's epic (none
