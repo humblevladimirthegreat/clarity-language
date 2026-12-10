@@ -4,13 +4,13 @@
 import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "./assert-never.ts";
-import { cloudReadiness, epicPriority, firstCommit, readiness, readStoryState, shownStop, type Backlog, type Story, type StoryStatus } from "./backlog.ts";
+import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { isHeld, readCloudRecordChecked } from "./run-story-record.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { costTotal } from "./run-queue-state.ts";
-import { epicFile, storyFile } from "./plan-paths.ts";
+import { storyStates } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
 
@@ -25,7 +25,7 @@ export function opportunitySummary(ledgerFile = LEDGER_PATH): string[] {
   return lines.length ? ["opportunities:", ...lines.map((l) => `  ${l}`)] : ["opportunities: none"];
 }
 
-type Item = { kind: "epic" | "story"; name: string; priority: number | null; file: string | null; stories: Story[] };
+type Item = { kind: "epic" | "story"; name: string; priority: number | null; created: string | null; stories: Story[] };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
@@ -45,9 +45,16 @@ function shown(status: StoryStatus): boolean {
   }
 }
 
+/** A `created` time as a number to sort by, older first; an item with none, or with one that is no time, sorts last. */
+function age(created: string | null): number {
+  const at = created ? Date.parse(created) : NaN;
+  return Number.isNaN(at) ? Infinity : at;
+}
+
 /**
  * The open top-level items: epics holding an open story, standing epics, and lone stories not done, by priority, then
- * the older file, then the name; no priority last.
+ * the older `created`, then the name; no priority last. An epic `backlog.epics` does not hold has no priority. Reads only
+ * `backlog`: no file and no git.
  */
 function openItems(backlog: Backlog): Item[] {
   const items: Item[] = [];
@@ -55,14 +62,14 @@ function openItems(backlog: Backlog): Item[] {
   for (const s of backlog.stories) {
     if (!shown(s.status)) continue;
     if (s.epic === null) {
-      items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), stories: [s] });
+      items.push({ kind: "story", name: s.id, priority: s.priority, created: s.created ?? null, stories: [s] });
       continue;
     }
     const name = md(s.epic);
     let item = epics.get(name);
     if (!item) {
-      const priority = backlog.epics.has(name) ? backlog.epics.get(name)!.priority : epicPriority(backlog.root, name);
-      item = { kind: "epic", name, priority, file: epicFile(backlog.root, name), stories: [] };
+      const info = backlog.epics.get(name);
+      item = { kind: "epic", name, priority: info?.priority ?? null, created: info?.created ?? null, stories: [] };
       epics.set(name, item);
       items.push(item);
     }
@@ -70,12 +77,11 @@ function openItems(backlog: Backlog): Item[] {
   }
   for (const [name, info] of backlog.epics) {
     if (!info.standing || epics.has(name)) continue;
-    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+    const item: Item = { kind: "epic", name, priority: info.priority, created: info.created ?? null, stories: [] };
     epics.set(name, item);
     items.push(item);
   }
-  const ages = new Map(items.map((i) => [i, (i.file ? firstCommit(backlog.root, i.file, i.kind === "epic") : null) ?? Infinity]));
-  items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || ages.get(a)! - ages.get(b)! || a.name.localeCompare(b.name));
+  items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || age(a.created) - age(b.created) || a.name.localeCompare(b.name));
   for (const i of items) i.stories.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id));
   return items;
 }
@@ -154,8 +160,7 @@ function holdWhy(backlog: Backlog, id: string): string | null {
   return block !== null && "hold" in block ? block.hold.why : null;
 }
 
-function storyView(backlog: Backlog, story: Story): BacklogStoryView {
-  const state = readStoryState(backlog.root, story.id);
+function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogStoryView {
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
   const read = readCloudRecordChecked(backlog.root, story.id);
@@ -182,8 +187,17 @@ function storyView(backlog: Backlog, story: Story): BacklogStoryView {
   };
 }
 
-/** The open top-level items by priority, each with its open stories, and the ledger's open opportunities. */
+/**
+ * The open top-level items by priority, each with its open stories, and the ledger's open opportunities. Each story's
+ * state is read from the store of `backlog.root` once, so a record that does not parse throws the store's error, which
+ * names the record.
+ */
 export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): BacklogView {
+  return viewOf(backlog, ledgerFile, storyStates(backlog.root));
+}
+
+/** `backlogView` over the stories' states `stateOf` gives, so a caller that has read them does not read them again. */
+function viewOf(backlog: Backlog, ledgerFile: string, stateOf: (id: string) => StoryState): BacklogView {
   const items = openItems(backlog).map(
     (item): BacklogItemView => ({
       kind: item.kind,
@@ -192,7 +206,7 @@ export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): Backlog
       standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
       refill: refillView(backlog, item),
       notReady: item.priority === null,
-      stories: item.stories.map((s) => storyView(backlog, s)),
+      stories: item.stories.map((s) => storyView(backlog, s, stateOf(s.id))),
     }),
   );
   return { items, opportunities: openOpportunities(ledgerFile) };
@@ -217,9 +231,9 @@ function underWay(status: StoryStatus): boolean {
  * The end step a `finishing` story is at, null for any other: the first its state's `spent` does not record
  * (`nextEndStep`), as for an idle story, since the backlog reads no runner lock.
  */
-function endStep(backlog: Backlog, story: Story, skipRetro: boolean): EndStep | null {
+function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep | null {
   if (story.status !== "finishing") return null;
-  return nextEndStep(story.kind === REFILL_KIND, readStoryState(backlog.root, story.id).spent ?? [], skipRetro);
+  return nextEndStep(story.kind === REFILL_KIND, state.spent ?? [], skipRetro);
 }
 
 /**
@@ -241,16 +255,20 @@ function storyLine(s: BacklogStoryView, step: EndStep | null): string {
   return `  ${s.id}: ${s.status}${phase}${stop}${ready}`;
 }
 
-/** What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open opportunities. */
+/**
+ * What `--status` prints before the settings file's lines: each top-level item and its open stories, and the open
+ * opportunities. Throws as `backlogView` does when a record of the store does not parse.
+ */
 export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[] {
-  const view = backlogView(backlog, ledgerFile);
+  const stateOf = storyStates(backlog.root);
+  const view = viewOf(backlog, ledgerFile, stateOf);
   const out: string[] = [];
   const read = readSettings(settingsPath(backlog.root));
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
   const stories = new Map(backlog.stories.map((s) => [s.id, s]));
   const step = (id: string): EndStep | null => {
     const story = stories.get(id);
-    return story ? endStep(backlog, story, skipRetro) : null;
+    return story ? endStep(story, stateOf(id), skipRetro) : null;
   };
   if (!view.items.length) out.push("no open story");
   for (const item of view.items) {

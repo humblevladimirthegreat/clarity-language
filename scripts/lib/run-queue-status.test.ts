@@ -1,16 +1,23 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
-import { type Backlog, loadBacklog, type Story, STORY_STATUSES, writeStory, writeStoryState } from "./backlog.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES } from "./backlog.ts";
+import { storyFileText, type StoryFile } from "./backlog-files.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 import { cloudRecordPath } from "./run-story-record.ts";
 
 let root = mainCheckout("");
+
+/** What the store of `root` is seeded with: every story put so far, each one's state, and each epic's priority. */
+let world: { stories: Story[]; states: Record<string, StoryState>; epics: Record<string, number | null> } = { stories: [], states: {}, epics: {} };
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -22,38 +29,69 @@ function story(id: string, spec: StorySpec = {}): Story {
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
-function epic(name: string, header: string): [string, string] {
-  return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
+/** A plan of two phases with the first to run, which a `planned` or `running` story's state must hold. */
+const PLAN = { phases: ["P1", "P2"], phase: "P1" };
+
+/**
+ * Puts story `s` in the backlog of `root`: its file, with no state in it and in `done/` for a done story, and its
+ * record in the store, with `state` as its lifecycle. A story put again replaces the one before.
+ */
+function put(s: Story, state?: StoryState): void {
+  const done = s.status === "done";
+  const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${s.id}.md`), storyFileText({ ...s, done } as unknown as StoryFile));
+  world.stories = [...world.stories.filter((x) => x.id !== s.id), s];
+  if (state) world.states[s.id] = state;
+  else delete world.states[s.id];
+  seedRoot(root, world.stories, world.states, world.epics);
 }
 
-/** An epic at p2 with a story on its first phase that spent some points and a story after it, and a lone story at p1. */
+/** Gives the story `id`, put before, `state` as its lifecycle in the store. */
+function setState(id: string, state: StoryState): void {
+  world.states[id] = state;
+  seedRoot(root, world.stories, world.states, world.epics);
+}
+
+/** Writes epic `name` to `ready/` with `header` under its status line, and gives its record `priority`. */
+function putEpic(name: string, priority: number | null, header = ""): void {
+  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+  writeFileSync(join(root, EPICS_READY_DIR, name), `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`);
+  if (priority !== null) world.epics[name] = priority;
+  seedRoot(root, world.stories, world.states, world.epics);
+}
+
+/** The backlog of `root` as it loads, on the day the fixtures' dates are written for. */
+function load(): Backlog {
+  const backlog = loadBacklog(root);
+  backlog.today = "2026-12-05";
+  return backlog;
+}
+
+/** An epic at p2 with a story that spent some points and a story after it, and a lone story at p1. */
 function checkout(): Backlog {
   root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
-  for (const [rel, text] of [epic("e.md", "**Priority:** 2\n")]) {
-    mkdirSync(join(root, rel, ".."), { recursive: true });
-    writeFileSync(join(root, rel), text);
-  }
-  for (const s of [story("a"), story("b", { priority: 2, after: ["a"], size: null }), lone("z")]) writeStory(root, s);
-  writeStoryState(root, "a", {
-    phase: "P1",
-    rest: true,
+  putEpic("e.md", 2);
+  put(story("a"), {
     spent: [
       { step: "plan", points: 1.5, usd: 2.5 },
       { step: "P1", points: null },
       { step: "check", points: 0.25, usd: 0.75 },
     ],
   });
-  const backlog = loadBacklog(root);
-  backlog.today = "2026-12-05";
-  return backlog;
+  put(story("b", { priority: 2, after: ["a"], size: null }));
+  put(lone("z"));
+  return load();
 }
 
 const noLedger = (): string => join(root, "no-ledger.md");
 
 describe("run-queue status", () => {
   afterEach(() => {
+    forgetStore(root);
     if (root) rmSync(root, { recursive: true, force: true });
     root = mainCheckout("");
+    world = { stories: [], states: {}, epics: {} };
   });
 
   it("orders the top-level items by priority, a lone story before a later epic", () => {
@@ -73,18 +111,13 @@ describe("run-queue status", () => {
   it("gives a standing epic's open refill, refusal and last outcome, in the view and on its `--status` head", () => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
     const standing = "**Standing:** stories 5\n";
-    for (const [rel, text] of [
-      epic("s.md", `**Priority:** 3\n${standing}`),
-      epic("t.md", `**Priority:** 4\n${standing}`),
-      epic("u.md", `**Priority:** 5\n${standing}**Source:** \`docs/items.md\`\n`),
-      ["docs/items.md", "# Items\n\n## Items\n\n"],
-    ] as const) {
-      mkdirSync(join(root, rel, ".."), { recursive: true });
-      writeFileSync(join(root, rel), text);
-    }
-    writeStory(root, story("s-refill", { epic: null, standing: "s.md", kind: "refill", priority: null }));
-    writeStory(root, story("t-refill", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }));
-    writeStoryState(root, "t-refill", { refill: { at: "2026-12-03", written: 4, auto: 1 } });
+    putEpic("s.md", 3, standing);
+    putEpic("t.md", 4, standing);
+    putEpic("u.md", 5, `${standing}**Source:** \`docs/items.md\`\n`);
+    mkdirSync(join(root, "docs"), { recursive: true });
+    writeFileSync(join(root, "docs/items.md"), "# Items\n\n## Items\n\n");
+    put(story("s-refill", { epic: null, standing: "s.md", kind: "refill", priority: null }));
+    put(story("t-refill", { epic: null, standing: "t.md", kind: "refill", priority: null, status: "done" }), { refill: { at: "2026-12-03", written: 4, auto: 1 } });
     const backlog = loadBacklog(root);
     const view = backlogView(backlog, noLedger());
     const refills = Object.fromEntries(view.items.filter((i) => i.kind === "epic").map((i) => [i.name, [i.standing, i.stories.length, i.refill]]));
@@ -99,16 +132,60 @@ describe("run-queue status", () => {
     );
   });
 
+  it("orders items of one priority by the older `created`, then the name, one with none last", () => {
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    for (const id of ["m", "n", "o", "q"]) put(lone(id));
+    const seeded = seedRoot(root, world.stories).dump();
+    const at = (id: string, created: string | null) => ({ ...(seeded.stories[id] as object), created });
+    seedDump(root, { stories: { m: at("m", null), n: at("n", "2026-03-01T00:00:00.000Z"), o: at("o", "2026-02-01T00:00:00.000Z"), q: at("q", "2026-03-01T00:00:00.000Z") } });
+    assert.deepEqual(backlogView(load(), noLedger()).items.map((i) => i.name), ["o", "n", "q", "m"]);
+  });
+
+  it("runs no git: an item's age is its record's `created`", () => {
+    const backlog = checkout();
+    const bin = mkdtempSync(join(tmpdir(), "run-queue-status-bin-"));
+    const calls = join(bin, "calls");
+    // A `git` that writes down what it was asked, alone on the PATH: any git the views start is on the list.
+    writeFileSync(join(bin, "git"), `#!/bin/sh\necho "$@" >> "${calls}"\n`, { mode: 0o755 });
+    const path = process.env.PATH;
+    process.env.PATH = bin;
+    try {
+      assert.equal(backlogView(backlog, noLedger()).items.length, 2);
+      assert.equal(statusLines(backlog, noLedger()).length, 6);
+      // The one call here shows the list catches a git, and that none came before it.
+      assert.equal(spawnSync("git", ["probe"]).status, 0);
+      assert.equal(readFileSync(calls, "utf8"), "probe\n");
+    } finally {
+      process.env.PATH = path;
+      rmSync(bin, { recursive: true, force: true });
+    }
+  });
+
+  it("throws the store's error, naming the record, when a record does not parse", () => {
+    checkout();
+    put(story("bad"));
+    const good = seedRoot(root, world.stories, world.states, world.epics).dump();
+    seedDump(root, { stories: { ...good.stories, bad: { life: "nope" } }, epics: good.epics });
+    const backlog = load();
+    // The backlog leaves the story out, and the views still refuse to show a store they cannot read.
+    assert.deepEqual([backlog.stories.map((s) => s.id), backlog.unparsed], [["a", "b", "z"], ["bad"]]);
+    const refusal = { name: "StoreRecordError", message: /^the stored story bad is not valid: / };
+    assert.throws(() => backlogView(backlog, noLedger()), refusal);
+    assert.throws(() => statusLines(backlog, noLedger()), refusal);
+  });
+
   it("carries a story's state and spend, and a blocked story's blocks", () => {
-    const e = backlogView(checkout(), noLedger()).items[1]!;
-    const [a, b] = e.stories as [BacklogStoryView, BacklogStoryView];
+    checkout();
+    put(story("c", { status: "planned", priority: 3 }), { ...PLAN, rest: true });
+    const e = backlogView(load(), noLedger()).items[1]!;
+    const [a, b, c] = e.stories as [BacklogStoryView, BacklogStoryView, BacklogStoryView];
     assert.deepEqual(a, {
       id: "a",
       status: "todo",
       priority: 1,
       size: 1,
-      phase: "P1",
-      rest: true,
+      phase: null,
+      rest: false,
       stop: null,
       settled: false,
       ready: true,
@@ -124,18 +201,16 @@ describe("run-queue status", () => {
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null]);
     assert.equal(b.cloudReady, false);
+    assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "P1", true, false, ["status planned"]]);
   });
 
   it("counts a story held back only by its priority or its epic's as cloud-ready", () => {
     checkout();
-    writeStory(root, story("c", { priority: null }));
-    writeStory(root, story("d", { priority: null, after: ["a"] }));
-    writeStory(root, story("f", { epic: "none.md" }));
-    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "none.md"), "# none\n\n**Status:** READY\n\n## Problem\n");
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    put(story("c", { priority: null }));
+    put(story("d", { priority: null, after: ["a"] }));
+    put(story("f", { epic: "none.md" }));
+    putEpic("none.md", null);
+    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     const shape = (id: string) => [stories.get(id)!.ready, stories.get(id)!.blocks, stories.get(id)!.cloudReady];
     assert.deepEqual(shape("c"), [false, ["no priority"], true]);
     assert.deepEqual(shape("d"), [false, ["no priority", "after a (todo)"], false]);
@@ -144,18 +219,15 @@ describe("run-queue status", () => {
 
   it("marks a story whose front matter sets `reload` and no other", () => {
     checkout();
-    writeStory(root, story("c", { reload: true }));
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    put(story("c", { reload: true }));
+    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     assert.deepEqual([stories.get("c")!.reload, stories.get("a")!.reload], [true, false]);
   });
 
-  it("marks a story whose front matter sets `skipRetro`, in the view and on its `--status` line, and no other", () => {
+  it("marks a story whose record sets `skipRetro`, in the view and on its `--status` line, and no other", () => {
     checkout();
-    writeStory(root, story("c", { skipRetro: true }));
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
+    put(story("c", { skipRetro: true }));
+    const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     assert.deepEqual([stories.get("c")!.skipRetro, stories.get("a")!.skipRetro], [true, false]);
     const lines = statusLines(backlog, noLedger()).filter((l) => /^ {2}[ac]:/.test(l));
@@ -166,22 +238,18 @@ describe("run-queue status", () => {
 
   it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run with its flag", () => {
     checkout();
-    writeStory(root, story("c", { status: "planned", parked: true }));
     const parked = { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } };
-    for (const id of ["z", "b", "c"]) writeStoryState(root, id, parked);
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    const stops = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
+    put(story("c", { status: "planned", parked: true }), { ...PLAN, ...parked });
+    for (const id of ["z", "b"]) setState(id, parked);
+    const stops = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
     const kept = { reason: "a decision", parked: true };
     assert.deepEqual([stops.get("z"), stops.get("b"), stops.get("c")], [null, kept, kept]);
   });
 
   it("shows a story parked mid-run whose `parked` flag is gone as going on at its phase, with no stop", () => {
     checkout();
-    writeStory(root, story("c", { status: "running" }));
-    writeStoryState(root, "c", { phases: ["P1", "P2"], phase: "P1", rest: true, stop: { reason: "phase P1 BLOCKED", at: "2026-12-01T00:00:00Z", parked: true } });
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
+    put(story("c", { status: "running" }), { ...PLAN, rest: true, stop: { reason: "phase P1 BLOCKED", at: "2026-12-01T00:00:00Z", parked: true } });
+    const backlog = load();
     const c = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "c")!;
     assert.deepEqual([c.stop, c.settled], [null, true]);
     assert.match(statusLines(backlog, noLedger()).find((l) => l.startsWith("  c:"))!, /^ {2}c: goes on at P1;/);
@@ -189,11 +257,10 @@ describe("run-queue status", () => {
 
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
     checkout();
-    for (const status of STORY_STATUSES) writeStory(root, story(`s-${status}`, { status }));
-    writeStory(root, story("d", { status: "done", epic: "gone.md" }));
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    const items = backlogView(backlog, noLedger()).items;
+    const plans: Partial<Record<Story["status"], StoryState>> = { planned: PLAN, running: PLAN };
+    for (const status of STORY_STATUSES) put(story(`s-${status}`, { status }), plans[status]);
+    put(story("d", { status: "done", epic: "gone.md" }));
+    const items = backlogView(load(), noLedger()).items;
     assert.deepEqual(items.map((i) => i.name), ["z", "e.md"]);
     const statuses = new Map(items.flatMap((i) => i.stories.map((s) => [s.id, s.status] as const)));
     assert.deepEqual(
@@ -203,28 +270,25 @@ describe("run-queue status", () => {
   });
 
   it("prints each top-level item and its open stories, then the opportunities", () => {
-    const b = checkout();
-    assert.deepEqual(statusLines(b, noLedger()), [
+    checkout();
+    put(story("c", { status: "planned", priority: 3 }), { ...PLAN, rest: true });
+    assert.deepEqual(statusLines(load(), noLedger()), [
       "story z (p1)",
       "  z: todo; ready",
-      "epic e.md (p2): 2 open",
-      "  a: todo at phase P1 (rest); ready",
+      "epic e.md (p2): 3 open",
+      "  a: todo; ready",
       "  b: todo; blocked after a (todo)",
+      "  c: planned at phase P1 (rest); blocked status planned",
       "opportunities: none",
     ]);
   });
 
   it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason", () => {
     checkout();
-    writeStory(root, lone("f", { status: "finishing", priority: 3 }));
-    writeStoryState(root, "f", { phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] });
-    writeStory(root, lone("r", { status: "running", priority: 4 }));
-    writeStoryState(root, "r", { phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    writeStory(root, lone("q", { status: "running", priority: 5 }));
-    writeStoryState(root, "q", { phase: "P3", rest: true });
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    const lines = statusLines(backlog, noLedger());
+    put(lone("f", { status: "finishing", priority: 3 }), { phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] });
+    put(lone("r", { status: "running", priority: 4 }), { phases: ["P1", "P2"], phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    put(lone("q", { status: "running", priority: 5 }), { phases: ["P1", "P2", "P3"], phase: "P3", rest: true });
+    const lines = statusLines(load(), noLedger());
     assert.deepEqual(
       lines.filter((l) => /^ {2}[frq]:/.test(l)),
       ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 (rest); blocked status running"],
@@ -233,11 +297,8 @@ describe("run-queue status", () => {
 
   it("prints a finishing story with a skipped retro entry as merging", () => {
     checkout();
-    writeStory(root, lone("f", { status: "finishing", priority: 3 }));
-    writeStoryState(root, "f", { phase: "P2", spent: [{ step: "P2", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
-    const backlog = loadBacklog(root);
-    backlog.today = "2026-12-05";
-    assert.deepEqual(statusLines(backlog, noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
+    put(lone("f", { status: "finishing", priority: 3 }), { phase: "P2", spent: [{ step: "P2", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+    assert.deepEqual(statusLines(load(), noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
   });
 
   it("shows a story whose cloud record does not parse as unusable, with why, in the view and on its `--status` line", () => {
