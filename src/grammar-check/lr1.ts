@@ -232,13 +232,18 @@ export function buildLr1(bnf: Bnf): Lr1Result {
   return { states: states.length, conflicts, productions, sets, pathTo };
 }
 
+/** The LR(1) conflicts that share one decision, with how many states show it and one short input that reaches it. */
 export type ConflictGroup = {
+  /** The decision as a key: the reducing production ids, then the shifting nonterminals. */
   key: string;
   kind: "shift/reduce" | "reduce/reduce";
+  /** Productions that could be reduced, each production an ε-elimination copy came from in its place. */
   reduces: Production[];
   /** Nonterminals whose productions would shift. */
   shiftIn: string[];
+  /** How many states have the conflict. */
   states: number;
+  /** Every lookahead the conflict arises on. */
   lookaheads: Set<string>;
   /** Shortest token prefix reaching one such state, then the lookahead. */
   example: { prefix: string[]; lookahead: string };
