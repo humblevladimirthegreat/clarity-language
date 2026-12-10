@@ -34,9 +34,11 @@
  *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
  *                         kind's tier to `review`
  *   done <id> "<reason>"  marks a story built outside the runner done (`backlog.md#marking-a-story-done`): moves its
- *                         file to `docs/backlog/done/` and deletes its handoff, committing those paths alone, then
- *                         records it done in the store with the reason. Refused for a story done already, one in the
- *                         cloud, and one a live runner holds
+ *                         file to `docs/backlog/done/` and deletes its handoff and run state, committing those paths
+ *                         alone, then records it done in the store with the reason. Then it folds its run worktree's
+ *                         run state into this checkout's and removes the worktree and `run/<id>`, never forced, so
+ *                         git keeps either while it holds work. Refused for a story done already, one in the cloud,
+ *                         and one a live runner holds
  *     --by WHO            who marks it, as `priority` takes it
  *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
  *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
@@ -87,7 +89,7 @@
  * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
  * this file only parses flags and prints.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -122,10 +124,11 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, epicFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
-import { git } from "./lib/run-queue-procs.ts";
+import { git, worktreePath } from "./lib/run-queue-procs.ts";
+import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
 import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
@@ -785,14 +788,20 @@ function markStoryDone(root: string, backlog: Backlog, args: Extract<BacklogArgs
   const from = `${STORIES_DIR}/${s.id}.md`;
   const to = `${DONE_STORIES_DIR}/${s.id}.md`;
   const handoff = `${PLANS_ACTIVE_DIR}/${s.id}.md`;
+  const listed = git(root, "ls-files", "--", `${RUN_STATE_DIR}/${s.id}`);
+  const runState = listed.ok ? listed.out.split("\n").filter(Boolean) : [];
   const writes = existsSync(join(root, from)) ? [{ path: to, text: readFileSync(join(root, from), "utf8") }] : [];
-  const deletes = [...(writes.length ? [from] : []), ...(existsSync(join(root, handoff)) ? [handoff] : [])];
+  const gone = [...(existsSync(join(root, handoff)) ? [handoff] : []), ...runState];
+  const deletes = [...(writes.length ? [from] : []), ...gone];
   let commit: string | null = null;
   if (writes.length || deletes.length) {
-    const message = `${s.id}: done by hand, ${writes.length ? `its story file moved to ${DONE_STORIES_DIR}/` : ""}${writes.length && deletes.includes(handoff) ? " and " : ""}${deletes.includes(handoff) ? "its handoff deleted" : ""}`;
+    const parts = [...(writes.length ? [`its story file moved to ${DONE_STORIES_DIR}/`] : []), ...(gone.includes(handoff) ? ["its handoff deleted"] : []), ...(runState.length ? ["its run state deleted"] : [])];
+    const message = `${s.id}: done by hand, ${parts.join(" and ")}`;
     const r = commitFiles(git, mainCheckout(root), { writes, deletes, message });
     if (!r.ok) throw new Error(`the commit of ${[...writes.map((w) => w.path), ...deletes].join(", ")} failed, so the store is unchanged: ${r.reason}`);
     commit = r.commit;
+    // Git deletes files, not folders: the run state's folder, left empty, goes too.
+    if (runState.length) rmEmptyDirs(join(root, RUN_STATE_DIR, s.id));
   }
   try {
     send(root, { kind: "marked-done", id: s.id, reason: args.reason }, by);
@@ -800,9 +809,51 @@ function markStoryDone(root: string, backlog: Backlog, args: Extract<BacklogArgs
     throw new Error(`${commit ? `committed ${commit.slice(0, 12)}, but ` : ""}${(e as Error).message}`);
   }
   const out = [`story ${s.id} is done, by ${by}: ${args.reason}`];
-  out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...writes.map((w) => `${from} → ${w.path}`), ...(deletes.includes(handoff) ? [`deleted ${handoff}`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
+  out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...writes.map((w) => `${from} → ${w.path}`), ...(gone.includes(handoff) ? [`deleted ${handoff}`] : []), ...(runState.length ? [`deleted ${RUN_STATE_DIR}/${s.id}/`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
+  out.push(...cleanUpRun(root, s.id));
   if (s.epic !== null && finishedEpic(backlog, md(s.epic), s.id)) out.push(`  epic ${md(s.epic)} is finished: close it with \`npm run backlog -- close-epic ${md(s.epic)}\``);
   if (s.opportunity) out.push(`  its ledger opportunity ${s.opportunity} is still open: set its status in docs/meta/optimization-ledger.md`);
+  return out;
+}
+
+/** Deletes `dir` and the folders under it when they hold no file; a folder with a file in it stays. */
+function rmEmptyDirs(dir: string): void {
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return;
+  for (const name of readdirSync(dir)) rmEmptyDirs(join(dir, name));
+  if (readdirSync(dir).length === 0) rmdirSync(dir);
+}
+
+/**
+ * Removes story `id`'s run worktree and branch once it is done by hand, as the runner's cleanup does: the worktree's
+ * run state folded into the checkout's first, so no session line or hook fire is lost, then `git worktree remove` and
+ * `git branch -d`, neither forced, so git keeps a worktree with uncommitted or untracked work and a branch that holds
+ * commits the checkout's branch lacks. Gives a line for each step, and for each one refused what to do by hand.
+ */
+function cleanUpRun(root: string, id: string): string[] {
+  const out: string[] = [];
+  const dir = worktreePath(id, root);
+  const at = relative(root, dir).replace(/\\/g, "/");
+  const branch = `run/${id}`;
+  const firstLine = (text: string): string => text.trim().split("\n")[0] ?? "";
+  if (existsSync(dir)) {
+    let folded = true;
+    if (existsSync(join(dir, "tmp", "state"))) {
+      try {
+        out.push(`  ${foldRunState(dir, join(root, tmpRel("state")))}`);
+      } catch (e) {
+        folded = false;
+        out.push(`  kept worktree ${at}: its run state did not fold (${(e as Error).message}); fold it with \`npm run fold-run-state -- ${at}\`, then remove it`);
+      }
+    }
+    if (folded) {
+      const r = git(root, "worktree", "remove", dir);
+      out.push(r.ok ? `  removed worktree ${at}` : `  kept worktree ${at}: git worktree remove refused: ${firstLine(r.out)}`);
+    }
+  }
+  if (git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok) {
+    const r = git(root, "branch", "-d", branch);
+    out.push(r.ok ? `  deleted branch ${branch}` : `  kept branch ${branch}: git branch -d refused: ${firstLine(r.out)}`);
+  }
   return out;
 }
 

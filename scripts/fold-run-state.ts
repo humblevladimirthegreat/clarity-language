@@ -63,37 +63,45 @@ function foldFile(target: string, source: string, timeKey: string, keyOf: (line:
   return `${before.length} → ${merged.length}`;
 }
 
+/**
+ * Folds the run state of run checkout `checkout` (its `tmp/state`) into the state folder `into`, and gives the summary
+ * line. Throws when the checkout has no run state, or when it is the folder folded into.
+ */
+export function foldRunState(checkout: string, into: string): string {
+  const run = resolve(checkout, "tmp", "state");
+  if (!existsSync(run)) throw new Error(`no run state at ${run}`);
+  if (resolve(run) === resolve(into)) throw new Error("the run checkout is this checkout");
+  mkdirSync(into, { recursive: true });
+  const runs = foldFile(join(into, "full-runs.jsonl"), join(run, "full-runs.jsonl"), "start", sessionKey);
+  const limits = foldFile(join(into, "rate-limits.jsonl"), join(run, "rate-limits.jsonl"), "captured_at", (l) => l);
+  const fires = foldFile(join(into, "hook-fires.jsonl"), join(run, "hook-fires.jsonl"), "t", (l) => l);
+  let copied = 0;
+  const reports = join(run, "full-runs");
+  if (existsSync(reports)) {
+    mkdirSync(join(into, "full-runs"), { recursive: true });
+    for (const name of readdirSync(reports).filter((n) => n.endsWith(".md"))) {
+      const from = join(reports, name);
+      const to = join(into, "full-runs", name);
+      if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) continue;
+      copyFileSync(from, to);
+      copied++;
+    }
+  }
+  return `fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied`;
+}
+
 function main(): void {
   const arg = process.argv[2];
   if (!arg) {
     console.error("Usage: npm run fold-run-state -- <run checkout>");
     process.exit(1);
   }
-  const run = resolve(arg, "tmp", "state");
-  if (!existsSync(run)) {
-    console.error(`fold-run-state: no run state at ${run}`);
+  try {
+    console.log(foldRunState(arg, tmpPath("state")));
+  } catch (e) {
+    console.error(`fold-run-state: ${(e as Error).message}`);
     process.exit(1);
   }
-  if (resolve(run) === resolve(tmpPath("state"))) {
-    console.error("fold-run-state: the run checkout is this checkout");
-    process.exit(1);
-  }
-  const runs = foldFile(tmpPath("state", "full-runs.jsonl"), join(run, "full-runs.jsonl"), "start", sessionKey);
-  const limits = foldFile(tmpPath("state", "rate-limits.jsonl"), join(run, "rate-limits.jsonl"), "captured_at", (l) => l);
-  const fires = foldFile(tmpPath("state", "hook-fires.jsonl"), join(run, "hook-fires.jsonl"), "t", (l) => l);
-  let copied = 0;
-  const reports = join(run, "full-runs");
-  if (existsSync(reports)) {
-    mkdirSync(tmpPath("state", "full-runs"), { recursive: true });
-    for (const name of readdirSync(reports).filter((n) => n.endsWith(".md"))) {
-      const from = join(reports, name);
-      const to = tmpPath("state", "full-runs", name);
-      if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) continue;
-      copyFileSync(from, to);
-      copied++;
-    }
-  }
-  console.log(`fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

@@ -1179,6 +1179,7 @@ describe("backlog: done", () => {
     mkdirSync(join(root, "docs/plans/active"), { recursive: true });
     writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
     writeFileSync(join(root, "TODO.md"), "before\n");
+    writeFileSync(join(root, ".gitignore"), "tmp/\n.claude/worktrees/\n");
     assert.ok(git(root, "init", "-q", "-b", "main").ok);
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) assert.ok(git(root, "config", k, v).ok);
     assert.ok(git(root, "add", "-A").ok);
@@ -1228,6 +1229,58 @@ describe("backlog: done", () => {
     });
     assert.equal(must("rev-parse", "HEAD"), head);
     assert.equal(storeFor(root).story("e1")?.life.status, "done");
+  });
+
+  /** Story `a`'s run worktree on `run/a`, with one commit, merged into main when `merged`. */
+  function runWorktree(merged: boolean): string {
+    const dir = join(root, ".claude/worktrees/a");
+    must("worktree", "add", "-q", dir, "-b", "run/a");
+    writeFileSync(join(dir, "built.txt"), "built\n");
+    must("-C", dir, "add", "built.txt");
+    must("-C", dir, "commit", "-q", "-m", "build a");
+    if (merged) must("merge", "-q", "--ff-only", "run/a");
+    return dir;
+  }
+
+  it("deletes the run state in its commit, folds the worktree's run state, and removes the worktree and its merged branch", () => {
+    doneCheckout([lone("a")]);
+    mkdirSync(join(root, "docs/plans/run-state/a"), { recursive: true });
+    writeFileSync(join(root, "docs/plans/run-state/a/state.json"), "{}\n");
+    must("add", "docs/plans/run-state");
+    must("commit", "-q", "-m", "run state");
+    const dir = runWorktree(true);
+    const fire = JSON.stringify({ t: "2026-12-10T10:00:00.000Z", hook: "h", kind: "nudge", session: "s" });
+    mkdirSync(join(dir, "tmp/state"), { recursive: true });
+    writeFileSync(join(dir, "tmp/state/hook-fires.jsonl"), `${fire}\n`);
+    const r = cli("done", "a", "built by hand");
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[1]!, /, deleted docs\/plans\/active\/a\.md, deleted docs\/plans\/run-state\/a\/$/);
+    assert.deepEqual(r.lines.slice(2), ["  fold-run-state: full-runs.jsonl 0 → 0, rate-limits.jsonl 0 → 0, hook-fires.jsonl 0 → 1, 0 phase reports copied", "  removed worktree .claude/worktrees/a", "  deleted branch run/a"]);
+    assert.equal(readFileSync(join(root, "tmp/state/hook-fires.jsonl"), "utf8"), `${fire}\n`);
+    assert.ok(!existsSync(dir) && !existsSync(join(root, "docs/plans/run-state/a")));
+    assert.ok(!git(root, "rev-parse", "--verify", "--quiet", "refs/heads/run/a").ok);
+    assert.match(must("log", "-1", "--format=%s"), /its handoff deleted and its run state deleted$/);
+  });
+
+  it("keeps a worktree with untracked work and a branch main lacks commits of, and still marks the story done", () => {
+    doneCheckout([lone("a")]);
+    const dir = runWorktree(false);
+    writeFileSync(join(dir, "notes.txt"), "unsaved\n");
+    const r = cli("done", "a", "built by hand");
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines[2]!, /^ {2}kept worktree \.claude\/worktrees\/a: git worktree remove refused: .*untracked/);
+    assert.match(r.lines[3]!, /^ {2}kept branch run\/a: git branch -d refused: .*used by worktree/);
+    assert.ok(existsSync(join(dir, "notes.txt")) && git(root, "rev-parse", "--verify", "--quiet", "refs/heads/run/a").ok);
+    assert.equal(storeFor(root).story("a")?.life.status, "done");
+  });
+
+  it("keeps a branch with commits main lacks when there is no worktree", () => {
+    doneCheckout([lone("a")]);
+    must("worktree", "remove", runWorktree(false));
+    const r = cli("done", "a", "built by hand");
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.match(r.lines.at(-1)!, /^ {2}kept branch run\/a: git branch -d refused: .*not fully merged/);
+    assert.equal(r.lines.length, 3);
   });
 
   it("refuses `--by user` in a Claude Code session and a story it does not have, and writes nothing", () => {
