@@ -43,8 +43,10 @@ export type SolveOptions = {
   maxBytes?: number;
 };
 
-/** A switch an answer went through, as `Match.switches` names the matcher's. */
-/** `couldBe`: a MAY question (R4b-28, D6) was run as {@link couldBe} by another job. */
+/**
+ * A switch an answer went through, as `Match.switches` names the matcher's. `couldBe`: a MAY question (R4b-28, D6)
+ * was run as {@link couldBe} by another job.
+ */
 export type SolveSwitch = "widen" | "defaults" | "closedWorld" | "couldBe";
 
 /**

@@ -1,5 +1,5 @@
 /**
- * The closed set of `/x/` sentence linkers ([dependents.md § Sentence linkers](../../docs/grammar/sentence-linkers.md#sentence-linkers)).
+ * The closed set of `/x/` sentence linkers ([dependents.md § Sentence linkers](../../docs/grammar/intermediate/sentence-linkers.md#sentence-linkers)).
  * Keyed by root + ending: **-m** is the default link (the root's abstract sense), **-l** a firm link
  * where one is taught. Every other `/x/` content word sets the topic (topic.md#topic): **-l** / **-m** / **-n**
  * introduce it and **-r** returns to it, so none of those is listed.

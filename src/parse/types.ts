@@ -100,7 +100,7 @@ export type MorphWordFamily =
       landmark?: boolean;
       /** Role compound or role pointer: the part consonant. */
       part?: RolePart;
-      /** Role pointer: which event (`a` same, `o` other, `e` self, `u` unsaid; pronouns.md#role-pointers). */
+      /** Role pointer: which event (`e` same, `a` other, `o` self, `u` unsaid; pronouns.md#role-pointers). */
       pointerVowel?: PointerVowel;
       /** Values / label-reach / ability stance vowel (also role + ability on `/ɡ/`, `gwezuduyexal`). */
       stanceVowel?: ReachVowel;

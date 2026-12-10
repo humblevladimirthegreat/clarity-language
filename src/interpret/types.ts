@@ -145,7 +145,8 @@ export type Detail = {
 };
 
 /**
- * A term's `frames` reach only its word: an adjective-reach stance (rule 2), or a tone mark on the word or span
+ * What a role of a reading names: a thing by its head word, the speaker, listener or `we`, a pronoun, or a blank. A term's
+ * `frames` reach only its word: an adjective-reach stance (rule 2), or a tone mark on the word or span
  * (tone-marks.md#showing-your-tone).
  */
 export type Term =
