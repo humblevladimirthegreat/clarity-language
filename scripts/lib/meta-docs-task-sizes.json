@@ -23,14 +23,14 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 600,
-      "ask-next": 2000,
-      "audit-story": 2250,
+      "ask-next": 2150,
+      "audit-story": 2350,
       "close-epic": 950,
-      "plan-story": 2500,
-      "refine": 5150,
+      "plan-story": 2600,
+      "refine": 5700,
       "set-priority": 1100,
       "turn-down": 500,
-      "write-story": 2750
+      "write-story": 2850
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
@@ -43,25 +43,25 @@
       "change-run-story": 1000,
       "handle-held-launch": 1650,
       "launch-story": 1350,
-      "run-in-cloud": 900,
+      "run-in-cloud": 950,
       "watch-and-land": 1850
     },
     "docs/meta/procedures/conducting.md": {
-      "(core)": 700,
-      "apply-user-decision": 2100,
-      "audited-epic": 3550,
+      "(core)": 750,
+      "apply-user-decision": 2300,
+      "audited-epic": 3600,
       "brief-units": 3200,
-      "commit": 2000,
-      "conduct-in-session": 3350,
-      "end-phase": 2300,
-      "land-plan": 1900,
-      "log-decision": 1900,
-      "merge-wave": 3100,
-      "rebase": 1500,
-      "resume": 1500,
-      "run-wave": 4500,
-      "settle-decision": 3950,
-      "size-units": 1300
+      "commit": 2050,
+      "conduct-in-session": 3450,
+      "end-phase": 2350,
+      "land-plan": 2000,
+      "log-decision": 1950,
+      "merge-wave": 3150,
+      "rebase": 1550,
+      "resume": 1600,
+      "run-wave": 4600,
+      "settle-decision": 4150,
+      "size-units": 1350
     },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 350,
@@ -111,27 +111,27 @@
     },
     "docs/meta/procedures/planning.md": {
       "(core)": 250,
-      "check-ready": 1200,
-      "size-phases": 2900,
-      "write-epic": 1500,
-      "write-plan": 4100
+      "check-ready": 1350,
+      "size-phases": 2950,
+      "write-epic": 1600,
+      "write-plan": 4500
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 150,
-      "change-runner": 2650,
+      "change-runner": 2700,
       "edit-settings": 3150,
-      "handle-stop": 1200,
-      "merge-run": 1950,
+      "handle-stop": 1400,
+      "merge-run": 2100,
       "plan-beside-slot": 1400,
       "plan-story": 2200,
-      "read-costs": 850,
+      "read-costs": 900,
       "read-window": 800,
       "run-cloud-story": 250,
       "run-retro": 1150,
       "set-parallel": 1300,
-      "settle-park": 1450,
+      "settle-park": 1400,
       "start-runner": 2450,
-      "use-runner-ui": 650
+      "use-runner-ui": 800
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,
@@ -158,12 +158,12 @@
     },
     "docs/meta/procedures/runs.md": {
       "(core)": 200,
-      "conduct-phase": 2050,
+      "conduct-phase": 2100,
       "end-run": 1500,
       "resume-run": 850,
-      "run-plan": 4150,
+      "run-plan": 4200,
       "run-retro": 700,
-      "stop-run": 850
+      "stop-run": 650
     },
     "docs/meta/procedures/standing-epics.md": {
       "(core)": 350,
