@@ -1,15 +1,14 @@
 // The rules of the runner's slots (the story `runner-parallel-slots.md`): which story may start in a free slot while
-// others are under way (`slotBlock`), and whether two plans' footprints, or two run branches' changed files, overlap
+// others are under way (`slotBlock`), and whether two stories' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
-// (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI. Last, the start check of `stopAt`
+// (`Mutex`). Pure functions over a loaded backlog and handoff text; no I/O, no CLI. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
 import { type Backlog, explainNext, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { parsePlan } from "./brief-plan.ts";
-import { covers } from "./plan-check.ts";
+import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { Life } from "./run-queue-life.ts";
 import { formatSettings, parseSettings, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
 import { startHold } from "./runner-stops.ts";
@@ -21,7 +20,7 @@ import type { QueueRun } from "../run-queue.ts";
  * The hub list (`runner-parallel-slots.md`, open decision 1, as the user settled it): paths a tool rewrites across
  * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
  * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, a run that
- * rewrites across it (a retie, a mover) lists the folder in its **May edit** lines, and a page's generated blocks,
+ * rewrites across it (a retie, a mover) lists the folder in its work map, and a page's generated blocks,
  * a cheat sheet's included, do not count (`generatedBlocksOnly`).
  */
 export const HUB_PATHS: readonly string[] = [
@@ -95,7 +94,7 @@ const literalPrefix = (pattern: string): string => {
   return star >= 0 ? pattern.slice(0, star) : pattern;
 };
 
-/** Whether a **May edit** entry or hub names a folder or a glob rather than one file. */
+/** Whether a footprint entry or hub names a folder or a glob rather than one file. */
 const isWide = (entry: string): boolean => entry.includes("*") || entry.endsWith("/");
 
 /**
@@ -122,7 +121,7 @@ export function globMatch(pattern: string, path: string): boolean {
 }
 
 /**
- * Whether the **May edit** entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder
+ * Whether the footprint entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder
  * or glob touches a hub when the two literal prefixes (cut at the first `*`) are prefixes one of the other, so
  * `src/realize/` touches the generated-file hub and `data/` touches `data/lexicon-*.csv`.
  */
@@ -135,9 +134,24 @@ export function touchesHub(entry: string, hub: string): boolean {
 
 // ── Footprints ──
 
-/** A plan's footprint: the union of its units' **May edit** entries, sorted and deduplicated. */
-export function footprint(planText: string): string[] {
-  const entries = parsePlan(planText).units.flatMap((u) => u.mayEdit ?? []);
+/** Whether a footprint entry (a file, a folder ending in `/`, or a glob) takes in `path`, a file or a folder. */
+export function covers(entry: string, path: string): boolean {
+  const star = entry.indexOf("*");
+  const prefix = star >= 0 ? entry.slice(0, star) : entry;
+  if (star >= 0 || prefix.endsWith("/")) return path.startsWith(prefix) || `${path.replace(/\/$/, "")}/` === prefix;
+  return prefix === path;
+}
+
+/** The handoff sections whose backticked paths make a story's footprint: the work map, and the clusters left. */
+export const FOOTPRINT_SECTIONS = ["Work map", "Clusters left"] as const;
+
+/**
+ * A story's footprint: the backticked repo paths of its handoff's work map and clusters left (`sectionPaths`),
+ * sorted and deduplicated; empty before the preflight map is written.
+ */
+export function footprint(handoffText: string): string[] {
+  const sections = h2Sections(handoffText);
+  const entries = FOOTPRINT_SECTIONS.flatMap((title) => sectionPaths(sections.get(title) ?? []));
   return [...new Set(entries)].sort();
 }
 
@@ -156,7 +170,7 @@ export function overlapPaths(a: readonly string[], b: readonly string[], safe: r
   return [...out].sort();
 }
 
-/** The log line of the unit cap with `parallel` slots, each of which gets the whole cap `cap`. */
+/** The log line of the leaf cap with `parallel` slots, each of which gets the whole cap `cap`. */
 export function workersLine(parallel: number, cap: number): string {
   return parallel > 1
     ? `parallel ${parallel}: up to ${parallel * cap} workers at once (MAX_WORKERS ${cap} per slot)`

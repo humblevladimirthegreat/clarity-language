@@ -94,7 +94,7 @@ describe("a store at another version", () => {
       return run;
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), STORE_VERSION_EXIT);
-    assert.deepEqual(w.phases, ["alpha:P1"], "no phase runs after the clash, and no other story starts");
+    assert.deepEqual(w.phases, ["alpha:1"], "no phase runs after the clash, and no other story starts");
     assert.deepEqual(
       w.lines.filter((line) => line.includes("version")),
       ["run-queue: the backlog's store is at version 3 and this runner's code is at version 2: the run ends here, with no stop recorded"],
@@ -132,7 +132,7 @@ describe("a merge that raises the store's version", () => {
     const raised = own + 1;
 
     // The runner's side. Two slots, three one-phase stories: one merges while two's phase still runs.
-    const w = world([], { planPhases: 1, settings: { parallel: 2 } });
+    const w = world([], { phases: 1, settings: { parallel: 2 } });
     ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
     w.usage = [10];
     const shows: string[] = [];
@@ -143,7 +143,7 @@ describe("a merge that raises the store's version", () => {
       shows.push(args[1]!);
       return { ok: true, out: `{ "version": ${raised} }\n` };
     };
-    const releaseTwo = w.gate("two", "P1");
+    const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.merges.includes("one"));
     const reason = `store version ${raised} above the runner's ${own}`;
@@ -159,8 +159,8 @@ describe("a merge that raises the store's version", () => {
     assert.deepEqual(w.merges, ["one", "two"], "two merged before the run ended");
     assert.equal(w.story("two").status, "done");
     assert.equal(w.story("three").status, "todo", "three never started");
-    assert.deepEqual(w.started, ["one:P1", "two:P1"]);
-    assert.ok(!w.agents.some((launch) => launch.id === "three"), "and three was never planned");
+    assert.deepEqual(w.started, ["one:1", "two:1"]);
+    assert.ok(!w.agents.some((launch) => launch.id === "three"), "and no agent of three ran");
     // The run ends on the reason alone: neither story has the reload flag, and the merges changed none of the runner's code.
     const ends = w.lines.filter((line) => line.startsWith("run-queue: reload after "));
     assert.equal(ends.length, 1, w.lines.join("\n"));
@@ -174,7 +174,7 @@ describe("a merge that raises the store's version", () => {
     w.gitHook = (_cwd, args) => (args[0] === "show" ? { ok: true, out: `{ "version": ${own} }\n` } : null);
     const again = await new QueueRun(w.deps, { resume: false }).run();
     assert.notEqual(again, RELOAD_EXIT, w.lines.join("\n"));
-    assert.deepEqual(w.started, ["one:P1", "two:P1", "three:P1"]);
+    assert.deepEqual(w.started, ["one:1", "two:1", "three:1"]);
     assert.equal(w.story("three").status, "done");
     assert.equal(owedOf(w.root, "three"), undefined, "an equal version owes no reload");
 
@@ -216,7 +216,7 @@ describe("a merge that raises the store's version", () => {
 
 describe("a reload owed from another process", () => {
   it("makes the loop reload at its next pick, once the story under way merges", async () => {
-    const w = world(["alpha", "beta"], { planPhases: 1 });
+    const w = world(["alpha", "beta"], { phases: 1 });
     putStory(w.root, storyOf("landed", { status: "done", epic: null, priority: null }));
     const why = "store version 9 above the runner's 2";
     // A landing merges in its own process while alpha's phase runs, and records the reload it owes.
@@ -225,7 +225,7 @@ describe("a reload owed from another process", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["alpha"]);
-    assert.deepEqual(w.started, ["alpha:P1"], "beta never started");
+    assert.deepEqual(w.started, ["alpha:1"], "beta never started");
     assert.equal(w.story("beta").status, "todo");
     assert.ok(w.lines.includes(`run-queue: reload after landed: ${why}`), w.lines.join("\n"));
     assert.equal(owedOf(w.root, "landed")?.why, why, "the reload stays owed until a runner starts on the new code");

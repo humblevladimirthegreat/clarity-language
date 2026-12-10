@@ -1,4 +1,4 @@
-/** The runner's standing epics: a refill story's plan, its auditor, the refill's outcome, and a done story's ledger opportunity. */
+/** The runner's standing epics: a refill story's take-up, its auditor, the refill's outcome, and a done story's ledger opportunity. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -7,7 +7,7 @@ import { dirname, join, relative } from "node:path";
 
 import { loadBacklog, next, type Story } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile } from "./lib/backlog-files.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, planFile, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
@@ -68,10 +68,10 @@ const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-
  * A world whose backlog holds standing epic `opt.md` and its written refill story (`REFILL_STORY`). The run worktree
  * is made with the epic in it, as a checkout of main has; the refill's phase writes `added` there, and git answers the
  * run branch's added files with them; the auditor writes a log ending in its result line and exits `auditorExit`.
- * Runs one plan.
+ * The refill runs one phase unless `opts` says otherwise, and the world runs one story.
  */
 function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
-  const w = world([], opts) as StandingWorld;
+  const w = world([], { phases: 1, ...opts }) as StandingWorld;
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
   seedPriority(w.root, { kind: "epic", id: "opt.md" }, 1, "user");
@@ -89,9 +89,9 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
     writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
-  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
+  w.deps.phase = async (cwd, id, name, launch) => {
     for (const s of added) writeStoryFileOf(cwd, s);
-    return phase(cwd, id, name, rest, model, fableOverride);
+    return phase(cwd, id, name, launch);
   };
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
@@ -114,28 +114,20 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
 const written = (id: string, audit: "auto" | "review"): Story => storyOf(id, { epic: "opt.md", priority: null, kind: "dead-code", audit });
 
 describe("run-queue standing epics", () => {
-  it("a refill story with a priority is picked at the top level by it, planned from the epic's Refill section with no planner and no plan check, and audited", async () => {
+  it("a refill story with a priority is picked at the top level by it, taken up at phase 1 with no plan, run by its phase owner, and audited", async () => {
     const w = standingWorld([written("opt-a", "auto"), written("opt-b", "review")], { settings: { checker: { model: "fable", effort: "medium" } } });
     const id = w.refill;
     assert.equal(next(loadBacklog(w.root)).story?.id, id, "next names the refill story at the top level");
-    const plans: string[] = [];
-    const hook = w.gitHook!;
-    w.gitHook = (cwd, args) => {
-      const plan = planFile(cwd, id);
-      if (cwd !== w.root && args[0] === "commit" && plan !== null) plans.push(readFileSync(plan, "utf8"));
-      return hook(cwd, args);
-    };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a[2]?.startsWith(`refill ${id}: written`)), "the runner writes no refill story");
     assert.equal(fileOf(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
-    assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md`));
-    assert.match(plans[0] ?? "", /^\*\*Epic:\*\* `opt\.md` \(refill\)$/m, "the plan names the standing epic");
-    assert.ok(w.store.events().some((e) => e.command.kind === "planned" && e.command.id === id && e.command.phases.length === 1), "planned in the store, with no commit");
-    assert.deepEqual(w.phases, [`${id}:P1`]);
+    assert.ok(!w.commits.some((m) => m.startsWith(`${id}: plan written`)), "the runner writes no plan");
+    assert.ok(w.store.events().some((e) => e.command.kind === "planned" && e.command.id === id && e.command.phases.join() === "1"), "planned in the store at phase 1, with no commit");
+    assert.deepEqual(w.phases, [`${id}:1`]);
     assert.deepEqual(
       w.agents.map((a) => a.role),
       ["auditor", "retro"],
-      "no planner and no plan checker; the audit before the retro",
+      "the audit before the retro",
     );
     const auditor = w.agents[0]!;
     assert.deepEqual([auditor.model, auditor.effort, auditor.cwd], ["fable", "medium", w.deps.worktree(id)]);
@@ -148,7 +140,7 @@ describe("run-queue standing epics", () => {
     assert.ok(w.lines.includes(`run-queue: refill ${id}: 2 story(ies) written, 1 auto`));
   });
 
-  it("removes from the epic's Source file each item a story quotes, in the refill plan's commit, and logs the count", async () => {
+  it("removes from the epic's Source file each item a story quotes, in a commit of its own on the run branch, and logs the count", async () => {
     const source = "docs/backlog/follow-ups.md";
     const epic = STANDING_EPIC.replace("**Standing:** stories 5\n", `**Standing:** stories 5\n**Source:** \`${source}\`\n`);
     const items = (...lines: string[]): string => ["# Follow-ups", "", "## Items", "", ...lines, ""].join("\n");
@@ -177,8 +169,8 @@ describe("run-queue standing epics", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     const id = w.refill;
-    const plan = commits.find((args) => args[2] === `${id}: plan written from the Refill section of opt.md`);
-    assert.ok(plan?.slice(plan.indexOf("--") + 1).includes(source), JSON.stringify(commits));
+    const pruned = commits.find((args) => args[2] === `${id}: refill source pruned of 1 quoted item(s)`);
+    assert.deepEqual(pruned?.slice(pruned.indexOf("--") + 1), [source], JSON.stringify(commits));
     assert.equal(readFileSync(join(w.deps.worktree(id), source), "utf8"), items(open), "the quoted item is gone, the other stays");
     assert.ok(w.lines.includes(`run-queue: ${id} refill: removed 1 follow-up item(s) a story already quotes`), w.lines.join("\n"));
   });

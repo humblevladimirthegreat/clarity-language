@@ -8,69 +8,64 @@ function report(phase: string, over: Partial<GateReport> = {}): GateReport {
   return { phase, outcome: "DONE", incidents: "none", ...over };
 }
 
-/** A small, quiet story (a planning and one phase, its report clean); `over` changes what a case needs. */
+/** A quiet story done in one phase, its report clean; `over` changes what a case needs. */
 function story(over: Partial<GateInput> = {}): GateInput {
   return {
-    small: true,
+    phases: 1,
     spent: [
-      { step: "planning", usd: 1.2 },
-      { step: "phase P1", usd: 1.9 },
+      { step: "phase 1", usd: 1.9 },
+      { step: "rebase before phase 1", usd: 0.1 },
     ],
     stops: 0,
     carryover: false,
-    reports: [report("P1")],
+    reports: [report("1")],
     ...over,
   };
 }
 
 const SETTINGS: GateSettings = { skipRetro: false };
-const SKIP = { kind: "skip", reason: "small story, no incident", log: "small story, no incident" };
-const NOT_SMALL = { kind: "run", why: "not a small story" };
+const SKIP = { kind: "skip", reason: "one phase, no incident", log: "done in one phase, no incident" };
+const TWO_PHASES = { kind: "run", why: "2 phases ran" };
 
 describe("retroGate", () => {
-  it("skips a small story with no incident", () => assert.deepEqual(retroGate(story(), SETTINGS), SKIP));
-  it("runs a story that is not small, however little it cost", () => {
+  it("skips a story done in one phase with no incident", () => assert.deepEqual(retroGate(story(), SETTINGS), SKIP));
+  it("runs a story that ran more than one phase, however little it cost", () => {
     const spent = [
-      { step: "planning", usd: 0.1 },
-      { step: "phase P1", usd: 0.2 },
+      { step: "phase 1", usd: 0.1 },
+      { step: "phase 2", usd: 0.2 },
     ];
-    assert.deepEqual(retroGate(story({ small: false, spent }), SETTINGS), NOT_SMALL);
+    assert.deepEqual(retroGate(story({ phases: 2, spent, reports: [report("1"), report("2")] }), SETTINGS), TWO_PHASES);
   });
-  it("runs a story that is not small with a step that has no cost recorded", () => {
-    const spent = [{ step: "planning" }, { step: "phase P1", usd: 1.9 }];
-    assert.deepEqual(retroGate(story({ small: false, spent }), SETTINGS), NOT_SMALL);
-  });
-  it("skips a small story with a step that has no cost recorded", () => {
-    const spent = [{ step: "planning" }, { step: "phase P1", usd: 1.9 }];
+  it("skips a one-phase story with a step that has no cost recorded", () => {
+    const spent = [{ step: "phase 1" }];
     assert.deepEqual(retroGate(story({ spent }), SETTINGS), SKIP);
   });
-  it("skips a story that is not small under skipRetro", () => {
-    assert.deepEqual(retroGate(story({ small: false }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
+  it("skips a story of several phases under skipRetro", () => {
+    assert.deepEqual(retroGate(story({ phases: 3 }), { skipRetro: true }), { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
   });
   it("skips under skipRetro, even over an incident", () => {
-    const verdict = retroGate(story({ stops: 2, reports: [report("P1", { outcome: "PARTIAL" })] }), { skipRetro: true });
+    const verdict = retroGate(story({ stops: 2, reports: [report("1", { outcome: "HANDOFF" })] }), { skipRetro: true });
     assert.deepEqual(verdict, { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" });
   });
 
   const unusual: [string, Partial<GateInput>, string][] = [
     ["a stop", { stops: 1 }, "a stop was recorded"],
-    ["a repeated planning", { spent: [...story().spent, { step: "planning", usd: 0.5 }] }, "planning ran more than once"],
-    ["a phase run again as a rest", { spent: [...story().spent, { step: "phase P1", usd: 0.5 }] }, "phase P1 ran more than once"],
-    ["a report PARTIAL", { reports: [report("P1", { outcome: "PARTIAL" })] }, "phase P1 ended PARTIAL"],
+    ["a phase run again as a rest", { spent: [...story().spent, { step: "phase 1", usd: 0.5 }] }, "phase 1 ran more than once"],
+    ["a report PARKED", { reports: [report("1", { outcome: "PARKED" })] }, "phase 1 ended PARKED"],
     [
       "a report naming a continuation",
-      { reports: [report("P1", { incidents: "a continuation of A1 was briefed" })] },
-      "phase P1's report names incidents: a continuation of A1 was briefed",
+      { reports: [report("1", { incidents: "a leaf was restarted" })] },
+      "phase 1's report names incidents: a leaf was restarted",
     ],
-    ["a report with no Incidents line", { reports: [report("P1", { incidents: null })] }, "phase P1's report has no Incidents line"],
-    ["a phase step with no report", { reports: [] }, "phase P1 has no report"],
-    ["a carryover", { carryover: true }, "the planner handed back a carryover"],
+    ["a report with no Incidents line", { reports: [report("1", { incidents: null })] }, "phase 1's report has no Incidents line"],
+    ["a phase step with no report", { reports: [] }, "phase 1 has no report"],
+    ["an older story's carryover", { carryover: true }, "an older planner handed back a carryover"],
   ];
   for (const [name, over, why] of unusual) {
-    it(`runs a small story on ${name}`, () => assert.deepEqual(retroGate(story(over), SETTINGS), { kind: "run", why }));
+    it(`runs a one-phase story on ${name}`, () => assert.deepEqual(retroGate(story(over), SETTINGS), { kind: "run", why }));
   }
 
   it("reads Incidents none whatever its case and spaces", () => {
-    assert.deepEqual(retroGate(story({ reports: [report("P1", { incidents: "  None " })] }), SETTINGS), SKIP);
+    assert.deepEqual(retroGate(story({ reports: [report("1", { incidents: "  None " })] }), SETTINGS), SKIP);
   });
 });

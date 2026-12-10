@@ -4,8 +4,9 @@ import { describe, it } from "node:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { calculatedPoints, DEFAULT_PLANNING_USD, formatPoints } from "./lib/calculated-points.ts";
-import { addLone, limitsOf, world, type World } from "./lib/run-queue-world.ts";
+import { calculatedPoints, DEFAULT_PHASE_USD, formatPoints } from "./lib/calculated-points.ts";
+import { PHASE_WINDOW, type PhaseLine } from "./lib/learned-prices.ts";
+import { addLone, limitsOf, putStory, storyOf, world, type World } from "./lib/run-queue-world.ts";
 import { QueueRun } from "./run-queue.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
@@ -14,138 +15,98 @@ async function until(done: () => boolean): Promise<void> {
   assert.ok(done(), "the condition never held");
 }
 
-/**
- * Writes the world's `tmp/state/full-runs.jsonl` with one phase on each of `opus` and `fable`: an `opus` unit and
- * conductor at $10 each, a `fable` one at $20 each. No planning step is on record, so planning is at its default.
- */
-function priced(w: World): void {
-  const file = join(w.root, "tmp/state/full-runs.jsonl");
+/** Writes `lines` as the phase lines of the world's `tmp/state/full-runs.jsonl`. */
+function writeHistory(w: World, lines: PhaseLine[]): void {
   mkdirSync(join(w.root, "tmp/state"), { recursive: true });
-  const lines = [
-    { role: "phase", conductor_usd: 10, conductor_model: "opus", units: [{ id: "A1", workers: 1, cost_usd: 10, model: "opus" }] },
-    { role: "phase", conductor_usd: 20, conductor_model: "fable", units: [{ id: "B1", workers: 1, cost_usd: 20, model: "fable" }] },
-  ];
-  writeFileSync(file, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  writeFileSync(join(w.root, "tmp/state/full-runs.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
 }
 
-/** A world's planned phase of two `opus` units: (the conductor + two units) × 1.25, in points. */
-const OPUS_PHASE = calculatedPoints((10 + 2 * 10) * 1.25);
-const FABLE_PHASE = calculatedPoints((20 + 2 * 20) * 1.25);
-const PLANNING = calculatedPoints(DEFAULT_PLANNING_USD);
+/** Phase history: two `opus` phases at $4 and $8 (a mean of $6), and one `fable` phase at $20. */
+const HISTORY: PhaseLine[] = [
+  { role: "phase", cost_usd: 4, owner_model: "opus" },
+  { role: "phase", cost_usd: 20, owner_model: "fable" },
+  { role: "phase", cost_usd: 8, owner_model: "opus" },
+];
 
-function planner(w: World, n = 0): string {
-  return w.agents.filter((a) => a.role === "planner")[n]!.prompt;
+const DEFAULT = calculatedPoints(DEFAULT_PHASE_USD);
+const OPUS = calculatedPoints(6);
+const FABLE = calculatedPoints(20);
+
+/** A world for story `alpha`, with `size` when given, under a 50% ceiling with the 7-day window at `used`%. */
+function sized(size: number | null, used: number, settings: { fableOverride?: boolean } = {}): World {
+  const w = world(["alpha"], { settings });
+  if (size !== null) putStory(w.root, storyOf("alpha", { size }));
+  w.limits = limitsOf({ ceiling: 50 }, settings);
+  w.usage = [used];
+  return w;
 }
 
-describe("the planner's budget in calculated points", () => {
-  it("is the room under the ceiling less the planning price, with each model's prices", async () => {
-    const w = world(["alpha"], { planPhases: 2 });
-    priced(w);
-    w.limits = limitsOf({ ceiling: 50, stories: 1 });
-    w.usage = [10];
+/** The plan budget check's log line for story `id`, once it passed, from the story's id on (a slot's line has a `[id]` tag before it). */
+function okLine(w: World, id = "alpha"): string {
+  const line = w.lines.find((l) => l.includes(`${id} plan budget ok:`));
+  assert.ok(line, w.lines.join("\n"));
+  return line.slice(line.indexOf(`${id} plan budget ok:`));
+}
+
+describe("the plan budget check", () => {
+  it("forecasts one phase at the default price for a story with no size and no phase history", async () => {
+    const w = sized(null, 10);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    const room = 50 - 10 - PLANNING;
-    assert.ok(planner(w).includes(`Budget: a room of ${formatPoints(room)} in calculated points, what is left under the 50% ceiling`), planner(w));
-    assert.ok(planner(w).includes("fable 1.62 pts, opus 0.81 pts, sonnet 0.81 pts, haiku 0.81 pts; one phase's conductor, on opus, at 0.81 pts."), planner(w));
-    assert.ok(w.lines.includes(`run-queue: alpha planning: 7d 10%, ceiling 50%, planning ${formatPoints(PLANNING)} on opus: a room of ${formatPoints(room)}; waves of at most 4 unit(s)`), w.lines.join("\n"));
-    assert.ok(w.lines.includes(`run-queue: alpha plan budget ok: 2 phase(s) forecast at ${formatPoints(2 * OPUS_PHASE)} (conductor opus, 4 unit(s): opus×4); 7d 10%, ceiling 50%`), w.lines.join("\n"));
+    assert.equal(okLine(w), `alpha plan budget ok: 1 phase(s) forecast at ${formatPoints(DEFAULT)} (phase price ${formatPoints(DEFAULT)} on opus (default)); 7d 10%, ceiling 50%`);
   });
 
-  it("plans for a fresh window when less than one phase of one unit fits, and stops before the run", async () => {
-    const w = world(["alpha"], { planPhases: 2 });
-    priced(w);
-    w.limits = limitsOf({ ceiling: 50 });
-    w.usage = [49];
+  it("forecasts the story's size times the mean of the owner family's phase lines", async () => {
+    const w = sized(3, 10);
+    writeHistory(w, HISTORY);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.equal(okLine(w), `alpha plan budget ok: 3 phase(s) forecast at ${formatPoints(3 * OPUS)} (3 × phase price ${formatPoints(OPUS)} on opus); 7d 10%, ceiling 50%`);
+  });
+
+  it("learns the price from the family's last lines only", async () => {
+    const w = sized(null, 10);
+    // An old $100 phase falls out of the window behind the recent $6 ones.
+    writeHistory(w, [{ role: "phase", cost_usd: 100, owner_model: "opus" }, ...Array.from({ length: PHASE_WINDOW }, () => ({ role: "phase", cost_usd: 6, owner_model: "opus" }))]);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.ok(okLine(w).includes(`(phase price ${formatPoints(OPUS)} on opus)`), okLine(w));
+  });
+
+  it("prices the owner on fable while the override is on", async () => {
+    const w = sized(2, 10, { fableOverride: true });
+    writeHistory(w, HISTORY);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.ok(okLine(w).includes(`2 phase(s) forecast at ${formatPoints(2 * FABLE)} (2 × phase price ${formatPoints(FABLE)} on fable)`), okLine(w));
+  });
+
+  it("stops the story before its first phase when the forecast passes the ceiling", async () => {
+    // Three default phases (2.43 pts) on a window at 48% pass the 50% ceiling.
+    const w = sized(3, 48);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.ok(planner(w).includes(`so plan for a fresh window: a room of ${formatPoints(50 - PLANNING)}, the 50% ceiling`), planner(w));
-    assert.ok(w.lines.some((l) => l.includes("less than one phase (conductor opus, 1 unit) fits")), w.lines.join("\n"));
-    assert.match(w.story("alpha").stop!.reason, /^window: 2 phase\(s\) forecast at .*the 7-day window is at 49%, ceiling 50%\. The plan is kept/);
-    assert.deepEqual(w.phases, []);
+    assert.equal(w.story("alpha").stop!.reason, `window: 3 phase(s) forecast at ${formatPoints(3 * DEFAULT)} (3 × phase price ${formatPoints(DEFAULT)} on opus (default)); the 7-day window is at 48%, ceiling 50%. Resume after the window frees up`);
+    assert.deepEqual(w.started, []);
   });
 
-  it("sends a plan whose forecast is over the room back to the planner", async () => {
-    const w = world(["alpha"], { planPhases: 4 });
-    priced(w);
-    w.limits = limitsOf({ ceiling: 50 });
-    w.usage = [40];
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const issue = `the plan forecasts at ${formatPoints(4 * OPUS_PHASE)} (conductor opus, 8 unit(s): opus×8), over the room of ${formatPoints(50 - 40 - PLANNING)}`;
-    assert.ok(planner(w, 1).includes(`- ${issue}: hand the rest back as a carryover story`), planner(w, 1));
-    assert.ok(w.story("alpha").stop!.reason.includes(issue), w.story("alpha").stop!.reason);
-  });
-
-  it("trims a plan over the ceiling to the phases that fit the room left", async () => {
-    const w = world(["alpha"], { planPhases: 4 });
-    priced(w);
-    w.limits = limitsOf({ ceiling: 50, stories: 1 });
-    // The plan fits the planner's room at 10%; by the plan budget check the window reads 45%, and one phase fits.
-    w.usage = [10, 45];
-    await new QueueRun(w.deps, { resume: false }).run();
-    const why = `4 phase(s) forecast at ${formatPoints(4 * OPUS_PHASE)} (conductor opus, 8 unit(s): opus×8); the 7-day window is at 45%, ceiling 50%`;
-    assert.ok(w.lines.includes(`run-queue: alpha plan over budget (${why}); trimming to the 1 phase(s) that fit the room of ${formatPoints(5)}`), w.lines.join("\n"));
-    const trim = w.agents.find((a) => a.tag === "trim")!;
-    assert.ok(trim.prompt.includes(`Budget: a room of ${formatPoints(5)} in calculated points`), trim.prompt);
-    assert.equal(w.story("alpha").trimmed, true);
-    assert.ok(w.lines.includes(`run-queue: alpha plan budget ok: 1 phase(s) forecast at ${formatPoints(OPUS_PHASE)} (conductor opus, 2 unit(s): opus×2); 7d 45%, ceiling 50%`), w.lines.join("\n"));
-  });
-
-  it("prices opus units and the conductor at the fable price while the override is on", async () => {
-    const off = world(["alpha"], { planPhases: 2 });
-    priced(off);
-    off.limits = limitsOf({ ceiling: 50, stories: 1 });
-    off.usage = [10];
-    await new QueueRun(off.deps, { resume: false }).run();
-    const on = world(["alpha"], { planPhases: 2, settings: { fableOverride: true } });
-    priced(on);
-    on.limits = limitsOf({ ceiling: 50, stories: 1 }, { fableOverride: true });
-    on.usage = [10];
-    await new QueueRun(on.deps, { resume: false }).run();
-    assert.ok(planner(off).includes("opus 0.81 pts, sonnet"), planner(off));
-    assert.ok(planner(on).includes("opus 1.62 pts (runs on fable), sonnet"), planner(on));
-    assert.ok(planner(on).includes("one phase's conductor, on fable, at 1.62 pts."), planner(on));
-    assert.ok(on.lines.some((l) => l.includes(`plan budget ok: 2 phase(s) forecast at ${formatPoints(2 * FABLE_PHASE)} (conductor fable, 4 unit(s): fable×4)`)), on.lines.join("\n"));
-    assert.ok(on.lines.some((l) => l.includes(`planning ${formatPoints(PLANNING)} on fable`)), on.lines.join("\n"));
+  it("proceeds on the same window when the story's one phase fits", async () => {
+    const w = sized(null, 48);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.ok(okLine(w).includes("1 phase(s) forecast"), okLine(w));
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 });
 
 describe("the other slots' remaining forecasts", () => {
-  /** A world with `parallel` 2 whose backlog holds lone stories `one` and `two`, prices on record. */
-  function slots(): World {
-    const w = world([], { settings: { parallel: 2 } });
+  it("count another slot's phases not done", async () => {
+    // Lone stories hold no Definition of Done, so each runs one phase to `DONE`.
+    const w = world([], { phases: 1, settings: { parallel: 2 } });
     addLone(w, "one", 1);
     addLone(w, "two", 2);
-    priced(w);
     w.limits = limitsOf({ ceiling: 50 }, { parallel: 2 });
     w.usage = [10];
-    return w;
-  }
-
-  it("count another slot's phases not done", async () => {
-    const w = slots();
-    const { agent } = w.deps;
-    w.deps.agent = async (launch) => {
-      if (launch.id === "two" && launch.role === "planner" && !launch.tag) await until(() => w.started.includes("one:P1"));
-      return agent(launch);
-    };
-    const release = w.gate("one", "P1");
+    const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.lines.some((l) => l.includes("two plan budget ok")));
     release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    const also = ` plus ${formatPoints(2 * OPUS_PHASE)} left in one's plan (conductor opus, 4 unit(s): opus×4)`;
-    assert.ok(w.lines.some((l) => l.includes(`two plan budget ok: 2 phase(s) forecast at ${formatPoints(2 * OPUS_PHASE)} (conductor opus, 4 unit(s): opus×4); 7d 10%${also}, ceiling 50%`)), w.lines.join("\n"));
-  });
-
-  it("count an unplanned slot's planning price", async () => {
-    const w = slots();
-    const { agent } = w.deps;
-    w.deps.agent = async (launch) => {
-      if (launch.id === "one" && launch.role === "planner" && !launch.tag) await until(() => w.lines.some((l) => l.includes("two planning:")));
-      return agent(launch);
-    };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    const also = ` plus ${formatPoints(PLANNING)} left in one's plan (conductor opus, 0 unit(s), planning opus)`;
-    const room = 50 - (10 + PLANNING) - PLANNING;
-    assert.ok(w.lines.some((l) => l.includes(`two planning: 7d 10%${also}, ceiling 50%, planning ${formatPoints(PLANNING)} on opus: a room of ${formatPoints(room)}`)), w.lines.join("\n"));
+    const also = ` plus ${formatPoints(DEFAULT)} left in one (1 phase(s))`;
+    assert.equal(okLine(w, "two"), `two plan budget ok: 1 phase(s) forecast at ${formatPoints(DEFAULT)} (phase price ${formatPoints(DEFAULT)} on opus (default)); 7d 10%${also}, ceiling 50%`);
   });
 });

@@ -5,119 +5,96 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
+import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
-import { buildPrompt, claudeArgs, claudeEnv, conductorModel, finishOutput, helpText, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffRel, helpText, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 import { conductorUsd } from "./lib/session-agents.ts";
-import { phaseUnitIds } from "./lib/run-queue-state.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
-const LAST_SENTENCE =
-  "This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`npm run -s procedure -- conducting#a-plan-that-lands` prints the rule).";
-
-/** A plan of two phases with units. */
-const TWO = ["### Phases", "", "- **P1, part 1.** Units: A1, A2.", "- **P2, part 2.** Units: B1.", ""].join("\n");
-
-/** A plan whose finished phases are folded into one `Done` bullet before its last runnable phase. */
-const FOLDED = `### Phases
-
-- **P1 Surveys** and **P2 The rows.** Done 2026-12-05. What they settled is under *Settled in P1 and P2*.
-- **P3 The engines and the end.** Units: E1, E2.
-`;
-
-describe("conduct's last phase", () => {
-  it("knows the plan's last runnable phase, by the plan's name or its number", () => {
-    assert.equal(isLastPhase(TWO, "P2"), true);
-    assert.equal(isLastPhase(TWO, "2"), true);
-    assert.equal(isLastPhase(TWO, "p2"), true);
-    assert.equal(isLastPhase(TWO, "P1"), false);
-    assert.equal(isLastPhase(TWO, "1"), false);
-    assert.equal(isLastPhase(FOLDED, "P3"), true);
-    assert.equal(isLastPhase(FOLDED, "3"), true);
-  });
-
-  it("says so in the prompt for the last phase and its rest, and not for an earlier phase", () => {
-    const started = new Date("2026-11-25T18:03:19.490Z");
-    for (const phase of ["P2", "2"]) {
-      const args = parseArgs(["two", phase]);
-      const prompt = buildPrompt(args, UUID, started, isLastPhase(TWO, phase));
-      assert.ok(prompt.endsWith(`You started at 2026-11-25T18:03:19.490Z. ${LAST_SENTENCE}`), prompt);
-      assert.ok(buildPrompt({ ...args, rest: true }, UUID, started, isLastPhase(TWO, phase)).endsWith(LAST_SENTENCE));
-      assert.ok(claudeArgs(args, UUID, started, isLastPhase(TWO, phase))[1]!.endsWith(LAST_SENTENCE));
-    }
-    for (const phase of ["P1", "1"]) assert.ok(!buildPrompt(parseArgs(["two", phase]), UUID, started, isLastPhase(TWO, phase)).includes(LAST_SENTENCE));
-    assert.ok(buildPrompt(parseArgs(["folded", "P3"]), UUID, started, isLastPhase(FOLDED, "P3")).endsWith(LAST_SENTENCE));
-  });
-});
-
 describe("conduct arguments", () => {
-  it("takes a plan by name, file name or path, and defaults to opus at high effort", () => {
-    for (const p of ["full-run-costs", "full-run-costs.md", `${PLANS_ACTIVE_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, model: "opus", effort: "high", fableOverride: false });
+  it("takes a story by id, file name or path, and defaults to opus at high effort and a 300k context", () => {
+    for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, model: "opus", effort: "high", context: 300000, fableOverride: false });
     }
-    assert.equal(parseArgs([`${PLANS_READY_DIR}/tips-from_unsure-defaults.md`, "1"]).name, "tips-from_unsure-defaults");
   });
 
-  it("--rest, --model and --effort, in any position", () => {
-    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh"]), { name: "x", phase: "3", rest: true, model: "sonnet", effort: "xhigh", fableOverride: false });
+  it("--rest, --fix-handoff, --model, --effort and --context, in any position", () => {
+    assert.deepEqual(parseArgs(["--model", "sonnet", "x.md", "--rest", "3", "--effort", "xhigh", "--context", "200000", "--fix-handoff"]), {
+      name: "x",
+      phase: "3",
+      rest: true,
+      fixHandoff: true,
+      model: "sonnet",
+      effort: "xhigh",
+      context: 200000,
+      fableOverride: false,
+    });
     assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
   });
 
   it("--help prints the header, which names every flag and the defaults", () => {
     const help = helpText();
-    for (const flag of ["--rest", "--model", "--effort", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
+    for (const flag of ["--rest", "--fix-handoff", "--model", "--effort", "--context", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
     assert.match(help, /default opus/);
     assert.match(help, /default high/);
+    assert.match(help, /default 300000/);
     assert.ok(!help.includes("//"));
   });
 
-  it("takes a lettered phase as the plan names it", () => {
-    assert.equal(parseArgs(["x", "P5a"]).phase, "P5a");
-    assert.equal(parseArgs(["x", "5b"]).phase, "5b");
-  });
-
-  it("rejects a bad phase, effort, option or argument count", () => {
-    assert.throws(() => parseArgs(["x", "0"]), /the plan's name for it/);
-    assert.throws(() => parseArgs(["x", "P5 a"]), /the plan's name for it/);
-    assert.throws(() => parseArgs(["x", "../5"]), /the plan's name for it/);
+  it("rejects a bad phase, effort, context, option or argument count", () => {
+    assert.throws(() => parseArgs(["x", "0"]), /a positive number/);
+    assert.throws(() => parseArgs(["x", "../5"]), /a positive number/);
     assert.throws(() => parseArgs(["x", "2", "--effort", "huge"]), /--effort must be one of/);
+    assert.throws(() => parseArgs(["x", "2", "--context", "lots"]), /--context must be a whole number/);
     assert.throws(() => parseArgs(["x", "2", "--model"]), /--model needs a value/);
     assert.throws(() => parseArgs(["x", "2", "--fast"]), /unknown option --fast/);
-    assert.throws(() => parseArgs(["x"]), /expected a plan and a phase/);
-    assert.throws(() => parseArgs(["X Y", "1"]), /not a plan file name/);
+    assert.throws(() => parseArgs(["x"]), /expected a story and a phase/);
+    assert.throws(() => parseArgs(["X Y", "1"]), /not a story id/);
   });
 
-  it("builds the prompt, the staging path and the claude flags", () => {
+  it("builds phase 1's prompt to map the story, a later phase's from the handoff, a rest's and a fix's", () => {
+    const started = new Date("2026-11-25T18:03:19.490Z");
+    const report = `Your session id is \`${UUID}\`; write your report to \`tmp/state/full-runs/x-phase-1.md\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at 2026-11-25T18:03:19.490Z.`;
+    assert.equal(
+      buildPrompt(parseArgs(["x", "1"]), UUID, started),
+      `Carry out phase 1 of story \`docs/backlog/stories/x.md\` as its phase owner. No handoff exists yet: map the story and write the handoff at \`docs/plans/active/x.md\` before your first edit, with the decisions it leaves open. ${report}`,
+    );
+    assert.match(buildPrompt(parseArgs(["x", "2"]), UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. Your session id/);
+    const rest = buildPrompt(parseArgs(["x", "1", "--rest"]), UUID, started);
+    assert.match(rest, /Start from the handoff .* This is the rest of phase 1: .* recorded in the story file under its \*\*User decision\*\* line\./);
+    const fix = buildPrompt(parseArgs(["x", "2", "--fix-handoff"]), UUID, started, ["no section *Facts*", "`a.ts` is under both"]);
+    assert.match(fix, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase's handoff `docs\/plans\/active\/x\.md` fails the handoff check \(`npm run -s handoff-check -- docs\/plans\/active\/x\.md docs\/backlog\/stories\/x\.md`\): no section \*Facts\*; `a\.ts` is under both\. Fix the handoff alone/);
+    assert.equal(handoffRel("x"), `${PLANS_ACTIVE_DIR}/x.md`);
+  });
+
+  it("builds the staging path and the claude flags, with the phase-owner agent", () => {
     const args = parseArgs(["full-run-costs", "2"]);
     assert.equal(reportRel("full-run-costs", "2"), "tmp/state/full-runs/full-run-costs-phase-2.md");
-    assert.equal(
-      buildPrompt(args, UUID, new Date("2026-11-25T18:03:19.490Z")),
-      `Carry out phase 2 of \`full-run-costs.md\` as a run's conductor. Your session id is \`${UUID}\`; write your report to \`tmp/state/full-runs/full-run-costs-phase-2.md\`. You started at 2026-11-25T18:03:19.490Z.`,
-    );
-    assert.match(buildPrompt({ ...args, rest: true }, UUID), /^Carry out the rest of phase 2 of /);
-    const sentence = "A decision the user settled is recorded under Open decisions in the story's body, `docs/backlog/stories/full-run-costs.md`, beside the epic.";
-    assert.ok(buildPrompt({ ...args, rest: true }, UUID).includes(`as a run's conductor. ${sentence} Your session id`));
-    assert.ok(!buildPrompt(args, UUID).includes("A decision the user settled"));
-    assert.match(buildPrompt({ ...args, phase: "P5a" }, UUID), /^Carry out phase P5a of .*full-run-costs-phase-P5a\.md/);
-    assert.ok(!buildPrompt(args, UUID).includes(LAST_SENTENCE));
     const flags = claudeArgs(args, UUID);
     assert.equal(flags[0], "-p");
-    assert.deepEqual(flags.slice(2), ["--agent", "conductor", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
-    assert.deepEqual(claudeArgs(args, UUID, new Date(), false, "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
+    assert.deepEqual(flags.slice(2), ["--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
+    assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
   });
 
   it("puts the unit worktrees' folder in the main checkout's tmp/worktrees", () => {
     assert.equal(unitWorktreesDir(process.cwd()), join(mainCheckoutRoot(process.cwd()), "tmp", "worktrees"));
   });
 
-  it("starts the process without AGENTS.md, keeping the rest of the environment", () => {
-    assert.deepEqual(claudeEnv({ PATH: "/bin", HOME: "/h" }), {
+  it("starts the process with AGENTS.md and the context threshold, keeping the rest of the environment", () => {
+    assert.deepEqual(claudeEnv({ PATH: "/bin", HOME: "/h", CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" }), {
       PATH: "/bin",
       HOME: "/h",
-      CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
+      PHASE_OWNER_CONTEXT: "300000",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
+    assert.equal(claudeEnv({}, false, 250000)[CONTEXT_ENV], "250000");
+  });
+
+  it("names the context hook's own variable", async () => {
+    // The hook is plain JavaScript with no declarations, so its module is read untyped.
+    const hook = (await import("./hooks/context-threshold.mjs" as string)) as { THRESHOLD_ENV: string };
+    assert.equal(CONTEXT_ENV, hook.THRESHOLD_ENV);
   });
 
   it("sets FABLE_OVERRIDE=1 only when the override is on", () => {
@@ -201,45 +178,37 @@ describe("conduct run record", () => {
     assert.deepEqual(finishOutput(join(dir, "missing.json"), log), {});
   });
 
-  it("maps the report's outcome, units and verify line, and a missing report to failed", () => {
-    const report = (outcome: string, checks: string) => `# Phase 1\n\n**Outcome:** ${outcome}\n**Units:** 3\n**Checks:** ${checks}\n**Incidents:** none\n`;
-    assert.deepEqual(reportFields(report("DONE", "npm test passed; `verify: PASS`")), { outcome: "done", units_done: 3, verify: "pass" });
-    assert.deepEqual(reportFields(report("BLOCKED", "Verify: fail (grammar rows)")), { outcome: "stopped", units_done: 3, verify: "fail" });
-    assert.deepEqual(reportFields(report("PARTIAL", "verify: FAIL, then verify: PASS after the fix")), { outcome: "partial", units_done: 3, verify: "pass" });
-    assert.deepEqual(reportFields(report("DONE", "npm test only")), { outcome: "done", units_done: 3, verify: null });
-    assert.deepEqual(reportFields("no outcome here"), { outcome: "failed", units_done: 0, verify: null });
+  it("maps the report's first-line outcome and verify line, an older Outcome field, and a missing report to failed", () => {
+    const report = (outcome: string, checks: string) => `${outcome}\n\n**Checks:** ${checks}\n**Incidents:** none\n`;
+    assert.deepEqual(reportFields(report("DONE", "npm test passed; `verify: PASS`")), { outcome: "done", verify: "pass" });
+    assert.deepEqual(reportFields(report("**HANDOFF**", "verify: FAIL, then verify: PASS after the fix")), { outcome: "handoff", verify: "pass" });
+    assert.deepEqual(reportFields(report("PARKED", "Verify: fail (grammar rows)")), { outcome: "parked", verify: "fail" });
+    assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** BLOCKED\n**Checks:** npm test only\n"), { outcome: "stopped", verify: null });
+    assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** PARTIAL\n"), { outcome: "partial", verify: null });
+    assert.deepEqual(reportFields("no outcome here"), { outcome: "failed", verify: null });
     assert.deepEqual(reportFields(null), { outcome: "failed" });
   });
 
-  it("gives the phase's place and planned units, and nothing for a phase the plan does not list", () => {
-    assert.deepEqual(planFields(TWO, "P2"), { phase_index: 2, units_planned: 1 });
-    assert.deepEqual(planFields(TWO, "1"), { phase_index: 1, units_planned: 2 });
-    assert.deepEqual(planFields(TWO, "P9"), {});
-    const consolidated = TWO.replace(/^- \*\*P1[^\n]*\n(?: [^\n]*\n)*/m, "");
-    assert.deepEqual(planFields(consolidated, "P2"), { phase_index: 2, units_planned: 1 });
+  it("gives the phase's number as its index, and nothing for a phase that names none", () => {
+    assert.deepEqual(phaseIndex("2"), { phase_index: 2 });
+    assert.deepEqual(phaseIndex("P3"), { phase_index: 3 });
+    assert.deepEqual(phaseIndex("x"), {});
   });
 
-  it("names a phase's unit ids, wave then tail, and none for a phase the plan does not list", () => {
-    assert.deepEqual(phaseUnitIds(TWO, "P1"), ["A1", "A2"]);
-    assert.deepEqual(phaseUnitIds(TWO, "2"), ["B1"]);
-    assert.deepEqual(phaseUnitIds(TWO.replace("Units: B1.", "Units: B1. Tail: B2."), "P2"), ["B1", "B2"]);
-    assert.deepEqual(phaseUnitIds(TWO, "P9"), []);
-  });
-
-  it("records the conductor's model on the phase line: opus without --fable-override, fable with it", () => {
+  it("records the owner's model on the phase line: opus without --fable-override, fable with it", () => {
     const f = join(mkdtempSync(join(tmpdir(), "conduct-")), "full-runs.jsonl");
     const plain = parseArgs(["a", "1"]);
     const fable = parseArgs(["a", "2", "--fable-override"]);
-    assert.deepEqual(conductorModel(plain), { conductor_model: "opus" });
-    assert.deepEqual(conductorModel(fable), { conductor_model: "fable" });
-    assert.deepEqual(conductorModel(parseArgs(["a", "1", "--model", "fable", "--fable-override"])), { conductor_model: "fable" });
+    assert.deepEqual(ownerModel(plain), { owner_model: "opus" });
+    assert.deepEqual(ownerModel(fable), { owner_model: "fable" });
+    assert.deepEqual(ownerModel(parseArgs(["a", "1", "--model", "fable", "--fable-override"])), { owner_model: "fable" });
     recordStart(f, { proposal: "a.md", role: "phase", session: "s1", start: "t1" });
     recordStart(f, { proposal: "a.md", role: "phase", session: "s2", start: "t2" });
-    recordEnd(f, "s1", { end: "t3", exit: 0, ...conductorModel(plain) });
-    recordEnd(f, "s2", { end: "t4", exit: 0, ...conductorModel(fable) });
+    recordEnd(f, "s1", { end: "t3", exit: 0, ...ownerModel(plain) });
+    recordEnd(f, "s2", { end: "t4", exit: 0, ...ownerModel(fable) });
     const lines = readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-    assert.deepEqual(lines[0], { proposal: "a.md", role: "phase", session: "s1", start: "t1", end: "t3", exit: 0, conductor_model: "opus" });
-    assert.deepEqual(lines[1], { proposal: "a.md", role: "phase", session: "s2", start: "t2", end: "t4", exit: 0, conductor_model: "fable" });
+    assert.deepEqual(lines[0], { proposal: "a.md", role: "phase", session: "s1", start: "t1", end: "t3", exit: 0, owner_model: "opus" });
+    assert.deepEqual(lines[1], { proposal: "a.md", role: "phase", session: "s2", start: "t2", end: "t4", exit: 0, owner_model: "fable" });
   });
 
   it("gives the conductor's own dollars only when the session and every subagent are priced", () => {

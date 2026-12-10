@@ -23,7 +23,7 @@ function logLines(w: World): Record<string, unknown>[] {
 }
 
 /**
- * A world whose planner sessions record $1.50 and retro sessions $0.25, whose readings come from the shared queue at
+ * A world whose phase sessions record $0.75 each and retro sessions $0.25, whose readings come from the shared queue at
  * 10, and whose tracking start and story-end readings take the values given, by label.
  */
 function costedWorld(ids: string[], readings: Record<string, number[]>): { w: World; lines: string[] } {
@@ -31,10 +31,16 @@ function costedWorld(ids: string[], readings: Record<string, number[]>): { w: Wo
   const lines: string[] = [];
   w.deps.log = (line) => lines.push(line);
   w.usage = [10];
-  const agent = w.deps.agent;
+  const record = (id: string, session: string, usd: number) => w.costs.set(id, new Map([...(w.costs.get(id) ?? []), [session, usd]]));
+  const { agent, phase } = w.deps;
   w.deps.agent = async (launch) => {
     const run = await agent(launch);
-    w.costs.set(launch.id, new Map([...(w.costs.get(launch.id) ?? []), [launch.role, launch.role === "planner" ? 1.5 : 0.25]]));
+    record(launch.id, launch.role, 0.25);
+    return run;
+  };
+  w.deps.phase = async (cwd, id, name, launch) => {
+    const run = await phase(cwd, id, name, launch);
+    record(id, `phase ${name}`, 0.75);
     return run;
   };
   w.usageAt = (label): Reading | null => {
@@ -67,7 +73,7 @@ describe("run-queue usage tracking", () => {
 
   it("reports after a parked story too", async () => {
     const { w } = costedWorld(["alpha", "beta"], { "run tracking start": [8], "after alpha.md story": [12], "after beta.md story": [16] });
-    w.outcomes = ["BLOCKED"];
+    w.outcomes = ["PARKED"];
     w.reportBody = TWO;
     w.afterPhase = (count) => {
       if (count === 1) w.reportBody = "";
@@ -79,8 +85,8 @@ describe("run-queue usage tracking", () => {
     assert.deepEqual(
       log.map((l) => [l["story"], (l["now"] as { used: number }).used, l["usd"], l["busy"]]),
       [
-        ["alpha", 12, 1.5, 1],
-        ["beta", 16, 3.25, 1],
+        ["alpha", 12, 0.75, 1],
+        ["beta", 16, 2.5, 1],
       ],
     );
   });

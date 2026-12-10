@@ -1,39 +1,40 @@
-// Starts the conductor of one phase of a run as a top-level `claude -p` process, and waits for it.
+// Starts the phase owner of one phase of a story as a top-level `claude -p` process, and waits for it.
 //
-// Run: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL] [--fable-override]
-//   <plan>      the plan's file name, with or without `.md`, or its path (it must be in a `PLAN_DIRS` folder of scripts/lib/plan-paths.ts)
-//   <phase>     the phase's name as the plan gives it: a number (`3`) or a label (`P5a`)
-//   --rest      the prompt says *the rest of phase N* (the phase was started before and ended `PARTIAL`)
-//   --model     the conductor's model (default opus)
-//   --effort    the conductor's effort: low, medium, high, xhigh or max (default high)
-//   --fable-override  sets FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` units as `fable` (default off)
+// Run: npm run conduct -- <story> <phase> [--rest] [--fix-handoff] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]
+//   <story>     the story's id (its file name under docs/backlog/stories/, with or without `.md`)
+//   <phase>     the phase's number (`3`); the story's handoff is docs/plans/active/<story>.md
+//   --rest      the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing
+//               report, a stop, or a park the user has answered)
+//   --fix-handoff  the prompt asks the owner to fix the phase's handoff alone, naming the issues the handoff check
+//               (scripts/lib/handoff-check.ts) finds in it now; the runner's one fix of a failed handoff
+//   --model     the owner's model (default opus)
+//   --effort    the owner's effort: low, medium, high, xhigh or max (default high)
+//   --context   the context hook's threshold in tokens, set as PHASE_OWNER_CONTEXT (default 300000)
+//   --fable-override  sets FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable` (default off)
 //   --help, -h  prints this header and exits 0
 //
-// The process runs `--agent conductor` with `--permission-mode auto`, `--strict-mcp-config`, a
-// session id picked here and `--add-dir` the main checkout's tmp/worktrees/ (so a worker's Bash view of a file in its
-// unit worktree counts as a read for Edit), with CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 in its environment so it starts without
-// AGENTS.md (`claude -p --agent` ignores the agent file's `omitClaudeMd`), and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
-// so `claude -p` waits for a running worker instead of terminating after 600s. The conductor writes its phase report to tmp/state/full-runs/<name>-phase-<N>.md;
-// the process runs with `--output-format json`: its result object goes to tmp/logs/conduct-<name>-phase-<N>.json, and its
-// stderr and, at exit, its final text to tmp/logs/conduct-<name>-phase-<N>.log. When the process starts, one schema 2
-// line (scripts/lib/full-runs-line.ts) is appended to tmp/state/full-runs.jsonl: schema, role `phase`, story, epic
-// (`startFields`, scripts/lib/run-line.ts), the plan's file name under the key `proposal`, phase (as `phaseLabel`
-// spells it), phase_index and units_planned (the phase's place and unit count in the plan; absent when the plan does
-// not list it), rest, session, start and head_start. At exit that line is rewritten in place with: end, exit and
-// report (the report's path); the cost fields of the result (`parseResult`: cost_usd from `total_cost_usd`, turns,
-// api_ms, token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what
-// the session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
-// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents, and units: each of
-// the phase's planned units with its workers' count, dollars, output tokens and model); conductor_usd (`cost_usd` less
-// the subagents' dollars, which are priced from their transcripts); conductor_model (`conductorModel`: the conductor's
-// model, `opus` read as `fable` under --fable-override); and the report's outcome, units_done and verify
-// (`reportFields`). One result line is printed at exit:
+// The process runs `--agent phase-owner` with `--permission-mode auto`, `--strict-mcp-config`, a session id picked
+// here and `--add-dir` the main checkout's tmp/worktrees/ (so a leaf's Bash view of a file in its unit worktree counts
+// as a read for Edit). It runs with AGENTS.md, and its environment sets PHASE_OWNER_CONTEXT (the context hook,
+// scripts/hooks/context-threshold.mjs, acts only where it is set) and CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0, so
+// `claude -p` waits for a running leaf instead of terminating after 600s. The owner writes its phase report to
+// tmp/state/full-runs/<story>-phase-<N>.md, its first line `DONE`, `HANDOFF` or `PARKED`; the process runs with
+// `--output-format json`: its result object goes to tmp/logs/conduct-<story>-phase-<N>.json, and its stderr and, at
+// exit, its final text to tmp/logs/conduct-<story>-phase-<N>.log. When the process starts, one schema 2 line
+// (scripts/lib/full-runs-line.ts) is appended to tmp/state/full-runs.jsonl: schema, role `phase`, story, epic
+// (`startFields`, scripts/lib/run-line.ts), the story's file name under the key `proposal`, phase (as `phaseLabel`
+// spells it), phase_index (the phase's number), rest, handoff_fix (with --fix-handoff), session, start and
+// head_start. At exit that line is rewritten in place with: end, exit and report (the report's path); the cost fields
+// of the result (`parseResult`: cost_usd from `total_cost_usd`, the session's subagents included, turns, api_ms,
+// token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what the
+// session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
+// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); owner_model
+// (`ownerModel`: the owner's model, `opus` read as `fable` under --fable-override); and the report's outcome and
+// verify (`reportFields`). One result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
-// It exits 2 when the phase's wave holds more units than this machine's unit cap (`MAX_WORKERS`;
-// scripts/lib/unit-cap.ts), so a plan made where the cap is higher does not run out of memory here.
-// Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE and exits 2 with a
-// message when it is older, since an older Agent tool takes no `effort`.
+// It exits 2 when the story file is missing. Before it starts the process, the launcher checks `claude --version`
+// against MIN_CLAUDE and exits 2 with a message when it is older, since an older Agent tool takes no `effort`.
 // The launcher exits with the process's exit code, or 1 when the report is missing or was not written
 // during this run (a report older than the start counts as missing).
 import { spawn, spawnSync } from "node:child_process";
@@ -47,19 +48,23 @@ import { z } from "zod";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { phaseLabel } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
-import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
+import { handoffIssues } from "./lib/handoff-check.js";
+import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
-import { phaseUnitIds, phaseUnits, planPhases, reportOutcome, reportUnits, type RunPhase } from "./lib/run-queue-state.js";
-import { nextPhase } from "./lib/run-queue-life.js";
+import { reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
-import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { conductorUsd } from "./lib/session-agents.js";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
-/** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so units run at the plan's effort. */
+/** The oldest `claude` whose Agent tool takes `effort` in a `-p` process (2.1.285 does not), so subagents run at the effort asked. */
 export const MIN_CLAUDE = "2.1.332";
+
+/** The environment variable the context hook reads its threshold from (`THRESHOLD_ENV` of scripts/hooks/context-threshold.mjs). */
+export const CONTEXT_ENV = "PHASE_OWNER_CONTEXT";
+
+/** The context threshold with no `--context`, as the settings file's `contextThreshold` defaults (300k tokens). */
+export const DEFAULT_CONTEXT = 300000;
 
 /** Whether `claude --version` output names a version at or above `min`; false when it names none. */
 export function versionAtLeast(text: string, min: string): boolean {
@@ -71,36 +76,41 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type ConductArgs = { name: string; phase: string; rest: boolean; model: string; effort: string; fableOverride: boolean };
+export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; model: string; effort: string; context: number; fableOverride: boolean };
 
-const USAGE = "Usage: npm run conduct -- <plan> <phase> [--rest] [--model MODEL] [--effort LEVEL] [--fable-override]";
+const USAGE = "Usage: npm run conduct -- <story> <phase> [--rest] [--fix-handoff] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]";
 
 /** Parses the launcher's arguments; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): ConductArgs {
   const positional: string[] = [];
   let rest = false;
+  let fixHandoff = false;
   let fableOverride = false;
   let model = "opus";
   let effort = "high";
+  let context = DEFAULT_CONTEXT;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--rest") rest = true;
+    else if (arg === "--fix-handoff") fixHandoff = true;
     else if (arg === "--fable-override") fableOverride = true;
-    else if (arg === "--model" || arg === "--effort") {
+    else if (arg === "--model" || arg === "--effort" || arg === "--context") {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new Error(`${arg} needs a value\n${USAGE}`);
       if (arg === "--model") model = value;
-      else effort = value;
+      else if (arg === "--effort") effort = value;
+      else if (/^[1-9]\d*$/.test(value)) context = Number(value);
+      else throw new Error(`--context must be a whole number of tokens above 0, got ${value}\n${USAGE}`);
     } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
     else positional.push(arg);
   }
-  if (positional.length !== 2) throw new Error(`expected a plan and a phase, got ${positional.length} argument(s)\n${USAGE}`);
-  const [plan, phaseText] = positional as [string, string];
-  if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be the plan's name for it, a positive number or a label such as P5a, got ${phaseText}\n${USAGE}`);
+  if (positional.length !== 2) throw new Error(`expected a story and a phase, got ${positional.length} argument(s)\n${USAGE}`);
+  const [story, phaseText] = positional as [string, string];
+  if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be its number, a positive number such as 3, got ${phaseText}\n${USAGE}`);
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
-  const name = basename(plan).replace(/\.md$/, "");
-  if (!/^[a-z0-9][a-z0-9_-]*$/.test(name)) throw new Error(`not a plan file name: ${plan}`);
-  return { name, phase: phaseText, rest, model, effort, fableOverride };
+  const name = basename(story).replace(/\.md$/, "");
+  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error(`not a story id: ${story}`);
+  return { name, phase: phaseText, rest, fixHandoff, model, effort, context, fableOverride };
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -108,87 +118,70 @@ export function reportRel(name: string, phase: string): string {
   return tmpRel("state", "full-runs", `${name}-phase-${phase}.md`);
 }
 
+/** The repo-relative path of a story's handoff. */
+export function handoffRel(name: string): string {
+  return `${PLANS_ACTIVE_DIR}/${name}.md`;
+}
+
 /**
- * The one-line prompt the conductor starts from. It names the start time, because the background Bash call that runs
- * this launcher is killed at 2 hours: the conductor returns `PARTIAL` at the first unit boundary after 90 minutes.
+ * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
+ * its first edit; a later phase starts from it), a rest's note, a fix's issues, its session id, and its report's path.
+ * `issues` (with `--fix-handoff`) are the handoff check's issues now.
  */
-export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), last = false): string {
-  const what = args.rest ? `the rest of phase ${args.phase}` : `phase ${args.phase}`;
-  const settled = args.rest
-    ? ` A decision the user settled is recorded under Open decisions in the story's body, \`docs/backlog/stories/${args.name}.md\`, beside the epic.`
+export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = []): string {
+  const story = `${STORIES_DIR}/${args.name}.md`;
+  const handoff = handoffRel(args.name);
+  const report = `Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at ${started.toISOString()}.`;
+  if (args.fixHandoff) {
+    const check = `npm run -s handoff-check -- ${handoff} ${story}`;
+    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`. ${report}`;
+  }
+  const start =
+    args.phase === "1" && !args.rest
+      ? `No handoff exists yet: map the story and write the handoff at \`${handoff}\` before your first edit, with the decisions it leaves open.`
+      : `Start from the handoff at \`${handoff}\` and the commits before it.`;
+  const rest = args.rest
+    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.`
     : "";
-  const lands = last
-    ? " This phase is the plan's last, so the plan lands: do not consolidate it; `git rm` the plan and its run-state folder in the phase's last commit (`npm run -s procedure -- conducting#a-plan-that-lands` prints the rule)."
-    : "";
-  return `Carry out ${what} of \`${args.name}.md\` as a run's conductor.${settled} Your session id is \`${session}\`; write your report to \`${reportRel(args.name, args.phase)}\`. You started at ${started.toISOString()}.${lands}`;
+  return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest} ${report}`;
 }
 
 /**
- * Whether `phase` is the plan's last: no runnable phase follows it in `text`. The phase is matched to the plan's name
- * for it as `findPhase` does (`P2`, `p2` and `2` all name `**P2`); a phase the plan does not list is not its last.
- */
-export function isLastPhase(text: string, phase: string): boolean {
-  const phases = planPhases(text);
-  const found = phases[phaseIndex(phases, phase)];
-  if (!found) return false;
-  return nextPhase(phases, [], found.name) === undefined;
-}
-
-/** The index in `phases` of the phase `phase` names, matched as `findPhase` does (`P2`, `p2` and `2` all name `P2`); -1 when none. */
-function phaseIndex(phases: RunPhase[], phase: string): number {
-  const bare = (name: string): string => name.trim().replace(/^(phase\s*|p)/i, "").toLowerCase();
-  return phases.findIndex((p) => bare(p.name) === bare(phase));
-}
-
-/**
- * The plan fields of a conductor's start line: `phase_index`, the phase's 1-based place in the plan, and
- * `units_planned`, its units (wave and tail); empty when the plan does not list the phase. Consolidation deletes each
- * finished phase from the plan's list, so a numbered phase (`P<n>`, or a bare number) takes its place from its number,
- * and only another label takes its place in the list.
- */
-export function planFields(text: string, phase: string): Record<string, unknown> {
-  const phases = planPhases(text);
-  const i = phaseIndex(phases, phase);
-  if (i < 0) return {};
-  const numbered = /^\s*(?:phase\s*|p)?(\d+)\s*$/i.exec(phase);
-  return { phase_index: numbered ? Number(numbered[1]) : i + 1, units_planned: phaseUnits(phases[i]!) };
-}
-
-/**
- * The report fields of a conductor's exit line, from the report's text (null when the report is missing or was not
- * written during this run): `outcome` (`DONE` → `done`, `PARTIAL` → `partial`, `BLOCKED` → `stopped`, else `failed`),
- * `units_done` (its **Units:**) and `verify` (`pass` or `fail`, the last `verify: PASS` or `verify: FAIL` on its
- * **Checks** line, any case; null when that line names none). Only `outcome` when there is no report.
+ * The report fields of an owner's exit line, from the report's text (null when the report is missing or was not
+ * written during this run): `outcome` (`DONE` → `done`, `HANDOFF` → `handoff`, `PARKED` → `parked`; an older
+ * conductor's `PARTIAL` → `partial`, `BLOCKED` → `stopped`; else `failed`) and `verify` (`pass` or `fail`, the last
+ * `verify: PASS` or `verify: FAIL` on its **Checks** line, any case; null when that line names none). Only `outcome`
+ * when there is no report.
  */
 export function reportFields(text: string | null): Record<string, unknown> {
   if (text === null) return { outcome: "failed" };
-  const outcomes = { DONE: "done", PARTIAL: "partial", BLOCKED: "stopped" } as const;
+  const outcomes = { DONE: "done", HANDOFF: "handoff", PARKED: "parked", PARTIAL: "partial", BLOCKED: "stopped" } as const;
   const found = reportOutcome(text);
   const checks = /^.*Checks:?\**:?(.*)$/m.exec(text)?.[1] ?? "";
   const verdicts = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
   const last = verdicts.at(-1)?.[1]?.toLowerCase();
-  return { outcome: found ? outcomes[found] : "failed", units_done: reportUnits(text), verify: last === "pass" || last === "fail" ? last : null };
+  return { outcome: found ? outcomes[found] : "failed", verify: last === "pass" || last === "fail" ? last : null };
 }
 
 /**
  * The folder unit worktrees go in: the main checkout's `tmp/worktrees/` (scripts/unit-worktree.ts). From a run
  * worktree it lies outside the session's folder, where Claude Code does not count a Bash view of a file as a read, so
- * a worker's Edit after `sed -n` is refused as unread unless the folder is added with `--add-dir`.
+ * a leaf's Edit after `sed -n` is refused as unread unless the folder is added with `--add-dir`.
  */
 export function unitWorktreesDir(root: string): string {
   return join(mainCheckoutRoot(root), tmpRel("worktrees"));
 }
 
 /**
- * The `claude` arguments for one conductor process; `last` says the phase is the plan's last, and `units` is
- * the unit worktrees' folder (`unitWorktreesDir`), added to the session's folders so its workers' Bash views count as reads.
+ * The `claude` arguments for one phase owner's process; `units` is the unit worktrees' folder (`unitWorktreesDir`),
+ * added to the session's folders so its leaves' Bash views count as reads.
  */
-export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), last = false, units?: string): string[] {
+export function claudeArgs(args: ConductArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
   return [
     "-p",
-    buildPrompt(args, session, started, last),
+    buildPrompt(args, session, started, issues),
     "--agent",
-    "conductor",
+    "phase-owner",
     "--model",
     args.model,
     "--effort",
@@ -205,17 +198,25 @@ export function claudeArgs(args: ConductArgs, session: string, started: Date = n
 }
 
 /**
- * The conductor process's environment: this one's, with AGENTS.md and CLAUDE.md files turned off, and no ceiling
- * on how long `claude -p` waits for background tasks (by default it terminates after 600s, killing a running worker).
- * With `fableOverride` on it sets `FABLE_OVERRIDE=1`, which the Agent-tool hook reads to turn unit models `opus` into `fable`.
+ * The phase owner's environment: this one's, with the context hook's threshold (`PHASE_OWNER_CONTEXT`, `context`
+ * tokens) and no ceiling on how long `claude -p` waits for background tasks (by default it terminates after 600s,
+ * killing a running leaf). AGENTS.md stays on. With `fableOverride` on it sets `FABLE_OVERRIDE=1`, which the
+ * Agent-tool hook reads to turn subagent models `opus` into `fable`.
  */
-export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false): NodeJS.ProcessEnv {
-  return { ...env, CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
+export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false, context = DEFAULT_CONTEXT): NodeJS.ProcessEnv {
+  const { CLAUDE_CODE_DISABLE_CLAUDE_MDS: _off, ...kept } = env;
+  return { ...kept, [CONTEXT_ENV]: String(context), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
 }
 
-/** The phase line's `conductor_model` field: the conductor's model, `opus` read as `fable` when `fableOverride` is on. */
-export function conductorModel(args: Pick<ConductArgs, "model" | "fableOverride">): { conductor_model: string } {
-  return { conductor_model: args.fableOverride && args.model === "opus" ? "fable" : args.model };
+/** The phase line's `owner_model` field: the owner's model, `opus` read as `fable` when `fableOverride` is on. */
+export function ownerModel(args: Pick<ConductArgs, "model" | "fableOverride">): { owner_model: string } {
+  return { owner_model: args.fableOverride && args.model === "opus" ? "fable" : args.model };
+}
+
+/** A phase's number, `phase_index` on its line: `3` for `3` (an older plan's `P3` too); absent when it names none. */
+export function phaseIndex(phase: string): { phase_index?: number } {
+  const n = /^\s*(?:phase\s*|p)?(\d+)\s*$/i.exec(phase);
+  return n ? { phase_index: Number(n[1]) } : {};
 }
 
 /** Appends the start line of a run to the JSONL file. */
@@ -374,22 +375,14 @@ async function main(): Promise<void> {
     console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
-  const plan = planFile(REPO_ROOT, args.name);
-  if (!plan) {
-    console.error(`conduct: no plan ${args.name}.md in ${PLAN_DIRS.map((dir) => `${dir}/`).join(" or ")}`);
+  const story = storyFile(REPO_ROOT, args.name);
+  if (!existsSync(story)) {
+    console.error(`conduct: no story ${args.name}.md in ${STORIES_DIR}/`);
     process.exit(2);
   }
-  let last = false;
-  let text: string | null = null;
-  try {
-    text = readFileSync(plan, "utf8");
-    const capped = phaseOverCap(text, args.phase, unitCap());
-    last = isLastPhase(text, args.phase);
-    if (capped) throw new Error(`${capped}; run it where ${UNIT_CAP_ENV} is higher, or replan the phase`);
-  } catch (e) {
-    console.error(`conduct: ${(e as Error).message}`);
-    process.exit(2);
-  }
+  // A fix names the handoff check's issues as they stand now.
+  const handoff = planFile(REPO_ROOT, args.name);
+  const issues = args.fixHandoff ? (handoff === null ? [`there is no handoff at \`${handoffRel(args.name)}\``] : handoffIssues(REPO_ROOT, readFileSync(handoff, "utf8"), readFileSync(story, "utf8"))) : [];
   const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
   if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
     const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
@@ -411,15 +404,16 @@ async function main(): Promise<void> {
     ...startFields(REPO_ROOT, args.name, "phase"),
     proposal: `${args.name}.md`,
     phase: phaseLabel(args.phase),
-    ...(text === null ? {} : planFields(text, args.phase)),
+    ...phaseIndex(args.phase),
     rest: args.rest,
+    ...(args.fixHandoff ? { handoff_fix: true } : {}),
     session,
     start: start.toISOString(),
     head_start: headStart,
   });
   const units = unitWorktreesDir(REPO_ROOT);
   mkdirSync(units, { recursive: true });
-  const child = spawn("claude", claudeArgs(args, session, start, last, units), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride), stdio: ["ignore", jsonFd, logFd] });
+  const child = spawn("claude", claudeArgs(args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride, args.context), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {
@@ -435,8 +429,7 @@ async function main(): Promise<void> {
   const lineStats = sessionLineStats(REPO_ROOT, headStart);
   const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
   const output = finishOutput(json, log);
-  const unitIds = text === null ? [] : phaseUnitIds(text, args.phase);
-  const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT), unitIds });
+  const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) });
   recordEnd(runs, session, {
     end: end.toISOString(),
     exit,
@@ -444,8 +437,7 @@ async function main(): Promise<void> {
     ...output,
     ...lineStats,
     ...ends,
-    ...conductorUsd(output.cost_usd, ends.agents),
-    ...conductorModel(args),
+    ...ownerModel(args),
     ...reportFields(ok ? readFileSync(report, "utf8") : null),
   });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));

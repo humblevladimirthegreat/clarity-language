@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PreToolUse hook on Bash: deny starting, resuming, stopping or reloading the runner (`scripts/run-queue.ts`). The runner runs for
- * days and starts its own `claude -p` planners and conductors, so the user starts it from a terminal: a session's
+ * days and starts its own `claude -p` phase owners, so the user starts it from a terminal: a session's
  * Bash call is killed after two hours and would take the runner with it. Wired in .claude/settings.json; the rule is
  * in docs/meta/procedures/queues.md (starting, stopping, resuming).
  *
@@ -27,8 +27,8 @@
  * quotes are blanked, so that a heredoc, a quoted string or a backticked path inside quotes (a commit message, a
  * `grep "a\|b"` pattern) is never read as a command; `$(…)` and backticks outside quotes still split.
  *
- * Also denied, since the running runner reads every setting from it (planner, checker, phase price, limits, stop and
- * reload): a write to the runner's settings file (`tmp/state/queues/runner.settings.json`), by Edit, Write or
+ * Also denied, since the running runner reads every setting from it (owner, checker, phase cap, context threshold,
+ * limits, stop and reload): a write to the runner's settings file (`tmp/state/queues/runner.settings.json`), by Edit, Write or
  * MultiEdit, or by a Bash command that names the file and is not a plain read (`cat`, `head`, `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>`
  * redirect). Wired on Bash and on Edit|Write|MultiEdit.
  *
@@ -233,7 +233,7 @@ export const REASON =
 
 export const SETTINGS_REASON =
   "The runner's settings file (tmp/state/queues/runner.settings.json) steers the runner: its " +
-  "planner, checker, ceiling, stories left, reload and skipRetro are the user's to set. Give the user the " +
+  "owner, checker, phaseCap, contextThreshold, ceiling, stories left, reload and skipRetro are the user's to set. Give the user the " +
   "edit, or the `npm run run-queue` command (`--stop`, `--reload`, or a launch flag), from " +
   "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 

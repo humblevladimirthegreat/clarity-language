@@ -38,8 +38,8 @@ export type ParkView = { on: "story" | "epic"; park: Park };
 
 /**
  * A story under way in one of the runner's slots: `epic` is the epic's file name, null for a lone story; `status` is
- * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
- * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
+ * null when its story file does not parse; `phase` is null before the first phase; `phases` is the phases begun, empty
+ * before its take-up; `held` is null unless its state holds it; `step` is the end-of-story step the
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
  * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`; `since` is when it entered its
  * current stage (`stageSince`), null when nothing records it. For an idle story
@@ -467,11 +467,11 @@ function lockLine(status: RunnerStatus): string {
 
 /**
  * A log the UI may show, one of four kinds: the runner's own (`runner`), a merge's optimize log in the main
- * checkout (`optimize/<id>`), a cloud story's watcher log (`cloud/<id>`), and a phase's conductor log in an existing
- * run worktree (`conductor/<id>/<phase>`).
+ * checkout (`optimize/<id>`), a cloud story's watcher log (`cloud/<id>`), and a phase owner's log in an existing
+ * run worktree (`phase/<id>/<phase>`).
  * `mtime` is an ISO time; `path` is the file, which the server never sends.
  */
-export type LogEntry = { name: string; kind: "runner" | "optimize" | "cloud" | "conductor"; label: string; size: number; mtime: string; path: string };
+export type LogEntry = { name: string; kind: "runner" | "optimize" | "cloud" | "phase"; label: string; size: number; mtime: string; path: string };
 
 function entry(path: string, name: string, kind: LogEntry["kind"], label: string): LogEntry {
   const stat = statSync(path);
@@ -503,7 +503,7 @@ export function listLogs(root: string): LogEntry[] {
     for (const file of files(logs)) {
       if (!file.startsWith(prefix) || !file.endsWith(".log") || file.length <= prefix.length + 4) continue;
       const phase = file.slice(prefix.length, -4);
-      out.push(entry(join(logs, file), `conductor/${id}/${phase}`, "conductor", `${id} phase ${phase}`));
+      out.push(entry(join(logs, file), `phase/${id}/${phase}`, "phase", `${id} phase ${phase}`));
     }
   }
   out.sort((a, b) => b.mtime.localeCompare(a.mtime) || a.name.localeCompare(b.name));

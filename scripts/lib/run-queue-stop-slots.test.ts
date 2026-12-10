@@ -1,11 +1,11 @@
-// The one graceful stop with two slots, a signal, a failure stop and a reload asked mid-planning.
+// The one graceful stop with two slots, a signal, a failure stop and a reload asked mid-take-up.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { parseSettings } from "./run-queue-settings.ts";
-import { addLone, limitsOf, world, type World } from "./run-queue-world.ts";
+import { limitsOf, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -20,11 +20,13 @@ async function pending(p: Promise<unknown>): Promise<boolean> {
   return (await Promise.race([p, Promise.resolve(mark)])) === mark;
 }
 
-/** A world with `parallel` 2 whose backlog holds lone stories `one` and `two`, each planning two phases. */
+/**
+ * A world with `parallel` 2 whose backlog holds lone stories `one` and `two`, each run in two phases: each has a
+ * Definition of Done, so the handoff of its first phase passes the handoff check.
+ */
 function twoSlots(): World {
   const w = world([], { settings: { parallel: 2 } });
-  addLone(w, "one", 1);
-  addLone(w, "two", 2);
+  for (const [i, id] of ["one", "two"].entries()) putStory(w.root, storyOf(id, { epic: null, priority: i + 1, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n` }));
   w.usage = [10];
   return w;
 }
@@ -50,37 +52,37 @@ function noRecord(w: World, ids: string[]): void {
 describe("the graceful stop with two slots", () => {
   it("stories 0 sets both slots down at their next boundaries with no record, and a plain launch carries both on", async () => {
     const w = twoSlots();
-    const releaseOne = w.gate("one", "P1");
-    const releaseTwo = w.gate("two", "P1");
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
     w.limits = limitsOf({ ceiling: 98, stories: 0 }, { parallel: 2 });
     releaseTwo();
-    const twoEnd = "run-queue: the run was stopped on request (stories 0 in the settings file), 0 stories merged; two goes on at phase P2";
+    const twoEnd = "run-queue: the run was stopped on request (stories 0 in the settings file), 0 stories merged; two goes on at phase 2";
     await until(() => plain(w).includes(twoEnd));
     assert.ok(await pending(run), "the run waits for one's running phase");
-    assert.deepEqual(w.phases, ["two:P1"]);
+    assert.deepEqual(w.phases, ["two:1"]);
     releaseOne();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(plain(w).includes("run-queue: the run was stopped on request (stories 0 in the settings file), 0 stories merged; one goes on at phase P2"), w.lines.join("\n"));
-    assert.deepEqual(w.phases, ["two:P1", "one:P1"]);
+    assert.ok(plain(w).includes("run-queue: the run was stopped on request (stories 0 in the settings file), 0 stories merged; one goes on at phase 2"), w.lines.join("\n"));
+    assert.deepEqual(w.phases, ["two:1", "one:1"]);
     assert.deepEqual(w.merges, []);
-    for (const id of ["one", "two"]) assert.equal(w.story(id).phase, "P2", `${id} is set down before P2`);
+    for (const id of ["one", "two"]) assert.equal(w.story(id).phase, "2", `${id} is set down before phase 2`);
     noRecord(w, ["one", "two"]);
     assert.equal(storiesIn(w), 0, "the runner leaves the user's 0 as it is");
-    // The next launch, with the 0 taken back as main() does, starts each at P2 and runs no P1 again.
+    // The next launch, with the 0 taken back as main() does, starts each at phase 2 and runs no phase 1 again.
     w.limits = limitsOf({ ceiling: 98 }, { parallel: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.deepEqual(w.phases.slice(2).sort(), ["one:P2", "two:P2"]);
+    assert.deepEqual(w.phases.slice(2).sort(), ["one:2", "two:2"]);
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
   });
 
   it("stories 1 with two under way: the first merge brings it to 0 and the other slot is set down at its next boundary", async () => {
     const w = twoSlots();
-    const releaseOne = w.gate("one", "P1");
-    const releaseTwo = w.gate("two", "P1");
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
     w.limits = limitsOf({ ceiling: 98, stories: 1 }, { parallel: 2 });
     releaseOne();
     await until(() => w.merges.includes("one"));
@@ -89,9 +91,9 @@ describe("the graceful stop with two slots", () => {
     releaseTwo();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one"]);
-    assert.ok(plain(w).includes("run-queue: 1 story merged, no story left in the stories limit; two goes on at phase P2"), w.lines.join("\n"));
-    assert.deepEqual(w.phases.filter((p) => p.startsWith("two:")), ["two:P1"]);
-    assert.equal(w.story("two").phase, "P2");
+    assert.ok(plain(w).includes("run-queue: 1 story merged, no story left in the stories limit; two goes on at phase 2"), w.lines.join("\n"));
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("two:")), ["two:1"]);
+    assert.equal(w.story("two").phase, "2");
     assert.equal(w.story("one").status, "done");
     noRecord(w, ["two"]);
   });
@@ -102,21 +104,21 @@ describe("a signal", () => {
     const w = twoSlots();
     w.limits = limitsOf({ ceiling: 98, stories: 3 }, { parallel: 2 });
     const before = w.limits;
-    const releaseOne = w.gate("one", "P1");
-    const releaseTwo = w.gate("two", "P1");
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
     // The first phase to end turns the signal on, as the runner's first SIGINT or SIGTERM does.
     w.signalAfterPhase = 1;
     releaseTwo();
-    const twoEnd = "run-queue: the run was stopped on request (a signal), 0 stories merged; two goes on at phase P2";
+    const twoEnd = "run-queue: the run was stopped on request (a signal), 0 stories merged; two goes on at phase 2";
     await until(() => plain(w).includes(twoEnd));
     assert.ok(await pending(run), "the run waits for one's running phase");
     releaseOne();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(plain(w).includes("run-queue: the run was stopped on request (a signal), 0 stories merged; one goes on at phase P2"), w.lines.join("\n"));
-    assert.deepEqual(w.phases, ["two:P1", "one:P1"]);
-    for (const id of ["one", "two"]) assert.equal(w.story(id).phase, "P2");
+    assert.ok(plain(w).includes("run-queue: the run was stopped on request (a signal), 0 stories merged; one goes on at phase 2"), w.lines.join("\n"));
+    assert.deepEqual(w.phases, ["two:1", "one:1"]);
+    for (const id of ["one", "two"]) assert.equal(w.story(id).phase, "2");
     noRecord(w, ["one", "two"]);
     // The signal changes nothing in the file: its stories reads 0 in this process only.
     assert.equal(w.limits, before, "the settings file is not written");
@@ -152,14 +154,14 @@ describe("a failure stop", () => {
     const usage = w.deps.usage;
     w.deps.usage = () => null;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before planning");
+    assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before the run");
     const sent = w.store.events({ kind: "story", id: "alpha" }).map((e) => [e.by, e.command]);
-    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before planning" }], "the stop is the last command sent");
+    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before the run" }], "the stop is the last command sent");
     assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
     w.deps.usage = usage;
     // A plain launch leaves the stopped story as it is.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before planning); answer it, then run again with --resume")), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before the run); answer it, then run again with --resume")), w.lines.join("\n"));
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
     assert.equal(w.story("alpha").status, "done");
@@ -167,26 +169,26 @@ describe("a failure stop", () => {
   });
 });
 
-describe("a reload asked mid-planning", () => {
-  it("waits for the next phase boundary: the plan is accepted first, and the reloaded run does not plan again", async () => {
+describe("a reload asked mid-take-up", () => {
+  it("waits for the next boundary: the take-up is recorded first, and the reloaded run does not take the story up again", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
-    w.planHook = () => {
-      w.limits = limitsOf({ ceiling: 98, reload: true });
+    // The user asks for a reload while the take-up catches the run worktree up with main.
+    w.gitHook = (cwd, args) => {
+      if (cwd === w.deps.worktree("alpha") && args[0] === "merge" && args[1] === "--ff-only") w.limits = limitsOf({ ceiling: 98, reload: true });
       return null;
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT, w.lines.join("\n"));
     assert.ok(w.lines.includes("run-queue: reload in the settings file; starting again before alpha the run"), w.lines.join("\n"));
-    // The plan check ran, and the plan was accepted, before the reload.
-    assert.ok(w.lines.includes("run-queue: alpha plan check round 1: pass"), w.lines.join("\n"));
+    // The take-up was recorded before the reload.
     assert.equal(w.story("alpha").status, "planned");
     assert.equal(w.story("alpha").stop, undefined);
     assert.deepEqual(w.phases, []);
-    w.planHook = null;
+    w.gitHook = null;
     w.limits = limitsOf({ ceiling: 98 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.equal(w.agents.filter((a) => a.role === "planner").length, 1, "the reloaded run does not plan again");
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.equal(w.lines.filter((l) => l === "run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story").length, 1, "the reloaded run does not take alpha up again");
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.equal(w.story("alpha").status, "done");
   });
 });

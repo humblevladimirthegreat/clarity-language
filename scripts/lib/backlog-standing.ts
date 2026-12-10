@@ -12,7 +12,6 @@ import { join } from "node:path";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
-import { phaseUnits, planPhases } from "./run-queue-state.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -242,22 +241,10 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
 
 /**
  * The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming
- * it, and `size`, the units of its refill plan (`refillUnits`).
+ * it, and `size`, its forecast in phases (null: one phase).
  */
 export function refillFileFront(epic: string, size: number | null = null): Omit<StoryFile, "id" | "body" | "done"> {
   return { epic: null, standing: md(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
-}
-
-/** The units of every phase of epic `epic`'s refill plan (`refillPlanText`); null when it has no `## Refill` section or names no unit. */
-export function refillUnits(epic: string, epicText: string): number | null {
-  let text;
-  try {
-    text = refillPlanText(epic, epicText, "refill", "today");
-  } catch {
-    return null;
-  }
-  const units = planPhases(text).reduce((sum, p) => sum + phaseUnits(p), 0);
-  return units > 0 ? units : null;
 }
 
 /** A refill story of standing epic `epic` as the backlog reads one just written: `refillFileFront`, `todo`, with no priority. */
@@ -272,20 +259,4 @@ export function refillId(epic: string, date: string, taken: Iterable<string> = [
   let id = base;
   for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
   return id;
-}
-
-/**
- * The plan file of refill story `story` of epic `epic`, from the epic's text (`docs/meta/procedures/planning.md#what-a-plan-holds`):
- * the title, **Status:**, **Epic:** `` `<epic>` (refill) `` and the epic's **Decisions:** line when it has one, then
- * `## Implementation plan` holding the subsections of the epic's `## Refill` section, `{story}` filled in. Throws when
- * the epic has no `## Refill` section.
- */
-export function refillPlanText(epic: string, epicText: string, story: string, date: string): string {
-  const section = h2Section(epicText, "Refill");
-  if (!section) throw new Error(`epic \`${md(epic)}\` has no \`## Refill\` section`);
-  const title = epicText.match(/^#\s+(.*?)\s*$/m)?.[1] ?? md(epic);
-  const decisions = epicText.match(/^\*\*Decisions:\*\*.*$/m)?.[0];
-  const body = section.join("\n").replaceAll("{story}", story).trim();
-  const header = [`# ${title}: refill \`${story}\``, `**Status:** READY, ${date}.`, `**Epic:** \`${md(epic)}\` (refill)`, ...(decisions ? [decisions] : [])];
-  return `${header.join("\n\n")}\n\n## Implementation plan\n\n${body}\n`;
 }

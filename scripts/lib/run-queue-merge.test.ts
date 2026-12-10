@@ -533,7 +533,7 @@ describe("merge: a finished epic", () => {
 });
 
 describe("runPhases: finishing only on evidence", () => {
-  /** A world whose story alpha is running its plan's last phase P2, with `finished`, and no plan left in its run worktree. */
+  /** A world whose story alpha is running its phase P2, with `finished`, and no handoff in its run worktree. */
   function running(finished: string[]): { w: World; tr: QueueRun } {
     const w = world(["alpha"]);
     seedState(w.root, "alpha", { phases: ["P1", "P2"], phase: "P2", finished }, "running");
@@ -548,14 +548,6 @@ describe("runPhases: finishing only on evidence", () => {
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "running");
     assert.equal(alpha.stop!.reason, "the run worktree wt/alpha is missing");
-  });
-
-  it("stops a running story whose plan is gone with a phase of its accepted plan not finished, and leaves it running", async () => {
-    const { w, tr } = running(["P1"]);
-    await assert.rejects(runPhases(tr, "alpha"));
-    const alpha = w.story("alpha");
-    assert.equal(alpha.status, "running");
-    assert.equal(alpha.stop!.reason, "the plan is gone from the run worktree, but phase P2 of the accepted plan is not finished");
   });
 
   it("moves a story to finishing once its worktree is there and its phases are finished", async () => {

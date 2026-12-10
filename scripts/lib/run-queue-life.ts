@@ -11,7 +11,6 @@
 import { relative } from "node:path";
 import { z } from "zod";
 
-import { assertNever } from "./assert-never.ts";
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import {
   type Answer,
@@ -31,7 +30,7 @@ import {
   stopSchema,
 } from "./backlog-schemas.ts";
 import { storyFile, storyStateFile } from "./plan-paths.ts";
-import type { PhaseCost, RunPhase, StepCost } from "./run-queue-state.ts";
+import type { PhaseCost, StepCost } from "./run-queue-state.ts";
 
 type Refill = z.infer<typeof refillSchema>;
 
@@ -40,7 +39,7 @@ type Refill = z.infer<typeof refillSchema>;
 
 /**
  * What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, how
- * many stops were recorded, and the carryover story the planner handed back.
+ * many stops were recorded, and, on an older story, the carryover story its planner handed back.
  */
 const history = {
   spent: z.array(stepCostSchema).optional(),
@@ -50,13 +49,13 @@ const history = {
   carryover: z.string().optional(),
 };
 
-/** A hold made at planning, which a story keeps until it lifts, into its merge: never a drift hold. */
+/** A hold made before the run (a footprint hold; `overlaps` on an older story's planning), which a story keeps until it lifts, into its merge: never a drift hold. */
 const planHeld = heldSchema(["footprint", "overlaps"]).optional();
 
-/** Not planned yet. A stop, a park, or a hold the footprint check made before the plan was accepted, may be on it. */
+/** Not taken up yet. A stop, a park, or a hold may be on it. */
 const todoSchema = z.strictObject({ status: z.literal("todo"), ...history, stop: stopSchema.optional(), park: parkSchema.optional(), held: planHeld });
 
-/** Planned, not started: its phases and the first to run; trimmed once when the plan budget check cut it. */
+/** Taken up, not started: its phases (`["1"]`) and the first to run. `small` and `trimmed` are an older story's. */
 const plannedSchema = z.strictObject({
   status: z.literal("planned"),
   ...history,
@@ -70,7 +69,7 @@ const plannedSchema = z.strictObject({
   held: planHeld,
 });
 
-/** Its phases under way: the phase to run, whether it was started before (`rest`), and the phases finished. */
+/** Its phases under way: the phases begun so far, the phase to run, whether it was started before (`rest`), and the phases finished. */
 const runningSchema = z.strictObject({
   status: z.literal("running"),
   ...history,
@@ -258,10 +257,9 @@ function defined<T extends object>(value: T): T {
 }
 
 /**
- * A todo story planned, or a planned one planned again (a recheck, a trim): its phases, the first to run as a fresh
- * phase, and whether the plan is a small one. Its history, stop, park and hold stay, and a plan trimmed before stays trimmed.
- * `carryover`, the id of the carryover story the planner handed back, is recorded; a replan that hands nothing back
- * keeps the one recorded before.
+ * A todo story taken up (`phases: ["1"]`), or a planned one taken up again: its phases, the first to run as a fresh
+ * phase. Its history, stop, park and hold stay. `small` and `carryover` are an older planner's, which old events
+ * still replay: a carryover recorded before is kept, and a plan trimmed before stays trimmed.
  */
 export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean; carryover?: string | undefined }): StoryRun<Planned> {
   const first = plan.phases[0];
@@ -363,9 +361,10 @@ export function addFinished(run: StoryRun<Running>, name: string): StoryRun<Runn
   return withLife(run, { ...run.life, finished: [...run.life.finished, name] });
 }
 
-/** Story `run` to run phase `name` next, as a fresh phase. */
+/** Story `run` to run phase `name` next, as a fresh phase: a name not yet in its `phases` is appended there (the next phase after a handoff). */
 export function toPhase(run: StoryRun<Running>, name: string): StoryRun<Running> {
-  return withLife(run, { ...run.life, phase: name, rest: false });
+  const phases = run.life.phases.includes(name) ? run.life.phases : [...run.life.phases, name];
+  return withLife(run, { ...run.life, phases, phase: name, rest: false });
 }
 
 /** Story `run`'s phase started, so a later pass resumes it (`--rest`) rather than starting it fresh. */
@@ -378,7 +377,7 @@ export function addCost(run: StoryRun<Running>, cost: PhaseCost): StoryRun<Runni
   return withLife(run, { ...run.life, costs: [...(run.life.costs ?? []), { ...cost }] });
 }
 
-/** Story `run`'s plan trimmed, so a second miss of the plan budget check stops instead. */
+/** Story `run`'s plan trimmed (an older planner's event, which old stores still replay). */
 export function markTrimmed(run: StoryRun<Planned>): StoryRun<Planned> {
   return withLife(run, { ...run.life, trimmed: true });
 }
@@ -490,30 +489,4 @@ export function backlogProblems(runs: StoryRun[]): string[] {
   for (const run of open) if (run.life.takenUp !== undefined) stamps.set(run.life.takenUp, [...(stamps.get(run.life.takenUp) ?? []), run.id]);
   for (const [at, ids] of stamps) if (ids.length > 1) problems.push(`takenUp ${at} is shared by ${ids.join(", ")}`);
   return problems;
-}
-
-/**
- * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
- * alone. A folded `Done` bullet is not.
- */
-export function runnable(p: RunPhase): boolean {
-  switch (p.kind) {
-    case "units":
-    case "conductor":
-      return true;
-    case "folded":
-      return false;
-    default:
-      return assertNever(p, "phase kind");
-  }
-}
-
-/**
- * The phase to run next, of `phases` as `planPhases` gives them: the first `runnable` one whose name is not in
- * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
- * this story finished is never taken again (`runner-skips-finished-phases.md`).
- */
-export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
-  const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
-  return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }

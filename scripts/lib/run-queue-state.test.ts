@@ -7,79 +7,17 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportIncidents, reportOutcome, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
-import { nextPhase, runnable } from "./run-queue-life.ts";
-
-/**
- * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the
- * folded `Done` bullet reads as a phase P1 with no units, which made the runner relaunch P1.
- */
-const FOLDED = `### Phases
-
-- **P1 Surveys** and **P2 The four row files.** Done 2026-12-05. What they settled is under *Settled in P1 and P2*.
-- **P3 The engines and the end.** Units: E1, E2.
-`;
-
-/**
- * The `### Phases` section of `who-knows-what.md` after its P2: the conductor dropped P3's units, leaving the end as a
- * phase its conductor does alone, which the runner read as no phase left.
- */
-const END_ALONE = `### Phases
-
-- **P3 The end.** No unit: the conductor does [the end](#the-end). This is the last phase.
-`;
-
-/** A plain plan of three phases of two units each. */
-const THREE = ["### Phases", "", ...[1, 2, 3].map((n) => `- **P${n}, part ${n}.** Units: U${n}a, U${n}b.`), ""].join("\n");
 
 describe("run-queue-state", () => {
-  it("reads the folded Done bullet as a folded phase", () => {
-    assert.deepEqual(planPhases(FOLDED), [
-      { name: "P1", kind: "folded" },
-      { name: "P3", kind: "units", units: 2, wave: 2 },
-    ]);
-  });
-
-  it("skips a phase with no units and the phases the story finished", () => {
-    const phases = planPhases(FOLDED);
-    assert.equal(nextPhase(phases, ["P1", "P2"])?.name, "P3");
-    assert.equal(nextPhase(phases, ["P2"])?.name, "P3");
-    assert.equal(nextPhase(phases, ["P1", "P2", "P3"]), undefined);
-  });
-
-  it("runs a phase that says it has no unit", () => {
-    const phases = planPhases(END_ALONE);
-    assert.deepEqual(phases, [{ name: "P3", kind: "conductor" }]);
-    assert.equal(nextPhase(phases, ["P1", "P2"])?.name, "P3");
-    assert.equal(nextPhase(phases, ["P1", "P2", "P3"]), undefined);
-  });
-
-  it("takes only the phases past `after` when the list holds it, else from the start", () => {
-    const phases = planPhases(THREE);
-    assert.deepEqual(
-      phases.map((p) => [phaseUnits(p), phaseWave(p)]),
-      [
-        [2, 2],
-        [2, 2],
-        [2, 2],
-      ],
-    );
-    assert.equal(nextPhase(phases, [], "P1")?.name, "P2");
-    assert.equal(nextPhase(phases, [], "P0")?.name, "P1");
-    assert.equal(nextPhase(phases, ["P1"])?.name, "P2");
-  });
-
-  it("reads a phase with no wave but a tail as one with units, its wave 0", () => {
-    const phases = planPhases(["### Phases", "", "- **P1 The end.** No wave; Tail: S1.", ""].join("\n"));
-    assert.deepEqual(phases, [{ name: "P1", kind: "units", units: 1, wave: 0 }]);
-    assert.equal(nextPhase(phases)?.name, "P1");
-  });
-
-  it("refuses a phase kind it does not know, as from a cast", () => {
-    const odd = { name: "P1", kind: "odd" } as unknown as RunPhase;
-    assert.throws(() => runnable(odd), /unexpected phase kind: .*odd/);
-    assert.throws(() => phaseUnits(odd), /unexpected phase kind/);
+  it("reads an owner's first-line outcome, bold or in backticks, and an older conductor's Outcome field", () => {
+    assert.equal(reportOutcome("HANDOFF\n\n- Incidents: none\n"), "HANDOFF");
+    assert.equal(reportOutcome("**DONE**: the Definition of Done holds.\n"), "DONE");
+    assert.equal(reportOutcome("`PARKED`\n## Open decisions\n"), "PARKED");
+    assert.equal(reportOutcome("# Phase 2\n\n**Outcome:** PARTIAL\n"), "PARTIAL");
+    assert.equal(reportOutcome("- Outcome: BLOCKED\n"), "BLOCKED");
+    assert.equal(reportOutcome("Phase 1 went well.\n"), null);
   });
 
   it("gives a story's cost in dollars, a step's own whether or not it shared the window", () => {
@@ -157,6 +95,6 @@ describe("the dirty check after a phase", () => {
       return { ok: true, out: args[1] === "--short" ? ' M "src/a b.ts"\n?? src/new.ts\n' : " M src/a b.ts\0?? src/new.ts\0" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.equal(w.story("alpha").stop!.reason, "the run worktree is dirty after phase P1: src/a b.ts, src/new.ts");
+    assert.equal(w.story("alpha").stop!.reason, "the run worktree is dirty after phase 1: src/a b.ts, src/new.ts");
   });
 });

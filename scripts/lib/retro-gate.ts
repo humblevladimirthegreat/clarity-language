@@ -1,5 +1,5 @@
-// The retro gate: whether a story's retro (and the optimize after it) runs, or is skipped because the story was small
-// (its planner marked it `small`) and nothing unusual happened. The runner's retro step calls it, in the local runner
+// The retro gate: whether a story's retro (and the optimize after it) runs, or is skipped because the story was done
+// in one phase and nothing unusual happened. The runner's retro step calls it, in the local runner
 // and in the cloud session alike. It takes plain values and imports nothing at all, not even as a type, so the runner
 // UI may bundle it.
 
@@ -7,12 +7,12 @@
 export type GateReport = { phase: string; outcome: string | null; incidents: string | null };
 
 /**
- * What the gate reads of a story: whether it is small (its life record's `small` flag), its `spent` entries (every
- * step before the retro), the stops recorded during the run (`stops`, 0 when none), whether the planner handed back a
- * carryover, and the phase reports found.
+ * What the gate reads of a story: how many phases it ran (its life record's `phases`), its `spent` entries (every
+ * step before the retro), the stops recorded during the run (`stops`, 0 when none), whether an older story's planner
+ * handed back a carryover, and the phase reports found.
  */
 export type GateInput = {
-  small: boolean;
+  phases: number;
   spent: readonly { step: string; usd?: number | undefined }[];
   stops: number;
   carryover: boolean;
@@ -29,17 +29,17 @@ export type GateSettings = { skipRetro: boolean };
 export type GateVerdict = { kind: "run"; why: string } | { kind: "skip"; reason: string; log: string };
 
 /**
- * Whether a story's retro runs, by the first that holds: `skipRetro` skips it; a story that is not small runs it; a
- * recorded stop, a step name twice in `spent`, a `phase <name>` step with no report, a report whose outcome is not
- * `DONE` or whose `Incidents:` is missing or other than `none`, or a carryover runs it. Else the story was small and
- * quiet and the retro is skipped.
+ * Whether a story's retro runs, by the first that holds: `skipRetro` skips it; a story that ran more than one phase
+ * runs it; a recorded stop, a step name twice in `spent`, a `phase <name>` step with no report, a report whose
+ * outcome is not `DONE` or whose `Incidents:` is missing or other than `none`, or an older planner's carryover runs it. Else the
+ * story was done in one phase without incident and the retro is skipped.
  */
 export function retroGate(input: GateInput, settings: GateSettings): GateVerdict {
   if (settings.skipRetro) return { kind: "skip", reason: "skipRetro", log: "skipRetro in the settings file" };
-  if (!input.small) return { kind: "run", why: "not a small story" };
+  if (input.phases > 1) return { kind: "run", why: `${input.phases} phases ran` };
   const unusual = unusualSignal(input);
   if (unusual !== null) return { kind: "run", why: unusual };
-  return { kind: "skip", reason: "small story, no incident", log: "small story, no incident" };
+  return { kind: "skip", reason: "one phase, no incident", log: "done in one phase, no incident" };
 }
 
 /** The first unusual thing in a story's run, said as why the retro runs, or null when nothing unusual happened. */
@@ -60,6 +60,6 @@ function unusualSignal(input: GateInput): string | null {
     if (report.incidents === null) return `phase ${report.phase}'s report has no Incidents line`;
     if (report.incidents.trim().toLowerCase() !== "none") return `phase ${report.phase}'s report names incidents: ${report.incidents.trim()}`;
   }
-  if (input.carryover) return "the planner handed back a carryover";
+  if (input.carryover) return "an older planner handed back a carryover";
   return null;
 }

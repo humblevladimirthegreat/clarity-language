@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { parseDecisions } from "./backlog-decisions.ts";
-import { phaseDecisions, settledStatusLine } from "./run-queue-blocked.ts";
+import { phaseDecisions } from "./run-queue-blocked.ts";
 
 const DECISIONS = ["1. **Copy or cherry-pick?**", "   - (a) copy the files.", "   - (b) cherry-pick the commit.", "", "   **Recommendation:** (a)."].join("\n");
 
@@ -36,22 +36,5 @@ describe("phaseDecisions", () => {
 
   it("still gives one decision with no report", () => {
     assert.deepEqual(phaseDecisions(null), fromBlocked("The phase returned BLOCKED and its report names no blocker"));
-  });
-});
-
-describe("settledStatusLine", () => {
-  it("appends the restart note to the Status line, before its closing period", () => {
-    const plan = "# Plan\n\n**Status:** READY, 2026-12-06; stopped at P1.\n\n## Phases\n";
-    const clause = "; 2026-12-07: the user's decisions are answered in the backlog's store (`npm run backlog -- show x`), and phase P1 restarts with --rest at the point this line names";
-    assert.equal(settledStatusLine(plan, "x", "P1", "2026-12-07"), `# Plan\n\n**Status:** READY, 2026-12-06; stopped at P1${clause}.\n\n## Phases\n`);
-  });
-
-  it("says the next phase starts fresh when the plan no longer lists the parked one", () => {
-    const clause = "; 2026-12-07: the user's decisions are answered in the backlog's store (`npm run backlog -- show x`), and phase P2 starts, since the plan no longer lists P1";
-    assert.equal(settledStatusLine("**Status:** READY\n", "x", "P2", "2026-12-07", "P1"), `**Status:** READY${clause}\n`);
-  });
-
-  it("throws when the plan has no Status line", () => {
-    assert.throws(() => settledStatusLine("# Plan\n", "x", "P1", "2026-12-07"), /no \*\*Status:\*\* line/);
   });
 });

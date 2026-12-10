@@ -1,7 +1,7 @@
-// Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
+// Runs the stories of the product backlog one after another, unattended, one phase owner a phase (docs/meta/procedures/queues.md).
 //
 // Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro]
-//        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]
+//        [--parallel N] [--owner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]
 //        [--stop-at HH:MM]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
 //        again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to
@@ -15,11 +15,11 @@
 //   --resume   clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then
 //              take up each parked story whose decisions are all answered, before asking `next` again (a story parked
 //              mid-run is taken up without it too, when no stop is beside its park)
-//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: the planner plans to it, a plan
-//              whose forecast would pass it does not start, and a phase whose forecast would pass it does not start.
+//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: a story whose forecast (its
+//              `size` × the phase price) would pass it does not start, and a phase whose forecast would pass it does not start.
 //              The only ceiling: no tracked file holds one. Default with only a stories limit: the 7-day use at launch
 //              plus 20, at most 98.
-//   --stories N  merge at most N stories in this run, then exit 0 before planning the next story; no stop is recorded.
+//   --stories N  merge at most N stories in this run, then exit 0 before taking up the next story; no stop is recorded.
 //              No cap when absent (needs --ceiling). The budget checks still stop the runner sooner when they would.
 //              The runner lowers the file's `stories` by one at each merge, so it always says how many more may merge;
 //              at 0 each slot ends at its next step boundary (Graceful stop).
@@ -29,19 +29,20 @@
 //              keep and a launch without `--resume` clears unless the flag is passed again.
 //   --stop-at HH:MM  set the file's `stopAt` to the next time that local time of day comes round (at most 24 hours
 //              ahead): from then no new story starts, and the run exits 0 once no slot is busy.
-//   --planner MODEL/EFFORT  the planner's model and effort (default opus/high).
+//   --owner MODEL/EFFORT  the phase owner's model and effort (default opus/high).
 //   --checker MODEL/EFFORT  the model and effort of the run merger, the auditor and the retro (default opus/high).
 //   --parallel N  how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when
 //              `next` finds one that shares no epic and no `after` path with any story under way, and no refill story
-//              runs beside another story. Each slot gets the whole unit cap; the slots' writes in the main checkout and their
+//              runs beside another story. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their
 //              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
 //   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
-//              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
-//   --parallel, --planner, --checker and the fable flags each set the standing key of that name, which
+//              each `opus` launch runs on `fable`, except an `owner` or `checker` the file sets.
+//   --parallel, --owner, --checker and the fable flags each set the standing key of that name, which
 //              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`planner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`; null or missing is the default) and the run keys.
+// the standing keys (`owner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold`; null or
+// missing is the default) and the run keys. A file that still holds an older runner's `planner` loads, the key ignored and logged.
 // `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
@@ -50,23 +51,24 @@
 //
 // Before each story the runner carries on a story already under way (a stopped one only with --resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story: make the run worktree, plan the story
-// (the planner agent), check the plan with a script, run the plan budget check on the 7-day window (a small
-// story's one phase skips it), run each phase through `conduct` with the runner's phase budget check and checks, rebasing onto main
+// with none open it exits 0. For each story: make the run worktree, run the plan budget check on the 7-day window (its
+// `size` × the phase price), run each phase through `conduct` (a phase owner, `--agent phase-owner`) with the runner's
+// phase budget check and checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
+// handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
 // retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
 // carries both. Each status change commits the story file and its state file alone in the main checkout; git writes
 // there retry while the launcher holds its index.lock. Any stop records its reason in the story's state file, commits
-// it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (the
-// planner's, or a phase's `BLOCKED`) parks the story instead: the park and its decisions go in the backlog's store, a
+// it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (a
+// phase's `PARKED`, or the phase cap) parks the story instead: the park and its decisions go in the backlog's store, a
 // started run's state moves on the run branch, nothing is written on main, and the runner goes on with the next story.
-// A story parked before planning comes back through `next` once each decision is answered (`npm run backlog --
+// A story parked before it was taken up comes back through `next` once each decision is answered (`npm run backlog --
 // decide`); one parked mid-run, at the runner's next pick (`--resume` or not): the runner rebases the run branch onto
-// main, clears the park, notes the restart on the plan's Status line and reruns the phase with --rest. `--status`, and the runner
+// main, clears the park and reruns the phase with --rest. `--status`, and the runner
 // when it exits, end with the optimization ledger's open opportunities.
 //
-// Graceful stop: `stories` 0 ends each slot at its next step boundary (a phase, the retro, the merge; planning is one
-// step, from the planner's start until its plan is accepted) or the run between stories, and 1 after the next merge,
+// Graceful stop: `stories` 0 ends each slot at its next step boundary (a phase, the retro, the merge) or the run
+// between stories, and 1 after the next merge,
 // exiting 0 with no stop recorded, so the next launch carries the story on without --resume (`--stop now` writes 0,
 // `--stop after-story` lowers it to the stories under way, and the runner's own count reaches it at the last merge).
 // The end line says which: `N stories merged, no story left in the stories limit`, or that the run was stopped on
@@ -77,7 +79,7 @@
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
-// budget check, after a PARTIAL phase's rest), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
+// budget check), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
 // far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
 // A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log `run-queue: <id> changed
@@ -101,7 +103,6 @@ import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { runLogFile } from "./lib/plan-paths.ts";
-import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
@@ -168,7 +169,7 @@ import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
-import { countMerge, runPhases } from "./lib/run-queue-phases.ts";
+import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
@@ -189,8 +190,8 @@ export type Deps = {
   worktree(id: string): RunCheckout;
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
-  /** Runs phase `phase`'s conductor on `model`, with `--fable-override` when `fableOverride` is on. */
-  phase(cwd: string, id: string, phase: string, rest: boolean, model: string, fableOverride: boolean): Promise<PhaseRun>;
+  /** Runs phase `phase`'s owner as `launch` says (`conduct.ts`, `--agent phase-owner`). */
+  phase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
@@ -219,11 +220,9 @@ export type Deps = {
   staleCode(id: string, files: string[]): void;
   /** Told the `stopAfter` story once it is seen under way (the lock's fired mark, `stop-after`); null clears it. */
   stopAfter(id: string | null): void;
-  /** This machine's unit cap (scripts/lib/unit-cap.ts): the most units a phase's wave may hold. */
+  /** This machine's leaf cap (scripts/lib/unit-cap.ts): the most leaves a phase owner runs at once. */
   unitCap: number;
-  /** The scripted plan check of the ticket's plan in the worktree `cwd` (scripts/lib/plan-check.ts). */
-  planCheck(cwd: string, id: string): PlanCheck;
-  /** The subagents an agent's session started since `since` (a planner's research units), for the log. */
+  /** The subagents an agent's session started since `since`, for the log. */
   subagents(cwd: string, session: string, since: Date): SubagentSpan[];
   /** The runner's own code, as paths relative to `root` (`runnerCode` of run-queue-reload.ts), read once at launch. */
   runnerCode(): string[];
@@ -249,8 +248,6 @@ export const INDEX_LOCK_PAUSE_MS = 2000;
 // ── The loop ──
 
 export class QueueRun {
-  /** The story this process ran last, for the next planner. */
-  previous: string | null = null;
   resume: boolean;
   /**
    * The stories parked in this process: a stop recorded beside one's park keeps under `--resume` (`clearParkedStops`)
@@ -376,8 +373,8 @@ export class QueueRun {
 
   /**
    * `base` with every agent and npm run announced when it starts and when it ends, with its log path and elapsed
-   * time, so a long step shows what is running. Every planner, checker, merger and retro launch, and the verify,
-   * pass through here. An agent that started subagents (a planner's research units) then has them listed.
+   * time, so a long step shows what is running. Every checker, merger and retro launch, and the verify,
+   * pass through here. An agent that started subagents then has them listed.
    */
   logged(base: Deps): Deps {
     const elapsed = (since: Date) => duration(base.now().getTime() - since.getTime());
@@ -406,10 +403,10 @@ export class QueueRun {
         log(`run-queue: ${what} ${ok ? "PASS" : "FAIL"}, ${elapsed(since)}`);
         return ok;
       },
-      phase: async (cwd, id, phase, rest, model, fableOverride) => {
+      phase: async (cwd, id, phase, launch) => {
         const since = base.now();
-        const run = await base.phase(cwd, id, phase, rest, model, fableOverride);
-        log(`run-queue: ${id} phase ${phase} conductor ${run.ok ? "finished" : "FAILED"}, ${elapsed(since)}`);
+        const run = await base.phase(cwd, id, phase, launch);
+        log(`run-queue: ${id} phase ${phase} owner${launch.fix ? " (handoff fix)" : ""} ${run.ok ? "finished" : "FAILED"}, ${elapsed(since)}`);
         return run;
       },
     };
@@ -488,7 +485,7 @@ export class QueueRun {
     return standingOf(this.refreshLimits());
   }
 
-  /** The ceiling the planner's budget, the plan budget check and the phase budget check use. */
+  /** The ceiling the plan budget check and the phase budget check use. */
   get limits(): { ceiling: number } {
     const s = this.refreshLimits();
     return { ceiling: s.ceiling ?? this.defaultCeiling };
@@ -642,7 +639,7 @@ export class QueueRun {
       }
       if (lifted) {
         this.deps.log(`run-queue: taking up ${id} at status ${status}: each decision of its park is answered`);
-        // A story parked before planning has no run branch to carry the decisions onto.
+        // A story parked before it was taken up has no run branch to carry the decisions onto.
         if (!unblocked) this.apply({ kind: "park-cleared", id });
       }
       this.start(id, resumed, unblocked);
@@ -684,7 +681,7 @@ export class QueueRun {
   /**
    * The story to run: one already under way (past `todo`, or stopped) and not in a slot first, so a stop or a reload
    * carries on where it was, and `--resume` takes up each of several; then a story parked mid-run whose park is lifted
-   * (each decision answered), and with `--resume` also one parked before planning; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
+   * (each decision answered), and with `--resume` also one parked before it was taken up; else `next`'s, after logging each item it passed over with its blocks. While a slot is busy, a story
    * `slotBlock` holds back is passed over with its reason: no story starts beside a refill story under way, and a refill
    * story waits while any story is under way, a held one that waits included. A global story is passed over while
    * `parallel` is above 1 (`parallelBlock`), whatever is busy. A parked story is never under way.
@@ -719,7 +716,7 @@ export class QueueRun {
     const held = (s: Story): string | null =>
       cloud(s) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : waiting.has(s.id) ? `held for ${waiting.get(s.id)}` : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
     // A story parked mid-run comes back once each decision of its park is answered, in this launch or a later one,
-    // `--resume` or not (a stop beside the park still waits for `--resume`, in `fill`); one parked before planning
+    // `--resume` or not (a stop beside the park still waits for `--resume`, in `fill`); one parked before it was taken up
     // comes through `next`.
     const back = runs.find((r) => parkOf(r.life) !== undefined && (this.resume || r.life.status !== "todo") && held(storyOf(r)) === null && settled(r));
     if (back) return back.id;
@@ -1009,7 +1006,7 @@ export class QueueRun {
   }
 
   /**
-   * The graceful stop: between steps, never inside one (planning is one step, from the planner's start to `accept`).
+   * The graceful stop: between steps, never inside one.
    * `stories` 0, whether the runner's count, the file or a signal (`refreshLimits`) set it, ends the slot at any step:
    * its step is measured, its state file saved with it at `next`, and no stop recorded, so the next launch carries it
    * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
@@ -1079,10 +1076,6 @@ export class QueueRun {
     }
   }
 
-  /** The story run before this one: the last this process ran, else the story a carryover came from. */
-  previousId(id: string): string | null {
-    return this.previous ?? this.get(id).spec.from ?? null;
-  }
 
 }
 
@@ -1163,7 +1156,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, parallel: args.parallel, planner: args.planner, checker: args.checker, fableOverride: args.fableOverride };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, parallel: args.parallel, owner: args.owner, checker: args.checker, fableOverride: args.fableOverride };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);
@@ -1288,7 +1281,7 @@ async function main(): Promise<void> {
       // The launcher holds the lock until the next child takes it, keeping the run's start and the stories merged so far.
       held.handOver(process.ppid);
     } else {
-      // A store at another version ends the run while other slots may be busy: their agents and conductors end with it.
+      // A store at another version ends the run while other slots may be busy: their agents and phase owners end with it.
       if (code === STORE_VERSION_EXIT) killActive();
       rmSync(lock, { force: true });
       for (const line of opportunitySummary()) console.log(line);

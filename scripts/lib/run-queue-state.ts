@@ -1,23 +1,21 @@
 /**
  * What `npm run run-queue` keeps per story and the pure decisions the loop makes: the cost records of a story's run
- * (its run is `run-queue-life.ts`), a carryover story, how large a plan may be, whether a plan or a phase fits
- * under the ceiling (the plan and phase budget checks), a plan's phase names, a phase report's outcome,
- * and which dirty paths a run may keep going past
- * (docs/meta/procedures/queues.md).
+ * (its run is `run-queue-life.ts`), the ceiling the plan and phase budget checks weigh, a phase report's outcome,
+ * and which dirty paths a run may keep going past (docs/meta/procedures/queues.md). An old plan's phases are
+ * `old-plans.ts`'s.
  */
 import { existsSync, readdirSync } from "node:fs";
 import { relative } from "node:path";
 
-import { assertNever } from "./assert-never.ts";
-import { findPhase, parsePlan } from "./brief-plan.ts";
 import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
 /**
- * One finished phase's cost, for the per-phase forecast: its units, its dollars (`usd`, the phase step's), and its
- * 7-day window points (`delta`, missing on a phase whose readings straddled a reset). `model` is the conductor's
- * resolved model for the phase; missing on a phase recorded before the runner kept it, which counts as `opus`.
+ * One finished phase's cost: its units (0 under a phase owner; an older phase's planned units), its dollars (`usd`,
+ * the phase step's), and its 7-day window points (`delta`, missing on a phase whose readings straddled a reset).
+ * `model` is the phase owner's resolved model (an older phase's conductor's); missing on a phase recorded before the
+ * runner kept it, which counts as `opus`.
  */
 export type PhaseCost = { phase: string; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
 
@@ -30,7 +28,7 @@ export function stepReading(r: { used: number; resetsAt: number }): StepReading 
 }
 
 /**
- * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): its usage
+ * What one step of a story used (a phase, a rebase, the retro; planning, a plan check's revision or a trim on an older story): its usage
  * readings before and after, each missing when that reading failed; of the 7-day window in points, null when a reading
  * failed or the window reset between the two readings, so the step went unmeasured, and missing on an entry that keeps
  * only its readings; and in dollars, the `total_cost_usd` its sessions recorded.
@@ -51,15 +49,12 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
-  /** The resolved model of the step's agent: the conductor's on a phase step, the planner's on planning and a trim; missing on other steps and older entries. */
+  /** The resolved model of the step's agent: the phase owner's on a phase step (an older one's conductor's), the planner's on an older story's planning and trim; missing on other steps and older entries. */
   model?: string | undefined;
 };
 
-/** What a planner hands back when it cannot fit the whole of its story: an id and the words for what is left. */
-export type Carryover = { id: string; part: string };
-
-/** The planner and checker when the settings file names neither (`run-queue-settings.ts`): Opus plans, merges, audits and writes the retro. */
-export const DEFAULT_PLANNER: AgentSetting = { model: "opus", effort: "high" };
+/** The phase owner and checker when the settings file names neither (`run-queue-settings.ts`): Opus owns the phases, merges, audits and writes the retro. */
+export const DEFAULT_OWNER: AgentSetting = { model: "opus", effort: "high" };
 export const DEFAULT_CHECKER: AgentSetting = { model: "opus", effort: "high" };
 
 /** A run with no ceiling of its own may fill the 7-day window this many points past its use at launch... */
@@ -78,7 +73,7 @@ export function validCeiling(n: number): boolean {
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** The ceiling the planner's budget, the plan budget check and the phase budget check weigh, in 7-day points. */
+/** The ceiling the plan budget check and the phase budget check weigh, in 7-day points. */
 export type Limits = { ceiling: number };
 
 /** A number of 7-day window points to one decimal place. */
@@ -140,71 +135,32 @@ export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): 
 }
 
 /**
- * What is left once a phase of story `current` ends: `phasesLeft` phases of its plan, then the stories in `after`
- * (the open stories the runner would take next), with the phases of those already planned. `limitNote` adds the stories
- * limit when it ends the run sooner.
+ * What is left once a phase of story `current` ends: `phasesLeft` phases of its forecast (its `size` less the phases
+ * run, at least one while it is not done), then the stories in `after` (the open stories the runner would take next),
+ * with the phases those under way have run. `limitNote` adds the stories limit when it ends the run sooner.
  */
-export function remainingLine(after: { phases?: string[] | undefined; phase?: string | undefined }[], current: string, phasesLeft: number, limitNote = ""): string {
-  const planned = after.filter((t) => t.phases?.length);
-  const phases = planned.reduce((n, t) => n + t.phases!.length - Math.max(0, t.phases!.indexOf(t.phase ?? "")), 0);
-  const unplanned = after.length - planned.length;
-  const parts = [planned.length ? `${planned.length} planned with ${phases} phase(s)` : "", unplanned ? `${unplanned} not planned yet` : ""].filter(Boolean);
+export function remainingLine(after: { phases?: string[] | undefined }[], current: string, phasesLeft: number, limitNote = ""): string {
+  const started = after.filter((t) => t.phases?.length);
+  const ran = started.reduce((n, t) => n + t.phases!.length, 0);
+  const waiting = after.length - started.length;
+  const parts = [started.length ? `${started.length} under way, ${ran} phase(s) in` : "", waiting ? `${waiting} not started` : ""].filter(Boolean);
   const rest = after.length ? `${storiesWord(after.length)} after it (${parts.join(", ")})` : "no story after it";
-  return `left: ${phasesLeft} phase(s) of ${current}; ${rest}${limitNote}`;
+  return `left: about ${phasesLeft} phase(s) of ${current}; ${rest}${limitNote}`;
 }
+
+/** A phase owner's outcome, or an older conductor's (`PARTIAL`, `BLOCKED`), which old reports still hold. */
+export type Outcome = "DONE" | "HANDOFF" | "PARKED" | "PARTIAL" | "BLOCKED";
+
+const OUTCOME_WORDS = "DONE|HANDOFF|PARKED|PARTIAL|BLOCKED";
 
 /**
- * A phase of a plan, as `planPhases` reads it: one with units (`units` counts the wave and the tail; `wave` only the
- * units that run at once, which the unit cap bounds), one that says it has none (`no units`, `no unit`) so its
- * conductor works alone, or a folded `Done` bullet, which names no units and says neither.
+ * A phase report's outcome: its first line's word (`DONE`, `HANDOFF` or `PARKED`, a phase owner's, bold or in
+ * backticks), else its **Outcome:** field (an older conductor's `DONE`, `PARTIAL` or `BLOCKED`); null for any other word.
  */
-export type RunPhase = { name: string } & ({ kind: "units"; units: number; wave: number } | { kind: "conductor" } | { kind: "folded" });
-
-/** The phases of a plan, by the names `conduct` takes: `P1` when the plan writes `**P1`, else `1`. */
-export function planPhases(text: string): RunPhase[] {
-  const plan = parsePlan(text);
-  return plan.phases.map((p): RunPhase => {
-    const prefixed = new RegExp(`^\\s*[-*]\\s+\\*\\*P${p.id}\\b`, "m").test(text);
-    const name = prefixed ? `P${p.id}` : p.id;
-    const units = p.wave.length + p.tail.length;
-    // A phase that says `no wave` but names a tail runs that tail: it has units.
-    if (units > 0) return { name, kind: "units", units, wave: p.wave.length };
-    return { name, kind: p.noWave ? "conductor" : "folded" };
-  });
-}
-
-/** How many units a phase runs (the wave and the tail), 0 when it has none. */
-export function phaseUnits(p: RunPhase): number {
-  switch (p.kind) {
-    case "units":
-      return p.units;
-    case "conductor":
-    case "folded":
-      return 0;
-    default:
-      return assertNever(p, "phase kind");
-  }
-}
-
-/** How many units a phase runs at once, which the unit cap bounds; 0 when it has no wave. */
-export function phaseWave(p: RunPhase): number {
-  switch (p.kind) {
-    case "units":
-      return p.wave;
-    case "conductor":
-    case "folded":
-      return 0;
-    default:
-      return assertNever(p, "phase kind");
-  }
-}
-
-export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";
-
-/** A phase report's outcome: its **Outcome:** field, `DONE`, `PARTIAL` or `BLOCKED`; null for any other word. */
 export function reportOutcome(report: string): Outcome | null {
-  const words = "DONE|PARTIAL|BLOCKED";
-  const m = new RegExp(`\\*\\*Outcome:?\\*\\*:?\\s*\`?(${words})\\b`).exec(report) ?? new RegExp(`^[-*]?\\s*Outcome:\\s*\`?(${words})\\b`, "m").exec(report);
+  const first = new RegExp(`^[\\s*\`#]*(${OUTCOME_WORDS})\\b`).exec(report.trimStart().split("\n")[0] ?? "");
+  const m =
+    first ?? new RegExp(`\\*\\*Outcome:?\\*\\*:?\\s*\`?(${OUTCOME_WORDS})\\b`).exec(report) ?? new RegExp(`^[-*]?\\s*Outcome:\\s*\`?(${OUTCOME_WORDS})\\b`, "m").exec(report);
   if (!m) return null;
   return m[1] as Outcome;
 }
@@ -218,12 +174,6 @@ export function reportIncidents(report: string): string | null {
   return m ? m[1]!.trim().replace(/^`(.*)`$/, "$1").trim() : null;
 }
 
-/** A phase report's unit count (its **Units:** field), 0 when it has none. */
-export function reportUnits(report: string): number {
-  const m = /\*?\*?Units:?\*?\*?:?\s*(\d+)/.exec(report);
-  return m ? Number(m[1]) : 0;
-}
-
 /** A phase report's *Inefficient* line, for the retro. */
 export function reportInefficient(report: string): string {
   const m = /^.*Inefficient:?\**:?\s*(.*)$/m.exec(report);
@@ -232,13 +182,13 @@ export function reportInefficient(report: string): string {
 
 /**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
- * (docs/meta/procedures/runs.md#after-each-phase, step 3): every path but Markdown editor notes that are not the
- * running plan and that the plan does not name, and the story's own record and log files on its branch
+ * (docs/meta/procedures/runs.md#after-each-phase): every path but Markdown editor notes that are not the
+ * story's handoff and that the handoff does not name, and the story's own record and log files on its branch
  * (`runRecordFile`, `runLogFile`), which the runner writes: in a cloud run the run tree is the checkout that holds
  * them. Their folder is passed over too when git lists it as one entry, as it does a folder it tracks nothing of,
  * while it holds no other file. `root` is the checkout the entries come from; the current directory when not given.
  */
-export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, planText: string, root = "."): string[] {
+export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, handoffText: string, root = "."): string[] {
   const own = [runRecordFile(root, planId), runLogFile(root, planId)].map((file) => relative(root, file));
   const dir = runStateDir(root, planId);
   const ownDir = `${relative(root, dir)}/`;
@@ -249,17 +199,11 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
       if (path === ownDir && existsSync(dir) && readdirSync(dir).every((name) => own.includes(`${ownDir}${name}`))) return false;
       if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
       if (path.endsWith(`/${planId}.md`)) return true;
-      return planText.includes(path);
+      return handoffText.includes(path);
     });
 }
 
 /** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
 export function buildReads(paths: string[]): boolean {
   return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
-}
-
-/** The unit ids of phase `phase` in the plan's text, its wave then its tail; [] when the plan does not list the phase. */
-export function phaseUnitIds(text: string, phase: string): string[] {
-  const found = findPhase(parsePlan(text), phase);
-  return found ? [...found.wave, ...found.tail] : [];
 }

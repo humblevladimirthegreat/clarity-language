@@ -1,36 +1,29 @@
 /**
- * The prices the runner learns from past runs, and the forecasts it builds from them. A price is learned in USD
- * from the phase lines of `tmp/state/full-runs.jsonl` and the planning steps, pooled only over records on one
- * model family, and turned into calculated points when it is read. Pure but for `readPhaseLines`.
+ * The phase price the runner learns from past runs, and the forecasts it builds from it. A price is learned in USD
+ * from the phase lines of `tmp/state/full-runs.jsonl`, pooled only over lines on one model family, and turned into
+ * calculated points when it is read. Pure but for `readPhaseLines`.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { findPhase, parsePlan } from "./brief-plan.ts";
-import {
-  calculatedPoints,
-  DEFAULT_CONDUCTOR_USD,
-  DEFAULT_PLANNING_USD,
-  DEFAULT_UNIT_USD,
-  MODEL_FAMILIES,
-  type ModelFamily,
-  modelFamily,
-  nearestPriced,
-} from "./calculated-points.ts";
+import { calculatedPoints, DEFAULT_PHASE_USD, type ModelFamily, modelFamily, nearestPriced } from "./calculated-points.ts";
 
-/** One planned unit on a phase line: the workers that ran it, their dollars and their model. */
+/** One planned unit on an older phase line: its dollars and its model. */
 export type PhaseUnit = { id?: string; workers?: number; cost_usd?: number | null; model?: string | null };
 
-/** The fields of a full-runs phase line that the prices read. */
+/** The fields of a full-runs phase line that the price reads. */
 export type PhaseLine = {
   role: string;
-  units?: PhaseUnit[];
-  /** The conductor's own dollars: the session's `cost_usd` less every subagent's. */
-  conductor_usd?: number;
-  /** The conductor's resolved model; missing on older lines. */
+  /** The session's dollars, subagents included. */
+  cost_usd?: number;
+  /** The phase owner's resolved model (`fable` under `--fable-override`, else its `--model`). */
+  owner_model?: string;
+  /** An older line's conductor model, read as the phase's model. */
   conductor_model?: string;
   /** The session's dollars by model name, subagents included. */
   models?: Record<string, number>;
+  /** An older line's planned units. */
+  units?: PhaseUnit[];
 };
 
 /** The phase lines of `<root>/tmp/state/full-runs.jsonl` in file order; [] when the file is missing. */
@@ -51,47 +44,28 @@ export function readPhaseLines(root: string): PhaseLine[] {
   return lines;
 }
 
-/** A recorded planning step: its dollars and the planner's model (missing on older records). */
-export type PlanningStep = { usd?: number; model?: string };
-
-/** The learned prices in USD by family; a family with no history has no entry. */
-export type PriceBook = {
-  unit: Partial<Record<ModelFamily, number>>;
-  conductor: Partial<Record<ModelFamily, number>>;
-  planning: Partial<Record<ModelFamily, number>>;
-  /** The mean of the most recent planning steps that record no model; null when there are none. */
-  planningUnmodelled: number | null;
-};
+/** The learned phase price in USD by family; a family with no history has no entry. */
+export type PriceBook = { phase: Partial<Record<ModelFamily, number>> };
 
 export type Price = {
   usd: number;
   points: number;
   /** The family the price is for. */
   family: ModelFamily;
-  from: "own" | "unmodelled" | "nearest" | "default";
+  from: "own" | "nearest" | "default";
   /** For a `nearest` price, the family whose history gave it. */
   source?: ModelFamily;
 };
 
-export type PriceWindows = { units: number; phases: number; planning: number };
-
-const DEFAULT_WINDOWS: PriceWindows = { units: 60, phases: 20, planning: 20 };
-
-/** A unit's family: its model's, `opus` when it records none. */
-function unitFamily(unit: PhaseUnit): ModelFamily {
-  return modelFamily(unit.model) ?? "opus";
-}
-
-function priced(unit: PhaseUnit): boolean {
-  return (unit.workers ?? 0) > 0 && typeof unit.cost_usd === "number";
-}
+/** How many of a family's most recent phases its price is the mean of. */
+export const PHASE_WINDOW = 20;
 
 /**
- * A phase line's conductor family: its `conductor_model`; else the family with the most dollars in `models` once
- * the line's units' dollars are taken off; else `opus`.
+ * A phase line's family: its `owner_model`, else an older line's `conductor_model`; else the family with the most
+ * dollars in `models` once the line's units' dollars are taken off; else `opus`.
  */
-export function conductorFamily(line: PhaseLine): ModelFamily {
-  const named = modelFamily(line.conductor_model);
+export function phaseFamily(line: PhaseLine): ModelFamily {
+  const named = modelFamily(line.owner_model) ?? modelFamily(line.conductor_model);
   if (named) return named;
   const left = new Map<ModelFamily, number>();
   for (const [name, usd] of Object.entries(line.models ?? {})) {
@@ -100,7 +74,7 @@ export function conductorFamily(line: PhaseLine): ModelFamily {
   }
   for (const unit of line.units ?? []) {
     if (typeof unit.cost_usd !== "number") continue;
-    const family = unitFamily(unit);
+    const family = modelFamily(unit.model) ?? "opus";
     if (left.has(family)) left.set(family, left.get(family)! - unit.cost_usd);
   }
   let best: ModelFamily | null = null;
@@ -108,127 +82,42 @@ export function conductorFamily(line: PhaseLine): ModelFamily {
   return best ?? "opus";
 }
 
-function byFamily<T>(items: T[], family: (item: T) => ModelFamily | null): Map<ModelFamily, T[]> {
-  const out = new Map<ModelFamily, T[]>();
-  for (const item of items) {
-    const f = family(item);
-    if (f === null) continue;
-    const list = out.get(f) ?? [];
-    list.push(item);
-    out.set(f, list);
+/** The phase price learned from phase lines (in file order): per family, the mean `cost_usd` of its most recent `window` lines. */
+export function priceBook(lines: PhaseLine[], window = PHASE_WINDOW): PriceBook {
+  const book: PriceBook = { phase: {} };
+  const byFamily = new Map<ModelFamily, number[]>();
+  for (const line of lines) {
+    if (typeof line.cost_usd !== "number") continue;
+    const family = phaseFamily(line);
+    byFamily.set(family, [...(byFamily.get(family) ?? []), line.cost_usd]);
   }
-  return out;
-}
-
-function mean(values: number[]): number {
-  return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-/** The prices learned from phase lines (in file order) and planning steps (oldest first), over the most recent records of each family. */
-export function priceBook(lines: PhaseLine[], planning: PlanningStep[], windows: PriceWindows = DEFAULT_WINDOWS): PriceBook {
-  const book: PriceBook = { unit: {}, conductor: {}, planning: {}, planningUnmodelled: null };
-  const units = lines.flatMap((line) => (line.units ?? []).filter(priced));
-  for (const [family, list] of byFamily(units, unitFamily)) {
-    const recent = list.slice(-windows.units);
-    book.unit[family] = recent.reduce((sum, u) => sum + (u.cost_usd as number), 0) / recent.length;
+  for (const [family, costs] of byFamily) {
+    const recent = costs.slice(-window);
+    book.phase[family] = recent.reduce((a, b) => a + b, 0) / recent.length;
   }
-  const phases = lines.filter((line) => typeof line.conductor_usd === "number");
-  for (const [family, list] of byFamily(phases, conductorFamily)) {
-    book.conductor[family] = mean(list.slice(-windows.phases).map((line) => line.conductor_usd as number));
-  }
-  const steps = planning.filter((step) => typeof step.usd === "number");
-  for (const [family, list] of byFamily(steps, (step) => modelFamily(step.model))) {
-    book.planning[family] = mean(list.slice(-windows.planning).map((step) => step.usd as number));
-  }
-  const unmodelled = steps.filter((step) => modelFamily(step.model) === null);
-  if (unmodelled.length) book.planningUnmodelled = mean(unmodelled.slice(-windows.planning).map((step) => step.usd as number));
   return book;
 }
 
-function lookup(learned: Partial<Record<ModelFamily, number>>, family: ModelFamily, unmodelled: number | null, fallback: number): Price {
+/** The price of one phase on `family`: its own history, else the nearest family's, else `DEFAULT_PHASE_USD`. */
+export function phasePrice(book: PriceBook, family: ModelFamily): Price {
   const make = (usd: number, from: Price["from"], source?: ModelFamily): Price => ({ usd, points: calculatedPoints(usd), family, from, ...(source ? { source } : {}) });
-  const own = learned[family];
+  const own = book.phase[family];
   if (own !== undefined) return make(own, "own");
-  if (unmodelled !== null) return make(unmodelled, "unmodelled");
-  const near = nearestPriced(family, learned);
+  const near = nearestPriced(family, book.phase);
   if (near) return make(near.value, "nearest", near.family);
-  return make(fallback, "default");
+  return make(DEFAULT_PHASE_USD, "default");
 }
 
-/** The learned price of one unit on `family`. */
-export function unitPrice(book: PriceBook, family: ModelFamily): Price {
-  return lookup(book.unit, family, null, DEFAULT_UNIT_USD);
-}
-
-/** The learned price of one phase's conductor on `family`. */
-export function conductorPrice(book: PriceBook, family: ModelFamily): Price {
-  return lookup(book.conductor, family, null, DEFAULT_CONDUCTOR_USD);
-}
-
-/** The learned price of one planning step on `family`; steps with no model stand in when the family has none. */
-export function planningPrice(book: PriceBook, family: ModelFamily): Price {
-  return lookup(book.planning, family, book.planningUnmodelled, DEFAULT_PLANNING_USD);
-}
-
-/**
- * The family each unit of phase `phase` runs on, its wave then its tail: the `model:` its agent line names,
- * `opus` when it names none or an unknown one, and `opus` read as `fable` while `fableOverride` is on.
- */
-export function planUnitModels(planText: string, phase: string, fableOverride: boolean): ModelFamily[] {
-  const plan = parsePlan(planText);
-  const found = findPhase(plan, phase);
-  if (!found) return [];
-  return [...found.wave, ...found.tail].map((id) => {
-    const line = plan.units.find((unit) => unit.id === id)?.agentLine ?? "";
-    const family = modelFamily(/\bmodel:\s*([\w.-]+)/.exec(line)?.[1]) ?? "opus";
-    return family === "opus" && fableOverride ? "fable" : family;
-  });
-}
-
-/** How much a phase forecast adds over its prices, for what they miss. */
-const PHASE_MARGIN = 1.25;
-
-function priceNote(price: Price): string {
+/** A price's note for the log: ` (from opus)`, ` (default)`, or nothing for its own. */
+export function priceNote(price: Price): string {
   if (price.from === "nearest") return ` (from ${price.source})`;
   if (price.from === "default") return " (default)";
   return "";
 }
 
-/**
- * A phase's forecast: (the conductor price + each unit's price) × 1.25. `text` names the models priced for,
- * with each price in points before the margin: `conductor fable 0.28 + 4 unit(s): fable×3 0.56, sonnet×1 0.01`.
- */
-export function forecastPhase(book: PriceBook, conductor: ModelFamily, units: ModelFamily[]): { usd: number; points: number; text: string } {
-  const lead = conductorPrice(book, conductor);
-  let usd = lead.usd;
-  const groups: string[] = [];
-  for (const family of MODEL_FAMILIES) {
-    const count = units.filter((u) => u === family).length;
-    if (!count) continue;
-    const price = unitPrice(book, family);
-    usd += price.usd * count;
-    groups.push(`${family}×${count} ${(price.points * count).toFixed(2)}${priceNote(price)}`);
-  }
-  usd *= PHASE_MARGIN;
-  const unitsText = `${units.length} unit(s)${groups.length ? `: ${groups.join(", ")}` : ""}`;
-  const text = `conductor ${conductor} ${lead.points.toFixed(2)}${priceNote(lead)} + ${unitsText}`;
-  return { usd, points: calculatedPoints(usd), text };
-}
-
-/** A plan's forecast in points: each phase's forecast, plus one planning price when `planning` names the planner's family. */
-export function forecastPlan(book: PriceBook, conductor: ModelFamily, phases: ModelFamily[][], planning: ModelFamily | null): number {
-  const phasePoints = phases.reduce((sum, units) => sum + forecastPhase(book, conductor, units).points, 0);
-  return phasePoints + (planning ? planningPrice(book, planning).points : 0);
-}
-
-/** How many leading phases fit together in `room` points. */
-export function fittingPhases(phasePoints: number[], room: number): number {
-  let used = 0;
-  let count = 0;
-  for (const points of phasePoints) {
-    if (used + points > room) break;
-    used += points;
-    count++;
-  }
-  return count;
+/** A story's forecast: `phases` (its `size`, one when it has none) × the phase price on `family`. */
+export function forecastStory(book: PriceBook, family: ModelFamily, phases: number | null): { points: number; phases: number; price: Price } {
+  const count = phases && phases > 0 ? phases : 1;
+  const price = phasePrice(book, family);
+  return { points: price.points * count, phases: count, price };
 }

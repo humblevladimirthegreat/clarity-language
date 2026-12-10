@@ -49,7 +49,5 @@ export function nearestPriced<T>(family: ModelFamily, learned: Partial<Record<Mo
   return null;
 }
 
-/** The no-history defaults, in USD so a new rate reprices them: a unit, a phase's conductor, a planning step. */
-export const DEFAULT_UNIT_USD = 2.5;
-export const DEFAULT_CONDUCTOR_USD = 3.5;
-export const DEFAULT_PLANNING_USD = 5;
+/** The no-history price of one phase owner's session, subagents included, in USD so a new rate reprices it. */
+export const DEFAULT_PHASE_USD = 10;

@@ -37,7 +37,7 @@ type DecisionAnswer = { text: string; accepted: boolean; at: string };
 /** One decision of a park: its number, its Markdown as written, its recommendation and confidence, and its answer once given. */
 type Decision = { n: number; text: string; recommendation: string | null; confidence: "high" | "medium" | "low" | null; answer?: DecisionAnswer };
 
-/** A park: when it was raised and by whom (the planner, or a phase, named), its decisions, and when the last answer lifted it. */
+/** A park: when it was raised and by whom (a phase, named, or an older story's planner), its decisions, and when the last answer lifted it. */
 type Park = { at: string; by: "planner" | "phase"; phase?: string; decisions: Decision[]; lifted?: string };
 
 /** A slot as the page reads it: the API's slot, its park split by `statusOf` into the park and whose it is. */
@@ -950,7 +950,7 @@ function renderBacklog(view: BacklogView): void {
       card.append(el("p", "muted item-empty", "No open stories."));
       continue;
     }
-    // A story parked with no card (one the planner parked, before it is under way) answers its decisions in its row.
+    // A story parked with no card (one parked before it is under way) answers its decisions in its row.
     const carded = new Set([...(lastStatus?.running ? lastStatus.stories : []), ...(lastStatus?.held ?? []), ...(lastStatus?.idle ?? [])].map((slot) => slot.id));
     const table = el("table");
     // Each story takes a line of its own for its status and id, across the table, then a line of these columns under it.

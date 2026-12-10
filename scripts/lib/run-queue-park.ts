@@ -7,12 +7,10 @@ import { relative, join } from "node:path";
 import { mergeJsonl, sessionKey } from "../fold-run-state.ts";
 import type { QueueRun } from "../run-queue.ts";
 import type { Backlog } from "./backlog.ts";
-import { planFile, runStateDir } from "./plan-paths.ts";
-import { phaseDecisions, settledStatusLine } from "./run-queue-blocked.ts";
+import { runStateDir } from "./plan-paths.ts";
+import { phaseDecisions } from "./run-queue-blocked.ts";
 import { type Life, type StoryRun, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
-import { rebaseOntoMain, skipGonePhase } from "./run-queue-phases.ts";
-import { planText } from "./run-queue-planning.ts";
-import { planPhases } from "./run-queue-state.ts";
+import { rebaseOntoMain } from "./run-queue-phases.ts";
 
 /** Whether a parked story's decisions are settled: once each decision of its park is answered (`lifted`). */
 export function settled(r: StoryRun): boolean {
@@ -49,13 +47,11 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
 }
 
 /**
- * On taking up a story a phase's `BLOCKED` parked, before the phase reruns with `--rest`: rebases the run branch
- * onto main, which may have moved while it waited (a conflict goes to the run merger), clears the park once the rebase
- * has gone through (a refused one leaves its stop beside the lifted park, and `--resume` takes it up again with its
- * rebase), then notes the restart on the plan's Status line and commits the plan alone in the run worktree
- * (docs/meta/procedures/runs.md#resuming-a-stopped-run). When the plan no longer lists the parked phase (its
- * conductor folded it away), the next phase the story has not finished starts fresh instead, and the note says so
- * (docs/meta/procedures/queues.md#a-parked-story). A rest after `PARTIAL` takes no such rebase.
+ * On taking up a story a phase parked (`PARKED`, an older `BLOCKED`, or the phase cap), before the phase reruns with
+ * `--rest`: rebases the run branch onto main, which may have moved while it waited and where `decide` committed the
+ * user's answers into the story file (a conflict goes to the run merger), then clears the park once the rebase has gone
+ * through (a refused one leaves its stop beside the lifted park, and `--resume` takes it up again with its rebase)
+ * (docs/meta/procedures/runs.md#resuming-a-stopped-run). The phase's rest reads the answers in the story file.
  */
 export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -65,18 +61,6 @@ export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   if (tr.mode.rebasesOnResume) await rebaseOntoMain(tr, id, cwd, `rebase before phase ${parked}, the user's decisions`);
   if (parkOf(tr.get(id).life) !== undefined) tr.apply({ kind: "park-cleared", id });
   tr.spend(id);
-  const text = planText(cwd, id);
-  const fresh = text === null ? null : await skipGonePhase(tr, id, planPhases(text));
-  const phase = phaseOf(tr.get(id).life);
-  const file = planFile(cwd, id);
-  // `skipGonePhase` removed a plan its last phase left behind: nothing is left to restart, and the story merges.
-  if (file === null && text !== null) return;
-  if (file === null) return tr.stop(id, `the run worktree holds no plan of ${id} to note the restart of phase ${phase} in`);
-  const plan = readFileSync(file, "utf8");
-  if (!/^\*\*Status:\*\*/m.test(plan)) await tr.stop(id, `the plan of ${id} has no Status line to note the restart of phase ${phase} in`);
-  writeFileSync(file, settledStatusLine(plan, id, phase!, tr.deps.now().toISOString().slice(0, 10), fresh ? parked : undefined));
-  const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: the user's decisions are recorded, phase ${phase} ${fresh ? "starts" : "restarts"}`, "--", relative(cwd, file));
-  if (!commit.ok) await tr.stop(id, `committing the plan's Status note before phase ${phase} failed: ${commit.out.trim()}`);
 }
 
 /**
@@ -115,7 +99,7 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
 }
 
 /**
- * A phase's `BLOCKED`: the story parks in the backlog's store on the open decisions of the phase's report
+ * A phase's `PARKED` (an older `BLOCKED`): the story parks in the backlog's store on the open decisions of the phase's report
  * (`phaseDecisions`), and its run state moves on the run branch, where the report stays. Nothing is written on main.
  */
 export async function blocked(tr: QueueRun, id: string, cwd: string, phase: string): Promise<never> {

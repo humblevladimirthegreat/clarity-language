@@ -38,7 +38,7 @@ describe("run-queue args", () => {
     assert.equal(wantsHelp(["--status"]), false);
     const help = headerHelp(readFileSync(new URL("../run-queue.ts", import.meta.url), "utf8"));
     assert.match(help, /^Run: npm run run-queue/);
-    const flags = ["--ceiling", "--stories", "--skip-retro", "--stop-at", "--planner", "--checker", "--parallel", "--fable-override", "--no-fable-override", "--status", "--stop", "--resume", "--reload", "--help"];
+    const flags = ["--ceiling", "--stories", "--skip-retro", "--stop-at", "--owner", "--checker", "--parallel", "--fable-override", "--no-fable-override", "--status", "--stop", "--resume", "--reload", "--help"];
     for (const flag of flags) assert.ok(help.includes(flag), flag);
     assert.match(help, /keeps `stopAt` and `stopAfter`/);
     assert.match(help, /1 \(the default\) to 5/);

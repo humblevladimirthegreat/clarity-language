@@ -51,6 +51,9 @@ async function carriedOn(w: World, id: string): Promise<void> {
 
 const roles = (w: World, role: string) => w.agents.filter((a) => a.role === role).length;
 
+/** How many times the store recorded story `id` taken up (`planned`). */
+const planned = (w: World, id: string) => w.store.events().filter((e) => e.command.kind === "planned" && e.command.id === id).length;
+
 /** The first agent launch with `role` first runs `before`, as the user writing the file while that agent runs. */
 function onAgent(w: World, role: string, before: () => void): void {
   const { agent } = w.deps;
@@ -77,7 +80,7 @@ const STANDING_EPIC = [
   "",
   "### Phases",
   "",
-  "- **P1, the scout and the writer.** Units: R1, R2.",
+  "- **1, the scout and the writer.** Units: R1, R2.",
   "",
   "### Units",
   "",
@@ -90,12 +93,12 @@ const STANDING_EPIC = [
 ].join("\n");
 
 /**
- * A world whose backlog holds standing epic `opt.md` and its written refill story, priority 1, whose phase writes story `opt-a`, so the
+ * A world whose backlog holds standing epic `opt.md` and its written refill story, priority 1, whose one phase writes story `opt-a`, so the
  * refill's audit runs; the auditor writes a log ending in its result line. The refill's merge writes `stories` 0, so a
  * run with no cap ends there rather than taking the next refill. Returns the world and the refill's id.
  */
 function refillWorld(): { w: World; refill: string } {
-  const w = world([]);
+  const w = world([], { phases: 1 });
   const { merged } = w.deps;
   w.deps.merged = (id) => {
     merged(id);
@@ -114,10 +117,10 @@ function refillWorld(): { w: World; refill: string } {
     writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
     return made;
   };
-  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
+  w.deps.phase = async (cwd, id, name, launch) => {
     // The refill writes the story's file on its run branch: a story main does not hold yet has no record.
     writeStoryFileOf(cwd, added);
-    return phase(cwd, id, name, rest, model, fableOverride);
+    return phase(cwd, id, name, launch);
   };
   w.gitHook = (cwd, args) => {
     if (cwd === w.root) return null;
@@ -145,8 +148,8 @@ function mainMoves(w: World, id: string, phases = 2): { rebases: () => number; m
   const wt = w.deps.worktree(id);
   let based = true;
   const { phase } = w.deps;
-  w.deps.phase = async (cwd, story, name, rest, model, fableOverride) => {
-    const run = await phase(cwd, story, name, rest, model, fableOverride);
+  w.deps.phase = async (cwd, story, name, launch) => {
+    const run = await phase(cwd, story, name, launch);
     if (w.phases.length === phases) based = false;
     return run;
   };
@@ -179,7 +182,7 @@ function verifies(w: World, during: (n: number) => void = () => {}): () => numbe
 }
 
 describe("run-queue stories 0 at each step boundary", () => {
-  it("before planning: the story is not planned, and the plain launch plans it", async () => {
+  it("before the take-up: the story is not taken up, and the plain launch takes it up", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const { stories } = w.deps;
@@ -188,41 +191,28 @@ describe("run-queue stories 0 at each step boundary", () => {
       if (ids.includes("alpha") && first) [first] = [false, stopNow(w)];
       stories(ids);
     };
-    await stoppedAt(w, "alpha", "planning");
-    assert.equal(roles(w, "planner"), 0);
+    await stoppedAt(w, "alpha", "the take-up");
+    assert.equal(planned(w, "alpha"), 0);
     assert.equal(w.story("alpha").status, "todo");
     await carriedOn(w, "alpha");
-    assert.equal(roles(w, "planner"), 1);
+    assert.equal(planned(w, "alpha"), 1);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 
-  it("stories 0 written while the planner runs is not checked before the plan is accepted: the story stops at the run", async () => {
+  it("stories 0 written during the take-up: the story is taken up and stops at the run", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
-    w.planHook = () => (stopNow(w), null);
-    // Set so the world counts the plan checks.
-    w.checkHook = () => null;
+    const { makeWorktree } = w.deps;
+    w.deps.makeWorktree = (id) => (stopNow(w), makeWorktree(id));
     const labels: string[] = [];
     w.usageAt = (label) => (labels.push(label), null);
     await stoppedAt(w, "alpha", "the run");
-    assert.equal(w.checks, 1, "the plan check ran");
     assert.equal(w.story("alpha").status, "planned");
     assert.ok(!labels.includes("before alpha.md run"), "the run's budget check did not run");
     assert.deepEqual(w.phases, []);
     await carriedOn(w, "alpha");
-    assert.equal(roles(w, "planner"), 1, "the planner does not run again");
-    assert.equal(w.checks, 1, "the plan check does not run again");
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
-  });
-
-  it("stories 0 written during the plan check: the story is planned and stops at the run", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    w.checkHook = () => (stopNow(w), null);
-    await stoppedAt(w, "alpha", "the run");
-    assert.equal(w.story("alpha").status, "planned");
-    await carriedOn(w, "alpha");
-    assert.equal(roles(w, "planner"), 1);
-    assert.equal(w.checks, 1);
+    assert.equal(planned(w, "alpha"), 1, "the take-up does not run again");
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 
   it("before the first phase: stories 0 written during the run's budget check, which does not run again", async () => {
@@ -234,22 +224,22 @@ describe("run-queue stories 0 at each step boundary", () => {
       if (label === "before alpha.md run") stopNow(w);
       return null;
     };
-    await stoppedAt(w, "alpha", "phase P1");
+    await stoppedAt(w, "alpha", "phase 1");
     assert.deepEqual(w.phases, []);
     await carriedOn(w, "alpha");
     assert.equal(labels.filter((l) => l === "before alpha.md run").length, 1, "the run's budget check does not run again");
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 
   it("before a later phase: stories 0 written during the phase before it, which does not run again", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => n === 1 && stopNow(w);
-    await stoppedAt(w, "alpha", "phase P2");
-    assert.deepEqual(w.phases, ["alpha:P1"]);
-    assert.equal(w.story("alpha").phase, "P2");
+    await stoppedAt(w, "alpha", "phase 2");
+    assert.deepEqual(w.phases, ["alpha:1"]);
+    assert.equal(w.story("alpha").phase, "2");
     await carriedOn(w, "alpha");
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 
   it("before the audit: stories 0 written during the refill's phase, which does not run again", async () => {
@@ -258,7 +248,7 @@ describe("run-queue stories 0 at each step boundary", () => {
     await stoppedAt(w, refill, "the audit");
     assert.equal(roles(w, "auditor"), 0);
     await carriedOn(w, refill);
-    assert.deepEqual(w.phases, [`${refill}:P1`]);
+    assert.deepEqual(w.phases, [`${refill}:1`]);
     assert.equal(roles(w, "auditor"), 1);
     assert.equal(roles(w, "retro"), 1);
   });
@@ -280,7 +270,7 @@ describe("run-queue stories 0 at each step boundary", () => {
     await stoppedAt(w, "alpha", "the retro");
     assert.equal(roles(w, "retro"), 0);
     await carriedOn(w, "alpha");
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.equal(roles(w, "retro"), 1);
   });
 
@@ -360,7 +350,7 @@ describe("run-queue stories 0 at each step boundary", () => {
 });
 
 describe("run-queue stories 1, one slot", () => {
-  it("the running story runs through its retro and merge, and the run exits 0 before planning the next", async () => {
+  it("the running story runs through its retro and merge, and the run exits 0 before taking up the next", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     w.afterPhase = (n) => n === 1 && (w.limits = limitsOf({ ceiling: 98, stories: 1 }));
@@ -370,11 +360,8 @@ describe("run-queue stories 1, one slot", () => {
     assert.equal(w.story("alpha").status, "done");
     assert.equal(w.story("beta").status, "todo");
     assert.equal(w.story("beta").stop, undefined);
-    assert.deepEqual(
-      w.agents.filter((a) => a.role === "planner").map((a) => a.id),
-      ["alpha"],
-      "beta is not planned",
-    );
+    assert.equal(planned(w, "beta"), 0, "beta is not taken up");
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.equal(settings(w).stories, 0, "the merge counts the file down to 0");
     assert.ok(w.lines.includes(`run-queue: 1 story merged, ${COUNT_END}; beta is next`), w.lines.filter((l) => l.includes("is next")).join(" | "));
     assert.ok(!w.lines.some((l) => l.includes("stopped on request")));

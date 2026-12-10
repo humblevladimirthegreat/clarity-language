@@ -1,6 +1,6 @@
 /**
- * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (planner, run merger,
- * retro; and the optimization applier `npm run optimize` starts), the conductors through `conduct`, usage readings, git, the run worktree's setup,
+ * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (run merger, auditor,
+ * retro; and the optimization applier `npm run optimize` starts), the phase owners through `conduct`, usage readings, git, the run worktree's setup,
  * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in scripts/run-queue.ts can be tested
  * with fakes in their place.
  */
@@ -16,16 +16,14 @@ import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
 import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
-import { planFile } from "./plan-paths.ts";
 import { endFields, startFields } from "./run-line.ts";
-import { planPhases } from "./run-queue-state.ts";
+import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
 
-export type AgentRole = "planner" | "run-merger" | "retro" | "optimization-applier" | "auditor";
+export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
 /** The agent file each role runs. */
 export const AGENT_FILE: Record<AgentRole, string> = {
-  planner: "planner",
   "run-merger": "run-merger",
   retro: "retro",
   "optimization-applier": "optimization-applier",
@@ -72,8 +70,7 @@ export type AgentLaunch = {
   /** The checkout the process runs in; its tmp/ gets the result file and the launch-log line (the log goes to the main checkout's). */
   cwd: string;
   /**
-   * A session of the same role, model and checkout to go on with (`--resume`), as the planner revising the plan it
-   * wrote: the run keeps that session's id and its launch-log line, whose end and exit it then updates.
+   * A session of the same role, model and checkout to go on with (`--resume`): the run keeps that session's id and its launch-log line, whose end and exit it then updates.
    */
   resume?: string | undefined;
 };
@@ -113,7 +110,7 @@ export function agentArgs(launch: AgentLaunch, session: string): string[] {
 }
 
 /**
- * Runs one queue agent as a `claude -p` process and waits for it. The planner and run merger keep
+ * Runs one queue agent as a `claude -p` process and waits for it. The run merger keeps
  * AGENTS.md (they work as the session the user talks to would), and `claude -p` waits for any worker one starts. Its result is
  * the JSON file its prompt names, read only when written during this run.
  */
@@ -162,7 +159,6 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     ...finishOutput(json, log),
     ...lineStats,
     ...endFields({ cwd: launch.cwd, session, start: since, end, headStart, headEnd, mainRoot: mainRootOf(launch.cwd) }),
-    ...(launch.role === "planner" ? plannerFields(launch.cwd, launch.id, parsed) : {}),
   });
   return { session, exit, result: parsed, log };
 }
@@ -174,19 +170,6 @@ function mainRootOf(cwd: string): string {
   } catch {
     return cwd;
   }
-}
-
-/**
- * The planner's line's own fields, from what it leaves in `cwd`: `phases_planned`, the phases of its plan of `id`
- * (`planPhases`), absent when it wrote none (a blocked planner); and `small`, its result file's, absent when that
- * file was not read.
- */
-export function plannerFields(cwd: string, id: string, result: unknown): Record<string, unknown> {
-  const fields: Record<string, unknown> = {};
-  const file = planFile(cwd, id);
-  if (file !== null) fields.phases_planned = planPhases(readFileSync(file, "utf8")).length;
-  if (result !== null && typeof result === "object") fields.small = (result as { small?: unknown }).small === true;
-  return fields;
 }
 
 /** One subagent a queue agent's session started: its agent type, its description, and when its transcript begins and ends. */
@@ -239,12 +222,13 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string };
 
 /**
- * Runs `conduct` in the run worktree and waits for it; `report` is the report's text when it was written. With
- * `fableOverride` on, `conduct` gets `--fable-override`, which turns its units' `opus` into `fable`.
+ * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it; `report` is the report's text
+ * when it was written. `launch` gives the owner's model and effort, `--rest`, `--fable-override` (which turns its
+ * subagents' `opus` into `fable`), the context threshold, and `--fix-handoff` for the one fix of a failed handoff.
  */
-export async function runPhase(cwd: string, id: string, phase: string, rest: boolean, model = "opus", fableOverride = false, effort = "high"): Promise<PhaseRun> {
-  const flags = [...(rest ? ["--rest"] : []), ...(fableOverride ? ["--fable-override"] : [])];
-  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", model, "--effort", effort, ...flags];
+export async function runPhase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun> {
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.fix?.length ? ["--fix-handoff"] : [])];
+  const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
   const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));
@@ -260,7 +244,7 @@ export async function runPhase(cwd: string, id: string, phase: string, rest: boo
   return { ok, exit, session, report, line };
 }
 
-/** The checkout `cwd`'s session records, one line per `claude -p` session its agents and conductors ran. */
+/** The checkout `cwd`'s session records, one line per `claude -p` session its agents and phase owners ran. */
 function runsPath(cwd: string): string {
   return join(cwd, "tmp", "state", "full-runs.jsonl");
 }

@@ -7,14 +7,12 @@ import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { realNpmCi } from "./node-modules-sync.ts";
-import { planIssues } from "./plan-check.ts";
-import { planFile } from "./plan-paths.ts";
 import { capture, git, gitRaw, makeWorktree, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, worktreePath } from "./run-queue-procs.ts";
 import { runnerCode } from "./run-queue-reload.ts";
 import type { EndStep } from "./runner-lock.ts";
 import { settingsPath, writeAtomic } from "./run-queue-settings.ts";
 
-/** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's unit cap. */
+/** What `main()` holds that the wiring needs: the lock's writers, the signal flag, and this machine's leaf cap. */
 export type QueueDepsOptions = {
   /** Told the story's id each time this run merges a plan (the lock's `merged`). */
   merged(id: string): void;
@@ -37,10 +35,6 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
   return {
     root,
     unitCap: opts.unitCap,
-    planCheck: (cwd, id) => {
-      const file = planFile(cwd, id);
-      return file === null ? { issues: [], notes: [] } : planIssues(cwd, file);
-    },
     now: () => new Date(),
     log: (line) => console.log(`${logStamp()} ${line}`),
     usage: readUsage,
@@ -49,7 +43,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     makeWorktree: (id) => makeWorktree(id, root),
     agent: runAgent,
     subagents: subagentSpans,
-    phase: (cwd, id, phase, rest, model, fableOverride) => runPhase(cwd, id, phase, rest, model, fableOverride),
+    phase: (cwd, id, phase, launch) => runPhase(cwd, id, phase, launch),
     git,
     gitRaw,
     npm: npmRun,

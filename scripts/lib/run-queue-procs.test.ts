@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { resultJsonPath } from "../conduct.ts";
-import { type AgentLaunch, changedFiles, classifyGit, git, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { type AgentLaunch, changedFiles, classifyGit, git, makeWorktree, remoteTip, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -314,19 +314,11 @@ describe("run-queue procs: agent lines", () => {
     assert.equal(line.proposal, `opt-rqp-two-${process.pid}.md`);
   });
 
-  it("gives a planner's line its plan's phase count and its result's small; a resume keeps the line's start", async () => {
+  it("keeps a resumed session's one line, its start the first launch's", async () => {
     const id = `rqp-three-${process.pid}`;
-    mkdirSync(join(root, "docs", "plans", "ready"), { recursive: true });
-    writeFileSync(join(root, "docs", "plans", "ready", `${id}.md`), ["### Phases", "", "- **P1 One.** No wave; Tail: S1.", "- **P2 Two.** No wave; Tail: S2.", ""].join("\n"));
-    process.env.STUB_RESULT_PATH = resultPath(root, { id, role: "planner" });
-    process.env.STUB_RESULT = JSON.stringify({ outcome: "planned", small: true });
-    const line = await lineOf({ role: "planner", id });
-    assert.equal(line.phases_planned, 2);
-    assert.equal(line.small, true);
-    const resumed = await lineOf({ role: "planner", id, tag: "revise", resume: line.session as string });
+    const line = await lineOf({ role: "retro", id });
+    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line.session as string });
     assert.equal(resumed.start, line.start);
     assert.equal(resumed.wall_ms, Date.parse(resumed.end as string) - Date.parse(line.start as string));
-    // The revision wrote no result file of its own: its `small` is unread, so the first launch's stays.
-    assert.equal(resumed.small, true);
   });
 });

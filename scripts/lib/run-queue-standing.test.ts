@@ -6,7 +6,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
-import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded, writeRefillPlan } from "./run-queue-standing.ts";
+import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {
   let root = "";
@@ -39,20 +39,6 @@ describe("run-queue standing", () => {
     assert.equal(auditLogLine("r", { exit: 0, log }), "auditor for r: passed 2, moved to review 1");
     assert.match(auditLogLine("r", { exit: 2, log }), /^auditor for r FAILED \(exit 2, log /);
     assert.match(auditLogLine("r", { exit: 0, log: join(root, "missing.log") }), /^auditor for r exit 0 but no result line/);
-  });
-
-  it("writes the refill plan from the story's standing epic, which its epic stands in for on a story without one", () => {
-    root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
-    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "x.md"), ["# X", "", "**Standing:** yes", "", "## Refill", "", "Research {story} and write its stories.", ""].join("\n"));
-    const story = { ...refillFront("x.md"), id: "x-refill-2026-12-08", body: "The refill.\n" };
-    const plan = writeRefillPlan(root, story, "2026-12-08");
-    assert.deepEqual(plan, { file: `${PLANS_READY_DIR}/x-refill-2026-12-08.md`, message: "x-refill-2026-12-08: plan written from the Refill section of x.md" });
-    const text = readFileSync(join(root, plan.file), "utf8");
-    assert.match(text, /^\*\*Epic:\*\* `x\.md` \(refill\)$/m);
-    assert.match(text, /^Research x-refill-2026-12-08 and write its stories\.$/m);
-    const { standing: _, ...legacy } = { ...story, epic: "x.md" };
-    assert.match(readFileSync(join(root, writeRefillPlan(root, legacy, "2026-12-08").file), "utf8"), /^\*\*Epic:\*\* `x\.md` \(refill\)$/m);
   });
 
   it("closes a story's opportunity in the checkout's ledger, and says why when the ledger refuses", () => {

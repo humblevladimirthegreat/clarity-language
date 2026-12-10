@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type GitResult, resultPath } from "./run-queue-procs.ts";
-import { world, type World, putStory } from "./run-queue-world.ts";
+import { world, type World } from "./run-queue-world.ts";
 import { seedState } from "./backlog-store-seed.ts";
 import { stopOf } from "./run-queue-life.ts";
 
@@ -104,24 +104,5 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
     await assert.rejects(rebase(), /cannot rebase: You have unstaged changes/);
     assert.deepEqual(calls.map((c) => c.length), [2], "the stop is given an id and a reason, nothing more");
     assert.match(stopOf(w.run("alpha").life)!.reason, /^git rebase main failed \(dirty\)/);
-  });
-});
-
-describe("the planner's result, read through its schema", () => {
-  it("drops a key the schema does not know", async () => {
-    const w = world(["alpha"]);
-    w.planHook = () => ({ result: { thoughts: "one phase is enough" } });
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.equal(w.story("alpha").status, "done");
-  });
-
-  it("stops naming the result file and the issue paths when the result does not parse", async () => {
-    const w = world(["alpha"]);
-    w.planHook = () => ({ result: { small: "yes", paths: ["a.ts", 3] } });
-    assert.notEqual(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const file = resultPath(w.deps.worktree("alpha"), { id: "alpha", role: "planner" });
-    const stop = w.lines.find((l) => l.includes("STOPPED at alpha")) ?? "";
-    assert.ok(stop.includes(file), stop);
-    assert.match(stop, /small: .*paths\.1: /);
   });
 });

@@ -61,7 +61,7 @@ describe("the runner UI on a parked story", () => {
     assert.equal(w.store.events().at(-1)?.by, "ui");
 
     await new QueueRun(w.deps, { resume: false }).run();
-    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P1:rest", "alpha:P2"], "the next pick takes the story up and reruns its parked phase");
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest", "alpha:2"], "the next pick takes the story up and reruns its parked phase");
     assert.equal(parkOf(w.run("alpha").life), undefined, "taking it up clears the park");
     assert.equal(w.story("alpha").status, "done");
   });

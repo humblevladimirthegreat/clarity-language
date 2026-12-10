@@ -138,6 +138,15 @@ describe("the transitions", () => {
     }
   });
 
+  it("take a phase owner's story from phase 1 to the next phase after a handoff, appending its name", () => {
+    const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["1"], small: false }));
+    assert.deepEqual([running.life.phases, running.life.phase], [["1"], "1"]);
+    const handed = toPhase(addFinished(markStarted(running), "1"), "2");
+    assert.deepEqual([handed.life.phases, handed.life.phase, handed.life.rest, handed.life.finished], [["1", "2"], "2", false, ["1"]]);
+    assert.deepEqual(toPhase(handed, "2").life.phases, ["1", "2"], "a name already there is not added again");
+    assert.deepEqual(issues(handed), []);
+  });
+
   it("record a phase's start, cost, next phase and refill, each a value the schema takes", () => {
     const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
     const started = markStarted(running);

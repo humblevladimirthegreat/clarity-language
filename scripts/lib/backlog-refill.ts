@@ -3,14 +3,14 @@
  * `standing` naming the epic, and commits that file alone with `refill <id>: written for <epic>`. The file holds no
  * status and no priority, and the writer sends the store nothing, so the story reads as `todo` with no priority. The
  * story's body names the epic and copies its **Design authority:** line, so it meets a lone story's Definition of Ready
- * once someone gives it a priority; the runner writes its plan from the epic's `## Refill` section when it starts.
+ * once someone gives it a priority; its phase owner works from the epic's `## Refill` section.
  * `npm run backlog -- refill <epic>` and the runner UI's **New refill** button call it.
  */
 import { readFileSync } from "node:fs";
 
 import { loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
-import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal, refillUnits } from "./backlog-standing.ts";
+import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
 import { mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, STORIES_DIR } from "./plan-paths.ts";
@@ -27,7 +27,7 @@ const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`
 /** The body of standing epic `epic`'s refill story: one sentence, then the epic's **Design authority:** line when it has one. */
 function refillBody(epic: string, epicText: string): string {
   const authority = epicText.match(/^\*\*Design authority:\*\*.*$/m)?.[0];
-  const sentence = `A refill of standing epic \`${epic}\`: the runner writes its plan from the epic's \`## Refill\` section when the story starts.`;
+  const sentence = `A refill of standing epic \`${epic}\`: its work is the epic's \`## Refill\` section, with \`{story}\` read as this story's id.`;
   return `${[sentence, ...(authority ? [authority] : [])].join("\n\n")}\n`;
 }
 
@@ -43,7 +43,7 @@ export function writeRefill(root: string, epic: string, opts: RefillOptions = {}
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const epicText = readFileSync(epicFile(root, name)!, "utf8");
-  const file: StoryFile = { ...refillFileFront(name, refillUnits(name, epicText)), id, body: refillBody(name, epicText), done: false };
+  const file: StoryFile = { ...refillFileFront(name), id, body: refillBody(name, epicText), done: false };
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   const path = `${STORIES_DIR}/${id}.md`;
   const r = commitFiles(git, mainCheckout(root), { writes: [{ path, text: storyFileText(file) }], message });

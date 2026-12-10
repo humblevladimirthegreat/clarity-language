@@ -156,22 +156,25 @@ describe("run-queue-slots", () => {
     assert.deepEqual(withoutMergeSafe(["AGENTS.md", "docs/backlog/", "x.md"], safe), ["docs/backlog/", "x.md"]);
   });
 
-  it("takes a plan's footprint from its units' May edit lines", () => {
-    const plan = [
-      "# A plan",
+  it("takes a story's footprint from its handoff's work map and clusters left, and none before the map", () => {
+    const handoff = [
+      "# Handoff",
       "",
-      "## Units",
+      "## Work map",
       "",
-      "**A1 One**",
-      "Agent `worker`, `model: opus`, effort `high`.",
-      "**May edit:** `scripts/b.ts`, `scripts/a.ts`",
+      "| D1 | `scripts/b.ts`, `scripts/a.ts` |",
       "",
-      "**A2 Two**",
-      "Agent `worker`, `model: opus`, effort `high`.",
-      "**May edit:** `scripts/a.ts`, `docs/meta/`",
+      "## Closed files",
+      "",
+      "- `scripts/c.ts`",
+      "",
+      "## Clusters left",
+      "",
+      "1. **C2** `scripts/a.ts`, `docs/meta/x.md`",
       "",
     ].join("\n");
-    assert.deepEqual(footprint(plan), ["docs/meta/", "scripts/a.ts", "scripts/b.ts"]);
+    assert.deepEqual(footprint(handoff), ["docs/meta/x.md", "scripts/a.ts", "scripts/b.ts"]);
+    assert.deepEqual(footprint(""), []);
   });
 
   it("prints the unit cap with one slot or more", () => {

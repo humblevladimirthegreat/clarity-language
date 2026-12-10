@@ -32,12 +32,15 @@ function noRecord(w: World): void {
   assert.ok(!w.commits.some((c) => c.includes("stopped")), `no stop committed: ${w.commits.join("\n")}`);
 }
 
-/** Whether story `id` never started: no phase and no planner of it ran. */
+/** Whether story `id` never started: no phase and no agent of it ran. */
 const neverStarted = (w: World, id: string): boolean => !w.started.some((s) => s.startsWith(`${id}:`)) && !w.agents.some((a) => a.id === id);
 
-/** A world with `parallel` 2 whose backlog holds lone stories `one`, `two` and `three`, in that order. */
+/**
+ * A world with `parallel` 2 whose backlog holds lone stories `one`, `two` and `three`, in that order, each done in one
+ * phase: a lone story has no Definition of Done for a handoff to pass the check against.
+ */
 function threeSlots(): World {
-  const w = world([], { settings: { parallel: 2 } });
+  const w = world([], { phases: 1, settings: { parallel: 2 } });
   for (const [i, id] of ["one", "two", "three"].entries()) addLone(w, id, i + 1);
   w.usage = [10];
   return w;
@@ -142,22 +145,12 @@ describe("stop after a story", () => {
 
   it("a park of the marked story ends the run with 0 once the other slot ends", async () => {
     const w = threeSlots();
-    w.outcomesBy = { two: ["BLOCKED"] };
+    w.outcomesBy = { two: ["PARKED"] };
     w.limits = limitsOf({ ceiling: 98, stopAfter: "two" }, { parallel: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["one"]);
-    assert.equal(parkOf(w.run("two").life)?.phase, "P1");
+    assert.equal(parkOf(w.run("two").life)?.phase, "1");
     assert.ok(neverStarted(w, "three"));
-    assert.equal(settingsIn(w).stopAfter, null);
-  });
-
-  it("a carryover from the marked story's planner is not run", async () => {
-    const w = world(["alpha", "beta"], { carryover: true });
-    w.limits = limitsOf({ ceiling: 98, stopAfter: "alpha" });
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-    assert.deepEqual(w.merges, ["alpha"]);
-    assert.ok(neverStarted(w, "alpha-rest"));
-    assert.ok(neverStarted(w, "beta"));
     assert.equal(settingsIn(w).stopAfter, null);
   });
 

@@ -460,8 +460,8 @@ describe("runner-status", () => {
     it("lists the three kinds, the runner's first, and no other log", () => {
       const logs = listLogs(root);
       assert.equal(logs[0]!.name, "runner");
-      assert.deepEqual(logs.map((l) => l.name).sort(), ["conductor/s-run/P1", "optimize/s-a", "runner"]);
-      assert.deepEqual(logs.map((l) => l.kind).sort(), ["conductor", "optimize", "runner"]);
+      assert.deepEqual(logs.map((l) => l.name).sort(), ["optimize/s-a", "phase/s-run/P1", "runner"]);
+      assert.deepEqual(logs.map((l) => l.kind).sort(), ["optimize", "phase", "runner"]);
     });
 
     it("lists and reads a cloud story's watcher log", () => {
@@ -475,7 +475,7 @@ describe("runner-status", () => {
     it("refuses any name the list does not give", () => {
       assert.equal(readLog(root, "../x", 0), null);
       assert.equal(readLog(root, runnerLogPath(root), 0), null);
-      assert.equal(readLog(root, "conductor/s-run/agent-x", 0), null);
+      assert.equal(readLog(root, "phase/s-run/agent-x", 0), null);
       assert.equal(readLog(root, "optimize/../../runner", 0), null);
     });
 
@@ -484,12 +484,12 @@ describe("runner-status", () => {
       assert.deepEqual(readLog(root, "runner", 4), { text: "456789", from: 4, size: 10 });
       assert.deepEqual(readLog(root, "runner", 0, 3), { text: "789", from: 7, size: 10 });
       assert.deepEqual(readLog(root, "runner", 50), { text: "0123456789", from: 0, size: 10 });
-      assert.deepEqual(readLog(root, "conductor/s-run/P1", 0), { text: "conductor\n", from: 0, size: 10 });
+      assert.deepEqual(readLog(root, "phase/s-run/P1", 0), { text: "conductor\n", from: 0, size: 10 });
     });
 
     it("lists a story optimize-x's watcher log once, as cloud/optimize-x", () => {
       write(cloudLogPath(root, "optimize-x"), "watching\n");
-      assert.deepEqual(listLogs(root).map((l) => l.name).sort(), ["cloud/optimize-x", "conductor/s-run/P1", "optimize/s-a", "runner"]);
+      assert.deepEqual(listLogs(root).map((l) => l.name).sort(), ["cloud/optimize-x", "optimize/s-a", "phase/s-run/P1", "runner"]);
     });
   });
 });

@@ -17,7 +17,7 @@ export type QueueArgs = {
   stories?: number;
   skipRetro?: boolean;
   parallel?: Parallel;
-  planner?: { model: string; effort: string };
+  owner?: { model: string; effort: string };
   checker?: { model: string; effort: string };
   /** `--fable-override` (true) or `--no-fable-override` (false), the later one winning; absent keeps the file's. */
   fableOverride?: boolean;
@@ -82,10 +82,10 @@ export function parseArgs(argv: string[]): QueueArgs {
       const value = parallelWord(argv[++i]);
       if (!isParallel(value)) throw new Error(`${parallelRefusal(value)}\n${USAGE}`);
       out.parallel = value;
-    } else if (arg === "--planner" || arg === "--checker") {
+    } else if (arg === "--owner" || arg === "--checker") {
       const setting = parseAgentSetting(argv[++i] ?? "");
       if (!setting) throw new Error(`${arg} needs MODEL/EFFORT, such as opus/high\n${USAGE}`);
-      out[arg === "--planner" ? "planner" : "checker"] = setting;
+      out[arg === "--owner" ? "owner" : "checker"] = setting;
     } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
     else throw new Error(`the runner takes no queue name (there is one queue, the product backlog): ${arg}\n${USAGE}`);
   }

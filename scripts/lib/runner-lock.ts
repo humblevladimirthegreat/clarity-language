@@ -266,7 +266,7 @@ export async function withMergeLock<T>(root: string, fn: () => Promise<T>, opts:
 }
 
 export const USAGE =
-  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--stop-at HH:MM] [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]` +
+  `Usage: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--stop-at HH:MM] [--parallel N] [--owner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]` +
   ` | --stop [${STOP_WHENS.map((w) => (w === "after-story" ? "after-story [<id>]" : w)).join("|")}] | --reload | --status | --help`;
 
 /**

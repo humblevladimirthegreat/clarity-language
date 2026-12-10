@@ -15,8 +15,6 @@ import {
   refillFileFront,
   refillFront,
   refillId,
-  refillPlanText,
-  refillUnits,
   refillRefusal,
   refillStoriesOf,
   setsPriorityByRule,
@@ -166,28 +164,6 @@ describe("backlog-standing: the epic", () => {
   it("builds the refill story's id", () => {
     assert.equal(refillId("opt.md", "2026-12-05"), "opt-refill-2026-12-05");
     assert.equal(refillId("opt", "2026-12-05", ["opt-refill-2026-12-05", "opt-refill-2026-12-05-2"]), "opt-refill-2026-12-05-3");
-  });
-
-  it("writes a refill plan that npm run brief's parser reads", () => {
-    const text = refillPlanText("opt.md", epicText("opt.md", STANDING), "opt-refill-2026-12-05", "2026-12-05");
-    assert.match(text, /^# opt\.md: refill `opt-refill-2026-12-05`\n\n\*\*Status:\*\* READY, 2026-12-05\.\n\n\*\*Epic:\*\* `opt\.md` \(refill\)\n\n## Implementation plan\n\n### Phases\n/);
-    assert.doesNotMatch(text, /\{story\}|## Charter|## Refill/);
-    const plan = parsePlan(text);
-    assert.deepEqual(plan.phases, [{ id: "1", wave: ["R1", "R2"], tail: [] }]);
-    assert.deepEqual(
-      plan.units.map((u) => [u.id, u.items.length, u.mayEdit]),
-      [
-        ["R1", 1, ["tmp/scratch/opt-refill-2026-12-05.md"]],
-        ["R2", 1, ["docs/backlog/stories/"]],
-      ],
-    );
-    assert.equal(plan.digest?.reserved, "*Reserved:* `AGENTS.md`.");
-    assert.throws(() => refillPlanText("x.md", "# x\n", "x-refill", "2026-12-05"), /no `## Refill` section/);
-  });
-
-  it("sizes a refill by its plan's units, and gives null for an epic with no refill plan", () => {
-    assert.equal(refillUnits("opt.md", epicText("opt.md", STANDING)), 2);
-    assert.equal(refillUnits("x.md", "# x\n"), null);
   });
 });
 

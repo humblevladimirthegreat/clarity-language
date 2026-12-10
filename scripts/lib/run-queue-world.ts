@@ -11,35 +11,37 @@ import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.t
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
-import type { PlanCheck } from "./plan-check.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_READY_DIR, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
+import { HANDOFF_SECTIONS } from "./handoff-check.ts";
+import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
-import { planPhases } from "./run-queue-state.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
 
-export function planWith(phases: number, prefix = "P"): string {
-  const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
-  const units = Array.from({ length: phases }, (_, i) => `**U${i + 1}a one.** proposal-worker, opus, high.\n\n**U${i + 1}b two.** proposal-worker, opus, high.`);
-  return `# Plan\n\n**Status:** READY\n\n## Implementation plan\n\n### Phases\n\n${bullets.join("\n")}\n\n### Units\n\n${units.join("\n\n")}\n`;
+/** A handoff that passes the handoff check against a world story (one Definition of Done item, D1): every section, no path, D1 left. */
+export function handoffWith(id: string, phase: string): string {
+  const body = (title: string): string => (title === "Clusters left" ? "1. D1, the rest" : "- none");
+  return `# ${id}: handoff\n\nPhase ${phase} handed off.\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
 }
 
 /** The standing settings a test world's settings file holds. */
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
-    planner: { model: "opus", effort: "high" },
+    owner: { model: "opus", effort: "high" },
     checker: { model: "opus", effort: "high" },
     parallel: 1,
     fableOverride: false,
     haltOnPark: false,
+    phaseCap: 6,
+    contextThreshold: 300000,
     ...extra,
   };
 }
 
 /** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
 export function storyOf(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n`, ...front };
+  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
 }
 
 /** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
@@ -103,10 +105,11 @@ export type World = {
   /** Each story's session costs in dollars, by session, as `deps.costs` reads them; a test sets them as a step runs. */
   costs: Map<string, Map<string, number>>;
   phases: string[];
+  /** Each phase call as it ends, `id:phase`, with `:rest` for a rest and `:fix` for a handoff fix. */
   /** Each phase call as it begins, `id:phase`; `phases` records each as it ends. */
   started: string[];
-  /** Each phase call's conductor arguments as it begins: `id:phase`, the model, and the fable override. */
-  conductors: { phase: string; model: string; fableOverride: boolean }[];
+  /** Each phase call's launch as it begins: `id:phase`, and what `deps.phase` was given. */
+  owners: ({ phase: string } & PhaseLaunch)[];
   agents: AgentLaunch[];
   commits: string[];
   /** Every git call the fake git answered, in order: the checkout it ran in, and its arguments. */
@@ -118,6 +121,10 @@ export type World = {
    * for never. Setting it back to null clears the signal, as a fresh launch has had none.
    */
   signalAfterPhase: number | null;
+  /**
+   * Phase outcomes, shared by every story, read after `outcomesBy`; with neither, a phase before the world's last
+   * (`WorldOptions.phases`, default 2) reports `HANDOFF` and the last `DONE`.
+   */
   outcomes: string[];
   /** Per-story phase outcomes, read before the shared `outcomes` queue. */
   outcomesBy: Record<string, string[]>;
@@ -125,9 +132,11 @@ export type World = {
   usageAt: ((label: string) => Reading | null) | null;
   /** Makes story `id`'s `phase` call await until the returned release runs. */
   gate(id: string, phase: string): () => void;
-  /** Appended to each phase report the fake conductor writes, as its `## Open decisions` section. */
+  /** Answers the handoff a phase that does not end the story writes, by story, phase and whether it is a fix; null for the default (`handoffWith`). */
+  handoffHook: ((id: string, phase: string, fix: boolean) => string | null) | null;
+  /** Appended to each phase report the fake owner writes, as its `## Open decisions` section. */
   reportBody: string;
-  /** The `Incidents:` field each phase report the fake conductor writes holds (`none` for a quiet run); null for no such line. */
+  /** The `Incidents:` field each phase report the fake owner writes holds (`none` for a quiet run); null for no such line. */
   incidents: string | null;
   /** The logged processes run: `cwd log command args…`. */
   detached: string[];
@@ -163,12 +172,6 @@ export type World = {
   staleMarks: string[];
   /** Each fired `stopAfter` mark the run recorded in the lock, `-` for a cleared one. */
   firedMarks: string[];
-  /** Answers the scripted plan check, with the count of checks so far, before the default pass; null to fall through. */
-  checkHook: ((count: number) => Partial<PlanCheck> | null) | null;
-  /** How often the plan check ran. */
-  checks: number;
-  /** Answers a planner launch with its own plan text and fields added to its result, before the default plan; null to fall through. */
-  planHook: ((launch: AgentLaunch) => { plan?: string; result?: Record<string, unknown> } | null) | null;
   lines: string[];
   /** Story `id`'s file and its record in the store, as one object: the joined story, with its lifecycle's fields. */
   story(id: string): Story & StoryState;
@@ -184,10 +187,9 @@ export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingK
 }
 
 export type WorldOptions = {
-  planPhases?: number;
-  carryover?: boolean;
+  /** How many phases a story runs when no outcome is queued: `HANDOFF` before the last, `DONE` at it (default 2). */
+  phases?: number;
   unitCap?: number;
-  small?: boolean;
   settings?: Partial<StandingKeys>;
   /**
    * The story whose record file in its run tree (`runRecordFile(deps.worktree(id), id)`) holds the world's store, as a
@@ -199,7 +201,7 @@ export type WorldOptions = {
 
 /**
  * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
- * i + 1); worktrees under it, agents that write plans, phases that write reports.
+ * i + 1); worktrees under it, phase owners that write handoffs and reports.
  */
 export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
@@ -216,7 +218,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     costs: new Map(),
     phases: [],
     started: [],
-    conductors: [],
+    owners: [],
+    handoffHook: null,
     agents: [],
     commits: [],
     git: [],
@@ -248,9 +251,6 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     stepMarks: [],
     staleMarks: [],
     firedMarks: [],
-    checkHook: null,
-    checks: 0,
-    planHook: null,
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
@@ -294,7 +294,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     w.store = createBranchStore(runRecordFile(worktree(id), id), { version, stories: { [id]: stories[id] }, epics: {}, events: [] }, { now: worldNow });
     provideStore(root, w.store);
   }
-  const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
+  const handoff = (cwd: string, id: string) => join(cwd, PLANS_ACTIVE_DIR, `${id}.md`);
   /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
   const gitRaw = (cwd: string, ...args: string[]): GitResult => {
     const hooked = w.gitHook?.(cwd, args);
@@ -327,10 +327,6 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   w.deps = {
     root,
     unitCap: opts.unitCap ?? 4,
-    planCheck: () => {
-      const count = w.checks++;
-      return { issues: [], notes: [], ...w.checkHook?.(count) };
-    },
     subagents: (): SubagentSpan[] => [],
     now: worldNow,
     log: (line) => w.lines.push(line),
@@ -347,32 +343,29 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     agent: async (launch): Promise<AgentRun> => {
       w.agents.push(launch);
-      let result: unknown = null;
-      if (launch.role === "planner") {
-        mkdirSync(dirname(plan(launch.cwd, launch.id)), { recursive: true });
-        const n = launch.prompt.includes("Trim your plan") ? 1 : (opts.planPhases ?? 2);
-        const hooked = w.planHook?.(launch);
-        writeFileSync(plan(launch.cwd, launch.id), hooked?.plan ?? planWith(n));
-        // Only the first story hands back a carryover story, so a test backlog ends.
-        const carry = launch.id === "alpha" && (launch.prompt.includes("Trim your plan") || opts.carryover);
-        result = { outcome: "planned", carryover: carry ? { id: `${launch.id}-rest`, part: "the rest" } : null, ...(opts.small ? { small: true } : {}), ...hooked?.result };
-      }
+      const result: unknown = null;
       // A resumed launch keeps its session's id, as runAgent does.
       return { session: launch.resume ?? `s-${w.agents.length}`, exit: launch.role === "retro" ? w.retroExit : 0, result, log: "log" };
     },
-    phase: async (cwd, id, phase, rest, model, fableOverride): Promise<PhaseRun> => {
+    phase: async (cwd, id, phase, launch): Promise<PhaseRun> => {
       w.started.push(`${id}:${phase}`);
-      w.conductors.push({ phase: `${id}:${phase}`, model, fableOverride });
+      w.owners.push({ phase: `${id}:${phase}`, ...launch });
       await gates.get(`${id}:${phase}`);
-      w.phases.push(`${id}:${phase}${rest ? ":rest" : ""}`);
-      const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? "DONE";
-      const names = planPhases(readFileSync(plan(cwd, id), "utf8")).map((p) => p.name);
-      // Like a conductor's consolidation: the last phase deletes the plan, any other drops its own bullet.
-      if (outcome === "DONE" && phase === names[names.length - 1]) rmSync(plan(cwd, id));
-      else if (outcome === "DONE") writeFileSync(plan(cwd, id), readFileSync(plan(cwd, id), "utf8").replace(new RegExp(`^- \\*\\*${phase},.*\\n`, "m"), ""));
+      const fix = !!launch.fix?.length;
+      w.phases.push(`${id}:${phase}${launch.rest ? ":rest" : ""}${fix ? ":fix" : ""}`);
+      const last = Number(phase) >= (opts.phases ?? 2);
+      const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? (last ? "DONE" : "HANDOFF");
+      // Like a phase owner: `DONE` deletes the handoff; any other outcome leaves one written.
+      const file = handoff(cwd, id);
+      if (outcome === "DONE") rmSync(file, { force: true });
+      else {
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, w.handoffHook?.(id, phase, fix) ?? handoffWith(id, phase));
+      }
       const report = join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
       mkdirSync(join(cwd, "tmp", "state", "full-runs"), { recursive: true });
-      writeFileSync(report, `- Outcome: ${outcome}\n- Units: 2\n${w.incidents === null ? "" : `- Incidents: ${w.incidents}\n`}- Inefficient: none\n${w.reportBody}`);
+      const incidents = w.incidents === null ? "" : `- Incidents: ${w.incidents}\n`;
+      writeFileSync(report, `${outcome}\n\n${incidents}- Inefficient: none\n${w.reportBody}`);
       if (w.signalAfterPhase !== null && w.phases.length >= w.signalAfterPhase) stop = true;
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
@@ -424,21 +417,16 @@ export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
 
 /**
  * Makes the world's runs quiet, as the retro gate reads them: each phase report says `Incidents: none`, and each
- * session records its cost as it ends, the planner $1.50 and each phase's conductor $0.80, so a story of two phases
- * costs $3.10 before its retro. Whether a story is small is the world's `small` option (with `planPhases: 1`).
+ * phase records its cost as it ends, $0.80 each, so a story of two phases costs $1.60 before its retro. A story done in
+ * one phase is the world's `phases: 1`.
  */
-export function smallRun(w: World): void {
+export function quietRun(w: World): void {
   w.incidents = "none";
   const record = (id: string, session: string, usd: number) => w.costs.set(id, new Map([...(w.costs.get(id) ?? []), [session, usd]]));
-  const { agent, phase } = w.deps;
-  w.deps.agent = async (launch) => {
-    const run = await agent(launch);
-    if (launch.role === "planner") record(launch.id, `planner ${run.session}`, 1.5);
-    return run;
-  };
-  w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
-    const run = await phase(cwd, id, name, rest, model, fableOverride);
-    record(id, `phase ${name}${rest ? " rest" : ""} ${run.session ?? ""}`, 0.8);
+  const { phase } = w.deps;
+  w.deps.phase = async (cwd, id, name, launch) => {
+    const run = await phase(cwd, id, name, launch);
+    record(id, `phase ${name}${launch.rest ? " rest" : ""} ${run.session ?? ""}`, 0.8);
     return run;
   };
 }
