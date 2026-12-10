@@ -63,23 +63,32 @@ describe("annotateStep", () => {
     for (const line of [plan!, check!]) {
       assert.equal(line.step, "planning");
       assert.equal(line.run_id, `s@${at(0)}`);
-      assert.equal(line.points_7d, 2.5);
+      assert.equal("points_7d" in line, false);
       assert.equal(line.points_5h, 4);
+      assert.deepEqual(line.usage_start, { five_hour: { used_percentage: 3, resets_at: 500 }, seven_day: { used_percentage: 10, resets_at: 1000 } });
       assert.deepEqual(line.usage, { five_hour: { used_percentage: 7, resets_at: 500 }, seven_day: { used_percentage: 12.5, resets_at: 1000 } });
       assert.equal(line.concurrent, 1);
       assert.equal(line.exclusive, false);
-      assert.equal(line.budget_points, 4.5);
+      assert.equal(line.forecast_calculated_points, 4.5);
+      assert.equal("budget_points" in line, false);
     }
     assert.equal(plan!.cost_usd, 2);
     assert.equal(check!.role, "plan-checker");
   });
 
+  it("writes a null start reading's windows as nulls", () => {
+    step(null, reading(12, 1000, 4));
+    const plan = readRuns(cwd)[1]!;
+    assert.deepEqual(plan.usage_start, { five_hour: null, seven_day: null });
+    assert.equal(plan.points_5h, null);
+  });
+
   it("gives no points across a window reset, and reads a reading without windows as its 7-day fields", () => {
     step({ used: 80, resetsAt: 1000 }, { used: 2, resetsAt: 2000 });
     const plan = readRuns(cwd)[1]!;
-    assert.equal(plan.points_7d, null);
     assert.equal(plan.points_5h, null);
+    assert.deepEqual(plan.usage_start, { five_hour: null, seven_day: { used_percentage: 80, resets_at: 1000 } });
     assert.deepEqual(plan.usage, { five_hour: null, seven_day: { used_percentage: 2, resets_at: 2000 } });
-    assert.equal(plan.budget_points, undefined);
+    assert.equal(plan.forecast_calculated_points, undefined);
   });
 });

@@ -64,7 +64,12 @@ export type RunLine = {
   usage?: { before: UsageReading | null; after: UsageReading | null };
   points_7d?: number | null;
   points_5h?: number | null;
+  /** The step's start reading, in the shape the runner writes `usage` (`{ five_hour, seven_day }`). */
+  usage_start?: UsageReading;
+  /** An old line's phase forecast, in 7-day points; a new line has `forecast_calculated_points`. */
   budget_points?: number;
+  /** The phase's forecast, in calculated points. */
+  forecast_calculated_points?: number;
   // Exclusivity
   concurrent?: number;
   exclusive?: boolean;

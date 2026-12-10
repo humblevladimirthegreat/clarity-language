@@ -1,7 +1,8 @@
 // The arithmetic of `npm run run-stats`: which `full-runs.jsonl` lines a report covers, and what they cost in dollars
 // and 7-day points, per phase, per line of code and per role. Schema 1 and 2 lines both count; every figure a line
-// cannot give (no `cost_usd`, no `points_7d`, no `lines`) is counted apart rather than guessed.
-import { lineRole, lineStory, phaseLabel, type RunLine } from "./full-runs-line.ts";
+// cannot give (no `cost_usd`, no 7-day points, no `lines`) is counted apart rather than guessed.
+import { calculatedPoints } from "./calculated-points.ts";
+import { lineRole, lineStory, phaseLabel, type RunLine, type UsageReading } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
 /** What `selectLines` keeps. Dates are ISO strings; a bare `YYYY-MM-DD` `until` takes in the whole day. */
@@ -108,8 +109,11 @@ export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUn
   return { perPlannedUnit, unitCosts, conductors };
 }
 
-/** A phase step's forecast (`budget_points`) against its 7-day points. */
-export type Forecast = { run: string; step: string; phase: string | undefined; budget: number; actual: number | null };
+/**
+ * A phase step's forecast (`forecast_calculated_points`, or an old line's `budget_points`) against the phase line's
+ * `cost_usd` (`usd`) converted to calculated points (`actual`); both null when the line has no `cost_usd`.
+ */
+export type Forecast = { run: string; step: string; phase: string | undefined; budget: number; actual: number | null; usd: number | null };
 
 export type RunStats = {
   lines: number;
@@ -119,7 +123,7 @@ export type RunStats = {
   unpriced: number;
   /** 7-day points summed once per (run, step); null when no step has them. */
   points: number | null;
-  /** Steps with a `points_7d` number, and steps without. */
+  /** Steps with 7-day points (`linePoints`), and steps without. */
   stepsWithPoints: number;
   stepsWithoutPoints: number;
   /** Dollars of the lines whose step has points, over those points. */
@@ -156,6 +160,21 @@ export type RunStats = {
 const cost = (line: RunLine): number => (typeof line.cost_usd === "number" && Number.isFinite(line.cost_usd) ? line.cost_usd : 0);
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const ratio = (a: number, b: number): number | null => (b > 0 ? a / b : null);
+/**
+ * A line's 7-day points: an old line's `points_7d`, else the rise from `usage_start` to `usage` (`windowPoints`);
+ * null when neither gives a number.
+ */
+export function linePoints(line: RunLine): number | null {
+  if (num(line.points_7d)) return line.points_7d;
+  // `RunLine.usage` is typed `{ before, after }`; the runner writes `{ five_hour, seven_day }`, as `usage_start` is.
+  const after = line.usage as unknown as UsageReading | undefined;
+  return windowPoints(line.usage_start?.seven_day, after?.seven_day);
+}
+
+/** A line's phase forecast: `forecast_calculated_points`, else an old line's `budget_points`; null without either. */
+export const lineForecast = (line: RunLine): number | null =>
+  num(line.forecast_calculated_points) ? line.forecast_calculated_points : num(line.budget_points) ? line.budget_points : null;
+
 const stepKey = (line: RunLine): string => `${lineRun(line)}\u0000${typeof line.step === "string" && line.step ? line.step : `session ${line.session}`}`;
 
 /** A reading's 7-day window, or null when the reading has none. */
@@ -221,7 +240,7 @@ export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
   for (const line of lines) {
     const key = stepKey(line);
     const step = steps.get(key) ?? { points: null, dollars: 0, lines: [] };
-    if (step.points === null && num(line.points_7d)) step.points = line.points_7d;
+    if (step.points === null) step.points = linePoints(line);
     step.dollars += cost(line);
     step.lines.push(line);
     steps.set(key, step);
@@ -260,14 +279,16 @@ export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
 
   const forecasts: Forecast[] = [];
   for (const [key, step] of steps) {
-    const phase = step.lines.find((l) => lineRole(l) === "phase" && num(l.budget_points));
+    const phase = step.lines.find((l) => lineRole(l) === "phase" && lineForecast(l) !== null);
     if (!phase) continue;
+    const usd = num(phase.cost_usd) ? phase.cost_usd : null;
     forecasts.push({
       run: lineRun(phase),
       step: key.slice(key.indexOf("\u0000") + 1),
       phase: phaseLabel(phase.phase),
-      budget: phase.budget_points!,
-      actual: step.points,
+      budget: lineForecast(phase)!,
+      actual: usd === null ? null : calculatedPoints(usd),
+      usd,
     });
   }
 

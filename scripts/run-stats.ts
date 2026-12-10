@@ -20,6 +20,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
+import { formatPoints } from "./lib/calculated-points.ts";
 import { phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
 import { phaseUnitIds, planPhases } from "./lib/run-queue-state.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
@@ -70,7 +71,7 @@ function format(s: RunStats): string[] {
   for (const [model, u] of Object.entries(s.unitCosts))
     out.push(`unit dollars, ${model}: ${u.units} units, mean ${dollars(u.mean)}, median ${dollars(u.median)}, p90 ${dollars(u.p90)}, ${u.continued} continued`);
   for (const [model, c] of Object.entries(s.conductors)) out.push(`conductor dollars per phase, ${model}: ${dollars(c.perPhase)} (${c.phases} phases)`);
-  for (const f of s.forecasts) out.push(`forecast ${f.run} ${f.phase ?? f.step}: ${points(f.budget)} planned, ${points(f.actual)} actual`);
+  for (const f of s.forecasts) out.push(`forecast ${f.run} ${f.phase ?? f.step}: ${formatPoints(f.budget)} planned, ${f.actual === null ? "none" : formatPoints(f.actual)} actual (${dollars(f.usd)})`);
   for (const [role, counts] of Object.entries(s.outcomes).sort(([a], [b]) => a.localeCompare(b))) {
     const parts = Object.entries(counts)
       .sort(([a], [b]) => a.localeCompare(b))
