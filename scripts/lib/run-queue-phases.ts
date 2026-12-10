@@ -17,6 +17,7 @@ import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { finishedOf, heldOf, mergeProgress, narrow, phaseOf, storyOf, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
@@ -28,7 +29,7 @@ import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadDecision, skipLine, storeVersionOf, type StoreVersions } from "./run-queue-reload.ts";
+import { reloadCheck } from "./run-queue-reload.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -520,62 +521,21 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); the loop above left main an
   // ancestor, so the commit adds nothing the verify did not see.
   tr.deps.log(`run-queue: ${id} merging ${branch} into main`);
-  const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
+  // A file the branch changes that is dirty or untracked in the main checkout makes git refuse the merge: wait for a
+  // hand session to commit or drop it, then stop naming the files.
+  const clean = awaitClean(tr.deps.gitRaw, tr.deps.root, branch, { tries: DIRTY_TRIES, pauseMs: DIRTY_PAUSE_MS, sleep: tr.deps.pause });
+  if (!clean.ok) await tr.stop(id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`);
+  if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
+  const merge =tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
   if (!merge.ok) await tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
   mergeStep(tr, id, "merged");
 }
 
-/**
- * Sets `tr.reloadAfter` when the story just merged asks the runner to reload on its new code (story
- * `runner-reload-after-story.md`): its `"reload": true` only. A merge commit whose diff touches the runner's code
- * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
- * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
- *
- * A merge that leaves `main` with a backlog store version above the one this process loaded reloads the runner too,
- * whatever the story's flag says, so no new story starts on code older than the store. The version is read from the
- * merge commit; one that cannot be read is logged and reloads nothing.
- */
-function reloadCheck(tr: QueueRun, id: string): void {
-  const { root } = tr.deps;
-  const head = tr.deps.git(root, "rev-parse", "HEAD");
-  const sha = head.out.trim();
-  let files: string[] = [];
-  try {
-    if (!head.ok || !sha) throw new Error(head.out.trim() || "no merge commit");
-    files = changedFiles(root, [`${sha}^1`, sha], tr.deps.gitRaw);
-  } catch (e) {
-    tr.deps.log(`run-queue: ${id} merge diff unread (${(e as Error).message}); no stale-code note for this merge`);
-  }
-  const { reason, skipped } = reloadDecision(tr.get(id).spec.reload === true, files, tr.runnerFiles, mergedStoreVersions(tr, id, head.ok ? sha : ""));
-  if (skipped.length) {
-    tr.deps.log(skipLine(id, skipped));
-    tr.deps.staleCode(id, skipped);
-  }
-  if (reason === null) return;
-  tr.reloadAfter = { id, reason };
-  // Each story under way in another slot reloads at its next phase.
-  for (const s of tr.busy) if (s.id !== id) tr.reloadSlots.add(s.id);
-}
-
-/**
- * The store version this process loaded and the one in merge commit `sha`, for `reloadDecision`; null when either
- * cannot be read, which is logged and reloads nothing.
- */
-function mergedStoreVersions(tr: QueueRun, id: string, sha: string): StoreVersions | null {
-  const unread = (why: string): null => {
-    tr.deps.log(`run-queue: ${id} store version unread (${why}); no reload for a raised store version after this merge`);
-    return null;
-  };
-  if (OWN_STORE_VERSION === null) return unread(`this runner loaded no version from ${STORE_VERSION_FILE}`);
-  if (!sha) return unread("no merge commit");
-  const shown = tr.deps.git(tr.deps.root, "show", `${sha}:${STORE_VERSION_FILE}`);
-  if (!shown.ok) return unread(`git show ${sha}:${STORE_VERSION_FILE} failed: ${shown.out.trim()}`);
-  const merged = storeVersionOf(shown.out);
-  if (merged === null) return unread(`${STORE_VERSION_FILE} in ${sha} holds no version`);
-  return { own: OWN_STORE_VERSION, merged };
-}
+/** How many more times the merge reads main's dirty files after the first, and the wait before each read. */
+const DIRTY_TRIES = 3;
+const DIRTY_PAUSE_MS = 20_000;
 
 /** How many times the merge rebases onto main while main keeps moving before it stops for the user. */
 export const MERGE_REBASES = 3;

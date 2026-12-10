@@ -115,6 +115,35 @@ describe("merge: the merge lock and a recorded retro", () => {
     assert.equal(existsSync(join(w.root, "docs/backlog/stories/alpha.md")), true);
   });
 
+  /** A git hook for main's checkout: `git status` reports `docs/backlog/follow-ups.md` modified while `dirty()` says so, and the branch changes it. */
+  function dirtyMain(w: World, dirty: () => boolean): void {
+    w.gitHook = (cwd, args) => {
+      if (cwd !== w.root) return null;
+      if (args[0] === "status" && dirty()) return { ok: true, out: " M docs/backlog/follow-ups.md\0" };
+      if (args[0] === "diff" && args.includes("main...run/alpha")) return { ok: true, out: "docs/backlog/follow-ups.md\0" };
+      return null;
+    };
+  }
+
+  it("waits three times while main has a dirty file the branch changes, then stops naming it, with no merge", async () => {
+    const { w, run } = finishing();
+    dirtyMain(w, () => true);
+    await assert.rejects(run(), /main has uncommitted changes to files the branch changes: docs\/backlog\/follow-ups\.md/);
+    assert.deepEqual(w.pauses, [20_000, 20_000, 20_000]);
+    assert.deepEqual(w.mainGit.filter((a) => a[0] === "merge"), []);
+    assert.equal(w.story("alpha").status, "finishing");
+    assert.match(w.story("alpha").stop!.reason, /^main has uncommitted changes to files the branch changes: docs\/backlog\/follow-ups\.md$/);
+  });
+
+  it("merges once main's dirty file clears on the second try", async () => {
+    const { w, run } = finishing();
+    dirtyMain(w, () => w.pauses.length === 0);
+    await run();
+    assert.deepEqual(w.pauses, [20_000]);
+    assert.ok(w.commits.some((c) => c.startsWith("merge --no-ff")));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
   it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
     for (const exit of [1, undefined]) {
       const { w, run } = finishing();
