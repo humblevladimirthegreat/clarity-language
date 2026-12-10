@@ -3,37 +3,55 @@
  * the command that settles it. `npm run backlog -- doctor` prints the lines; the runner reads them at each start and
  * resume. Each check reads git and files only through its deps, so a test builds its fixture from fakes.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import type { BacklogRecords, Command } from "./backlog-commands.ts";
-import type { StoryRecord } from "./backlog-record.ts";
-import { JOURNAL_STEPS, type JournalEntry, type JournalStep } from "./backlog-schemas.ts";
+import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
+import { hasAnswer } from "./backlog-decisions.ts";
+import type { Cloud, StoryRecord } from "./backlog-record.ts";
+import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
+import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, PLAN_DIRS, STORIES_DIR } from "./plan-paths.ts";
-import { git, type GitRun, worktreePath } from "./run-queue-procs.ts";
-
-/** What a doctor line compares: a record with its story file's folder or existence, a story under way with its worktree, branch or plan, or a journal entry with git. */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "plan" | "journal";
+import { DONE_STORIES_DIR, EPIC_DIRS, PLAN_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { git, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
+import { parkOf } from "./run-queue-life.ts";
+import { landingLive, liveWatchers } from "./run-story-record.ts";
 
 /**
- * One mismatch: the check that found it, its subject (a story id), what is wrong, the command line that settles it
- * (`fix`), and a store command the runner may apply itself (`settle`). The runner stops on a `stop` line and goes on
- * past a `note`.
+ * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
+ * worktree, branch or plan, a journal entry with git, a park's answers with its file's **User decision** lines, a
+ * story in the cloud with its branch on `origin` or with its watcher, and the store with its backup.
+ */
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "plan" | "journal" | "decision" | "cloud" | "watcher" | "backup";
+
+/**
+ * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
+ * what is wrong, the command line that settles it (`fix`), and a store command the runner may apply itself (`settle`).
+ * The runner applies a line's `settle`, stops on any other `stop` line, and goes on past a `note`.
  */
 export type DoctorLine = { check: DoctorCheck; subject: string; problem: string; fix: string; settle?: Command; severity: "stop" | "note" };
 
-/** What the doctor reads: git (trimmed stdout), whether a path exists, and the store's records. */
-export type DoctorDeps = { git: GitRun; exists: (path: string) => boolean; records: () => BacklogRecords };
+/**
+ * What the doctor reads: git (trimmed stdout), whether a path exists, a file's text (null when it cannot be read), the
+ * store's records, the watchers alive, whether a story's landing is under way, the store's last event number (0 with
+ * none), and the backup's files (null when the clone has no snapshot).
+ */
+export type DoctorDeps = {
+  git: GitRun;
+  exists: (path: string) => boolean;
+  read: (path: string) => string | null;
+  records: () => BacklogRecords;
+  watchers: () => { id: string; pid: number }[];
+  landing: (id: string) => boolean;
+  lastEvent: () => number;
+  snapshot: () => ReadonlyMap<string, string> | null;
+};
 
 /** The steps of a story's end that come before its merge commit. */
 const BEFORE_MERGE: readonly JournalStep[] = JOURNAL_STEPS.slice(0, JOURNAL_STEPS.indexOf("merge"));
 
 /** The steps of a story's end that come after its merge commit, so a store that names one says main holds the merge. */
 const AFTER_MERGE: readonly JournalStep[] = JOURNAL_STEPS.slice(JOURNAL_STEPS.indexOf("merge") + 1);
-
-/** The merge steps of `life.merge` that say the merge commit is on main. */
-const MERGED_STEPS = new Set(["merged", "folded", "cleaned"]);
 
 const short = (commit: string): string => commit.slice(0, 12);
 
@@ -85,7 +103,6 @@ function storyFiles(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
 function mergeLanded(ctx: Ctx, id: string, record: StoryRecord): boolean {
   const life = record.life;
   if (life.status !== "finishing") return false;
-  if (life.merge && MERGED_STEPS.has(life.merge)) return true;
   if (life.end && AFTER_MERGE.includes(life.end.step)) return true;
   const tip = branchTip(ctx, id) ?? life.end?.tip;
   return tip !== undefined && inMain(ctx, tip);
@@ -142,27 +159,168 @@ function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
   return [];
 }
 
-/** The deps of the checkout at `root`: its git, its files, and its store. */
-export function doctorDeps(root: string): DoctorDeps {
-  return { git, exists: existsSync, records: () => storeFor(root).all() };
+/** A numbered item of an **Open decisions** section: its number, then its first line. */
+const ITEM = /^(\d+)\.\s+(.*)$/;
+
+/** A **User decision (date):** line: its day, then the answer. */
+const ANSWER_LINE = /^\s*\*\*User decision \((\d{4}-\d{2}-\d{2})\):\*\*\s*(.*)$/;
+
+/** `text` in double quotes for a shell command line. */
+const quoted = (text: string): string => `"${text.replace(/["\\$`]/g, "\\$&")}"`;
+
+/** The file of a story or an epic, absolute, from the folders it may be in; null when none has it. */
+function subjectFile(ctx: Ctx, subject: BacklogSubject): string | null {
+  const name = subject.kind === "story" ? `${subject.id}.md` : subject.id.endsWith(".md") ? subject.id : `${subject.id}.md`;
+  const dirs: readonly string[] = subject.kind === "story" ? STORY_DIRS : EPIC_DIRS;
+  return dirs.map((dir) => join(ctx.root, dir, name)).find((file) => ctx.deps.exists(file)) ?? null;
 }
 
 /**
- * Every mismatch between the store of the checkout at `root` and its files and git, story by story in id order;
- * empty on a clean backlog. A deps field not given is the checkout's own (`doctorDeps`).
+ * The answer of the **User decision (date):** line under `decision` in `text`, the decision found by its first line:
+ * its day and text; null when the file has no such line, or one with no day.
+ */
+function fileAnswer(text: string, decision: Park["decisions"][number]): { date: string; text: string } | null {
+  if (!hasAnswer(text, decision)) return null;
+  const lines = text.split("\n");
+  const first = decision.text.split("\n")[0]!.trim();
+  const start = lines.findIndex((l) => ITEM.exec(l)?.[2]!.trim() === first);
+  for (let i = start + 1; start >= 0 && i < lines.length && !ITEM.test(lines[i]!); i++) {
+    const m = ANSWER_LINE.exec(lines[i]!);
+    if (m) return { date: m[1]!, text: m[2]!.trim() };
+  }
+  return null;
+}
+
+/**
+ * A park's decisions against the **User decision** lines of its story's or epic's file: a line the store has no answer
+ * for is settled by the `decision-answered` it gives, the answer accepted when it is the recommendation; an answer the
+ * file has no line for stops, for `decide` to write it.
+ */
+function decisions(ctx: Ctx, subject: BacklogSubject, park: Park): DoctorLine[] {
+  const file = subjectFile(ctx, subject);
+  const text = file === null ? null : ctx.deps.read(file);
+  if (file === null || text === null) return [];
+  const rel = relative(ctx.root, file);
+  const id = subject.id;
+  const decide = (n: number, answer: string): string => `npm run backlog -- decide ${id} ${n} ${answer}`;
+  const out: DoctorLine[] = [];
+  for (const d of park.decisions) {
+    const answered = hasAnswer(text, d);
+    if (d.answer !== undefined) {
+      if (!answered) out.push({ check: "decision", subject: id, problem: `the store answers decision ${d.n} of ${id}'s park (${d.answer.at.slice(0, 10)}), and ${rel} has no **User decision** line for it`, fix: decide(d.n, quoted(d.answer.text)), severity: "stop" });
+      continue;
+    }
+    if (!answered) continue;
+    const given = fileAnswer(text, d);
+    if (given === null) {
+      out.push({ check: "decision", subject: id, problem: `${rel} answers decision ${d.n} of ${id}'s park on a **User decision** line with no day, and the store has no answer`, fix: decide(d.n, '"<answer>"'), severity: "stop" });
+      continue;
+    }
+    const accepted = d.recommendation !== null && given.text === d.recommendation.trim();
+    const settle: Command = { kind: "decision-answered", subject, n: d.n, text: given.text, accepted, at: `${given.date}T00:00:00.000Z` };
+    out.push({ check: "decision", subject: id, problem: `${rel} answers decision ${d.n} of ${id}'s park (${given.date}), and the store has no answer`, fix: decide(d.n, accepted ? "--accept" : quoted(given.text)), settle, severity: "note" });
+  }
+  return out;
+}
+
+const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
+/**
+ * A story in the cloud against its branch `run/<id>` on `origin`, once fired and until its landing deleted the
+ * branch, and against its watcher, which is alive while the story has no stop and no landing under way.
+ */
+function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<string>): DoctorLine[] {
+  const branch = `run/${id}`;
+  const out: DoctorLine[] = [];
+  let tip: string | null = null;
+  if (cloud.fired !== null && cloud.landing !== "branch-deleted") {
+    try {
+      tip = remoteTip(ctx.root, `refs/heads/${branch}`, ctx.deps.git);
+    } catch (e) {
+      out.push({ check: "cloud", subject: id, problem: `${id} is in the cloud, and ${branch} on origin could not be read: ${messageOf(e)}`, fix: `git ls-remote origin refs/heads/${branch}`, severity: "note" });
+    }
+    if (tip === null && out.length === 0 && cloud.tip !== undefined) {
+      out.push({ check: "cloud", subject: id, problem: `${id} is in the cloud with ${branch} last copied at ${short(cloud.tip)}, and origin has no ${branch}`, fix: `git push origin ${cloud.tip}:refs/heads/${branch}`, severity: "note" });
+    }
+  }
+  if (cloud.stop === undefined && !ctx.deps.landing(id) && !watching.has(id)) {
+    const ahead = tip === null || tip === cloud.tip ? "" : `, and ${branch} on origin is at ${short(tip)}, ${cloud.tip === undefined ? "never copied" : `past the copied ${short(cloud.tip)}`}`;
+    out.push({ check: "watcher", subject: id, problem: `${id} is in the cloud with no stop and no landing under way, and no watcher is alive${ahead}`, fix: `npm run run-story -- --watch ${id}`, severity: "note" });
+  }
+  return out;
+}
+
+/** The store's last event against the backup's: a note when the backup is missing, behind or ahead. */
+function backupDistance(ctx: Ctx): DoctorLine[] {
+  const line = (problem: string, fix: string): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note" }];
+  const last = ctx.deps.lastEvent();
+  let backed: number;
+  try {
+    const files = ctx.deps.snapshot();
+    if (files === null) return last === 0 ? [] : line(`the store has ${last} events, and the clone has no backup of it`, "npm run backlog -- backup");
+    backed = filesToDump(files).events.at(-1)?.seq ?? 0;
+  } catch (e) {
+    return line(`the backup could not be read: ${messageOf(e)}`, "npm run backlog -- backup");
+  }
+  if (backed < last) return line(`the store's last event is ${last}, and the backup's ${backed}: ${last - backed} events are not backed up`, "npm run backlog -- backup");
+  if (backed > last) return line(`the backup's last event is ${backed}, past the store's ${last}: the store lacks events the backup holds`, "npm run backlog -- state-log");
+  return [];
+}
+
+/** The deps of the checkout at `root`: its git, its files, its store, its watchers and landings, and its backup. */
+export function doctorDeps(root: string): DoctorDeps {
+  const read = (path: string): string | null => {
+    try {
+      return readFileSync(path, "utf8");
+    } catch {
+      return null;
+    }
+  };
+  return {
+    git,
+    exists: existsSync,
+    read,
+    records: () => storeFor(root).all(),
+    watchers: () => liveWatchers(root),
+    landing: (id) => landingLive(root, id),
+    lastEvent: () => storeFor(root).events().at(-1)?.seq ?? 0,
+    snapshot: () => readSnapshot(root),
+  };
+}
+
+/**
+ * Every mismatch between the store of the checkout at `root` and its files and git, story by story in id order, then
+ * each epic's park, each watcher of a story not in the cloud, and the backup; empty on a clean backlog. A deps field
+ * not given is the checkout's own (`doctorDeps`).
  */
 export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
   const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...deps }, tips: new Map() };
-  const { stories } = ctx.deps.records();
+  const { stories, epics } = ctx.deps.records();
+  const watchers = ctx.deps.watchers();
+  const watching = new Set(watchers.map((w) => w.id));
   const out: DoctorLine[] = [];
   for (const id of Object.keys(stories).sort()) {
     const record = stories[id]!;
     out.push(...storyFiles(ctx, id, record));
+    const park = parkOf(record.life);
+    if (park !== undefined) out.push(...decisions(ctx, { kind: "story", id }, park));
     // A story in the cloud has its run there, with no worktree or branch here.
-    if (record.cloud) continue;
+    if (record.cloud) {
+      out.push(...cloudRun(ctx, id, record.cloud, watching));
+      continue;
+    }
     out.push(...underWay(ctx, id, record));
     if (record.life.status === "finishing" && record.life.end) out.push(...journal(ctx, id, record.life.end));
   }
+  for (const file of Object.keys(epics).sort()) {
+    const park = epics[file]!.park;
+    if (park !== undefined) out.push(...decisions(ctx, { kind: "epic", id: file }, park));
+  }
+  for (const w of watchers) {
+    if (stories[w.id]?.cloud) continue;
+    out.push({ check: "watcher", subject: w.id, problem: `a watcher (pid ${w.pid}) is alive for ${w.id}, which is not in the cloud`, fix: `kill ${w.pid}`, severity: "note" });
+  }
+  out.push(...backupDistance(ctx));
   return out;
 }
 

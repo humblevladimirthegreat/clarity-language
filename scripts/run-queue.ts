@@ -97,6 +97,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "./lib/assert-never.ts";
 import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
+import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
@@ -1405,8 +1406,10 @@ async function main(): Promise<void> {
   }
   const lock = lockPath(REPO_ROOT);
   const held = takeLock(REPO_ROOT, reloaded);
-  // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog.
-  const unready = prepareStore(REPO_ROOT, { log: (line) => console.log(`run-queue: ${line}`), migrate: migrateToStore });
+  // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog;
+  // then the doctor compares it with the files and git, settling what it may and stopping on what it may not.
+  const log = (line: string) => console.log(`run-queue: ${line}`);
+  const unready = prepareStore(REPO_ROOT, { log, migrate: migrateToStore }) ?? runDoctor(REPO_ROOT, { log });
   if (unready) {
     console.error(`run-queue: ${unready}`);
     rmSync(lock, { force: true });
