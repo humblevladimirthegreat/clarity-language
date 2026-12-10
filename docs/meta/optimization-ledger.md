@@ -1315,3 +1315,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `planner: bash /brief .*--phase/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-049 Deny heredocs; diagnose a call moved to the background
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-09, `d2005b592`, `tips-from_backlog-store-core.md` #2 (in place of 2a and 2b)
+- **Cause:** B2 ran `cat > /dev/null; … cat > fix.py <<'EOF' …`; a command that holds a heredoc or here-string gets the shell's stdin left open (a socket) instead of `/dev/null`, so the stray `cat` waited out the 400 s timeout and then in the background, and B2 polled the output file twice for a check that never started (about 15 critical-path minutes, about 115k weighted tokens); the user ruled out rewriting commands
+- **Change:** `scripts/hooks/deny-heredoc.mjs` (PreToolUse on Bash) denies `<<` and `<<<` the shell would run; `scripts/hooks/diagnose-background.mjs` (PostToolUse on Bash), on a response with `backgroundTaskId`, reads /proc for the command's processes and returns what each waits on (a stdin nothing writes, with TaskStop; another process's output; a lock and its holder; a sleep; CPU); `scripts/agent-rules.json` `no-inline-scripts` extends to every agent with Bash but the applier and the merger; `.claude/agents/worker.md` and `docs/meta/procedures/conducting.md` drop the heredoc as a way to write a script
+- **Expected:** about 15 critical-path minutes and 100k weighted tokens per run with a stdin hang; one fewer `ps` or output-file poll per call moved to the background
+- **Watch:** `deny-heredoc` and `diagnose-background` lines in `tmp/state/hook-fires.jsonl`; a Bash call that runs to its timeout and what the agent does after the diagnosis
+- **Harm:** a denied heredoc that the agent retries in another inline form (`node -e`, `python -c`) or a run of denials before it writes the file; a commit message that loses its body
+- **Probe:** `worker: bash /<</` or `conductor: bash /<</`
+- **Status:** trial
+- **Runs:**
