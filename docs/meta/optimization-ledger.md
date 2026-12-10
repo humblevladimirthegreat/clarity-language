@@ -211,6 +211,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no rows unit read engine code: Z2 (31 calls) and E1 (35 calls) read only their pages and row files
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -386,6 +387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no Bash call ran to its timeout in the 3 conductors, and their 2 `$f` commands guarded the empty case with `[ -n "$f" ]`
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -495,6 +497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no continuation: S1, Z1 and V2 ran `engine-diff --save --reuse` once each in their first worker
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -544,6 +547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no unit spent 5 or more calls correcting a move target or anchor; E1 used about 4 calls on the `hash-redirect.ts` rows its item asked for
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -592,6 +596,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -718,6 +723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the planner's 2 `brief --phase` loops and the conductors' briefs never printed *no units to brief*
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -757,6 +763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -796,6 +803,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, the matched verify-log greps (U1 6, U2 3, U3 6, U4 3) looked for the 16 `lint ageben` keys, not a `no verdict` sentence
   - realizer-gaps-stances-joins 2026-12-09: not exercised, the matched verify-log greps (U1, U3, U6) looked for the 16 `lint ageben` keys, not for a `no verdict` sentence
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the workers' log searches (E1, S2, K1, Z2) were for old `lint ageben` keys, not a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -832,6 +840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, a queue run with no runner session
   - realizer-gaps-stances-joins 2026-12-09: not exercised, no runner session in this run-queue run; the planner and conductors read procedure pages in slices
   - browser-checks 2026-12-09: not exercised, a queue run with no runner session (planner and conductor only)
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, a queue run with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -869,6 +878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -942,6 +952,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -953,7 +964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** start-of-phase saves whose record says `clean: false`, unit `--save --reuse` calls that ran the engines rather than reusing the record, and whether the conductor ran `git status --short` before the save
 - **Harm:** a unit launch delayed by waiting for a full start baseline that the save would not otherwise have waited for, or a `git checkout --` that discards a change the phase meant to keep
 - **Probe:** `conductor: bash /engine-diff.*--save/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - scope-traits-row-fields 2026-12-08: helped, 3 of 3 conductors ran the start save after the baseline ended, with `git status --short` first; phase 1 restored `src/generated/word-parser.js` (1 call), phase 2's save reused its record, no unit ran the engines, and no launch waited (phase 1's workers started 58 s in)
   - scope-traits-badges 2026-12-08: not exercised, the phase ran no `engine-diff` save; the baseline's build did leave `src/generated/word-parser.js` modified, and `unit-worktree add` refused once (1 call, 4 s), as `follow-ups.md` already lists
@@ -974,6 +985,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: helped, the P1 and P2 conductors ran their start `engine-diff --save --reuse` after the baseline, with `git status --short` first, and launched workers about 3 and 2 minutes in
 
 ### OPT-032 Planner writes two items per unit before brief's split warning
 
@@ -1005,6 +1017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the planner's brief lines had no `split` warning
 
 ### OPT-033 Tell the conductor that a last phase lands the plan
 
@@ -1046,6 +1059,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -1071,6 +1085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no brief line was `large` and no advice line printed
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -1082,7 +1097,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** conductors that consolidate a plan: whether they ran `plan-check` before the consolidated plan's commit, what it printed, and later conductors that find their phase's unit paragraphs missing
 - **Harm:** conductors that spend calls on `plan-check` issues unrelated to the consolidation, or that edit later phases' units to clear issues the planner left
 - **Probe:** `conductor: bash /consolidat/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - runner-story-stage 2026-12-08: helped, the P1 conductor ran `plan-check` on the consolidated plan (call 47) before its commit (call 48), and the P2 conductor found every unit paragraph
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
@@ -1096,6 +1111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: helped, P1 ran `plan-check` on the consolidated plan (call 59) before its commit; P2 committed its consolidation without it (calls 42 to 44), and the P2 and P3 conductors briefed every unit
 
 ### OPT-037 Name one owner for a mapping that two units of a phase both need
 
@@ -1120,6 +1136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the conductor's post-merge fixes (P1 `roles.ts` quote, P2 `word.test.ts`, P3 U3's line) reconciled no shared mapping that two units built
 
 ### OPT-038 Workers cap a flake reproduction at 3 runs
 
@@ -1131,7 +1148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers whose item is a test that failed once and passes alone: whether they loop the suite until it fails, and how many runs or minutes the reproduction took before the fix
 - **Harm:** workers that report a flaky-test item fixed after a short reproduction while the flake comes back in a later full verify, or that stop at 3 runs with no cause found and need a continuation
 - **Probe:** `worker: bash /until grep -qE? "[^"]*FAILED/` or `report /flak/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - simplify-numbers-prefix-rule 2026-12-08: not exercised, probe matched nothing
   - realizer-tidy-order 2026-12-08: not exercised, probe matched nothing
@@ -1142,6 +1159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1162,6 +1180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1180,6 +1199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1196,6 +1216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1211,6 +1232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - realizer-gaps-stances-joins 2026-12-09: helped, the note printed in 5 of 7 unit verifies (U3, U4, U5, U7, S1). U4, U5, U7 and S1 moved on with 0 extra calls. U1 and U6 piped verify through `tail -15`, which cut the summary and the note off the top. They and U3 spent 3, 2 and 2 calls on it (about 32k weighted), against about 135k across 5 agents in the run before
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: no effect, 5 of 9 unit verifies (E1, S2, K1, Z2, Y9) spent about 136k over 20 calls learning the `lint ageben` keys predated them; every unit piped through `tail -15` or `tail -25`, which cuts the note (Sketch 1)
 
 ### OPT-043 brief warns when a plan's checks repeat a check
 
@@ -1225,6 +1247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - browser-checks 2026-12-09: not exercised, probe matched nothing
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no `checks` warning printed; the probe matched only plan text inside P2's consolidation script
 
 ### OPT-044 The conductor settles a rule, not an unmeasured value
 
@@ -1238,6 +1261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /briefs\/notes\/.*[Ss]ettled/`
 - **Status:** trial
 - **Runs:**
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-045 Read cheat-sheet print heights from one saved report
 
@@ -1251,6 +1275,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /lint:cheat-sheet-print.*--json/`
 - **Status:** trial
 - **Runs:**
+  - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
