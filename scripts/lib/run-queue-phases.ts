@@ -527,7 +527,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   const clean = awaitClean(tr.deps.gitRaw, tr.deps.root, branch, { tries: DIRTY_TRIES, pauseMs: DIRTY_PAUSE_MS, sleep: tr.deps.pause });
   if (!clean.ok) await tr.stop(id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`);
   if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
-  const merge =tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
+  const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
   if (!merge.ok) await tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
