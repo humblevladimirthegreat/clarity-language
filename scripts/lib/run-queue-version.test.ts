@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { migrateToStore } from "../backlog.ts";
-import { QueueRun, RELOAD_EXIT } from "../run-queue.ts";
+import { QueueRun } from "../run-queue.ts";
+import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { type BacklogStore, forgetStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { RunError } from "./run-queue-life.ts";
