@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, planFile, runStateDir, storyFile } from "./plan-paths.ts";
+import { sendCommand } from "./run-queue-store.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
 import { addLone, planWith, world, type World } from "./run-queue-world.ts";
 
 const REMOVED = "alpha.md: removed by the runner; phase P2, the plan's last, left it in the tree";
@@ -184,8 +184,7 @@ describe("run-queue: a plan its last phase left in the tree", () => {
     // Like a conductor that folded its parked phase, the plan's only one, into a Done bullet and left the plan.
     const file = newPlanFile(one.deps.worktree("alpha"), "alpha");
     writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, "- **P1 part 1.** Done 2026-12-05.\n").replace(/^\*\*U1.*\n/gm, ""));
-    const { parked: _parked, ...story } = parseStoryFile("alpha", readFileSync(storyFile(one.root, "alpha"), "utf8"), false).file;
-    writeStoryFile(one.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    sendCommand(one.root, { kind: "decision-answered", subject: { kind: "story", id: "alpha" }, n: 1, text: "settled", accepted: true, at: "2026-12-05T10:00:00.000Z" }, "user");
     assert.equal(await new QueueRun(one.deps, { resume: true }).run(), 0);
     assert.ok(one.commits.includes("alpha.md: removed by the runner; phase P1, the plan's last, left it in the tree"), one.lines.join("\n"));
     assert.equal(planFile(one.deps.worktree("alpha"), "alpha"), null);
