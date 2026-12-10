@@ -13,7 +13,7 @@ import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from ".
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPIC_DIRS, PLAN_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
-import { git, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
+import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 
@@ -294,7 +294,9 @@ export function doctorDeps(root: string): DoctorDeps {
  * not given is the checkout's own (`doctorDeps`).
  */
 export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
-  const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...deps }, tips: new Map() };
+  // A caller's git reads the backup too, unless it gives the backup's files itself.
+  const own = deps.git !== undefined && deps.snapshot === undefined ? { snapshot: () => readSnapshot(root, { run: deps.git!, input: gitInput }) } : {};
+  const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...own, ...deps }, tips: new Map() };
   const { stories, epics } = ctx.deps.records();
   const watchers = ctx.deps.watchers();
   const watching = new Set(watchers.map((w) => w.id));

@@ -168,7 +168,8 @@ describe("runner-ui server", () => {
     const status = await send("GET", "/api/status");
     assert.equal(status.status, 200);
     assert.equal(JSON.parse(status.text).running, false);
-    assert.deepEqual(JSON.parse(status.text).doctor, []);
+    // The test root is no git repo and has no backup, so the doctor's one line is the backup's note.
+    assert.deepEqual((JSON.parse(status.text).doctor as { check: string }[]).filter((l) => l.check !== "backup"), []);
     const backlog = await send("GET", "/api/backlog");
     assert.equal(backlog.status, 200);
     assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
@@ -752,7 +753,8 @@ describe("runner-ui server", () => {
     const first = ui;
     ui = own;
     try {
-      const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor;
+      // The test root is no git repo and has no backup: the backup's note is left out, and every other line kept.
+      const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor.filter((l) => l.check !== "backup");
       assert.deepEqual(await doctor(), [], "a clean backlog has no lines");
       at += 60_000;
       // A record with no story file: the doctor names the command that brings the file back.
