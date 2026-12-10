@@ -1,0 +1,301 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, it } from "node:test";
+
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import type { BacklogRecords } from "./backlog-commands.ts";
+import { type BacklogFiles, joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, type StoryFile, storyFileSchema, storyFileText, validateFiles, writeStoryFile } from "./backlog-files.ts";
+import { newEpicRecord, newStoryRecord } from "./backlog-record.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+
+let root = "";
+
+type FileSpec = Partial<Omit<StoryFile, "id">>;
+
+/** A story file in epic `e.md` unless `epic: null`. */
+function file(id: string, spec: FileSpec = {}): StoryFile {
+  return { epic: "e.md", after: [], related: [], size: 1, defer_until: null, body: "The part.\n", done: false, ...spec, id };
+}
+
+function epic(name: string, header = "", folder: string = EPICS_READY_DIR): [string, string] {
+  return [`${folder}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
+}
+
+/** Writes `text` at `rel` under the temp checkout. */
+function put(rel: string, text: string): void {
+  mkdirSync(join(root, rel, ".."), { recursive: true });
+  writeFileSync(join(root, rel), text);
+}
+
+/** Story `id`'s file with frontmatter `front`, as a person or an old writer left it; in `done/` when `done`. */
+function putStory(id: string, front: Record<string, unknown>, done = false): void {
+  put(`${done ? DONE_STORIES_DIR : STORIES_DIR}/${id}.md`, `---\n${JSON.stringify(front, null, 2)}\n---\nThe part.\n`);
+}
+
+/** A temp checkout, not a git repository, with `stories` written by `writeStoryFile` (a done one moved to `done/` by hand) and `files`. */
+function checkout(stories: StoryFile[], files: [string, string][] = [epic("e.md")]): BacklogFiles {
+  root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+  for (const [rel, text] of files) put(rel, text);
+  for (const s of stories) {
+    if (s.done) put(`${DONE_STORIES_DIR}/${s.id}.md`, storyFileText(s));
+    else writeStoryFile(root, s);
+  }
+  return loadFiles(root);
+}
+
+function cleanup(): void {
+  if (root) rmSync(root, { recursive: true, force: true });
+  root = "";
+}
+
+const NO_RECORDS: BacklogRecords = { stories: {}, epics: {} };
+
+describe("backlog files: a story file", () => {
+  afterEach(cleanup);
+
+  /** Every key of the schema, each with a value that is not its default. */
+  const full: StoryFile = {
+    epic: "e.md",
+    after: ["b"],
+    related: ["c"],
+    supersedes: ["d"],
+    from: "b",
+    size: 2,
+    defer_until: "2027-01-31",
+    reload: true,
+    cloud: false,
+    global: true,
+    parked: true,
+    kind: "fix",
+    standing: "opt.md",
+    audit: "review",
+    opportunity: "slow-verify",
+    id: "a",
+    body: "The part.\n\nMore of it.\n",
+    done: false,
+  };
+
+  it("round-trips each key that stays, in one order", () => {
+    assert.deepEqual(Object.keys(storyFileSchema.shape).sort(), Object.keys(full).filter((k) => !["id", "body", "done"].includes(k)).sort());
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    const path = writeStoryFile(root, full);
+    assert.equal(path, join(root, STORIES_DIR, "a.md"));
+    const text = readFileSync(path, "utf8");
+    assert.deepEqual(Object.keys(JSON.parse(text.slice(4, text.indexOf("\n---\n", 3))) as object), Object.keys(storyFileSchema.shape));
+    const files = loadFiles(root);
+    assert.deepEqual(files.stories, [full]);
+    assert.deepEqual(files.problems, []);
+    assert.deepEqual(files.legacy, []);
+    assert.equal(storyFileText(files.stories[0]!), text);
+  });
+
+  it("reads a left-out link list as empty, a left-out size and date as null, and leaves a flag that is not set out", () => {
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    putStory("a", { epic: null });
+    const [a] = loadFiles(root).stories;
+    assert.deepEqual(a, { epic: null, after: [], related: [], size: null, defer_until: null, id: "a", body: "The part.\n", done: false });
+    assert.equal(storyFileText(a!), `---\n${JSON.stringify({ epic: null, after: [], related: [], size: null, defer_until: null }, null, 2)}\n---\nThe part.\n`);
+  });
+
+  it("writes only the keys that stay, into stories/, and refuses a done story and a bad value", () => {
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    const joined = { ...file("a"), status: "running", priority: 2, skipRetro: true, created: "2026-01-01T00:00:00.000Z" } as StoryFile;
+    const text = readFileSync(writeStoryFile(root, joined), "utf8");
+    assert.equal(text, `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null }, null, 2)}\n---\nThe part.\n`);
+    assert.throws(() => writeStoryFile(root, file("b", { done: true })), /^Error: story `b`: a done story's file is in `docs\/backlog\/done\/`/);
+    assert.throws(() => writeStoryFile(root, file("c", { defer_until: "soon" })), /^Error: story `c`: `defer_until` must be an ISO date or null$/);
+    assert.deepEqual(loadFiles(root).stories.map((s) => s.id), ["a"]);
+  });
+
+  it("reports an unknown key as a problem, and the file as unparsed", () => {
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    putStory("a", { epic: null, owner: "me", sise: 2 });
+    putStory("b", { epic: null });
+    const files = loadFiles(root);
+    assert.deepEqual(files.problems, ["story `a`: `owner` is not a key of a story file; `sise` is not a key of a story file"]);
+    assert.deepEqual(files.unparsed, ["a"]);
+    assert.deepEqual(files.stories.map((s) => s.id), ["b"]);
+  });
+
+  it("names each value the schema refuses", () => {
+    const problem = (front: Record<string, unknown>): string => {
+      try {
+        parseStoryFile("a", `---\n${JSON.stringify(front)}\n---\n`, false);
+      } catch (e) {
+        return (e as Error).message;
+      }
+      return "";
+    };
+    const cases: [Record<string, unknown>, string][] = [
+      [{}, "`epic` must be an epic's file name or null"],
+      [{ epic: " " }, "`epic` must be an epic's file name or null"],
+      [{ epic: null, after: "b" }, "`after` must be a list of story ids"],
+      [{ epic: null, related: [1, 2] }, "`related` must be a list of story ids"],
+      [{ epic: null, supersedes: "b" }, "`supersedes` must be a list of story ids"],
+      [{ epic: null, from: 3 }, "`from` must be a story id or null"],
+      [{ epic: null, size: -1 }, "`size` must be a number of phases or null"],
+      [{ epic: null, defer_until: "2027-1-1" }, "`defer_until` must be an ISO date or null"],
+      [{ epic: null, reload: "yes" }, "`reload` must be true or false, or left out"],
+      [{ epic: null, cloud: 1 }, "`cloud` must be true or false, or left out"],
+      [{ epic: null, global: null }, "`global` must be true or false, or left out"],
+      [{ epic: null, parked: false }, "`parked` must be true, or left out"],
+      [{ epic: null, kind: "" }, "`kind` must be a kind's name, or left out"],
+      [{ epic: null, standing: "opt" }, "standing must be an epic file name"],
+      [{ epic: null, audit: "never" }, "`audit` must be one of auto, review, or left out"],
+      [{ epic: null, opportunity: "Slow Verify" }, "`opportunity` must be a ledger cause key, or left out"],
+      [{ epic: 1, size: "big" }, "`epic` must be an epic's file name or null; `size` must be a number of phases or null"],
+    ];
+    for (const [front, message] of cases) assert.equal(problem(front), message, JSON.stringify(front));
+    assert.equal(problem({ epic: null, from: null }), "");
+  });
+
+  it("loads an old-format file, reading past its status, priority and skipRetro, and lists it", () => {
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    putStory("old", { status: "running", epic: "e.md", priority: 1.5, after: [], related: [], size: 2, defer_until: null, skipRetro: true, kind: "fix" });
+    putStory("odd", { status: "no such status", epic: null, priority: "high" });
+    putStory("gone", { status: "done", epic: "e.md", priority: null }, true);
+    putStory("new", { epic: "e.md" });
+    put(...epic("e.md", "**Priority:** 2\n"));
+    put(...epic("unnamed.md", "**Priority:** 3 for now\n", EPICS_REFINING_DIR));
+    put(...epic("plain.md"));
+    const files = loadFiles(root);
+    assert.deepEqual(files.problems, []);
+    assert.deepEqual(files.stories.map((s) => [s.id, s.done]), [["gone", true], ["new", false], ["odd", false], ["old", false]]);
+    const old = files.stories.find((s) => s.id === "old")!;
+    assert.deepEqual(old, { epic: "e.md", after: [], related: [], size: 2, defer_until: null, kind: "fix", id: "old", body: "The part.\n", done: false });
+    for (const key of LEGACY_KEYS) assert.equal(Object.hasOwn(old, key), false, key);
+    assert.deepEqual(files.legacy, [
+      `${STORIES_DIR}/odd.md`,
+      `${STORIES_DIR}/old.md`,
+      `${DONE_STORIES_DIR}/gone.md`,
+      `${EPICS_READY_DIR}/e.md`,
+      `${EPICS_REFINING_DIR}/unnamed.md`,
+    ]);
+    assert.deepEqual(validateFiles(files), []);
+  });
+
+  it("reads the epics the stories name and each standing epic, with no priority", () => {
+    const files = checkout(
+      [file("a"), file("b", { epic: "ref" }), file("c", { epic: "landed.md", done: true })],
+      [epic("e.md", "**Priority:** 2\n**Depends on:** `ref.md`\n"), epic("ref.md", "", EPICS_REFINING_DIR), epic("opt.md", "**Standing:** stories 5\n"), epic("unnamed.md")],
+    );
+    assert.deepEqual([...files.epics.keys()], ["e.md", "ref.md", "landed.md", "opt.md"]);
+    assert.deepEqual(files.epics.get("e.md"), { name: "e.md", folder: "ready", dependsOn: ["ref.md"], standing: null });
+    assert.deepEqual(files.epics.get("ref.md"), { name: "ref.md", folder: "refining", dependsOn: [], standing: null });
+    assert.deepEqual(files.epics.get("landed.md"), { name: "landed.md", folder: null, dependsOn: [], standing: null });
+    assert.equal(files.epics.get("opt.md")?.standing?.stories, 5);
+    assert.match(files.today, /^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("reads a missing stories folder as no story, and a file that is no story file as a problem", () => {
+    root = mkdtempSync(join(tmpdir(), "backlog-files-"));
+    assert.deepEqual(loadFiles(root), { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: loadFiles(root).today, legacy: [] });
+    put(`${STORIES_DIR}/a.md`, "No frontmatter.\n");
+    assert.deepEqual(loadFiles(root).problems, ["story `a`: does not open with a `---` line"]);
+  });
+});
+
+describe("backlog files: the join", () => {
+  afterEach(cleanup);
+
+  it("joins a file with no record as todo with no priority", () => {
+    const files = checkout([file("a", { kind: "fix" })]);
+    const b = joinBacklog(files, NO_RECORDS);
+    assert.deepEqual(b.stories, [{ status: "todo", epic: "e.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "fix", created: null, id: "a", body: "The part.\n" }]);
+    assert.deepEqual(b.epics.get("e.md"), { name: "e.md", folder: "ready", priority: null, dependsOn: [], standing: null, created: null });
+    assert.deepEqual([b.root, b.problems, b.unparsed, b.today], [root, [], [], files.today]);
+  });
+
+  it("reads status, priority, skipRetro and created from the record, and an epic's priority from its record", () => {
+    const at = "2026-03-01T00:00:00.000Z";
+    const files = checkout([file("a"), file("b"), file("c", { done: true })]);
+    const records: BacklogRecords = {
+      stories: {
+        a: { ...newStoryRecord(at), life: { status: "planned", phases: ["1"], phase: "1" }, priority: { value: 1.5, by: "user", at }, skipRetro: true },
+        b: { ...newStoryRecord(at), created: null },
+        gone: newStoryRecord(at),
+      },
+      epics: { "e.md": { ...newEpicRecord(at), priority: { value: 2, by: "ui", at } } },
+    };
+    const b = joinBacklog(files, records);
+    const brief = b.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro, s.created]);
+    assert.deepEqual(brief, [["a", "planned", 1.5, true, at], ["b", "todo", null, undefined, null], ["c", "todo", null, undefined, null]]);
+    assert.equal(Object.hasOwn(b.stories[1]!, "skipRetro"), false);
+    assert.equal(Object.hasOwn(b.stories[0]!, "done"), false);
+    assert.deepEqual([b.epics.get("e.md")?.priority, b.epics.get("e.md")?.created], [2, at]);
+  });
+
+  it("carries the files' problems and unparsed ids over", () => {
+    const files = checkout([file("a")]);
+    putStory("bad", { epic: null, owner: "me" });
+    const b = joinBacklog(loadFiles(root), NO_RECORDS);
+    assert.deepEqual([b.problems, b.unparsed, b.stories.map((s) => s.id)], [["story `bad`: `owner` is not a key of a story file"], ["bad"], ["a"]]);
+    assert.deepEqual(files.problems, []);
+  });
+});
+
+describe("backlog files: validateFiles", () => {
+  afterEach(cleanup);
+
+  it("passes on the repo's own backlog, with no store and no git", () => {
+    assert.deepEqual(validateFiles(loadFiles(REPO_ROOT)), []);
+  });
+
+  it("reports ids that are no plan file name or not unique, a frontmatter id that is not the file name, and links to no story", () => {
+    const files = checkout([file("a", { after: ["nope"], related: ["b"], supersedes: ["gone"], from: "lost" }), file("b"), file("Bad Id", { epic: null })]);
+    putStory("c", { id: "other", epic: null });
+    putStory("d", { id: "d", epic: null });
+    putStory("broken", { epic: 3 });
+    putStory("e", { epic: null, after: ["broken"] });
+    assert.deepEqual(validateFiles(files), ["story `Bad Id`: the id is not a plan file name (lowercase letters, digits, `-` and `_`)", "story `a`: `after` names `nope`, no story", "story `a`: `supersedes` names `gone`, no story", "story `a`: `from` names `lost`, no story"]);
+    assert.deepEqual(validateFiles(loadFiles(root)), [
+      "story `broken`: `epic` must be an epic's file name or null",
+      "story `Bad Id`: the id is not a plan file name (lowercase letters, digits, `-` and `_`)",
+      "story `a`: `after` names `nope`, no story",
+      "story `a`: `supersedes` names `gone`, no story",
+      "story `a`: `from` names `lost`, no story",
+      "story `c`: frontmatter `id` `other` does not match the file name",
+    ]);
+  });
+
+  it("takes done from the folder: an open story's epic must be in an epic folder, a done one's need not", () => {
+    const files = checkout([file("a", { epic: "landed.md" }), file("b", { epic: "landed.md", done: true }), file("c", { epic: "ref.md" })], [epic("ref.md", "", EPICS_REFINING_DIR)]);
+    assert.deepEqual(validateFiles(files), ["story `a`: epic `landed.md` is in no epic folder"]);
+  });
+
+  it("reports a story in both folders, and no story for the folder it sits in", () => {
+    const files = checkout([file("a"), file("b", { done: true })]);
+    put(`${DONE_STORIES_DIR}/a.md`, storyFileText(file("a")));
+    assert.deepEqual(validateFiles(files), []);
+    assert.deepEqual(validateFiles(loadFiles(root)), ["story `a`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`"]);
+  });
+
+  it("reports a cycle of after links", () => {
+    const files = checkout([file("a", { after: ["c"] }), file("b", { after: ["a"] }), file("c", { after: ["b"] }), file("d", { after: ["a"] })]);
+    assert.deepEqual(validateFiles(files), ["story `a`: `after` links form a cycle: a -> c -> b -> a"]);
+  });
+
+  const opt = epic("opt.md", "**Standing:** stories 5\n");
+  const refill = (id: string, spec: FileSpec = {}): StoryFile => file(id, { epic: null, kind: "refill", standing: "opt.md", ...spec });
+
+  it("passes a well-formed refill story, and a done one whatever it names", () => {
+    const files = checkout([refill("r"), refill("old", { done: true, epic: "opt.md" }), refill("older", { done: true, epic: "gone.md", standing: "gone.md" })], [opt]);
+    assert.deepEqual(validateFiles(files), []);
+  });
+
+  it("reports the refill rules on open stories", () => {
+    const refining = epic("ref.md", "**Standing:** stories 5\n", EPICS_REFINING_DIR);
+    const { standing: _standing, ...bare } = refill("s");
+    const files = checkout([refill("r", { epic: "opt.md" }), bare, refill("t", { standing: "ref.md" }), refill("u", { standing: "none.md" }), file("v", { epic: null, standing: "opt.md" }), refill("w")], [opt, refining]);
+    assert.deepEqual(validateFiles(files), [
+      "story `r`: a refill story has no epic",
+      "story `s`: a refill story names its standing epic",
+      "story `t`: standing names no standing epic in ready/",
+      "story `u`: standing names no standing epic in ready/",
+      "story `v`: only a refill story has standing",
+      "story `r`: standing epic `opt.md` has more than one refill story not done: `r`, `w`",
+    ]);
+  });
+});

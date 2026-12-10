@@ -64,8 +64,11 @@ export type StoryFront = StoryLinks & {
   [extra: string]: unknown;
 };
 
-/** A story: its id (the file name without `.md`), its frontmatter and its body. */
-export type Story = StoryFront & { id: string; body: string };
+/**
+ * A story: its id (the file name without `.md`), its frontmatter and its body. `created` is when its file first reached
+ * main (an ISO time), where a record of the story gives it; no story file holds it.
+ */
+export type Story = StoryFront & { id: string; body: string; created?: string | null };
 
 // ---------------------------------------------------------------------------
 // The state file
@@ -167,8 +170,9 @@ export type StoryState = z.infer<typeof stateFileSchema>;
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
  * **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`).
+ * `created` is when its file first reached main (an ISO time), where a record of the epic gives it.
  */
-export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null };
+export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
 
 export type Backlog = {
   root: string;
@@ -248,9 +252,12 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"] as const;
 const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"];
 
-/** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
+/**
+ * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.
+ * `created` is no key of a file and is left out.
+ */
 export function storyText(story: Story): string {
-  const { id: _id, body, ...rest } = story;
+  const { id: _id, body, created: _created, ...rest } = story;
   const front: Record<string, unknown> = {};
   for (const key of FRONT_KEYS) {
     const value = rest[key];
@@ -755,6 +762,15 @@ function commitAges(root: string): (file: string, follow: boolean) => number | n
 /** Older first; a file git has no commit of counts as newest. */
 const byAge = (a: number | null, b: number | null): number => (a ?? Infinity) - (b ?? Infinity) || 0;
 
+/**
+ * A story's or an epic's age for `byAge`, in seconds: its `created` time where that is set and a time, else its file's
+ * first commit, which `commit` asks git for.
+ */
+function ageOf(created: string | null | undefined, commit: () => number | null): number | null {
+  const at = created ? Date.parse(created) : NaN;
+  return Number.isNaN(at) ? commit() : at / 1000;
+}
+
 /** One story's line in an item's report. */
 export type StoryReport = { id: string; priority: number | null; status: StoryStatus; blocks: string[]; unblocks: number };
 
@@ -789,10 +805,10 @@ function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => str
   return { id: story.id, priority: story.priority, status: story.status, blocks, unblocks: unblocks(backlog, story.id).length };
 }
 
-/** Stories tied on priority within an epic: a carryover, then the one that unblocks most, then the older file, then the id. */
+/** Stories tied on priority within an epic: a carryover, then the one that unblocks most, then the older one (`ageOf`), then the id. */
 function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => number | null): (a: Story, b: Story) => number {
   const count = new Map(backlog.stories.map((s) => [s.id, unblocks(backlog, s.id).length]));
-  const age = (s: Story) => ages(storyFile(backlog.root, s.id), false);
+  const age = (s: Story) => ageOf(s.created, () => ages(storyFile(backlog.root, s.id), false));
   return (a, b) =>
     (a.priority ?? Infinity) - (b.priority ?? Infinity) ||
     Number(!a.from) - Number(!b.from) ||
@@ -803,7 +819,7 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
 
 /**
  * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
- * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
+ * stories not done, and epics holding one) by priority, ties to the older one (`ageOf`) and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story, ranked by its stories; with none ready, it is passed over with
  * the reason `standing, nothing ready`. A refill story is a lone story, ranked by its own priority
@@ -815,19 +831,19 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   const open = backlog.stories.filter((s) => s.status !== "done");
   const ages = commitAges(backlog.root);
   const order = storyOrder(backlog, ages);
-  type Item = { kind: "epic" | "story"; name: string; priority: number | null; file: string | null; stories: Story[] };
+  type Item = { kind: "epic" | "story"; name: string; priority: number | null; file: string | null; created: string | null; stories: Story[] };
   const items: Item[] = [];
   const epics = new Map<string, Item>();
   for (const s of open) {
     if (s.epic === null) {
-      items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), stories: [s] });
+      items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), created: s.created ?? null, stories: [s] });
       continue;
     }
     const name = md(s.epic);
     let item = epics.get(name);
     if (!item) {
       const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
-      item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+      item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), created: info.created ?? null, stories: [] };
       epics.set(name, item);
       items.push(item);
     }
@@ -835,11 +851,11 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   }
   for (const [name, info] of backlog.epics) {
     if (!info.standing || epics.has(name)) continue;
-    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), created: info.created ?? null, stories: [] };
     epics.set(name, item);
     items.push(item);
   }
-  const age = (i: Item) => (i.file ? ages(i.file, i.kind === "epic") : null);
+  const age = (i: Item) => ageOf(i.created, () => (i.file ? ages(i.file, i.kind === "epic") : null));
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || byAge(age(a), age(b)) || a.name.localeCompare(b.name));
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
   const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };

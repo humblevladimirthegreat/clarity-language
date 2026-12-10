@@ -87,6 +87,11 @@ describe("backlog: story files", () => {
     assert.ok(!storyText(story("c")).includes("supersedes"));
   });
 
+  it("writes no `created` into a story file", () => {
+    assert.equal(storyText(story("c", { created: "2026-01-01T00:00:00.000Z" })), storyText(story("c")));
+    assert.equal(storyText(story("c", { created: null })), storyText(story("c")));
+  });
+
   it("reads a compact frontmatter and writes it canonically", () => {
     const b = checkout([]);
     mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
@@ -484,6 +489,46 @@ describe("backlog: next", () => {
     git("2026-02-01T00:00:00Z", "commit", "-q", "-m", "a");
     const again = loadBacklog(b.root);
     again.today = "2026-12-05";
+    assert.equal(next(again).story?.id, "z1");
+  });
+
+  it("breaks a tie by `created` where it is set, and by the first commit where it is not", () => {
+    const of = (b: Backlog, id: string): Story => b.stories.find((s) => s.id === id)!;
+    const d = checkout([story("bb"), story("aa"), story("cc")]);
+    assert.equal(next(d).story?.id, "aa");
+    // A story git has no commit of counts as newest, so one with a time is older.
+    of(d, "cc").created = "2026-01-01T00:00:00.000Z";
+    assert.equal(next(d).story?.id, "cc");
+    of(d, "bb").created = "2025-06-01T00:00:00.000Z";
+    of(d, "aa").created = null;
+    assert.equal(next(d).story?.id, "bb");
+    of(d, "bb").created = "not a time";
+    assert.equal(next(d).story?.id, "cc");
+
+    cleanup();
+    const l = checkout([lone("la"), lone("lb")]);
+    assert.equal(next(l).story?.id, "la");
+    of(l, "lb").created = "2026-01-01T00:00:00.000Z";
+    assert.equal(next(l).story?.id, "lb");
+
+    const files = [epic("a.md", "**Priority:** 1\n\nThe first epic's own design, unlike any other.\n"), epic("z.md", "**Priority:** 1\n\nA second, quite different body of text.\n")];
+    cleanup();
+    const b = checkout([story("a1", { epic: "a.md" }), story("z1", { epic: "z.md" })], files);
+    const date = "2026-02-01T00:00:00Z";
+    const git = (...args: string[]) =>
+      spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args], { cwd: b.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } });
+    assert.equal(git("init", "-q").status, 0);
+    assert.equal(git("add", "-A").status, 0);
+    assert.equal(git("commit", "-q", "-m", "all").status, 0);
+    const again = loadBacklog(b.root);
+    again.today = "2026-12-05";
+    assert.equal(next(again).story?.id, "a1");
+    // A time and a first commit are compared as one clock: z.md's time is before a.md's commit, then a.md's own is before it.
+    again.epics.get("z.md")!.created = "2026-01-15T00:00:00.000Z";
+    assert.equal(next(again).story?.id, "z1");
+    again.epics.get("a.md")!.created = "2026-01-10T00:00:00.000Z";
+    assert.equal(next(again).story?.id, "a1");
+    again.epics.get("a.md")!.created = "2026-02-02T00:00:00.000Z";
     assert.equal(next(again).story?.id, "z1");
   });
 
