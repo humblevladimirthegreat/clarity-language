@@ -4,7 +4,6 @@
       "id": "agents-md-grep",
       "text": "To find the page that owns a subject, grep for it in `AGENTS.md`'s *Sources of truth* tables; never read the whole file.",
       "agents": [
-        "conductor",
         "worker"
       ]
     },
@@ -13,7 +12,6 @@
       "text": "The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.",
       "agents": [
         "checkpoint-writer",
-        "conductor",
         "researcher",
         "style-editor",
         "worker"
@@ -62,9 +60,7 @@
       "text": "List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.",
       "agents": [
         "auditor",
-        "conductor",
         "optimization-applier",
-        "planner",
         "researcher",
         "retro",
         "worker"
@@ -91,7 +87,6 @@
       "text": "When a result says *Output too large … saved to*, grep or slice that file; never read it whole.",
       "agents": [
         "checkpoint-writer",
-        "conductor",
         "researcher",
         "style-editor",
         "worker"
@@ -101,7 +96,6 @@
       "id": "scratch-tmp-tiers",
       "text": "Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.",
       "agents": [
-        "conductor",
         "optimization-applier",
         "researcher",
         "retro",
@@ -133,10 +127,23 @@
       ]
     },
     {
+      "id": "flaky",
+      "text": "When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it. When your task is to fix a test that failed once and passes alone, do not loop the suite until it fails: give a reproduction at most 3 runs or 3 minutes, then fix the cause you can show from the code or a small script.",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
+      "id": "split-code",
+      "text": "Split code with `npm run deps` and `npm run move-decl`, never by hand (`docs/meta/code-layout.md#splitting-a-file`).",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
       "id": "failure-footer",
       "text": "`npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): read it instead of rerunning.",
       "agents": [
-        "conductor",
         "optimization-applier"
       ]
     },
@@ -144,8 +151,8 @@
       "id": "verify-quiet",
       "text": "`npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.",
       "agents": [
-        "conductor",
-        "optimization-applier"
+        "optimization-applier",
+        "phase-owner"
       ]
     },
     {
@@ -181,13 +188,6 @@
       ]
     },
     {
-      "id": "parser-with-grammar",
-      "text": "A parser change ships with its grammar edit: a change to what the parser accepts, rejects, or how it reads a form lands with the owning grammar page's edit (plus `unassigned-reserved.md` for a newly rejected spelling), and a new construction's grammar row states its classification key (`docs/meta/interpreter.md`, classification table).",
-      "agents": [
-        "conductor"
-      ]
-    },
-    {
       "id": "no-prettier",
       "text": "Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.",
       "agents": [
@@ -208,9 +208,7 @@
       "agents": [
         "auditor",
         "checkpoint-writer",
-        "conductor",
         "optimization-applier",
-        "planner",
         "researcher",
         "retro",
         "style-editor",
@@ -221,15 +219,7 @@
       "id": "git-mv",
       "text": "Move a tracked file with `git mv`, and fix every link to it in the same change.",
       "agents": [
-        "conductor",
         "worker"
-      ]
-    },
-    {
-      "id": "commit-around-write",
-      "text": "Commit before and after any tool's large `--write`, so its diff stands alone.",
-      "agents": [
-        "conductor"
       ]
     },
     {
@@ -243,29 +233,13 @@
       "id": "no-cd-worktree",
       "text": "Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).",
       "agents": [
-        "conductor"
-      ]
-    },
-    {
-      "id": "brief-names-procedure",
-      "text": "A brief from `npm run brief` carries, under *Procedure*, the procedure sections its unit cites or matches, so your notes name no procedure page for the worker to open.",
-      "agents": [
-        "conductor"
-      ]
-    },
-    {
-      "id": "explore-delegation",
-      "text": "A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.",
-      "agents": [
-        "conductor",
-        "planner"
+        "phase-owner"
       ]
     },
     {
       "id": "weighing-options",
       "text": "Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.",
       "agents": [
-        "conductor",
         "researcher",
         "worker"
       ]
@@ -274,7 +248,7 @@
       "id": "zsh-quote-globs",
       "text": "The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.",
       "agents": [
-        "conductor",
+        "phase-owner",
         "researcher",
         "worker"
       ]
@@ -285,9 +259,7 @@
       "agents": [
         "auditor",
         "checkpoint-writer",
-        "conductor",
         "optimization-applier",
-        "planner",
         "researcher",
         "retro",
         "style-editor",
@@ -331,7 +303,7 @@
     },
     {
       "id": "worktree-paths",
-      "text": "When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.",
+      "text": "When your prompt names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the phase owner's checkout, which another leaf's merge lands on.",
       "agents": [
         "checkpoint-writer",
         "worker"
@@ -341,7 +313,7 @@
       "id": "no-git-stash",
       "text": "The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.",
       "agents": [
-        "conductor",
+        "phase-owner",
         "worker"
       ]
     }
