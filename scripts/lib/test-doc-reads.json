@@ -57,7 +57,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "e31977812557",
+    "hash": "689597d5dd12",
     "reads": []
   },
   "scripts/brief.test.ts": {
@@ -329,11 +329,11 @@
     "reads": []
   },
   "scripts/lib/backlog-refill.test.ts": {
-    "hash": "cdea36a48539",
+    "hash": "14a2c1569ca7",
     "reads": []
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "075d0387f075",
+    "hash": "b302efd7c890",
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
@@ -341,7 +341,7 @@
     "reads": []
   },
   "scripts/lib/backlog-standing.test.ts": {
-    "hash": "b3221e1e550e",
+    "hash": "bc8057e37bca",
     "reads": []
   },
   "scripts/lib/backlog-store-backup.test.ts": {
@@ -1034,7 +1034,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "88b633187899",
+    "hash": "c7ec1a4ae691",
     "reads": []
   },
   "scripts/lib/run-queue-npm-ci.test.ts": {
@@ -1082,7 +1082,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "eabd5ff4bf4d",
+    "hash": "6bea542ae973",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1133,7 +1133,7 @@
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "801bcbc3def3",
+    "hash": "cb06325dca30",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
@@ -1141,7 +1141,7 @@
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
-    "hash": "bff0d3da6d69",
+    "hash": "f00e5ee477e1",
     "reads": []
   },
   "scripts/lib/runner-lock.test.ts": {
@@ -1149,7 +1149,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "42403799ab30",
+    "hash": "b7821170f245",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1201,7 +1201,7 @@
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "a50f389ad652",
+    "hash": "89e9597a44cd",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
@@ -1458,11 +1458,11 @@
     ]
   },
   "scripts/run-story.test.ts": {
-    "hash": "da0dc566fece",
+    "hash": "fcd6ce0ac9b3",
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "6018dfffefc7",
+    "hash": "b753e3dab89a",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
