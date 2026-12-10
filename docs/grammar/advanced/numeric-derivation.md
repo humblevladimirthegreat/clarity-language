@@ -519,7 +519,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
-  slot: body(markers ra|ru, digits 1, tails wa|wu)
+  slot: body(markers ra|ru, !plain, digit ..0)
   reads: label | key xFamily:numeric
   accept: zazozon vramowaxodoram.
   reject: zrumowadoxaram vayebel.
