@@ -132,7 +132,7 @@ The runner:
    - not the running plan
    - not named in the running plan (`grep -c` on the path)
 
-   It names those paths in its next message to the user. It doesn't tell the next conductor about them, because conductors stage only their own files ([commits](conducting.md#commits)). A local run's state is in the [store](backlog.md#story-state-files), so it dirties no tree. In a [cloud run](cloud-runs.md#a-story-in-the-cloud) the story's state file (`docs/backlog/stories/<id>.state.json`) never stops the run either: the runner writes it in the run tree, so it is dirty after every phase until the runner commits it. Any other dirty path, including a source file, data file, or grammar page, still stops the run.
+   It names those paths in its next message to the user. It doesn't tell the next conductor about them, because conductors stage only their own files ([commits](conducting.md#commits)). A local run's state is in the [store](backlog.md#story-state-files), so it dirties no tree. In a [cloud run](cloud-runs.md#a-story-in-the-cloud) the story's record file (`docs/plans/run-state/<id>/record.json`) never stops the run either: the runner writes it in the run tree, so it is dirty after every phase until the runner commits it. Any other dirty path, including a source file, data file, or grammar page, still stops the run.
 4. Acts on the outcome:
    - `DONE`: the [rebase between phases](#rebase-between-phases), the phase budget check, then the next phase.
    - `PARTIAL`: the phase budget check, then a fresh conductor for the rest (`--rest`). No rebase comes before the rest: its unit worktrees may still branch from the run branch's old commits.
