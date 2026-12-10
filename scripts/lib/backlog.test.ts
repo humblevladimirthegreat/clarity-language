@@ -29,9 +29,9 @@ import {
 } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { SEED_AT, seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
-import { inCloud, writeCloudRecord } from "./run-story-record.ts";
+import { inCloud } from "./run-story-cloud.ts";
 
 let root = mainCheckout("");
 
@@ -498,19 +498,19 @@ describe("backlog: next", () => {
     assert.equal(next(b, { exclude: (s) => (s.id === "aa" ? "after aa-parent under way" : null) }).story?.id, "bb");
   });
 
-  it("passes over a story with a cloud record and names it in cloud", () => {
+  it("passes over a story in the cloud and names it in cloud", () => {
     const b = checkout([story("aa"), story("bb")]);
-    writeCloudRecord(b.root, "aa", { session: "s", url: "https://example.test/s", fired: "2026-12-05T00:00:00Z", watcher: null });
-    const held = next(b, { exclude: inCloud(b.root) });
+    seedCloud(b.root, "aa");
+    const held = next(b, { exclude: inCloud(b) });
     assert.equal(held.story?.id, "bb");
     assert.match(explainNext(held), /^ {2}aa +blocked in cloud$/m);
   });
 
-  it("names a story with a held cloud record in cloud", () => {
+  it("names a story whose cloud launch is held in cloud", () => {
     const b = checkout([story("aa"), story("bb")]);
     const held = { by: ["bb"], why: "epic e.md under way", since: "2026-12-05T00:00:00Z", ceiling: null };
-    writeCloudRecord(b.root, "aa", { session: null, url: null, fired: null, watcher: null, held });
-    const n = next(b, { exclude: inCloud(b.root) });
+    seedCloud(b.root, "aa", { held });
+    const n = next(b, { exclude: inCloud(b) });
     assert.equal(n.story?.id, "bb");
     assert.match(explainNext(n), /^ {2}aa +blocked in cloud$/m);
   });

@@ -110,7 +110,7 @@ import { statusLines } from "./lib/run-queue-status.ts";
 import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
-import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
+import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
        npm run backlog -- ready [--epic E]
@@ -312,7 +312,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 
 function nextLines(backlog: Backlog, explain: boolean): string[] {
-  const result = next(backlog, { exclude: inCloud(backlog.root) });
+  const result = next(backlog, { exclude: inCloud(backlog) });
   const open = backlog.stories.some((s) => s.status !== "done");
   const none = !open;
   // With nothing open, `--explain` still lists the epics with no priority, standing ones included.
@@ -336,7 +336,7 @@ const explainLines = (pick: SlotPick): string[] => ("result" in pick && pick.res
  */
 function underWayAt(backlog: Backlog): UnderWay {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
-  const cloud = new Set(cloudRecords(backlog.root).map((r) => r.id));
+  const cloud = new Set(cloudIds(backlog));
   return underWayNow(backlog, lock, (s) => stateOf(backlog.root, s.id), cloud);
 }
 
@@ -348,6 +348,7 @@ function underWayAt(backlog: Backlog): UnderWay {
 function queueLines(backlog: Backlog, args: { explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }): string[] {
   const out: string[] = [];
   const now = underWayAt(backlog);
+  const exclude = inCloud(backlog);
   // A held story that waits for another to merge takes no slot; it still counts as under way.
   const waiting = new Map(now.waiting.map((w) => [w.story.id, w.by]));
   const heldOff = now.waiting.map((w) => w.story);
@@ -366,7 +367,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
       }
     }
     out.push(`parallel ${parallel} (${source})`);
-    const slots = fillSlots(backlog, parallel, now.inSlot, heldOff, inCloud(backlog.root), { stories: now.cloud, heldBy: cloudHeldBy(backlog.root) });
+    const slots = fillSlots(backlog, parallel, now.inSlot, heldOff, exclude, { stories: now.cloud, heldBy: cloudHeldBy(backlog) });
     slots.forEach((slot, i) => {
       const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
       out.push(`slot ${i + 1}: ${what}`);
@@ -377,7 +378,7 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     if (slots.some(isRefillPick)) return out;
   } else for (const story of under) out.push(`under way: ${pickText({ kind: "under-way", story })}${waiting.has(story.id) ? `, held off a slot for ${waiting.get(story.id)}` : ""}`);
   if (args.count === null) return out;
-  const ahead = queueAhead(backlog, args.count, taken, inCloud(backlog.root));
+  const ahead = queueAhead(backlog, args.count, taken, exclude);
   if (args.slots && ahead.length) out.push("then:");
   ahead.forEach((pick, i) => {
     out.push(`${i + 1}. ${pickText(pick)}`);
@@ -663,6 +664,8 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
     if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);
   } else {
+    // The store refuses to remove the record of a story in the cloud; said here, in its words, before any file is written.
+    if (inCloud(root, s.id)) throw new Error(`story ${s.id}: removed refused: the story is in the cloud, and its session owns its run`);
     if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is turned down${s.status === "done" ? " (a reverted one takes `--reverted`)" : ""}`);
     const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
     if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
