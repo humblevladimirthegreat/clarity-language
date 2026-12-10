@@ -1,0 +1,97 @@
+{
+  "created": "2026-12-07T20:16:14.000Z",
+  "life": {
+    "cloudLog": [
+      "run-queue: simplify-page-fixes planning starts; run worktree ",
+      "run-queue: simplify-page-fixes planning: 7d 86%, at most 12 phase(s) of at most 4 unit(s)",
+      "run-queue: simplify-page-fixes planner starts (opus, high), log tmp/logs/queue/simplify-page-fixes-planner.log",
+      "run-queue: simplify-page-fixes planner finished, exit 0, 7m01s",
+      "run-queue: simplify-page-fixes planner ran 4 subagent(s): 1m51s from the first start to the last end, the first started after 1m13s",
+      "run-queue: simplify-page-fixes planner subagent Explore \"read-only: names, degree words\": started at +1m13s, ran 1m15s",
+      "run-queue: simplify-page-fixes planner subagent Explore \"read-only: word edges, consonants sheet\": started at +1m13s, ran 1m44s",
+      "run-queue: simplify-page-fixes planner subagent Explore \"read-only: dependents, knowing, joins\": started at +1m13s, ran 1m51s",
+      "run-queue: simplify-page-fixes planner subagent Explore \"read-only: tone marks, polar cues\": started at +1m13s, ran 56s",
+      "run-queue: simplify-page-fixes plan check round 1: pass",
+      "run-queue: simplify-page-fixes planning used 1.0 points in 7m06s; 7d 87%",
+      "run-queue: planned simplify-page-fixes: 2 phase(s)",
+      "run-queue: simplify-page-fixes plan budget ok: 2 phase(s) forecast at 2 points; 7d 87%, ceiling 98%",
+      "run-queue: simplify-page-fixes phase P1 of 2 starts: 4 unit(s), forecast 0.8 points, 7d 87% (ceiling 98%)",
+      "run-queue: simplify-page-fixes phase P1 conductor finished, 14m13s",
+      "run-queue: simplify-page-fixes phase P1 used 1.0 points in 14m15s; 7d 88%",
+      "run-queue: simplify-page-fixes phase P1 DONE",
+      "run-queue: left: 1 phase(s) of simplify-page-fixes; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after simplify-page-fixes",
+      "run-queue: simplify-page-fixes phase P2 of 2 starts: 5 unit(s), forecast 1.6 points, 7d 88% (ceiling 98%)",
+      "run-queue: simplify-page-fixes phase P2 conductor finished, 16m25s",
+      "run-queue: simplify-page-fixes phase P2 used 1.0 points in 16m27s; 7d 89%",
+      "run-queue: simplify-page-fixes phase P2 DONE",
+      "run-queue: left: 0 phase(s) of simplify-page-fixes; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after simplify-page-fixes",
+      "run-queue: simplify-page-fixes retro starts (fable, high), log tmp/logs/queue/simplify-page-fixes-retro.log",
+      "run-queue: simplify-page-fixes retro finished, exit 0, no result file, 6m05s",
+      "run-queue: retro for simplify-page-fixes exit 0, log /home/user/clarity-language/tmp/logs/queue/simplify-page-fixes-retro.log",
+      "run-queue: simplify-page-fixes retro used 1.0 points in 6m12s; 7d 90%",
+      "run-queue: simplify-page-fixes used 4.0 points: planning 1.0, phase P1 1.0, phase P2 1.0, retro 1.0",
+      "run-queue: optimize for simplify-page-fixes started in , log tmp/logs/queue/optimize-simplify-page-fixes.log",
+      "run-queue: optimize for simplify-page-fixes exit 0, log tmp/logs/queue/optimize-simplify-page-fixes.log",
+      "run-queue: simplify-page-fixes optimize used 1.0 points in 5m38s; 7d 91%",
+      "run-queue: simplify-page-fixes used 5.0 points: planning 1.0, phase P1 1.0, phase P2 1.0, retro 1.0, optimize 1.0",
+      "run-queue: simplify-page-fixes reached merging in the cloud; the landing merges it"
+    ],
+    "costs": [
+      {
+        "delta": 1,
+        "phase": "P1",
+        "units": 4
+      },
+      {
+        "delta": 1,
+        "phase": "P2",
+        "units": 4
+      }
+    ],
+    "finished": [
+      "P1",
+      "P2"
+    ],
+    "phases": [
+      "P1",
+      "P2"
+    ],
+    "sessions": [
+      "07506521-6a87-4c53-926c-c3843ec2ec06",
+      "c49e65cb-f736-463a-b31c-05ccf59e0df7",
+      "7d288144-461f-42f8-aa0e-64419cd2af35",
+      "9d2999c3-64e2-406a-8393-9a23dd3e114c"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning"
+      },
+      {
+        "points": 1,
+        "step": "phase P1"
+      },
+      {
+        "points": 1,
+        "step": "phase P2"
+      },
+      {
+        "points": 1,
+        "step": "retro"
+      },
+      {
+        "points": 1,
+        "step": "optimize"
+      },
+      {
+        "points": 0,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-07T23:11:19.606Z"
+  },
+  "priority": null,
+  "skipRetro": false,
+  "staged": {}
+}

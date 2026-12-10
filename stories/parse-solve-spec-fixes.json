@@ -1,0 +1,79 @@
+{
+  "created": "2026-12-08T16:44:10.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "1",
+        "units": 6
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "5000caf1-6104-47d5-96cc-a70a28ad8c3d",
+      "5e853d5e-ae15-405a-9941-6aec61a10264",
+      "10ab5a4d-a1f5-44f7-92af-f78ddc5e1371"
+    ],
+    "small": true,
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning",
+        "usd": 2.38
+      },
+      {
+        "points": 0,
+        "step": "planning",
+        "usd": 1.22
+      },
+      {
+        "points": 0,
+        "step": "plan check",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 3.08
+      },
+      {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 0.77
+      },
+      {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "stops": 1,
+    "takenUp": "2026-12-08T22:15:20.812Z"
+  },
+  "priority": {
+    "at": "2026-12-08T16:44:10.000Z",
+    "by": "agent",
+    "value": 6
+  },
+  "skipRetro": false,
+  "staged": {}
+}

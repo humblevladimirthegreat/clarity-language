@@ -1,0 +1,116 @@
+{
+  "created": "2026-12-09T13:14:28.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "model": "fable",
+        "phase": "1",
+        "units": 4
+      },
+      {
+        "delta": 2,
+        "model": "fable",
+        "phase": "2",
+        "units": 4
+      },
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "4",
+        "units": 4
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "phases": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "sessions": [
+      "59764e6a-4233-449b-9776-37f45554c23a",
+      "3a05dcfd-72e2-42f0-b2e2-596e18ebc487",
+      "5471b68c-2db9-4871-90fb-52acf2c00828",
+      "2d86be42-a9d5-42c4-9a7a-7e76f0dfd8bd",
+      "f6e1bfa4-16f6-4367-9e63-2699d1a12340"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning",
+        "usd": 11.5
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 13.97
+      },
+      {
+        "model": "fable",
+        "points": 2,
+        "step": "phase 2",
+        "usd": 16.23
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 3,
+        "step": "phase 3",
+        "usd": 23.04
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 4",
+        "usd": 4.5
+      },
+      {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 3.26
+      },
+      {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "stops": 1,
+    "takenUp": "2026-12-10T13:11:53.074Z"
+  },
+  "priority": {
+    "at": "2026-12-09T13:19:16.000Z",
+    "by": "ui",
+    "value": 2
+  },
+  "skipRetro": false,
+  "staged": {}
+}

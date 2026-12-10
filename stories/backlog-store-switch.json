@@ -1,0 +1,135 @@
+{
+  "created": "2026-12-09T13:31:31.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 2,
+        "model": "fable",
+        "phase": "1",
+        "units": 7
+      },
+      {
+        "delta": 0,
+        "model": "fable",
+        "phase": "1",
+        "units": 1
+      },
+      {
+        "delta": 4,
+        "model": "fable",
+        "phase": "2",
+        "units": 8
+      },
+      {
+        "delta": 3,
+        "model": "fable",
+        "phase": "3",
+        "units": 4
+      },
+      {
+        "delta": 5,
+        "model": "fable",
+        "phase": "4",
+        "units": 6
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "phases": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "sessions": [
+      "c45f94a5-c1f3-4193-a5d4-8300daad7eb1",
+      "59e188e0-8944-4487-858c-480bed910f53",
+      "a2a12c98-2011-436c-819a-d42e92f4ff5a",
+      "e16c9a62-1e51-493d-9521-7162e04b034b",
+      "ac4d2813-a508-4e12-ade0-7bd0b10ebd67",
+      "cce2634b-cd11-47bf-8b9b-62bc1afca425"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning",
+        "usd": 15.48
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 2,
+        "step": "phase 1",
+        "usd": 18.86
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 0,
+        "step": "phase 1",
+        "usd": 7.02
+      },
+      {
+        "model": "fable",
+        "points": 4,
+        "step": "phase 2",
+        "usd": 33.39
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 3,
+        "step": "phase 3",
+        "usd": 25.08
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 5,
+        "step": "phase 4",
+        "usd": 42.45
+      },
+      {
+        "points": 0,
+        "skipped": "skipRetro",
+        "step": "retro",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "stops": 1,
+    "takenUp": "2026-12-09T23:32:14.721Z"
+  },
+  "priority": {
+    "at": "2026-12-09T13:35:11.000Z",
+    "by": "ui",
+    "value": 1.5
+  },
+  "skipRetro": false,
+  "staged": {}
+}

@@ -1,0 +1,81 @@
+{
+  "created": "2026-12-09T13:14:28.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "model": "fable",
+        "phase": "1",
+        "units": 5
+      },
+      {
+        "delta": 1,
+        "model": "fable",
+        "phase": "2",
+        "units": 3
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phases": [
+      "1",
+      "2"
+    ],
+    "sessions": [
+      "88564aa4-952c-4d61-b55c-4b02b5b255ae",
+      "0b40924f-c123-49e9-b8e6-40cd1ab00854",
+      "40665d49-0ec3-4c73-8005-6d76e1ee199e"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning",
+        "usd": 9.01
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 15.21
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 1,
+        "step": "phase 2",
+        "usd": 10.63
+      },
+      {
+        "points": 0,
+        "skipped": "skipRetro",
+        "step": "retro",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-09T21:16:40.070Z"
+  },
+  "priority": {
+    "at": "2026-12-09T13:19:08.000Z",
+    "by": "ui",
+    "value": 1
+  },
+  "skipRetro": false,
+  "staged": {}
+}

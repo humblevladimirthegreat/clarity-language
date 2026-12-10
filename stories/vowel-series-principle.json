@@ -1,0 +1,70 @@
+{
+  "created": "2026-12-07T20:16:14.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "phase": "1",
+        "units": 5
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "27d5e504-65fa-45b4-9772-ad7e295aa042",
+      "cec97942-b421-4083-b255-b18609616c59",
+      "a8ceab2e-a1df-46d6-a07c-5aff9e0e6486"
+    ],
+    "small": true,
+    "spent": [
+      {
+        "points": 0,
+        "shared": true,
+        "step": "planning"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "planning"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase 1"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "phase 1"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "retro"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-07T21:50:18.016Z"
+  },
+  "priority": {
+    "at": "2026-12-07T21:06:20.000Z",
+    "by": "agent",
+    "value": 1
+  },
+  "skipRetro": false,
+  "staged": {}
+}

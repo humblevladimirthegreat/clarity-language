@@ -1,0 +1,117 @@
+{
+  "created": "2026-12-07T03:25:46.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 0,
+        "phase": "P1",
+        "units": 3
+      },
+      {
+        "delta": 1,
+        "phase": "P2",
+        "units": 6
+      },
+      {
+        "delta": 0,
+        "phase": "P3",
+        "units": 3
+      },
+      {
+        "delta": 1,
+        "phase": "P4",
+        "units": 2
+      }
+    ],
+    "finished": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "phases": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "sessions": [
+      "5852450e-ea88-47cb-8538-490a4933ce2f",
+      "a775f1c4-8ba6-4162-abc0-2c089c424758",
+      "337deb75-c1bd-44bd-8fee-81d6eb06d523",
+      "0a453ea2-f7fb-49b2-80a4-e6c99c0d6aee",
+      "11615432-3ece-42cf-92d8-c360dab2597d"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "shared": true,
+        "step": "planning"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase P1"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "phase P1"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase P2"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "phase P2"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase P3"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase P3"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "phase P3"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase before phase P4"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "phase P4"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "retro"
+      },
+      {
+        "points": 0,
+        "shared": true,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-07T21:46:38.102Z"
+  },
+  "priority": {
+    "at": "2026-12-07T03:25:46.000Z",
+    "by": "user",
+    "value": 1
+  },
+  "skipRetro": false,
+  "staged": {}
+}

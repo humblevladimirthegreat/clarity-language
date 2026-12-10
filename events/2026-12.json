@@ -1,0 +1,470 @@
+[
+  {
+    "at": "2026-12-10T13:11:53.076Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T13:11:53.074Z",
+      "id": "backlog-store-cloud",
+      "kind": "taken-up"
+    },
+    "seq": 1,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:29:01.121Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "session-added",
+      "session": "59764e6a-4233-449b-9776-37f45554c23a"
+    },
+    "seq": 2,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:29:03.016Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 1,
+        "step": "planning",
+        "usd": 11.5
+      }
+    },
+    "seq": 3,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:29:03.039Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "planned",
+      "phases": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "small": false
+    },
+    "seq": 4,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:29:04.822Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "run-started"
+    },
+    "seq": 5,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:29:08.381Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    },
+    "seq": 6,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:52:37.445Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "phase-started",
+      "session": "3a05dcfd-72e2-42f0-b2e2-596e18ebc487"
+    },
+    "seq": 7,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T13:52:39.228Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 1,
+        "model": "fable",
+        "phase": "1",
+        "units": 4
+      },
+      "finished": "1",
+      "id": "backlog-store-cloud",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "model": "fable",
+        "points": 1,
+        "step": "phase 1",
+        "usd": 13.97
+      }
+    },
+    "seq": 8,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:13:16.549Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "phase-started",
+      "session": "5471b68c-2db9-4871-90fb-52acf2c00828"
+    },
+    "seq": 9,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:13:18.415Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 2,
+        "model": "fable",
+        "phase": "2",
+        "units": 4
+      },
+      "finished": "2",
+      "id": "backlog-store-cloud",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "model": "fable",
+        "points": 2,
+        "step": "phase 2",
+        "usd": 16.23
+      }
+    },
+    "seq": 10,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:13:22.304Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 11,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:32:12.471Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "phase-started",
+      "session": "2d86be42-a9d5-42c4-9a7a-7e76f0dfd8bd"
+    },
+    "seq": 12,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:32:17.252Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "model": "fable",
+        "points": 3,
+        "step": "phase 3",
+        "usd": 23.04
+      }
+    },
+    "seq": 13,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:32:17.283Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "stopped",
+      "reason": "phase 3 failed: conduct: FAIL report missing tmp/state/full-runs/backlog-store-cloud-phase-3.md exit 1 session 2d86be42-a9d5-42c4-9a7a-7e76f0dfd8bd"
+    },
+    "seq": 14,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:47:46.008Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "stop-cleared"
+    },
+    "seq": 15,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:47:46.025Z",
+    "by": "runner",
+    "command": {
+      "finished": "3",
+      "id": "backlog-store-cloud",
+      "kind": "phase-skipped",
+      "next": "4"
+    },
+    "seq": 16,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:47:49.935Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 17,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:57:31.737Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "phase-started",
+      "session": "f6e1bfa4-16f6-4367-9e63-2699d1a12340"
+    },
+    "seq": 18,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:57:33.641Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 0,
+        "model": "opus",
+        "phase": "4",
+        "units": 4
+      },
+      "finished": "4",
+      "id": "backlog-store-cloud",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 4",
+        "usd": 4.5
+      }
+    },
+    "seq": 19,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T14:57:33.728Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "finishing"
+    },
+    "seq": 20,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:05:34.320Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 3.26
+      }
+    },
+    "seq": 21,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:36.492Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 22,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.237Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 23,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.253Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "merge-step",
+      "step": "rebased"
+    },
+    "seq": 24,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.332Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "merge-step",
+      "step": "merged"
+    },
+    "seq": 25,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.625Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "merge-step",
+      "step": "folded"
+    },
+    "seq": 26,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.974Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "merge-step",
+      "step": "cleaned"
+    },
+    "seq": 27,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:07:43.994Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-cloud",
+      "kind": "done"
+    },
+    "seq": 28,
+    "subject": {
+      "id": "backlog-store-cloud",
+      "kind": "story"
+    }
+  }
+]

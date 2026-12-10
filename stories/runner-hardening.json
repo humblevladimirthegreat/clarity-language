@@ -1,0 +1,85 @@
+{
+  "created": "2026-12-08T00:00:09.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "phase": "P1",
+        "units": 7
+      },
+      {
+        "delta": 0,
+        "phase": "P2",
+        "units": 6
+      }
+    ],
+    "finished": [
+      "P1",
+      "P2"
+    ],
+    "phases": [
+      "P1",
+      "P2"
+    ],
+    "sessions": [
+      "9c67c5d1-0a09-4c3a-8e71-a21e8952ebf4",
+      "bbbbe2a1-dce4-47bf-8bff-a43c9d558ce4",
+      "fdc58e23-80da-49fa-90ca-d4b7dd0186bb",
+      "5632cee6-5ea8-43f2-961b-1e4224fb3139"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "shared": true,
+        "step": "planning"
+      },
+      {
+        "points": 1,
+        "shared": true,
+        "step": "trim"
+      },
+      {
+        "points": 0,
+        "step": "plan check"
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase P1"
+      },
+      {
+        "points": 1,
+        "step": "phase P1"
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase P2"
+      },
+      {
+        "points": 0,
+        "step": "phase P2"
+      },
+      {
+        "points": 1,
+        "step": "retro"
+      },
+      {
+        "points": 0,
+        "step": "optimize"
+      },
+      {
+        "points": 0,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-08T01:55:47.885Z",
+    "trimmed": true
+  },
+  "priority": {
+    "at": "2026-12-08T02:53:30.000Z",
+    "by": "user",
+    "value": 0
+  },
+  "skipRetro": false,
+  "staged": {}
+}

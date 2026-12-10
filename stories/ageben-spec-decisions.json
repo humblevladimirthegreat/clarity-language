@@ -1,0 +1,145 @@
+{
+  "created": "2026-12-07T19:41:19.000Z",
+  "life": {
+    "cloudLog": [
+      "run-queue: resuming ageben-spec-decisions at status todo (was: blocking decision before the first phase, in the Open decisions of `docs/backlog/epics/refining/ageben-spec.md` on main: Step (1) of story ageben-spec-decisions: the pilot audit's proposed decisions (src/spec/fixtures/lending.findings.md, Proposed decisions) need the user before any grammar or lexicon unit can be planned; the epic's Design authority allows only forms and rows the user accepts. Written uncommitted into the Open decisions of docs/backlog/epics/ready/ageben-spec.md as D1-D4. D1, a span after a bl- host (`zanaxageran gorel bl<loans>.`, now rejected with a misleading message): (a) allow it, with a parser change, a spans-page row and a fixed message; (b) convention `g@<loans>` (named, not identity); (c) keep `g<loans>`. Recommendation (a), medium, with (b) until it lands. D2, a failed act as a trigger: (a) ability gap; (b) try with fallback `howam ... xen ...`; (c) the tool fails; (d) a new form, `voguvom` taking the act as its object. Recommendation (b) plus (c) as a house convention, no new form, medium. D3, the form for SHOULD (deferred to the pilot): (a) a prescription for a named sake when a human need is the reason, otherwise the soft act `yom yal`; (b) always the soft act with a sake motive; (c) `huam`. Recommendation (a), medium, after the R11 reader gap is fixed. D4, lexicon rows: (a) member, lost and the late fee compound; (b) member and the late fee compound, with lost waiting for a second pilot; (c) none yet. Recommendation (b), medium. When the user settles these, the story plans the grammar and lexicon units, the pilot rewrite and counts, the ageben-spec.md note and a style tail. The epic also lists the follow-up work the user need not settle.)",
+      "run-queue: ageben-spec-decisions planning starts; run worktree ",
+      "run-queue: ageben-spec-decisions planning: 7d 84%, at most 14 phase(s) of at most 4 unit(s)",
+      "run-queue: ageben-spec-decisions planner starts (opus, high), log tmp/logs/queue/ageben-spec-decisions-planner.log",
+      "run-queue: ageben-spec-decisions planner finished, exit 0, 9m20s",
+      "run-queue: ageben-spec-decisions planner ran 4 subagent(s): 1m48s from the first start to the last end, the first started after 1m20s",
+      "run-queue: ageben-spec-decisions planner subagent Explore \"read-only: span after bl- host parser\": started at +1m20s, ran 1m41s",
+      "run-queue: ageben-spec-decisions planner subagent Explore \"read-only: statement kind reader gaps\": started at +1m20s, ran 1m03s",
+      "run-queue: ageben-spec-decisions planner subagent Explore \"read-only: lexicon rows and pilot fixtures\": started at +1m20s, ran 1m48s",
+      "run-queue: ageben-spec-decisions planner subagent Explore \"read-only: realizer gaps, solver, clashes, readback\": started at +1m20s, ran 1m24s",
+      "run-queue: ageben-spec-decisions plan check round 1: pass",
+      "run-queue: ageben-spec-decisions planning used 1.0 points in 9m26s; 7d 85%",
+      "run-queue: planned ageben-spec-decisions: 4 phase(s)",
+      "run-queue: ageben-spec-decisions plan budget ok: 4 phase(s) forecast at 4 points; 7d 85%, ceiling 98%",
+      "run-queue: ageben-spec-decisions phase P1 of 4 starts: 4 unit(s), forecast 0.8 points, 7d 85% (ceiling 98%)",
+      "run-queue: ageben-spec-decisions phase P1 conductor finished, 25m25s",
+      "run-queue: ageben-spec-decisions phase P1 used 2.0 points in 25m27s; 7d 87%",
+      "run-queue: ageben-spec-decisions phase P1 DONE",
+      "run-queue: left: 3 phase(s) of ageben-spec-decisions; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after ageben-spec-decisions",
+      "run-queue: ageben-spec-decisions phase P2 of 4 starts: 4 unit(s), forecast 2.5 points, 7d 87% (ceiling 98%)",
+      "run-queue: ageben-spec-decisions phase P2 conductor finished, 13m59s",
+      "run-queue: ageben-spec-decisions phase P2 used 1.0 points in 14m01s; 7d 88%",
+      "run-queue: ageben-spec-decisions phase P2 DONE",
+      "run-queue: left: 2 phase(s) of ageben-spec-decisions; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after ageben-spec-decisions",
+      "run-queue: ageben-spec-decisions phase P3 of 4 starts: 2 unit(s), forecast 0.9 points, 7d 88% (ceiling 98%)",
+      "run-queue: ageben-spec-decisions phase P3 conductor finished, 10m01s",
+      "run-queue: ageben-spec-decisions phase P3 used 1.0 points in 10m04s; 7d 89%",
+      "run-queue: ageben-spec-decisions phase P3 DONE",
+      "run-queue: left: 1 phase(s) of ageben-spec-decisions; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after ageben-spec-decisions",
+      "run-queue: ageben-spec-decisions phase P4 of 4 starts: 2 unit(s), forecast 1.0 points, 7d 89% (ceiling 98%)",
+      "run-queue: ageben-spec-decisions phase P4 conductor finished, 16m59s",
+      "run-queue: ageben-spec-decisions phase P4 used 2.0 points in 17m01s; 7d 91%",
+      "run-queue: ageben-spec-decisions phase P4 DONE",
+      "run-queue: left: 0 phase(s) of ageben-spec-decisions; 10 stories after it (6 planned with 12 phase(s), 4 not planned yet); the plans limit ends this run after ageben-spec-decisions",
+      "run-queue: ageben-spec-decisions retro starts (fable, high), log tmp/logs/queue/ageben-spec-decisions-retro.log",
+      "run-queue: ageben-spec-decisions retro finished, exit 0, no result file, 6m37s",
+      "run-queue: retro for ageben-spec-decisions exit 0, log /home/user/clarity-language/tmp/logs/queue/ageben-spec-decisions-retro.log",
+      "run-queue: ageben-spec-decisions retro used 1.0 points in 6m44s; 7d 92%",
+      "run-queue: ageben-spec-decisions used 8.0 points: planning 0.0, planning 1.0, phase P1 2.0, phase P2 1.0, phase P3 1.0, phase P4 2.0, retro 1.0, 0.0 of it shared",
+      "run-queue: optimize for ageben-spec-decisions started in , log tmp/logs/queue/optimize-ageben-spec-decisions.log",
+      "run-queue: optimize for ageben-spec-decisions exit 0, log tmp/logs/queue/optimize-ageben-spec-decisions.log",
+      "run-queue: ageben-spec-decisions optimize used 0.0 points in 3m39s; 7d 92%",
+      "run-queue: ageben-spec-decisions used 8.0 points: planning 0.0, planning 1.0, phase P1 2.0, phase P2 1.0, phase P3 1.0, phase P4 2.0, retro 1.0, optimize 0.0, 0.0 of it shared",
+      "run-queue: ageben-spec-decisions reached merging in the cloud; the landing merges it"
+    ],
+    "costs": [
+      {
+        "delta": 2,
+        "phase": "P1",
+        "units": 4
+      },
+      {
+        "delta": 1,
+        "phase": "P2",
+        "units": 4
+      },
+      {
+        "delta": 1,
+        "phase": "P3",
+        "units": 2
+      },
+      {
+        "delta": 2,
+        "phase": "P4",
+        "units": 2
+      }
+    ],
+    "finished": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "phases": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "sessions": [
+      "d5c03538-7278-47a2-a346-e36f27bdc510",
+      "d69742cb-2abe-4ac4-bb2b-aedd57b7c0bb",
+      "8be7908b-cb27-4193-a55a-59cc0d299922",
+      "f01da9a8-e745-45e1-ac76-1411589b63ba",
+      "4bd1598c-0fac-4a06-89fc-c231c0d7e1da",
+      "4cd761da-6f8c-415d-916e-696ebd404d97"
+    ],
+    "spent": [
+      {
+        "points": 0,
+        "shared": true,
+        "step": "planning"
+      },
+      {
+        "points": 1,
+        "step": "planning"
+      },
+      {
+        "points": 2,
+        "step": "phase P1"
+      },
+      {
+        "points": 1,
+        "step": "phase P2"
+      },
+      {
+        "points": 1,
+        "step": "phase P3"
+      },
+      {
+        "points": 2,
+        "step": "phase P4"
+      },
+      {
+        "points": 1,
+        "step": "retro"
+      },
+      {
+        "points": 0,
+        "step": "optimize"
+      },
+      {
+        "points": 1,
+        "step": "rebase"
+      },
+      {
+        "points": 0,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-07T22:12:24.359Z"
+  },
+  "priority": {
+    "at": "2026-12-07T19:41:19.000Z",
+    "by": "runner-carryover",
+    "value": 1
+  },
+  "skipRetro": false,
+  "staged": {}
+}

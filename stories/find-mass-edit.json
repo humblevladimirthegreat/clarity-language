@@ -1,0 +1,83 @@
+{
+  "created": "2026-12-08T13:25:44.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 1,
+        "phase": "1",
+        "units": 4
+      },
+      {
+        "delta": 0,
+        "phase": "2",
+        "units": 2
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phases": [
+      "1",
+      "2"
+    ],
+    "sessions": [
+      "7e627d66-5af9-4564-8ca7-6ad700d40872",
+      "fe1fc517-c1a8-4fde-a705-478ae19859c2",
+      "66cc2648-3cf5-41fe-a0e5-90f57829c034",
+      "8a8dd5e5-d6d8-4c04-aebf-ee2aaa2528ab"
+    ],
+    "spent": [
+      {
+        "points": 0,
+        "step": "planning"
+      },
+      {
+        "points": 0,
+        "step": "planning"
+      },
+      {
+        "points": 0,
+        "step": "plan check"
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1"
+      },
+      {
+        "points": 1,
+        "step": "phase 1"
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 2"
+      },
+      {
+        "points": 0,
+        "step": "phase 2"
+      },
+      {
+        "exit": 0,
+        "points": 0,
+        "step": "retro"
+      },
+      {
+        "points": 0,
+        "step": "optimize"
+      },
+      {
+        "points": 0,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-08T13:49:55.463Z"
+  },
+  "priority": {
+    "at": "2026-12-08T13:55:49.000Z",
+    "by": "user",
+    "value": 0
+  },
+  "skipRetro": false,
+  "staged": {}
+}

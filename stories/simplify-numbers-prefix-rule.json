@@ -1,0 +1,106 @@
+{
+  "created": "2026-12-07T20:16:14.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "1",
+        "units": 2
+      },
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "2",
+        "units": 3
+      },
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "3",
+        "units": 2
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3"
+    ],
+    "phases": [
+      "1",
+      "2",
+      "3"
+    ],
+    "sessions": [
+      "f9e22892-80af-4f50-be27-b13b6905e0f3",
+      "ca9fec5e-f5d2-421c-a831-0513f806e6a8",
+      "b07c561e-8867-4ee0-8ddd-a6231e8669d1",
+      "0a0e46f0-612d-48f7-9e3e-5d35b67ec804"
+    ],
+    "spent": [
+      {
+        "points": 0,
+        "step": "planning",
+        "usd": 4.57
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 1",
+        "usd": 3.71
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 2",
+        "usd": 4.63
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 3",
+        "usd": 4.01
+      },
+      {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 1.35
+      },
+      {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-08T22:18:26.456Z"
+  },
+  "priority": {
+    "at": "2026-12-07T21:23:47.000Z",
+    "by": "agent",
+    "value": 3
+  },
+  "skipRetro": false,
+  "staged": {}
+}

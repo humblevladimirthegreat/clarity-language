@@ -1,0 +1,122 @@
+{
+  "created": "2026-12-07T22:58:27.000Z",
+  "life": {
+    "cloudLog": [
+      "run-queue: cloud-launch-hold planning starts; run worktree ",
+      "run-queue: cloud-launch-hold planning: 7d 85%, at most 13 phase(s) of at most 4 unit(s)",
+      "run-queue: cloud-launch-hold planner starts (opus, high), log tmp/logs/queue/cloud-launch-hold-planner.log",
+      "run-queue: cloud-launch-hold planner finished, exit 0, 6m19s",
+      "run-queue: cloud-launch-hold planner ran 4 subagent(s): 1m00s from the first start to the last end, the first started after 41s",
+      "run-queue: cloud-launch-hold planner subagent Explore \"read-only: launch path survey\": started at +41s, ran 51s",
+      "run-queue: cloud-launch-hold planner subagent Explore \"read-only: slot checks survey\": started at +41s, ran 1m00s",
+      "run-queue: cloud-launch-hold planner subagent Explore \"read-only: record and watcher survey\": started at +41s, ran 46s",
+      "run-queue: cloud-launch-hold planner subagent Explore \"read-only: runner UI cloud survey\": started at +41s, ran 44s",
+      "run-queue: cloud-launch-hold plan check round 1: pass",
+      "run-queue: cloud-launch-hold planning used 1.0 points in 6m25s; 7d 86%",
+      "run-queue: planned cloud-launch-hold: 3 phase(s)",
+      "run-queue: cloud-launch-hold plan budget ok: 3 phase(s) forecast at 3 points; 7d 86%, ceiling 98%",
+      "run-queue: cloud-launch-hold phase P1 of 3 starts: 3 unit(s), forecast 0.6 points, 7d 86% (ceiling 98%)",
+      "run-queue: cloud-launch-hold phase P1 conductor finished, 8m21s",
+      "run-queue: cloud-launch-hold phase P1 used 1.0 points in 8m23s; 7d 87%",
+      "run-queue: cloud-launch-hold phase P1 DONE",
+      "run-queue: left: 2 phase(s) of cloud-launch-hold; 9 stories after it (6 planned with 12 phase(s), 3 not planned yet); the plans limit ends this run after cloud-launch-hold",
+      "run-queue: cloud-launch-hold phase P2 of 3 starts: 3 unit(s), forecast 1.3 points, 7d 87% (ceiling 98%)",
+      "run-queue: cloud-launch-hold phase P2 conductor finished, 8m42s",
+      "run-queue: cloud-launch-hold phase P2 used 0.0 points in 8m43s; 7d 87%",
+      "run-queue: cloud-launch-hold phase P2 DONE",
+      "run-queue: left: 1 phase(s) of cloud-launch-hold; 9 stories after it (6 planned with 12 phase(s), 3 not planned yet); the plans limit ends this run after cloud-launch-hold",
+      "run-queue: cloud-launch-hold phase P3 of 3 starts: 3 unit(s), forecast 0.6 points, 7d 87% (ceiling 98%)",
+      "run-queue: cloud-launch-hold phase P3 conductor finished, 18m28s",
+      "run-queue: cloud-launch-hold phase P3 used 2.0 points in 18m32s; 7d 89%",
+      "run-queue: cloud-launch-hold phase P3 DONE",
+      "run-queue: left: 0 phase(s) of cloud-launch-hold; 9 stories after it (6 planned with 12 phase(s), 3 not planned yet); the plans limit ends this run after cloud-launch-hold",
+      "run-queue: cloud-launch-hold retro starts (fable, high), log tmp/logs/queue/cloud-launch-hold-retro.log",
+      "run-queue: cloud-launch-hold retro finished, exit 0, no result file, 5m33s",
+      "run-queue: retro for cloud-launch-hold exit 0, log /home/user/clarity-language/tmp/logs/queue/cloud-launch-hold-retro.log",
+      "run-queue: cloud-launch-hold retro used 0.0 points in 5m38s; 7d 89%",
+      "run-queue: cloud-launch-hold used 4.0 points: planning 1.0, phase P1 1.0, phase P2 0.0, phase P3 2.0, retro 0.0",
+      "run-queue: optimize for cloud-launch-hold started in , log tmp/logs/queue/optimize-cloud-launch-hold.log",
+      "run-queue: optimize for cloud-launch-hold exit 0, log tmp/logs/queue/optimize-cloud-launch-hold.log",
+      "run-queue: cloud-launch-hold optimize used 1.0 points in 3m03s; 7d 90%",
+      "run-queue: cloud-launch-hold used 5.0 points: planning 1.0, phase P1 1.0, phase P2 0.0, phase P3 2.0, retro 0.0, optimize 1.0",
+      "run-queue: cloud-launch-hold reached merging in the cloud; the landing merges it"
+    ],
+    "costs": [
+      {
+        "delta": 1,
+        "phase": "P1",
+        "units": 3
+      },
+      {
+        "delta": 0,
+        "phase": "P2",
+        "units": 3
+      },
+      {
+        "delta": 2,
+        "phase": "P3",
+        "units": 3
+      }
+    ],
+    "finished": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "phases": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "sessions": [
+      "3422e152-32bc-496c-9c0d-959d8dce373c",
+      "7d3158a8-daa5-461c-993b-074742459ccc",
+      "4b6a6d1b-e69d-47d4-8c8f-5c6c0b3c631a",
+      "e7a7c58e-6b84-4e14-af8c-4fc2afc561f6",
+      "fdc9b7d6-5d9b-4bf6-a653-992487289e97"
+    ],
+    "spent": [
+      {
+        "points": 1,
+        "step": "planning"
+      },
+      {
+        "points": 1,
+        "step": "phase P1"
+      },
+      {
+        "points": 0,
+        "step": "phase P2"
+      },
+      {
+        "points": 2,
+        "step": "phase P3"
+      },
+      {
+        "points": 0,
+        "step": "retro"
+      },
+      {
+        "points": 1,
+        "step": "optimize"
+      },
+      {
+        "points": 1,
+        "step": "rebase"
+      },
+      {
+        "points": 0,
+        "step": "rebase"
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-07T22:59:25.478Z"
+  },
+  "priority": {
+    "at": "2026-12-07T22:58:27.000Z",
+    "by": "agent",
+    "value": 0
+  },
+  "skipRetro": false,
+  "staged": {}
+}

@@ -1,0 +1,62 @@
+{
+  "created": "2026-12-09T15:09:15.000Z",
+  "life": {
+    "costs": [
+      {
+        "delta": 2,
+        "model": "fable",
+        "phase": "1",
+        "units": 8
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "07012759-584d-4a0a-8b01-36029ca4788e",
+      "859f4260-f986-4c22-a8de-152ea7af122f"
+    ],
+    "small": true,
+    "spent": [
+      {
+        "points": 0,
+        "step": "planning",
+        "usd": 8.56
+      },
+      {
+        "points": 0,
+        "step": "rebase before phase 1",
+        "usd": 0
+      },
+      {
+        "model": "fable",
+        "points": 2,
+        "step": "phase 1",
+        "usd": 11.59
+      },
+      {
+        "points": 0,
+        "skipped": "skipRetro",
+        "step": "retro",
+        "usd": 0
+      },
+      {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-09T15:59:46.836Z"
+  },
+  "priority": {
+    "at": "2026-12-09T15:09:15.000Z",
+    "by": "agent",
+    "value": 2
+  },
+  "skipRetro": false,
+  "staged": {}
+}
