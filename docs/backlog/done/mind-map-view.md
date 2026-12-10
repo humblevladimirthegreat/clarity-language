@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "mind-map-view.md",
-  "priority": 1,
   "after": [
     "shared-interpretation"
   ],

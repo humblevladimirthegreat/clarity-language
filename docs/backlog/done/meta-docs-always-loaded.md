@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "meta-docs-trim.md",
-  "priority": 4,
   "after": [
     "meta-docs-engine-interpreter",
     "meta-docs-engine-solver-realizer",

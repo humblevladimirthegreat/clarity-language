@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "backlog-store.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 3,

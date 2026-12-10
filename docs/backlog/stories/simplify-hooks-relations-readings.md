@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-hooks-relations.md",
-  "priority": 4,
   "after": [
     "simplify-hooks-relations-merges",
     "simplify-hooks-relations-landmarks"

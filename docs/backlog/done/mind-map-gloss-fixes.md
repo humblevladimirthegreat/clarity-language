@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "follow-ups.md",
-  "priority": 8,
   "after": [
     "reader-fixes"
   ],

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "backlog-store.md",
-  "priority": 3.5,
   "after": [
     "backlog-store-parks"
   ],

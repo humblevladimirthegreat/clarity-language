@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "optimization.md",
-  "priority": 1,
   "after": [
     "split-run-queue"
   ],

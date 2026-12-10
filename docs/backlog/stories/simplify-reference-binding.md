@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-reference.md",
-  "priority": 2,
   "after": [
     "simplify-reference-restate"
   ],

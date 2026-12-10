@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "follow-ups.md",
-  "priority": 12,
   "after": [],
   "related": [],
   "size": 2,

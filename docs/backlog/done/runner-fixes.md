@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "follow-ups.md",
-  "priority": 5,
   "after": [
     "runner-story-stage"
   ],

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": null,
-  "priority": 0.3,
   "after": [],
   "related": [],
   "size": 2,

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "scope-traits.md",
-  "priority": 2,
   "after": [
     "scope-traits-glossary"
   ],

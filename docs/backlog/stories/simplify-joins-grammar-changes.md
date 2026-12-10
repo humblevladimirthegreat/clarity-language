@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-joins.md",
-  "priority": 4,
   "after": [
     "simplify-joins-named-phrases-merge"
   ],

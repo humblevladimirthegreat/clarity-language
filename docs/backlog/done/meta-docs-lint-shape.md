@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "meta-docs-trim.md",
-  "priority": 5,
   "after": [
     "meta-docs-always-loaded"
   ],

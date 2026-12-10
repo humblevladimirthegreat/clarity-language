@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "optimization.md",
-  "priority": 2,
   "after": [
     "brief-empty-wave-error"
   ],

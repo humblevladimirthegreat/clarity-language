@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "optimization.md",
-  "priority": 10,
   "after": [],
   "related": [
     "round-trip-same-text-shortcut"

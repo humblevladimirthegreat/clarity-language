@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": null,
-  "priority": 1.5,
   "after": [],
   "related": [],
   "size": 3,

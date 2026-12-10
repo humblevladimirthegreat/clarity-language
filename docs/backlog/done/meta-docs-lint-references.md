@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "meta-docs-trim.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "follow-ups.md",
-  "priority": 10,
   "after": [
     "simplify-numbers-prefix-rule"
   ],

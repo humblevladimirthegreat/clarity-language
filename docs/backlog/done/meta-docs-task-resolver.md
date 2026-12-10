@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "meta-docs-by-task.md",
-  "priority": 2,
   "after": [
     "meta-docs-reads-report"
   ],

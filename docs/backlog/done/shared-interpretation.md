@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "shared-interpretation.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 4,

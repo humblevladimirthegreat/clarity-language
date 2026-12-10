@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-knowing.md",
-  "priority": 3,
   "after": [
     "simplify-knowing-scope-restatements"
   ],

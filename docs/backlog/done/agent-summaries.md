@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "after-the-tables.md",
-  "priority": 2,
   "after": [],
   "related": [],
   "size": 3,

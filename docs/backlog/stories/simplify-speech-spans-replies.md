@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-speech-spans.md",
-  "priority": 3,
   "after": [
     "simplify-speech-spans-boxes"
   ],

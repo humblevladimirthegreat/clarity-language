@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "ending-grades.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,

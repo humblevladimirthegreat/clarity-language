@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "who-knows-what.md",
-  "priority": 1,
   "after": [
     "shared-interpretation"
   ],

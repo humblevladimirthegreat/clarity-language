@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "trait-tables.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,

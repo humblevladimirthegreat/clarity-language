@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "meta-docs-trim.md",
-  "priority": 2,
   "after": [
     "meta-docs-lint-references"
   ],

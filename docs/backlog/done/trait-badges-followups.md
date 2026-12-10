@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "follow-ups.md",
-  "priority": 13,
   "after": [],
   "related": [
     "trait-tables-reach-scale",
@@ -12,7 +10,6 @@
   "size": 2,
   "defer_until": null,
   "cloud": true,
-  "skipRetro": true,
   "kind": "other",
   "audit": "review"
 }

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "scope-traits.md",
-  "priority": 3,
   "after": [
     "scope-traits-row-fields",
     "scope-traits-reading-changes",

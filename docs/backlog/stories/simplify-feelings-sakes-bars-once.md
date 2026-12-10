@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-feelings-sakes.md",
-  "priority": 2,
   "after": [
     "simplify-feelings-sakes-grade-glosses"
   ],

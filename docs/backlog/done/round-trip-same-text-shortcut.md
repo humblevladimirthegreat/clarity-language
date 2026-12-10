@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "optimization.md",
-  "priority": 13,
   "after": [],
   "related": [
     "example-pair-parse-once"
@@ -10,7 +8,6 @@
   "size": 1,
   "defer_until": null,
   "cloud": true,
-  "skipRetro": true,
   "kind": "algorithm",
   "audit": "review"
 }

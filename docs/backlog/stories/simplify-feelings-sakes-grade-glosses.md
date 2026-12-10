@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-feelings-sakes.md",
-  "priority": 1,
   "after": [],
   "related": [],
   "size": 2,

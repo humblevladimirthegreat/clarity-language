@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": null,
-  "priority": 0.25,
   "after": [
     "blockers-on-main"
   ],

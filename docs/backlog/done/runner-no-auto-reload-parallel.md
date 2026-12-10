@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": null,
-  "priority": null,
   "after": [],
   "related": [
     "runner-reload-after-story",

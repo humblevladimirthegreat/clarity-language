@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-clause-words.md",
-  "priority": 2,
   "after": [
     "simplify-clause-words-attachment"
   ],

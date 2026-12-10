@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "simplify-numbers.md",
-  "priority": 2,
   "after": [
     "simplify-numbers-grid"
   ],

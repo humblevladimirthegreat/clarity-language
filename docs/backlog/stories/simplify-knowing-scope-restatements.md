@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "simplify-knowing.md",
-  "priority": 2,
   "after": [
     "simplify-knowing-grade-glosses"
   ],

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "todo",
   "epic": "recall-check-in-runs.md",
-  "priority": null,
   "after": [],
   "related": [],
   "size": 2,

@@ -1,8 +1,6 @@
 ---
 {
-  "status": "done",
   "epic": "optimization.md",
-  "priority": 5,
   "after": [],
   "related": [],
   "size": 1,
