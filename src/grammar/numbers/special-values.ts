@@ -31,7 +31,7 @@ export const grammar = {
       summary: "zero × exponent 0e / ±0eK",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "exp.zero" }],
       status: "allowed",
-      cite: { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits." },
+      cite: { anchor: "special-values.md#zero-exponent", quote: "In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or an exponent with digits." },
       accept: ["zogozelx gramowal vuzuvem.", "zogozelx grawubayamol vuzuvem.", "vramowal.", "zogozelx g+0e-2 vuzuvem."],
       reject: [],
     },
@@ -120,8 +120,6 @@ export const grammar = {
       { anchor: "special-values.md#special-number-as-stance", quote: "The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions.", why: "a reading claim; no form is ruled out" },
       { anchor: "special-values.md#advanced-ageben-to-english", quote: "*There are absolutely no clouds.*", why: "*no* is in a gloss" },
     ],
-    pending: [
-      { anchor: "special-values.md#zero-exponent-referential", quote: "Only amounts take the engineering null `±0e-1`, so its marker is `ra` or `ru`.", why: "the engine accepts `g#0e-1` (`growubayamol`) as `g-#-0e-1` (run-state R4, Differences)" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

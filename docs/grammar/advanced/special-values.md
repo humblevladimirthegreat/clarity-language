@@ -79,7 +79,7 @@ The table spells the landmarks as you say them. Zero × exponent and hyperbole a
 |-------|-------|-------|-------|-------|-------|--------|
 | Landmark with `wa` | `grawal` +∞ | `vrawal` *increase without bound* | `hrowal` *for the last time* | `yrowal` *Finally!* | `xrowal` *Finally:* | `thrawal` *certain* |
 | Landmark with `wu` | `growul` the start place | `vrawul` *nudge up* | `hrawul` *barely* | `yrawul` *Just made it!* | `xrowul` *Starting with:* | *virtually* |
-| Zero × exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | not covered | *no chance at all* |
+| Zero × digitless exponent | absolute zero | *annihilate* | *zero times, totally* | *Annihilate!* | not covered | *no chance at all* |
 | Hyperbole | *one gazillion* | *add a gazillion* | *a gazillion times* | *a gazillion more!* | *umpteenth point:* | *a gazillion percent sure* |
 
 A few cells mean more than the value and the role together predict, such as `hrawul`, which is measured against one full time. The section for each one says how, and a table just before the practice lists them together.
@@ -384,7 +384,7 @@ The shortfall has a discourse form too. **`xruwul`** is *just before that:*, a s
 ### Zero × exponent {#zero-exponent}
 <a id="zero-exponential"></a>
 <a id="annihilate"></a>
-<!-- Agent summary: Mantissa `0` + exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale, engineering `e-1` at scale 10⁻¹ (amounts only, `ra` / `ru`). `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue, `g+0e-1` engineering null, `g-0e-1` engineering residue; same on `/z/` `/d/` `/b/`. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
+<!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra` wipe, `ru` residue that will not wipe. Exponent: digitless `wa` total, digitless `wu` at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10^K place (`g+0e-1` zero to the tenths), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*. Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*. Near miss: `grawamol` (`mo` after `wa`) = ones decade band, ordinary bare OoM. Soft `-m` hedges; `-n` / `-r` as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
@@ -393,7 +393,7 @@ row number.exp.zero | word | allowed
   accept: zogozelx gramowal vuzuvem.
 -->
 
-English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or the engineering `e-1`, an exponent with digits. The result says more than a plain zero: a total wipe, or a leftover that will not go away.
+English stresses an empty or leftover amount with phrases like *absolutely nothing*, *empty at the seed*, or *a residue that will not go away*, and states a measured zero as *zero to the nearest tenth*. In Ageben you pair the **mantissa `0`** with an exponent: a digitless one, or an exponent with digits. With a digitless exponent, the result says more than a plain zero: a total wipe, or a leftover that will not go away. With exponent digits, it says to which place the zero was measured.
 
 Start from plain zero, `gramol`, and add the digitless `wa`:
 
@@ -417,7 +417,9 @@ The second is the stronger statement: an absolute zero, a total null. The marker
 >
 > "There is a residue of stars that will not go away."
 
-The exponent says at what scale, with `wa` at the far end and `wu` at the near end, as [on the special values](#special-values). Digitless `wa` is total. Digitless `wu` is at the scale of the seed or grain, so `gramowul` is a sterile amount, empty at the seed, and `grumowul` is a micro-residue. The engineering `e-1` is at the scale 10⁻¹. Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
+The exponent says at what scale, with `wa` at the far end and `wu` at the near end, as [on the special values](#special-values). Digitless `wa` is total. Digitless `wu` is at the scale of the seed or grain, so `gramowul` is a sterile amount, empty at the seed, and `grumowul` is a micro-residue. Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
+
+An exponent with digits is a place, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10^K place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 
@@ -428,10 +430,10 @@ The exponent says at what scale, with `wa` at the far end and `wu` at the near e
 | **`g+0e-`** | mantissa **`0`** + digitless **`wu`** | **sterile / null-at-seed** amount: emptiness at grain scale |
 | **`g-0e`** | **`ru`** + mantissa **`0`** + digitless **`wa`** | **absolute residue** quantity: amount that will not totally wipe |
 | **`g-0e-`** | **`ru`** + mantissa **`0`** + digitless **`wu`** | **micro-residue** amount |
-| **`g+0e-1`** | mantissa **`0`** + digitful **`wu`** + exp **`1`** | **engineering null at OoM −1:** amount wiped at scale 10⁻¹ (deci-null). Sterile digitless is **`g+0e-`**. Bare OoM is **`g+e-1`**. |
-| **`g-0e-1`** | **`ru`** + mantissa **`0`** + digitful **`wu`** + exp **`1`** | **engineering residue at OoM −1**: irreducible leftover at that scale |
+| **`g+0eK`** | mantissa **`0`** + exponent with digits | **zero measured to the 10^K place**: `g+0e-1` is zero to the tenths. Plain zero is **`g+0`**; the bare band at 10⁻¹ is **`g+e-1`**. |
+| **`g-0eK`** | **`ru`** + mantissa **`0`** + exponent with digits | **residue at the 10^K place**: not zero, but too small for that place to show |
 
-The forms are the same under `/z/`, `/d/` and `/b/`: `zramowal` is absolute zero as subject, and `z+0e-1` is the deci-null as subject.
+The forms are the same under `/z/`, `/d/` and `/b/`: `zramowal` is absolute zero as subject, and `z+0e-1` is zero to the tenths as subject.
 
 Here are the empty and near-empty amounts side by side:
 
@@ -441,11 +443,9 @@ Here are the empty and near-empty amounts side by side:
 | `gramol` | plain zero |
 | `gramowal` | absolute zero |
 | `gramowul` | sterile micro-null |
-| `g+0e-1` | engineering null at 10⁻¹ |
+| `g+0e-1` | zero, measured to the tenths |
 
 Keep `gramowal` apart from `grawamol`, where the `mo` comes after the `wa`. That one is the exponent `e0` with its digit, the [ones decade band](/digitless-exponents#bare-oom-bands) (1–9), which is an ordinary size.
-
-Only amounts take the engineering null `±0e-1`, so its marker is `ra` or `ru`.
 
 #### Number as verb and adverb {#zero-exponent-number-as-verb-and-adverb}
 
@@ -463,12 +463,10 @@ In shorthand, the zeros as acts and as times are these:
 
 - `v+0e` (or `v+0el`) *annihilate*, to wipe totally: the total null as an act, without a host. `v-0e` is *leave an irreducible residue*, to refuse a total wipe.
 - `v+0e-` *sterilize*, to null at the seed, and `v-0e-` *leave a micro-residue*.
-- `v+0e-1` *null at 10⁻¹*, to wipe at the deci scale, and `v-0e-1` *leave a residue at 10⁻¹*.
 - `h+0e` *zero times, totally*: it annihilates the repetition. `h-0e` is *with an irreducible residual repetition*.
 - `h+0e-` frames the repetition as sterile, null at the grain.
-- `h+0e-1` frames zero times at 10⁻¹, and `h-0e-1` a residual repetition at 10⁻¹.
 
-The ones band and the asserting `e0` work as verb, adverb, interjection, and discourse in the ordinary bare order-of-magnitude (OoM) way (`Ne0`, `vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost deci-null*, …).
+The ones band, and `Ne0`, a number with its ones place written out, work as verb, adverb, interjection, and discourse in the ordinary way (`vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost sterilize*, …).
 
 #### Number as interjection {#zero-exponent-number-as-interjection}
 
@@ -478,7 +476,6 @@ With `ru`, `yrumowal` is *Residue stands!* In shorthand, the exclamations are th
 
 - `y+0e` *Annihilate!* or *Wipe it!*, and `y-0e` *Residue stands!* or *Won’t totally wipe!*
 - `y+0e-` *Sterilize!* or *Null the seed!*
-- `y+0e-1` *Null at deci!* or *Wipe at 10⁻¹!*, and `y-0e-1` *Deci-residue stands!*
 
 **`yrawamol`**, with `mo` after `wa`, is the ones-band cheer, an ordinary bare OoM.
 
@@ -515,7 +512,7 @@ Soft `-m` hedges (*near-disqualified*, …).
 
 #### Free vs derived
 
-On a free-standing number, `grawamol` and `g+Ne0` are a bare order of magnitude and an asserted one, not parts that derive a new word. The engineering null at order of magnitude −1 is `±0e-1`.
+On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a number with its ones place written out, not parts that derive a new word. A free `±0eK` is zero, or a residue, measured to the 10^K place.
 
 ### Hyperbole {#hyperbole}
 <a id="gazillion"></a>
@@ -648,7 +645,7 @@ A few words on this page mean more than their value and their role together pred
 | `hrawul` / `hruwul` | *barely* / *almost* | On `/h/`, `wu` is measured against one full time, not against zero, so the word gives the margin of one event | [Number as verb and adverb](#special-number-as-verb-and-adverb) |
 | `hrawum` / `hruwum` | *managed it, just* / *tried hard and didn't quite* | Soft `-m` reports the felt effort, not a looser margin: one word credits the effort as well as the outcome | [Number as verb and adverb](#special-number-as-verb-and-adverb) |
 | `wrawul` / `wruwul`, `thruwul` | *barely* / *almost*, *virtually* | `/w/` takes no count and `/th/` takes no `ru` with digits, yet both take the landmarks: a hair over or under has a reading on a quality and on a claim | [Number as degree](/number-roles#number-as-degree), [number as stance](/number-roles#number-as-stance-by-marker) |
-| `grumowal` | an absolute residue | With mantissa `0`, `ru` is a residue that will not wipe, not a negative zero | [Zero × exponent](#zero-exponent) |
+| `grumowal`, `g-0e-1` | an absolute residue, a residue too small for the tenths | With mantissa `0`, `ru` is a residue, not a negative zero: one that will not wipe, or, with exponent digits, one too small for that place to show | [Zero × exponent](#zero-exponent) |
 | `bozerom grudol` | *minus 2 meters* | `g-N` right after a noun divides, unless the noun is a unit, which can take a negative amount | [Fractions](/measures-and-percent#fractions) |
 | `x#3e2` | *3rd sub-sub-point under the focus* | On a rank, an exponent with digits is not a power of ten: it counts generations from the one in focus (a later page), and on `/x/` it is outline depth | [Number as discourse](#special-number-as-discourse) |
 
