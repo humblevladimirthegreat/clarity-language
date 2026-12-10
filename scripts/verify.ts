@@ -423,10 +423,11 @@ function main(): void {
   for (const line of sizeWarnings) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
-  for (const job of new Set(result.unbaselined.map(jobOf))) {
+  // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
+  const unbaselinedNotes = [...new Set(result.unbaselined.map(jobOf))].map((job) => {
     const count = result.unbaselined.filter((k) => jobOf(k) === job).length;
-    console.log(`  ${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`);
-  }
+    return `${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`;
+  });
   const ordered = byJobOrder(result.fresh);
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
@@ -435,7 +436,8 @@ function main(): void {
   if (rerun) console.log(`  ${rerun}`);
   // The whole list, uncapped, closes the log; --last prints it again.
   const all = keyLines(ordered, assertions, locations, Infinity).lines;
-  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...(rerun ? [rerun] : [])].map((l) => `  ${l}`).join("\n")}\n`);
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...(rerun ? [rerun] : []), ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
+  for (const line of unbaselinedNotes) console.log(`  ${line}`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);
 }
