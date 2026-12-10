@@ -141,6 +141,28 @@ describe("run-story-cloud", () => {
     assert.equal(viewOf(backlog, "a").seen?.stop, "verify failed");
   });
 
+  it("gives a story's park, with its decisions and answers, on its view, and no `park` key to one with none", () => {
+    const backlog = seed(story("a"), story("b"));
+    seedState(root, "a", P2, "running");
+    seedState(root, "b", P2, "running");
+    seedCloud(root, "a", copied);
+    seedCloud(root, "b", copied);
+    const dumped = storeFor(root).dump();
+    const life = (dumped.stories["a"] as { life: Record<string, unknown> }).life;
+    const answer = { text: "the left", accepted: false, at: "2026-12-07T10:35:00.000Z" };
+    const decisions = [
+      { n: 1, text: "Which way?", recommendation: "the left", confidence: "high", answer },
+      { n: 2, text: "How far?", recommendation: null, confidence: null },
+    ];
+    const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase: "2", decisions };
+    seedDump(root, { stories: { ...dumped.stories, a: { ...(dumped.stories["a"] as object), life: { ...life, park } } }, epics: dumped.epics });
+    const lines = cloudLines(cloudViews(root));
+    assert.deepEqual(viewOf(backlog, "a").park, park);
+    assert.equal("park" in viewOf(backlog, "b"), false);
+    seedDump(root, dumped);
+    assert.deepEqual(cloudLines(cloudViews(root)), lines, "a park changes no line");
+  });
+
   it("leaves out of `seen` a stop older than the fire, which is the lost session's", () => {
     const backlog = seed(story("a"));
     seedState(root, "a", { ...P2, stop: { reason: "verify failed", at: "2026-12-07T10:30:00.000Z" }, stops: 1 }, "running");
