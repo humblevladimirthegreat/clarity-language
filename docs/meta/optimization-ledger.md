@@ -1264,3 +1264,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /verify-last\.log/` or `report /lint ageben.*(baseline|new)/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-047 brief's procedure warning says what to cut and by how much
+
+- **Tier:** unattended
+- **Applied:** 2026-12-09, `d00c97de5`, `tips-from_simplify-numbers-magnitude-and-spelling.md` #2
+- **Cause:** `brief --phase` tagged two units `[procedure ~4136t]`, 3% over `PROCEDURE_WARN_TOKENS`, with no word on which pages made the part or whether they were cited or matched; the planner spent 7 calls (about 162k weighted tokens) working out the large cites by awk and grep, trimming one, and trimming again when a matched block did not shrink
+- **Change:** `scripts/lib/brief-procedure.ts`: `procedurePart()` returns each page block's tokens and whether it was cited or matched, and `procedureWarning()` writes `procedure ~Nt, P% over (<page> ~Nt cited|matched|cited and matched, …)`, ending `: leave it unless a cite is unneeded` under 10% over; `scripts/brief.ts` prints it
+- **Expected:** about 110k weighted tokens per run whose planner sees a `procedure` warning
+- **Watch:** planners whose `brief --phase` prints a `procedure` warning: how many calls they spend on it, whether they trim in one edit or leave a small overrun, and whether they try to drop a cite of a matched block
+- **Harm:** a planner that leaves an overrun whose cite the units did not need and a worker then pays for it, or a summary line so long that a planner rereads the briefs to parse it
+- **Probe:** `planner: bash /Procedure: /` or `report /procedure ~\d+t/`
+- **Status:** trial
+- **Runs:**
