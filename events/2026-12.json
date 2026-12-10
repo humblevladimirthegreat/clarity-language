@@ -1403,5 +1403,73 @@
       "id": "calculated-points",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T20:45:57.937Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "code-doc-comments",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 83,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T21:51:41.091Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "code-doc-comments",
+        "kind": "story"
+      },
+      "value": 0.25
+    },
+    "seq": 84,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T21:53:45.696Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "code-doc-comments",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 85,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T21:57:32.112Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "done-sections",
+        "kind": "story"
+      },
+      "value": 0.25
+    },
+    "seq": 86,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
   }
 ]
