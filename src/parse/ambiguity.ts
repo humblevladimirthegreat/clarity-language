@@ -1,3 +1,9 @@
+/**
+ * The ambiguity check (`checkAmbiguity` in parse options): for each word of a text, the readings that match it at the
+ * morph stage (two word parses that differ) or the classify stage (two lexicon sources), where no grammar rule says
+ * which wins. Pairs of sources with a known precedence (such as an overlay over a published root) are not reported.
+ */
+
 import { classifyHits, type ClassifyHit, type ClassifyTables } from "./classify.js";
 import { segmentUtterance } from "./tokenize.js";
 import type { AmbiguityConflict } from "./types.js";

@@ -73,8 +73,14 @@ import { enforceWord, enforceLooseIdentity, enforceUnpicked, enforceSameRoleEndi
 import { enforceBindings } from "./enforce-binding.js";
 import { DIRECTIVE_ACTS, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
+/**
+ * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
+ * summary and anchor make the message. Throws a plain `Error` when the id has no row.
+ */
 export class ConstructionError extends SentenceParseError {
+  /** The registry id of the broken rule. */
   readonly rejection: RejectionId;
+  /** The grammar section that states the rule (`page.md#id`). */
   readonly anchor: string;
 
   constructor(rejection: RejectionId, detail: string) {
@@ -239,21 +245,23 @@ const PHRASE_SLOTS: { heads: TokenType[]; join: TokenType }[] = [
 /** What a `gl-` adjective may lean on: a noun-phrase head, a word with no role letter, or a call or reaction. */
 const LEAN_HEADS = [...PHRASE_SLOTS.slice(0, 3).flatMap((slot) => slot.heads), Citation, Vocative, Interjection];
 
+/** True when the token matches any of the token types. */
 export const isAny = (token: IToken, types: TokenType[]): boolean => types.some((type) => tokenMatcher(token, type));
 /** Words that describe the phrase before them, so they sit between its head and the next phrase. */
 const DESCRIBING = [G, W, HostedB];
 
-/**
- * Name the rule behind a parse failure: a `/b/` after a word with no `/b/` slot (measures-and-percent.md#measure-phrases), a
- * `gl-` adjective with nothing to lean on (left-bound-adjectives.md#left-bound-adjectives), respectively `wazem` away from a join word,
- * or
- * a noun or verb right after a phrase of the same slot (joins.md#right-close): a join word before its conjuncts, or
- * two nouns of one role (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a
- * sentence that parses, when other words stand between the two.
- */
-/** The join tokens *respectively* (`wazem`) may sit right before (list-structure.md#respectively). */
+/** The join tokens *respectively* (`wubam`) may sit right before (list-structure.md#respectively). */
 export const PAIRING_JOINS = [JoinZ, JoinD, JoinB, JoinG, JoinV];
 
+/**
+ * Throws the `ConstructionError` that names the rule behind a sentence parse failure, when one does; otherwise returns
+ * and the caller keeps the parser's own error. The rules: a `/b/` after a word with no `/b/` slot
+ * (measures-and-percent.md#measure-phrases), a `gl-` adjective with nothing to lean on
+ * (left-bound-adjectives.md#left-bound-adjectives), respectively `wubam` away from a join word, or a noun or verb right
+ * after a phrase of the same slot (joins.md#right-close): a join word before its conjuncts, or two nouns of one role
+ * (or two verbs) with no join after them. `enforceOnePerRole` names the same rule on a sentence that parses, when
+ * other words stand between the two.
+ */
 export function diagnoseParseError(input: IToken[], error: unknown): void {
   if (!(error instanceof SentenceParseError)) return;
   const failed = (error.parserErrors[0] as { token?: IToken } | undefined)?.token;

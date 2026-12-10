@@ -18,6 +18,10 @@ import { type ParserRule } from "../sentence-shapes.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { trailingAdjs } from "./modifier-rules.js";
 
+/**
+ * Defines the top rules on the sentence parser: the document, sentences, their left edge, body clauses, clauses and
+ * clause items. Called once from the parser's constructor.
+ */
 export function defineClauseRules(p: GrammarParser): void {
   /** Sentences separated by periods; which sentences share an utterance is read after parsing ({@link buildUtterances}). */
   p.document = p.RULE("document", () => {

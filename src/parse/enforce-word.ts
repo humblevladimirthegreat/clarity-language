@@ -261,6 +261,10 @@ function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): vo
   if (standIn.ending !== "rm") throw new ConstructionError("unpickedEnding", pair);
 }
 
+/**
+ * Runs the checks one word takes on its own, whatever its place: plural, holder, tag, retired roots, number, span,
+ * stand-in, sake, label-reach, role and ability rows. Throws a `ConstructionError` at the first rule it breaks.
+ */
 export function enforceWord(word: LexWord, tables: ClassifyTables): void {
   enforceHookedJoinWord(word, tables);
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
@@ -355,6 +359,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables): void {
 
 const isMinus = (m: NumberMarker) => m === "-" || m === "ru";
 
+/** True for the rank marker of a number, `ro` or its shorthand `#` (a rank from the start). */
 export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
 
 /** The rows a `/th/` number runs, in the order the parser raises them: `th#-` first, then a minus with digits, then the hand depth. */

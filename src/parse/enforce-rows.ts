@@ -51,6 +51,9 @@ export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "a
  * a linker alone).
  */
 export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
+/**
+ * The partner scopes the parser has a site for (`enforceScope`); a row whose partner names another scope is not run yet.
+ */
 export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
 /**
  * The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. A site hands

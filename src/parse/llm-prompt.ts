@@ -11,8 +11,11 @@ import { ROLE_PART } from "./morph-gloss-tables.js";
 export type ExamplePair = {
   /** The Ageben as written, with the learner name filled in (the English helper prompt shows it). */
   ageben: string;
+  /** The strict morph-gloss line of the Ageben. */
   gloss: string;
+  /** The free English translation, emphasis stripped. */
   sentence: string;
+  /** The doc's note after the translation (in parentheses), emphasis stripped; null when there is none. */
   note: string | null;
   /** Construction IDs the parse used ([the grammar registry](../grammar/registry.ts)). */
   constructions: string[];
@@ -127,8 +130,14 @@ export const GLOSS_READER = {
 
 /** Part names the emitter prints (`ROLE_PART`); re-exported for the coverage test. */
 export const EMITTED_ROLES: readonly string[] = [...new Set(Object.values(ROLE_PART))];
+/**
+ * Ending suffixes the emitter prints (`MORPH_FORM_SUFFIXES`); re-exported so the coverage test checks the core explains each.
+ */
 export const EMITTED_SUFFIXES: readonly string[] = MORPH_FORM_SUFFIXES;
 
+/**
+ * Renders the fixed core of the prompt: how to read the gloss (layout, word prefixes, parts, endings) and the translation rules.
+ */
 export function renderCore(): string {
   const lines: string[] = ["## How to read the gloss", ""];
   for (const line of GLOSS_READER.layout) lines.push(`- ${line}`);
@@ -183,6 +192,7 @@ export function glossLabels(gloss: string): string[] {
 /** Labels the core already explains, or that packages explain (`CITE[`), need no legend line. */
 const CORE_LABELS = new Set(["CITE", "ASIDE", "SCOPE", "NAME", "OPAQUE"]);
 
+/** Collapses runs of whitespace to one space and trims, so two writings of one gloss compare equal. */
 export function normalizeGloss(gloss: string): string {
   return gloss.replace(/\s+/g, " ").trim();
 }
@@ -204,11 +214,13 @@ export function featureWeights(index: readonly ExamplePair[]): Map<string, numbe
   return weights;
 }
 
+/** Options for {@link selectExamples}. */
 export type SelectOptions = {
   /** How many examples (default 4). */
   count?: number;
   /** Glosses never to pick (the input's own). */
   exclude?: Iterable<string>;
+  /** Feature weights from {@link featureWeights}; computed from the index when absent. */
   weights?: Map<string, number> | undefined;
 };
 
@@ -303,6 +315,7 @@ export function selectExamples(
   return picked;
 }
 
+/** Options for {@link buildPrompt}. */
 export type PromptOptions = {
   /** Ask for the sentence only, no note. */
   loose?: boolean;
@@ -310,7 +323,9 @@ export type PromptOptions = {
   examples?: number | undefined;
 };
 
+/** What {@link buildPrompt} reads besides the input: the example index and the gloss tables from llm-examples.ts. */
 export type PromptContext = {
+  /** Every doc example the prompt may pick from. */
   index: readonly ExamplePair[];
   /** SMALLCAPS label → plain-English gloss (terminology.md closed labels). */
   labelGlosses: ReadonlyMap<string, string>;
@@ -318,6 +333,7 @@ export type PromptContext = {
   readers: ReadonlyMap<string, string>;
   /** Construction ID → teaching anchor (`page.md#id`), for the English helper prompt. */
   anchors?: ReadonlyMap<string, string>;
+  /** Feature weights over `index` ({@link featureWeights}), passed in to skip computing them per prompt. */
   weights?: Map<string, number>;
 };
 

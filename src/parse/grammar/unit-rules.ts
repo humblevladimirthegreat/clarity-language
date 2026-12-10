@@ -13,6 +13,10 @@ import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import { npPackageBody } from "./package-rules.js";
 
+/**
+ * Defines the unit rules on the sentence parser: the clause's unit chain and its variants, hook chains, islands and
+ * citations. Called once from the parser's constructor.
+ */
 export function defineUnitRules(p: GrammarParser): void {
   /**
    * A clause's units, as a chain: each unit rule holds one unit and the rest of the clause (labeled `unit`), read by

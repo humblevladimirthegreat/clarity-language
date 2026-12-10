@@ -1,3 +1,9 @@
+/**
+ * The construction trace of a parse: the set of construction ids a sentence uses, gathered from its CST tokens and
+ * rules, its words' own features, its resolve binds, and its readings. Each id names a grammar row in the registry;
+ * `parseWithTables` fills `ParseResult.constructions` from these collectors when asked.
+ */
+
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, type TokenPayload } from "./tokens.js";

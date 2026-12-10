@@ -19,6 +19,10 @@ import {
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npPackageRule } from "./package-rules.js";
 
+/**
+ * Defines the noun-phrase rules on the sentence parser, one set per slot (`/z/`, `/d/`, `/b/`), into `p.npSets`.
+ * Called once from the parser's constructor.
+ */
 export function defineNpRules(p: GrammarParser): void {
   /**
    * Noun-phrase lists and phrases, one set of rules per slot (`/z/`, `/d/`, `/b/`), from {@link npRules}. The shape is
@@ -27,6 +31,7 @@ export function defineNpRules(p: GrammarParser): void {
   p.npSets = { z: npRules(p, "z"), d: npRules(p, "d"), b: npRules(p, "b") };
 }
 
+/** Returns the noun-phrase rules of one slot, as {@link defineNpRules} made them. */
 export function npSet(p: GrammarParser, level: NpSlot) {
   return p.npSets[level];
 }

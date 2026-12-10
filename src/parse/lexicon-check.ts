@@ -1,3 +1,8 @@
+/**
+ * Unknown-word lookup against the repo's own lexicon, for callers that hold no lexicon tables of their own (the CLI and
+ * the game lint).
+ */
+
 import { loadDefaultTables } from "./index.js";
 import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
 

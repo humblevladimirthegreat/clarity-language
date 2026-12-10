@@ -1,3 +1,9 @@
+/**
+ * Word-by-word inspection of a text, for the browser inspector and the agent: each token's gloss, chips, morph
+ * rows and why-line (the grammar page that explains the word), plus the join and island groups the sentence parse
+ * finds. A word that fails to parse becomes an error token; a sentence that fails leaves the word tokens and a warning.
+ */
+
 import { classify, markMentions, type ClassifyTables } from "./classify.js";
 import { morphGlossBrackets } from "./morph-gloss.js";
 import { senseLabel } from "./morph-gloss-labels.js";
@@ -19,43 +25,60 @@ import { scanChunks } from "./span-scan.js";
 import { parseWord, WordParseError } from "./word.js";
 import { withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
 
+/** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
   message: string;
+  /** The first few things the word grammar expected at the failure point, joined with commas. */
   expected?: string | undefined;
 };
 
+/** A one-line name for what kind of word this is, with the grammar page (an `.html` href) that explains it. */
 export type InspectWhy = {
   line: string;
   href: string;
 };
 
+/** A link from a word token to another token: an anaphor's antecedent, the anaphor it binds, or a join mate. */
 export type InspectRelated = {
+  /** What the link is: `antecedent`, `anaphor`, `join mate`, or `no prior match`. */
   label: string;
+  /** The other token's surface text. */
   raw: string;
   tokenIndex: number;
 };
 
+/** A group of tokens the sentence parse puts together: the words a join coordinates, or an adjunct island. */
 export type InspectConstruction = {
   kind: "join" | "island";
   label: string;
+  /** Indexes into `InspectResult.tokens` of every token in the group. */
   tokenIndices: number[];
+  /** The tokens that make the group: the join words, or the island's two braces. */
   triggerIndices: number[];
 };
 
+/** A token that parsed as a word, with its classified word and what the inspector shows for it. */
 export type InspectWordToken = {
   kind: "word";
   raw: string;
+  /** Character offset in the text where the token starts. */
   start: number;
+  /** Character offset just past the token. */
   end: number;
   word: LexWord;
+  /** Short sense label (`glossFor`). */
   gloss: string;
+  /** Morphology tags for the word card (`chipsFor`). */
   chips: string[];
   /** Morph-gloss phrase brackets opening before / closing after this word. */
   brackets?: WordBrackets;
+  /** What kind of word this is and where the grammar explains it (`whyFor`). */
   why?: InspectWhy;
+  /** Links to other tokens: anaphor binding and join mates; set only when the sentence parses. */
   related?: InspectRelated[];
 };
 
+/** A chunk that did not parse as a word, with the reason. */
 export type InspectErrorToken = {
   kind: "error";
   raw: string;
@@ -64,6 +87,7 @@ export type InspectErrorToken = {
   error: InspectError;
 };
 
+/** A sentence-final punctuation mark split off the end of a chunk. */
 export type InspectPunctToken = {
   kind: "punct";
   raw: string;
@@ -72,6 +96,7 @@ export type InspectPunctToken = {
   punct: PunctKind;
 };
 
+/** A brace that opens or closes an adjunct island. */
 export type InspectIslandToken = {
   kind: "island";
   raw: "{" | "}";
@@ -79,15 +104,19 @@ export type InspectIslandToken = {
   end: number;
 };
 
+/** One token of the inspected text, in surface order. */
 export type InspectToken =
   | InspectWordToken
   | InspectErrorToken
   | InspectPunctToken
   | InspectIslandToken;
 
+/** The tokens of an inspected text and the groups its sentence parse finds. */
 export type InspectResult = {
   tokens: InspectToken[];
+  /** Join and island groups; empty when a word or the sentence fails to parse. */
   constructions: InspectConstruction[];
+  /** The sentence parse's error message, when every word parsed but the sentence did not. */
   sentenceWarning?: string;
   /** The text's parse, when it parsed: consumers read it rather than parse again. */
   parsed?: ParseResult;
@@ -130,6 +159,9 @@ const GREETING_BID_GLOSS: Record<"a" | "e" | "o" | "u", string> = {
   u: "passing",
 };
 
+/**
+ * Returns the sense name of a word's ending (such as `concrete` or `stand-in locked`), which depends on the word's reading.
+ */
 export function endingSense(ending: Ending | undefined, word?: LexWord): string | undefined {
   if (!ending) return undefined;
   if (word?.reading === "standInNamed") return "stand-in lexicalized";
@@ -188,6 +220,9 @@ export function errorShape(error: unknown): WordShapeHit | undefined {
   return error instanceof SentenceParseError ? error.shape : undefined;
 }
 
+/**
+ * Turns a thrown word or sentence parse error into an `InspectError`, adding the word-shape row and the expected list.
+ */
 export function inspectErrorFrom(error: unknown): InspectError {
   if (error instanceof WordParseError) {
     const expected = error.peggyError.expected
@@ -205,6 +240,10 @@ export function inspectErrorFrom(error: unknown): InspectError {
   return { message: String(error) };
 }
 
+/**
+ * Returns a word's short sense label; an unknown root reads `unknown root`, with any likely compounds and shape row.
+ * Without tables it falls back to the root gloss the word carries.
+ */
 export function glossFor(word: LexWord, tables?: ClassifyTables): string {
   if (word.reading === "unknown" && !word.overlay) {
     const shape = wordShapeHit(word.raw, { miss: true });
@@ -282,6 +321,9 @@ function familyChips(family: MorphWordFamily): string[] {
   }
 }
 
+/**
+ * Returns the morphology tags for a word card: PoS, ending and its sense, bound prefixes, plural, family parts, reading.
+ */
 export function chipsFor(word: LexWord): string[] {
   const chips: string[] = [];
   if (word.pos) chips.push(`/${word.pos}/`);
@@ -300,6 +342,9 @@ export function chipsFor(word: LexWord): string[] {
   return chips;
 }
 
+/**
+ * Returns the label and value rows of a word's full morphology: surface, reading, ending, family fields, overlay and glosses.
+ */
 export function morphDetails(word: LexWord): { label: string; value: string }[] {
   const rows: { label: string; value: string }[] = [
     { label: "surface", value: word.raw },
@@ -372,6 +417,10 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
   return rows;
 }
 
+/**
+ * Returns what kind of word this is and the grammar page that explains it, checking the most specific form first.
+ * A join marker's shared role (`scale` or `equative`) makes it a rank join.
+ */
 export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   const family = word.family;
 
