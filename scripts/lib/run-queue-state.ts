@@ -15,19 +15,31 @@ import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-pat
 export type AgentSetting = { model: string; effort: string };
 
 /**
- * One finished phase's cost, for the per-phase forecast. `model` is the conductor's resolved model for the phase;
- * missing on a phase recorded before the runner kept it, which counts as `opus`.
+ * One finished phase's cost, for the per-phase forecast: its units, its dollars (`usd`, the phase step's), and its
+ * 7-day window points (`delta`, missing on a phase whose readings straddled a reset). `model` is the conductor's
+ * resolved model for the phase; missing on a phase recorded before the runner kept it, which counts as `opus`.
  */
-export type PhaseCost = { phase: string; units: number; delta: number; model?: string | undefined };
+export type PhaseCost = { phase: string; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
+
+/** One usage reading as a step record keeps it: the 7-day window's used share, and its reset time as an ISO string. */
+export type StepReading = { used: number; resets_at: string | null };
+
+/** A usage reading (`Reading`, `run-queue-procs.ts`, whose `resetsAt` is in epoch seconds) as a step record keeps it. */
+export function stepReading(r: { used: number; resetsAt: number }): StepReading {
+  return { used: r.used, resets_at: Number.isFinite(r.resetsAt) ? new Date(r.resetsAt * 1000).toISOString() : null };
+}
 
 /**
- * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): of the 7-day
- * window in points, null when a reading failed or the window reset between the two readings, so the step went
- * unmeasured; and in dollars, the `total_cost_usd` its sessions recorded.
+ * What one step of a story used (planning, a plan check's revision, a trim, a phase, a rebase, the retro): its usage
+ * readings before and after, each missing when that reading failed; of the 7-day window in points, null when a reading
+ * failed or the window reset between the two readings, so the step went unmeasured, and missing on an entry that keeps
+ * only its readings; and in dollars, the `total_cost_usd` its sessions recorded.
  */
 export type StepCost = {
   step: string;
-  points: number | null;
+  points?: number | null | undefined;
+  before?: StepReading | undefined;
+  after?: StepReading | undefined;
   /** The step's dollar cost (`stepCost`); missing on a step recorded before the runner kept costs. */
   usd?: number | undefined;
   /** Set when another slot was busy while the step ran: the step's window reading covers that slot's work too. */
@@ -39,7 +51,7 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
-  /** The conductor's resolved model for a phase step; missing on other steps and older entries. */
+  /** The resolved model of the step's agent: the conductor's on a phase step, the planner's on planning and a trim; missing on other steps and older entries. */
   model?: string | undefined;
 };
 
@@ -66,54 +78,8 @@ export function validCeiling(n: number): boolean {
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
-export type Limits = { phasePrice: number; ceiling: number };
-
-/**
- * How many phases the planner may plan: the room left under the ceiling, in phases. When not even one phase fits,
- * the planner plans for a fresh window (`fresh`), and the plan budget check then stops the runner before the run.
- */
-export function plannerBudget(used: number, settings: Limits): { maxPhases: number; fresh: boolean } {
-  const room = Math.floor((settings.ceiling - used) / settings.phasePrice);
-  if (room >= 1) return { maxPhases: room, fresh: false };
-  return { maxPhases: Math.max(1, Math.floor(settings.ceiling / settings.phasePrice)), fresh: true };
-}
-
-export type PlanCheck = { fits: true; forecast: number } | { fits: false; forecast: number; room: number };
-
-/** The plan budget check: whether a plan of `phases` phases fits under the ceiling; `room` is how many phases would fit now. */
-export function planBudgetCheck(used: number, phases: number, settings: Limits): PlanCheck {
-  const forecast = phases * settings.phasePrice;
-  if (used + forecast <= settings.ceiling) return { fits: true, forecast };
-  return { fits: false, forecast, room: Math.max(0, Math.floor((settings.ceiling - used) / settings.phasePrice)) };
-}
-
-/** The cost of a unit over the finished phases given: their deltas summed over their units summed; 0 with none. */
-function pooledUnitCost(costs: PhaseCost[]): number {
-  const usable = costs.filter((c) => c.units > 0);
-  const units = usable.reduce((n, c) => n + c.units, 0);
-  return units ? usable.reduce((n, c) => n + c.delta, 0) / units : 0;
-}
-
-/**
- * The phase budget check's forecast for the next phase: its unit count times the pooled cost of a unit, plus a
- * quarter. The 7-day window reads in whole points, so one phase's delta is often 0; pooling evens that out as phases
- * add up. Only phases recorded on the conductor model `model` count (a phase with no model counts as `opus`), since
- * other models cost differently. The cost of a unit is this run's, else earlier stories' when this run's is still 0;
- * `fallback` when both are 0, as with no history on that model.
- */
-export function phaseForecast(
-  units: number,
-  runCosts: PhaseCost[],
-  earlierCosts: PhaseCost[],
-  model = "opus",
-  fallback = 1,
-): number {
-  const same = (costs: PhaseCost[]) => costs.filter((c) => (c.model ?? "opus") === model);
-  const perUnit = pooledUnitCost(same(runCosts)) || pooledUnitCost(same(earlierCosts));
-  if (perUnit <= 0) return fallback;
-  return Math.max(units, 1) * perUnit * 1.25;
-}
+/** The ceiling the planner's budget, the plan budget check and the phase budget check weigh, in 7-day points. */
+export type Limits = { ceiling: number };
 
 /** A number of 7-day window points to one decimal place. */
 export function points(n: number): string {

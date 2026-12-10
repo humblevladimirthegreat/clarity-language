@@ -74,7 +74,7 @@ When the planner's budget holds less than the story's part, it plans what fits a
 
 ### The store
 <a id="story-state-files"></a>
-<!-- when: edits=scripts/lib/backlog-store*.ts; runs=run-queue -->
+<!-- when: edits=scripts/lib/backlog-store*.ts, scripts/lib/backlog-schemas.ts; runs=run-queue -->
 
 **The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park, its carryover) and each epic's priority and park. `scripts/lib/backlog-record.ts` has the record's fields.
 

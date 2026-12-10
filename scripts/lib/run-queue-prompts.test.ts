@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type PlanAsk, type PlannerPromptArgs, plannerPrompt, retroPrompt } from "./run-queue-prompts.ts";
+import { type PlanAsk, type PlannerPromptArgs, type PlanPrices, plannerPrompt, retroPrompt } from "./run-queue-prompts.ts";
+
+const prices: PlanPrices = {
+  units: [
+    { model: "fable", runsOn: "fable", points: 0.2 },
+    { model: "opus", runsOn: "opus", points: 0.1 },
+    { model: "sonnet", runsOn: "sonnet", points: 0.05 },
+    { model: "haiku", runsOn: "haiku", points: 0.01 },
+  ],
+  conductor: { model: "opus", points: 0.15 },
+};
 
 const args: PlannerPromptArgs = {
   story: { id: "second", epic: null },
   previous: null,
-  settings: { phasePrice: 5, ceiling: 90 },
+  settings: { ceiling: 90 },
+  prices,
   unitCap: 4,
-  ask: { mode: "plan", maxPhases: 3, fresh: false },
+  ask: { mode: "plan", room: 3, fresh: false },
   cwd: "/wt",
   result: "/wt/r.json",
 };
@@ -41,11 +52,42 @@ describe("plannerPrompt beside a story under way", () => {
 
   it("is ignored by the revise and trim modes", () => {
     const asks: PlanAsk[] = [
-      { mode: "revise", maxPhases: 3, fresh: false, issues: ["x"] },
-      { mode: "revise", maxPhases: 3, fresh: false, issues: ["x"], resumed: true },
-      { mode: "trim", maxPhases: 3, fresh: false, issues: ["x"] },
+      { mode: "revise", room: 3, fresh: false, issues: ["x"] },
+      { mode: "revise", room: 3, fresh: false, issues: ["x"], resumed: true },
+      { mode: "trim", room: 3, fresh: false, issues: ["x"] },
     ];
     for (const ask of asks) assert.equal(plannerPrompt({ ...args, ask, others: [other, third] }), plannerPrompt({ ...args, ask }));
+  });
+});
+
+describe("plannerPrompt's budget", () => {
+  it("states the room in calculated points, the ceiling, each model's unit price, the conductor price and the phase forecast", () => {
+    const prompt = plannerPrompt({ ...args, ask: { mode: "plan", room: 12.5, fresh: false } });
+    assert.ok(
+      prompt.includes(
+        "Budget: a room of 12.50 pts in calculated points, what is left under the 90% ceiling of the 7-day window once the current reading, what the other stories under way still forecast and the planning price are taken off. The runner prices one unit by the model its agent line names: fable 0.20 pts, opus 0.10 pts, sonnet 0.05 pts, haiku 0.01 pts; one phase's conductor, on opus, at 0.15 pts. A phase forecasts at its conductor plus its units, plus a quarter, and the plan's phases together must fit the room.",
+      ),
+      prompt,
+    );
+    assert.doesNotMatch(prompt, /phases \(each forecast at|fresh window/);
+  });
+
+  it("prices an opus unit at the fable price while the override is on", () => {
+    const fable: PlanPrices = { units: prices.units.map((u) => (u.model === "opus" ? { model: "opus", runsOn: "fable", points: 0.2 } : u)), conductor: { model: "fable", points: 0.3 } };
+    const prompt = plannerPrompt({ ...args, prices: fable });
+    assert.ok(prompt.includes("fable 0.20 pts, opus 0.20 pts (runs on fable), sonnet 0.05 pts"), prompt);
+    assert.ok(prompt.includes("one phase's conductor, on fable, at 0.30 pts."), prompt);
+  });
+
+  it("plans for a fresh window when less than one phase fits", () => {
+    const prompt = plannerPrompt({ ...args, ask: { mode: "plan", room: 85, fresh: true } });
+    assert.ok(prompt.includes("so plan for a fresh window: a room of 85.00 pts, the 90% ceiling of the 7-day window less the planning price. The runner will stop before running it. The runner prices one unit"), prompt);
+  });
+
+  it("keeps the budget and the unit cap in the resumed revision by reference", () => {
+    const prompt = plannerPrompt({ ...args, ask: { mode: "revise", room: 3, fresh: false, issues: ["x"], resumed: true } });
+    assert.ok(prompt.includes("Your budget, the unit cap and the carryover and blocked rules stand as given above."), prompt);
+    assert.doesNotMatch(prompt, /runner prices one unit/);
   });
 });
 
@@ -65,7 +107,7 @@ describe("plannerPrompt's blocked rule", () => {
   });
 
   it("keeps the decisions in the resumed revision's result", () => {
-    const prompt = plannerPrompt({ ...args, ask: { mode: "revise", maxPhases: 3, fresh: false, issues: ["x"], resumed: true } });
+    const prompt = plannerPrompt({ ...args, ask: { mode: "revise", room: 3, fresh: false, issues: ["x"], resumed: true } });
     assert.ok(prompt.includes("or the `blocked` result with its `decisions`, editing no epic and no story."), prompt);
   });
 });

@@ -859,6 +859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, a queue run with no runner session
   - backlog-store-cloud 2026-12-10: not exercised, a queue run has no runner session; the 5 conductors and the planner read procedure pages by `npm run procedure` slices
   - backlog-store-parks 2026-12-10: not exercised, `run-queue` ran the plan, with no runner session
+  - calculated-points 2026-12-10: not exercised, a run-queue run has no runner session transcript
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1234,6 +1235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
+  - calculated-points 2026-12-10: not exercised, no worker ran `sweep`
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1253,6 +1255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: no effect, the phase 4 conductor copied phase 3's *Inefficient* lesson into the notes of all 11 of its units (grep the tests for each symbol changed), yet phase 4's full verify still ran twice: D2's new doctor line was not a changed symbol (the triage saw no phase reports, so its *probe matched nothing* was wrong)
+  - calculated-points 2026-12-10: helped, the P2 conductor read P1's *Inefficient* line (call 7) and the P3 conductor read P2's; the baseline-`tsc` lesson reached all 5 P2 units and 4 P3 units, and P2's lesson about other units' tests reached all 4 P3 units; no P3 report names either cost again
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1286,6 +1289,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no `checks` warning printed; the probe matched only plan text inside P2's consolidation script
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
+  - calculated-points 2026-12-10: not exercised, the planner's `brief --phase` printed no `checks` warning; no `round-trip` ran
 
 ### OPT-044 The conductor settles a rule, not an unmeasured value
 
@@ -1302,6 +1306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
+  - calculated-points 2026-12-10: not exercised, no conductor settled a decision whose answer was a measurable value
 
 ### OPT-045 Read cheat-sheet print heights from one saved report
 
@@ -1318,6 +1323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
+  - calculated-points 2026-12-10: not exercised, no `lint:cheat-sheet-print` ran
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1333,6 +1339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - backlog-store-cloud 2026-12-10: not exercised, the 4 matched lookups (R1, S1, C1) followed the worker's own `grep` or `tail` of a scoped verify; none was about unbaselined keys
   - backlog-store-parks 2026-12-10: not exercised, every phase's baseline reached its jobs; the 2 matched worker calls were E1's script body and X3's grep of its own saved scoped output, not a search for whose keys they were
+  - calculated-points 2026-12-10: helped, the baseline stopped at `tsc` and 2 workers (F2, R1) got the unbaselined note; neither searched `verify-last.log` or set edits aside; F2 spent 1 `verify --last` call (12k)
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1361,6 +1368,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: helped, the planner ran `brief --phase` on its 4 phases, got clean briefs, and spent 0 calls trimming cites or merging items with no warning (the triage missed the planner's calls)
+  - calculated-points 2026-12-10: helped, the planner ran `brief --phase` twice (calls 29-30) and spent 0 calls trimming cites or merging items
 
 ### OPT-049 Deny heredocs; diagnose a call moved to the background
 
@@ -1389,6 +1397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - backlog-store-cloud 2026-12-10: helped, 37 `npm test | tail` calls; sampled G1 and B1 reran tests only after edits, and the P1 conductor took the footer's "15 failing tests in 6 files" and read the names from the log in 1 call (13k), no rerun
   - backlog-store-parks 2026-12-10: helped, about 73 `npm test | tail` runs. After a failing run, the phase 3 and 4 conductors grepped `tmp/logs/test-last.log` (calls 39 to 40 and 62) instead of running the tests again, and no worker reran a failure the tail cut
+  - calculated-points 2026-12-10: not exercised, every `npm test` piped through `tail` (2 conductors, G1) passed
 
 ### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
 
@@ -1404,6 +1413,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - backlog-store-cloud 2026-12-10: harm, 1 `deny-stdin-read` fire (X1 call 13) blocked `{ sed -n 1,7p $f; …` although the same command set `f=` to a literal path just before, so it could not read stdin; 1 retry (about 15k); `diagnose-background` fired 4 times, once per conductor at its start, with normal calls after
   - backlog-store-parks 2026-12-10: no effect, 5 `diagnose-background` fires, one per conductor, each on the phase-start baseline it had started in the background on purpose; 0 `deny-stdin-read` fires, and no heredoc call ran to its timeout
+  - calculated-points 2026-12-10: no effect, 3 `diagnose-background` fires, one on each conductor's background baseline verify; each conductor went on writing briefs and read the saved output once; 0 `deny-stdin-read` fires, 0 timeouts
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1432,6 +1442,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another unit that spent 5 or more calls tracing a claim about today's code that its brief's epic or linked sections stated and the code contradicts
 - **Runs:**
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
+  - calculated-points 2026-12-10: not exercised, no unit spent 5 calls tracing a claim its brief stated and the code contradicted
 
 ### OPT-054 Plan lists the tests that compare a changed list whole
 
@@ -1443,5 +1454,32 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that add, drop or rename a field of a value, or add or drop an event or output line, that tests compare whole: whether their edit list holds those test files, and whether a conductor fitted them by hand after the merge or ran the full verify twice
 - **Harm:** edit lists padded with test files that only build the value or mention the kind and never compare it, so units read files they never edit
 - **Probe:** `report /full verify ran twice|first full verify failed/i`
+- **Status:** trial
+- **Runs:**
+  - calculated-points 2026-12-10: helped, E1 added fields to `StepCost` and `PhaseCost`, and its edit list named the 8 test files that compare them whole; no conductor fitted tests by hand after a merge, and P1's first full `npm test` passed
+
+### OPT-055 brief warns store on a schema change with no version raise
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `278d1d3bf`, `tips-from_calculated-points.md` #1
+- **Cause:** E1 of `calculated-points.md` changed `scripts/lib/backlog-schemas.ts` with neither `backlog-store-version.json` nor the upgrade step on its **May edit** line, and *The store*'s tag did not reach its brief, so the P1 conductor worked out the version raise and wrote it by hand in E1's worktree (about 130k weighted tokens avoidable, about 2 critical-path minutes)
+- **Change:** `scripts/brief.ts`: a `store` warning, with an advice line on stderr, on a unit whose **May edit** line names `scripts/lib/backlog-schemas.ts` but not `scripts/lib/backlog-store-version.json`; `docs/meta/procedures/backlog.md`: *The store*'s tag also matches `scripts/lib/backlog-schemas.ts`; `docs/meta/procedures/conducting.md`: the warning in step 2's list
+- **Expected:** about 130k weighted tokens and about 2 critical-path minutes per run whose plan changes the backlog schemas
+- **Watch:** units whose edit list names `scripts/lib/backlog-schemas.ts`: whether the planner's `brief --phase` printed `store` and the plan then listed the version files or said why no raise was needed, and whether a conductor wrote a store version raise by hand
+- **Harm:** a `store` warning on a schema change that needs no raise, where the planner spends calls justifying it, or a version raised for a change that did not need one
+- **Probe:** `edit scripts/lib/backlog-schemas.ts`
+- **Status:** trial
+- **Runs:**
+
+### OPT-056 The planner gathers its own reads into one call
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `ba649f549`, `tips-from_calculated-points.md` #2
+- **Cause:** the `calculated-points.md` planner made 11 lookups after its research answers came back (`jq` over `full-runs.jsonl`, greps, procedure slices, an outline), one per turn at 103-145k of context, so each turn re-read the context (about 125k weighted tokens avoidable, about 2 planning minutes)
+- **Change:** `docs/meta/procedures/queues.md`: *The planner*, *Research*: the reads the planner makes itself after the answers go in one call, the commands chained, rather than one lookup per turn
+- **Expected:** about 125k weighted tokens and about 2 critical-path minutes per planning step
+- **Watch:** planner transcripts: the run of lookups (Read, grep, `jq`, procedure slices, outlines) after the research answers come back, against one or two chained calls
+- **Harm:** chained calls whose output runs long enough to cost more than the turns saved, or reads chained before the planner knows what it needs, so it reads again
+- **Probe:** `agent planner`
 - **Status:** trial
 - **Runs:**

@@ -82,7 +82,7 @@ describe("deny-run-queue", () => {
     for (const command of [
       `echo '{"stories": 0}' > ${file}`,
       `jq '.stories = 0' ${file} > x && mv x ${file}`,
-      `jq '.phasePrice = 2' ${file} > x && mv x ${file}`,
+      `jq '.parallel = 2' ${file} > x && mv x ${file}`,
       `sed -i 's/90/80/' ${file}`,
       `cat new.json | tee ${file}`,
       `rm ${file}`,

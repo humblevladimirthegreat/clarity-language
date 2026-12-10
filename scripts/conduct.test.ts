@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
-import { buildPrompt, claudeArgs, claudeEnv, finishOutput, helpText, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, conductorModel, finishOutput, helpText, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 import { conductorUsd } from "./lib/session-agents.ts";
 import { phaseUnitIds } from "./lib/run-queue-state.ts";
 
@@ -224,6 +224,22 @@ describe("conduct run record", () => {
     assert.deepEqual(phaseUnitIds(TWO, "2"), ["B1"]);
     assert.deepEqual(phaseUnitIds(TWO.replace("Units: B1.", "Units: B1. Tail: B2."), "P2"), ["B1", "B2"]);
     assert.deepEqual(phaseUnitIds(TWO, "P9"), []);
+  });
+
+  it("records the conductor's model on the phase line: opus without --fable-override, fable with it", () => {
+    const f = join(mkdtempSync(join(tmpdir(), "conduct-")), "full-runs.jsonl");
+    const plain = parseArgs(["a", "1"]);
+    const fable = parseArgs(["a", "2", "--fable-override"]);
+    assert.deepEqual(conductorModel(plain), { conductor_model: "opus" });
+    assert.deepEqual(conductorModel(fable), { conductor_model: "fable" });
+    assert.deepEqual(conductorModel(parseArgs(["a", "1", "--model", "fable", "--fable-override"])), { conductor_model: "fable" });
+    recordStart(f, { proposal: "a.md", role: "phase", session: "s1", start: "t1" });
+    recordStart(f, { proposal: "a.md", role: "phase", session: "s2", start: "t2" });
+    recordEnd(f, "s1", { end: "t3", exit: 0, ...conductorModel(plain) });
+    recordEnd(f, "s2", { end: "t4", exit: 0, ...conductorModel(fable) });
+    const lines = readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    assert.deepEqual(lines[0], { proposal: "a.md", role: "phase", session: "s1", start: "t1", end: "t3", exit: 0, conductor_model: "opus" });
+    assert.deepEqual(lines[1], { proposal: "a.md", role: "phase", session: "s2", start: "t2", end: "t4", exit: 0, conductor_model: "fable" });
   });
 
   it("gives the conductor's own dollars only when the session and every subagent are priced", () => {

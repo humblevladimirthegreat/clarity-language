@@ -70,7 +70,14 @@ function readVersionFile(): number {
 export const STORE_VERSION: number = readVersionFile();
 
 /** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
-const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks };
+const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd };
+
+/**
+ * The step from version 3: a `spent` entry may carry its `before` and `after` readings and a phase's cost its `usd`,
+ * and a step's `points` and a phase's `delta` become optional. Every version-3 record is already valid, so the step
+ * changes nothing; the raise keeps code that knows only version 3 from reading the new fields.
+ */
+function stepReadingsAndPhaseUsd(): void {}
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 

@@ -12,7 +12,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
+import { planText, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
@@ -23,7 +23,7 @@ import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type RunPhase, planPhases, phaseUnits, phaseWave, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, planPhases, phaseWave, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
@@ -32,6 +32,8 @@ import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { overCap, UNIT_CAP_ENV } from "./unit-cap.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
+import { formatPoints, modelFamily } from "./calculated-points.ts";
+import { forecastPhase, planUnitModels, priceBook, readPhaseLines } from "./learned-prices.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -74,24 +76,26 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // Resolved once, so the forecast, the launch and the phase's records agree on the conductor's model.
     const { fableOverride } = tr.settings;
     const model = resolveModel("opus", { fableOverride });
-    const forecast = phaseForecast(phaseUnits(phase), story.life.costs ?? [], earlierCosts(tr, id), model, tr.limits.phasePrice);
+    // Priced from the main checkout's phase lines, on the conductor's model and each unit's own.
+    const book = priceBook(readPhaseLines(tr.deps.root), []);
+    const forecast = forecastPhase(book, modelFamily(model) ?? "opus", planUnitModels(text, phase.name, fableOverride));
     // The ceiling binds each phase too, so lowering it in the settings file stops a running plan at its next phase.
     const { ceiling } = tr.limits;
     // A phase running in any other slot spends from the same window.
     const elsewhere = [...tr.running].filter(([other]) => other !== id);
     const used = before.used + elsewhere.reduce((sum, [, f]) => sum + f, 0);
-    const over = used + forecast > ceiling ? `ceiling ${ceiling}%` : null;
-    const also = elsewhere.map(([other, f]) => `, plus ${f.toFixed(1)} points forecast for ${other}'s running phase`).join("");
-    if (over) await tr.stop(id, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${forecast.toFixed(1)} points; ${over}`);
+    const over = used + forecast.points > ceiling ? `ceiling ${ceiling}%` : null;
+    const also = elsewhere.map(([other, f]) => `, plus ${formatPoints(f)} forecast for ${other}'s running phase`).join("");
+    if (over) await tr.stop(id, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase.name} is forecast at ${formatPoints(forecast.points)} (${forecast.text}); ${over}`);
     // The total is the accepted plan's: consolidation drops finished phases from the plan file.
     const total = Math.max(story.life.phases.length, phases.length);
-    tr.deps.log(`run-queue: ${id} phase ${phase.name} of ${total}${story.life.rest ? " (rest)" : ""} starts: ${phaseUnits(phase)} unit(s), conductor ${model}, forecast ${forecast.toFixed(1)} points, 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
-    tr.begin(id, cwd, `phase ${phase.name}`, before, undefined, forecast);
-    tr.running.set(id, forecast);
+    tr.deps.log(`run-queue: ${id} phase ${phase.name} of ${total}${story.life.rest ? " (rest)" : ""} starts: forecast ${formatPoints(forecast.points)} (${forecast.text}), 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
+    tr.begin(id, cwd, `phase ${phase.name}`, before, undefined, forecast.points);
+    tr.running.set(id, forecast.points);
     const run = await tr.deps.phase(cwd, id, phase.name, story.life.rest, model, fableOverride).finally(() => tr.running.delete(id));
     // A phase is two writes, both once its conductor has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
-    const { after, entry } = tr.spend(id, false);
+    const { entry } = tr.spend(id, false);
     // `begin` opened the step above, so `spend` has its entry to hand back.
     if (!entry) throw new Error(`${id} phase ${phase.name}: its usage entry is missing`);
     const spent = { ...entry, model };
@@ -99,7 +103,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       tr.apply({ kind: "spend-recorded", id, spent });
       return tr.stop(id, `phase ${phase.name} failed: ${run.line}`);
     }
-    const cost = after && after.resetsAt === before.resetsAt ? { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, model } : null;
+    const cost = entry.usd !== undefined ? { phase: phase.name, units: reportUnits(run.report), usd: entry.usd, model } : null;
     const outcome = reportOutcome(run.report);
     const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}), ...(outcome === "DONE" ? { finished: phase.name } : {}) } as const;
     // A stop after the phase records how it ended first, leaving the phase as it is, so a `--resume` after one never

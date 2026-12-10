@@ -6,13 +6,20 @@
  */
 import { z } from "zod";
 
-/** One phase's cost: its units, the window it used, and the conductor's model (missing on older entries). */
+/**
+ * One phase's cost: its units, the window points it used (missing when its readings straddled a reset), its dollars
+ * (missing on older entries), and the conductor's model (missing on older entries).
+ */
 export const phaseCostSchema = z.strictObject({
   phase: z.string(),
   units: z.number(),
-  delta: z.number(),
+  delta: z.number().optional(),
+  usd: z.number().optional(),
   model: z.string().optional(),
 });
+
+/** One usage reading on a step: the 7-day window's used share and its reset time (`StepReading`, `run-queue-state.ts`). */
+const stepReadingSchema = z.strictObject({ used: z.number(), resets_at: z.string().nullable() });
 
 /** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
 export const stepCostSchema = z.strictObject({
@@ -22,13 +29,17 @@ export const stepCostSchema = z.strictObject({
    */
   id: z.string().optional(),
   step: z.string(),
-  points: z.number().nullable(),
+  /** The step's window points; missing on an entry that keeps only its readings. */
+  points: z.number().nullable().optional(),
+  /** The readings before and after the step, each missing when it failed or on an older entry. */
+  before: stepReadingSchema.optional(),
+  after: stepReadingSchema.optional(),
   usd: z.number().optional(),
   shared: z.literal(true).optional(),
   exit: z.number().optional(),
   /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small story, no incident` or `skipRetro`. */
   skipped: z.string().optional(),
-  /** A phase step's conductor model, as resolved when the step ran. */
+  /** The step agent's model as resolved when the step ran: the conductor's on a phase, the planner's on planning and a trim. */
   model: z.string().optional(),
 });
 

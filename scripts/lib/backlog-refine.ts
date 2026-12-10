@@ -15,6 +15,7 @@ import { MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { stepPoints } from "./step-readings.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
@@ -129,7 +130,7 @@ function spent(backlog: Backlog, s: Story): string {
   const phases = state.costs?.length ? new Set(state.costs.map((c) => c.phase)).size : state.phases?.length;
   if (phases === undefined) return "spent unknown";
   const units = state.costs?.length ? state.costs.reduce((sum, c) => sum + c.units, 0) : undefined;
-  const points = (state.spent ?? []).reduce((sum, c) => sum + (c.points ?? 0), 0);
+  const points = (state.spent ?? []).reduce((sum, c) => sum + (stepPoints(c) ?? 0), 0);
   const phaseWord = `${phases} phase${phases === 1 ? "" : "s"}`;
   const ran = units === undefined ? phaseWord : `${units} unit${units === 1 ? "" : "s"} in ${phaseWord}`;
   return `spent ${ran}${points ? `, ${Math.round(points * 10) / 10} points` : ""}`;

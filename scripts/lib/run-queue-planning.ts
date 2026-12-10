@@ -12,17 +12,32 @@ import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.
 import { loadBacklog, type Story } from "./backlog.ts";
 import { writeStoryFile } from "./backlog-files.ts";
 import { CONFIDENCES, type NewPark } from "./backlog-schemas.ts";
+import { formatPoints, MODEL_FAMILIES, type ModelFamily, modelFamily } from "./calculated-points.ts";
+import {
+  conductorPrice,
+  fittingPhases,
+  forecastPhase,
+  forecastPlan,
+  planningPrice,
+  type PlanningStep,
+  planUnitModels,
+  priceBook,
+  type PriceBook,
+  readPhaseLines,
+  unitPrice,
+} from "./learned-prices.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, epicFile, storyFile } from "./plan-paths.ts";
 import { commitChanges, type BranchChange } from "./run-queue-branch-files.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
-import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
+import { type PlanAsk, type PlannerPromptArgs, type PlanPrices, plannerPrompt } from "./run-queue-prompts.ts";
+import { resolveModel } from "./run-queue-settings.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillPlan } from "./run-queue-standing.ts";
 import { sendCommand } from "./run-queue-store.ts";
 import { finishedOf, heldOf, narrow, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
-import { planPhases, phaseWave, plannerBudget, planBudgetCheck, points, type Carryover } from "./run-queue-state.ts";
+import { planPhases, phaseWave, type Carryover } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
 
@@ -60,7 +75,8 @@ function planner(tr: QueueRun, id: string, ask: PlanAsk, model: string, cwd: str
   const prompt = plannerPrompt({
     story: storyOf(tr.get(id)),
     previous: tr.previousId(id),
-    settings: { ...s, ...tr.limits },
+    settings: { ceiling: tr.limits.ceiling },
+    prices: planPrices(pricing(tr, id)),
     unitCap: tr.deps.unitCap,
     ask,
     cwd,
@@ -78,6 +94,12 @@ function capIssues(tr: QueueRun, cwd: string, id: string): string[] {
 /** Records a session the story started, once: a resumed planner's session is already on record. */
 export function queueRunSession(tr: QueueRun, id: string, session: string | null): void {
   if (session) tr.apply({ kind: "session-added", id, session });
+}
+
+/** Ends a planner step (planning or a trim), recording its cost with the planner's resolved model. */
+function spendPlanner(tr: QueueRun, id: string): void {
+  const { entry } = tr.spend(id, false);
+  if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, model: tr.settings.planner.model } });
 }
 
 /**
@@ -124,9 +146,9 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   const reading = tr.deps.usage(cwd, `before ${id}.md planning`);
   if (!reading) return tr.stop(id, "the usage reading failed before planning");
   tr.begin(id, cwd, "planning", reading, since);
-  const budget = plannerBudget(reading.used, tr.limits);
-  tr.deps.log(`run-queue: ${id} planning: 7d ${reading.used}%, at most ${budget.maxPhases} phase(s) of at most ${tr.deps.unitCap} unit(s)`);
-  const ask: PlanAsk = { mode: "plan", ...budget };
+  const budget = plannerBudget(tr, id, reading.used);
+  tr.deps.log(`run-queue: ${id} planning: ${budget.text}; waves of at most ${tr.deps.unitCap} unit(s)`);
+  const ask: PlanAsk = { mode: "plan", room: budget.room, fresh: budget.fresh };
   const run = await planner(tr, id, ask, tr.settings.planner.model, cwd, undefined, undefined, otherPlans(tr, id));
   queueRunSession(tr, id, run.session);
   const planned = await queueRunPlanned(tr, id, run, cwd);
@@ -139,7 +161,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   }
   const result = await queueRunChecked(tr, id, cwd, ask, planned, run.session);
   // Before `accept`, whose status commit then carries what planning used, and the hold.
-  tr.spend(id);
+  spendPlanner(tr, id);
   holdOnFootprint(tr, id, cwd, result);
   await accept(tr, id, cwd, result);
 }
@@ -334,7 +356,7 @@ async function queueRunChecked(tr: QueueRun, id: string, cwd: string, ask: PlanA
   let result = first;
   // No stop is checked here: planning is one step, and a stop between the planner and `accept` would lose the plan.
   for (let round = 0; ; round++) {
-    const found = planCheck(tr, cwd, id, ask.maxPhases);
+    const found = planCheck(tr, cwd, id, ask.room);
     tr.deps.log(`run-queue: ${id} plan check round ${round + 1}: ${found.issues.length ? `revise (${found.issues.length} issue(s))` : "pass"}${found.notes.length ? `, ${found.notes.length} note(s)` : ""}`);
     if (!found.issues.length) {
       for (const note of found.notes) tr.deps.log(`run-queue: ${id} plan check note: ${note}`);
@@ -342,7 +364,7 @@ async function queueRunChecked(tr: QueueRun, id: string, cwd: string, ask: PlanA
     }
     if (round >= 1) await tr.stop(id, `the plan still fails the plan check after one revision: ${found.issues.join("; ")}`);
     tr.deps.log(`run-queue: ${id} planner revising the plan`);
-    const revise: PlanAsk = { mode: "revise", maxPhases: ask.maxPhases, fresh: ask.fresh, issues: [...found.issues, ...found.notes], resumed: !!session };
+    const revise: PlanAsk = { mode: "revise", room: ask.room, fresh: ask.fresh, issues: [...found.issues, ...found.notes], resumed: !!session };
     const run = await planner(tr, id, revise, tr.settings.planner.model, cwd, "revise", session || undefined);
     queueRunSession(tr, id, run.session);
     const r = await queueRunPlanned(tr, id, run, cwd, "revise");
@@ -351,10 +373,16 @@ async function queueRunChecked(tr: QueueRun, id: string, cwd: string, ask: PlanA
   }
 }
 
-/** What the plan check finds: more phases than the budget allows, a wave over the unit cap, and the script's own issues and notes. */
-function planCheck(tr: QueueRun, cwd: string, id: string, maxPhases: number): PlanCheck {
-  const phases = planPhases(planText(cwd, id) ?? "");
-  const over = phases.length > maxPhases ? [`the plan has ${phases.length} phases, over the budget of ${maxPhases}: hand the rest back as a carryover story`] : [];
+/**
+ * What the plan check finds: a plan whose forecast (no planning price) is over the planner's room, a wave over the
+ * unit cap, and the script's own issues and notes.
+ */
+function planCheck(tr: QueueRun, cwd: string, id: string, room: number): PlanCheck {
+  const text = planText(cwd, id) ?? "";
+  const p = pricing(tr, id);
+  const models = phaseModels(p, text, planPhases(text).map((phase) => phase.name));
+  const forecast = forecastPlan(p.book, p.conductor, models, null);
+  const over = forecast > room ? [`the plan forecasts at ${formatPoints(forecast)} (${modelsNote(p, models, false)}), over the room of ${formatPoints(room)}: hand the rest back as a carryover story`] : [];
   const found = tr.deps.planCheck(cwd, id);
   return { issues: [...over, ...capIssues(tr, cwd, id), ...found.issues], notes: found.notes };
 }
@@ -396,13 +424,6 @@ async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResu
   tr.mode.push(tr, id);
 }
 
-/** The phases of story `run`'s plan not finished yet; none before it is planned. */
-function phasesLeft(run: StoryRun): number {
-  const phases = "phases" in run.life ? (run.life.phases ?? []) : [];
-  const finished = finishedOf(run.life);
-  return phases.filter((p) => !finished.includes(p)).length;
-}
-
 /** The plan budget check; trims the plan once when part of it would fit, and stops when not even one phase does. A small story skips it. */
 export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -432,29 +453,31 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     if (!reading) return tr.stop(id, "the usage reading failed before the run");
     const mine = narrow(tr.get(id), "planned");
     const phases = mine.life.phases;
-    // The plans under way in the other slots will spend their remaining phases in the same window.
-    const lefts = tr
-      .otherSlots(id)
-      .map((s) => ({ id: s.id, points: phasesLeft(tr.get(s.id)) * tr.limits.phasePrice }))
-      .filter((o) => o.points > 0);
-    const left = lefts.reduce((sum, o) => sum + o.points, 0);
-    const also = lefts.map((o) => ` plus ${points(o.points)} points left in ${o.id}'s plan`).join("");
-    const g = planBudgetCheck(reading.used + left, phases.length, tr.limits);
-    if (g.fits) {
-      tr.deps.log(`run-queue: ${id} plan budget ok: ${phases.length} phase(s) forecast at ${g.forecast} points; 7d ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`);
+    // The forecast prices the plan as it stands; its planning is in the reading already.
+    const p = pricing(tr, id);
+    const models = phaseModels(p, planText(cwd, id) ?? "", phases);
+    const forecast = forecastPlan(p.book, p.conductor, models, null);
+    // The plans under way in the other slots will spend their remaining forecasts in the same window.
+    const others = othersLeft(tr, p, id);
+    const { ceiling } = tr.limits;
+    const told = `${phases.length} phase(s) forecast at ${formatPoints(forecast)} (${modelsNote(p, models, false)})`;
+    if (reading.used + others.points + forecast <= ceiling) {
+      tr.deps.log(`run-queue: ${id} plan budget ok: ${told}; 7d ${reading.used}%${others.also}, ceiling ${ceiling}%`);
       break;
     }
-    const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`;
-    if (g.room < 1 || mine.life.trimmed) await tr.stop(id, `window: ${why}. The plan is kept; resume after the window frees up`);
+    const why = `${told}; the 7-day window is at ${reading.used}%${others.also}, ceiling ${ceiling}%`;
+    const room = ceiling - reading.used - others.points;
+    const fit = fittingPhases(models.map((units) => forecastPhase(p.book, p.conductor, units).points), room);
+    if (fit < 1 || mine.life.trimmed) await tr.stop(id, `window: ${why}. The plan is kept; resume after the window frees up`);
     tr.apply({ kind: "plan-trimmed", id });
-    tr.deps.log(`run-queue: ${id} plan over budget (${why}); trimming to ${g.room} phase(s)`);
+    tr.deps.log(`run-queue: ${id} plan over budget (${why}); trimming to the ${fit} phase(s) that fit the room of ${formatPoints(room)}`);
     tr.begin(id, cwd, "trim");
-    const run = await planner(tr, id, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, tr.settings.planner.model, cwd, "trim");
+    const run = await planner(tr, id, { mode: "trim", room, fresh: false, issues: [why] }, tr.settings.planner.model, cwd, "trim");
     queueRunSession(tr, id, run.session);
     const r = await queueRunPlanned(tr, id, run, cwd, "trim");
     if (!r || r.outcome !== "planned") return tr.stop(id, `the planner could not trim the plan (log ${run.log})`);
-    const checked = await queueRunChecked(tr, id, cwd, { mode: "plan", maxPhases: g.room, fresh: false }, r, run.session);
-    tr.spend(id);
+    const checked = await queueRunChecked(tr, id, cwd, { mode: "plan", room, fresh: false }, r, run.session);
+    spendPlanner(tr, id);
     await accept(tr, id, cwd, checked);
   }
   tr.apply({ kind: "run-started", id });
@@ -464,16 +487,92 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
 async function recheck(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const before = tr.deps.usage(cwd, `before ${id}.md plan check`);
   tr.begin(id, cwd, "plan check", before);
-  const budget = plannerBudget(before?.used ?? 0, tr.limits);
+  const budget = plannerBudget(tr, id, before?.used ?? 0);
+  tr.deps.log(`run-queue: ${id} plan check: ${budget.text}`);
   // The planner's session read the tree before main moved, so a revision here starts a fresh one.
-  const r = await queueRunChecked(tr, id, cwd, { mode: "plan", ...budget }, { outcome: "planned", small: isSmall(tr.get(id)) }, "");
+  const r = await queueRunChecked(tr, id, cwd, { mode: "plan", room: budget.room, fresh: budget.fresh }, { outcome: "planned", small: isSmall(tr.get(id)) }, "");
   tr.spend(id);
   await accept(tr, id, cwd, r);
 }
 
-/** The phase costs the other stories recorded, for the phase forecast. */
-export function earlierCosts(tr: QueueRun, id: string) {
-  return tr.others(id).flatMap((e) => ("costs" in e.life ? (e.life.costs ?? []) : []));
+// ── Forecasts ──
+
+/** What the runner prices a plan with now: the learned prices, and the families the conductor and the planner run on. */
+type Pricing = { book: PriceBook; conductor: ModelFamily; planner: ModelFamily; fableOverride: boolean };
+
+/**
+ * The prices as they stand now: learned from the main checkout's phase lines and every story's planning steps,
+ * oldest story first (by when it was taken up), with the conductor's and the planner's models resolved from the
+ * settings at this read, so turning `fableOverride` on or off changes the next forecast.
+ */
+function pricing(tr: QueueRun, id: string): Pricing {
+  const s = tr.settings;
+  const runs = [tr.get(id), ...tr.others(id)].sort((a, b) => (a.life.takenUp ?? "").localeCompare(b.life.takenUp ?? ""));
+  const planning: PlanningStep[] = runs.flatMap((r) =>
+    (r.life.spent ?? []).filter((e) => e.step === "planning").map((e) => ({ ...(e.usd === undefined ? {} : { usd: e.usd }), ...(e.model === undefined ? {} : { model: e.model }) })),
+  );
+  const family = (model: string): ModelFamily => modelFamily(resolveModel(model, s)) ?? "opus";
+  return { book: priceBook(readPhaseLines(tr.deps.root), planning), conductor: family("opus"), planner: family(s.planner.model), fableOverride: s.fableOverride };
+}
+
+/** The prices the planner's prompt states: a unit by the model its agent line names, priced on the model it runs on, and the conductor. */
+function planPrices(p: Pricing): PlanPrices {
+  const units = MODEL_FAMILIES.map((model) => {
+    const runsOn = modelFamily(resolveModel(model, p)) ?? model;
+    return { model, runsOn, points: unitPrice(p.book, runsOn).points };
+  });
+  return { units, conductor: { model: p.conductor, points: conductorPrice(p.book, p.conductor).points } };
+}
+
+/** The unit families of each phase named, its wave then its tail; none for a phase the plan does not list. */
+function phaseModels(p: Pricing, text: string, phases: string[]): ModelFamily[][] {
+  return phases.map((phase) => planUnitModels(text, phase, p.fableOverride));
+}
+
+/** The models a forecast prices for: `conductor fable, 5 unit(s): fable×3, sonnet×2`, and the planner's when it counts. */
+function modelsNote(p: Pricing, phases: ModelFamily[][], planning: boolean): string {
+  const units = phases.flat();
+  const groups = MODEL_FAMILIES.map((f) => ({ f, n: units.filter((u) => u === f).length }))
+    .filter((g) => g.n > 0)
+    .map((g) => `${g.f}×${g.n}`);
+  return `conductor ${p.conductor}, ${units.length} unit(s)${groups.length ? `: ${groups.join(", ")}` : ""}${planning ? `, planning ${p.planner}` : ""}`;
+}
+
+/** Story `id`'s remaining forecast: the phases its plan has not done, plus the planning price while it has no plan yet. */
+function remaining(tr: QueueRun, p: Pricing, id: string): { points: number; note: string } {
+  const run = tr.get(id);
+  const planned = "phases" in run.life && run.life.phases !== undefined;
+  const finished = finishedOf(run.life);
+  const left = "phases" in run.life ? (run.life.phases ?? []).filter((phase) => !finished.includes(phase)) : [];
+  const models = left.length ? phaseModels(p, planText(tr.deps.worktree(id), id) ?? "", left) : [];
+  return { points: forecastPlan(p.book, p.conductor, models, planned ? null : p.planner), note: modelsNote(p, models, !planned) };
+}
+
+/** The other slots' remaining forecasts summed, and the log text naming each one over 0 with its models. */
+function othersLeft(tr: QueueRun, p: Pricing, id: string): { points: number; also: string } {
+  const lefts = tr
+    .otherSlots(id)
+    .map((slot) => ({ id: slot.id, ...remaining(tr, p, slot.id) }))
+    .filter((o) => o.points > 0);
+  return { points: lefts.reduce((sum, o) => sum + o.points, 0), also: lefts.map((o) => ` plus ${formatPoints(o.points)} left in ${o.id}'s plan (${o.note})`).join("") };
+}
+
+/**
+ * The planner's budget: the room under the ceiling in calculated points, once the reading `used`, the other slots'
+ * remaining forecasts and the planning price on the planner's model are taken off. When that holds less than one
+ * phase of one unit on the conductor's model, the planner plans for a fresh window (`fresh`), with the ceiling less
+ * the planning price, and the plan budget check then stops the runner before the run. `text` is the log's account.
+ */
+function plannerBudget(tr: QueueRun, id: string, used: number): { room: number; fresh: boolean; text: string } {
+  const p = pricing(tr, id);
+  const others = othersLeft(tr, p, id);
+  const { ceiling } = tr.limits;
+  const planning = planningPrice(p.book, p.planner).points;
+  const room = ceiling - (used + others.points) - planning;
+  const told = `7d ${used}%${others.also}, ceiling ${ceiling}%, planning ${formatPoints(planning)} on ${p.planner}`;
+  if (room >= forecastPhase(p.book, p.conductor, [p.conductor]).points) return { room, fresh: false, text: `${told}: a room of ${formatPoints(room)}` };
+  const fresh = ceiling - planning;
+  return { room: fresh, fresh: true, text: `${told}: less than one phase (conductor ${p.conductor}, 1 unit) fits, so a fresh window's room of ${formatPoints(fresh)}` };
 }
 
 /**

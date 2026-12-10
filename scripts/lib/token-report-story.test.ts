@@ -333,6 +333,17 @@ describe("steps", () => {
     assert.ok(lines.some((l) => /x0000000 conductor 1: \$\? · no transcript/.test(l)));
     assert.ok(lines.includes(`No transcript: ${S.crashed}`));
   });
+
+  it("derives a step's points from its readings when the entry keeps no points", () => {
+    const resets = "2033-05-18T03:33:20.000Z";
+    const spent = [
+      { step: "planning", before: { used: 10, resets_at: resets }, after: { used: 11.5, resets_at: resets } },
+      { step: "phase 1", before: { used: 90, resets_at: resets }, after: { used: 2, resets_at: "2033-05-25T03:33:20.000Z" } },
+    ];
+    const lines = stepLines({ ...run, state: { ...run.state, spent } }, storyAnalyses(run));
+    assert.ok(lines.includes("planning: 1.5 pts"));
+    assert.ok(lines.includes("phase 1: – pts"));
+  });
 });
 
 describe("phaseLines", () => {

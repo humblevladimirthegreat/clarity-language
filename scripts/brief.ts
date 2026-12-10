@@ -111,6 +111,17 @@ export function largeAdvice(unit: PlanUnit): string {
 
 const outsideEditorNotes = (file: string): boolean => !isEditorNote(file);
 
+const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
+const STORE_VERSION = "scripts/lib/backlog-store-version.json";
+
+/** The line `brief` prints on stderr for a unit with the warning `store`: the version raise a schema change needs. */
+export function storeAdvice(unit: PlanUnit): string {
+  return (
+    `${unit.id}: a schema change raises the store version and adds an upgrade step (backlog.md, The store): ` +
+    `list \`backlog-store-version.json\` and \`backlog-store.ts\` on May edit, or say why the schema change needs no raise.`
+  );
+}
+
 const overlaps = (a: string, b: string): boolean =>
   a === b || (a.endsWith("/") && b.startsWith(a)) || (b.endsWith("/") && a.startsWith(b));
 
@@ -205,6 +216,7 @@ export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[
   if (outside > LARGE_MAX_FILES) out.push("large");
   if (isSurvey(unit, files)) out.push("survey");
   if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
+  if (files.some((file) => overlaps(file, STORE_SCHEMAS)) && !files.some((file) => overlaps(file, STORE_VERSION))) out.push("store");
   for (const other of wave) {
     if (other.id === unit.id) continue;
     for (const file of files) if ((other.mayEdit ?? []).some((f) => overlaps(f, file))) out.push(`shared ${file} (${other.id})`);
@@ -495,6 +507,7 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         ...checks,
       ];
       if (warnings.includes("large")) advice.push(largeAdvice(job.unit));
+      if (warnings.includes("store")) advice.push(storeAdvice(job.unit));
       if (!args.write) {
         process.stdout.write(text);
         if (warnings.length) console.error(`warnings: ${warnings.join("; ")}`);

@@ -144,6 +144,8 @@ type BacklogItemView = {
   notReady: boolean;
   /** An epic's park while it stands, null with none and for a lone story. */
   park: Park | null;
+  /** An epic's spend over every story of the epic, done ones included; null for a lone story. */
+  spent: { usd: number; unpriced: number } | null;
   stories: BacklogStoryView[];
 };
 
@@ -937,7 +939,7 @@ function renderBacklog(view: BacklogView): void {
     if (item.refill) badges.append(...refillControls(item.name, item.refill));
     const label = el("label", "priority-label", "priority ", priorityInput(item.kind, item.name, item.priority));
     const head = el("div", "item-head", el("div", "item-title", title, badges), label);
-    if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, slots)));
+    if (epic) head.append(el("div", "item-summary muted", epicSummary(item.stories, slots, item.spent)));
     // An epic's park holds every story of the epic: its decisions show on its head, folded or not.
     if (epic && item.park) head.append(parkPanel(item.name, item.park));
 

@@ -19,6 +19,7 @@ import {
   planSource,
   sourceCites,
   reservedLines,
+  storeAdvice,
   splitShape,
   stubFiles,
   TURN_CAP,
@@ -376,6 +377,15 @@ describe("warnings", () => {
       assert.deepEqual(unitWarnings(unit("R2", { mayEdit: [file, "src/realize/joins.ts"] }), []), [], file);
     }
     assert.deepEqual(unitWarnings(unit("R3", { mayEdit: ["src/interpret/solve.ts", "src/parse/"] }), []), []);
+  });
+
+  it("store: the backlog schemas with no store version file", () => {
+    const schemas = "scripts/lib/backlog-schemas.ts";
+    assert.deepEqual(unitWarnings(unit("S1", { mayEdit: [schemas] }), []), ["store"]);
+    assert.deepEqual(unitWarnings(unit("S2", { mayEdit: [schemas, "scripts/lib/backlog-store-version.json"] }), []), []);
+    assert.deepEqual(unitWarnings(unit("S3", { mayEdit: ["scripts/lib/backlog-schemas.ts", "scripts/lib/"] }), []), []);
+    assert.deepEqual(unitWarnings(unit("S4", { mayEdit: ["scripts/lib/backlog-record.ts"] }), []), []);
+    assert.match(storeAdvice(unit("S1", { mayEdit: [] })), /^S1: a schema change raises the store version .*backlog-store-version\.json/);
   });
 
   it("shared: a file on two wave units' lists", () => {

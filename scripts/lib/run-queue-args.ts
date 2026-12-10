@@ -16,7 +16,6 @@ export type QueueArgs = {
   ceiling?: number;
   stories?: number;
   skipRetro?: boolean;
-  phasePrice?: number;
   parallel?: Parallel;
   planner?: { model: string; effort: string };
   checker?: { model: string; effort: string };
@@ -79,10 +78,6 @@ export function parseArgs(argv: string[]): QueueArgs {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1) throw new Error(`--stories needs a whole number of stories, at least 1\n${USAGE}`);
       out.stories = n;
-    } else if (arg === "--phase-price") {
-      const n = Number(argv[++i]);
-      if (!(Number.isFinite(n) && n > 0)) throw new Error(`--phase-price needs a positive number of 7-day window points\n${USAGE}`);
-      out.phasePrice = n;
     } else if (arg === "--parallel") {
       const value = parallelWord(argv[++i]);
       if (!isParallel(value)) throw new Error(`${parallelRefusal(value)}\n${USAGE}`);

@@ -241,11 +241,13 @@ describe("backlog-refine: the report", () => {
         { step: "plan", points: 1.5 },
         { step: "P1", points: 2 },
         { step: "P2", points: null },
+        { step: "retro", before: { used: 20, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 21.2, resets_at: "2026-12-14T00:00:00.000Z" } },
+        { step: "optimize", before: { used: 90, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 1, resets_at: "2026-12-21T00:00:00.000Z" } },
       ],
     });
     const lines = report();
     const sizes = sectionOf(lines, "size against spent").map((l) => l.replace(/\s+/g, " "));
-    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 3 units in 2 phases, 3.5 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
+    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 3 units in 2 phases, 4.7 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
     assert.equal(lines.at(-1), "opportunities: none");
   });
 });

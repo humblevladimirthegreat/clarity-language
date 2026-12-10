@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { calculatedPoints } from "./calculated-points.ts";
 import type { RunLine } from "./full-runs-line.ts";
-import { runStats, selectLines, tickToTick, unitFigures } from "./run-stats.ts";
+import { linePoints, runStats, selectLines, tickToTick, unitFigures } from "./run-stats.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 describe("run stats", () => {
@@ -99,11 +100,11 @@ describe("run stats", () => {
     close(l.total.perDollarExMoved, 140 / 12);
   });
 
-  it("sets forecasts against actual points and counts outcomes per role", () => {
+  it("sets forecasts against the phase's converted dollars and counts outcomes per role", () => {
     const s = runStats(lines, readings);
     assert.deepEqual(s.forecasts, [
-      { run: "alpha@x", step: "phase P1", phase: "P1", budget: 4, actual: 3 },
-      { run: "alpha@x", step: "phase P2", phase: "P2", budget: 1.5, actual: 2 },
+      { run: "alpha@x", step: "phase P1", phase: "P1", budget: 4, actual: calculatedPoints(10), usd: 10 },
+      { run: "alpha@x", step: "phase P2", phase: "P2", budget: 1.5, actual: calculatedPoints(6), usd: 6 },
     ]);
     assert.deepEqual(s.outcomes, {
       planner: { done: 1 },
@@ -112,6 +113,21 @@ describe("run stats", () => {
       "optimization-applier": { none: 1 },
       "plan-checker": { none: 1 },
     });
+  });
+
+  it("reads an old line's points and forecast and a new line's readings and forecast alike", () => {
+    const usage = { five_hour: null, seven_day: w(13) } as unknown as NonNullable<RunLine["usage"]>;
+    const fresh = line(1000, 3000, { ...A, role: "phase", phase: "P1", step: "phase P1", cost_usd: 10, usage_start: { five_hour: null, seven_day: w(10) }, usage, forecast_calculated_points: 4 });
+    const old = lines[1]!;
+    assert.equal(linePoints(fresh), linePoints(old));
+    assert.equal(linePoints(fresh), 3);
+    // A window reset between the readings gives no points.
+    assert.equal(linePoints({ ...fresh, usage_start: { five_hour: null, seven_day: w(90, R - 1) } }), null);
+    assert.equal(linePoints(line(0, 1, {})), null);
+    const s = runStats([fresh], []);
+    assert.equal(s.points, 3);
+    assert.deepEqual(s.forecasts, [{ run: "alpha@x", step: "phase P1", phase: "P1", budget: 4, actual: calculatedPoints(10), usd: 10 }]);
+    assert.deepEqual(runStats([old], []).forecasts, s.forecasts);
   });
 
   it("selects by date, story and exclusive runs", () => {

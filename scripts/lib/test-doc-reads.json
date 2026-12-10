@@ -75,7 +75,7 @@
     "reads": []
   },
   "scripts/conduct.test.ts": {
-    "hash": "65910c3f0f86",
+    "hash": "a10718ff6830",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -233,7 +233,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "683483d3daa4",
+    "hash": "a4675e3bc0c9",
     "reads": []
   },
   "scripts/hooks/fable-override.test.ts": {
@@ -360,7 +360,7 @@
     "reads": []
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "df4a4098f7dc",
+    "hash": "7bb4ed88ea29",
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
@@ -424,7 +424,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store.test.ts": {
-    "hash": "f641697c609c",
+    "hash": "4c5c489a90d4",
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
@@ -437,6 +437,10 @@
   },
   "scripts/lib/build-output.test.ts": {
     "hash": "80634f918e3c",
+    "reads": []
+  },
+  "scripts/lib/calculated-points.test.ts": {
+    "hash": "43676604fb73",
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
@@ -477,6 +481,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "scripts/lib/learned-prices.test.ts": {
+    "hash": "621e7f848e3c",
+    "reads": []
   },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "63d6434517c8",
@@ -1050,7 +1058,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "046e5d348322",
+    "hash": "9bf52ee6e101",
     "reads": []
   },
   "scripts/lib/run-queue-blocked.test.ts": {
@@ -1085,7 +1093,7 @@
     ]
   },
   "scripts/lib/run-queue-lines.test.ts": {
-    "hash": "1700247be894",
+    "hash": "196b32964c08",
     "reads": []
   },
   "scripts/lib/run-queue-main-writes.test.ts": {
@@ -1105,7 +1113,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-prompts.test.ts": {
-    "hash": "6bdefc3e8115",
+    "hash": "a95e124d0b2c",
     "reads": []
   },
   "scripts/lib/run-queue-rebase.test.ts": {
@@ -1125,7 +1133,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "336fcf552d48",
+    "hash": "5c82a6e9cee6",
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
@@ -1137,11 +1145,11 @@
     "reads": []
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "f5ac8ec9e971",
+    "hash": "b8e9419e9687",
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "0cdf83a57186",
+    "hash": "6c34574140dc",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1169,7 +1177,7 @@
     "reads": []
   },
   "scripts/lib/run-stats.test.ts": {
-    "hash": "15f301a7986f",
+    "hash": "d6f3d50ff179",
     "reads": []
   },
   "scripts/lib/run-story-branch.test.ts": {
@@ -1205,7 +1213,11 @@
     "reads": []
   },
   "scripts/lib/run-story-watch.test.ts": {
-    "hash": "d757c4af5f27",
+    "hash": "5950156a5ce3",
+    "reads": []
+  },
+  "scripts/lib/run-usage.test.ts": {
+    "hash": "24fc2c96117e",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1230,6 +1242,10 @@
   },
   "scripts/lib/site-redirects.test.ts": {
     "hash": "46baa9af32af",
+    "reads": []
+  },
+  "scripts/lib/step-readings.test.ts": {
+    "hash": "d49b27c294f0",
     "reads": []
   },
   "scripts/lib/story-stage.test.ts": {
@@ -1269,7 +1285,7 @@
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "89e9597a44cd",
+    "hash": "708741973212",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
@@ -1519,11 +1535,19 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "d96fef32f5a6",
+    "hash": "bbc2d1abdbcd",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
     "hash": "ae08243e81db",
+    "reads": []
+  },
+  "scripts/run-queue-phase-budget.test.ts": {
+    "hash": "b390a1215a6d",
+    "reads": []
+  },
+  "scripts/run-queue-plan-budget.test.ts": {
+    "hash": "60a80d8e4f01",
     "reads": []
   },
   "scripts/run-queue-planner-block.test.ts": {
@@ -1534,8 +1558,12 @@
     "hash": "c4ede00846a1",
     "reads": []
   },
+  "scripts/run-queue-usage.test.ts": {
+    "hash": "6e695eff776c",
+    "reads": []
+  },
   "scripts/run-queue.test.ts": {
-    "hash": "56426b019a6a",
+    "hash": "1e231bc725e2",
     "reads": []
   },
   "scripts/run-story.test.ts": {
@@ -1547,7 +1575,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "39270d405ecb",
+    "hash": "474977bb3428",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {

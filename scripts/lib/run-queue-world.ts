@@ -30,7 +30,6 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
     planner: { model: "opus", effort: "high" },
     checker: { model: "opus", effort: "high" },
-    phasePrice: 1,
     parallel: 1,
     fableOverride: false,
     haltOnPark: false,

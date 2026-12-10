@@ -16,14 +16,12 @@ import {
   blockingDirtyPaths,
   buildReads,
   defaultCeiling,
-  phaseForecast,
   planPhases,
-  plannerBudget,
   reportOutcome,
   reportUnits,
-  planBudgetCheck,
   remainingLine,
   storySpentLine,
+  type StepReading,
 } from "./lib/run-queue-state.ts";
 import { writeCarryover } from "./lib/run-queue-planning.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -54,37 +52,17 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
   return commits;
 }
 
+/** A step's two readings as its `spent` entry keeps them: the world's readings all reset at epoch second 1. */
+function readings(before: number, after: number): { before: StepReading; after: StepReading } {
+  const at = "1970-01-01T00:00:01.000Z";
+  return { before: { used: before, resets_at: at }, after: { used: after, resets_at: at } };
+}
+
 describe("run-queue state", () => {
   it("says what is left: the current plan's phases, then the stories the runner would take after it", () => {
     assert.equal(remainingLine([{ phases: ["P1", "P2", "P3"], phase: "P2" }, {}], "b", 1), "left: 1 phase(s) of b; 2 stories after it (1 planned with 2 phase(s), 1 not planned yet)");
     assert.equal(remainingLine([{}], "b", 0, "; x"), "left: 0 phase(s) of b; 1 story after it (1 not planned yet); x");
     assert.equal(remainingLine([], "a", 2), "left: 2 phase(s) of a; no story after it");
-  });
-
-  it("budgets the planner to the room under the ceiling, or a fresh window when not one phase fits", () => {
-    assert.deepEqual(plannerBudget(50, { phasePrice: 1, ceiling: 98 }), { maxPhases: 48, fresh: false });
-    assert.deepEqual(plannerBudget(97.5, { phasePrice: 1, ceiling: 98 }), { maxPhases: 98, fresh: true });
-    assert.deepEqual(plannerBudget(40, { phasePrice: 1, ceiling: 45 }), { maxPhases: 5, fresh: false });
-  });
-
-  it("checks a whole plan's budget as phases times the phase price", () => {
-    assert.deepEqual(planBudgetCheck(80, 18, { phasePrice: 1, ceiling: 98 }), { fits: true, forecast: 18 });
-    assert.deepEqual(planBudgetCheck(80, 19, { phasePrice: 1, ceiling: 98 }), { fits: false, forecast: 19, room: 18 });
-  });
-
-  it("forecasts a phase from this run's unit costs first, then earlier stories', else 1 point", () => {
-    assert.equal(phaseForecast(4, [], []), 1);
-    assert.equal(phaseForecast(4, [], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
-    assert.equal(phaseForecast(2, [{ phase: "P1", units: 4, delta: 4 }], [{ phase: "P1", units: 2, delta: 1 }]), 2.5);
-  });
-
-  it("pools whole-point deltas over units, and passes over a pool that reads 0", () => {
-    // 1 point over 4 + 4 units, not the median of 0 and 0.25.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }, { phase: "P2", units: 4, delta: 1 }], []), 0.625);
-    // This run's phases read 0: the earlier stories' pool stands in.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 1 }, { phase: "P2", units: 2, delta: 0 }]), 1.25);
-    // Every pool reads 0: 1 point, as with no history.
-    assert.equal(phaseForecast(4, [{ phase: "P1", units: 4, delta: 0 }], [{ phase: "P1", units: 2, delta: 0 }]), 1);
   });
 
   it("sums a story's and the backlog's cost, counting steps with no cost recorded apart", () => {
@@ -190,14 +168,13 @@ describe("run-queue arguments", () => {
   });
 
   it("takes the standing settings' flags", () => {
-    assert.deepEqual(parseArgs(["--phase-price", "2", "--planner", "fable/high", "--checker", "opus/medium"]), {
+    assert.deepEqual(parseArgs(["--planner", "fable/high", "--checker", "opus/medium"]), {
       mode: "run",
       resume: false,
-      phasePrice: 2,
       planner: { model: "fable", effort: "high" },
       checker: { model: "opus", effort: "medium" },
     });
-    assert.throws(() => parseArgs(["--phase-price", "0"]), /--phase-price needs a positive number/);
+    assert.throws(() => parseArgs(["--phase-price", "2"]), /unknown option --phase-price/);
     assert.throws(() => parseArgs(["--planner", "fable"]), /--planner needs MODEL\/EFFORT/);
   });
 });
@@ -213,7 +190,7 @@ describe("run-queue loop", () => {
       w.agents.map((a) => a.role),
       ["planner", "retro"],
     );
-    assert.match(w.agents[0]!.prompt, /at most 88 phases/);
+    assert.match(w.agents[0]!.prompt, /Budget: a room of 87\.59 pts in calculated points/);
     assert.match(w.agents[1]!.prompt, /Each step's cost: alpha cost .*planning/, "the retro sees what planning cost");
     assert.ok(w.commits.includes("merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"));
   });
@@ -241,11 +218,11 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, usd: 1.5 },
-      { id: "runner-2", step: "phase P1", points: 3, usd: 2, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, usd: 2, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, usd: 0.25, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
+      { id: "runner-1", step: "planning", ...readings(10, 12), usd: 1.5, model: "opus" },
+      { id: "runner-2", step: "phase P1", ...readings(12, 15), usd: 2, model: "opus" },
+      { id: "runner-3", step: "phase P2", ...readings(15, 20), usd: 2, model: "opus" },
+      { id: "runner-4", step: "retro", ...readings(20, 21), usd: 0.25, exit: 0 },
+      { id: "runner-5", step: "optimize", ...readings(21, 21), usd: 0 },
     ]);
     assert.ok(lines.some((l) => /^run-queue: alpha phase P2 cost \$2\.00 in \S+; 7d 20%$/.test(l)), lines.join("\n"));
     assert.ok(lines.includes("run-queue: alpha cost $5.75: planning $1.50, phase P1 $2.00, phase P2 $2.00, retro $0.25"));
@@ -270,14 +247,22 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "planning", points: 2, usd: 0 },
-      { id: "runner-2", step: "phase P1", points: 3, usd: 0, model: "opus" },
-      { id: "runner-3", step: "phase P2", points: 5, usd: 0, model: "opus" },
-      { id: "runner-4", step: "retro", points: 1, usd: 0, exit: 0 },
-      { id: "runner-5", step: "optimize", points: 0, usd: 0 },
-      { id: "runner-6", step: "rebase", points: 2, usd: 0 },
+      { id: "runner-1", step: "planning", ...readings(10, 12), usd: 0, model: "opus" },
+      { id: "runner-2", step: "phase P1", ...readings(12, 15), usd: 0, model: "opus" },
+      { id: "runner-3", step: "phase P2", ...readings(15, 20), usd: 0, model: "opus" },
+      { id: "runner-4", step: "retro", ...readings(20, 21), usd: 0, exit: 0 },
+      { id: "runner-5", step: "optimize", ...readings(21, 21), usd: 0 },
+      { id: "runner-6", step: "rebase", ...readings(21, 23), usd: 0 },
     ]);
     assert.equal(lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
+  });
+
+  it("records the planner's resolved model on planning: fable with fableOverride on and the default planner", async () => {
+    const w = world(["alpha"]);
+    w.limits = limitsOf({ ceiling: 98 }, { ...NO_STANDING, fableOverride: true });
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.agents.filter((a) => a.role === "planner").map((a) => a.model), ["fable"]);
+    assert.equal(w.story("alpha").spent!.find((e) => e.step === "planning")?.model, "fable");
   });
 
   it("rebases onto main before a phase when main moved, with no verify, and records the step", async () => {
@@ -416,12 +401,14 @@ describe("run-queue loop", () => {
 
   it("trims a plan that does not fit once, then runs the part that does", async () => {
     const w = world(["alpha"], { planPhases: 3 });
-    // Planning sees 10%; by the plan budget check other work has taken the window to 96%: room for 2 phases, not 3.
+    // Planning sees 10%; by the plan budget check other work has taken the window to 96%: a room of 2 points, under the 3 phases' 2.58.
     // Readings: planning before/after, run, trim before/after, run, phase before, then 97.5 after it.
     w.usage = [10, 96, 96, 96, 96, 96, 96, 97.5];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const [alpha, rest] = [w.story("alpha"), w.story("alpha-rest")];
-    assert.match(w.agents.find((a) => a.tag === "trim")!.prompt, /at most 2 phases/);
+    const trim = w.agents.find((a) => a.tag === "trim")!.prompt;
+    assert.match(trim, /- 3 phase\(s\) forecast at 2\.58 pts \(conductor opus, 6 unit\(s\): opus×6\); the 7-day window is at 96%, ceiling 98%/);
+    assert.match(trim, /Budget: a room of 2\.00 pts in calculated points/);
     // The trimmed plan has one phase, which ran; the carryover story then plans for a fresh window and stops at the check.
     assert.equal(alpha.status, "done");
     assert.match(rest.stop!.reason, /^window:/);
@@ -433,7 +420,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     let story = w.story("alpha");
     assert.equal(story.status, "planned");
-    assert.match(story.stop!.reason, /^window: 2 phase\(s\) forecast at 2 points/);
+    assert.match(story.stop!.reason, /^window: 2 phase\(s\) forecast at 1\.72 pts \(conductor opus, 4 unit\(s\): opus×4\); the 7-day window is at 97\.5%, ceiling 98%/);
     assert.match(w.agents[0]!.prompt, /plan for a fresh window/);
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped story waits for --resume");
@@ -511,7 +498,7 @@ describe("run-queue loop", () => {
     const by = (role: string) => w.agents.find((a) => a.role === role)!;
     assert.deepEqual([by("planner").model, by("planner").effort], ["opus", "high"]);
     assert.deepEqual([by("retro").model, by("retro").effort], ["opus", "high"]);
-    assert.match(by("planner").prompt, /each forecast at 1 points/);
+    assert.match(by("planner").prompt, /opus 0\.20 pts, sonnet 0\.20 pts, haiku 0\.20 pts; one phase's conductor, on opus, at 0\.28 pts\./);
   });
 
   it("a standing setting edited mid-run takes effect at its next use", async () => {
@@ -523,7 +510,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, phase price 1, parallel 1"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: planner opus/high, checker opus/max, parallel 1"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -898,7 +885,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, phase price 1, parallel 1$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; planner opus\/high, checker opus\/high, parallel 1$/.test(l)));
     assert.equal(w.limits, "{ stories: 3 ");
   });
 
@@ -925,11 +912,11 @@ describe("run-queue loop", () => {
 
   it("a plan with more phases than its budget goes back to the planner", async () => {
     const w = world(["alpha"], { planPhases: 3 });
-    // 96% of a 98% ceiling leaves room for two phases; the fake planner writes three both times.
+    // 96% of a 98% ceiling, less the planning price, leaves a room of 1.59 points, under three phases' 2.58; the fake planner writes three both times.
     w.usage = [96];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.match(w.agents[1]!.prompt, /- the plan has 3 phases, over the budget of 2/);
-    assert.match(w.story("alpha").stop!.reason, /still fails the plan check after one revision: the plan has 3 phases/);
+    assert.match(w.agents[1]!.prompt, /- the plan forecasts at 2\.58 pts \(conductor opus, 6 unit\(s\): opus×6\), over the room of 1\.59 pts: hand the rest back as a carryover story/);
+    assert.match(w.story("alpha").stop!.reason, /still fails the plan check after one revision: the plan forecasts at 2\.58 pts/);
   });
 
   it("a small story's one phase runs with no plan budget check", async () => {
@@ -1154,9 +1141,10 @@ describe("run-queue and the optimize launcher", () => {
 describe("run-queue prompts", () => {
   const args = {
     previous: null,
-    settings: { phasePrice: 1, ceiling: 98 },
+    settings: { ceiling: 98 },
+    prices: { units: [{ model: "opus" as const, runsOn: "opus" as const, points: 0.2 }], conductor: { model: "opus" as const, points: 0.28 } },
     unitCap: 4,
-    ask: { mode: "plan" as const, maxPhases: 3, fresh: false },
+    ask: { mode: "plan" as const, room: 3, fresh: false },
     cwd: "/wt",
     result: "/wt/r.json",
   };
@@ -1326,12 +1314,12 @@ describe("run-queue commands", () => {
     const tr = new QueueRun(w.deps, { resume: false });
     w.usage = [10, 12.5];
     tr.begin("alpha", w.root, "plan");
-    const { entry, points } = tr.spend("alpha", false);
-    assert.equal(points, 2.5);
+    const { entry } = tr.spend("alpha", false);
     assert.equal(entry?.step, "plan");
-    assert.equal(entry?.points, 2.5);
+    assert.deepEqual([entry?.before?.used, entry?.after?.used], [10, 12.5]);
+    assert.ok(!("points" in entry!), "a step keeps its readings, never a delta");
     assert.equal(w.story("alpha").spent, undefined);
-    assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
+    assert.deepEqual(tr.spend("alpha", false), { after: null, entry: null });
     tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
     assert.deepEqual(w.story("alpha").spent, [{ ...JSON.parse(JSON.stringify(entry)), id: "runner-1" }]);
   });

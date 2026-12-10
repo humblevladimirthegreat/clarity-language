@@ -696,8 +696,8 @@ describe("run-queue parallel slots", () => {
     await until(() => w.lines.some((l) => l.includes("two plan over budget")));
     release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 2 points; 7d 10%, ceiling 13%"), w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan, ceiling 13%); trimming to 1 phase(s)"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); 7d 10%, ceiling 13%"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan over budget (2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); the 7-day window is at 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4), ceiling 13%); trimming to the 1 phase(s) that fit the room of 1.28 pts"), w.lines.join("\n"));
     assert.equal(w.story("two").trimmed, true);
   });
 
@@ -711,12 +711,13 @@ describe("run-queue parallel slots", () => {
     await until(() => w.lines.some((l) => l.includes("three plan over budget")));
     for (const release of releases) release();
     assert.equal(await run, 0, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 2 phase(s) forecast at 2 points; 7d 10% plus 2.0 points left in one's plan, ceiling 15%"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); 7d 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4), ceiling 15%"), w.lines.join("\n"));
     assert.ok(
-      w.lines.includes("run-queue: [three] three plan over budget (2 phase(s) forecast at 2 points; the 7-day window is at 10% plus 2.0 points left in one's plan plus 2.0 points left in two's plan, ceiling 15%); trimming to 1 phase(s)"),
+      w.lines.includes("run-queue: [three] three plan over budget (2 phase(s) forecast at 1.72 pts (conductor opus, 4 unit(s): opus×4); the 7-day window is at 10% plus 1.72 pts left in one's plan (conductor opus, 4 unit(s): opus×4) plus 1.72 pts left in two's plan (conductor opus, 4 unit(s): opus×4), ceiling 15%); trimming to the 1 phase(s) that fit the room of 1.56 pts"),
       w.lines.join("\n"),
     );
     assert.equal(w.story("three").trimmed, true);
+    assert.equal(w.story("three").spent!.find((e) => e.step === "trim")?.model, "opus", "the trim records the planner's model");
     assert.equal(w.story("two").trimmed, undefined);
   });
 
@@ -728,7 +729,7 @@ describe("run-queue parallel slots", () => {
     await until(() => w.story("two").stop !== undefined);
     release();
     assert.equal(await run, 3);
-    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 1.0 points forecast for one's running phase, and phase P1 is forecast at 1.0 points; ceiling 11%");
+    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 0.86 pts forecast for one's running phase, and phase P1 is forecast at 0.86 pts (conductor opus 0.28 (default) + 2 unit(s): opus×2 0.41 (default)); ceiling 11%");
     assert.deepEqual(w.started, ["one:P1"]);
   });
 
@@ -739,7 +740,9 @@ describe("run-queue parallel slots", () => {
     await until(() => w.started.includes("one:P1") && w.started.includes("two:P1"));
     for (const release of releases) release();
     assert.equal(await run, 0);
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", points: 0, usd: 0, shared: true, model: "opus" });
+    // The world's readings stay at 10% and all reset at epoch second 1.
+    const reading = { used: 10, resets_at: "1970-01-01T00:00:01.000Z" };
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase P1"), { id: "runner-2", step: "phase P1", before: reading, after: reading, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);

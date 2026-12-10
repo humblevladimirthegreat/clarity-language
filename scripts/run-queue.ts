@@ -1,6 +1,6 @@
 // Plans and runs the stories of the product backlog one after another, unattended (docs/meta/procedures/queues.md).
 //
-// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro] [--phase-price N]
+// Run: npm run run-queue -- [--resume] [--ceiling PERCENT] [--stories N] [--skip-retro]
 //        [--parallel N] [--planner MODEL/EFFORT] [--checker MODEL/EFFORT] [--fable-override|--no-fable-override]
 //        [--stop-at HH:MM]   run the backlog's ready stories, the one
 //        `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself
@@ -29,7 +29,6 @@
 //              keep and a launch without `--resume` clears unless the flag is passed again.
 //   --stop-at HH:MM  set the file's `stopAt` to the next time that local time of day comes round (at most 24 hours
 //              ahead): from then no new story starts, and the run exits 0 once no slot is busy.
-//   --phase-price N  the 7-day window points one phase is forecast to cost (default 1).
 //   --planner MODEL/EFFORT  the planner's model and effort (default opus/high).
 //   --checker MODEL/EFFORT  the model and effort of the run merger, the auditor and the retro (default opus/high).
 //   --parallel N  how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when
@@ -38,11 +37,11 @@
 //              merges go one at a time. A stop in one slot stops the runner once the other stories' running steps finish.
 //   --fable-override, --no-fable-override  set the standing key `fableOverride` on or off (the later one wins): when on,
 //              each `opus` launch runs on `fable`, except a `planner` or `checker` the file sets.
-//   --phase-price, --parallel, --planner, --checker and the fable flags each set the standing key of that name, which
+//   --parallel, --planner, --checker and the fable flags each set the standing key of that name, which
 //              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`planner`, `checker`, `phasePrice`, `parallel`, `fableOverride`, `haltOnPark`; null or missing is the default) and the run keys.
+// the standing keys (`planner`, `checker`, `parallel`, `fableOverride`, `haltOnPark`; null or missing is the default) and the run keys.
 // `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
@@ -124,6 +123,7 @@ import {
   backlogSpentLine,
   dollars,
   stepCost,
+  stepReading,
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
@@ -172,6 +172,7 @@ import { countMerge, runPhases } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
 import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
+import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "./lib/run-usage.ts";
 
 // ── Dependencies ──
 
@@ -487,10 +488,10 @@ export class QueueRun {
     return standingOf(this.refreshLimits());
   }
 
-  /** The phase price and the ceiling the planner's budget, the plan budget check and the phase budget check use. */
-  get limits(): { phasePrice: number; ceiling: number } {
+  /** The ceiling the planner's budget, the plan budget check and the phase budget check use. */
+  get limits(): { ceiling: number } {
     const s = this.refreshLimits();
-    return { phasePrice: standingOf(s).phasePrice, ceiling: s.ceiling ?? this.defaultCeiling };
+    return { ceiling: s.ceiling ?? this.defaultCeiling };
   }
 
   /**
@@ -525,6 +526,7 @@ export class QueueRun {
       try {
         const ended = this.mode.exit(ok, error);
         if (ended !== null) return ended;
+        if (ok || (error instanceof SlotEnd && (error.kind === "stop" || error.kind === "parked"))) this.usageReport(slot.id, this.busy.length + 1);
         if (ok) {
           this.merged++;
           this.deps.merged(slot.id);
@@ -881,15 +883,15 @@ export class QueueRun {
   }
 
   /**
-   * Ends the story's step being measured: takes the `after` reading, writes the step's points to the story's `spent`
-   * through the store (null when a reading failed or the window reset in between) with its dollar cost, and logs the
-   * cost with the step's wall-clock time and the window's reading. The cost is what the story's sessions in the step's
-   * checkout recorded during the step (`stepCost`). A step during which another slot was busy, at its begin or now, is
+   * Ends the story's step being measured: takes the `after` reading, writes the step's readings to the story's `spent`
+   * through the store (a failed reading left out) with its dollar cost, and logs the cost with the step's wall-clock time
+   * and the window's reading. The cost is what the story's sessions in the step's checkout recorded during the step
+   * (`stepCost`). A step during which another slot was busy, at its begin or now, is
    * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
    */
-  spend(id: string, write = true): { after: Reading | null; points: number | null; entry: StepCost | null } {
+  spend(id: string, write = true): { after: Reading | null; entry: StepCost | null } {
     const o = this.open.get(id);
-    if (!o) return { after: null, points: null, entry: null };
+    if (!o) return { after: null, entry: null };
     this.open.delete(id);
     const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
     try {
@@ -898,14 +900,35 @@ export class QueueRun {
     } catch (e) {
       this.deps.log(`run-queue: ${o.id} ${o.step}: its lines were not annotated: ${e instanceof Error ? e.message : String(e)}`);
     }
-    const used = o.before && after && after.resetsAt === o.before.resetsAt ? Math.round((after.used - o.before.used) * 10) / 10 : null;
+    const measured = !!o.before && !!after && after.resetsAt === o.before.resetsAt;
     const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
-    const entry = { step: o.step, points: used, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
+    const readings = { ...(o.before ? { before: stepReading(o.before) } : {}), ...(after ? { after: stepReading(after) } : {}) };
+    const entry = { step: o.step, ...readings, usd: cost, ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
     const took = duration(this.deps.now().getTime() - o.since.getTime());
-    const window = used !== null ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
+    const window = measured ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
     this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost)} in ${took}; ${window}`);
+    addUsd(this.deps.root, cost);
     if (write) this.apply({ kind: "spend-recorded", id, spent: entry });
-    return { after, points: used, entry };
+    return { after, entry };
+  }
+
+  /**
+   * After story `id` ended done, parked or stopped, with `busy` slots under way then (itself included): takes a reading
+   * in the main checkout and logs the run's usage report (`storyReport`); a reading that fails skips the report.
+   */
+  usageReport(id: string, busy: number): void {
+    const reading = this.deps.usage(this.deps.root, `after ${id}.md story`);
+    if (!reading) {
+      this.deps.log(`run-queue: ${id}: no usage report: the usage reading failed`);
+      return;
+    }
+    try {
+      const takenUp = this.get(id).life.takenUp;
+      const report = storyReport(this.deps.root, { story: id, runId: `${id}@${takenUp ?? "unknown"}`, reading: stepReading(reading), busy, now: this.deps.now() });
+      for (const line of report.lines) this.deps.log(`run-queue: ${line}`);
+    } catch (e) {
+      this.deps.log(`run-queue: ${id}: no usage report: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   /**
@@ -1076,6 +1099,27 @@ function launchCeiling(): { ceiling: number; why: string } {
   return { ceiling, why };
 }
 
+/**
+ * Starts the run's usage tracking at a launch, from a fresh reading in the main checkout; a reloaded child
+ * (`QUEUE_RELOAD_ENV` in `env`) and a `resume` that finds a tracking file continue it instead. A reading that fails
+ * leaves no tracking, so the first story's report starts it.
+ */
+export function launchTracking(deps: Pick<Deps, "root" | "usage" | "now" | "log">, opts: { env: NodeJS.ProcessEnv; resume: boolean }): void {
+  const tracking = loadTracking(deps.root);
+  if (tracking && (opts.env[QUEUE_RELOAD_ENV] === "1" || opts.resume)) {
+    deps.log(`run-queue: usage tracking continues from ${tracking.started} ($${tracking.usd.toFixed(2)} so far)`);
+    return;
+  }
+  const reading = deps.usage(deps.root, "run tracking start");
+  if (!reading) {
+    rmSync(trackingPath(deps.root), { force: true });
+    deps.log("run-queue: usage tracking not started: the usage reading failed; the first story's report starts it");
+    return;
+  }
+  const started = startTracking(deps.root, stepReading(reading), deps.now());
+  deps.log(`run-queue: usage tracking starts from 7d ${started.start.used}%`);
+}
+
 export { opportunitySummary, statusLines };
 
 async function main(): Promise<void> {
@@ -1119,7 +1163,7 @@ async function main(): Promise<void> {
     console.log(asked.message);
     return;
   }
-  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, phasePrice: args.phasePrice, parallel: args.parallel, planner: args.planner, checker: args.checker, fableOverride: args.fableOverride };
+  const flags: LaunchFlags = { ceiling: args.ceiling, stories: args.stories, skipRetro: args.skipRetro, parallel: args.parallel, planner: args.planner, checker: args.checker, fableOverride: args.fableOverride };
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);
@@ -1236,6 +1280,7 @@ async function main(): Promise<void> {
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
   try {
+    launchTracking(deps, { env: process.env, resume: args.resume });
     code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null }).run();
   } finally {
     stopSampler();

@@ -7,7 +7,8 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
 
 /**
@@ -92,6 +93,22 @@ describe("run-queue-state", () => {
     assert.equal(storySpentLine({ id: "b", spent: [{ step: "planning", points: 2, usd: 2 }] }), "b cost $2.00: planning $2.00");
   });
 
+  it("loads a step and a phase cost that hold only the old fields, or only the new ones", () => {
+    const at = "2026-12-10T12:00:00.000Z";
+    for (const step of [{ step: "planning", points: 2 }, { step: "phase P1", points: null, usd: 1 }, { step: "planning", before: { used: 10, resets_at: at }, after: { used: 12, resets_at: at }, usd: 1.5, model: "fable" }, { step: "retro", before: { used: 10, resets_at: null } }]) {
+      assert.deepEqual(stepCostSchema.parse(step), step);
+    }
+    for (const cost of [{ phase: "P1", units: 2, delta: 3 }, { phase: "P1", units: 2, usd: 4.5, model: "opus" }, { phase: "P1", units: 2, delta: 3, usd: 4.5 }]) {
+      assert.deepEqual(phaseCostSchema.parse(cost), cost);
+    }
+    assert.equal(stepCostSchema.safeParse({ step: "planning", before: { used: 10, resets_at: 1 } }).success, false, "a reading's reset time is a string");
+  });
+
+  it("keeps a usage reading on a step as its used share and its reset time as an ISO string", () => {
+    assert.deepEqual(stepReading({ used: 42.5, resetsAt: 1_781_000_000 }), { used: 42.5, resets_at: "2026-06-09T10:13:20.000Z" });
+    assert.deepEqual(stepReading({ used: 1, resetsAt: Number.NaN }), { used: 1, resets_at: null });
+  });
+
   it("costs a step at what each session added during it, a resumed one included", () => {
     const before = new Map([["planner", 1.5]]);
     const after = new Map([["planner", 2.25], ["conductor", 3.004]]);
@@ -127,22 +144,6 @@ describe("run-queue-state", () => {
     assert.equal(reportIncidents("**Outcome:** DONE\n**Incidents:** none\n"), "none");
     assert.equal(reportIncidents("- Outcome: `DONE`\n- Incidents: `none`\n"), "none");
     assert.equal(reportIncidents("**Outcome:** DONE\n**Units:** 1\n**Inefficient:** none\n"), null);
-  });
-
-  it("forecasts a phase from the costs recorded on the same conductor model, else the fallback", () => {
-    const opus = { phase: "P1", units: 2, delta: 8, model: "opus" };
-    const old = { phase: "P2", units: 1, delta: 2 };
-    const fable = { phase: "P3", units: 1, delta: 2, model: "fable" };
-    // fable: the opus entry and the one with no model are left out; 2 per unit, times 2 units, plus a quarter
-    assert.equal(phaseForecast(2, [opus, old, fable], [], "fable", 9), 5);
-    assert.equal(phaseForecast(2, [], [opus, old, fable], "fable", 9), 5);
-    // opus: the entry with no model counts; (8 + 2) / 3 per unit
-    assert.equal(phaseForecast(3, [opus, old, fable], [], "opus", 9), 12.5);
-    // the defaults keep the old behavior: opus, and 1 with no history
-    assert.equal(phaseForecast(3, [old], []), 2 * 3 * 1.25);
-    assert.equal(phaseForecast(3, [], []), 1);
-    // no entry on the model: the fallback
-    assert.equal(phaseForecast(2, [opus, old], [opus], "fable", 9), 9);
   });
 });
 

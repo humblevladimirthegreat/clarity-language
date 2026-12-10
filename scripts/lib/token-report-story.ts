@@ -9,6 +9,7 @@ import type { StoryState } from "./backlog.ts";
 import { stateOf } from "./backlog-store-for.ts";
 import { lineRole, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { stepPoints } from "./step-readings.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
 
@@ -393,8 +394,9 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
   for (const step of steps) {
     const e = step.entry;
     const d = share(step);
+    const points = stepPoints(e);
     const head = [
-      e.points === null ? "– pts" : `${e.points} pts`,
+      points === null ? "– pts" : `${points} pts`,
       ...(e.usd !== undefined ? [`${dollars(e.usd)} recorded`] : []),
       ...(d ? [`window 7d ${d.sevenDay}, 5h ${d.fiveHour}, ${d.minutes} min`] : []),
       ...(e.exit !== undefined ? [`exit ${e.exit}`] : []),
