@@ -344,6 +344,24 @@ describe("a store's version", () => {
     assert.ok(before.equals(readFileSync(file)));
   });
 
+  it("refuses a command through a handle that opened the store before an upgrade raised it, writing nothing", () => {
+    const file = join(tempDir(), "store.db");
+    createStore(file, rules, sampleDump()).close();
+    const first = track(openStore(file, rules));
+    const to = STORE_VERSION + 1;
+    assert.deepEqual(upgradeStore(file, { version: to, steps: { [STORE_VERSION]: () => {} } }), { from: STORE_VERSION, to });
+    const second = track(openStore(file, rules, { version: to }));
+    const before = second.dump();
+    assert.throws(
+      () => first.apply(add("a", 1), "user"),
+      (e: unknown) => e instanceof StoreVersionError && e.stored === to && e.expected === STORE_VERSION,
+    );
+    assert.deepEqual(second.dump(), before);
+    // The handle on the new version writes, and the old one still reads.
+    assert.ok(second.apply(add("a", 1), "user").ok);
+    assert.deepEqual(first.story("a"), second.story("a"));
+  });
+
   it("is raised by an upgrade that lands every step", () => {
     const file = join(tempDir(), "store.db");
     createStore(file, rules, sampleDump()).close();

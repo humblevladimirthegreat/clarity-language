@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
-import { loadBacklog, readStory, validate, writeStory } from "./backlog.ts";
+import { loadBacklog, type Story, validate } from "./backlog.ts";
+import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { writeRefill } from "./backlog-refill.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { refillFront } from "./backlog-standing.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR } from "./plan-paths.ts";
 
 const TODAY = "2026-12-08";
 const AUTHORITY = "**Design authority:** `docs/meta/procedures/backlog.md`";
@@ -15,7 +19,10 @@ const AUTHORITY = "**Design authority:** `docs/meta/procedures/backlog.md`";
 describe("backlog-refill: writeRefill", () => {
   const roots: string[] = [];
   afterEach(() => {
-    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+    for (const root of roots.splice(0)) {
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   const git = (root: string, ...args: string[]): string => {
@@ -24,7 +31,7 @@ describe("backlog-refill: writeRefill", () => {
     return r.stdout.trim();
   };
 
-  /** A git repo with standing epic `opt.md` (no **Source:**), standing epic `fu.md` whose Source has no items, and plain epic `plain.md`, committed. */
+  /** A git repo with standing epic `opt.md` (no **Source:**), standing epic `fu.md` whose Source has no items, and plain epic `plain.md`, committed, and an empty store. */
   function repo(): string {
     const root = mkdtempSync(join(tmpdir(), "backlog-refill-"));
     roots.push(root);
@@ -39,16 +46,25 @@ describe("backlog-refill: writeRefill", () => {
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) git(root, "config", k!, v!);
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "fixture");
+    seedRoot(root, []);
     return root;
   }
 
   const subject = (root: string): string => git(root, "log", "-1", "--format=%s");
 
+  /** Story `id` as the backlog of `root` reads it. */
+  const read = (root: string, id: string): Story => {
+    const story = loadBacklog(root).stories.find((s) => s.id === id);
+    assert.ok(story, `no story ${id}`);
+    return story;
+  };
+
   it("writes a lone refill story with no priority and commits it alone", () => {
     const root = repo();
     const r = writeRefill(root, "opt", { today: TODAY });
     assert.deepEqual(r, { ok: true, id: `opt-refill-${TODAY}`, file: `docs/backlog/stories/opt-refill-${TODAY}.md` });
-    const s = readStory(root, `opt-refill-${TODAY}`);
+    const s = read(root, `opt-refill-${TODAY}`);
+    assert.equal(s.status, "todo");
     assert.equal(s.priority, null);
     assert.equal(s.epic, null);
     assert.equal(s.standing, "opt.md");
@@ -57,13 +73,15 @@ describe("backlog-refill: writeRefill", () => {
     assert.equal(subject(root), `refill opt-refill-${TODAY}: written for opt.md`);
     assert.equal(git(root, "show", "--name-only", "--format=", "HEAD"), `docs/backlog/stories/opt-refill-${TODAY}.md`);
     assert.equal(git(root, "status", "--porcelain"), "");
+    assert.doesNotMatch(readFileSync(join(root, r.ok ? r.file : ""), "utf8"), /"(status|priority)"/, "the file holds no status and no priority");
+    assert.equal(storeFor(root).story(`opt-refill-${TODAY}`), null, "the writer sends the store nothing");
     assert.deepEqual(validate(loadBacklog(root)), []);
   });
 
   it("copies the epic's Design authority line into the body", () => {
     const root = repo();
     writeRefill(root, "opt.md", { today: TODAY });
-    const body = readStory(root, `opt-refill-${TODAY}`).body;
+    const body = read(root, `opt-refill-${TODAY}`).body;
     assert.match(body, /standing epic `opt\.md`.*`## Refill`/);
     assert.ok(body.split("\n").includes(AUTHORITY), body);
   });
@@ -85,7 +103,11 @@ describe("backlog-refill: writeRefill", () => {
   it("gives today's id `-2` when a done refill already has it", () => {
     const root = repo();
     const done = `opt-refill-${TODAY}`;
-    writeStory(root, { status: "done", epic: null, standing: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, kind: "refill", id: done, body: `${AUTHORITY}\n` });
+    const story: Story = { ...refillFront("opt.md"), status: "done", priority: 1, id: done, body: `${AUTHORITY}\n` };
+    const { status: _status, priority: _priority, parked: _parked, ...file } = story;
+    mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, DONE_STORIES_DIR, `${done}.md`), storyFileText({ ...file, done: true } as StoryFile));
+    seedRoot(root, [story]);
     const r = writeRefill(root, "opt", { today: TODAY });
     assert.deepEqual(r, { ok: true, id: `${done}-2`, file: `docs/backlog/stories/${done}-2.md` });
   });

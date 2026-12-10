@@ -7,7 +7,8 @@ import { describe, it } from "node:test";
 import { QueueRun } from "../run-queue.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { world } from "./run-queue-world.ts";
-import { type RunPhase, blockingDirtyPaths, nextPhase, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, runnable, stepCost, storySpentLine } from "./run-queue-state.ts";
+import { type RunPhase, blockingDirtyPaths, phaseForecast, phaseUnits, phaseWave, planPhases, reportIncidents, stepCost, storySpentLine } from "./run-queue-state.ts";
+import { nextPhase, runnable } from "./run-queue-life.ts";
 
 /**
  * The `### Phases` section of `grammar-tables-feelings-topic.md` after its P2 (commit `838921536`, P3 trimmed): the

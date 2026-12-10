@@ -131,7 +131,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
 | **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
 
-Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` in the commit that marks the story done. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`: a refill that writes a story for an opportunity sets it `queued: <story id>`, and a turned-down story sets it `dismissed`. When the story is done, the runner sets the opportunity `done` on the run branch, in the commit of the story's done step, so it reaches `main` with the merge. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
 
 ### Entries
 <a id="ledger-entries"></a>

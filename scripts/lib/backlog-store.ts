@@ -206,6 +206,8 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   private readonly db: DatabaseSync;
   private readonly rules: StoreRules<S, E, C>;
   private readonly now: () => Date;
+  /** The version this code writes: a write finds the stored one equal to it, or writes nothing. */
+  private readonly version: number;
   private readonly oneRecord: StatementSync;
   private readonly allRecords: StatementSync;
   private readonly putRecord: StatementSync;
@@ -215,10 +217,11 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   private readonly lastSeq: StatementSync;
   private readonly addEvent: StatementSync;
 
-  constructor(db: DatabaseSync, rules: StoreRules<S, E, C>, now: () => Date) {
+  constructor(db: DatabaseSync, rules: StoreRules<S, E, C>, now: () => Date, version: number) {
     this.db = db;
     this.rules = rules;
     this.now = now;
+    this.version = version;
     this.oneRecord = db.prepare("SELECT kind, id, json FROM records WHERE kind = ? AND id = ?");
     this.allRecords = db.prepare("SELECT kind, id, json FROM records ORDER BY kind, id");
     this.putRecord = db.prepare(
@@ -267,6 +270,9 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
     const commandJson = toJson(command, "the command");
     this.db.exec("BEGIN IMMEDIATE");
     try {
+      // Read under the write lock: a store that was upgraded after this handle opened it takes no write from this code.
+      const stored = userVersion(this.db);
+      if (stored !== this.version) throw new StoreVersionError(stored, this.version);
       const before = this.all();
       // Taken before the rules run, so a record the rules changed in place still counts as changed.
       const beforeJson: Record<Kind, Map<string, string>> = { story: new Map(), epic: new Map() };
@@ -387,7 +393,8 @@ function clock(opts: StoreOptions): () => Date {
 /**
  * Opens the store at `file`. Throws `StoreMissingError` when there is no file, and never makes one. Throws
  * `StoreVersionError` when the store is at another version than the code; the version is read before anything is
- * set or written, so the file is left as it was.
+ * set or written, so the file is left as it was. The open store reads the version again inside each write's
+ * transaction, so a command sent after another process upgraded the file throws the same error and writes nothing.
  */
 export function openStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, opts: StoreOptions = {}): Store<S, E, C> {
   const expected = opts.version ?? STORE_VERSION;
@@ -396,7 +403,7 @@ export function openStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, opt
     const stored = userVersion(db);
     if (stored !== expected) throw new StoreVersionError(stored, expected);
     tuneFile(db);
-    return new SqliteStore(db, rules, clock(opts));
+    return new SqliteStore(db, rules, clock(opts), expected);
   } catch (e) {
     db.close();
     throw e;
@@ -426,7 +433,7 @@ export function createStore<S, E, C>(file: string, rules: StoreRules<S, E, C>, d
     db = new DatabaseSync(file);
     tuneFile(db);
     fill(db, checked, version);
-    return new SqliteStore(db, rules, clock(opts));
+    return new SqliteStore(db, rules, clock(opts), version);
   } catch (e) {
     if (db?.isOpen) db.close();
     for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
@@ -441,7 +448,7 @@ export function memoryStore<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump
   const db = new DatabaseSync(":memory:");
   try {
     fill(db, checked, version);
-    return new SqliteStore(db, rules, clock(opts));
+    return new SqliteStore(db, rules, clock(opts), version);
   } catch (e) {
     db.close();
     throw e;

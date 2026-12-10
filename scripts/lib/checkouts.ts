@@ -1,10 +1,10 @@
-// The runner's two kinds of checkout, as types a plain path cannot pass for: the main checkout, where the story files,
-// their state files and the cloud records live and every commit of them lands, and a run worktree, where a story's
+// The runner's two kinds of checkout, as types a plain path cannot pass for: the main checkout, where the story files
+// and the cloud records live and every commit of them lands, and a run worktree, where a story's
 // plan, phases and run state live on `run/<id>`. A step that writes the state takes a `MainCheckout`, so handing it a
 // run worktree, or any path not marked here, fails `tsc`. Each brand is put on in this file only, by the functions
 // below; the cloud's clone, which is both, gets both from `cloneCheckouts`.
 
-/** The main checkout's root: the story files, the state files and the commits of them. */
+/** The main checkout's root: the story files and the commits of them. */
 export type MainCheckout = string & { readonly __checkout: "main" };
 
 /** A run worktree's root (or the cloud's clone, which holds the run): the plan, the phases and the run state. */

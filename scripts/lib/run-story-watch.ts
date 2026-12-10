@@ -8,15 +8,20 @@
 // `origin`. A stop on the branch or a failed landing is written into the story's cloud record and exits 3. Neither
 // ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
 // minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
-// this file comes in through `WatchDeps`, so tests need no network.
+// this file comes in through `WatchDeps`, so tests need no network. A watcher whose store call finds the store at
+// another version than its code has nothing in flight, so it starts itself again as a fresh process, once
+// (`restartDecision`), which the runner UI's server does too.
+import { spawn } from "node:child_process";
 import type { RunCheckout } from "./checkouts.ts";
-import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import type { Command } from "./backlog-commands.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
-import { parseRun, type StoryRun } from "./run-queue-life.ts";
+import { type Life, parseRun, saveParts, type StoryRun } from "./run-queue-life.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
-import { fireStory, launchBlock } from "./run-story-launch.ts";
+import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
 import { type CloudRecord, isHeld, type LandingStep, readCloudRecord, removeCloudRecord, takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
 import { alive } from "./runner-lock.ts";
 import { nextEndStep } from "./story-stage.ts";
@@ -29,6 +34,56 @@ export const HELD_POLL_MS = 60 * 1000;
 
 /** How long after the fire the watcher waits for the session's first push of `run/<id>`: 30 minutes. */
 const FIRST_PUSH_MS = 30 * 60 * 1000;
+
+/**
+ * The environment variable a process that starts itself again sets for the fresh one: the versions of the error it
+ * met ({@link restartDecision}'s `mark`), so the fresh process does not start a third for the same error.
+ */
+export const STORE_RESTART_ENV = "BACKLOG_STORE_RESTARTED_FOR";
+
+/**
+ * The store's version error in `e` or in its causes, as its two versions, or null when there is none. It is told by
+ * its name, since only the store's own modules may import its class.
+ */
+export function storeVersions(e: unknown): { stored: number; expected: number } | null {
+  for (let at = e, depth = 0; at instanceof Error && depth < 8; at = at.cause, depth++) {
+    const { stored, expected } = at as Error & { stored?: unknown; expected?: unknown };
+    if (at.name === "StoreVersionError" && typeof stored === "number" && typeof expected === "number") return { stored, expected };
+  }
+  return null;
+}
+
+/** What a long-lived process does about an error: start itself again with `mark`, or not, and the line to log. */
+export type RestartDecision = { restart: true; mark: string; line: string } | { restart: false; line: string };
+
+/**
+ * What a long-lived process with nothing in flight (`who`: the runner UI's server, a watcher) does about `e`, thrown
+ * by a store call. Null when `e` is not the store at another version than the code. Else it starts itself again, the
+ * same command as a fresh process on the code the checkout holds now, unless `restartedFor` (what
+ * `STORE_RESTART_ENV` held at its own start) says it is itself the fresh process of an error with these versions:
+ * a second start would meet the same error, so it starts none. Either way it has written nothing.
+ */
+export function restartDecision(e: unknown, restartedFor: string | null, who: string): RestartDecision | null {
+  const versions = storeVersions(e);
+  if (versions === null) return null;
+  const mark = `${versions.stored}:${versions.expected}`;
+  const what = `${who}: ${(e as Error).message}`;
+  if (restartedFor === mark) return { restart: false, line: `${what}; started again for it once already, so not again` };
+  return { restart: true, mark, line: `${what}; starting again as a fresh process` };
+}
+
+/** The restart mark this process was started with, taken out of `env` so that no process it starts inherits it. */
+export function takeRestartMark(env: NodeJS.ProcessEnv = process.env): string | null {
+  const mark = env[STORE_RESTART_ENV] ?? null;
+  delete env[STORE_RESTART_ENV];
+  return mark;
+}
+
+/** Starts story `id`'s watcher again as `startWatcher` does, the fresh process told of `mark`; its pid, or null. */
+function restartWatcher(root: string, id: string, mark: string): number | null {
+  return startWatcher(root, id, ((command: string, args: readonly string[], options: object) =>
+    spawn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
+}
 
 /** What the watcher and the landing do outside their own logic. */
 export type WatchDeps = {
@@ -57,6 +112,10 @@ export type WatchDeps = {
   routine(): Routine | string;
   /** How often a held record is checked (`HELD_POLL_MS`). */
   heldPollMs: number;
+  /** Starts story `id`'s watcher again as a fresh process told of `mark`; left out, the real start (`startWatcher`). */
+  restart?(root: string, id: string, mark: string): number | null;
+  /** The restart mark this watcher was started with; left out, taken from the environment (`takeRestartMark`). */
+  restartedFor?: string | null;
 };
 
 /** The repo-relative story file and state file of story `id` on its run branch. */
@@ -69,8 +128,9 @@ export type Branch = { tip: string; spec: Story; state: StoryState };
 
 /**
  * Fetches `run/<id>` from `origin` and reads its story file and state file; a string names what failed, which a later
- * fetch may mend. A state file that is not JSON or does not fit `stateFileSchema` is a `stop`, naming the file and
- * zod's issue paths: the session wrote a state no runner can read.
+ * fetch may mend. A state file that is not JSON, or that with the story file's status is no lifecycle a story can be
+ * in (`parseRun`), is a `stop`, naming the file and zod's issue paths: the session wrote a state no runner can read.
+ * A branch with no state file reads as an empty state, unchecked.
  */
 function readBranch(root: string, id: string, deps: WatchDeps): Branch | string | { stop: string } {
   const ref = `origin/run/${id}`;
@@ -97,12 +157,14 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
     } catch (e) {
       return { stop: `${ref}:${statePath} is not JSON: ${(e as Error).message}` };
     }
-    const parsed = stateFileSchema.safeParse(data);
-    if (!parsed.success) {
-      const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
-      return { stop: `${ref}:${statePath} does not fit the state file's schema: ${issues.join("; ")}` };
+    const { status, ...rest } = spec;
+    const life = typeof data === "object" && data !== null && !Array.isArray(data) ? { ...data, status } : data;
+    const parsed = parseRun(root, id, { id, spec: rest, life });
+    if (!parsed.ok) {
+      const at = parsed.problem.file.endsWith(".state.json") ? statePath : storyPath;
+      return { stop: `${ref}:${at} does not fit the lifecycle's schema: ${parsed.problem.issues.join("; ")}` };
     }
-    state = parsed.data;
+    state = saveParts(parsed.run).state;
   }
   return { tip: tip.out.trim(), spec, state };
 }
@@ -110,6 +172,59 @@ function readBranch(root: string, id: string, deps: WatchDeps): Branch | string 
 /** Whether the branch is ready to land: `finishing`, with the retro recorded in `spent`. */
 function landable(b: Branch): boolean {
   return b.spec.status === "finishing" && (b.state.spent ?? []).some((e) => e.step === "retro");
+}
+
+/** `spent` without the entries it starts with that `have` starts with too. */
+function past<T>(spent: readonly T[], have: readonly T[]): T[] {
+  let same = 0;
+  while (same < spent.length && same < have.length && JSON.stringify(spent[same]) === JSON.stringify(have[same])) same++;
+  return spent.slice(same);
+}
+
+/**
+ * The commands that bring story `run.id`'s record, at `main` (null for a story with no record), to `run`, the
+ * `finishing` run its branch holds, so the runner's `merge` reads it from the store: the steps the cloud run took,
+ * sent again in their order. A record that is `todo` or `planned` is planned, started, given the branch's phases
+ * finished, its usage past what the record has, its sessions, its refill and its log, and set `finishing`; a stop or a
+ * hold on it is cleared first. A record already `finishing` (a landing whose merge stopped) only has its stop cleared,
+ * so the merge goes on from the step it recorded. Throws for a branch that is not `finishing` or names no phase, and
+ * for a record that is `running` or `done`.
+ *
+ * Not carried, since no command sets them: the count of stops, a phase cost whose phase has no usage entry of its
+ * name, and the dates of the refill and of a hold, which become the landing's.
+ */
+export function landingCommands(main: Life | null, run: StoryRun): Command[] {
+  const { id, life } = run;
+  if (life.status !== "finishing") throw new Error(`${id} is ${life.status} on its branch, not finishing`);
+  const at: Life = main ?? { status: "todo" };
+  if (at.status === "finishing") return at.stop ? [{ kind: "stop-cleared", id }] : [];
+  if (at.status !== "todo" && at.status !== "planned") throw new Error(`${id} is ${at.status} in the store, not todo, planned or finishing`);
+  const phases = life.phases ?? [];
+  if (!phases.length) throw new Error(`${id}: the run on its branch names no phase`);
+  const commands: Command[] = [];
+  if (at.stop) commands.push({ kind: "stop-cleared", id });
+  if (at.held) commands.push({ kind: "hold-lifted", id });
+  commands.push({ kind: "planned", id, phases, small: life.small === true, ...(life.carryover !== undefined ? { carryover: life.carryover } : {}) });
+  if (life.trimmed && !(at.status === "planned" && at.trimmed)) commands.push({ kind: "plan-trimmed", id });
+  if (life.takenUp !== undefined && at.takenUp === undefined) commands.push({ kind: "taken-up", id, at: life.takenUp });
+  commands.push({ kind: "run-started", id });
+  // A phase's cost goes with the first usage entry of the phase's name, as the phase's end recorded the two.
+  const costs = [...(life.costs ?? [])];
+  for (const spent of past(life.spent ?? [], at.spent ?? [])) {
+    const cost = costs.findIndex((c) => c.phase === spent.step);
+    if (cost < 0) commands.push({ kind: "spend-recorded", id, spent });
+    else commands.push({ kind: "phase-ended", id, spent, cost: costs.splice(cost, 1)[0]!, next: null });
+  }
+  const finished = life.finished ?? [];
+  finished.forEach((name, i) => commands.push({ kind: "phase-skipped", id, finished: name, next: i === finished.length - 1 ? (life.phase ?? null) : null }));
+  if (life.rest) commands.push({ kind: "phase-started", id });
+  for (const session of life.sessions ?? []) if (!at.sessions?.includes(session)) commands.push({ kind: "session-added", id, session });
+  if (life.refill) commands.push({ kind: "refill-recorded", id, written: life.refill.written, auto: life.refill.auto });
+  if (life.cloudLog?.length) commands.push({ kind: "cloud-log-added", id, lines: life.cloudLog, max: life.cloudLog.length });
+  commands.push({ kind: "finishing", id });
+  if (life.held) commands.push({ kind: "held", id, for: life.held.by, paths: life.held.paths, why: life.held.why });
+  if (life.merge) commands.push({ kind: "merge-step", id, step: life.merge });
+  return commands;
 }
 
 /** Writes `stop` into story `id`'s cloud record, when it still has one. */
@@ -170,8 +285,8 @@ export function rewriteStoryFiles(cwd: string, id: string, git: WatchDeps["git"]
  * story, a hand `--land` and a watcher, never run at once: while another landing's pid is alive it refuses (exit 2);
  * a lock whose pid is dead it takes over. Each step after the branch's merge is written into the record's `landing`
  * (`merged`, `pushed`, `branch-deleted`), and a landing goes on after the step recorded. With no step recorded but
- * `main` saying the story is `done` (a landing that died before writing it), it goes on after the merge too, so a
- * second landing never merges again.
+ * the backlog's store saying the story is `done` (a landing that died before writing it), it goes on after the merge
+ * too, so a second landing never merges again.
  */
 export async function landStory(root: string, id: string, deps: WatchDeps, read?: Branch): Promise<number> {
   const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
@@ -181,7 +296,7 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   }
   if (lock.tookOver !== null) deps.log(`watch: ${id} took over the landing lock of pid ${lock.tookOver || "none"}, which is not alive`);
   try {
-    const done = readCloudRecord(root, id)?.landing ?? (mainSaysDone(root, id, deps) ? "merged" : null);
+    const done = readCloudRecord(root, id)?.landing ?? (mainSaysDone(root, id) ? "merged" : null);
     if (done !== null) deps.log(`watch: ${id} main holds the merge already (landing step ${done}); going on after it`);
     else {
       const code = await mergeBranch(root, id, deps, read);
@@ -194,16 +309,9 @@ export async function landStory(root: string, id: string, deps: WatchDeps, read?
   }
 }
 
-/** Whether `main`'s copy of story `id`'s file says `done`: a landing merged it before. */
-function mainSaysDone(root: string, id: string, deps: WatchDeps): boolean {
-  const [storyPath] = storyPaths(id);
-  const text = deps.gitRaw(root, "show", `main:${storyPath}`);
-  if (!text.ok) return false;
-  try {
-    return storyFront(parseStoryText(text.out.endsWith("\n") ? text.out : `${text.out}\n`).front).status === "done";
-  } catch {
-    return false;
-  }
+/** Whether the backlog's store says story `id` is `done`: a landing merged it before. */
+function mainSaysDone(root: string, id: string): boolean {
+  return storeFor(root).story(id)?.life.status === "done";
 }
 
 /** Writes the landing's last step done into story `id`'s cloud record, when it still has one. */
@@ -267,6 +375,8 @@ async function mergeBranch(root: string, id: string, deps: WatchDeps, read?: Bra
   try {
     stopped = await deps.merge(parsed.run);
   } catch (e) {
+    // A store at another version is no failed merge: nothing was written, and the watcher starts again on it.
+    if (storeVersions(e) !== null) throw e;
     return failed(root, id, deps, `the merge failed: ${e instanceof Error ? e.message : String(e)}`);
   }
   return stopped === null ? null : failed(root, id, deps, stopped);
@@ -360,8 +470,28 @@ async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise
  * older one is the lost session's, which `--again` resumes) is written into the record and logged with the session
  * URL: exit 3. `finishing` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
  * once its record is gone (a landing by hand), 0.
+ *
+ * A store call that finds the store at another version than this code ends it too (`restartDecision`): it starts
+ * itself again as a fresh process and exits 0, or, when it is itself the fresh process of that error, logs both
+ * versions and exits 1. Any other error is thrown on.
  */
 export async function watchStory(root: string, id: string, deps: WatchDeps): Promise<number> {
+  const restartedFor = deps.restartedFor === undefined ? takeRestartMark() : deps.restartedFor;
+  try {
+    return await watch(root, id, deps);
+  } catch (e) {
+    const decision = restartDecision(e, restartedFor, `watch: ${id}`);
+    if (decision === null) throw e;
+    deps.log(decision.line);
+    if (!decision.restart) return 1;
+    const pid = (deps.restart ?? restartWatcher)(root, id, decision.mark);
+    deps.log(pid === null ? `watch: ${id} no fresh watcher started; this one ends` : `watch: ${id} fresh watcher started, pid ${pid}; this one ends`);
+    return pid === null ? 1 : 0;
+  }
+}
+
+/** The watcher's own work, which {@link watchStory} describes; throws what a store call throws. */
+async function watch(root: string, id: string, deps: WatchDeps): Promise<number> {
   const start = readCloudRecord(root, id);
   if (!start) {
     deps.log(`watch: ${id} has no cloud record`);

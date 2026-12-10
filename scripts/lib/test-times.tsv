@@ -1,13 +1,20 @@
 # Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).
 # Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.
+scripts/backlog.test.ts	2
 scripts/engine-diff.test.ts	18
-scripts/grammar-rows.test.ts	5
+scripts/grammar-rows.test.ts	10
 scripts/lib/agent-bundle.test.ts	3
+scripts/lib/backlog-migrate.test.ts	4
+scripts/lib/backlog-snapshot.test.ts	5
+scripts/lib/backlog-store-backup.test.ts	4
 scripts/lib/heavy-lock.test.ts	7
+scripts/lib/meta-docs-identifiers.test.ts	2
 scripts/lib/run-story-deps.test.ts	5
 scripts/lib/sweep.test.ts	4
-scripts/lib/token-report.test.ts	4
-scripts/lint-forward-links.test.ts	5
+scripts/lib/token-report.test.ts	16
+scripts/lint-forward-links.test.ts	2
+scripts/lint-meta-docs.test.ts	4
+scripts/outline.test.ts	2
 scripts/unit-worktree.test.ts	16
 src/claritish-editor/data.test.ts	16
 src/english-helper/llm-prompt.test.ts	3
@@ -18,7 +25,6 @@ src/interpret/cli.test.ts	7
 src/interpret/solve-browser.test.ts	5
 src/interpret/solve-claims.test.ts	3
 src/interpret/solve-details.test.ts	5
-src/interpret/solve-fill.test.ts	2
 src/interpret/solve-rounds.test.ts	8
 src/interpret/solve.test.ts	9
 src/interpret/sweep.test.ts	1
@@ -26,6 +32,6 @@ src/interpret/translate.test.ts	10
 src/lexicon-published-lint.test.ts	9
 src/parse/allstar/fast-first.test.ts	10
 src/parse/gloss-inverse.test.ts	8
-src/realize/meaning.test.ts	4
-src/round-trip/round-trip.test.ts	32
+src/realize/meaning.test.ts	2
+src/round-trip/round-trip.test.ts	7
 src/spec/check.test.ts	4

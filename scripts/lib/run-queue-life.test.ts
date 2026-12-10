@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 
-import { type Story, writeStory } from "./backlog.ts";
-import { storyStateFile } from "./plan-paths.ts";
 import {
   addCloudLog,
   addCost,
@@ -18,20 +13,15 @@ import {
   holdFor,
   liftHold,
   type Life,
-  loadRun,
   markStarted,
   markTrimmed,
   MERGE_STEPS,
   mergeProgress,
   type Finishing,
-  nextPhaseOf,
   parseRun,
   recordStop,
-  runSchema,
   saveParts,
   setRefill,
-  setSpentExit,
-  setSpentModel,
   type StoryRun,
   takeUp,
   toDone,
@@ -87,10 +77,8 @@ describe("the transitions", () => {
     const todo = run("s", { status: "todo", takenUp: "2026-12-07T10:00:00.000Z" } as Todo);
     const planned = toPlanned(todo, { phases: ["P1", "P2"], small: false });
     const running = addFinished(toRunning(planned), "P1");
-    const moved = nextPhaseOf(running, [{ name: "P1", kind: "units", units: 2, wave: 2 }, { name: "P2", kind: "units", units: 1, wave: 1 }]);
-    assert.ok(moved);
+    const moved = toPhase(running, "P2");
     assert.deepEqual([moved.life.phase, moved.life.rest, moved.life.finished], ["P2", false, ["P1"]]);
-    assert.equal(nextPhaseOf(addFinished(moved, "P2"), [{ name: "P1", kind: "units", units: 2, wave: 2 }, { name: "P2", kind: "units", units: 1, wave: 1 }]), null);
     const drifted = holdFor(moved, "b", ["x.ts"], "drift", NOW);
     const finishing = toFinishing(drifted);
     assert.equal(finishing.life.held, undefined);
@@ -159,29 +147,22 @@ describe("the transitions", () => {
     for (const step of [started, costed, moved, finishing]) assert.deepEqual(issues(step), [], step.life.status);
   });
 
-  it("add the history: taken up, usage and an exit, sessions once, the cloud log's last lines", () => {
+  it("add the history: taken up, usage, sessions once, the cloud log's last lines", () => {
     let r: StoryRun = takeUp(run<Todo>("s", { status: "todo" }), "2026-12-07T10:00:00.000Z");
     r = addSpent(addSpent(r, { step: "plan", points: 2 }), { step: "retro", points: null, shared: true });
-    assert.equal(setSpentExit(r, "plan", 0), r);
-    r = setSpentExit(r, "retro", 0);
     r = addSession(addSession(addSession(r, "x"), "y"), "x");
     r = addCloudLog(addCloudLog(addCloudLog(r, "one", 2), "two", 2), "three", 2);
     assert.deepEqual(r.life, {
       status: "todo",
       takenUp: "2026-12-07T10:00:00.000Z",
-      spent: [{ step: "plan", points: 2 }, { step: "retro", points: null, shared: true, exit: 0 }],
+      spent: [{ step: "plan", points: 2 }, { step: "retro", points: null, shared: true }],
       sessions: ["x", "y"],
       cloudLog: ["two", "three"],
     });
     assert.deepEqual(issues(r), []);
   });
 
-  it("record the conductor model on the last usage entry and on a phase's cost, each a value the schema takes", () => {
-    let r: StoryRun = run<Todo>("s", { status: "todo" });
-    assert.equal(setSpentModel(r, "fable"), r);
-    r = setSpentModel(addSpent(addSpent(r, { step: "plan", points: 2 }), { step: "P1", points: 3, usd: 1.5 }), "fable");
-    assert.deepEqual(r.life.spent, [{ step: "plan", points: 2 }, { step: "P1", points: 3, usd: 1.5, model: "fable" }]);
-    assert.deepEqual(issues(r), []);
+  it("record the conductor model on a phase's cost, a value the schema takes", () => {
     const running = toRunning(toPlanned(run<Todo>("s", { status: "todo" }), { phases: ["P1", "P2"], small: false }));
     const costed = addCost(running, { phase: "P1", units: 2, delta: 3, model: "fable" });
     assert.deepEqual(costed.life.costs, [{ phase: "P1", units: 2, delta: 3, model: "fable" }]);
@@ -212,29 +193,7 @@ describe("backlogProblems", () => {
   });
 });
 
-describe("loadRun", () => {
-  const roots: string[] = [];
-  afterEach(() => roots.splice(0).forEach((r) => rmSync(r, { recursive: true, force: true })));
-
-  it("joins the story's status with its state file, and names the file and path a bad one fails on", () => {
-    const root = mkdtempSync(join(tmpdir(), "run-life-"));
-    roots.push(root);
-    const story: Story = { ...spec("s"), status: "planned" };
-    writeStory(root, story);
-    assert.ok(!loadRun(root, "s").ok, "a planned story needs its phases");
-    writeFileSync(storyStateFile(root, "s"), JSON.stringify({ phases: ["1"], phase: "1", held: { by: "b", paths: [], why: "sideways", at: "2026-12-07" } }));
-    const bad = loadRun(root, "s");
-    assert.ok(!bad.ok);
-    assert.equal(bad.problem.file, "docs/backlog/stories/s.state.json");
-    assert.match(bad.problem.issues.join("; "), /^held\.why: /);
-    writeFileSync(storyStateFile(root, "s"), JSON.stringify({ phases: ["1"], phase: "1" }));
-    const good = loadRun(root, "s");
-    assert.ok(good.ok);
-    assert.deepEqual(good.run.life, { status: "planned", phases: ["1"], phase: "1" });
-    assert.equal(good.run.spec.epic, null);
-    assert.equal(runSchema.safeParse(good.run).success, true);
-  });
-
+describe("mergeProgress", () => {
   it("mergeProgress: a merge's steps in MERGE_STEPS' order, after none", () => {
     assert.deepEqual([undefined, ...MERGE_STEPS].map(mergeProgress), [0, 1, 2, 3, 4, 5]);
     assert.equal(MERGE_STEPS[0], "unverified", "a rebase with its verify owed comes before every other step");

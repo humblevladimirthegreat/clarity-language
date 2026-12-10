@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { writeStory, type Story } from "./backlog.ts";
+import type { Story } from "./backlog.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { formatSettings, launchSettings, parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
 import { QueueRun } from "../run-queue.ts";
-import { world, limitsOf, storyOf, type World } from "./run-queue-world.ts";
+import { world, limitsOf, storyOf, type World, putStory, writeStoryFileOf } from "./run-queue-world.ts";
 
 const STOP_LIMITS = limitsOf({ ceiling: 98, stories: 0 });
 const FILE_END = "the run was stopped on request (stories 0 in the settings file)";
@@ -105,7 +105,7 @@ function refillWorld(): { w: World; refill: string } {
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
   const refill = "opt-refill-2026-12-05";
-  writeStory(w.root, { ...refillFront("opt.md"), id: refill, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+  putStory(w.root, { ...refillFront("opt.md"), id: refill, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
   w.usage = [10];
   const { makeWorktree, phase, agent } = w.deps;
   w.deps.makeWorktree = (id) => {
@@ -115,7 +115,8 @@ function refillWorld(): { w: World; refill: string } {
     return made;
   };
   w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
-    writeStory(cwd, added);
+    // The refill writes the story's file on its run branch: a story main does not hold yet has no record.
+    writeStoryFileOf(cwd, added);
     return phase(cwd, id, name, rest, model, fableOverride);
   };
   w.gitHook = (cwd, args) => {

@@ -1,0 +1,172 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+
+import { migrateToStore } from "../backlog.ts";
+import { backlogRules } from "./backlog-commands.ts";
+import type { MigrateOutcome } from "./backlog-migrate.ts";
+import { createStore, memoryStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
+import { backupStore } from "./backlog-store-backup.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
+import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
+import { STORIES_DIR } from "./plan-paths.ts";
+import { takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
+
+// Every database here is in the git folder of a temp repository of its own.
+
+const NEXT = STORE_VERSION + 1;
+const TODO = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
+const PLANNED = { ...TODO, life: { status: "planned", phases: ["1"], phase: "1" } };
+const PARKED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", stop: { reason: "set aside", at: "2026-01-02T03:04:05.000Z", parked: true } } };
+
+/** A story file's text with `front` over the keys every story file holds. */
+const storyText = (front: Record<string, unknown>): string => `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nA story.\n`;
+
+describe("prepareStore", () => {
+  let root: string;
+  let logged: string[];
+  let migrated: number;
+  let madeStore: boolean;
+
+  const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
+  const db = (): string => join(root, ".git", "backlog", "store.db");
+  /** Writes story `id`'s file and commits it. */
+  const story = (id: string, front: Record<string, unknown> = {}): void => {
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, `${id}.md`), storyText(front));
+    sh("add", "-A");
+    sh("commit", "-q", "-m", `${id}: a story`);
+  };
+  /** A database at `version` holding `stories`, closed. */
+  const database = (version: number, stories: Record<string, unknown> = { a: TODO }): void => {
+    createStore(db(), backlogRules, { version, stories, epics: {}, events: [] }, { version }).close();
+  };
+  /** The runner's side: a log, and a migration that must not run unless a test hands one in. */
+  const deps = (more: Partial<PrepareDeps> = {}): PrepareDeps => ({
+    log: (line) => logged.push(line),
+    migrate: () => {
+      migrated++;
+      return { did: "refused", lines: ["a runner is alive in /main", "migrate --write refused: no database was written and no file changed"], code: 1 };
+    },
+    ...more,
+  });
+  /** A step that marks the store it upgraded, and the code's version one above the store's. */
+  const upgrade = (): Partial<PrepareDeps> => ({ version: NEXT, steps: { [STORE_VERSION]: (store: StoreUpgrade) => store.put({ kind: "epic", id: "marked.md" }, { by: "the step" }) } });
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "backlog-startup-"));
+    logged = [];
+    migrated = 0;
+    madeStore = false;
+    sh("init", "-q", "-b", "main");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) sh("config", key, value);
+    writeFileSync(join(root, ".gitignore"), "tmp/\n");
+    story("a");
+  });
+  afterEach(() => {
+    if (madeStore) storeFor(root).close();
+    forgetStore(root);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("does nothing with a store at the code's version", () => {
+    database(STORE_VERSION, { a: PLANNED });
+    assert.equal(prepareStore(root, deps()), null);
+    assert.deepEqual([logged, migrated, storeVersion(db())], [[], 0, STORE_VERSION]);
+  });
+
+  it("upgrades an older store with the steps when nothing is in flight, and logs it", () => {
+    database(STORE_VERSION, { a: TODO, b: PARKED });
+    assert.equal(prepareStore(root, deps(upgrade())), null);
+    assert.equal(storeVersion(db()), NEXT);
+    assert.deepEqual(logged, [`upgraded the backlog store at ${db()} from version ${STORE_VERSION} to ${NEXT}`]);
+    assert.equal(migrated, 0);
+  });
+
+  const versions = `the backlog store is at version ${STORE_VERSION} and this code is at version ${NEXT}`;
+  const inFlight = (what: string): string => `${versions}, and the store is upgraded only with no story in flight (${what})`;
+
+  it("leaves an older store alone while a story is under way", () => {
+    database(STORE_VERSION, { a: PLANNED, b: TODO });
+    assert.equal(prepareStore(root, deps(upgrade())), inFlight("under way: a"));
+    assert.deepEqual([logged, storeVersion(db())], [[], STORE_VERSION]);
+  });
+
+  it("leaves an older store alone while a cloud story's watcher is alive", () => {
+    database(STORE_VERSION);
+    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: process.pid });
+    assert.equal(prepareStore(root, deps(upgrade())), inFlight("watched in the cloud: a"));
+    assert.equal(storeVersion(db()), STORE_VERSION);
+  });
+
+  it("leaves an older store alone while a landing lock is held", () => {
+    database(STORE_VERSION);
+    const lock = takeLandingLock(root, "a", process.pid, new Date().toISOString());
+    assert.ok(lock.ok);
+    try {
+      assert.equal(prepareStore(root, deps(upgrade())), inFlight("landing: a"));
+      assert.equal(storeVersion(db()), STORE_VERSION);
+    } finally {
+      lock.release();
+    }
+    assert.equal(prepareStore(root, deps(upgrade())), null);
+    assert.equal(storeVersion(db()), NEXT);
+  });
+
+  it("returns a line when the upgrade has no step, the store as it was", () => {
+    database(STORE_VERSION);
+    assert.match(prepareStore(root, deps({ version: NEXT, steps: {} }))!, /, and the upgrade failed, the store left as it was: there is no upgrade step from store version/);
+    assert.equal(storeVersion(db()), STORE_VERSION);
+  });
+
+  it("returns the version line for a store newer than the code", () => {
+    database(NEXT);
+    assert.equal(prepareStore(root, deps()), `the backlog store is at version ${NEXT} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`);
+    assert.deepEqual([logged, storeVersion(db())], [[], NEXT]);
+  });
+
+  it("migrates a clone with no store whose story files still hold their state", () => {
+    story("old", { status: "todo", priority: 3 });
+    const line = prepareStore(root, deps({ migrate: migrateToStore }));
+    madeStore = existsSync(db());
+    assert.equal(line, null, logged.join("\n"));
+    assert.equal(storeFor(root).story("old")?.priority?.value, 3);
+    assert.ok(!/"status"|"priority"/.test(readFileSync(join(root, STORIES_DIR, "old.md"), "utf8")));
+    assert.equal(sh("status", "--porcelain"), "");
+    assert.match(logged[0]!, /^there is no backlog store at .*, and the story files still hold their state: moving it into a store$/);
+    assert.match(logged.at(-1)!, /read the same before and after$/);
+  });
+
+  it("returns a migration's refusal as one line, and logs its lines", () => {
+    story("old", { status: "todo", priority: 3 });
+    assert.equal(prepareStore(root, deps()), "the backlog's move into a store was refused: a runner is alive in /main");
+    assert.equal(migrated, 1);
+    assert.equal(logged.length, 3);
+    assert.ok(!existsSync(db()));
+  });
+
+  it("returns a migration's failure as one line", () => {
+    story("old", { status: "todo", priority: 3 });
+    const failed: MigrateOutcome = { did: "failed", lines: ["`refine` reads differently after the migration, at line 1: before `a`, after `b`", "migrate --write failed: the database was deleted and every file put back as it was"], code: 1 };
+    assert.equal(prepareStore(root, deps({ migrate: () => failed })), "the backlog's move into a store failed: `refine` reads differently after the migration, at line 1: before `a`, after `b`");
+  });
+
+  it("returns the line that names `restore` for a clone with no store and a snapshot", () => {
+    const store = memoryStore(backlogRules, null);
+    try {
+      assert.equal(backupStore(root, store).snapshot, "committed");
+    } finally {
+      store.close();
+    }
+    assert.match(prepareStore(root, deps())!, /^there is no backlog store at .* has a snapshot at .*: run `npm run backlog -- restore` to rebuild the store from it$/);
+    assert.deepEqual([logged, migrated, existsSync(db())], [[], 0, false]);
+  });
+
+  it("returns the line that names `migrate --write` for a clone with no store, no old-format file and no snapshot", () => {
+    assert.match(prepareStore(root, deps())!, /^there is no backlog store at .*: `npm run backlog -- migrate --write` makes an empty store$/);
+    assert.deepEqual([logged, migrated, existsSync(db())], [[], 0, false]);
+  });
+});

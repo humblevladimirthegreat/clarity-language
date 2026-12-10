@@ -4,7 +4,7 @@
  * stories the refill added and records its outcome; and the ledger opportunity a done story closes. `run-queue.ts`
  * makes the git commits and the agent launch; this module writes the files and builds the messages.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
@@ -12,6 +12,7 @@ import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
 import { parseStoryText, type Story, type StoryState } from "./backlog.ts";
 import { refillPlanText } from "./backlog-standing.ts";
 import { epicFile, newPlanFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import type { BranchChange } from "./run-queue-branch-files.ts";
 import { changedFiles, type GitResult } from "./run-queue-procs.ts";
 
 /** A refill's outcome, as its story's state file keeps it for the refinement report's last-refill line and the runner UI. */
@@ -85,18 +86,45 @@ export function ledgerFile(root: string): string {
 }
 
 /**
- * Sets the ledger opportunity of done story `story`, if it names one, to `done` in the checkout at `root`. Returns the
- * files the done commit carries (the ledger, repo-relative) and a line for the runner's log; a ledger that refuses the
- * change leaves no file and says why.
+ * What `act` changes among the files `paths`, each relative to the checkout at `root`, as the changes a commit on the
+ * run's branch carries (`commitChanges`): a file it wrote or rewrote, and one it removed. The files are put back as
+ * they were before the changes are returned, also when `act` throws, so the commit alone makes them.
  */
-export function closeOpportunity(root: string, story: Story): { files: string[]; line: string | null } {
+export function changesBy(root: string, paths: readonly string[], act: () => void): BranchChange[] {
+  const read = (path: string): string | null => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
+  const before = paths.map((path) => ({ path, was: read(path) }));
+  try {
+    act();
+    return before.flatMap(({ path, was }): BranchChange[] => {
+      const now = read(path);
+      if (now === was) return [];
+      return [now === null ? { kind: "delete", path } : { kind: "write", path, content: now }];
+    });
+  } finally {
+    for (const { path, was } of before) {
+      if (was === null) rmSync(join(root, path), { force: true });
+      else if (read(path) !== was) {
+        mkdirSync(dirname(join(root, path)), { recursive: true });
+        writeFileSync(join(root, path), was);
+      }
+    }
+  }
+}
+
+/**
+ * The ledger opportunity of story `story`, if it names one, set to `done` in the checkout at `root`, as the change the
+ * story's last commit on its run branch carries (the ledger written whole; none when it reads `done` already), with a
+ * line for the runner's log. The ledger itself is left as it was. A ledger that refuses the change gives no change and
+ * says why.
+ */
+export function closeOpportunity(root: string, story: Story): { changes: BranchChange[]; line: string | null } {
   const key = story.opportunity;
-  if (!key) return { files: [], line: null };
+  if (!key) return { changes: [], line: null };
   const file = ledgerFile(root);
   try {
-    setOpportunityStatus(key, "done", file);
+    const changes = changesBy(root, [relative(root, file)], () => setOpportunityStatus(key, "done", file));
+    return { changes, line: changes.length ? `${story.id}: ledger opportunity ${key} set to done` : null };
   } catch (e) {
-    return { files: [], line: `${story.id}: could not set ledger opportunity ${key} to done: ${(e as Error).message}` };
+    return { changes: [], line: `${story.id}: could not set ledger opportunity ${key} to done: ${(e as Error).message}` };
   }
-  return { files: [relative(root, file)], line: `${story.id}: ledger opportunity ${key} set to done` };
 }

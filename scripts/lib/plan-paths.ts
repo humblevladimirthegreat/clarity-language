@@ -36,9 +36,9 @@ export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
 export const EPICS_READY_DIR = "docs/backlog/epics/ready";
 /** Epic folders, in the order `epicFile` tries them. */
 export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
-/** Stories not done, `<STORIES_DIR>/<id>.md`, each with its execution state in `<id>.state.json`. */
+/** Stories not done, `<STORIES_DIR>/<id>.md`. */
 export const STORIES_DIR = "docs/backlog/stories";
-/** Done stories, with their state files: a story moves here when its status becomes `done`. */
+/** Done stories: a story's file moves here when its status becomes `done`. */
 export const DONE_STORIES_DIR = "docs/backlog/done";
 /** Story folders, in the order `storyFile` tries them. */
 export const STORY_DIRS = [STORIES_DIR, DONE_STORIES_DIR] as const;
@@ -81,9 +81,9 @@ export function epicFile(root: string, name: string): string | null {
   return null;
 }
 
-/** The folder a story belongs in: `done/` once its status is `done`, else `stories/`. */
-export function storyDir(status: string): string {
-  return status === "done" ? DONE_STORIES_DIR : STORIES_DIR;
+/** The folder a story's file is in: `done/` for a done story, else `stories/`. */
+export function storyDir(done: boolean): string {
+  return done ? DONE_STORIES_DIR : STORIES_DIR;
 }
 
 /** The story file of `id`: open first, then done; where a new story is written when neither has it. */
@@ -95,7 +95,7 @@ export function storyFile(root: string, id: string): string {
   return join(root, STORIES_DIR, `${id}.md`);
 }
 
-/** The execution-state file of story `id`, beside its story file. */
+/** Where story `id`'s `<id>.state.json` is, beside its story file, in a checkout whose files still hold the stories' state: what the migration and its readers look for. */
 export function storyStateFile(root: string, id: string): string {
   return join(dirname(storyFile(root, id)), `${id}.state.json`);
 }

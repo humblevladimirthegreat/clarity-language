@@ -5,8 +5,7 @@
  *   from the current HEAD. The key is the ID for a unit of the main checkout, and `<run>.<ID>` for a
  *   unit of a run checkout, `<run>` being that checkout's folder name, so two runs can both have a
  *   `U1` (unitKey). Refuses while the checkout has uncommitted changes to tracked files (the
- *   worktree would not see them), but for a story's `docs/backlog/stories/*.state.json`, which the run
- *   queue writes while the story runs and no unit reads (RUN_STATE). Records in the unit's git directory which checkout it belongs to
+ *   worktree would not see them). Records in the unit's git directory which checkout it belongs to
  *   and so which heavy lock it shares (scripts/lib/heavy-lock.mjs). From the checkout it runs in (the
  *   main checkout or a run checkout), symlinks `node_modules` and `.venv` (to their real
  *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json` but for the start
@@ -17,14 +16,14 @@
  *   `tmp/state/unit-fork.json`, `{"head": "<sha>"}`: the commit it forked from, which `verify` and
  *   `engine-diff` read (the executor commits in the worktree, so its HEAD is not the fork).
  * - `merge <ID>… [--generate <plan> [--trailer TEXT]]`: cherry-picks each unit branch's commits not yet on
- *   the current branch, in the order given. Refuses, like `add`, uncommitted changes to tracked files but
- *   for RUN_STATE files, and, before picking any commit, a pending commit that touches a `*.generated.ts`
+ *   the current branch, in the order given. Refuses, like `add`, uncommitted changes to tracked files,
+ *   and, before picking any commit, a pending commit that touches a `*.generated.ts`
  *   file (the merged branch regenerates those). Stops at the first conflict, names the files, and leaves the
  *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
  *   `english-helper-recall --check` and never changes the files that check reads. With `--generate`, after
  *   a clean merge it runs POST_MERGE_GENERATORS in order (`generate:word` only when a picked commit touches
  *   `src/parse/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and
- *   commits each one that wrote anything alone, leaving out RUN_STATE files, as
+ *   commits each one that wrote anything alone, as
  *   `<name>: npm run <script> [-- args]`, `<name>` being the plan's file name (`x.md` for
  *   `docs/plans/active/x.md`), with the trailer after a blank line (runGenerators);
  *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
@@ -148,20 +147,13 @@ function branchExists(cwd: string, branch: string): boolean {
   return gitRaw(cwd, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).status === 0;
 }
 
-/**
- * A story's state file, `docs/backlog/stories/<story>.state.json`: the run queue writes it in the checkout
- * while the story runs and no unit reads it, so a change to it neither blocks `add` or `merge` nor goes
- * into a generator's commit.
- */
-const RUN_STATE = /^docs\/backlog\/stories\/[^/]+\.state\.json$/;
-
-/** `git status --porcelain` lines for the uncommitted changes to tracked files, but for RUN_STATE files. */
+/** `git status --porcelain` lines for the uncommitted changes to tracked files. */
 function trackedChanges(checkout: string): string[] {
   const args = ["status", "--porcelain", "--untracked-files=no"];
   const run = gitRaw(checkout, args);
   if (run.status !== 0) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${checkout}:\n${run.stderr.trim()}`);
   // Untrimmed, unlike git(), so each line keeps its two-letter status and the path starts at column 3.
-  return lines(run.stdout).filter((line) => !RUN_STATE.test(line.slice(3)));
+  return lines(run.stdout);
 }
 
 function pendingOn(checkout: string, branch: string): string[] {
@@ -338,7 +330,7 @@ function untrackedFiles(checkout: string): string[] {
  * Run POST_MERGE_GENERATORS in `checkout` after a merge that picked `picked` (commit shas), and commit
  * each one's writes alone as `<name>: <command>`, `<name>` being the file name of `plan` (so a path and a bare
  * file name give the same subject), with `trailer` after a blank line. A commit holds the changes to tracked
- * files but RUN_STATE files, and the new untracked files outside `tmp/` (an untracked file that was there
+ * files, and the new untracked files outside `tmp/` (an untracked file that was there
  * before the generator ran stays out). Stops at the first generator that exits non-zero, leaving its
  * writes uncommitted; the last step then says so.
  */
@@ -363,7 +355,7 @@ export function runGenerators(
       steps.push({ script, result: "failed", status, output });
       break;
     }
-    const changed = lines(git(checkout, ["diff", "--name-only", "--no-renames"])).filter((file) => !RUN_STATE.test(file));
+    const changed = lines(git(checkout, ["diff", "--name-only", "--no-renames"]));
     if (changed.length) git(checkout, ["add", "-u", "--", ...changed]);
     const created = untrackedFiles(checkout).filter((file) => !before.has(file));
     if (created.length) git(checkout, ["add", "--", ...created]);

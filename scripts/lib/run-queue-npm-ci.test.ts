@@ -7,10 +7,10 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { readStory, writeStory, writeStoryState } from "./backlog.ts";
 import { launchSync, npmCiLog } from "./node-modules-sync.ts";
 import { merge } from "./run-queue-phases.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { world, type World, putStory } from "./run-queue-world.ts";
+import { seedState } from "./backlog-store-seed.ts";
 
 type Packages = Record<string, { version: string }>;
 
@@ -44,9 +44,9 @@ describe("run-queue: npm ci after the merge rebase", () => {
   function finishing(): { w: World; wt: string; link: string; order: string[]; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    writeStoryState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] });
-    mkdirSync(wt, { recursive: true });
+    seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] }, "finishing");
+    // The run worktree holds main's backlog, so the merge finds the story's file to move.
+    assert.ok(w.deps.makeWorktree("alpha").ok);
     const link = linkModules(w, wt);
     let inMain = false;
     let based = false;
@@ -94,10 +94,11 @@ describe("run-queue: the rebase between phases", () => {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     let link = "";
-    w.deps.makeWorktree = () => {
-      mkdirSync(wt, { recursive: true });
+    const { makeWorktree } = w.deps;
+    w.deps.makeWorktree = (id) => {
+      const made = makeWorktree(id);
       if (!link) link = linkModules(w, wt);
-      return { ok: true, out: "" };
+      return made;
     };
     // main moves while P1 runs; the rebase before P2 catches the branch up.
     let moved = false;

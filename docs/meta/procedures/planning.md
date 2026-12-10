@@ -20,13 +20,12 @@ An **epic** is the settled design for a change too large to make in one edit. It
 | Line | Holds |
 |------|-------|
 | **Status:** | `REFINING` or `READY`, the date, and each user decision with its date. Each plan that lands adds *plan `x.md` landed <date>*, and its *Decided by agent* entries the user has not reviewed ([when a plan lands](conducting.md#consolidate)). |
-| **Priority:** | A number that ranks the epic in the product backlog: `1` before `2`, and `1.5` between them. Optional. |
 | **Related:** | Links out to the grammar pages, meta notes, data, and code it touches. |
 | **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
 | **Design authority:** | *none* (moves, retitles, tooling), or exactly which forms and readings it changes. |
 | **Decisions:** | Optional, and only at the user's word: *audited* makes it an [audited epic](conducting.md#audited-runs), where the agent settles and logs most decisions for the user's later audit. |
 
-The **Priority:** line places the epic among the other epics and the lone stories at the top of the product backlog. While the epic is next, every one of its stories runs before anything outside it, so a story's own priority ranks it only among the epic's stories. An epic with no **Priority:** line is not an error: its stories can be written, and refinement lists it, but none of them is ready to run until the line is there.
+The epic's **priority** is no header line: it is its record's in the [store](backlog.md#story-state-files), a number set with `npm run backlog -- priority <epic file> <n>` (`1` before `2`, and `1.5` between them). It places the epic among the other epics and the lone stories at the top of the product backlog. While the epic is next, every one of its stories runs before anything outside it, so a story's own priority ranks it only among the epic's stories. An epic with no priority is not an error: its stories can be written, and refinement lists it, but none of them is ready to run until it has one.
 
 **Body sections:** Problem, Goals, Non-goals, then the design or the findings, then **Open decisions**. An epic's open decisions are only those the user settles (the blocking class of [decision classes](conducting.md#decision-classes)), each logged per [open decisions](conducting.md#open-decisions). An epic whose design authority changes a form gives, in its design, the number of doc examples the change breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` command that rewrites them ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)). It holds no phases, units, digest, checks, or commit plan: those are the plan's.
 
@@ -89,9 +88,9 @@ The agent writes the epic and its missing header lines; the user settles its dec
 
 A **story** is ready to run when all of these hold:
 
-- Its status is `todo`, and it has a priority, which only the user, the runner or the auditor sets ([who sets a priority](backlog.md#who-sets-a-priority)).
+- Its status is `todo`, and it has a priority, both its record's in the [store](backlog.md#story-state-files); only the user, the runner or the auditor sets a priority ([who sets a priority](backlog.md#who-sets-a-priority)).
 - Every story on its `after` list is `done`, and its `defer_until` date, if it has one, has passed.
-- For a story in an epic: the epic is in `ready/` with a **Priority:** line, and every epic on the epic's **Depends on:** line has landed.
+- For a story in an epic: the epic is in `ready/` and has a priority, and every epic on the epic's **Depends on:** line has landed.
 - For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
 
 ### A ready plan
@@ -118,7 +117,7 @@ A **story** is done when all of these hold:
 
 - Its plan's run has merged into `main` with `--no-ff` after a passing verify.
 - The plan and its run state are deleted.
-- The retro has run, was skipped by the gate, or was skipped by the story's `skipRetro` ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back.
+- The retro has run, was skipped by the gate, or was skipped because the story's record says so, as `npm run backlog -- skip-retro <id> on` sets it ([the loop](queues.md#the-loop), step 7). A retro or optimize failure is logged and does not hold the story back.
 
 An **epic** is done when every part of it is planned and its last story is done. It is then deleted, since the grammar pages and meta notes own the result, and each done story keeps naming it.
 

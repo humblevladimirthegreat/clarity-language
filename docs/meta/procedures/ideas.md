@@ -19,8 +19,8 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 | `docs/backlog/epics/refining/` | epics with a user decision still open ([Definition of Ready](planning.md#definition-of-ready)) | `REFINING` |
 | `docs/backlog/epics/ready/` | epics with no user decision open | `READY` |
 | `docs/backlog/rejected/` | ideas and epics turned down, kept as they were | `REJECTED` |
-| `docs/backlog/stories/` | stories not done, `<id>.md`, each beside its execution state, `<id>.state.json` | none |
-| `docs/backlog/done/` | done stories, each with its state file ([Definition of Done](backlog.md#definition-of-done)) | none |
+| `docs/backlog/stories/` | stories not done, `<id>.md`; a story's status, priority and run state are in the [store](backlog.md#story-state-files) | none |
+| `docs/backlog/done/` | done stories ([Definition of Done](backlog.md#definition-of-done)) | none |
 | `docs/plans/ready/` | plans written from a ready story, no phase started | `READY` |
 | `docs/plans/active/` | plans with a phase under way or stopped partway | `IN PROGRESS` |
 | `docs/plans/run-state/<plan>/` | a plan's run state: phase reports and unit notes | none |

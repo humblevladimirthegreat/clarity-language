@@ -4,7 +4,7 @@
 // (`Mutex`). Pure functions over a loaded backlog and plan text; no I/O, no CLI. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
 import { assertNever } from "./assert-never.ts";
-import { type Backlog, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
+import { type Backlog, explainNext, type NextResult, type Story, type StoryState, type StoryStatus, unblocks } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { covers } from "./plan-check.ts";
@@ -397,4 +397,15 @@ function clearStopAfter(run: QueueRun): RunnerSettings {
   const parsed = text === null ? null : parseSettings(text);
   if (parsed !== null && typeof parsed !== "string") run.deps.writeLimits(formatSettings({ ...parsed, stopAfter: null }));
   return run.refreshLimits();
+}
+
+/** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
+export function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
+  const passedOver = result.passedOver.flatMap((i) => {
+    const stories = i.stories.filter((s) => !inSlot.has(s.id));
+    return stories.length || !i.stories.length ? [{ ...i, stories }] : [];
+  });
+  if (!passedOver.length) return [];
+  // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
+  return explainNext({ story: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }

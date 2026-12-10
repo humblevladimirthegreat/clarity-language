@@ -13,9 +13,10 @@ import { spawn } from "node:child_process";
 import { appendFileSync, closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { type Backlog, cloudReadiness, loadBacklog, readStoryState, type Story } from "./backlog.ts";
+import { type Backlog, cloudReadiness, loadBacklog, type Story } from "./backlog.ts";
 import { allUnderWay, underWayNow } from "./backlog-queue.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { stateOf } from "./backlog-store-for.ts";
 import { storyFile } from "./plan-paths.ts";
 import type { GitResult, GitRun } from "./run-queue-procs.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
@@ -94,7 +95,7 @@ function underWay(root: string, backlog: Backlog, candidate: Story): Story[] {
   // A done story's record left behind (a landing that never removed it) holds nothing back: `underWayNow` counts open
   // stories only, as `pick` does.
   const cloud = new Set(cloudRecords(root).map((r) => r.id));
-  const ids = new Set(allUnderWay(underWayNow(backlog, lock, (s) => readStoryState(root, s.id), cloud)).map((s) => s.id));
+  const ids = new Set(allUnderWay(underWayNow(backlog, lock, (s) => stateOf(root, s.id), cloud)).map((s) => s.id));
   ids.delete(candidate.id);
   const stories = backlog.stories.filter((s) => ids.has(s.id));
   return exceptCloudHolders(stories, cloudHeldBy(root), candidate);

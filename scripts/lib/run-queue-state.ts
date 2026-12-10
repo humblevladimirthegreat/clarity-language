@@ -5,13 +5,11 @@
  * and which dirty paths a run may keep going past
  * (docs/meta/procedures/queues.md).
  */
-import { existsSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
-import { type Story, writeStory } from "./backlog.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
+import { isEditorNote, storyStateFile } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
@@ -40,7 +38,7 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
-  /** The conductor's resolved model for a phase step (`setSpentModel`); missing on other steps and older entries. */
+  /** The conductor's resolved model for a phase step; missing on other steps and older entries. */
   model?: string | undefined;
 };
 
@@ -66,24 +64,6 @@ export function validCeiling(n: number): boolean {
 }
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
-
-/**
- * Writes the carryover story of `parent` (`docs/meta/procedures/backlog.md#carryover-stories`): the parent's epic (none for a lone
- * parent) and priority, `from` and `after` naming the parent, and the planner's words as its body, with a lone
- * parent's **Design authority:** line, which a lone story needs to be ready. The parent's `reload` and `global` carry
- * over, since the rest of a part touches what its first plan touched. A taken id gets `-2`, `-3`, … Returns the story
- * and the repo-relative files written: its story file alone.
- */
-export function writeCarryover(root: string, parent: Story, carryover: Carryover): { story: Story; files: string[] } {
-  let id = carryover.id;
-  for (let n = 2; existsSync(storyFile(root, id)); n++) id = `${carryover.id}-${n}`;
-  const authority = parent.epic === null ? parent.body.match(/^\*\*Design authority:\*\*.*$/m)?.[0] : undefined;
-  const body = `${carryover.part.trim()}\n${authority ? `\n${authority}\n` : ""}`;
-  const marks = { ...(parent.reload ? { reload: true } : {}), ...(parent.global ? { global: true } : {}) };
-  const story: Story = { id, status: "todo", epic: parent.epic, priority: parent.priority, after: [parent.id], related: [], from: parent.id, size: null, defer_until: null, ...marks, body };
-  writeStory(root, story);
-  return { story, files: [relative(root, storyFile(root, id))] };
-}
 
 /** What the planner's budget and the plan budget check weigh: a phase's forecast price and the ceiling, both in 7-day points. */
 export type Limits = { phasePrice: number; ceiling: number };
@@ -186,7 +166,7 @@ export function storySpentLine(run: { id: string; spent?: StepCost[] | undefined
 
 const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
 
-/** The cost over every story whose state file records steps, and how many stories those are. */
+/** The cost over every story whose state records steps, and how many stories those are. */
 export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): string {
   const used = states.filter((t) => t.spent?.length);
   return `${totalText(used.flatMap((t) => t.spent!))} over ${storiesWord(used.length)}`;
@@ -250,32 +230,6 @@ export function phaseWave(p: RunPhase): number {
     default:
       return assertNever(p, "phase kind");
   }
-}
-
-/**
- * Whether a phase of `planPhases` is one to run: it has units, or says it has none, so its conductor does its work
- * alone. A folded `Done` bullet is not.
- */
-export function runnable(p: RunPhase): boolean {
-  switch (p.kind) {
-    case "units":
-    case "conductor":
-      return true;
-    case "folded":
-      return false;
-    default:
-      return assertNever(p, "phase kind");
-  }
-}
-
-/**
- * The phase to run next, of `phases` as `planPhases` gives them: the first `runnable` one whose name is not in
- * `finished`, only past `after` when the list holds it, else from the start; `undefined` when none is left. A phase
- * this story finished is never taken again (`runner-skips-finished-phases.md`).
- */
-export function nextPhase<P extends RunPhase>(phases: P[], finished: string[] = [], after?: string): P | undefined {
-  const at = after === undefined ? -1 : phases.findIndex((p) => p.name === after);
-  return phases.slice(at + 1).find((p) => runnable(p) && !finished.includes(p.name));
 }
 
 export type Outcome = "DONE" | "PARTIAL" | "BLOCKED";

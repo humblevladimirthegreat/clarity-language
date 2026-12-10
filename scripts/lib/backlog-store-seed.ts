@@ -1,0 +1,168 @@
+/**
+ * Test support: a backlog store in memory for a temp folder. `seedRoot` builds the records a test's stories and
+ * epics stand for, and provides the store for that folder, so that `storeFor(root)` (`backlog-store-for.ts`) gives
+ * it to the code under test. `seedState`, `seedPriority` and `seedDump` put a record in a state no test wants to
+ * reach command by command. The clock is fixed at `SEED_AT`, so every time a seeded store writes is that one, unless
+ * the seed names its own clock (`opts.now`), which the store keeps through every later seed.
+ */
+import type { Story, StoryState, StoryStatus } from "./backlog.ts";
+import { applyCommand, type Command } from "./backlog-commands.ts";
+import { type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
+import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
+import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
+import { type Life, parseRun, RunError } from "./run-queue-life.ts";
+
+/** The one time of a seeded store's clock: when every seeded record was created and every seeded priority set. */
+export const SEED_AT = "2026-01-02T03:04:05.000Z";
+
+/** A seeded store's options: `now` is the clock its commands are stamped with, in place of the fixed `SEED_AT`. */
+export type SeedOptions = { now?: () => Date };
+
+/** The records and events a seeded store starts from, as stored: nothing here is checked until it is read. */
+export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; events?: StoreEvent[] };
+
+const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+
+/**
+ * A memory store holding `dump` as it stands. The rules accept any record while the store is filled and parse from
+ * then on, so a record that is not valid is in the store and throws `StoreRecordError` when it is read.
+ */
+function build(dump: SeedDump, now: () => Date): BacklogStore {
+  let filled = false;
+  const rules: StoreRules<StoryRecord, EpicRecord, Command> = {
+    story: (id, value) => (filled ? parseStory(id, value) : (value as StoryRecord)),
+    epic: (file, value) => (filled ? parseEpic(file, value) : (value as EpicRecord)),
+    apply: applyCommand,
+  };
+  const whole: StoreDump = { version: STORE_VERSION, stories: dump.stories ?? {}, epics: dump.epics ?? {}, events: dump.events ?? [] };
+  const store = memoryStore(rules, whole, { now });
+  filled = true;
+  return store;
+}
+
+/** A seeded store: one object for a root from its first seed on, over a memory store a later seed replaces. */
+class SeededStore implements BacklogStore {
+  private inner: BacklogStore;
+  private readonly now: () => Date;
+
+  constructor(dump: SeedDump, opts: SeedOptions = {}) {
+    this.now = opts.now ?? (() => new Date(SEED_AT));
+    this.inner = build(dump, this.now);
+  }
+
+  /** Replaces the records and events with `dump`'s; the clock stays. */
+  refill(dump: SeedDump): void {
+    this.inner.close();
+    this.inner = build(dump, this.now);
+  }
+
+  story(id: string): StoryRecord | null {
+    return this.inner.story(id);
+  }
+
+  epic(file: string): EpicRecord | null {
+    return this.inner.epic(file);
+  }
+
+  all(): { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord> } {
+    return this.inner.all();
+  }
+
+  apply(command: Command, by: string): { ok: true; event: StoreEvent<Command> } | { ok: false; refusal: string } {
+    return this.inner.apply(command, by);
+  }
+
+  events(of?: Subject): StoreEvent<Command>[] {
+    return this.inner.events(of);
+  }
+
+  dump(): StoreDump {
+    return this.inner.dump();
+  }
+
+  close(): void {
+    this.inner.close();
+  }
+}
+
+/** The store seeded for `root`; throws when `root` has none, since only a seeded store can be refilled. */
+function seeded(root: string, what: string): SeededStore {
+  const found = storeFor(root);
+  if (!(found instanceof SeededStore)) throw new Error(`${what}: ${root} has no seeded store; call seedRoot or seedDump for it first`);
+  return found;
+}
+
+/** `life` checked as story `id`'s lifecycle; throws a `RunError` listing what is wrong with it. */
+function checkedLife(root: string, id: string, life: unknown): Life {
+  const parsed = parseRun(root, id, { id, spec: {}, life });
+  if (!parsed.ok) throw new RunError(parsed.problem);
+  return parsed.run.life;
+}
+
+function priorityOf(value: number | null | undefined, by: Who = "user", at: string = SEED_AT): Priority | null {
+  return value === null || value === undefined ? null : { value, by, at };
+}
+
+/**
+ * Seeds the backlog store of the temp folder `root` and provides it for that folder: a record per story, from its
+ * `status`, `priority` (set by `user`) and `skipRetro` with its state in `states`, and a record per epic file name
+ * in `epics`, with its priority. Every record is checked, so a seed no story can be in (a `todo` story with phases, a
+ * state for a story not listed) throws. Returns the store, which stays the folder's through later seeds. A seeded
+ * record's `created` and priority time are `SEED_AT` whatever `opts.now` is: that clock stamps only what commands write.
+ */
+export function seedRoot(root: string, stories: Story[], states: Record<string, StoryState> = {}, epics: Record<string, number | null> = {}, opts: SeedOptions = {}): BacklogStore {
+  const dump: Required<Pick<SeedDump, "stories" | "epics">> = { stories: {}, epics: {} };
+  for (const story of stories) {
+    if (Object.hasOwn(dump.stories, story.id)) throw new Error(`seedRoot: story ${story.id} is listed twice`);
+    const life = checkedLife(root, story.id, { ...(states[story.id] ?? {}), status: story.status });
+    const record: StoryRecord = { life, priority: priorityOf(story.priority), skipRetro: story.skipRetro === true, created: SEED_AT, staged: {} };
+    dump.stories[story.id] = parseStory(story.id, record);
+  }
+  const unlisted = Object.keys(states).filter((id) => !Object.hasOwn(dump.stories, id));
+  if (unlisted.length) throw new Error(`seedRoot: a state for ${unlisted.join(", ")}, which the stories do not list`);
+  for (const [name, value] of Object.entries(epics)) dump.epics[md(name)] = parseEpic(md(name), { priority: priorityOf(value), created: SEED_AT });
+  const store = new SeededStore(dump, opts);
+  provideStore(root, store);
+  return store;
+}
+
+/**
+ * Seeds the store of `root` with records and events as they stand, unchecked, and provides it: the way to a record
+ * that does not parse, a priority's `by` and `at`, or an event log. Returns the store.
+ */
+export function seedDump(root: string, dump: SeedDump, opts: SeedOptions = {}): BacklogStore {
+  const store = new SeededStore(dump, opts);
+  provideStore(root, store);
+  return store;
+}
+
+/**
+ * Replaces story `id`'s lifecycle in the store seeded for `root` with `state`, keeping its status, or taking
+ * `status`; the rest of its record stays, and a story with no record gets one. Throws for a lifecycle no story can
+ * be in, and for a root with no seeded store.
+ */
+export function seedState(root: string, id: string, state: StoryState, status?: StoryStatus): void {
+  const store = seeded(root, "seedState");
+  const dump = store.dump();
+  const record = store.story(id) ?? newStoryRecord(SEED_AT);
+  const life = checkedLife(root, id, { ...state, status: status ?? record.life.status });
+  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, { ...record, life }) }, epics: dump.epics, events: dump.events });
+}
+
+/**
+ * Sets the priority of a story or an epic in the store seeded for `root` as `by` set it at `at`, or takes it away
+ * (`null`), with no event; a subject with no record gets one.
+ */
+export function seedPriority(root: string, subject: Subject, value: number | null, by: Who, at: string = SEED_AT): void {
+  const store = seeded(root, "seedPriority");
+  const dump = store.dump();
+  const priority = priorityOf(value, by, at);
+  if (subject.kind === "story") {
+    const record = store.story(subject.id) ?? newStoryRecord(SEED_AT);
+    store.refill({ stories: { ...dump.stories, [subject.id]: parseStory(subject.id, { ...record, priority }) }, epics: dump.epics, events: dump.events });
+  } else {
+    const file = md(subject.id);
+    const record = store.epic(file) ?? newEpicRecord(SEED_AT);
+    store.refill({ stories: dump.stories, epics: { ...dump.epics, [file]: parseEpic(file, { ...record, priority }) }, events: dump.events });
+  }
+}

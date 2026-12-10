@@ -9,7 +9,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Backlog, loadBacklog, readStoryState, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
+import type { StoryFile } from "./backlog-files.ts";
+import { stateOf } from "./backlog-store-for.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -211,12 +213,12 @@ export function openRefill(backlog: Backlog, epic: string): Story | null {
   return refillStoriesOf(backlog, epic).find((s) => s.status !== "done") ?? null;
 }
 
-/** The outcome of standing epic `epic`'s newest done refill by its state's `at`, with the story's id; null when no done refill has one. */
+/** The outcome of standing epic `epic`'s newest done refill by its record's `at`, with the story's id; null when no done refill has one. */
 export function lastRefill(backlog: Backlog, epic: string): { id: string; at: string; written: number; auto: number } | null {
   return (
     refillStoriesOf(backlog, epic)
       .filter((s) => s.status === "done")
-      .map((s) => ({ id: s.id, refill: readStoryState(backlog.root, s.id).refill }))
+      .map((s) => ({ id: s.id, refill: stateOf(backlog.root, s.id).refill }))
       .filter((r): r is { id: string; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
       .map((r) => ({ id: r.id, ...r.refill }))
       .sort((a, b) => a.at.localeCompare(b.at))
@@ -237,9 +239,14 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
   return null;
 }
 
-/** The front matter of a refill story the writer adds for standing epic `epic`: no epic, no priority, `standing` naming it. */
+/** The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming it. */
+export function refillFileFront(epic: string): Omit<StoryFile, "id" | "body" | "done"> {
+  return { epic: null, standing: md(epic), after: [], related: [], size: 1, defer_until: null, kind: REFILL_KIND };
+}
+
+/** A refill story of standing epic `epic` as the backlog reads one just written: `refillFileFront`, `todo`, with no priority. */
 export function refillFront(epic: string): StoryFront {
-  return { status: "todo", epic: null, standing: md(epic), priority: null, after: [], related: [], size: 1, defer_until: null, kind: REFILL_KIND };
+  return { status: "todo", priority: null, ...refillFileFront(epic) };
 }
 
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */

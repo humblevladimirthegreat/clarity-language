@@ -7,7 +7,7 @@
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
  * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
- * runner. Passes: `--status` (it only reads the backlog, the state files and the lock), `--help` or `-h` anywhere after
+ * runner. Passes: `--status` (it only reads the backlog, its store and the lock), `--help` or `-h` anywhere after
  * the script (it prints the help and exits before any lock; the same for `run-story` and `runner-ui`), and any mention as an argument
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *

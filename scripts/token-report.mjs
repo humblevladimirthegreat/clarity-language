@@ -145,7 +145,6 @@ import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
-import { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } from "./lib/token-report-story.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -236,6 +235,14 @@ if (process.argv.includes("--help") || process.argv.includes("-h")) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
+
+// A story's run is read from the backlog store, and plain node cannot load the store's modules (their imports name
+// `.js` files that are `.ts` on disk). So tsx's loader is registered here, after the imports above that node loads
+// itself, and each module below is imported through it: the script runs the same under `node` and under `tsx`, and
+// every module is loaded once, so the views share one store.
+const { register } = await import("tsx/esm/api");
+register();
+const { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
 
 // ---------- report ----------
 
@@ -348,17 +355,15 @@ if (opts.metaReads) {
   const storyRole = (id) => run?.sessions.find((s) => s.id === id)?.role;
   const typeOf = (x) => (x.sub ? x.type || "unknown" : (storyRole(x.session) ?? roles.get(x.session) ?? "session"));
   // Loaded here, not at the top: no other view needs it. It resolves a `procedure` call's page with
-  // scripts/procedure.ts, whose imports plain node cannot load: tsx loads it.
-  const { tsImport } = await import("tsx/esm/api");
-  const { metaReadLines } = await tsImport("./lib/token-report-meta-reads.ts", import.meta.url);
+  // scripts/procedure.ts.
+  const { metaReadLines } = await import("./lib/token-report-meta-reads.ts");
   print(metaReadLines(all, { typeOf, mainRoot, top: opts.top }));
   process.exit(0);
 }
 
 if (opts.retro) {
-  // token-report-retro.ts reads the phase reports with run-queue-state.ts, which plain node cannot load: tsx loads it.
-  const { tsImport } = await import("tsx/esm/api");
-  const { retroLines, skippedStories } = await tsImport("./lib/token-report-retro.ts", import.meta.url);
+  // Loaded here, not at the top: no other view needs it.
+  const { retroLines, skippedStories } = await import("./lib/token-report-retro.ts");
   print(
     retroLines({
       run,

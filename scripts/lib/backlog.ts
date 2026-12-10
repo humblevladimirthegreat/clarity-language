@@ -1,22 +1,23 @@
 /**
  * The product backlog: stories and their epics, read from a checkout (`docs/meta/procedures/backlog.md`, *Stories*,
- * *The queue*, *Ready and next*). It reads and writes story files and their `.state.json`
- * execution state, decides which story is ready and which runs next, and checks the backlog for `npm test`. Every
+ * *The queue*, *Ready and next*). It joins the story files with the records of the checkout's store
+ * (`backlog-store-for.ts`), decides which story is ready and which runs next, and lists the backlog's problems. Every
  * function that reads files takes the checkout's root; the folders come from `plan-paths.ts`. No CLI.
  *
  * A story file is a JSON frontmatter block between `---` lines, then the body. A story's `epic` and `priority` may be
- * `null`: a lone story, and a story not ready yet. A story not done sits in `stories/`, a done one in `done/`; a missing
- * folder reads as holding no story.
+ * `null`: a lone story, and a story not ready yet. A story's status, priority and `skipRetro` and an epic's priority
+ * are in the store; a missing story folder reads as holding no story.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import { z } from "zod";
+import type { z } from "zod";
 
-import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, STORY_DIRS, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
-import type { MainCheckout } from "./checkouts.ts";
-import { PLAN_ID } from "./run-queue-state.ts";
+import { joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, validateFiles } from "./backlog-files.ts";
+import { recordsOf } from "./backlog-store-for.ts";
+import type { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -64,111 +65,63 @@ export type StoryFront = StoryLinks & {
   [extra: string]: unknown;
 };
 
-/** A story: its id (the file name without `.md`), its frontmatter and its body. */
-export type Story = StoryFront & { id: string; body: string };
+/**
+ * A story: its id (the file name without `.md`), its frontmatter and its body. `created` is when its file first reached
+ * main (an ISO time), where a record of the story gives it; no story file holds it.
+ */
+export type Story = StoryFront & { id: string; body: string; created?: string | null };
 
 // ---------------------------------------------------------------------------
-// The state file
-
-/** One phase's cost: its units, the window it used, and the conductor's model (missing on older entries). */
-export const phaseCostSchema = z.strictObject({
-  phase: z.string(),
-  units: z.number(),
-  delta: z.number(),
-  model: z.string().optional(),
-});
-
-/** One step's usage of the 7-day window and its dollar cost (`StepCost`, `run-queue-state.ts`). */
-export const stepCostSchema = z.strictObject({
-  step: z.string(),
-  points: z.number().nullable(),
-  usd: z.number().optional(),
-  shared: z.literal(true).optional(),
-  exit: z.number().optional(),
-  /** Set on a `retro` entry the retro gate (`retro-gate.ts`) skipped: why, as `small story, no incident` or `skipRetro`. */
-  skipped: z.string().optional(),
-  /** A phase step's conductor model (`setSpentModel`, `run-queue-life.ts`). */
-  model: z.string().optional(),
-});
+// A story's execution state
 
 /**
- * Why the runner stopped on a story; cleared when the story goes on. `parked`: a blocking decision, which the runner
- * passes over to run the other stories until the decision is settled.
+ * A story's execution state, every field optional: what any status may hold. `lifeSchema` (`run-queue-life.ts`) says
+ * which status holds which.
  */
-export const stopSchema = z.strictObject({ reason: z.string(), at: z.string(), parked: z.boolean().optional() });
-
-/** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
-export const refillSchema = z.strictObject({ at: z.string(), written: z.number(), auto: z.number() });
-
-/** Why a story waits for another: the hold a plan's footprint or its planner's `overlaps` makes, and the drift a phase finds. */
-export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
-
-/**
- * The story waits for story `by` to merge: its plan's footprint overlaps `by`'s on `paths` (`footprint`), or its
- * planner reported `overlaps` with those paths (`overlaps`), or the two branches' changes came to share `paths` after a
- * phase (`drift`), among `whys`; `at` is when it was held (an ISO date).
- */
-export const heldSchema = <const W extends readonly [string, ...string[]]>(whys: W) => z.strictObject({ by: z.string(), paths: z.array(z.string()), why: z.enum(whys), at: z.string() });
-
-/**
- * The last step of a merge that ended, in their order, so a resumed merge goes on from the step after it: a rebase onto
- * main whose verify is still owed (`unverified`: a resumed merge runs that verify first, with no rebase), the rebase
- * onto main with its verify done or not needed (`rebased`), the merge commit, the fold of the run state, and the
- * removal of the worktree and the branch. A rebase that main moved past again goes back from `rebased` to
- * `unverified` when its verify is owed.
- */
-export const MERGE_STEPS = ["unverified", "rebased", "merged", "folded", "cleaned"] as const;
-
-/**
- * A story's execution state, `<id>.state.json`, every field optional: what any status may hold. `lifeSchema`
- * (`run-queue-life.ts`) says which status holds which.
- */
-export const stateFileSchema = z.strictObject({
+export type StoryState = {
   /** Phase names as the plan gives them, set when the plan passes the plan check. */
-  phases: z.array(z.string()).optional(),
+  phases?: string[] | undefined;
   /** The next phase to run, and whether it was started before (`--rest`). */
-  phase: z.string().optional(),
-  rest: z.boolean().optional(),
+  phase?: string | undefined;
+  rest?: boolean | undefined;
   /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
-  trimmed: z.boolean().optional(),
+  trimmed?: boolean | undefined;
   /** Set when the planner called the story small and its plan is one phase with no carryover: it runs with no plan budget check. */
-  small: z.boolean().optional(),
-  costs: z.array(phaseCostSchema).optional(),
+  small?: boolean | undefined;
+  costs?: z.infer<typeof phaseCostSchema>[] | undefined;
   /**
    * The phases this story has finished, by the names the plan gives them, so a phase the conductor did not fold away
    * is never run again: each phase whose report said `DONE`, and a phase the plan no longer lists once the runner
    * moves past it.
    */
-  finished: z.array(z.string()).optional(),
-  merge: z.enum(MERGE_STEPS).optional(),
+  finished?: string[] | undefined;
+  merge?: (typeof MERGE_STEPS)[number] | undefined;
   /** Every step's usage, in the order the steps ran. */
-  spent: z.array(stepCostSchema).optional(),
+  spent?: z.infer<typeof stepCostSchema>[] | undefined;
   /** Every claude session the story started. */
-  sessions: z.array(z.string()).optional(),
-  stop: stopSchema.optional(),
+  sessions?: string[] | undefined;
+  stop?: z.infer<typeof stopSchema> | undefined;
   /** How many stops the runner recorded for the story, a cleared one too: a stop is an incident the retro gate reads. */
-  stops: z.number().optional(),
+  stops?: number | undefined;
   /** The id of the carryover story the planner handed back, when it handed one back. */
-  carryover: z.string().optional(),
-  refill: refillSchema.optional(),
-  held: heldSchema(HOLD_WHYS).optional(),
+  carryover?: string | undefined;
+  refill?: z.infer<typeof refillSchema> | undefined;
+  held?: z.infer<ReturnType<typeof heldSchema<typeof HOLD_WHYS>>> | undefined;
   /**
    * When the runner first took the story up (an ISO time, unique among the stories under way): the order of the
    * stories under way, kept across a reload and `--resume`, so a hold points to a story taken up earlier.
    */
-  takenUp: z.string().optional(),
+  takenUp?: string | undefined;
   /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
-  cloudLog: z.array(z.string()).optional(),
-});
-
-/** A story's execution state, `<id>.state.json`, as `stateFileSchema` reads and writes it. */
-export type StoryState = z.infer<typeof stateFileSchema>;
+  cloudLog?: string[] | undefined;
+};
 
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
  * **Depends on:** names, and its **Standing:** line (null for an epic that is not standing, or not in `ready/`).
+ * `created` is when its file first reached main (an ISO time), where a record of the epic gives it.
  */
-export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null };
+export type EpicInfo = { name: string; folder: "ready" | "refining" | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
 
 export type Backlog = {
   root: string;
@@ -209,7 +162,11 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
   return { front: front as Record<string, unknown>, body: src.slice(close + 5) };
 }
 
-/** Checks a frontmatter object against the story model, filling a left-out link list with `[]`; throws an Error naming the first problem. */
+/**
+ * Checks a frontmatter object against the story model, filling a left-out link list with `[]`; throws an Error naming
+ * the first problem. These hand checks, and `StoryFront`'s index signature, stay beside `parseStoryFile` because the
+ * watcher of a cloud run reads the run branch's story file with them, and that file still holds its status and priority.
+ */
 export function storyFront(raw: Record<string, unknown>): StoryFront {
   const fail = (what: string): never => {
     throw new Error(what);
@@ -248,9 +205,12 @@ export function storyFront(raw: Record<string, unknown>): StoryFront {
 const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"] as const;
 const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "parked", "kind", "standing", "audit", "opportunity"];
 
-/** A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body. */
+/**
+ * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.
+ * `created` is no key of a file and is left out.
+ */
 export function storyText(story: Story): string {
-  const { id: _id, body, ...rest } = story;
+  const { id: _id, body, created: _created, ...rest } = story;
   const front: Record<string, unknown> = {};
   for (const key of FRONT_KEYS) {
     const value = rest[key];
@@ -260,141 +220,6 @@ export function storyText(story: Story): string {
   for (const [key, value] of Object.entries(rest)) if (!(FRONT_KEYS as readonly string[]).includes(key)) front[key] = value;
   const text = body.endsWith("\n") || body === "" ? body : `${body}\n`;
   return `---\n${JSON.stringify(front, null, 2)}\n---\n${text}`;
-}
-
-/** Reads story `id`; throws an Error naming the file and the problem. */
-export function readStory(root: string, id: string): Story {
-  try {
-    return storyFromText(id, readFileSync(storyFile(root, id), "utf8"));
-  } catch (e) {
-    throw new Error(`story \`${id}\`: ${(e as Error).message}`);
-  }
-}
-
-/**
- * Writes a story file in the canonical shape, in the folder its status belongs in (`storyDir`), moving an existing
- * file and its state file there first; returns the paths they left, or none.
- */
-export function writeStory(root: string, story: Story): string[] {
-  const left = rehome(root, story.id, story.status);
-  writeFileSync(join(root, storyDir(story.status), `${story.id}.md`), storyText(story));
-  return left;
-}
-
-/**
- * Moves story `id`'s file and state file, where they exist, into the folder `status` belongs in, creating it; returns
- * the paths they left. A story with no file yet only gets its folder.
- */
-function rehome(root: string, id: string, status: StoryStatus): string[] {
-  const home = join(root, storyDir(status));
-  mkdirSync(home, { recursive: true });
-  const file = storyFile(root, id);
-  if (dirname(file) === home) return [];
-  const left: string[] = [];
-  for (const from of [file, storyStateFile(root, id)]) {
-    if (!existsSync(from)) continue;
-    renameSync(from, join(home, basename(from)));
-    left.push(from);
-  }
-  return left;
-}
-
-/**
- * Sets story `id`'s status, rewriting only the `status` value in its file. When the status crosses `done`, the story
- * file and its state file move to the folder that status belongs in (`storyDir`); returns the paths they left, for
- * the caller's commit, or none.
- */
-export function setStoryStatus(root: MainCheckout, id: string, status: StoryStatus): string[] {
-  if (!STORY_STATUSES.includes(status)) throw new Error(`story \`${id}\`: status \`${status}\` is not one of ${STORY_STATUSES.join(", ")}`);
-  const file = storyFile(root, id);
-  const text = readFileSync(file, "utf8");
-  const end = text.indexOf("\n---", 3);
-  const head = text.slice(0, end);
-  const field = /("status"\s*:\s*)"[^"]*"/g;
-  const count = head.match(field)?.length ?? 0;
-  if (count !== 1) throw new Error(`story \`${id}\`: frontmatter has ${count} \`status\` keys, not one`);
-  const next = head.replace(field, `$1"${status}"`) + text.slice(end);
-  storyFromText(id, next);
-  writeFileSync(file, next);
-  return rehome(root, id, status);
-}
-
-/** A priority as a file writes it: a plain decimal (`2`, `1.5`, `-1`), the only shape an epic's **Priority:** line reads. */
-const PRIORITY_TEXT = /^-?\d+(?:\.\d+)?$/;
-
-/** The problem with `priority` as a value to write, or null when it is null or a plain decimal number. */
-export function priorityProblem(priority: unknown): string | null {
-  if (priority === null) return null;
-  return typeof priority === "number" && Number.isFinite(priority) && PRIORITY_TEXT.test(String(priority)) ? null : "priority must be a plain decimal number, such as 2 or 1.5, or null";
-}
-
-/**
- * Sets story `id`'s priority (a number or null), rewriting only the `priority` value in its file; returns the
- * priority it had. Throws an Error naming the problem for a bad value or a file with no single `priority` key.
- */
-export function setStoryPriority(root: string, id: string, priority: number | null): number | null {
-  const problem = priorityProblem(priority);
-  if (problem) throw new Error(`story \`${id}\`: ${problem}`);
-  const file = storyFile(root, id);
-  const text = readFileSync(file, "utf8");
-  const was = storyFromText(id, text).priority;
-  const end = text.indexOf("\n---", 3);
-  const head = text.slice(0, end);
-  const field = /("priority"\s*:\s*)(?:null|-?[\d.eE+-]+)/g;
-  const count = head.match(field)?.length ?? 0;
-  if (count !== 1) throw new Error(`story \`${id}\`: frontmatter has ${count} \`priority\` keys, not one`);
-  const next = head.replace(field, `$1${priority === null ? "null" : String(priority)}`) + text.slice(end);
-  storyFromText(id, next);
-  writeFileSync(file, next);
-  return was;
-}
-
-/**
- * Sets story `id`'s `skipRetro` (`"skipRetro": true` when `on`, the key dropped when not), rewriting its file in the
- * canonical shape (`storyText`); returns whether it was set. Throws an Error naming the story for a file that does not check.
- */
-export function setStorySkipRetro(root: string, id: string, on: boolean): boolean {
-  const story = readStory(root, id);
-  const was = story.skipRetro === true;
-  const next: Story = { ...story };
-  if (on) next.skipRetro = true;
-  else delete next.skipRetro;
-  writeFileSync(storyFile(root, id), storyText(next));
-  return was;
-}
-
-function storyFromText(id: string, text: string): Story {
-  const { front, body } = parseStoryText(text);
-  return { ...storyFront(front), id, body };
-}
-
-/** Story `id`'s state `value` checked against `stateFileSchema`: the parsed state, or an Error naming the file (relative to `root`) and zod's issues as `path: message`. */
-function checkedState(root: string, id: string, value: unknown): StoryState {
-  const parsed = stateFileSchema.safeParse(value);
-  if (parsed.success) return parsed.data;
-  const issues = parsed.error.issues.map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`);
-  throw new Error(`${relative(root, storyStateFile(root, id))}: ${issues.join("; ")}`);
-}
-
-/** Story `id`'s execution state; `{}` when it has no state file yet. A file that is not JSON or that `stateFileSchema` refuses throws, naming it. */
-export function readStoryState(root: string, id: string): StoryState {
-  const file = storyStateFile(root, id);
-  if (!existsSync(file)) return {};
-  let data: unknown;
-  try {
-    data = JSON.parse(readFileSync(file, "utf8"));
-  } catch (e) {
-    throw new Error(`${relative(root, file)}: not JSON: ${(e as Error).message}`);
-  }
-  return checkedState(root, id, data);
-}
-
-/** Writes story `id`'s execution state, which `stateFileSchema` must accept, so the runner never writes a file it would refuse to read. */
-export function writeStoryState(root: MainCheckout, id: string, state: StoryState): void {
-  checkedState(root, id, state);
-  const file = storyStateFile(root, id);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 // ---------------------------------------------------------------------------
@@ -416,43 +241,6 @@ export function epicDependencies(root: string, epic: string): string[] {
   return line ? [...line.matchAll(/`([^`\s]+\.md)`/g)].map((m) => m[1]!) : [];
 }
 
-/** The number on epic `epic`'s **Priority:** line; null when it has none (not ready yet, never an error). */
-export function epicPriority(root: string, epic: string): number | null {
-  const m = headerLine(epicText(root, epic) ?? "", "Priority")?.match(/^\s*(-?\d+(?:\.\d+)?)\b/);
-  return m ? Number(m[1]) : null;
-}
-
-/**
- * Sets epic `epic`'s priority, returning the one it had. A number replaces the number on its **Priority:** line, keeping
- * any words after it, or adds the line after the **Status:** paragraph (after the title when there is none); null
- * removes the line. Throws an Error for a bad value or an epic with no file.
- */
-export function setEpicPriority(root: string, epic: string, priority: number | null): number | null {
-  const problem = priorityProblem(priority);
-  if (problem) throw new Error(`epic \`${epic}\`: ${problem}`);
-  const file = epicFile(root, epic);
-  if (file === null) throw new Error(`epic \`${epic}\`: no file in the epic folders`);
-  const text = readFileSync(file, "utf8");
-  const was = epicPriority(root, epic);
-  const lines = text.split("\n");
-  const at = lines.findIndex((l) => l.startsWith("**Priority:**"));
-  if (priority === null) {
-    // The line goes with the blank line after it, so the paragraphs around it keep one blank line between them.
-    if (at >= 0) lines.splice(at, lines[at + 1]?.trim() === "" ? 2 : 1);
-  } else if (at >= 0) {
-    const tail = lines[at]!.slice("**Priority:**".length).replace(/^\s*(?:-?\d+(?:\.\d+)?\b)?/, "");
-    lines[at] = `**Priority:** ${priority}${tail && !/^\s/.test(tail) ? " " : ""}${tail}`;
-  } else {
-    const status = lines.findIndex((l) => l.startsWith("**Status:**"));
-    let end = status >= 0 ? status : lines.findIndex((l) => l.startsWith("# "));
-    while (end >= 0 && end + 1 < lines.length && lines[end + 1]!.trim() !== "") end++;
-    if (end < 0) lines.unshift(`**Priority:** ${priority}`, "");
-    else lines.splice(end + 1, 0, "", `**Priority:** ${priority}`);
-  }
-  writeFileSync(file, lines.join("\n"));
-  return was;
-}
-
 /** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
 export function landed(root: string, epic: string): boolean {
   return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
@@ -469,6 +257,17 @@ export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): 
   if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return false;
   const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
   return info.folder === "ready" && !info.standing;
+}
+
+/** An epic a backlog does not list, read as `loadBacklog` reads one: its file, and its priority from its record. */
+function epicInfo(root: string, epic: string): EpicInfo {
+  const name = md(epic);
+  const file = epicFile(root, name);
+  const folder = !file ? null : relative(root, dirname(file)).replace(/\\/g, "/") === EPICS_READY_DIR ? "ready" : "refining";
+  const standing = folder === "ready" ? epicStanding(readFileSync(file!, "utf8")) : null;
+  const { epics } = recordsOf(root, [], [name]).records;
+  const record = Object.hasOwn(epics, name) ? epics[name]! : null;
+  return { name, folder, priority: record?.priority?.value ?? null, dependsOn: epicDependencies(root, name), standing, created: record?.created ?? null };
 }
 
 const AGENT_DECISIONS_HEADER = [
@@ -544,60 +343,25 @@ function decidedByAgentText(text: string): string | null {
   return at < 0 ? null : own.slice(at).trim();
 }
 
-function epicInfo(root: string, epic: string): EpicInfo {
-  const name = md(epic);
-  const file = epicFile(root, name);
-  const folder = !file ? null : relative(root, dirname(file)).replace(/\\/g, "/") === EPICS_READY_DIR ? "ready" : "refining";
-  const standing = folder === "ready" ? epicStanding(readFileSync(file!, "utf8")) : null;
-  return { name, folder, priority: epicPriority(root, name), dependsOn: epicDependencies(root, name), standing };
-}
-
 // ---------------------------------------------------------------------------
 // Loading
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-/** The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic. Never throws on content. */
+/**
+ * The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic, as the folder's
+ * files joined with the records of its store. A story's status, priority and `skipRetro` and an epic's priority come
+ * from the record. Never throws on content: a record that does not parse is a problem, and so is a file that still
+ * holds state of its own (`BacklogFiles.legacy`), which is read past. Throws what `storeFor` throws for a root with no
+ * store.
+ */
 export function loadBacklog(root: string): Backlog {
-  const backlog: Backlog = { root, stories: [], epics: new Map(), problems: [], unparsed: [], today: today() };
-  const seen = new Map<string, string>();
-  for (const folder of STORY_DIRS) {
-    const dir = join(root, folder);
-    const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
-    for (const file of files) {
-      const id = file.slice(0, -3);
-      const twin = seen.get(id);
-      if (twin !== undefined) {
-        backlog.problems.push(`story \`${id}\`: a file in both \`${twin}/\` and \`${folder}/\``);
-        continue;
-      }
-      seen.set(id, folder);
-      try {
-        const story = storyFromText(id, readFileSync(join(dir, file), "utf8"));
-        backlog.stories.push(story);
-        if (folder !== storyDir(story.status)) backlog.problems.push(`story \`${id}\`: status \`${story.status}\` belongs in \`${storyDir(story.status)}/\`, not \`${folder}/\` (move it and its state file with \`git mv\`)`);
-      } catch (e) {
-        backlog.problems.push(`story \`${id}\`: ${(e as Error).message}`);
-        backlog.unparsed.push(id);
-      }
-    }
-  }
-  // One order by file name across both folders, as a single folder's listing gives (`alpha-rest.md` before `alpha.md`).
-  const name = (s: Story): string => `${s.id}.md`;
-  backlog.stories.sort((a, b) => (name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0));
-  for (const story of backlog.stories) {
-    if (story.epic === null) continue;
-    const name = md(story.epic);
-    if (!backlog.epics.has(name)) backlog.epics.set(name, epicInfo(root, name));
-  }
-  const ready = join(root, EPICS_READY_DIR);
-  for (const name of existsSync(ready) ? readdirSync(ready).filter((f) => f.endsWith(".md")).sort() : []) {
-    if (backlog.epics.has(name)) continue;
-    const info = epicInfo(root, name);
-    if (info.standing) backlog.epics.set(name, info);
-  }
+  const files = loadFiles(root);
+  const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()]);
+  // A story whose record does not parse has no status to show, so it is left out as a file that does not parse is.
+  const unread = new Set(bad.filter((b) => b.subject.kind === "story").map((b) => b.subject.id));
+  const backlog = joinBacklog({ ...files, stories: files.stories.filter((s) => !unread.has(s.id)) }, records);
+  for (const { subject, problem } of bad) backlog.problems.push(`${subject.kind} \`${subject.id}\`: its record does not parse: ${problem}`);
+  for (const file of files.legacy) backlog.problems.push(`\`${file}\`: holds state that is the store's now (a story file's ${LEGACY_KEYS.map((key) => `\`${key}\``).join(", ")}, an epic's **Priority:** line); take it out of the file`);
+  backlog.unparsed.push(...unread);
   return backlog;
 }
 
@@ -665,7 +429,7 @@ export const PARKED_BLOCK = "parked: settle its Open decisions, then delete `par
  */
 export function storyParked(root: string, id: string): boolean {
   const file = storyFile(root, id);
-  return existsSync(file) && storyFromText(id, readFileSync(file, "utf8")).parked === true;
+  return existsSync(file) && parseStoryFile(id, readFileSync(file, "utf8"), false).file.parked === true;
 }
 
 /**
@@ -743,17 +507,17 @@ export function firstCommit(root: string, file: string, follow = false): number 
   return lines.length ? Number(lines[lines.length - 1]) : null;
 }
 
-/** `firstCommit`, asked once per file within one `next`. */
-function commitAges(root: string): (file: string, follow: boolean) => number | null {
-  const seen = new Map<string, number | null>();
-  return (file, follow) => {
-    if (!seen.has(file)) seen.set(file, firstCommit(root, file, follow));
-    return seen.get(file)!;
-  };
-}
-
 /** Older first; a file git has no commit of counts as newest. */
 const byAge = (a: number | null, b: number | null): number => (a ?? Infinity) - (b ?? Infinity) || 0;
+
+/**
+ * A story's or an epic's age for `byAge`, in seconds: its `created` time where that is set and a time, else its file's
+ * first commit, which `commit` asks git for.
+ */
+function ageOf(created: string | null | undefined, commit: () => number | null): number | null {
+  const at = created ? Date.parse(created) : NaN;
+  return Number.isNaN(at) ? commit() : at / 1000;
+}
 
 /** One story's line in an item's report. */
 export type StoryReport = { id: string; priority: number | null; status: StoryStatus; blocks: string[]; unblocks: number };
@@ -789,10 +553,13 @@ function storyReport(backlog: Backlog, story: Story, exclude?: (s: Story) => str
   return { id: story.id, priority: story.priority, status: story.status, blocks, unblocks: unblocks(backlog, story.id).length };
 }
 
-/** Stories tied on priority within an epic: a carryover, then the one that unblocks most, then the older file, then the id. */
-function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => number | null): (a: Story, b: Story) => number {
+/**
+ * Stories tied on priority within an epic: a carryover, then the one that unblocks most, then the older one by
+ * `created` (a story with none, or with one that is no time, counts as newest), then the id.
+ */
+function storyOrder(backlog: Backlog): (a: Story, b: Story) => number {
   const count = new Map(backlog.stories.map((s) => [s.id, unblocks(backlog, s.id).length]));
-  const age = (s: Story) => ages(storyFile(backlog.root, s.id), false);
+  const age = (s: Story) => ageOf(s.created, () => null);
   return (a, b) =>
     (a.priority ?? Infinity) - (b.priority ?? Infinity) ||
     Number(!a.from) - Number(!b.from) ||
@@ -803,7 +570,7 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
 
 /**
  * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
- * stories not done, and epics holding one) by priority, ties to the older first commit and then the name; for an epic,
+ * stories not done, and epics holding one) by priority, ties to the older one (`ageOf`) and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story, ranked by its stories; with none ready, it is passed over with
  * the reason `standing, nothing ready`. A refill story is a lone story, ranked by its own priority
@@ -813,21 +580,22 @@ function storyOrder(backlog: Backlog, ages: (file: string, follow: boolean) => n
 export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   const { exclude } = options;
   const open = backlog.stories.filter((s) => s.status !== "done");
-  const ages = commitAges(backlog.root);
-  const order = storyOrder(backlog, ages);
-  type Item = { kind: "epic" | "story"; name: string; priority: number | null; file: string | null; stories: Story[] };
+  // One answer per file within this call.
+  const commits = new Map<string, number | null>();
+  const order = storyOrder(backlog);
+  type Item = { kind: "epic" | "story"; name: string; priority: number | null; file: string | null; created: string | null; stories: Story[] };
   const items: Item[] = [];
   const epics = new Map<string, Item>();
   for (const s of open) {
     if (s.epic === null) {
-      items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), stories: [s] });
+      items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), created: s.created ?? null, stories: [s] });
       continue;
     }
     const name = md(s.epic);
     let item = epics.get(name);
     if (!item) {
-      const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
-      item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+      const info = backlog.epics.get(name);
+      item = { kind: "epic", name, priority: info?.priority ?? null, file: epicFile(backlog.root, name), created: info?.created ?? null, stories: [] };
       epics.set(name, item);
       items.push(item);
     }
@@ -835,11 +603,15 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   }
   for (const [name, info] of backlog.epics) {
     if (!info.standing || epics.has(name)) continue;
-    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), stories: [] };
+    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), created: info.created ?? null, stories: [] };
     epics.set(name, item);
     items.push(item);
   }
-  const age = (i: Item) => (i.file ? ages(i.file, i.kind === "epic") : null);
+  const firstOf = (file: string, follow: boolean): number | null => {
+    if (!commits.has(file)) commits.set(file, firstCommit(backlog.root, file, follow));
+    return commits.get(file)!;
+  };
+  const age = (i: Item) => ageOf(i.created, () => (i.file ? firstOf(i.file, i.kind === "epic") : null));
   items.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || byAge(age(a), age(b)) || a.name.localeCompare(b.name));
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
   const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };
@@ -895,82 +667,12 @@ export function explainNext(result: NextResult): string {
 // ---------------------------------------------------------------------------
 // Checks
 
-/** The backlog's problems as messages (`docs/meta/procedures/backlog.md#commands-and-checks`); a missing priority is not one. */
-export function validate(backlog: Backlog): string[] {
-  const out = [...backlog.problems];
-  const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
-  const lower = new Map<string, string>();
-  for (const id of [...known].sort()) {
-    if (!PLAN_ID.test(id)) out.push(`story \`${id}\`: the id is not a plan file name (lowercase letters, digits, \`-\` and \`_\`)`);
-    const twin = lower.get(id.toLowerCase());
-    if (twin) out.push(`story \`${id}\`: the id is not unique (\`${twin}\`)`);
-    lower.set(id.toLowerCase(), id);
-  }
-  for (const s of backlog.stories) {
-    const raw = readFrontId(backlog.root, s.id);
-    if (raw !== undefined && raw !== s.id) out.push(`story \`${s.id}\`: frontmatter \`id\` \`${String(raw)}\` does not match the file name`);
-    const links: [string, string[]][] = [
-      ["after", s.after],
-      ["related", s.related],
-      ["supersedes", s.supersedes ?? []],
-      ["from", s.from ? [s.from] : []],
-    ];
-    for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
-    if (s.status !== "done" && s.epic !== null && epicFile(backlog.root, s.epic) === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
-  }
-  out.push(...refillChecks(backlog));
-  out.push(...afterCycles(backlog));
-  return out;
-}
-
 /**
- * The refill rules on each story that is not done: a refill story has no epic and names a standing epic in `ready/`, no
- * other story has `standing`, and a standing epic has at most one refill story (`standing-epics.md#refill`).
+ * The backlog's problems as messages (`docs/meta/procedures/backlog.md#commands-and-checks`); a missing priority is not
+ * one. First the problems `backlog` was loaded with: a file or a record that does not parse, and a file that still
+ * holds state of its own. Then what the files alone show (`validateFiles`), read again from the checkout.
  */
-function refillChecks(backlog: Backlog): string[] {
-  const out: string[] = [];
-  const open = backlog.stories.filter((s) => s.status !== "done");
-  for (const s of open) {
-    if (s.kind !== "refill") {
-      if (s.standing !== undefined) out.push(`story \`${s.id}\`: only a refill story has standing`);
-      continue;
-    }
-    if (s.epic !== null) out.push(`story \`${s.id}\`: a refill story has no epic`);
-    if (s.standing === undefined) out.push(`story \`${s.id}\`: a refill story names its standing epic`);
-    else if (!epicInfo(backlog.root, s.standing).standing) out.push(`story \`${s.id}\`: standing names no standing epic in ready/`);
-  }
-  const openRefills = open.filter((s) => s.kind === "refill" && s.standing !== undefined);
-  for (const epic of [...new Set(openRefills.map((s) => s.standing!))]) {
-    const ids = openRefills.filter((s) => s.standing === epic).map((s) => s.id);
-    if (ids.length > 1) out.push(`story \`${ids[0]}\`: standing epic \`${epic}\` has more than one refill story not done: ${ids.map((id) => `\`${id}\``).join(", ")}`);
-  }
-  return out;
-}
-
-function readFrontId(root: string, id: string): unknown {
-  try {
-    return parseStoryText(readFileSync(storyFile(root, id), "utf8")).front.id;
-  } catch {
-    return undefined;
-  }
-}
-
-/** One message per cycle of `after` links, naming its stories in order. */
-function afterCycles(backlog: Backlog): string[] {
-  const after = new Map(backlog.stories.map((s) => [s.id, s.after]));
-  const state = new Map<string, "open" | "closed">();
-  const out: string[] = [];
-  const visit = (id: string, path: string[]): void => {
-    if (state.get(id) === "closed" || !after.has(id)) return;
-    if (state.get(id) === "open") {
-      const cycle = path.slice(path.indexOf(id));
-      out.push(`story \`${id}\`: \`after\` links form a cycle: ${[...cycle, id].join(" -> ")}`);
-      return;
-    }
-    state.set(id, "open");
-    for (const dep of after.get(id)!) visit(dep, [...path, id]);
-    state.set(id, "closed");
-  };
-  for (const id of [...after.keys()].sort()) visit(id, []);
-  return out;
+export function validate(backlog: Backlog): string[] {
+  const listed = new Set(backlog.problems);
+  return [...backlog.problems, ...validateFiles(loadFiles(backlog.root)).filter((message) => !listed.has(message))];
 }

@@ -4,8 +4,11 @@
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertNever } from "./assert-never.ts";
-import { loadBacklog, readStoryState, shownStop, type Backlog, type StoryState, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, shownStop, type Backlog, type StoryState, type StoryStatus } from "./backlog.ts";
+import { backupBehind } from "./backlog-store-backup.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { saveParts, type StorySpec } from "./run-queue-life.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
@@ -66,7 +69,8 @@ export type RunnerSlot = {
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,
  * and its `staleLine`), null otherwise; a reload clears it, as the new runner writes a fresh lock. `stopAfterFired` is
  * the lock's fired mark while the runner runs (the `stopAfter` story it has seen under way), null otherwise; a reload
- * keeps it.
+ * keeps it. `backupBehind` is how many snapshots of the backlog's store `origin` lacks, by the clone's own refs
+ * (`backupBehind`; no network): above 0 after a backup whose push failed or was refused, null with no snapshot yet.
  */
 export type RunnerStatus = {
   running: boolean;
@@ -88,6 +92,7 @@ export type RunnerStatus = {
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
+  backupBehind: number | null;
 };
 
 /** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
@@ -106,36 +111,60 @@ function stopOf(state: StoryState): StoryStop | null {
   return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
 }
 
+/** No reader of a state looks at the story file, so a record's lifecycle is wrapped with this in its place. */
+const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
+
+/**
+ * The state of each story in the store of `root`, read in one go: the function gives a story's lifecycle by its id,
+ * flat and without its status, and `{}` for a story with no record. Throws the store's error, which names the record,
+ * when a record does not parse, whether or not anyone asks for that story.
+ */
+export function storyStates(root: string): (id: string) => StoryState {
+  const records = storeFor(root).all().stories;
+  const states = new Map<string, StoryState>();
+  return (id) => {
+    let state = states.get(id);
+    if (!state) {
+      state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[id]!.life }).state : {};
+      states.set(id, state);
+    }
+    return state;
+  };
+}
+
 /**
  * The runner's status under `root`; `env` and `ppid` as `isRunning` takes them. `opts.backlog` is the backlog to read
  * the stories from, loaded from `root` when absent, so a caller that has loaded it already does not load it again.
+ * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
+ * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test.
  */
-export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog } = {}): RunnerStatus {
+export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
   const backlog = opts.backlog ?? loadBacklog(root);
+  const stateOf = storyStates(root);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
-    const state = readStoryState(root, id);
+    const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
     return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
-  const waiting = running ? waitingStories(backlog, inSlot, (s) => readStoryState(root, s.id)) : new Map<string, string>();
+  const waiting = running ? waitingStories(backlog, inSlot, (s) => stateOf(s.id)) : new Map<string, string>();
   const heldOff: RunnerSlot[] = backlog.stories
     .filter((s) => waiting.has(s.id))
     .map((spec) => {
-      const state = readStoryState(root, spec.id);
+      const state = stateOf(spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
       return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true, skipRetro: spec.skipRetro === true };
     });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
     if (!open(s.status)) continue;
-    const shown = shownStop(backlog, s, readStoryState(root, s.id));
+    const shown = shownStop(backlog, s, stateOf(s.id));
     const stop = shown ? stopOf({ stop: shown }) : null;
     if (stop) stops.push({ id: s.id, ...stop });
   }
@@ -147,7 +176,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const idle: RunnerSlot[] = backlog.stories
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
-      const state = readStoryState(root, spec.id);
+      const state = stateOf(spec.id);
       // A settled park (`shownStop` null) goes on at its phase like any idle story.
       if (shownStop(backlog, spec, state)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
@@ -174,6 +203,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     usage: latestUsage(mainCheckoutRoot(root) ?? root),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
+    backupBehind: (opts.backupBehind ?? backupBehind)(root),
   };
 }
 
@@ -225,6 +255,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * follows on its own line. One line per `stopNotes` follows the lock line (`stop at <time>`,
  * `stopping at <time>` once it has passed with the runner running, `stop after <id> (waiting)`, `stopping after <id>`), with
  * `now` the clock. The stale-code note follows on its own line when the lock has one (`runner code changed since launch …`), then
+ * the backup's line when `origin` lacks snapshots of the backlog's store (`backlog backup: origin is 2 snapshots behind`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), then, when stories are in the cloud,
  * one line for each (`cloudLines`).
  */
@@ -234,9 +265,19 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
     : "";
   const lockError = status.lockError ? `\nrunner lock: unusable: ${status.lockError}` : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
+  const backup = backupBehindText(status.backupBehind);
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}` : "";
   const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
-  return `${lockLine(status)}${lockError}${stops}${stale}${load}${cloud}`;
+  return `${lockLine(status)}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${cloud}`;
+}
+
+/**
+ * The backup's line for `behind` snapshots that `origin` lacks, or null when it lacks none or there is no snapshot:
+ * `backlog backup: origin is 2 snapshots behind`.
+ */
+function backupBehindText(behind: number | null): string | null {
+  if (behind === null || behind <= 0) return null;
+  return `backlog backup: origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`;
 }
 
 /** An ISO time's `HH:MM` in the machine's local time zone, as the log stamp gives it. */

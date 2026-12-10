@@ -4,11 +4,11 @@ import { describe, it } from "node:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { readStory, writeStory } from "./backlog.ts";
+import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
-import { addLone, world, limitsOf, type World } from "./run-queue-world.ts";
+import { addLone, world, limitsOf, type World, putStory } from "./run-queue-world.ts";
 import { QueueRun } from "../run-queue.ts";
 
 const REFUSED = "error: unable to write new index file";
@@ -71,7 +71,7 @@ function refillWorld(): { w: World; id: string } {
     return made;
   };
   const id = "opt-refill-2026-12-05";
-  writeStory(w.root, { ...refillFront("opt.md"), id, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+  putStory(w.root, { ...refillFront("opt.md"), id, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
   return { w, id };
 }
 
@@ -116,7 +116,10 @@ describe("run-queue writes on main", () => {
     w.usage = [10];
     const file = storyFile(w.root, "solo");
     const before = readFileSync(file, "utf8");
-    blockedPlanner(w, (cwd) => writeStory(cwd, { ...readStory(w.root, "solo"), body: `${readStory(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` }));
+    blockedPlanner(w, (cwd) => {
+      const story = parseStoryFile("solo", readFileSync(storyFile(cwd, "solo"), "utf8"), false).file;
+      writeStoryFile(cwd, { ...story, body: `${story.body}\n## Open decisions\n\nwhich spelling\n` });
+    });
     refusing(w, (cwd, args) => cwd === w.root && args[0] === "commit" && /in its body/.test(args[2] ?? ""));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const solo = w.story("solo");

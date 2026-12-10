@@ -3,12 +3,15 @@ import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
-import { storyText } from "./backlog.ts";
+import { loadBacklog, storyText } from "./backlog.ts";
+import { backlogRules } from "./backlog-commands.ts";
+import { loadFiles, parseStoryFile } from "./backlog-files.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { type Migration, migrateDryRun } from "./backlog-migrate.ts";
-import { STORE_VERSION } from "./backlog-store.ts";
+import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, type Migration, migrateDryRun, migrateWrite } from "./backlog-migrate.ts";
+import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 /** The time the migration's clock gives, which is no commit's time in either checkout. */
@@ -208,5 +211,296 @@ describe("migrateDryRun on a file found in two folders", () => {
     } finally {
       store.close();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// migrateWrite. Every database here is in the git folder of a temp repository of its own.
+
+const sh = (root: string, ...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
+const dbOf = (root: string): string => join(root, ".git", "backlog", "store.db");
+const dbFiles = (root: string): string[] => ["", "-wal", "-shm"].map((suffix) => dbOf(root) + suffix).filter((file) => existsSync(file));
+
+/** The backlog's working files under `root`, each path with its text. */
+function backlogTexts(root: string, rel = "docs/backlog"): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
+    const path = `${rel}/${entry.name}`;
+    if (entry.isDirectory()) Object.assign(out, backlogTexts(root, path));
+    else out[path] = readFileSync(join(root, path), "utf8");
+  }
+  return out;
+}
+
+/** A view that reads the backlog through the root's store: each story's status, priority and `skipRetro`, and each epic's priority. */
+const storyView: MigrateViews = (root) => {
+  const backlog = loadBacklog(root);
+  return {
+    stories: backlog.stories.map((s) => `${s.id} ${s.status} ${s.priority} ${s.skipRetro === true}`),
+    epics: [...backlog.epics].map(([name, epic]) => `${name} ${epic.priority}`),
+  };
+};
+
+/** A story file as `new` writes it: no status, no priority and no `skipRetro`. */
+const NEW_FILE = `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null }, null, 2)}\n---\nA story written after the store.\n`;
+
+/** Closes and forgets the store a migration left provided for `root`, then removes the folder. */
+function drop(root: string, made: boolean): void {
+  if (made) storeFor(root).close();
+  forgetStore(root);
+  rmSync(root, { recursive: true, force: true });
+}
+
+describe("migrateWrite on the fixture backlog", () => {
+  let fixture: LegacyFixture;
+  let outcome: MigrateOutcome;
+  let headBefore: string;
+  let textsBefore: Record<string, string>;
+  let textsAfter: Record<string, string>;
+
+  before(() => {
+    fixture = legacyFixture({ misfit: false, blocking: false });
+    writeFileSync(join(fixture.root, STORIES_DIR, "fresh.md"), NEW_FILE);
+    sh(fixture.root, "add", "-A");
+    sh(fixture.root, "commit", "-q", "-m", "fresh: a new story");
+    headBefore = sh(fixture.root, "rev-parse", "HEAD");
+    textsBefore = backlogTexts(fixture.root);
+    outcome = migrateWrite(fixture.root, { now, views: storyView });
+    textsAfter = backlogTexts(fixture.root);
+  });
+  after(() => drop(fixture.root, outcome?.did === "migrated"));
+
+  it("makes the database in the clone's git folder and says what it did", () => {
+    assert.equal(outcome.did, "migrated", outcome.lines.join("\n"));
+    assert.equal(outcome.code, 0);
+    assert.ok(existsSync(dbOf(fixture.root)));
+    assert.equal(storeVersion(dbOf(fixture.root)), STORE_VERSION);
+    assert.ok(outcome.lines.includes("records: 7 stories, 1 epics"), outcome.lines.join("\n"));
+    assert.ok(outcome.lines.includes(`made the store at ${dbOf(fixture.root)}: 7 stories, 1 epics`), outcome.lines.join("\n"));
+    assert.match(outcome.lines.at(-2)!, /^cut the moved values from 6 story file\(s\) and 1 epic\(s\) and deleted 2 state file\(s\), in commit [0-9a-f]{12}$/);
+    assert.equal(outcome.lines.at(-1), "`stories`, `epics` read the same before and after");
+  });
+
+  it("carries every value over: status, state file, priority with who and when, skipRetro and first commit", () => {
+    const store = storeFor(fixture.root);
+    assert.deepEqual(Object.keys(store.all().stories).sort(), [...Object.keys(fixture.stories), "fresh"].sort());
+    for (const [id, want] of Object.entries(fixture.stories)) {
+      const state = textsBefore[`${want.folder}/${id}.state.json`];
+      const record = store.story(id)!;
+      assert.deepEqual(record.life, { ...(state === undefined ? {} : (JSON.parse(state) as Record<string, unknown>)), status: want.status }, id);
+      assert.deepEqual(record.priority, want.priority, id);
+      assert.equal(record.skipRetro, want.skipRetro, id);
+      assert.equal(record.created, want.created, id);
+    }
+    assert.deepEqual(store.epic("paced.md"), { priority: fixture.epics["paced.md"]!.priority, created: fixture.epics["paced.md"]!.created });
+    assert.equal(store.epic("open.md"), null);
+    assert.deepEqual(store.events(), []);
+  });
+
+  it("carries a file with no status over as todo, with no priority", () => {
+    const fresh = storeFor(fixture.root).story("fresh")!;
+    assert.deepEqual([fresh.life, fresh.priority, fresh.skipRetro], [{ status: "todo" }, null, false]);
+    assert.equal(textsAfter[`${STORIES_DIR}/fresh.md`], NEW_FILE);
+  });
+
+  it("cuts the three keys from every story file and touches no other byte but a last key's comma", () => {
+    const moved = /^ {2}"(?:status|priority|skipRetro)": /;
+    const bare = (text: string): string[] => text.split("\n").filter((line) => !moved.test(line)).map((line) => line.replace(/,$/, ""));
+    let cut = 0;
+    for (const [path, text] of Object.entries(textsBefore)) {
+      if (!path.endsWith(".md") || !(path.startsWith(`${STORIES_DIR}/`) || path.startsWith(`${DONE_STORIES_DIR}/`))) continue;
+      const now = textsAfter[path]!;
+      const id = path.split("/").at(-1)!.slice(0, -3);
+      assert.deepEqual(parseStoryFile(id, now, false).legacy, [], path);
+      assert.deepEqual(bare(now), bare(text), path);
+      assert.ok(!now.split("\n").some((line) => moved.test(line)), path);
+      if (now !== text) cut++;
+    }
+    assert.equal(cut, 6);
+    // One file whole: the keys' lines are gone and every other line is as it was.
+    assert.equal(textsAfter[`${STORIES_DIR}/alpha.md`], textsBefore[`${STORIES_DIR}/alpha.md`]!.replace('  "status": "todo",\n', "").replace('  "priority": 2,\n', ""));
+    assert.deepEqual(loadFiles(fixture.root).legacy, []);
+  });
+
+  it("cuts the Priority line from every epic and deletes every state file", () => {
+    assert.equal(textsAfter[`${EPICS_READY_DIR}/paced.md`], textsBefore[`${EPICS_READY_DIR}/paced.md`]!.replace("**Priority:** 1.5\n", ""));
+    assert.equal(textsAfter[`${EPICS_REFINING_DIR}/open.md`], textsBefore[`${EPICS_REFINING_DIR}/open.md`]);
+    assert.deepEqual(Object.keys(textsBefore).filter((path) => path.endsWith(".state.json")).sort(), [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`]);
+    assert.deepEqual(Object.keys(textsAfter).filter((path) => path.endsWith(".state.json")), []);
+  });
+
+  it("commits exactly those paths on main in one commit", () => {
+    assert.equal(sh(fixture.root, "rev-list", "--count", `${headBefore}..HEAD`), "1");
+    assert.equal(sh(fixture.root, "rev-parse", "HEAD~1"), headBefore);
+    assert.equal(sh(fixture.root, "symbolic-ref", "--short", "HEAD"), "main");
+    const changed = Object.keys(textsBefore).filter((path) => textsAfter[path] !== textsBefore[path]).sort();
+    assert.deepEqual(sh(fixture.root, "diff", "--name-only", "--no-renames", headBefore, "HEAD").split("\n").sort(), changed);
+    assert.equal(changed.length, 9);
+    assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+  });
+
+  it("says a second run finds the store at the code's version, and changes nothing", () => {
+    const head = sh(fixture.root, "rev-parse", "HEAD");
+    const again = migrateWrite(fixture.root, { now, views: storyView });
+    assert.deepEqual([again.did, again.code], ["current", 0]);
+    assert.match(again.lines[0]!, /is at version 1, as this code is: nothing to do$/);
+    assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
+    assert.deepEqual(backlogTexts(fixture.root), textsAfter);
+  });
+});
+
+describe("migrateWrite refuses, changing nothing", () => {
+  /** Runs `migrateWrite` on a fixture and returns the outcome with whether any file under the root changed. */
+  function refusal(opts: Parameters<typeof legacyFixture>[0], more: Partial<MigrateWriteOptions> = {}, prepare: (root: string) => void = () => {}): { outcome: MigrateOutcome; same: boolean; db: string[] } {
+    const fixture = legacyFixture(opts);
+    try {
+      prepare(fixture.root);
+      const before = listing(fixture.root);
+      const outcome = migrateWrite(fixture.root, { now, views: storyView, ...more });
+      return { outcome, same: JSON.stringify(listing(fixture.root)) === JSON.stringify(before), db: dbFiles(fixture.root) };
+    } finally {
+      drop(fixture.root, false);
+    }
+  }
+  const LAST = "migrate --write refused: no database was written and no file changed";
+
+  it("with a cloud record and a run branch on the remote", () => {
+    const { outcome, same, db } = refusal({ misfit: false });
+    assert.deepEqual([outcome.did, outcome.code], ["refused", 1]);
+    assert.deepEqual(outcome.lines, [
+      "a story in the cloud would bring its old-format state back when it lands: planned",
+      "a run branch on origin would bring its old-format state back when it lands: origin/run/planned",
+      LAST,
+    ]);
+    assert.ok(same);
+    assert.deepEqual(db, []);
+  });
+
+  it("when one value cannot be carried over", () => {
+    const { outcome, same, db } = refusal({ blocking: false });
+    assert.deepEqual([outcome.did, outcome.code], ["refused", 1]);
+    assert.equal(outcome.lines[0], "could not carry over: 1");
+    assert.ok(outcome.lines[1]!.startsWith(`  ${STORIES_DIR}/misfit.state.json: `), outcome.lines[1]);
+    assert.equal(outcome.lines.at(-1), LAST);
+    assert.ok(same);
+    assert.deepEqual(db, []);
+  });
+
+  it("while another runner is alive", () => {
+    const { outcome, same, db } = refusal({ misfit: false, blocking: false }, { runnerAlive: () => true });
+    assert.equal(outcome.did, "refused");
+    assert.match(outcome.lines[0]!, /^a runner is alive in /);
+    assert.ok(same);
+    assert.deepEqual(db, []);
+  });
+
+  it("on a branch that is not main", () => {
+    const { outcome, same, db } = refusal({ misfit: false, blocking: false }, {}, (root) => void sh(root, "checkout", "-q", "-b", "run/else"));
+    assert.equal(outcome.did, "refused");
+    assert.match(outcome.lines[0]!, /is on `run\/else`, and the files are committed on `main`$/);
+    assert.ok(same);
+    assert.deepEqual(db, []);
+  });
+});
+
+describe("migrateWrite undoes a move that went wrong", () => {
+  /** Runs `migrateWrite` with `views` on the fixture and checks that the database is gone and git and the files are as they were. */
+  function undone(views: MigrateViews): MigrateOutcome {
+    const fixture = legacyFixture({ misfit: false, blocking: false });
+    try {
+      const head = sh(fixture.root, "rev-parse", "HEAD");
+      const before = backlogTexts(fixture.root);
+      const outcome = migrateWrite(fixture.root, { now, views });
+      assert.deepEqual([outcome.did, outcome.code], ["failed", 1], outcome.lines.join("\n"));
+      assert.equal(outcome.lines.at(-1), "migrate --write failed: the database was deleted and every file put back as it was");
+      assert.deepEqual(dbFiles(fixture.root), []);
+      assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
+      assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+      assert.deepEqual(backlogTexts(fixture.root), before);
+      return outcome;
+    } finally {
+      drop(fixture.root, false);
+    }
+  }
+
+  it("when a view reads differently after the move, naming the difference", () => {
+    let calls = 0;
+    const outcome = undone((root) => ({ ...storyView(root, new Date(NOW)), "next --count 10": ["1. alpha", calls++ ? "2. carried" : "2. audited"] }));
+    assert.deepEqual(outcome.lines, [
+      "`next --count 10` reads differently after the migration, at line 2: before `2. audited`, after `2. carried`",
+      "migrate --write failed: the database was deleted and every file put back as it was",
+    ]);
+  });
+
+  it("when a step fails after the commit", () => {
+    let calls = 0;
+    const outcome = undone((root) => {
+      if (calls++) throw new Error("the view broke");
+      return storyView(root, new Date(NOW));
+    });
+    assert.equal(outcome.lines[0], "reading the views after the move failed: the view broke");
+  });
+});
+
+describe("migrateWrite on a clone with nothing to move, or with a database", () => {
+  let root: string;
+  let made = false;
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "backlog-migrate-write-"));
+    sh(root, "init", "-q", "-b", "main");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) sh(root, "config", key!, value!);
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "fresh.md"), NEW_FILE);
+    sh(root, "add", "-A");
+    sh(root, "commit", "-q", "-m", "a story");
+    made = false;
+  });
+  afterEach(() => drop(root, made));
+
+  /** A database at `version` with one story record, closed. */
+  const database = (version: number): void => {
+    createStore(dbOf(root), backlogRules, { version, stories: { fresh: { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} } }, epics: {}, events: [] }, { version }).close();
+  };
+
+  it("makes an empty store when no file holds an old-format value", () => {
+    const head = sh(root, "rev-parse", "HEAD");
+    const outcome = migrateWrite(root, { now, views: storyView });
+    made = outcome.did === "empty";
+    assert.deepEqual([outcome.did, outcome.code], ["empty", 0], outcome.lines.join("\n"));
+    assert.deepEqual(outcome.lines, [`the backlog's files hold no status, priority or state file to move: made an empty store at ${dbOf(root)}`]);
+    assert.deepEqual(storeFor(root).all(), { stories: {}, epics: {} });
+    assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
+    assert.equal(sh(root, "rev-parse", "HEAD"), head);
+    assert.equal(sh(root, "status", "--porcelain"), "");
+  });
+
+  it("upgrades a store of an older version with the steps, when no runner is alive", () => {
+    database(STORE_VERSION);
+    const steps = { [STORE_VERSION]: (store: StoreUpgrade) => store.put({ kind: "story", id: "added" }, { by: "the step" }) };
+    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps, runnerAlive: () => false });
+    assert.deepEqual(outcome, { did: "upgraded", lines: [`upgraded the backlog store at ${dbOf(root)} from version ${STORE_VERSION} to ${STORE_VERSION + 1}`], code: 0 });
+    assert.equal(storeVersion(dbOf(root)), STORE_VERSION + 1);
+  });
+
+  it("leaves an older store alone while a runner is alive", () => {
+    database(STORE_VERSION);
+    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => true });
+    assert.deepEqual(outcome, { did: "refused", lines: [`the backlog store is at version ${STORE_VERSION} and this code is at version ${STORE_VERSION + 1}: a runner is alive, and it upgrades the store at its next reload`], code: 1 });
+    assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
+  });
+
+  it("reports an upgrade with no step as failed, the store as it was", () => {
+    database(STORE_VERSION);
+    const outcome = migrateWrite(root, { now, views: storyView, version: STORE_VERSION + 1, steps: {}, runnerAlive: () => false });
+    assert.deepEqual([outcome.did, outcome.code], ["failed", 1]);
+    assert.match(outcome.lines[0]!, /there is no upgrade step from store version/);
+    assert.equal(storeVersion(dbOf(root)), STORE_VERSION);
+  });
+
+  it("refuses a store newer than the code", () => {
+    database(STORE_VERSION + 1);
+    const outcome = migrateWrite(root, { now, views: storyView });
+    assert.deepEqual(outcome, { did: "refused", lines: [`the backlog store is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`], code: 1 });
   });
 });

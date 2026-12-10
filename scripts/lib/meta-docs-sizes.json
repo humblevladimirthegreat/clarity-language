@@ -18,9 +18,9 @@
     "docs/meta/mind-map.md": 1000,
     "docs/meta/orientation-style.md": 4550,
     "docs/meta/parser-pipeline.md": 1650,
-    "docs/meta/procedures/backlog.md": 7200,
+    "docs/meta/procedures/backlog.md": 8100,
     "docs/meta/procedures/cheat-sheets.md": 2200,
-    "docs/meta/procedures/cloud-runs.md": 4050,
+    "docs/meta/procedures/cloud-runs.md": 4200,
     "docs/meta/procedures/conducting.md": 18600,
     "docs/meta/procedures/drill-generation.md": 20900,
     "docs/meta/procedures/english-helper-eval.md": 850,
@@ -45,12 +45,12 @@
   "sections": {
     "AGENTS.md": {
       "## Tooling notes": 1928,
-      "### Grammar (learner-facing, `docs/grammar/`)": 2223
+      "### Grammar (learner-facing, `docs/grammar/`)": 2218
     },
     "docs/meta/procedures/drill-generation.md": {
-      "## Leak index": 1570,
+      "## Leak index": 1568,
       "### Beginner path": 3318,
-      "### Intermediate then Advanced": 7527
+      "### Intermediate then Advanced": 7525
     }
   }
 }

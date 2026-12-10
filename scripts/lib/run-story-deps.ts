@@ -4,15 +4,15 @@
 // `origin/main`, so every commit the runner makes lands on `run/<id>`. There is no settings file: the limits are the
 // text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
 // the mode itself: the payload's checks, the setup, the checkout, and the runner's single-story run.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { type Deps, QueueRun } from "../run-queue.ts";
 import { cloneCheckouts } from "./checkouts.ts";
-import { readStory } from "./backlog.ts";
+import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { lockDrift } from "./node-modules-sync.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
@@ -83,22 +83,23 @@ export function storyExists(root: string, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
 }
 
+/** Story `id`'s file in `root`, whatever state it holds or does not; null when there is none or it does not parse. */
+function storyFileOf(root: string, id: string): StoryFile | null {
+  try {
+    return parseStoryFile(id, readFileSync(storyFile(root, id), "utf8"), false).file;
+  } catch {
+    return null;
+  }
+}
+
 /** True when story `id` of `root` is marked cloud-safe (`"cloud": true`); a story file that does not parse is not. */
 export function storyCloudSafe(root: string, id: string): boolean {
-  try {
-    return readStory(root, id).cloud === true;
-  } catch {
-    return false;
-  }
+  return storyFileOf(root, id)?.cloud === true;
 }
 
 /** True when story `id` of `root` is a refill (its `kind` is `REFILL_KIND`); a story file that does not parse is not. */
 export function storyRefill(root: string, id: string): boolean {
-  try {
-    return readStory(root, id).kind === REFILL_KIND;
-  } catch {
-    return false;
-  }
+  return storyFileOf(root, id)?.kind === REFILL_KIND;
 }
 
 /** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */

@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { StoryState } from "./backlog.ts";
+import { stateOf } from "./backlog-store-for.ts";
 import { lineRole, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
@@ -14,7 +15,7 @@ import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-w
 /** One line of `full-runs.jsonl`, the old name of `RunLine`. */
 export type FullRunLine = RunLine;
 
-/** One session of a story's run, from its state file or its session records; `file` is its transcript, or null. */
+/** One session of a story's run, from its state or its session records; `file` is its transcript, or null. */
 export type StorySession = {
   id: string;
   file: string | null;
@@ -91,19 +92,33 @@ function runLines(file: string, id: string): RunLine[] {
 }
 
 /**
- * Story `id`'s run: its state (`stories/` or `done/`), its session records (`<id>.md` lines, and its optimization
- * applier's `opt-<id>.md` lines, of the main checkout's `tmp/state/full-runs.jsonl` and the run state's copy), each
- * session with its transcript found across `repoProjectDirs`, and its phase reports. A session with no transcript is
- * listed in `missing`. Throws when the story does not exist.
+ * Story `id`'s lifecycle (its phases, its `sessions`, its `spent`), from the backlog store of `mainRoot`. With no
+ * store to read (it cannot be opened, or the record cannot be read), the story's state file while one exists. With
+ * neither a store nor a state file it throws what the store threw, one line that says why there is none.
+ */
+function storyState(mainRoot: string, id: string): StoryState {
+  try {
+    return stateOf(mainRoot, id);
+  } catch (e) {
+    const stateFile = storyStateFile(mainRoot, id);
+    if (fs.existsSync(stateFile)) return JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState;
+    throw e;
+  }
+}
+
+/**
+ * Story `id`'s run: its state (`storyState`), its session records (`<id>.md` lines, and its optimization applier's
+ * `opt-<id>.md` lines, of the main checkout's `tmp/state/full-runs.jsonl` and the run state's copy), each session
+ * with its transcript found across `repoProjectDirs`, and its phase reports. A session with no transcript is listed
+ * in `missing`. Throws when the story does not exist, and when its state can be read from nowhere.
  */
 export function resolveStory(mainRoot: string, id: string, projects?: string): StoryRun {
   const file = storyFile(mainRoot, id);
   if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
-  // Read here, not with backlog.ts's readers, whose imports plain node cannot load (token-report.mjs runs under it).
+  // Only the epic is wanted of the story file, so its frontmatter is read here.
   const front = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(file, "utf8"))?.[1];
   const epic = front ? (JSON.parse(front) as { epic?: unknown }).epic : null;
-  const stateFile = storyStateFile(mainRoot, id);
-  const state = fs.existsSync(stateFile) ? (JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState) : {};
+  const state = storyState(mainRoot, id);
   const seen = new Set<string>();
   const fullRuns = [path.join(mainRoot, "tmp", "state", "full-runs.jsonl"), path.join(runStateDir(mainRoot, id), "full-runs.jsonl")]
     .flatMap((f) => runLines(f, id))
