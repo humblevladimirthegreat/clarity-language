@@ -49,7 +49,7 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 - A brief from `npm run brief` carries, under *Procedure*, the procedure sections its unit cites or matches, so your notes name no procedure page for the worker to open.
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
-- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
 <!-- /generated -->

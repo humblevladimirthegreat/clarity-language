@@ -47,7 +47,7 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - Move a tracked file with `git mv`, and fix every link to it in the same change.
 - Weighing options: dev effort is not a cost, and a second way to say the same thing is not a downside.
-- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
 - A hook counts your tool calls and, at 40 and every 10 after, reports your context.

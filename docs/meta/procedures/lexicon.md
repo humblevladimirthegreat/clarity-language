@@ -68,6 +68,7 @@ Never a seed:
 ### Labels and senses
 <!-- when: task=add-root, retitle-root, edit-senses, add-compound -->
 
+- **Your call:** settle a sense, alias or gloss choice (a sense collision included) without asking the user, and record it with a one-line reason where the work is tracked. Grammar decisions stay the user's.
 - **Concrete label:** the English word people use for the thing, not the Unicode name (*cupid*, not *heart with arrow*; *tongue-out*, not *face with tongue*). Flag rows follow [flag rows](#flag-rows). `convert-word` needs a CMU pronunciation for the label. Add a missing one to `CMU_OVERRIDES` in [`src/cmu-dict.ts`](../../../src/cmu-dict.ts) rather than bending the label.
 - **Multiword labels and glosses:** join the words with hyphens, never spaces: *gas-pump*, *black-pepper*, *wedding-dress*. This holds for concrete labels, compound glosses and aliases alike.
 - **Units:** a unit (*mile*, *foot*, *pound*), imperial ones included, is an abstract sense on an existing root (*mile* on `unoba`), not a new row.

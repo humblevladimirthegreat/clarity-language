@@ -45,6 +45,8 @@ Each sketch in a tips file carries one **Tier:** line:
 
 A cause key is stable and kebab-case: two retros that find the same cause use the same key.
 
+No sketch has a hook rewrite an agent's Bash command (`updatedInput`, such as prefixing `exec </dev/null`). A hook denies with a reason that names the alternative, or does the diagnosis itself (reads `/proc` rather than telling the agent to run `ps`).
+
 ### Unattended
 <a id="unattended"></a>
 

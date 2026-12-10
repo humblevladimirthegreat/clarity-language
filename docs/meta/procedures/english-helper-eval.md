@@ -9,7 +9,7 @@ For whoever runs a paid eval of the English helper. The free metrics, the workli
 ## Model eval (paid)
 <!-- when: task=run-eval; runs=english-helper-eval -->
 
-`npm run english-helper-eval -- --n 40 --seed 1` has a small model write the Ageben for a sample of checkpoint items from the helper prompt, with each item's own answers held out of the examples, and has a stronger model judge each draft that is neither an accepted answer nor a no-parse. The report gives the miss rate by level, compares self-contained and not-self-contained items, and lists the closest answer's unused words with their coverage label. Drafts and verdicts are cached by prompt, so a scoring fix reruns for free. It costs money: run it only when asked.
+`npm run english-helper-eval -- --n 40 --seed 1` has a small model write the Ageben for a sample of checkpoint items from the helper prompt, with each item's own answers held out of the examples, and has a stronger model judge each draft that is neither an accepted answer nor a no-parse. The report gives the miss rate by level, compares self-contained and not-self-contained items, and lists the closest answer's unused words with their coverage label. Drafts and verdicts are cached by prompt, so a scoring fix reruns for free. It costs money: run it only when asked, and then run the smallest eval that answers the question. Reuse stored drafts as the baseline rather than rerunning it (`--only`, paired with `--compare`), start with a small balanced subset (20 items is usually enough), extend only when the result is ambiguous, and report the cost.
 
 Run it every few rounds, or after a big grammar change, to check that *self-contained* still tracks real translation quality. If the two diverge, fix the metrics before going on.
 

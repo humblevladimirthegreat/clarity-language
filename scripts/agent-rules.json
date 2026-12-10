@@ -279,7 +279,7 @@
     },
     {
       "id": "zsh-quote-globs",
-      "text": "The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it.",
+      "text": "The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.",
       "agents": [
         "conductor",
         "researcher",
