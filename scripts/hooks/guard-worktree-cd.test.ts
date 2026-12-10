@@ -17,11 +17,11 @@ const hook = join(root, "scripts", "hooks", "guard-worktree-cd.mjs");
 const wt = join(root, "tmp", "worktrees", "u1");
 
 describe("guard-worktree-cd", () => {
-  it("refuses a bare cd into a worktree without agent_type or for conductor", () => {
+  it("refuses a bare cd into a worktree without agent_type or for phase-owner", () => {
     assert.ok(check(`cd ${wt}`, root, root));
     assert.ok(check(`cd ${wt} && git status`, root, root));
     assert.ok(check("cd tmp/worktrees/u1 && ls", root, root));
-    assert.ok(check(`cd ${wt}`, root, root, "conductor"));
+    assert.ok(check(`cd ${wt}`, root, root, "phase-owner"));
   });
 
   it("allows parentheses, worker types and a cd elsewhere", () => {

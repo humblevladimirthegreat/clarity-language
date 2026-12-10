@@ -18,7 +18,7 @@ const call = (tool_input: object) => JSON.stringify({ tool_input, session_id: "s
 
 describe("fable-override", () => {
   it("rewrites opus to fable and keeps every other input field", () => {
-    const input = { subagent_type: "worker", description: "unit A1", prompt: "Read your brief.", model: "opus" };
+    const input = { subagent_type: "worker", description: "leaf A1", prompt: "Edit the listed files.", model: "opus" };
     const res = run(call(input), "1");
     assert.equal(res.status, 0);
     const out = JSON.parse(res.stdout).hookSpecificOutput;

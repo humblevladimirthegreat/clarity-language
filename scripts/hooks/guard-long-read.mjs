@@ -4,13 +4,13 @@
  * Wired in .claude/settings.json. The Read tool's counterpart of the long-Markdown rule in
  * guard-long-output.mjs, with the same pages (under docs/, or AGENTS.md / TODO.md, of the checkout
  * the file is in) and the same LIMIT. Workers have read whole procedure pages they used two
- * sections of, and carried them for the rest of the unit (docs/meta/procedures/conducting.md,
+ * sections of, and carried them for the rest of their task (docs/meta/procedures/conducting.md,
  * step 2 of running with subagents).
  *
  * A Read that passes `limit` goes through, so a whole read stays possible on purpose. The main
  * session (no `agent_type` in the hook input) and the types in EXEMPT go through: `style-editor`
- * rewords whole lesson pages, and `conductor` reads the sections of conducting.md and runs.md that
- * its definition lists.
+ * rewords whole lesson pages, and `phase-owner` reads the sections of the procedure pages it
+ * follows.
  *
  * The refusal names the outline. For a page that opens with a task table it names the resolver
  * (`npm run -s procedure`) in its place.
@@ -26,7 +26,7 @@ import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg } from "./guard-long-output.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
-const EXEMPT = new Set(["style-editor", "conductor"]);
+const EXEMPT = new Set(["style-editor", "phase-owner"]);
 
 /** The refusal for this Read, or null when it may run. */
 export function refusal(toolInput, agentType, cwd, root) {

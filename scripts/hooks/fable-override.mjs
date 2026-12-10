@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook on Agent (and its old name, Task): run a unit's `opus` on `fable` while the
+ * PreToolUse hook on Agent (and its old name, Task): run a subagent's `opus` on `fable` while the
  * runner's `fableOverride` setting is on. Wired in .claude/settings.json.
  *
- * The runner's conductor launch (scripts/conduct.ts) sets `FABLE_OVERRIDE=1` in the conductor's
- * environment when the resolved `fableOverride` setting is on. Plans keep writing `opus` in their
- * unit agent lines, so turning the setting off brings Opus back for plans already written.
+ * The runner's phase-owner launch (scripts/conduct.ts) sets `FABLE_OVERRIDE=1` in the phase owner's
+ * environment when the resolved `fableOverride` setting is on. Phase owners keep writing `opus` for
+ * their subagents, so turning the setting off brings Opus back at once.
  *
  * With `FABLE_OVERRIDE=1` and `tool_input.model === "opus"`, prints a PreToolUse decision of
  * "allow" whose `updatedInput` is the same input with `model: "fable"`. Prints nothing (and the

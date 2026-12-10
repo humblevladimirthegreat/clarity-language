@@ -125,11 +125,11 @@ describe("guard-long-output: chained checks", () => {
     assert.deepEqual(longChecks("npm run outline -- x.md && npm run deps -- --over 1500"), []);
   });
 
-  it("blocks two in one subagent call, but not in the main session or a conductor", () => {
+  it("blocks two in one subagent call, but not in the main session or a phase owner", () => {
     const chained = "npm run verify -- --allow-generate && npm run grammar-check";
     assert.ok(chainBlocked(chained, "worker"));
     assert.ok(!chainBlocked(chained, undefined));
-    assert.ok(!chainBlocked(chained, "conductor"));
+    assert.ok(!chainBlocked(chained, "phase-owner"));
     assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
   });
 });

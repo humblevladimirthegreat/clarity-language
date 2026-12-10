@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PostToolUse hook on every tool: count a proposal subagent's tool calls and remind it of its call
- * cap. Wired in .claude/settings.json. A worker briefed with a cap of about 40 calls cannot count
+ * cap. Wired in .claude/settings.json. A worker told a cap of about 40 calls cannot count
  * its own calls, and workers have run to 60 and 90 (docs/meta/procedures/conducting.md, step 1).
  *
  * Counts only the agent types in COUNTED, keyed by the hook input's `agent_id`, in one small file
@@ -24,7 +24,7 @@ import { logFire } from "./fire-log.mjs";
 
 export const CAP = 40;
 export const STEP = 10;
-/** Agent types that run one proposal unit from a brief with a call cap. */
+/** Agent types that run one task with a call cap (a leaf or a specialist). */
 export const COUNTED = new Set(["worker", "checkpoint-writer"]);
 
 /** Context size, in tokens, at or past which the reminder says to stop at the next item boundary. */
@@ -150,8 +150,8 @@ export function reminder(n, context) {
     );
   }
   const head = known
-    ? `You have made ${n} tool calls; your context is about ${k}k; your brief's cap is about ${CAP}. `
-    : `You have made ${n} tool calls; your brief's cap is about ${CAP}. `;
+    ? `You have made ${n} tool calls; your context is about ${k}k; your cap is about ${CAP}. `
+    : `You have made ${n} tool calls; your cap is about ${CAP}. `;
   return (
     head +
     "Stop at the next item boundary, leave the tree green, and report done, **left:** (as steps), and files touched. " +

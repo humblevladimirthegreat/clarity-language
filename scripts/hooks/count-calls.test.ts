@@ -35,7 +35,7 @@ describe("count-calls", () => {
 
   it("counts only the proposal agent types", () => {
     assert.ok(COUNTED.has("worker") && COUNTED.has("checkpoint-writer"));
-    assert.ok(!COUNTED.has("Explore") && !COUNTED.has("conductor"));
+    assert.ok(!COUNTED.has("Explore") && !COUNTED.has("phase-owner"));
   });
   it("finds the transcript from agent_transcript_path, else from transcript_path and agent_id", () => {
     assert.equal(transcriptPath({ agent_transcript_path: "/x/a.jsonl", transcript_path: "/p/s.jsonl", agent_id: "q" }), "/x/a.jsonl");
@@ -80,7 +80,7 @@ describe("count-calls", () => {
   it("words the reminder by the context", () => {
     const today = reminder(CAP);
     assert.equal(reminder(CAP, null), today);
-    assert.match(today, /your brief's cap is about 40\. Stop at the next item boundary/);
+    assert.match(today, /your cap is about 40\. Stop at the next item boundary/);
     const under = reminder(CAP, 62_400);
     assert.equal(
       under,
@@ -90,9 +90,9 @@ describe("count-calls", () => {
         "then leave the tree green and report done, **left:** (as steps), **read:** (file ranges and what you found there) and files touched.",
     );
     const over = reminder(CAP + STEP, 120_000);
-    assert.match(over, /^You have made 50 tool calls; your context is about 120k; your brief's cap is about 40\. /);
+    assert.match(over, /^You have made 50 tool calls; your context is about 120k; your cap is about 40\. /);
     assert.ok(over.endsWith(today.slice(today.indexOf("Stop at the next item boundary"))));
-    assert.match(reminder(CAP, 100_000), /about 100k; your brief's cap/);
+    assert.match(reminder(CAP, 100_000), /about 100k; your cap/);
     assert.equal(reminder(CAP + 1, 5_000), null);
   });
 });

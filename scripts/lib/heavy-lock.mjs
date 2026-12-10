@@ -34,7 +34,7 @@
 // take it exclusive, `unit-worktree merge` and `english-helper-recall --wait` take it shared. A heavy
 // run never waits on it. Its re-run gets RECALL_LOCK_HELD=1; RECALL_LOCK_PATH names another file.
 // A harness lock, `<name>.lock` in the checkout's own git directory (holdHarnessLock), never its
-// owner's, so a unit worktree's run and its conductor's never block each other: `engine-diff` and
+// owner's, so a unit worktree's run and its phase owner's never block each other: `engine-diff` and
 // `sweep --diff` take theirs exclusive before the heavy lock (the order is fixed: the harness lock,
 // then the checkout lock, then a slot), record the run in a run file (recordHarnessRun), and their
 // `--wait` takes it shared, taking no heavy lock, so it blocks until the run ends and prints the run

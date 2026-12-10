@@ -35,7 +35,7 @@ describe("guard-long-read", () => {
   it("lets the main session and the exempt agent types read a long page whole", () => {
     assert.ok(!blocked({ file_path: long }, undefined));
     assert.ok(!blocked({ file_path: long }, "style-editor"));
-    assert.ok(!blocked({ file_path: long }, "conductor"));
+    assert.ok(!blocked({ file_path: long }, "phase-owner"));
   });
 
   it("judges a file in a worktree by its own checkout", () => {

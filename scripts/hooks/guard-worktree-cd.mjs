@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PreToolUse hook on Bash: refuse a bare `cd` into `<project>/tmp/worktrees/`
- * in the conductor's session, where the `cd` persists and moves the whole
+ * in the phase owner's session, where the `cd` persists and moves the whole
  * session into the worktree. Wired in .claude/settings.json. A statement that
  * starts with `cd` (not inside parentheses) whose target resolves under the
  * worktrees folder is refused unless the hook input's `agent_type` is one of

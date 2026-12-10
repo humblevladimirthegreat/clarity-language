@@ -4,7 +4,7 @@
  * `bash -c` / `sh -c` / `zsh -c`, the loop's own command line holds the pattern, so `pgrep -f`
  * matches the loop itself and it never ends before its timeout. Three such loops in one full run
  * held its critical path for about 21 minutes. Wired in .claude/settings.json; the worker rule is in
- * .claude/agents/worker.md (Working), the conductor's in .claude/agents/conductor.md.
+ * .claude/agents/worker.md (Working), the phase owner's in .claude/agents/phase-owner.md.
  *
  * Denied: a command that runs `pgrep` with an `-f` flag (`-f`, `-af`, `-fl`, …) and also holds a
  * `while` or `until` loop or a `-c` shell. A lone `pgrep -f` check passes.
@@ -31,8 +31,8 @@ export const REASON =
   "Denied: a wait loop on `pgrep -f`. The loop's own command line (and the Bash tool's shell) holds the " +
   "pattern, so `pgrep -f` matches itself and the loop runs until its timeout. Run the check in the " +
   "foreground instead (`npm run engine-diff -- --diff` takes about a minute; give it a 300000 ms Bash " +
-  "timeout), or start it with `run_in_background` and act on its completion notice. A conductor never " +
-  "waits on the start-of-phase save before it creates worktrees unless a wave unit runs engine-diff, " +
+  "timeout), or start it with `run_in_background` and act on its completion notice. A phase owner never " +
+  "waits on the start-of-phase save before it starts its leaves unless a leaf runs engine-diff, " +
   "and then runs that save in the foreground.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
