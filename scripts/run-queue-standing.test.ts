@@ -13,7 +13,7 @@ import { refillFront } from "./lib/backlog-standing.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
 import { storeFor } from "./lib/backlog-store-for.ts";
 import { seedPriority } from "./lib/backlog-store-seed.ts";
-import { storyOf, world, limitsOf, type World, type WorldOptions, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
+import { storyOf, world, limitsOf, type World, type WorldOptions, putStory, writeStoryFileOf, handoffWith } from "./lib/run-queue-world.ts";
 
 /** Story `id`'s file in the checkout at `root`, which holds none of its record. */
 function fileOf(root: string, id: string): StoryFile {
@@ -199,6 +199,32 @@ describe("run-queue standing epics", () => {
     );
     assert.deepEqual(w.story(id).refill, { at: "2026-12-05", written: 0, auto: 0 });
     assert.ok(w.lines.includes(`run-queue: the refill ${id} added no story; no audit`));
+  });
+
+  it("checks a refill phase's handoff against the Definition of Done under the epic's `## Refill`, so a handoff naming its items goes on", async () => {
+    const done = `${STANDING_EPIC}\n### Definition of Done\n\n- The scout's file for \`{story}\` is written.\n- The stories are written.\n`;
+    // Every handoff names both of the epic's Done items, D1 and D2, as left.
+    const run = async (epic: string): Promise<{ w: StandingWorld; exit: number }> => {
+      const w = standingWorld([], { phases: 2 });
+      const { makeWorktree } = w.deps;
+      w.deps.makeWorktree = (id) => {
+        const made = makeWorktree(id);
+        writeFileSync(join(w.deps.worktree(id), EPICS_READY_DIR, "opt.md"), epic);
+        return made;
+      };
+      w.handoffHook = (id, phase) => handoffWith(id, phase).replace("1. D1, the rest", "1. D1 and D2, the rest");
+      return { w, exit: await new QueueRun(w.deps, { resume: false }).run() };
+    };
+    const withDone = await run(done);
+    const id = withDone.w.refill;
+    assert.equal(withDone.exit, 0);
+    assert.deepEqual(withDone.w.phases, [`${id}:1`, `${id}:2`]);
+    assert.equal(withDone.w.story(id).status, "done");
+    // The same refill against an epic with no such list: the story has no Done item, and its handoff fails the check.
+    const without = await run(STANDING_EPIC);
+    assert.equal(without.exit, 3);
+    assert.deepEqual(without.w.phases, [`${id}:1`, `${id}:1:rest:fix`]);
+    assert.match(without.w.story(id).stop!.reason, /no `## Definition of Done` bullets/);
   });
 
   it("--status shows a standing epic with its refill state", () => {

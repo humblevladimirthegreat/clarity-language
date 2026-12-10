@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, relative, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
+import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, parseStoryText, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
@@ -32,7 +32,7 @@ import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-sl
 import { reloadCheck } from "./run-queue-reload.ts";
 import { formatPoints, modelFamily } from "./calculated-points.ts";
 import { phasePrice } from "./learned-prices.ts";
-import { handoffIssues } from "./handoff-check.ts";
+import { h2Sections, handoffIssues } from "./handoff-check.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -179,7 +179,30 @@ function handoffCheck(cwd: string, id: string): string[] {
   const story = join(cwd, STORIES_DIR, `${id}.md`);
   if (handoff === null) return [`there is no handoff at \`${PLANS_ACTIVE_DIR}/${id}.md\``];
   if (!existsSync(story)) return [`there is no story file \`${STORIES_DIR}/${id}.md\` to check the handoff against`];
-  return handoffIssues(cwd, handoff, readFileSync(story, "utf8"));
+  return handoffIssues(cwd, handoff, withRefillDone(cwd, id, readFileSync(story, "utf8")));
+}
+
+/**
+ * Story `id`'s text `text`, and for a refill story (a string `standing` front field) its standing epic's
+ * `### Definition of Done` bullets under `## Refill` as the story's `## Definition of Done`, with `{story}` read as
+ * `id`, so the handoff check sees the epic's Done items as the story's. A missing epic or list leaves the text as it is.
+ */
+function withRefillDone(cwd: string, id: string, text: string): string {
+  let standing: unknown;
+  try {
+    standing = parseStoryText(text).front.standing;
+  } catch {
+    return text;
+  }
+  const file = typeof standing === "string" ? epicFile(cwd, standing) : null;
+  if (file === null) return text;
+  const refill = h2Sections(readFileSync(file, "utf8")).get("Refill") ?? [];
+  const at = refill.findIndex((l) => /^###\s+Definition of Done\s*$/.test(l));
+  if (at < 0) return text;
+  const rest = refill.slice(at + 1);
+  const end = rest.findIndex((l) => /^#{3,}\s/.test(l));
+  const items = (end < 0 ? rest : rest.slice(0, end)).filter((l) => /^[-*] \S/.test(l)).map((l) => l.replaceAll("{story}", id));
+  return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;
 }
 
 /**
