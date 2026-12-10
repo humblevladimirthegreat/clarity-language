@@ -4,22 +4,45 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { loadBacklog, readStoryState } from "./backlog.ts";
+import { loadBacklog } from "./backlog.ts";
+import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 
-/** Whether an open story (status not `done`) has a stop on record, which `--resume` clears. */
+/**
+ * Whether an open story (one the backlog lists, status not `done`) has a stop on record, which `--resume` clears. The
+ * stops come from one read of every record in the store, so a record that does not parse throws the store's error.
+ */
 function hasStoppedStory(root: string): boolean {
-  return loadBacklog(root).stories.some((s) => s.status !== "done" && readStoryState(root, s.id).stop !== undefined);
+  const records = storeFor(root).all().stories;
+  return loadBacklog(root).stories.some((s) => {
+    const life = records[s.id]?.life;
+    return life !== undefined && life.status !== "done" && life.stop !== undefined;
+  });
+}
+
+/**
+ * Why a Resume under `root` starts nothing, or null when it may start: a record the store holds does not parse (the
+ * message names the record), or no open story has a stop. Any other failure to read the store is thrown.
+ */
+function resumeRefusal(root: string): string | null {
+  try {
+    return hasStoppedStory(root) ? null : "no story has a stop to resume";
+  } catch (e) {
+    // The store's own error class stays inside the store's modules, so it is known here by its name.
+    if (!(e instanceof Error) || e.name !== "StoreRecordError") throw e;
+    return `cannot resume: ${e.message}`;
+  }
 }
 
 /**
  * Starts the runner under `root` (with `--resume` when `o.resume`), detached, after the checks `npm run run-queue`
  * makes with no flags: the run keys come from the settings file. A Start passes `--skip-retro` when the file sets
  * `skipRetro`, which a launch without `--resume` would otherwise clear. A refusal returns the runner's message and
- * starts nothing; so does a Resume when no open story has a stop. `o.spawn` stands in for `node:child_process`'s in tests.
+ * starts nothing; so does a Resume when no open story has a stop, or when a record in the store does not parse, which
+ * the message names. `o.spawn` stands in for `node:child_process`'s in tests.
  * A spawn that throws, or returns no pid, is a failure. Its `error` event, which comes after `spawn` returns, is
  * written to the runner log, so a failed spawn never crashes the runner UI. After a spawn that succeeds, `o.lockDrift`
  * (`lockDrift` when not given) checks the checkout's node_modules: when it is out of step, the message says the launch
@@ -28,7 +51,8 @@ function hasStoppedStory(root: string): boolean {
 export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
   if (refusal !== null) return { ok: false, message: refusal };
-  if (o.resume && !hasStoppedStory(root)) return { ok: false, message: "no story has a stop to resume" };
+  const noResume = o.resume ? resumeRefusal(root) : null;
+  if (noResume !== null) return { ok: false, message: noResume };
   const env = { ...process.env };
   delete env[QUEUE_CHILD_ENV];
   delete env[QUEUE_RELOAD_ENV];

@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
 import type { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
-import { writeStory, writeStoryState, type StoryStatus } from "./backlog.ts";
+import type { Story, StoryState, StoryStatus } from "./backlog.ts";
+import { storyFileText, type StoryFile } from "./backlog-files.ts";
+import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
+import { seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
 import { setRunKeys } from "./run-queue-settings.ts";
@@ -24,9 +28,26 @@ function stubSpawn(): { spawn: typeof spawn; calls: Call[]; unrefs: () => number
   return { spawn: fake as unknown as typeof spawn, calls, unrefs: () => unrefs };
 }
 
-function addStory(root: string, id: string, status: StoryStatus): void {
-  writeStory(root, { id, body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] });
+function story(id: string, status: StoryStatus): Story {
+  return { id, body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] };
 }
+
+/**
+ * Makes `stories` the backlog of `root`: each one's file (in `done/` for a done story) and its record in the folder's
+ * store, with its lifecycle from `states`. Returns the store.
+ */
+function seedBacklog(root: string, stories: Story[], states: Record<string, StoryState> = {}): BacklogStore {
+  for (const s of stories) {
+    const done = s.status === "done";
+    const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${s.id}.md`), storyFileText({ ...s, done } as unknown as StoryFile));
+  }
+  return seedRoot(root, stories, states);
+}
+
+/** A running story's lifecycle with a stop on it. */
+const STOPPED: StoryState = { phases: ["one"], phase: "one", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
 
 describe("launchRunner", () => {
   let root = mainCheckout("");
@@ -35,6 +56,7 @@ describe("launchRunner", () => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-launch-")));
   });
   afterEach(() => {
+    forgetStore(root);
     rmSync(root, { recursive: true, force: true });
     root = mainCheckout("");
     for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
@@ -114,8 +136,7 @@ describe("launchRunner", () => {
 
   it("resumes with --resume when an open story has a stop", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    addStory(root, "stopped-one", "running");
-    writeStoryState(root, "stopped-one", { stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } });
+    seedBacklog(root, [story("plain", "todo"), story("stopped-one", "running")], { "stopped-one": STOPPED });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
@@ -126,12 +147,44 @@ describe("launchRunner", () => {
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    addStory(root, "plain", "todo");
-    addStory(root, "finished", "done");
-    writeStoryState(root, "finished", { stop: { reason: "an old stop", at: "2026-12-01T00:00:00Z" } });
+    seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["one"], phase: "one" } });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("counts a stop only on a story the backlog lists", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    // A record with a stop and no story file: the backlog has no such story to resume.
+    seedRoot(root, [story("no-file", "running")], { "no-file": STOPPED });
+    const stub = stubSpawn();
+    assert.deepEqual(launchRunner(root, { resume: true, spawn: stub.spawn }), { ok: false, message: "no story has a stop to resume" });
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("refuses a resume, naming the record, when a record in the store does not parse", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    const good = seedBacklog(root, [story("stopped-one", "running")], { "stopped-one": STOPPED }).dump();
+    seedDump(root, { stories: { ...good.stories, "bad-one": { life: "nope" } }, epics: good.epics });
+    const stub = stubSpawn();
+    const out = launchRunner(root, { resume: true, spawn: stub.spawn });
+    assert.equal(out.ok, false);
+    assert.match(out.message, /^cannot resume: the stored story bad-one is not valid: \S/);
+    assert.equal(out.pid, undefined);
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("throws a store failure that is not a record's on a resume", () => {
+    setRunKeys(root, { ceiling: null, stories: 2 });
+    const failing = {
+      all: () => {
+        throw new Error("the store cannot be read");
+      },
+    } as unknown as BacklogStore;
+    provideStore(root, failing);
+    const stub = stubSpawn();
+    assert.throws(() => launchRunner(root, { resume: true, spawn: stub.spawn }), /^Error: the store cannot be read$/);
     assert.equal(stub.calls.length, 0);
   });
 
