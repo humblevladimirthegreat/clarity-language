@@ -1485,5 +1485,417 @@
       "id": "phase-owners",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T23:03:15.440Z",
+    "by": "runner",
+    "command": {
+      "id": "calculated-points",
+      "kind": "reloaded"
+    },
+    "seq": 88,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:03:17.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:03:17.525Z",
+      "id": "code-doc-comments",
+      "kind": "taken-up"
+    },
+    "seq": 89,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:03:19.070Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 90,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:03:19.086Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "run-started"
+    },
+    "seq": 91,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:25:16.641Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "phase-started",
+      "session": "92e6e0ec-ad52-4492-98a0-db1ad915b638"
+    },
+    "seq": 92,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:25:18.371Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 16.71
+      },
+      "finished": "1",
+      "id": "code-doc-comments",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 43
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 16.71
+      }
+    },
+    "seq": 93,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:25:18.452Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "finishing"
+    },
+    "seq": 94,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:25:18.474Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:25:18.471Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "23008c9f5efcddb0a63cd3e0694cd439724a2db0",
+      "step": "retro",
+      "tip": "9d7e7ef8bfbc73b2793af056d9f157567c915f04"
+    },
+    "seq": 95,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:28:46.149Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.36
+      }
+    },
+    "seq": 96,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:28:46.167Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:28:46.163Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "23008c9f5efcddb0a63cd3e0694cd439724a2db0",
+      "step": "optimize",
+      "tip": "24dddf04f57363bbf2082972e3b1e9ca9faa0d38"
+    },
+    "seq": 97,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:29:29.483Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 98,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:29:29.502Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:29:29.495Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "23008c9f5efcddb0a63cd3e0694cd439724a2db0",
+      "step": "rebase",
+      "tip": "49dc0718bd55f0912ca356415e3ee7e15e813fe6"
+    },
+    "seq": 99,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:29:29.563Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:29:29.557Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "23008c9f5efcddb0a63cd3e0694cd439724a2db0",
+      "step": "rebase",
+      "tip": "e46ce7afc092d04d99ba5fa4693ef543b305a5d4"
+    },
+    "seq": 100,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:29:31.524Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:29:31.521Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "23008c9f5efcddb0a63cd3e0694cd439724a2db0",
+      "step": "verify",
+      "tip": "d15ddd90b0f22576ba5347569c2548b85397dd83"
+    },
+    "seq": 101,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:32:29.054Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 102,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:32:29.062Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "stopped",
+      "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree"
+    },
+    "seq": 103,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:35:15.991Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "stop-cleared"
+    },
+    "seq": 104,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:35:17.644Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:35:17.641Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "6c42125b9c54781da9256beebe34edeea4530aa7",
+      "step": "verify",
+      "tip": "6473cd03242c13c2480910d324b7bde80312612e"
+    },
+    "seq": 105,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:37:55.975Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 106,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:37:55.998Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:37:55.993Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "6c42125b9c54781da9256beebe34edeea4530aa7",
+      "step": "merge",
+      "tip": "6473cd03242c13c2480910d324b7bde80312612e"
+    },
+    "seq": 107,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:37:56.190Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:37:56.186Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "11197cc73c7f8ef389f10f3b0f8c729c2df417e9",
+      "step": "fold",
+      "tip": "6473cd03242c13c2480910d324b7bde80312612e"
+    },
+    "seq": 108,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:37:56.541Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:37:56.536Z",
+      "id": "code-doc-comments",
+      "kind": "step-begun",
+      "main": "11197cc73c7f8ef389f10f3b0f8c729c2df417e9",
+      "step": "cleanup",
+      "tip": "6473cd03242c13c2480910d324b7bde80312612e"
+    },
+    "seq": 109,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:37:56.752Z",
+    "by": "runner",
+    "command": {
+      "id": "code-doc-comments",
+      "kind": "done"
+    },
+    "seq": 110,
+    "subject": {
+      "id": "code-doc-comments",
+      "kind": "story"
+    }
   }
 ]
