@@ -58,7 +58,7 @@ You carry out the phase exactly as `conducting.md` says for the conductor (basel
 - A stop-and-alert finding or a blocking decision stops the run, and a phase past its budget or its time ends at the next unit boundary, as `runs.md#conductor` says: return `BLOCKED` or `PARTIAL`.
 - When a Bash call still fails after the classifier retries of *Repo rules*, stop and report it.
 - When your prompt names a report path, write the report to that file as your last tool call, then also return it as your final message. When it names none (you run as a subagent), only return it, through SubagentHandback when you have it. The runner treats a missing report as a failed phase.
-- The report holds the fields of `runs.md#phase-report` and nothing else, in about 150 words; on `BLOCKED` it ends with the `## Open decisions` section that page describes.
+- The report holds the fields of `runs.md#phase-report` and nothing else, in about 150 words; on `BLOCKED` it ends with the `## Open decisions` section that page describes. The runner parses that section into the story's park, one decision per numbered item, so number each decision and give each its **Recommendation:** line with its confidence.
 
 ## Harness
 
