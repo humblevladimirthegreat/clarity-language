@@ -457,14 +457,14 @@ z-Ahelan | [d-cereal-grain-x | g-some-amount] | v-see
 *Ahelan sees some number of grains.*
 :::
 
-**4.** `zudavalx g+3e0 vuzuvem.` (in talk that counts grain in thousands)
+**4.** `zudavalx g+3e0 vuzuvem.`
 
 ::: details Show answer
 🔊 `zudavalx grawamoyagel vuzuvem.`
 
 [z-truck-x | g-3e0] | v-exist
 
-*There are three trucks.* (exactly three, not ambient thousands)
+*There are three trucks.* (the ones place written out: the same three as a plain *three*)
 :::
 
 #### Pick one {#intermediate-pick-one}
@@ -493,16 +493,16 @@ The blank for *how much* of a quality sits on `/w/` as **`wrar`**; **`har`** is 
 
 #### What changes {#intermediate-what-changes}
 
-**1.** `zudavalx gragel vuzuvem.` / `zudavalx g+3e0 vuzuvem.`
+**1.** `zegelalx grawagel vehohel.` / `zegelalx g+4e3 vehohel.`
 
 ::: details Show answer
-[z-truck-x | g-three] | v-exist
+[z-cereal-grain-x | g-+-e3] | v-sit
 
-🔊 `zudavalx grawamoyagel vuzuvem.`
+🔊 `zegelalx grawageyahul vehohel.`
 
-[z-truck-x | g-3e0] | v-exist
+[z-cereal-grain-x | g-4e3] | v-sit
 
-The first is three trucks unless an ambient thousands stretch is in play; **`e0`** insists on ones.
+The first is a bare order of magnitude: thousands of grains, somewhere from 1000 to 9999, with the count left open. The mantissa `4` in **`4e3`** makes the second a count, exactly 4000 grains.
 :::
 
 ## See also
