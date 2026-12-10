@@ -1328,3 +1328,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /<</` or `conductor: bash /<</`
 - **Status:** trial
 - **Runs:**
+
+### OPT-050 End npm test's failure footer with a count
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-10, `5482e1da8`, `tips-from_backlog-store-switch.md` #2
+- **Cause:** a conductor ran a scoped `npm test … | tail -30`, the tail cut the first failure block, and nothing at the end said how many there were: it fixed one failure, committed, then found and fixed the second in a second round (about 65k weighted tokens, 2 minutes)
+- **Change:** `scripts/test.mjs` prints `testFailureClose` (`scripts/lib/build-output.ts`) last: `N failing tests in <files>; each is listed above (full output: <log>)`, or the failed shards when no test parsed
+- **Expected:** about 65k weighted tokens per run where a tail cuts a failure block
+- **Watch:** an agent that pipes `npm test` through `tail` and then fixes failures in two rounds with a commit between, or reruns the tests to see a failure the tail cut
+- **Harm:** a tool or agent that reads the footer's last line as a failure name or a rerun line
+- **Probe:** `conductor: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
+- **Status:** trial
+- **Runs:**

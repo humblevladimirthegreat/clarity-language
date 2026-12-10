@@ -15,6 +15,7 @@ The run cost $142.28 and 26.6M weighted tokens: planning 23 minutes ($15.48), P1
 ## Sketch
 
 1. **End `npm test`'s failure footer with a count.** In `scripts/test.mjs`, after the failure blocks, print one closing line: `N failing tests in <files>; each is listed above (full output: <log>)`. A `tail` then always keeps the count. `token-report-parse.ts` matches `^Failing tests` and `✖ failing`, and the new line matches neither. Confidence medium.
+   **Applied by the user, 2026-12-10, as OPT-050 (`5482e1da8`).**
    **Tier:** needs-user: it changes `npm test`'s default output; it adds no flag or mode **Probe:** `conductor: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
 
 **Not proposed**
