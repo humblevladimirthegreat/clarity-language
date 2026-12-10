@@ -21,7 +21,6 @@ import {
 } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { parsePlan } from "./brief-plan.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");

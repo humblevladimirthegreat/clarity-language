@@ -7,7 +7,7 @@ import path from "node:path";
 
 import type { StoryState } from "./backlog.ts";
 import { stateOf } from "./backlog-store-for.ts";
-import { lineRole, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
+import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
@@ -138,8 +138,7 @@ export function resolveStory(mainRoot: string, id: string, projects?: string): S
     return {
       id: sid,
       file: dir ? path.join(dir, `${sid}.jsonl`) : null,
-      // A phase line (schema 2's `phase`, or a schema 1 line with a phase and no role) shows as the conductor.
-      role: !line ? "unknown" : lineRole(line) === "phase" ? "conductor" : lineRole(line),
+      role: !line ? "unknown" : sessionRole(line),
       phase: line?.phase === undefined || line.phase === null ? null : String(line.phase),
       tag: line?.tag ?? null,
       start: line?.start ?? null,
@@ -174,13 +173,13 @@ export function storyTranscripts(run: StoryRun): Transcript[] {
 }
 
 /**
- * Each session a run line names, with its role; a `phase` line is `conductor`. Reads every line of the main checkout's
+ * Each session a run line names, with its role (`sessionRole`). Reads every line of the main checkout's
  * `tmp/state/full-runs.jsonl`; a session's first line with a known role gives it.
  */
 export function sessionRoles(mainRoot: string): Map<string, string> {
   const roles = new Map<string, string>();
   for (const line of readRunLines(path.join(mainRoot, "tmp", "state", "full-runs.jsonl"))) {
-    const role = lineRole(line) === "phase" ? "conductor" : lineRole(line);
+    const role = sessionRole(line);
     const had = roles.get(line.session);
     if (had === undefined || had === "unknown") roles.set(line.session, role);
   }
@@ -293,8 +292,8 @@ type Step = { entry: NonNullable<StoryState["spent"]>[number]; nth: number; sess
 const ms = (iso: string | null | undefined): number | null => (iso ? Date.parse(iso) : null);
 
 /**
- * Each session's step, by index into the story's `spent` (-1 when none fits): `planner` → `planning` (tag `trim` →
- * `trim`), `plan-checker` → `plan check`, `auditor` → `audit`, a conductor with phase P → `phase P`, `retro` →
+ * Each session's step, by index into the story's `spent` (-1 when none fits): a phase owner with phase P → `phase P`,
+ * an old run's `planner` → `planning` (tag `trim` → `trim`) and `plan-checker` → `plan check`, `auditor` → `audit`, `retro` →
  * `retro`, `optimization-applier` → `optimize`, `run-merger` → the `rebase…` step nearest after its start: the
  * first one from the last step known to have started by then (by its sessions' starts and its `before <id>.md
  * <step>` window reading).
@@ -303,7 +302,7 @@ export function sessionSteps(run: StoryRun, readings: Reading[] = []): Map<strin
   const spent = run.state.spent ?? [];
   const named = (s: StorySession): string | null => {
     if (s.role === "planner") return s.tag === "trim" ? "trim" : "planning";
-    if (s.role === "conductor" && s.phase) return `phase ${s.phase}`;
+    if (s.role === PHASE_OWNER && s.phase) return `phase ${s.phase}`;
     return ({ "plan-checker": "plan check", auditor: "audit", retro: "retro", "optimization-applier": "optimize" } as Record<string, string>)[s.role] ?? null;
   };
   const out = new Map<string, number>();
@@ -361,10 +360,25 @@ function sessionSpend(s: StorySession, analyses: StoryAnalysis[]) {
   return { weighted: own.reduce((n, a) => n + a.cost, 0), usd, models, minutes: minutes(start, end), found: own.length > 0 };
 }
 
+/** A session's subagents (leaves, specialists, searches) by agent type, each with its count and dollars: `worker ×2 $1.20 · Explore $0.10`; "" when it ran none. */
+export function subagentTypes(s: StorySession, analyses: StoryAnalysis[]): string {
+  const types = new Map<string, { n: number; usd: number | null }>();
+  for (const a of analyses) {
+    if (a.session !== s.id || !a.sub) continue;
+    const t = types.get(a.type || "agent") ?? { n: 0, usd: 0 };
+    types.set(a.type || "agent", { n: t.n + 1, usd: t.usd === null || a.usd === null ? null : t.usd + a.usd });
+  }
+  return [...types]
+    .sort(([, a], [, b]) => (b.usd ?? Infinity) - (a.usd ?? Infinity))
+    .map(([type, t]) => `${type}${t.n > 1 ? ` ×${t.n}` : ""} ${dollars(t.usd)}`)
+    .join(" · ");
+}
+
 /**
  * **Steps:** each `spent` step, in order, with its points (and its dollars when recorded), its share of the 7-day
  * window where a `before`/`after <id>.md <step>` reading pair brackets it (`windowDeltas`), and each session in it:
- * dollars beside the recorded `cost_usd`, weighted tokens, minutes, exit, model and tag. Sessions in no step close it.
+ * dollars beside the recorded `cost_usd`, weighted tokens, minutes, exit, model and tag, and under a phase owner its
+ * subagents by type (`subagentTypes`). Sessions in no step close it.
  */
 export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Reading[] = []): string[] {
   const spent = run.state.spent ?? [];
@@ -378,7 +392,7 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
   }
   const deltas = windowDeltas(readings).filter((d) => d.name.startsWith(`${run.id}.md `));
   const share = (step: Step): WindowDelta | undefined => deltas.filter((d) => d.name === `${run.id}.md ${step.entry.step}`)[step.nth];
-  const sessionLine = (s: StorySession): string => {
+  const sessionLines = (s: StorySession): string[] => {
     const sp = sessionSpend(s, analyses);
     const parts = [
       `${dollars(sp.found ? sp.usd : null)}${s.costUsd !== null ? ` (recorded ${dollars(s.costUsd)})` : ""}`,
@@ -388,7 +402,9 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
       ...(sp.models.length ? [sp.models.join("+")] : []),
       ...(s.tag ? [`tag ${s.tag}`] : []),
     ];
-    return `  ${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}: ${parts.join(" · ")}`;
+    const line = `  ${s.id.slice(0, 8)} ${s.role}${s.phase ? ` ${s.phase}` : ""}: ${parts.join(" · ")}`;
+    const under = s.role === PHASE_OWNER ? subagentTypes(s, analyses) : "";
+    return under ? [line, `    under it: ${under}`] : [line];
   };
   const out = ["## Steps", ""];
   for (const step of steps) {
@@ -402,9 +418,9 @@ export function stepLines(run: StoryRun, analyses: StoryAnalysis[], readings: Re
       ...(e.exit !== undefined ? [`exit ${e.exit}`] : []),
       ...(e.skipped ? [`skipped: ${e.skipped}`] : []),
     ];
-    out.push(`${e.step}: ${head.join(" · ")}`, ...step.sessions.map(sessionLine));
+    out.push(`${e.step}: ${head.join(" · ")}`, ...step.sessions.flatMap(sessionLines));
   }
-  if (loose.length) out.push(`${NO_STEP}:`, ...loose.map(sessionLine));
+  if (loose.length) out.push(`${NO_STEP}:`, ...loose.flatMap(sessionLines));
   if (run.missing.length) out.push("", `No transcript: ${run.missing.join(", ")}`);
   return out;
 }
@@ -458,14 +474,14 @@ const runCheckout = (checkout: string, id: string): boolean => {
 };
 
 /**
- * **Phases:** each phase's minutes (over all its conductor launches), its critical path (the conductor's own minutes,
+ * **Phases:** each phase's minutes (over all its phase owner's launches), its critical path (the owner's own minutes,
  * when none of its direct subagents ran, plus its slowest subagent's), and the minutes its checkouts waited on the
  * heavy lock: the `heavyRuns` rows of the run worktree or its unit worktrees asked within the phase's launches.
  */
 export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[]): string[] {
   const out = ["## Phases", ""];
   // Grouped by label, so a story's `"1"` and `"P1"` launches are one phase, named as its first launch spells it.
-  const label = (s: StorySession): string | undefined => (s.role === "conductor" ? phaseLabel(s.phase) : undefined);
+  const label = (s: StorySession): string | undefined => (s.role === PHASE_OWNER ? phaseLabel(s.phase) : undefined);
   const groups = [...new Set(run.sessions.flatMap((s) => label(s) ?? []))];
   for (const group of groups) {
     const launches = run.sessions.filter((s) => label(s) === group);
@@ -495,7 +511,7 @@ export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: 
     });
     const waited = heavy.reduce((n, h) => n + h.waitedMs, 0) / 60000;
     const ran = heavy.reduce((n, h) => n + h.ranMs, 0) / 60000;
-    const path_ = slowest ? `critical path ${mins(own + slowest.minutes)} (conductor ${mins(own)} + slowest unit ${mins(slowest.minutes)}, ${slowest.label})` : `critical path ${mins(own)} (conductor alone)`;
+    const path_ = slowest ? `critical path ${mins(own + slowest.minutes)} (owner ${mins(own)} + slowest subagent ${mins(slowest.minutes)}, ${slowest.label})` : `critical path ${mins(own)} (owner alone)`;
     const lock = heavy.length ? `heavy lock: waited ${waited.toFixed(1)} min over ${heavy.length} runs (ran ${mins(ran)})` : "heavy lock: no runs";
     const tries = launches.length > 1 ? ` · ${launches.length} launches` : "";
     out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock}`);

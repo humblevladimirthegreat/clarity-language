@@ -1,12 +1,12 @@
 // One session's subagents, from its transcripts in this repo's project folders, grouped by type (how many ran, their
-// dollars and output tokens, the model most of them used) and by the plan unit each worker ran.
+// dollars and output tokens, the model most of them used) and, for an old run, by the plan unit each worker ran.
 // Imports only modules plain node can load, as scripts/token-report.mjs does, so a script run from there can use it.
 import fs from "node:fs";
 import path from "node:path";
 
 import { listTranscripts, type Transcript, type Usage } from "./token-report-parse.ts";
 import { priceTranscript, repoProjectDirs } from "./token-report-story.ts";
-import { namesUnit } from "./token-report-unit-sizes.ts";
+import { namesUnit } from "./old-plans.ts";
 import type { AgentLine } from "./full-runs-line.ts";
 
 /** A session's subagents of one type: how many, their dollars (null when one has no price), output tokens and model. */
@@ -85,12 +85,12 @@ export function agentsByType(subs: PricedSubagent[]): AgentSummary[] {
   return out.sort((a, b) => (b.cost_usd ?? -1) - (a.cost_usd ?? -1) || a.type.localeCompare(b.type));
 }
 
-/** A planned unit's workers: how many, their dollars (null when none ran or one has no price), output tokens and model. */
+/** An old plan's unit's workers: how many, their dollars (null when none ran or one has no price), output tokens and model. */
 export type UnitCost = { id: string; workers: number; cost_usd: number | null; output_tokens: number; model: string | null };
 
 /**
  * Each unit of `ids`, in order: the subagents the session launched itself (not a subagent's own) whose description
- * names the unit (`namesUnit`, so a continuation `X2-B` counts toward `X2`). A unit no worker ran (the conductor did it)
+ * names the unit (`namesUnit`, so a continuation `X2-B` counts toward `X2`). A unit no worker ran (its conductor did it)
  * has 0 workers and null dollars.
  */
 export function unitCosts(subs: PricedSubagent[], ids: readonly string[]): UnitCost[] {
@@ -108,7 +108,7 @@ export function sessionAgents(session: string, mainRoot: string, projects?: stri
 }
 
 /**
- * The conductor's own dollars: the session's `cost_usd` less its subagents' (`agents`, priced from their transcripts);
+ * An old phase line's `conductor_usd`, for the backfill: the session's `cost_usd` less its subagents' (`agents`, priced from their transcripts);
  * absent when either is missing or a subagent is unpriced.
  */
 export function conductorUsd(cost: unknown, agents: unknown): Record<string, unknown> {

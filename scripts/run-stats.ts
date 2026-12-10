@@ -1,5 +1,6 @@
 /**
- * What the runs cost: dollars, 7-day points, dollars per phase, per unit and per line, overhead and outcomes, from
+ * What the runs cost: dollars, 7-day points, dollars per phase (per phase owner model, and an old run's per unit and
+ * conductor), per line, overhead and outcomes, from
  * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`.
  *
  *   npm run run-stats                                  every line
@@ -22,12 +23,11 @@ import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
 import { formatPoints } from "./lib/calculated-points.ts";
 import { phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
-import { phaseUnitIds, planPhases } from "./lib/old-plans.ts";
+import { phaseUnitIds, planAt, planPhases } from "./lib/old-plans.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
 import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
 import { agentsByType, conductorUsd, sessionSubagents, unitCosts } from "./lib/session-agents.ts";
 import { readHeavyRuns } from "./lib/token-report-story.ts";
-import { planAt } from "./lib/token-report-unit-shape.ts";
 import { history } from "./lib/usage-window-deltas.ts";
 
 const argv = process.argv.slice(2);
@@ -67,10 +67,12 @@ function format(s: RunStats): string[] {
     for (const [k, r] of Object.entries(ld.byKind)) out.push(`lines added, ${k}: ${kind(r)}`);
   } else out.push("lines added: none");
   if (ld.missing) out.push(`lines with no line counts: ${ld.missing}`);
-  for (const [model, p] of Object.entries(s.perPlannedUnit)) out.push(`dollars per planned unit, ${model}: ${dollars(p.perUnit)} (${p.units} units in ${p.phases} phases, ${dollars(p.dollars)})`);
+  for (const [model, o] of Object.entries(s.owners))
+    out.push(`phase owner dollars per phase, ${model}: ${dollars(o.perPhase)} (${o.phases} phases, ${o.handoffFixes} handoff fixes)`);
+  for (const [model, p] of Object.entries(s.perPlannedUnit)) out.push(`old runs, dollars per planned unit, ${model}: ${dollars(p.perUnit)} (${p.units} units in ${p.phases} phases, ${dollars(p.dollars)})`);
   for (const [model, u] of Object.entries(s.unitCosts))
-    out.push(`unit dollars, ${model}: ${u.units} units, mean ${dollars(u.mean)}, median ${dollars(u.median)}, p90 ${dollars(u.p90)}, ${u.continued} continued`);
-  for (const [model, c] of Object.entries(s.conductors)) out.push(`conductor dollars per phase, ${model}: ${dollars(c.perPhase)} (${c.phases} phases)`);
+    out.push(`old runs, unit dollars, ${model}: ${u.units} units, mean ${dollars(u.mean)}, median ${dollars(u.median)}, p90 ${dollars(u.p90)}, ${u.continued} continued`);
+  for (const [model, c] of Object.entries(s.conductors)) out.push(`old runs, conductor dollars per phase, ${model}: ${dollars(c.perPhase)} (${c.phases} phases)`);
   for (const f of s.forecasts) out.push(`forecast ${f.run} ${f.phase ?? f.step}: ${formatPoints(f.budget)} planned, ${f.actual === null ? "none" : formatPoints(f.actual)} actual (${dollars(f.usd)})`);
   for (const [role, counts] of Object.entries(s.outcomes).sort(([a], [b]) => a.localeCompare(b))) {
     const parts = Object.entries(counts)

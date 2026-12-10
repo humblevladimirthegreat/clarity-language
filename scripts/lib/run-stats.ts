@@ -72,7 +72,24 @@ function quantile(xs: number[], p: number): number {
   return s[lo]! + (s[Math.ceil(i)]! - s[lo]!) * (i - lo);
 }
 
-/** Per-model figures of a phase's units and conductor (`perPlannedUnit`, `unitCosts`, `conductors`). */
+/**
+ * Per phase owner model, the phase lines that name one (`owner_model`) with a `cost_usd`: their dollars, subagents
+ * included, over their phases, and how many were handoff fixes.
+ */
+export function ownerFigures(phaseLines: RunLine[]): RunStats["owners"] {
+  const owners: RunStats["owners"] = {};
+  for (const line of phaseLines) {
+    if (typeof line.owner_model !== "string" || !line.owner_model || !num(line.cost_usd)) continue;
+    const o = (owners[line.owner_model] ??= { phases: 0, dollars: 0, perPhase: null, handoffFixes: 0 });
+    o.phases++;
+    o.dollars += line.cost_usd;
+    o.perPhase = o.dollars / o.phases;
+    if (line.handoff_fix === true) o.handoffFixes++;
+  }
+  return owners;
+}
+
+/** Per-model figures of an old run's phase units and conductor (`perPlannedUnit`, `unitCosts`, `conductors`). */
 export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUnit" | "unitCosts" | "conductors"> {
   const perPlannedUnit: RunStats["perPlannedUnit"] = {};
   const conductors: RunStats["conductors"] = {};
@@ -146,11 +163,13 @@ export type RunStats = {
     byKind: Record<string, KindRate>;
     total: KindRate;
   };
-  /** Per conductor model, phase lines with `units_planned` and dollars: their dollars over their planned units. */
+  /** Per phase owner model (`owner_model`), phase lines with dollars: their dollars over their phases, and the handoff fixes among them. */
+  owners: Record<string, { phases: number; dollars: number; perPhase: number | null; handoffFixes: number }>;
+  /** Old runs: per conductor model, phase lines with `units_planned` and dollars: their dollars over their planned units. */
   perPlannedUnit: Record<string, { phases: number; units: number; dollars: number; perUnit: number | null }>;
-  /** Per unit model, the units of `units` records that a worker ran and that are priced: their dollars, spread and continuations. */
+  /** Old runs: per unit model, the units of `units` records that a worker ran and that are priced: their dollars, spread and continuations. */
   unitCosts: Record<string, UnitSpread>;
-  /** Per conductor model, phase lines with `conductor_usd`: the conductor's own dollars, apart from its subagents. */
+  /** Old runs: per conductor model, phase lines with `conductor_usd`: the conductor's own dollars, apart from its subagents. */
   conductors: Record<string, { phases: number; dollars: number; perPhase: number | null }>;
   forecasts: Forecast[];
   /** Per role, per outcome (`none` for a line with no outcome), the count of lines. */
@@ -316,6 +335,7 @@ export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
     dollarsPerPhaseAllIn: ratio(dollars, phaseLines.length),
     overheadShare: ratio(dollars - phaseDollars, dollars),
     linesPerDollar: { dollars: linedDollars, missing, byKind, total: kindRate(allAdded, allMoved, linedDollars) },
+    owners: ownerFigures(phaseLines),
     ...unitFigures(phaseLines),
     forecasts,
     outcomes,

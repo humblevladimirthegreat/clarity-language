@@ -58,15 +58,16 @@ import { dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  findPhase,
-  noWaveWords,
-  parsePlan,
   resolveSection,
   sameLinks,
   type LinkedSection,
-  type Plan,
-  type PlanUnit,
-} from "./lib/brief-plan.ts";
+} from "./lib/page-section.ts";
+import {
+  findPhase,
+  noWaveWords,
+  parsePlan, type Plan,
+  type PlanUnit
+} from "./lib/old-plans.ts";
 import { procedurePart } from "./lib/brief-procedure.ts";
 import { briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";

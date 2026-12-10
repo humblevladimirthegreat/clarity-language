@@ -1025,10 +1025,6 @@
     "hash": "109de19e1cb0",
     "reads": []
   },
-  "scripts/lib/plan-check.test.ts": {
-    "hash": "e2b8e255e3f9",
-    "reads": []
-  },
   "scripts/lib/plan-paths.test.ts": {
     "hash": "9aaacb4af2a2",
     "reads": []
@@ -1094,10 +1090,6 @@
   },
   "scripts/lib/run-queue-lines.test.ts": {
     "hash": "196b32964c08",
-    "reads": []
-  },
-  "scripts/lib/run-queue-main-writes.test.ts": {
-    "hash": "56f63c7814c5",
     "reads": []
   },
   "scripts/lib/run-queue-merge.test.ts": {

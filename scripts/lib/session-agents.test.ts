@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { sessionAgents, unitCosts, type PricedSubagent } from "./session-agents.ts";
+import { conductorUsd, sessionAgents, unitCosts, type PricedSubagent } from "./session-agents.ts";
 
 const MAIN_ROOT = "/work/fake-repo";
 const at = "2026-01-01T10:00:00.000Z";
@@ -76,5 +76,16 @@ describe("unitCosts", () => {
       { id: "Y1", workers: 1, cost_usd: null, output_tokens: 10, model: "claude-fable-5" },
       { id: "Z1", workers: 0, cost_usd: null, output_tokens: 0, model: null },
     ]);
+  });
+});
+
+describe("conductorUsd", () => {
+  it("gives an old phase line's conductor dollars only when the session and every subagent are priced", () => {
+    const agent = (cost_usd: number | null) => ({ type: "worker", count: 1, cost_usd, output_tokens: 0, model: null });
+    assert.deepEqual(conductorUsd(5, [agent(1.5), agent(2)]), { conductor_usd: 1.5 });
+    assert.deepEqual(conductorUsd(5, []), { conductor_usd: 5 });
+    assert.deepEqual(conductorUsd(5, [agent(1), agent(null)]), {});
+    assert.deepEqual(conductorUsd(undefined, [agent(1)]), {});
+    assert.deepEqual(conductorUsd(5, undefined), {});
   });
 });

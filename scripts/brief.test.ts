@@ -26,7 +26,7 @@ import {
   unitSize,
   unitWarnings,
 } from "./brief.ts";
-import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
+import { findPhase, parsePlan, type PlanUnit } from "./lib/old-plans.ts";
 import { NO_PROCEDURE, PROCEDURE_LIMIT_TOKENS, PROCEDURE_OPENER } from "./lib/brief-procedure.ts";
 import { BRIEF_RULES, briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";

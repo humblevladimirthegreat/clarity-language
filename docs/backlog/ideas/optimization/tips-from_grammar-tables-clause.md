@@ -1,7 +1,7 @@
 # Tips from the grammar-tables-clause run
 
 **Status:** IDEA, 2026-12-04. Written by the retro after `npm run run-queue` ran `grammar-tables-clause.md` (planner, plan check, phases P1 to P3, 2026-12-05 00:22 to 01:26).
-**Related:** [queues.md](../../../meta/procedures/queues.md#the-planner), [planner.md](../../../../.claude/agents/planner.md), [conductor.md](../../../../.claude/agents/conductor.md), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents)
+**Related:** [queues.md](../../../meta/procedures/queues.md#the-phase-owner), `.claude/agents/planner.md` and `.claude/agents/conductor.md` (both gone), [conducting.md](../../../meta/procedures/conducting.md#running-with-subagents)
 
 ## Problem
 

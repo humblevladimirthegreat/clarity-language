@@ -18,6 +18,7 @@ import {
   sessionSteps,
   stepLines,
   storyAnalyses,
+  subagentTypes,
   windowTranscripts,
   type HeavyRun,
   type StoryAnalysis,
@@ -27,7 +28,7 @@ import type { Reading } from "./usage-window-deltas.ts";
 
 const ID = "demo";
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
-/** Session ids: a revise planner, a trim planner, phase 1's conductor and its crashed first launch, a merger, a retro, an applier. */
+/** Session ids: a revise planner, a trim planner, phase 1's phase owner and its crashed first launch, a merger, a retro, an applier. */
 const S = { plan: "p0000000-1", trim: "t0000000-1", c1: "c1000000-1", crashed: "x0000000-1", merger: "m0000000-1", retro: "r0000000-1", applier: "a0000000-1" };
 
 /** A transcript from `from` to `to`: one API call at each end, `input` input tokens each, on `model`. */
@@ -140,13 +141,13 @@ describe("resolveStory", () => {
     const roles = Object.fromEntries(run.sessions.map((s) => [s.id, s.role]));
     assert.equal(roles[S.retro], "retro");
     assert.equal(roles[S.applier], "optimization-applier");
-    assert.equal(roles[S.c1], "conductor");
+    assert.equal(roles[S.c1], "phase-owner");
     assert.ok(!run.sessions.some((s) => s.id === "o0000000-1"));
     assert.equal(run.fullRuns.length, 7);
     assert.deepEqual(run.reports, [join(root, "tmp", "state", "full-runs", `${ID}-phase-1.md`)]);
   });
 
-  it("shows a schema 2 phase line as the conductor, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
+  it("shows a schema 2 phase line as the phase owner, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
     const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
     try {
       storyFileIn(root2, "stories", "two", null);
@@ -166,9 +167,9 @@ describe("resolveStory", () => {
       );
       const two = resolveStory(root2, "two", projects);
       const roles = Object.fromEntries(two.sessions.map((s) => [s.id, s.role]));
-      assert.deepEqual(roles, { "a0000000-2": "conductor", "b0000000-2": "conductor", "c0000000-2": "conductor", "d0000000-2": "conductor", "e0000000-2": "optimization-applier" });
-      // sessionRoles reads the same lines for every story: a schema 2 `phase` line is the conductor there too.
-      assert.equal(sessionRoles(root2).get("c0000000-2"), "conductor");
+      assert.deepEqual(roles, { "a0000000-2": "phase-owner", "b0000000-2": "phase-owner", "c0000000-2": "phase-owner", "d0000000-2": "phase-owner", "e0000000-2": "optimization-applier" });
+      // sessionRoles reads the same lines for every story: a schema 2 `phase` line is the phase owner there too.
+      assert.equal(sessionRoles(root2).get("c0000000-2"), "phase-owner");
       assert.equal(sessionRoles(root2).get("f0000000-2"), "planner");
       const phases = phaseLines(two, [], []).filter((l) => l.startsWith("phase "));
       assert.equal(phases.length, 2);
@@ -256,14 +257,14 @@ describe("resolveStory's state", () => {
 });
 
 describe("sessionRoles", () => {
-  it("gives each session of a run line its role, of any story, and a phase line as the conductor", () => {
+  it("gives each session of a run line its role, of any story, and a phase line as the phase owner", () => {
     const roles = sessionRoles(root);
     assert.equal(roles.get(S.plan), "planner");
     assert.equal(roles.get(S.merger), "run-merger");
     assert.equal(roles.get(S.applier), "optimization-applier");
     assert.equal(roles.get("o0000000-1"), "planner");
-    assert.equal(roles.get(S.c1), "conductor");
-    assert.equal(roles.get(S.crashed), "conductor");
+    assert.equal(roles.get(S.c1), "phase-owner");
+    assert.equal(roles.get(S.crashed), "phase-owner");
     assert.equal(roles.size, 8);
   });
 
@@ -330,7 +331,7 @@ describe("steps", () => {
     assert.match(planner, /planner: \$1\.00 \(recorded \$1\.00\) · 250k weighted · 10 min · exit 0 · claude-opus-5-5 · tag revise/);
     assert.ok(lines.indexOf(planner) === lines.indexOf("planning: 0 pts") + 1);
     assert.ok(lines.some((l) => /^phase 1: 2 pts · window 7d \+2, 5h –, 34 min$/.test(l)));
-    assert.ok(lines.some((l) => /x0000000 conductor 1: \$\? · no transcript/.test(l)));
+    assert.ok(lines.some((l) => /x0000000 phase-owner 1: \$\? · no transcript/.test(l)));
     assert.ok(lines.includes(`No transcript: ${S.crashed}`));
   });
 
@@ -359,7 +360,7 @@ describe("phaseLines", () => {
     assert.deepEqual(lines, [
       "## Phases",
       "",
-      'phase 1: 30 min · 2 launches · critical path 25 min (conductor 10 min + slowest unit 15 min, worker "unit u2") · heavy lock: waited 3.0 min over 2 runs (ran 2 min)',
+      'phase 1: 30 min · 2 launches · critical path 25 min (owner 10 min + slowest subagent 15 min, worker "unit u2") · heavy lock: waited 3.0 min over 2 runs (ran 2 min)',
     ]);
   });
 });
@@ -368,18 +369,32 @@ describe("sessionGapLines", () => {
   it("lists each stretch over the threshold in which none of the run's sessions ran, and none under it", () => {
     const lines = sessionGapLines(run, storyAnalyses(run), 2);
     assert.match(lines[0]!, /^  Between the run's sessions, in no transcript \(a hold, the queue, a relaunch\), over 2 min \(1\): /);
-    assert.deepEqual(lines.slice(1), ["  5.0 min  2026-01-01 10:15  after t0000000 planner, before c1000000 conductor 1"]);
+    assert.deepEqual(lines.slice(1), ["  5.0 min  2026-01-01 10:15  after t0000000 planner, before c1000000 phase-owner 1"]);
     assert.deepEqual(sessionGapLines(run, storyAnalyses(run), 10).slice(1), ["  none"]);
   });
 
+  it("lists a phase owner's subagents by type, with their count and dollars, the costliest first", () => {
+    const owner = { id: "o0000000-1", file: null, role: "phase-owner", phase: "1", tag: null, start: null, end: null, costUsd: null, exit: null };
+    const sub = (type: string, usd: number | null) => ({ session: owner.id, sub: true, type, usd }) as unknown as StoryAnalysis;
+    const analyses = [sub("worker", 1), sub("Explore", 0.1), sub("worker", 0.2), sub("style-editor", 0.5), { ...sub("", 0), sub: false } as StoryAnalysis];
+    assert.equal(subagentTypes(owner, analyses), "worker ×2 $1.20 · style-editor $0.50 · Explore $0.10");
+    assert.equal(subagentTypes(owner, [...analyses, sub("Explore", null)]), "Explore ×2 $? · worker ×2 $1.20 · style-editor $0.50");
+    assert.equal(subagentTypes(owner, []), "");
+  });
+
   it("ends a launch with no recorded end at its transcripts' last call, a worker's included", () => {
-    const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "conductor", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null });
+    const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "phase-owner", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null });
     const analysis = (sessionId: string, sub: boolean, start: string, lastAt: string) =>
       ({ session: sessionId, sub, depth: sub ? 1 : 0, type: sub ? "worker" : "", desc: sub ? "unit" : "", start: at(start), lastAt: at(lastAt), cost: 0, usd: 0, model: "claude-opus-5-5" }) as unknown as StoryAnalysis;
     const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: "phase 1", points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
     const analyses = [analysis("k0000000-1", false, "10:00", "10:04"), analysis("k0000000-1", true, "10:01", "10:12"), analysis("c2000000-1", false, "10:20", "10:30")];
-    assert.deepEqual(sessionGapLines(killed, analyses, 2).slice(1), ["  8.0 min  2026-01-01 10:12  after k0000000 conductor 1, before c2000000 conductor 1"]);
-    assert.ok(stepLines(killed, analyses).some((l) => /^  k0000000 conductor 1: \$0\.00 · 0 weighted · 12 min · exit \?/.test(l)));
+    assert.deepEqual(sessionGapLines(killed, analyses, 2).slice(1), ["  8.0 min  2026-01-01 10:12  after k0000000 phase-owner 1, before c2000000 phase-owner 1"]);
+    const steps = stepLines(killed, analyses);
+    const owner = steps.findIndex((l) => /^  k0000000 phase-owner 1: \$0\.00 · 0 weighted · 12 min · exit \?/.test(l));
+    assert.ok(owner >= 0);
+    // A phase owner's subagents are listed under it by type; a launch with none gets no such line.
+    assert.equal(steps[owner + 1], "    under it: worker $0.00");
+    assert.match(steps[owner + 2]!, /^  c2000000 phase-owner 1:/);
     assert.match(phaseLines(killed, analyses, [])[2]!, /^phase 1: 22 min · 2 launches · /);
   });
 });

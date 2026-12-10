@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { calculatedPoints } from "./calculated-points.ts";
 import type { RunLine } from "./full-runs-line.ts";
-import { linePoints, runStats, selectLines, tickToTick, unitFigures } from "./run-stats.ts";
+import { linePoints, ownerFigures, runStats, selectLines, tickToTick, unitFigures } from "./run-stats.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 describe("run stats", () => {
@@ -174,5 +174,29 @@ describe("run stats", () => {
       "opus-5-5": { units: 2, dollars: 4, mean: 2, median: 2, p90: 2.8, continued: 1 },
     });
     assert.deepEqual(got.conductors, { "opus-5-5": { phases: 1, dollars: 2, perPhase: 2 }, "fable-5-2": { phases: 1, dollars: 4, perPhase: 4 } });
+  });
+
+  it("reads an old run (planner, conductor dollars, planned units) beside a phase owner's run, each in its own figures", () => {
+    const old = { run_id: "old@x", story: "old", proposal: "old.md" };
+    const owned = { run_id: "new@y", story: "new", proposal: "new.md" };
+    const mixed: RunLine[] = [
+      line(0, 100, { ...old, role: "planner", step: "planning", cost_usd: 3, outcome: "done", phases_planned: 1, small: false }),
+      line(100, 200, { ...old, role: "phase", phase: "P1", step: "phase P1", cost_usd: 8, units_planned: 2, conductor_usd: 2, conductor_model: "opus", outcome: "done" }),
+      line(300, 400, { ...owned, role: "phase", phase: "P1", step: "phase P1", cost_usd: 12, owner_model: "opus", outcome: "handoff" }),
+      line(400, 420, { ...owned, role: "phase", phase: "P1", step: "phase P1", cost_usd: 1, owner_model: "opus", handoff_fix: true, outcome: "handoff" }),
+      line(420, 500, { ...owned, role: "phase", phase: "P2", step: "phase P2", cost_usd: 9, owner_model: "fable", outcome: "done" }),
+      line(500, 510, { ...owned, role: "phase", phase: "P3", step: "phase P3", owner_model: "fable", outcome: "parked" }),
+    ];
+    const s = runStats(mixed, []);
+    assert.equal(s.phases, 5);
+    assert.equal(s.dollars, 33);
+    assert.deepEqual(s.owners, {
+      opus: { phases: 2, dollars: 13, perPhase: 6.5, handoffFixes: 1 },
+      fable: { phases: 1, dollars: 9, perPhase: 9, handoffFixes: 0 },
+    });
+    assert.deepEqual(ownerFigures(mixed.slice(0, 2)), {}, "an old run names no owner");
+    assert.deepEqual(Object.values(s.conductors), [{ phases: 1, dollars: 2, perPhase: 2 }]);
+    assert.deepEqual(Object.values(s.perPlannedUnit), [{ phases: 1, units: 2, dollars: 8, perUnit: 4 }]);
+    assert.deepEqual(s.outcomes, { planner: { done: 1 }, phase: { done: 2, handoff: 2, parked: 1 } });
   });
 });

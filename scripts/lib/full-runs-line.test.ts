@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { lineRole, lineStory, phaseLabel, readRunLines, RUN_LINE_SCHEMA } from "./full-runs-line.ts";
+import { lineRole, lineStory, PHASE_OWNER, phaseLabel, readRunLines, RUN_LINE_SCHEMA, sessionRole } from "./full-runs-line.ts";
 
 describe("full-runs-line", () => {
   it("labels each phase spelling P<n>", () => {
@@ -30,6 +30,14 @@ describe("full-runs-line", () => {
     assert.equal(lineRole({ phase: "1" }), "phase");
     assert.equal(lineRole({ phase: 1 }), "phase");
     assert.equal(lineRole({}), "unknown");
+  });
+
+  it("gives a phase line's session the phase owner role, a new line's and an old conductor's alike", () => {
+    assert.equal(PHASE_OWNER, "phase-owner");
+    assert.equal(sessionRole({ role: "phase", phase: "P1" }), PHASE_OWNER);
+    assert.equal(sessionRole({ phase: "1" }), PHASE_OWNER);
+    assert.equal(sessionRole({ role: "planner" }), "planner");
+    assert.equal(sessionRole({}), "unknown");
   });
 
   it("gives a line's story: its own, else its proposal without .md and an applier's opt- prefix", () => {

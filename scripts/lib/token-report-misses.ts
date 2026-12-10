@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
-import { resolveSection } from "./brief-plan.ts";
+import { resolveSection } from "./page-section.ts";
 import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { type ProcedurePage, isSelectionError, parsePage, selectTasks } from "./procedure-sections.ts";
 import { isMetaPage, oneLine, procedureCall } from "./token-report-meta-reads.ts";

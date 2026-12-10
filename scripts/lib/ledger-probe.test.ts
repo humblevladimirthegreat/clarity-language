@@ -136,8 +136,8 @@ describe("matchProbe", () => {
     assert.deepEqual(matches("`conductor: edit src/**`"), []);
     assert.deepEqual(matches("`conductor: hook deny-prettier`"), []);
     assert.deepEqual(matches("`worker: hook read-cap`"), [], "a fire with no agent type passes no limit");
-    assert.deepEqual(matches("`conductor: report /Outcome/`"), ["report: - **Outcome:** done"]);
-    assert.deepEqual(matches("`worker: report /Outcome/`"), [], "phase reports are the conductor's");
+    assert.deepEqual(matches("`phase-owner: report /Outcome/`"), ["report: - **Outcome:** done"]);
+    assert.deepEqual(matches("`worker: report /Outcome/`"), [], "phase reports are the phase owner's");
   });
 });
 
@@ -183,22 +183,22 @@ describe("storyEvidence", () => {
       );
       const report = join(root, "s-phase-1.md");
       writeFileSync(report, "# Phase 1\n\n- **Outcome:** done\n");
-      const run = { sessions: [{ id: "s1", role: "conductor" }], reports: [report] } as unknown as StoryRun;
+      const run = { sessions: [{ id: "s1", role: "phase-owner" }], reports: [report] } as unknown as StoryRun;
       const call = (name: string, input: Record<string, string>) => ({ name, input });
       const analyses = [
         { session: "s1", sub: false, type: "", toolCalls: [call("Bash", { command: `cd ${root} && cat docs/a.md` }), call("Read", { file_path: join(root, "src", "b.ts") })] },
         { session: "s1", sub: true, type: "worker", toolCalls: [call("Edit", { file_path: join(root, "tmp/worktrees/run.X1/src/c.ts") }), call("Grep", { pattern: "x" })] },
       ] as unknown as Analysis[];
       assert.deepEqual(storyEvidence(run, analyses, root), {
-        agentTypes: ["conductor", "worker"],
+        agentTypes: ["phase-owner", "worker"],
         hooks: [
           { hook: "deny-prettier", agentType: "worker" },
-          { hook: "read-cap", agentType: "conductor" },
+          { hook: "read-cap", agentType: "phase-owner" },
         ],
-        bash: [{ command: `cd ${root} && cat docs/a.md`, agentType: "conductor" }],
+        bash: [{ command: `cd ${root} && cat docs/a.md`, agentType: "phase-owner" }],
         reads: [
-          { path: "docs/a.md", agentType: "conductor" },
-          { path: "src/b.ts", agentType: "conductor" },
+          { path: "docs/a.md", agentType: "phase-owner" },
+          { path: "src/b.ts", agentType: "phase-owner" },
         ],
         edits: [{ path: "src/c.ts", agentType: "worker" }],
         reportLines: ["# Phase 1", "- **Outcome:** done"],

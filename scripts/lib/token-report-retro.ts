@@ -1,18 +1,19 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
-// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, Unit shape, the phase reports'
+// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, the phase reports'
 // Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
 // token-report.mjs loads this module through tsx's `tsImport`.
 import fs from "node:fs";
 import path from "node:path";
 
+import { PHASE_OWNER } from "./full-runs-line.ts";
 import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
+import { closureLines, runClosurePhases } from "./token-report-closure.ts";
 import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
 import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
-import { unitShapeLines } from "./token-report-unit-shape.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
@@ -168,7 +169,7 @@ export function skippedStories(mainRoot: string, run: StoryRun, projects?: strin
     .sort((a, b) => (a.finished ?? "").localeCompare(b.finished ?? ""))
     .map(({ r, retro, finished }) => {
       const analyses = storyAnalyses(r);
-      const phases = new Set(r.sessions.filter((s) => s.role === "conductor" && s.phase).map((s) => s.phase));
+      const phases = new Set(r.sessions.filter((s) => s.role === PHASE_OWNER && s.phase).map((s) => s.phase));
       return { id: r.id, reason: retro.skipped!, finished, ...storyDollars(r, analyses), minutes: storyMinutes(r), phases: r.state.phases?.length ?? phases.size, flags: sum(analyses, (a) => a.flags.length) };
     });
 }
@@ -203,7 +204,7 @@ export function retroLines(input: RetroInput): string[] {
     ...retroShapeLines(all),
     ...retroHookLines(input.fires, all),
     ...retroMissLines(all, input.mainRoot),
-    ...unitShapeLines(run, input.root),
+    ...closureLines(runClosurePhases(run, all, input.root), input.mainRoot),
     ...reportLines(run.reports),
     ...skippedLines(run, input.skipped),
   ];

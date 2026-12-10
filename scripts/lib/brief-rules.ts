@@ -5,7 +5,7 @@
  * text goes beside the brief's stub lines; the others go under their own heading after the rule digest.
  * Pure: data in, rules out.
  */
-import type { PlanUnit } from "./brief-plan.ts";
+import type { PlanUnit } from "./old-plans.ts";
 import { npmRunRefs } from "./meta-docs-commands.ts";
 
 /** What a rule's matcher reads: the unit, the plan's *Checks* section and rule digest, and the brief's stub files. */

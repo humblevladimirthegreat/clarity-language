@@ -8,7 +8,7 @@
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { findPhase, parsePlan } from "./brief-plan.ts";
+import { findPhase, parsePlan } from "./old-plans.ts";
 import { readEnvFile } from "./load-env.ts";
 import { mainRoot } from "../unit-worktree.ts";
 

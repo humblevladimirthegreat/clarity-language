@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
 import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffRel, helpText, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
-import { conductorUsd } from "./lib/session-agents.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -209,15 +208,6 @@ describe("conduct run record", () => {
     const lines = readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
     assert.deepEqual(lines[0], { proposal: "a.md", role: "phase", session: "s1", start: "t1", end: "t3", exit: 0, owner_model: "opus" });
     assert.deepEqual(lines[1], { proposal: "a.md", role: "phase", session: "s2", start: "t2", end: "t4", exit: 0, owner_model: "fable" });
-  });
-
-  it("gives the conductor's own dollars only when the session and every subagent are priced", () => {
-    const agent = (cost_usd: number | null) => ({ type: "worker", count: 1, cost_usd, output_tokens: 0, model: null });
-    assert.deepEqual(conductorUsd(5, [agent(1.5), agent(2)]), { conductor_usd: 1.5 });
-    assert.deepEqual(conductorUsd(5, []), { conductor_usd: 5 });
-    assert.deepEqual(conductorUsd(5, [agent(1), agent(null)]), {});
-    assert.deepEqual(conductorUsd(undefined, [agent(1)]), {});
-    assert.deepEqual(conductorUsd(5, undefined), {});
   });
 });
 

@@ -50,7 +50,7 @@ export type RunLine = {
   lines_modified?: number;
   // Schema 2: identity
   schema?: number;
-  /** `phase`, `planner`, `retro` …; a schema 1 phase line has none (see `lineRole`). */
+  /** `phase`, `retro`, `run-merger` … (an old line may hold `planner`); a schema 1 phase line has none (see `lineRole`). */
   role?: string;
   story?: string;
   epic?: string | null;
@@ -81,18 +81,23 @@ export type RunLine = {
   units_done?: number;
   commits?: number;
   verify?: string | null;
-  // The planner's
+  // An old planner line's
   phases_planned?: number;
   small?: boolean;
   // Time and agents
   wall_ms?: number;
   heavy_wait_ms?: number;
   agents?: AgentLine[];
-  // A phase's units and its conductor's own dollars (`cost_usd` less every subagent's)
+  // An old phase line's units and its conductor's own dollars (`cost_usd` less every subagent's)
   units?: UnitLine[];
   conductor_usd?: number;
-  /** The conductor's resolved model (`fable` under `--fable-override`, else `opus`); older phase lines have none. */
+  /** An old phase line's conductor model (`fable` under `--fable-override`, else `opus`). */
   conductor_model?: string;
+  // A phase owner's
+  /** The phase owner's resolved model (`fable` under `--fable-override`, else its `owner` setting's). */
+  owner_model?: string;
+  /** Set on the line of a session launched to fix a handoff that failed the handoff check. */
+  handoff_fix?: boolean;
   [key: string]: unknown;
 };
 
@@ -109,11 +114,17 @@ export function phaseLabel(raw: unknown): string | undefined {
   return m ? `P${m[1]}` : text;
 }
 
-/** The line's role: its `role`, else `phase` for a line with a phase (a schema 1 conductor), else `unknown`. */
+/** The line's role: its `role`, else `phase` for a line with a phase (a schema 1 phase line), else `unknown`. */
 export function lineRole(line: Pick<RunLine, "role" | "phase">): string {
   if (typeof line.role === "string" && line.role) return line.role;
   return line.phase !== undefined && line.phase !== null && line.phase !== "" ? "phase" : "unknown";
 }
+
+/** A phase session's role: an old run's conductor reads as one too, so old and new runs group alike. */
+export const PHASE_OWNER = "phase-owner";
+
+/** A session's role from its run line: a phase line (schema 2's `phase`, or a schema 1 line with a phase and no role) is the phase owner. */
+export const sessionRole = (line: Pick<RunLine, "role" | "phase">): string => (lineRole(line) === "phase" ? PHASE_OWNER : lineRole(line));
 
 /** The line's story: its `story`, else its `proposal` without `.md` (and, for an optimization applier, without `opt-`). */
 export function lineStory(line: Pick<RunLine, "story" | "proposal" | "role">): string {

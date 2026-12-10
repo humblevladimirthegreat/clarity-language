@@ -1,7 +1,7 @@
 # Planning experiments for units to copy
 
 **Status:** IDEA, 2026-12-05. The rest of an earlier version shipped on 2026-12-05 and is owned by [queues.md](../../meta/procedures/queues.md): the planner's parallel research, small tickets, the scripted plan check in place of the plan checker, and no planner trial. User decision, 2026-12-05: keeping planning experiments is left out for now.
-**Related:** [queues.md](../../meta/procedures/queues.md#the-planner), `.claude/agents/planner.md`, `scripts/lib/plan-check.ts`
+**Related:** [queues.md](../../meta/procedures/queues.md#the-phase-owner), `.claude/agents/planner.md` and `scripts/lib/plan-check.ts` (both gone)
 
 ## Problem
 

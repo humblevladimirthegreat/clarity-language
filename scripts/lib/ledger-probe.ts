@@ -11,8 +11,9 @@
  *   `report /<regex>/[i]`   a phase report line matches
  *
  * Any clause but `agent` may be limited to one agent type, as `worker: bash /engine-diff/`; a
- * limited clause matches only evidence of that agent type. Phase reports are the conductor's, so
- * a limited `report` clause matches only as `conductor: report /…/`.
+ * limited clause matches only evidence of that agent type. A phase session's type is `phase-owner` (an old
+ * run's conductor too), and phase reports are its, so a limited `report` clause matches only as
+ * `phase-owner: report /…/`.
  *
  * `storyEvidence` gathers a story's evidence (`optimization-ledger -- --triage`), and `matchProbe`
  * runs a probe over it.
@@ -22,6 +23,7 @@ import path from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { clipTo } from "./build-output.ts";
+import { PHASE_OWNER } from "./full-runs-line.ts";
 import { hookFires, type Analysis } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
@@ -139,7 +141,7 @@ function clauseLines(clause: ProbeClause, evidence: ProbeEvidence): string[] {
       return rows.filter((r) => allows(clause, r.agentType) && path.matchesGlob(r.path, clause.glob)).map((r) => `${clause.kind}${by(r.agentType)}: ${r.path}`);
     }
     case "report":
-      return allows(clause, "conductor") ? evidence.reportLines.filter((l) => clause.regex.test(l)).map((l) => `report: ${l.trim()}`) : [];
+      return allows(clause, PHASE_OWNER) ? evidence.reportLines.filter((l) => clause.regex.test(l)).map((l) => `report: ${l.trim()}`) : [];
   }
 }
 

@@ -4,7 +4,6 @@
 //
 // Run: npm run token-report -- [--since 2026-11-04] [--until 2026-11-07] [--skip <session id>] [--dir <path>]
 //      npm run token-report -- --story <id> [--retro]
-//      npm run token-report -- --unit-sizes
 //      npm run token-report -- --meta-reads [--since 2026-11-04] [--top N]
 //      npm run token-report -- --help (or -h)   print this header and exit 0
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
@@ -13,8 +12,8 @@
 //   --agent <id | text>  only the subagent transcripts whose id starts with it, whose description
 //                      holds it (case-insensitive; the Subagents table lists each description), or whose
 //                      agent type is it, with the subagents they started; the table nests those under
-//                      their parent with a subtotal, so a conductor's line plus its workers is that
-//                      phase's cost. An older agent type reads as its new name (AGENT_RENAMES), so
+//                      their parent with a subtotal, so a phase owner's line plus its leaves and specialists is
+//                      that phase's cost. An older agent type reads as its new name (AGENT_RENAMES), so
 //                      `--agent worker` takes in the proposal-worker runs too
 //   --agent main       only the main transcripts (no subagent), so --calls ranks a session's own calls
 //                      and numbers them as --show main:<from>-<to> does (any case: Main, MAIN)
@@ -24,7 +23,7 @@
 //                      on stderr) and their subagents; with --agent,
 //                      their matching subagents, or with --agent main their main transcripts only. Without
 //                      --dir it searches every folder of this repo under ~/.claude/projects (the main
-//                      checkout's, and each run or unit worktree's, where a conductor's transcript lies), and
+//                      checkout's, and each run or unit worktree's, where a phase owner's transcript lies), and
 //                      it prints "warning: no transcript for session <id>" on stderr for an id it finds nowhere.
 //                      After the header it prints Dollars and commits: per session (its subagents included,
 //                      whatever --agent narrows) its dollars, the cost_usd its run lines recorded, else each API
@@ -64,11 +63,12 @@
 //                      report gains, after its header:
 //                        Steps   each step of the state's spent and each session in it: dollars (beside the
 //                                cost_usd full-runs.jsonl recorded), weighted tokens, minutes, exit, model,
-//                                a planner's tag (revise, trim), and the step's share of the usage window
+//                                tag, and under a phase owner its subagents by type with their dollars, and
+//                                the step's share of the usage window
 //                                where tmp/state/rate-limits.jsonl brackets it; then the sessions whose
 //                                transcript was found nowhere
-//                        Phases  each phase's minutes, its critical path (the conductor's own minutes plus
-//                                its slowest unit's) and its minutes waiting on the heavy-build lock
+//                        Phases  each phase's minutes, its critical path (the phase owner's own minutes plus
+//                                its slowest subagent's) and its minutes waiting on the heavy-build lock
 //                                (tmp/state/heavy-runs.jsonl)
 //                      and the Hook fires section over its sessions, from the main checkout's log
 //   --retro            with --story only: the compact view the retro reads, of the whole story (it ignores
@@ -82,11 +82,9 @@
 //                      cat) after its brief or a procedure call for tasks left it out, with the transcript,
 //                      the call's number, the page and id, the section's size, how it was read and what left
 //                      it out, or one line saying there is none;
-//                      Unit shape: each phase's units from the plan at the phase's start commit, with their
-//                      items, files on May edit, reproduction lines, the May edit files' size in tokens at
-//                      that commit, and Procedure part size, tagged [split]
-//                      or [procedure …] over the sizes npm run brief no longer warns on
-//                      (scripts/lib/token-report-unit-shape.ts);
+//                      File closure: each read (a Read, sed -n, cat, head or tail) by a later phase of a
+//                      file an earlier phase's handoff listed as closed, with its phase, calls and result
+//                      tokens (scripts/lib/token-report-closure.ts);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
@@ -103,21 +101,12 @@
 //                      with --edits or --runs names no page and is not counted. --top N sets the rows per
 //                      type (default 10). A subagent's type is its agent type, or unknown when its transcript names none. A
 //                      main session's type is its role in the main checkout's tmp/state/full-runs.jsonl (a
-//                      phase line reads as conductor; with --story, its role in the story's run), or session
+//                      phase line reads as phase-owner; with --story, its role in the story's run), or session
 //                      when no run line names it: a session a user ran. Without --dir, --session or --story
 //                      it reads every folder of this repo under ~/.claude/projects (the main checkout's, and
 //                      each run or unit worktree's; TOKEN_REPORT_PROJECTS names another projects folder),
 //                      leaving unread each session whose file was last written before --since. --agent and
 //                      --session narrow it as they narrow any other view
-//   --unit-sizes       only this view, with no other flag: every unit of every story whose phase lines in the
-//                      main checkout's tmp/state/full-runs.jsonl hold a start commit, one row each: its items
-//                      and files outside the editor notes, its May edit files' size in tokens at the phase's
-//                      start commit (editor notes included; files the unit creates counted as new, folder
-//                      entries not sized), the workers the phase's conductors launched for it (a description
-//                      that names the unit's id; more than one is a continuation) and their largest context.
-//                      Then the units with a worker found, bucketed by May edit tokens and by files, each
-//                      bucket with how many continued and how many reached 150k context
-//                      (scripts/lib/token-report-unit-sizes.ts)
 //   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
 //   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
 //   more of them (under --agent / --session only the shapes the selected transcripts used).
@@ -178,7 +167,7 @@ import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE =
-  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]] [--unit-sizes]";
+  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]]";
 
 function parseArgs(argv) {
   const day = (d) => d.toISOString().slice(0, 10);
@@ -201,8 +190,8 @@ function parseArgs(argv) {
   let explicitDir = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === "--calls" || flag === "--retro" || flag === "--meta-reads" || flag === "--unit-sizes") {
-      opts[{ "--meta-reads": "metaReads", "--unit-sizes": "unitSizes" }[flag] ?? flag.slice(2)] = true;
+    if (flag === "--calls" || flag === "--retro" || flag === "--meta-reads") {
+      opts[{ "--meta-reads": "metaReads" }[flag] ?? flag.slice(2)] = true;
       continue;
     }
     const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps", "--story": "story" }[flag];
@@ -224,10 +213,6 @@ function parseArgs(argv) {
   }
   if (opts.metaReads && (opts.retro || opts.show || opts.calls)) {
     console.error("--meta-reads prints only its own view: give it without --retro, --show and --calls");
-    process.exit(2);
-  }
-  if (opts.unitSizes && argv.length > 1) {
-    console.error("--unit-sizes prints only its own view: give it with no other flag");
     process.exit(2);
   }
   opts.explicitDir = explicitDir;
@@ -277,16 +262,10 @@ const { register } = await import("tsx/esm/api");
 register();
 const { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
 
-if (opts.unitSizes) {
-  const { allUnitRows, unitSizeLines } = await import("./lib/token-report-unit-sizes.ts");
-  console.log(unitSizeLines(allUnitRows(mainCheckoutRoot())).join("\n"));
-  process.exit(0);
-}
-
 // ---------- report ----------
 
 // --session without --dir reads every folder of the repo (the main checkout's, and each run or unit worktree's, where
-// a conductor's transcript lies); otherwise, or when none is found, the one folder --dir names.
+// a phase owner's transcript lies); otherwise, or when none is found, the one folder --dir names.
 function sessionDirs() {
   if (!opts.session || opts.explicitDir) return [opts.dir];
   let dirs = [];
@@ -357,7 +336,7 @@ const selected = (x) => {
   const want = opts.agent.toLowerCase();
   return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
 };
-// A selected subagent brings the subagents it started (a conductor's workers).
+// A selected subagent brings the subagents it started (a phase owner's leaves).
 const withDescendants = (picked) => {
   const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
   for (let grew = true; grew; ) {

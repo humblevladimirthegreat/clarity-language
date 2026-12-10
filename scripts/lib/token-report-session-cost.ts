@@ -93,8 +93,8 @@ export function mainCommits(root: string, since: Date | null, ref = "main"): Com
     .split("\x01")
     .slice(1)
     .map((block) => {
-      const [head, ...stat] = block.split("\n");
-      const [hash, at, subject] = head.split("\0");
+      const [head = "", ...stat] = block.split("\n");
+      const [hash = "", at = "", subject = ""] = head.split("\0");
       const lines = stat.reduce((n, s) => {
         const [a, d] = s.split("\t");
         return n + (Number(a) || 0) + (Number(d) || 0);
@@ -171,7 +171,7 @@ export function sessionCosts(transcripts: readonly Transcript[], runLines: reado
   for (const t of transcripts) groups.set(t.session, [...(groups.get(t.session) ?? []), t]);
   const taken = new Set<string>();
   return [...groups]
-    .map(([session, ts]) => ({ session, ts, start: ts.map((t) => t.start).sort()[0] }))
+    .map(([session, ts]) => ({ session, ts, start: ts.map((t) => t.start).sort()[0] ?? "" }))
     .sort((a, b) => a.start.localeCompare(b.start))
     .map(({ session, ts, start }) => {
       const mine = runLines.filter((l) => l.session === session);
@@ -182,7 +182,7 @@ export function sessionCosts(transcripts: readonly Transcript[], runLines: reado
       return {
         session,
         start,
-        model: main < 0 ? "" : priced[main].model,
+        model: main < 0 ? "" : priced[main]!.model,
         usd,
         recorded,
         subagents: ts.filter((t) => t.sub).length,

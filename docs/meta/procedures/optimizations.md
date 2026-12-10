@@ -55,13 +55,13 @@ A sketch is `unattended` only when all of these hold:
 - **Its kind** is one of:
   - an advisory nudge (`additionalContext`) that fires at most once per agent and never denies
   - a wider pattern on an existing deny hook, whose test uses the exact command from the transcript
-  - a sentence or two added to the `worker`, `conductor` or `checkpoint-writer` agent file that names a failure
-  - an advisory warning in `scripts/brief.ts`
+  - a sentence or two added to the `phase-owner`, `worker` or `checkpoint-writer` agent file that names a failure
+  - an advisory path warning in the edit-time hook (`scripts/hooks/procedure-at-edit.mjs`)
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
   - registering a new nudge-only hook in `.claude/settings.json`
-- **Its carrier** is the first that can hold the fix, in the order of [where a new sentence goes](../meta-docs.md#where-a-new-sentence-goes): a sentence goes in an agent file or a procedure only when no hook, brief warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
+- **Its carrier** is the first that can hold the fix, in the order of [where a new sentence goes](../meta-docs.md#where-a-new-sentence-goes): a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
 - **No conflicts:** it contradicts no rule the user set: in [design-decisions.md](../design-decisions.md), in an agent file, or in a *Not proposed* note of a tips file.
@@ -90,7 +90,7 @@ A sketch whose retro said *only if a later retro finds it again* is `deferred`. 
 <a id="watch-verdicts"></a>
 <!-- when: task=write-fixes, apply-verdicts -->
 
-Each open entry gets one verdict per run. Judge it per unit or per worker, not per run, since runs differ in size.
+Each open entry gets one verdict per run. Judge it per phase or per leaf, not per run, since runs differ in size.
 
 | Verdict | When |
 |---------|------|
@@ -168,6 +168,8 @@ A `deferred` entry's **Applied:** names the commit that added its tips file to `
 
 The user may add `user-applied` entries for fixes they make by hand, so retros watch those too.
 
+When a change removes a role, agent or tool that open entries watch, it re-points each such entry's **Watch:** and **Probe:** at what took its place, or, when the entry's fix went with it, sets it `superseded by` an entry that records the change.
+
 #### Probe
 <a id="probe"></a>
 <!-- when: task=edit-ledger, write-fixes, apply-fixes; edits=docs/meta/optimization-ledger.md, scripts/lib/ledger-probe.ts -->
@@ -193,7 +195,7 @@ An agent type before the kind limits the clause to that agent's calls; an `agent
 
 - Run `--check` after every edit to the ledger. It also checks that each opportunity key is unique and each tier known.
 - `--set` takes an opportunity status for an opportunity and an entry status for an `OPT-NNN`; `reverted` and `superseded` need their details, as in the status table of [entries](#ledger-entries). It refuses an unknown key, a key the page has twice, or a status of the other kind, and leaves the page alone.
-- `--triage` matches probes against the story's sessions and subagents: their agent types, hook fires, Bash commands, the paths they read and edited, and the lines of its phase reports, which count as the conductor's, so an agent-limited `report` clause matches only as `conductor: report /…/`. It lists each entry whose probe matched or that has no probe, and gives no verdict of its own; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
+- `--triage` matches probes against the story's sessions and subagents: their agent types, hook fires, Bash commands, the paths they read and edited, and the lines of its phase reports. A phase session's agent type is `phase-owner` (an old run's conductor too), and the phase reports count as its, so an agent-limited `report` clause matches only as `phase-owner: report /…/`. It lists each entry whose probe matched or that has no probe, and gives no verdict of its own; the retro judges the listed entries. The runner puts its output in the [retro pack](queues.md#the-loop).
 
 ## Opportunities
 <a id="opportunities"></a>

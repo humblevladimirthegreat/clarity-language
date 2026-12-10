@@ -153,7 +153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** the `probe` warning on brief summary lines, and whether the conductor added probe output before launch
 - **Harm:** the warning firing on units whose notes are fine, so conductors learn to ignore it
 - **Probe:** `worker: edit src/grammar/*/**/*.ts`
-- **Status:** dormant (was deferred: a later retro finds another rows unit that spent its cap reading engine code)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, its trigger did not happen: no rows unit spent its cap reading engine code
   - grammar-tables-clause 2026-12-04: not exercised, no rows unit spent its cap reading engine code
@@ -334,9 +334,9 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** the P2 conductor ran `grep -n '…' $f` with `$f` empty, so grep read stdin until the 120 s Bash timeout; the call moved to the background, `pkill` missed it, and it kept the `claude -p` process idle after the final report until it was killed (about 8.3 critical-path minutes)
 - **Change:** `.claude/agents/conductor.md`
 - **Expected:** about 8 critical-path minutes per run where a conductor's variable file list is empty
-- **Watch:** Bash calls in conductor transcripts that run to the timeout on a command with an empty file variable, and the time between a conductor's final report and its process's exit
-- **Harm:** a conductor that stops a background task it still needed, such as the baseline or the recall check, and has to rerun it
-- **Probe:** `conductor: bash /\$\{?[a-z]\w*|tail -f|pkill|\bkill\b/`
+- **Watch:** Bash calls in phase owner transcripts that run to the timeout on a command with an empty file variable, and the time between a phase owner's final report and its process's exit
+- **Harm:** a phase owner that stops a background task it still needed, such as the baseline or the recall check, and has to rerun it
+- **Probe:** `phase-owner: bash /\$\{?[a-z]\w*|tail -f|pkill|\bkill\b/`
 - **Status:** dormant (was trial)
 - **Runs:**
   - grammar-tables-sakes-restrictors 2026-12-05: not exercised, no Bash call ran to its timeout, and each of the 3 conductors exited 6 to 7 s after writing its report
@@ -463,7 +463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** continuation briefs and notes for units that run `engine-diff`: whether they tell the worker not to save, and whether any continuation worker runs `--save --reuse` or has `--diff` refuse its record
 - **Harm:** a continuation in a fresh worktree, or one whose record is missing, that runs `--diff` with no record and must save one late
 - **Probe:** `worker: bash /npm run (-s )?engine-diff\b/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, no `engine-diff` call and no continuation in either transcript
   - runner-parallel-slots 2026-12-07: not exercised, the one continuation (C1, P3) belongs to a unit that runs no `engine-diff`: 0 `engine-diff` calls in either C1 worker
@@ -515,7 +515,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that spend 5 or more calls correcting a move target or an anchor their plan or a research table gave them
 - **Harm:** a planner or research unit that spends many calls checking targets and anchors that were fine
 - **Probe:** `worker: bash /npm run (-s )?move-decl\b/` or `worker: bash /forward-links/`
-- **Status:** dormant (was deferred: a later retro finds another unit that spent 5 or more calls correcting a move target or an anchor that its plan or a research table gave it)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - split-run-queue 2026-12-07: not exercised, 0 workers; the conductor ran the plan's three moves with 0 calls spent correcting a target (the planner had tried each target first)
   - runner-parallel-slots 2026-12-07: not exercised, no phase report names a move target or an anchor that a worker had to correct, and the page units D1 and D2 finished in 23 and 16 calls
@@ -567,7 +567,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planners that apply their story's change in the worktree and restore it, and conductor or worker calls spent on a count a planner's trial got wrong
 - **Harm:** a plan that, without the applied trial, misjudges a move or a size and gives a `PARTIAL` phase or a revision
 - **Probe:** `planner: bash /npm run (-s )?move-decl\b(?![^\n]*--dry-run)|git (checkout|restore|stash)\b/` or `planner: edit src/**` or `planner: edit scripts/**` or `planner: edit data/**` or `planner: edit docs/grammar/**`
-- **Status:** dormant (was deferred: a later retro finds another planner that applied its story's change in the worktree and restored it, or another check a conductor or worker spent on a count that a planner's trial got wrong)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - runner-parallel-slots 2026-12-07: not exercised, the planner wrote only the plan and its state file in 31 calls, and applied nothing under `scripts/`
   - engine-diff-reuse-plan-only 2026-12-07: not exercised, planner transcript absent; planning took 2.6 minutes, its commit holds only the 84-line plan, and the plan gives no count from a trial
@@ -704,7 +704,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner or conductor transcripts where `brief --phase` printed *no units to brief*, and how many calls went on the phase line after it
 - **Harm:** the line on a phase meant to have no units that makes a conductor halt or question it, or a caller that reads `brief`'s stderr and breaks on it
 - **Probe:** `planner: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/` or `conductor: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - lexicon-search-index-split 2026-12-07: not exercised, the planner's one `brief --phase P1 --write` (call 34) and the conductor's two briefs printed a brief line with `[split]`, never *no units to brief*
   - runner-no-auto-reload-parallel 2026-12-08: not exercised, no `brief --phase` printed *no units to brief*
@@ -744,7 +744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** unit H changed cues in `data/closed-words.csv`, but in a wave `verify --changed` ran 0 test files for it, so H reported a pass; `src/closed-words.test.ts` failed P2's first full verify, and the conductor spent a 126 s verify and 4 calls finding the pages (about 56k weighted tokens and 2.5 critical-path minutes)
 - **Change:** `.claude/agents/worker.md`: the scoped check runs no test for a changed `data/` file while unit worktrees exist, so find the tests that read it with `grep -rl`, run them, and report a failure whose fix is off the unit's list
 - **Expected:** about 56k weighted tokens and 2.5 critical-path minutes per run where a unit's data edit breaks a test
-- **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the unit reported a pass
+- **Watch:** workers that edit a file under `data/`: whether they run the tests that read it, and full verifies that fail on such a test after the leaf reported a pass
 - **Harm:** workers that run long test files for data edits no test reads, or that fix pages off their list to make the test pass
 - **Probe:** `worker: edit data/**` or `worker: bash /format-json/`
 - **Status:** dormant (was trial)
@@ -868,10 +868,10 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** a process conductor runs as a background Bash task of the runner's session, so when that session ended the conductor was killed (exit 143) 37 s into its phase's full verify; a `--rest` conductor spent about 90k weighted tokens redoing its setup and restarted the verify about 2 minutes later, and the workers' reports were lost (low confidence: the first run to show it, and the user ended the session)
 - **Change:** `scripts/conduct.ts`: start the conductor process detached from the runner's process group (`setsid` or `detached: true`), and have `npm run conduct` wait on the report file or the launch log line, so the runner's background Bash call still exits when the phase ends
 - **Expected:** about 90k weighted tokens and 2 critical-path minutes per run whose session ends while a conductor runs
-- **Watch:** conductors killed (exit 143 or 130) by the end of the session that launched them, and the `--rest` conductor's setup cost after one
-- **Harm:** a detached conductor left running after the user meant to stop the run, or a `npm run conduct` call that never exits
-- **Probe:** `conductor: report /conductor (died|was killed)|exit (143|130)\b|--rest\b/i`
-- **Status:** dormant (was deferred: a later retro finds another conductor killed (exit 143 or 130) by the end of the session that launched it)
+- **Watch:** phase owners killed (exit 143 or 130) by the end of the session that launched them, and the `--rest` owner's setup cost after one
+- **Harm:** a detached phase owner left running after the user meant to stop the run, or a `npm run conduct` call that never exits
+- **Probe:** `phase-owner: report /(phase owner|conductor) (died|was killed)|exit (143|130)\b|--rest\b/i`
+- **Status:** dormant (was deferred: a later retro finds another phase owner killed (exit 143 or 130) by the end of the session that launched it)
 - **Runs:**
   - runner-hardening 2026-12-07: not exercised, both conductors exited 0
   - runner-hardening-core 2026-12-08: not exercised, the 4 conductors exited 0
@@ -949,7 +949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges, and whether their notes named the outline
 - **Harm:** workers that spend more calls on outlines and small ranges than the whole file would have cost, or notes that grow with a line per long file
 - **Probe:** `worker: read {scripts/run-queue.test.ts,scripts/run-queue.ts,src/interpret/translate.ts,src/interpret/read.test.ts,scripts/english-helper-recall.ts,src/parse/resolve.ts,src/interpret/read.ts,src/parse/parse.test.ts,src/grammar/sets.generated.ts,src/parse/sentence-build.ts,scripts/runner-ui/page.ts,src/english-helper/analyze.ts}`
-- **Status:** dormant (was deferred: a later retro finds another worker that read a code file of over 1,000 lines whole, in one Read or in consecutive ranges)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - runner-dependency-sync 2026-12-08: not exercised, no worker read a code file of over 1,000 lines whole: R2 read one 46-line range of `scripts/run-queue.ts` (1,411 lines)
   - unit-worktree-skips-baseline-wait 2026-12-08: not exercised, the longest code file a worker read whole was `scripts/unit-worktree.ts` at 562 lines (U1, one Read, before its 18 edits to that file and its test)
@@ -1067,7 +1067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner launches that meet a plan already committed on the branch: whether they start research units, read the planning page whole, or edit the plan beyond what `plan-check`, `brief` or the diff named, and the tokens they cost
 - **Harm:** a planner that keeps a plan the diff or check showed stale and the phase fails on it, or one that skips research for a story with no kept plan
 - **Probe:** `planner: bash /git diff --stat/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - runner-one-stop 2026-12-08: not exercised, the planner met no kept plan (a new plan of 155 lines)
   - runner-story-stage 2026-12-08: not exercised, the planner met no kept plan (one launch, no revise)
@@ -1096,7 +1096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner `brief --phase` runs that print the advice line: whether the planner then split the unit, moved its tests, or added a reason clause on its line, and whether the units with the line still needed continuations
 - **Harm:** planners that split units one worker would have finished (the tag was wrong twice before: a unit of generated pages, a unit of 16 files), or that merge items or drop files from **May edit** to clear the tag
 - **Probe:** `planner: bash /(^|&&|;|\bdo|\bthen)\s*(npm run (-s )?brief|npx --no-install tsx scripts\/brief\.ts)\b[^\n]*--phase/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - runner-story-stage 2026-12-08: helped, `brief` printed the advice line for R1 (29 files); the planner added a reason on R1's line (call 23), and R1 finished in one worker (15 calls, 128k) with no continuation
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
@@ -1150,7 +1150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** plans whose units of one phase each build the same mapping or format: whether the plan names one function for it, and conductor fixes after the merge that reconcile two builders
 - **Harm:** planners that spend research calls hunting shared mappings, or that add a phase or an earlier unit only to hold a small helper
 - **Probe:** `conductor: edit src/**` or `conductor: edit scripts/**` or `conductor: bash /(python3? -|node -e)[\s\S]*['"](src|scripts)\/[\w\/.-]+\.(ts|mjs)['"]|sed -i[^\n]* (src|scripts)\/\S+\.(ts|mjs)/`
-- **Status:** dormant (was deferred: a later retro finds another phase whose units each built the same mapping or format and needed a conductor fix after the merge)
+- **Status:** superseded by OPT-057
 - **Runs:**
   - runner-stop-at-time-and-story 2026-12-08: not exercised, probe matched nothing
   - verify-worktree-fixes 2026-12-08: not exercised, probe matched nothing
@@ -1199,10 +1199,10 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** P1's V1 sorted each risen variant key into *new text* or *regression* by building a worktree at an earlier commit, running `round-trip` there with `--detail`, `--lower`, `--texts …` and `--texts ok`, and writing five scratch comparers in `tmp/scratch/v1/` (calls 8 to 28, about 210k weighted tokens, about 170k avoidable); a single command would have taken about 3 calls
 - **Change:** `scripts/round-trip.ts`: with `--check`, `--since <commit>` runs the same corpus (`--variants` included) at the commit in a temporary worktree (the setup of `makeWorktree` in `scripts/lib/run-queue-procs.ts`), prints per risen or new key the counts of trips absent, failing and `ok` then, lists the `ok then` texts, and saves the full table to `tmp/logs/`
 - **Expected:** about 170k weighted tokens per run whose unit or planner sorts ratchet rises against an earlier commit
-- **Watch:** workers or planners that build a worktree at an earlier commit and write scratch scripts to compare round-trip runs with the current tree's, and the calls and tokens they spend on it
+- **Watch:** leaves or phase owners that build a worktree at an earlier commit and write scratch scripts to compare round-trip runs with the current tree's, and the calls and tokens they spend on it
 - **Harm:** a `--since` table that sorts a trip wrongly, so a regression is waved through as new text, or a leftover temporary worktree
-- **Probe:** `worker: bash /git worktree add --detach/` or `planner: bash /git worktree add --detach/`
-- **Status:** dormant (was deferred: a later retro finds another unit or planner that builds a worktree at an earlier commit and writes scratch scripts to compare round-trip runs with the current tree's)
+- **Probe:** `worker: bash /git worktree add --detach/` or `phase-owner: bash /git worktree add --detach/`
+- **Status:** dormant (was deferred: a later retro finds another leaf or phase owner that builds a worktree at an earlier commit and writes scratch scripts to compare round-trip runs with the current tree's)
 - **Runs:**
   - parse-solve-spec-fixes 2026-12-08: not exercised, probe matched nothing
   - reader-fixes 2026-12-08: not exercised, probe matched nothing
@@ -1247,7 +1247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** conductors of a phase after one whose report's *Inefficient* line is not *none*: whether they read the earlier reports before the notes, whether a unit's notes carry a lesson that touches it, and whether a worker paid again for a cost an earlier report named
 - **Harm:** notes padded with lessons unrelated to the unit, or a conductor that spends more reading earlier reports than the notes save
 - **Probe:** `report /Inefficient: (?!none)/`
-- **Status:** trial
+- **Status:** superseded by OPT-057
 - **Runs:**
   - realizer-gaps-numbers-cites 2026-12-09: not exercised, probe matched nothing
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
@@ -1283,7 +1283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner `brief --phase` runs that print a `checks` warning: whether the planner dropped the step; and conductors after the merge: whether they still run `round-trip -- --check` after `--lower`, or `npm test --` before the full verify
 - **Harm:** a `checks` warning on a step that repeats nothing, after which a planner drops a check the phase needed, or a planner that spends calls rewording Checks to clear a misfire
 - **Probe:** `bash /round-trip -- (--variants )?--lower/`
-- **Status:** trial
+- **Status:** superseded by OPT-057
 - **Runs:**
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no `checks` warning printed; the probe matched only plan text inside P2's consolidation script
@@ -1301,7 +1301,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** conductors that settle an open decision whose answer is a measurable value: whether the note gives a rule and its bounds or a named value, and whether a continuation failed on a value the conductor named without measuring
 - **Harm:** a rule so loose that the worker spends more lint runs or calls trying values than a measured value would have cost, or a worker that stops again to ask for the value
 - **Probe:** `bash /briefs\/notes\/.*[Ss]ettled/`
-- **Status:** trial
+- **Status:** superseded by OPT-057
 - **Runs:**
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
@@ -1364,7 +1364,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner calls spent trimming cites or merging items with no warning to prompt them; and retros that judge a *Unit shape* tag against the unit's transcripts (a continuation, procedure sections never used)
 - **Harm:** units that need a continuation, or read large procedure parts they never use, more often than before, with no retro naming the shape as the cause
 - **Probe:** `planner: bash /brief .*--phase/`
-- **Status:** trial
+- **Status:** superseded by OPT-057
 - **Runs:**
   - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
   - backlog-store-parks 2026-12-10: helped, the planner ran `brief --phase` on its 4 phases, got clean briefs, and spent 0 calls trimming cites or merging items with no warning (the triage missed the planner's calls)
@@ -1392,7 +1392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 65k weighted tokens per run where a tail cuts a failure block
 - **Watch:** an agent that pipes `npm test` through `tail` and then fixes failures in two rounds with a commit between, or reruns the tests to see a failure the tail cut
 - **Harm:** a tool or agent that reads the footer's last line as a failure name or a rerun line
-- **Probe:** `conductor: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
+- **Probe:** `phase-owner: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
 - **Status:** trial
 - **Runs:**
   - backlog-store-cloud 2026-12-10: helped, 37 `npm test | tail` calls; sampled G1 and B1 reran tests only after edits, and the P1 conductor took the footer's "15 failing tests in 6 files" and read the names from the log in 1 call (13k), no rerun
@@ -1408,7 +1408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 15 critical-path minutes and 100k weighted tokens per run with a stdin hang; one fewer `ps` or output-file poll per call moved to the background
 - **Watch:** `deny-stdin-read` and `diagnose-background` lines in `tmp/state/hook-fires.jsonl`; a Bash call holding a heredoc that runs to its timeout, and what the agent does after the diagnosis
 - **Harm:** a `deny-stdin-read` fire on a command that would not have blocked (a reader the guard misjudged as unfed)
-- **Probe:** `hook deny-stdin-read` or `hook diagnose-background` or `worker: bash /<</` or `conductor: bash /<</`
+- **Probe:** `hook deny-stdin-read` or `hook diagnose-background` or `worker: bash /<</` or `phase-owner: bash /<</`
 - **Status:** regressed
 - **Runs:**
   - backlog-store-cloud 2026-12-10: harm, 1 `deny-stdin-read` fire (X1 call 13) blocked `{ sed -n 1,7p $f; …` although the same command set `f=` to a literal path just before, so it could not read stdin; 1 retry (about 15k); `diagnose-background` fired 4 times, once per conductor at its start, with normal calls after
@@ -1439,7 +1439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that spend 5 or more calls tracing a claim about today's code that their brief's epic or linked sections stated and the code contradicts
 - **Harm:** research rounds that spend calls confirming epic sentences no unit builds on
 - **Probe:** `report /premise/i`
-- **Status:** deferred: a later retro finds another unit that spent 5 or more calls tracing a claim about today's code that its brief's epic or linked sections stated and the code contradicts
+- **Status:** superseded by OPT-057
 - **Runs:**
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - calculated-points 2026-12-10: not exercised, no unit spent 5 calls tracing a claim its brief stated and the code contradicted
@@ -1454,7 +1454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** units that add, drop or rename a field of a value, or add or drop an event or output line, that tests compare whole: whether their edit list holds those test files, and whether a conductor fitted them by hand after the merge or ran the full verify twice
 - **Harm:** edit lists padded with test files that only build the value or mention the kind and never compare it, so units read files they never edit
 - **Probe:** `report /full verify ran twice|first full verify failed/i`
-- **Status:** trial
+- **Status:** superseded by OPT-057
 - **Runs:**
   - calculated-points 2026-12-10: helped, E1 added fields to `StepCost` and `PhaseCost`, and its edit list named the 8 test files that compare them whole; no conductor fitted tests by hand after a merge, and P1's first full `npm test` passed
 
@@ -1465,8 +1465,8 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** E1 of `calculated-points.md` changed `scripts/lib/backlog-schemas.ts` with neither `backlog-store-version.json` nor the upgrade step on its **May edit** line, and *The store*'s tag did not reach its brief, so the P1 conductor worked out the version raise and wrote it by hand in E1's worktree (about 130k weighted tokens avoidable, about 2 critical-path minutes)
 - **Change:** `scripts/brief.ts`: a `store` warning, with an advice line on stderr, on a unit whose **May edit** line names `scripts/lib/backlog-schemas.ts` but not `scripts/lib/backlog-store-version.json`; `docs/meta/procedures/backlog.md`: *The store*'s tag also matches `scripts/lib/backlog-schemas.ts`; `docs/meta/procedures/conducting.md`: the warning in step 2's list
 - **Expected:** about 130k weighted tokens and about 2 critical-path minutes per run whose plan changes the backlog schemas
-- **Watch:** units whose edit list names `scripts/lib/backlog-schemas.ts`: whether the planner's `brief --phase` printed `store` and the plan then listed the version files or said why no raise was needed, and whether a conductor wrote a store version raise by hand
-- **Harm:** a `store` warning on a schema change that needs no raise, where the planner spends calls justifying it, or a version raised for a change that did not need one
+- **Watch:** sessions that edit `scripts/lib/backlog-schemas.ts`: whether the edit-time hook's `store` warning reached them (`scripts/hooks/procedure-at-edit.mjs`, which took the warning over from `brief`), whether the change then raised the store version or said why no raise was needed, and whether a version raise was worked out by hand
+- **Harm:** a `store` warning on a schema change that needs no raise, where the session spends calls justifying it, or a version raised for a change that did not need one
 - **Probe:** `edit scripts/lib/backlog-schemas.ts`
 - **Status:** trial
 - **Runs:**
@@ -1481,5 +1481,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** planner transcripts: the run of lookups (Read, grep, `jq`, procedure slices, outlines) after the research answers come back, against one or two chained calls
 - **Harm:** chained calls whose output runs long enough to cost more than the turns saved, or reads chained before the planner knows what it needs, so it reads again
 - **Probe:** `agent planner`
+- **Status:** superseded by OPT-057
+- **Runs:**
+
+### OPT-057 Phase owners replace the planner, conductors and units
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-10, `5a91efb53`, `phase-owners.md`
+- **Cause:** `calculated-points.md` was built twice from one base: the queue (a planner, three phases, 14 units) cost $21.98 and 52 minutes, one session given only the story $14.77 and 26 minutes; the premium was the planner ($5.74) and the conductors ($4.89), and 23 contexts reading the same runner files wrote 2.3× the output and 3.4× the cache writes
+- **Change:** `scripts/run-queue.ts`, `scripts/conduct.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/lib/handoff-check.ts`, `scripts/hooks/context-threshold.mjs`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/lib/token-report-closure.ts`, `docs/meta/procedures/queues.md`: one phase owner a phase does its work itself, closes each file it opens, and hands off at a cluster boundary in a handoff the next owner starts from; the planner, the conductors, the plan check and per-unit briefs go, and the entries whose watch named them were re-pointed at the phase owner or superseded by this one
+- **Expected:** about a third of a story's dollars and half its minutes, against a planned run of the same story (low confidence: one comparison)
+- **Watch:** the retro pack's *File closure*: each read by a later phase of a file an earlier phase closed, with its calls and tokens, against the phase's own cost; and a story's dollars and minutes per phase against the planned run of `calculated-points.md`
+- **Harm:** a later phase that rereads closed files for facts the handoff left out (a *File closure* total over about 50k weighted tokens in one run), a handoff that fails the handoff check and costs a fix session, or a phase owner whose context passes the threshold far from a cluster boundary
 - **Status:** trial
 - **Runs:**
