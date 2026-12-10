@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import { backupStore } from "./backlog-store-backup.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
-import { takeLandingLock, writeCloudRecord } from "./run-story-record.ts";
+import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
 
 // Every database here is in the git folder of a temp repository of its own.
 
@@ -95,11 +95,40 @@ describe("prepareStore", () => {
     assert.deepEqual([logged, storeVersion(db())], [[], STORE_VERSION]);
   });
 
-  it("leaves an older store alone while a cloud story's watcher is alive", () => {
+  it("leaves an older store alone while a cloud story's watcher is alive, by its pid file", () => {
     database(STORE_VERSION);
-    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: process.pid });
+    writeWatcherPid(root, "a", process.pid);
     assert.equal(prepareStore(root, deps(upgrade())), inFlight("watched in the cloud: a"));
     assert.equal(storeVersion(db()), STORE_VERSION);
+  });
+
+  it("upgrades an older store past the pid file of a watcher that is dead", () => {
+    database(STORE_VERSION);
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    writeWatcherPid(root, "a", dead);
+    assert.equal(prepareStore(root, deps(upgrade())), null);
+    assert.equal(storeVersion(db()), NEXT);
+  });
+
+  it("stops an upgrade from version 1 on a cloud record's file of the old format, and names it", () => {
+    database(1);
+    const rel = join("tmp", "state", "queues", "cloud", "a.json");
+    mkdirSync(join(root, "tmp", "state", "queues", "cloud"), { recursive: true });
+    writeFileSync(join(root, rel), `${JSON.stringify({ session: null, url: null, fired: null, watcher: null })}\n`);
+    const line = `the backlog store is at version 1 and this code is at version 2, and ${rel} is a cloud run from before the store held one: land or cancel it with the code that wrote it, or delete the file`;
+    assert.equal(prepareStore(root, deps({ version: 2 })), line);
+    assert.deepEqual([logged, storeVersion(db())], [[], 1]);
+    rmSync(join(root, rel));
+    assert.equal(prepareStore(root, deps({ version: 2 })), null);
+    assert.equal(storeVersion(db()), 2);
+  });
+
+  it("upgrades a store that already holds the cloud records past a file of the old format", () => {
+    database(STORE_VERSION);
+    mkdirSync(join(root, "tmp", "state", "queues", "cloud"), { recursive: true });
+    writeFileSync(join(root, "tmp", "state", "queues", "cloud", "a.json"), "{}\n");
+    assert.equal(prepareStore(root, deps(upgrade())), null);
+    assert.equal(storeVersion(db()), NEXT);
   });
 
   it("leaves an older store alone while a landing lock is held", () => {

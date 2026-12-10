@@ -10,9 +10,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { type Story, storyText } from "./backlog.ts";
+import { LEGACY_CLOUD_DIR } from "./backlog-legacy.ts";
 import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
-import { writeCloudRecord } from "./run-story-record.ts";
 
 /** A priority a reader should find: its value, who set it, and the ISO time of the commit that set it. */
 export type FixturePriority = { value: number; by: string; at: string };
@@ -116,7 +116,10 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
   }
 
   // Not in the history: a cloud record (under the ignored `tmp/`) and remote branches, one of them a run's.
-  if (blocking) writeCloudRecord(root, "planned", { session: null, url: null, fired: null, watcher: null });
+  if (blocking) {
+    mkdirSync(join(root, LEGACY_CLOUD_DIR), { recursive: true });
+    writeFileSync(join(root, LEGACY_CLOUD_DIR, "planned.json"), `${JSON.stringify({ session: null, url: null, fired: null, watcher: null }, null, 2)}\n`);
+  }
   git(["update-ref", "refs/remotes/origin/main", "HEAD"]);
   if (blocking) git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
 

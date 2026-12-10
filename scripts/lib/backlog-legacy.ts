@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
+import { tmpRel } from "../../src/tmp-paths.ts";
 import { firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from "./backlog.ts";
 import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
@@ -14,7 +15,19 @@ import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.t
 import { DONE_STORIES_DIR, EPIC_DIRS, epicFile, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
-import { cloudRecords } from "./run-story-record.ts";
+
+/** The folder, from the checkout's root, where a cloud story's record was once a file: `<id>.json`. */
+export const LEGACY_CLOUD_DIR = tmpRel("state", "queues", "cloud");
+
+/** The ids with a cloud record in a file of the old format under `root`, sorted; the files are listed and not read. */
+export function legacyCloudIds(root: string): string[] {
+  const dir = join(root, LEGACY_CLOUD_DIR);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.slice(0, -".json".length))
+    .sort();
+}
 
 /** The number on epic `epic`'s **Priority:** line, where its file still has one; null when it has none, or no file. */
 function epicPriority(root: string, epic: string): number | null {
@@ -253,6 +266,6 @@ export function readLegacy(root: string): Legacy {
   });
 
   // A repository with no commit can still have fetched a remote's branches, so only a folder in none is not asked.
-  const blocking = { cloud: cloudRecords(root).map((r) => r.id), branches: held === "none" ? [] : remoteRunBranches(root) };
+  const blocking = { cloud: legacyCloudIds(root), branches: held === "none" ? [] : remoteRunBranches(root) };
   return { stories, epics, unparsed, problems, twins, undated, blocking };
 }
