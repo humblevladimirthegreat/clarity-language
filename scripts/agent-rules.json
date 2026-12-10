@@ -278,7 +278,7 @@
     },
     {
       "id": "context-hook",
-      "text": "A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.",
+      "text": "A hook warns you once your context passes the context threshold (200k tokens unless the run sets another); then finish the item you are on and start no new one.",
       "agents": [
         "checkpoint-writer",
         "style-editor",
@@ -287,7 +287,7 @@
     },
     {
       "id": "context-hook-report",
-      "text": "A hook warns you once your context passes the context threshold (300k tokens unless the run sets another).",
+      "text": "A hook warns you once your context passes the context threshold (200k tokens unless the run sets another).",
       "agents": [
         "researcher"
       ]
