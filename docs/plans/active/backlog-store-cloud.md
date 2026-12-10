@@ -1,6 +1,6 @@
 # Backlog store, cloud runs: a cloud story's state in a file on its branch, copied into the store by the watcher
 
-**Status:** READY, 2026-12-10, planned by the run queue.
+**Status:** IN PROGRESS, 2026-12-10, planned by the run queue. Phase 1 under way.
 
 **Epic:** `backlog-store.md`, Part 2, cloud runs (story `backlog-store-cloud.md`, all of it)
 
