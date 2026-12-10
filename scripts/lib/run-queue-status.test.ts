@@ -337,6 +337,28 @@ describe("run-queue status", () => {
     assert.match(lines.find((l) => l.startsWith("  q:"))!, /^ {2}q: planned at phase P1, stopped: the plan check failed, parked \(planner\); blocked /);
   });
 
+  it("sums an epic's spend over its open and its done stories, and gives a lone story none", () => {
+    checkout();
+    put(story("d", { status: "done" }), { spent: [{ step: "plan", points: 1, usd: 1 }, { step: "P1", points: 0.5, usd: 0.5 }] });
+    const [z, e] = backlogView(load(), noLedger()).items;
+    assert.deepEqual(e!.stories.map((s) => s.id), ["a", "b"]);
+    assert.deepEqual(e!.spent, { usd: 4.75, unpriced: 1 });
+    assert.equal(z!.spent, null);
+  });
+
+  it("skips a done story with no cost recorded in an epic's spend and counts it as unpriced", () => {
+    checkout();
+    put(story("d", { status: "done" }));
+    assert.deepEqual(backlogView(load(), noLedger()).items[1]!.spent, { usd: 3.25, unpriced: 2 });
+  });
+
+  it("gives an epic with no stories no spend", () => {
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-status-")));
+    putEpic("s.md", 3, "**Standing:** stories 5\n");
+    const [s] = backlogView(load(), noLedger()).items;
+    assert.deepEqual([s!.name, s!.stories, s!.spent], ["s.md", [], { usd: 0, unpriced: 0 }]);
+  });
+
   it("shows a story of every status but done, and an epic whose stories are all done not at all", () => {
     checkout();
     const plans: Partial<Record<Story["status"], StoryState>> = { planned: PLAN, running: PLAN };

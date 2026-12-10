@@ -154,6 +154,11 @@ export type BacklogItemView = {
   notReady: boolean;
   /** An epic's park while it stands (every story of the epic waits on it), null with none and for a lone story. */
   park: Park | null;
+  /**
+   * An epic's spend over every story of the epic, `done` ones included: its steps' dollars, and how many steps were
+   * recorded with no cost plus how many done stories recorded none at all. Null for a lone story.
+   */
+  spent: { usd: number; unpriced: number } | null;
   stories: BacklogStoryView[];
 };
 
@@ -203,8 +208,29 @@ export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH): Backlog
   return viewOf(backlog, ledgerFile, storeReads(backlog.root));
 }
 
+/**
+ * Each epic's spend by file name, over every story of the epic in `backlog`, done ones included: a story's steps as
+ * `costTotal` sums them, and a done story with no step recorded counts as one unpriced.
+ */
+function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, { usd: number; unpriced: number }> {
+  const spend = new Map<string, { usd: number; unpriced: number }>();
+  for (const s of backlog.stories) {
+    if (s.epic === null) continue;
+    const name = md(s.epic);
+    const sum = spend.get(name) ?? { usd: 0, unpriced: 0 };
+    const steps = reads.stateOf(s.id).spent ?? [];
+    if (!steps.length && s.status === "done") sum.unpriced++;
+    const t = costTotal(steps);
+    sum.usd += t.usd;
+    sum.unpriced += t.unpriced;
+    spend.set(name, sum);
+  }
+  return spend;
+}
+
 /** `backlogView` over the store as `reads` gives it, so a caller that has read it does not read it again. */
 function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): BacklogView {
+  const spend = epicSpend(backlog, reads);
   const items = openItems(backlog).map(
     (item): BacklogItemView => ({
       kind: item.kind,
@@ -214,6 +240,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       refill: refillView(backlog, item),
       notReady: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
+      spent: item.kind === "epic" ? (spend.get(item.name) ?? { usd: 0, unpriced: 0 }) : null,
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
