@@ -5,7 +5,11 @@ import { describe, it } from "node:test";
 
 import type { RunLine } from "./full-runs-line.ts";
 import type { Transcript } from "./token-report-parse.ts";
-import { commitCalls, matchCommits, sessionCostLines, sessionCosts, type Commit } from "./token-report-session-cost.ts";
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { commitCalls, matchCommits, sessionByTitle, sessionCostLines, sessionCosts, transcriptTitle, type Commit } from "./token-report-session-cost.ts";
 
 const at = (hhmmss: string) => `2026-01-01T${hhmmss}.000Z`;
 const use = (id: string, command: string, time: string) =>
@@ -16,6 +20,32 @@ const commit = (hash: string, time: string, subject: string, lines = 10): Commit
 
 const HEREDOC = "git add a.ts && git commit -q -F - <<'EOF'\nrunner: stop after step\n\nbody\nEOF\ngit log --oneline -1";
 const QUOTED = 'git commit -m "docs: the \\"firm\\" reading" -m "more"';
+
+describe("titles", () => {
+  const title = (kind: "ai" | "custom", t: string) => JSON.stringify(kind === "ai" ? { type: "ai-title", aiTitle: t } : { type: "custom-title", customTitle: t });
+  it("takes a transcript's last title, a rename over the AI's", () => {
+    assert.equal(transcriptTitle([title("ai", "First"), title("ai", "Second")].join("\n")), "Second");
+    assert.equal(transcriptTitle([title("custom", "Mine"), title("ai", "Later AI")].join("\n")), "Mine");
+    assert.equal(transcriptTitle('{"type":"user"}'), null);
+  });
+  it("finds the newest session whose title holds the text, case aside, and leaves an id prefix alone", () => {
+    const dir = mkdtempSync(join(tmpdir(), "session-title-"));
+    try {
+      const write = (id: string, t: string, secs: number) => {
+        writeFileSync(join(dir, `${id}.jsonl`), title("ai", t) + "\n");
+        utimesSync(join(dir, `${id}.jsonl`), secs, secs);
+      };
+      write("old", "Memory usage over time", 1000);
+      write("new", "Memory usage over time", 2000);
+      write("other", "Something else", 3000);
+      assert.deepEqual(sessionByTitle([dir], "memory USAGE"), { session: "new", title: "Memory usage over time" });
+      assert.equal(sessionByTitle([dir], "no such title"), null);
+      assert.equal(sessionByTitle([dir], "oth"), null); // starts other.jsonl: an id prefix
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("commitCalls", () => {
   it("takes each git commit call with when it was issued and when its result came back", () => {

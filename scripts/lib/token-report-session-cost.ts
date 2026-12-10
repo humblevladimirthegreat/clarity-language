@@ -1,5 +1,5 @@
-// The Dollars and commits section of `npm run token-report -- --session <id>`: what each named session cost, with its
-// subagents, and the commits it and they landed on main.
+// The Dollars and commits section of `npm run token-report -- --session <id or title>`, and the title lookup: what each
+// named session cost, with its subagents, and the commits it and they landed on main.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -7,6 +7,43 @@ import path from "node:path";
 import { readRunLines, type RunLine } from "./full-runs-line.ts";
 import type { Transcript } from "./token-report-parse.ts";
 import { priceTranscript } from "./token-report-story.ts";
+
+// ── Titles ──
+
+/** A session's title: the last title line of its transcript (`customTitle` from a rename, else `aiTitle`), or null. */
+export function transcriptTitle(text: string): string | null {
+  let custom: string | null = null;
+  let ai: string | null = null;
+  for (const l of text.split("\n")) {
+    if (!l.includes('-title"')) continue;
+    try {
+      const o = JSON.parse(l);
+      if (o.type === "custom-title" && typeof o.customTitle === "string") custom = o.customTitle;
+      if (o.type === "ai-title" && typeof o.aiTitle === "string") ai = o.aiTitle;
+    } catch {
+      /* not a title line */
+    }
+  }
+  return custom ?? ai;
+}
+
+const mainFiles = (dirs: readonly string[]) => dirs.flatMap((d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".jsonl")).map((f) => path.join(d, f)) : []));
+
+/**
+ * The session a `--session` entry that starts no transcript's file name in `dirs` names by title: the most recently
+ * written main transcript whose title holds the entry, case aside, with that title. Null when the entry is an id prefix
+ * or no title holds it. Files are read newest first, and the first match ends the search.
+ */
+export function sessionByTitle(dirs: readonly string[], entry: string): { session: string; title: string } | null {
+  const files = mainFiles(dirs);
+  if (files.some((f) => path.basename(f).startsWith(entry))) return null;
+  const want = entry.toLowerCase();
+  for (const { f } of files.map((f) => ({ f, at: fs.statSync(f).mtimeMs })).sort((a, b) => b.at - a.at)) {
+    const title = transcriptTitle(fs.readFileSync(f, "utf8"));
+    if (title?.toLowerCase().includes(want)) return { session: path.basename(f, ".jsonl"), title };
+  }
+  return null;
+}
 
 // ── Commits ──
 

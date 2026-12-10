@@ -19,7 +19,9 @@
 //   --agent main       only the main transcripts (no subagent), so --calls ranks a session's own calls
 //                      and numbers them as --show main:<from>-<to> does (any case: Main, MAIN)
 //   --session <ids>    only those sessions (a comma-separated list of id prefixes, such as a full run's
-//                      phase sessions from tmp/state/full-runs.jsonl) and their subagents; with --agent,
+//                      phase sessions from tmp/state/full-runs.jsonl, or titles: an entry that starts no
+//                      transcript's name is the newest session whose title holds it, case aside, its id printed
+//                      on stderr) and their subagents; with --agent,
 //                      their matching subagents, or with --agent main their main transcripts only. Without
 //                      --dir it searches every folder of this repo under ~/.claude/projects (the main
 //                      checkout's, and each run or unit worktree's, where a conductor's transcript lies), and
@@ -294,6 +296,22 @@ function sessionDirs() {
     /* not in a git checkout */
   }
   return dirs.length ? dirs : [opts.dir];
+}
+
+// A --session entry that starts no transcript's name names a title: it becomes the id of the newest session with that
+// title. An entry neither finds stays as given, and the "no transcript" warning names it.
+if (opts.session) {
+  const { sessionByTitle } = await import("./lib/token-report-session-cost.ts");
+  opts.session = opts.session
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean)
+    .map((e) => {
+      const hit = sessionByTitle(sessionDirs(), e);
+      if (hit) console.error(`session "${e}": ${hit.session} (${hit.title})`);
+      return hit ? hit.session : e;
+    })
+    .join(",");
 }
 
 // --story reads its run from the main checkout of the checkout it is run in, and its transcripts from every folder of the repo.
