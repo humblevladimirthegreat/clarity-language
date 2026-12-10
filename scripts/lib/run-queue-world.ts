@@ -5,6 +5,8 @@ import { join, dirname } from "node:path";
 import type { Deps } from "../run-queue.ts";
 import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
+import { provideStore } from "./backlog-store-for.ts";
+import { legacyStore } from "./backlog-store-legacy.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
@@ -135,6 +137,9 @@ export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingK
   return formatSettings({ ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits });
 }
 
+/** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
+const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
+
 export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };
 
 /**
@@ -143,6 +148,8 @@ export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?:
  */
 export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
+  // The world's store reads the root's files as the default one does, on the world's clock.
+  provideStore(root, legacyStore(root, { now: worldNow }));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
   const gates = new Map<string, Promise<void>>();
   const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
@@ -220,7 +227,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return { issues: [], notes: [], ...w.checkHook?.(count) };
     },
     subagents: (): SubagentSpan[] => [],
-    now: () => new Date("2026-12-05T00:00:00Z"),
+    now: worldNow,
     log: (line) => w.lines.push(line),
     usage: (_cwd, label): Reading | null => w.usageAt?.(label) ?? { used: w.usage.length > 1 ? w.usage.shift()! : (w.usage[0] ?? 0), resetsAt: 1 },
     costs: (_cwd, id) => new Map(w.costs.get(id) ?? []),

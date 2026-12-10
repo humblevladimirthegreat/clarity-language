@@ -312,7 +312,10 @@ describe("merge: a finished epic", () => {
   function finishing(epicText?: string, others: string[] = [], state: StoryState = {}): { w: World; run: () => Promise<void>; done: () => string[] } {
     const w = world(["alpha"]);
     writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    for (const id of others) writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
+    for (const id of others) {
+      writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
+      writeStoryState(w.root, id, { phases: ["P1"], phase: "P1" });
+    }
     if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
     writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }], ...state });
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
