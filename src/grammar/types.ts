@@ -301,7 +301,7 @@ export type NumberBody = {
   sign?: ("+" | "-")[];
   /**
    * The body has an exponent with its own digits, and that exponent meets every field given (`{}` is any): a group's
-   * (`wageyaba`, `+1e3`) or a digitless tail's (`rawuba`, `+e-1`; `rawubayamo`, `+0e-1`, whose digits follow the
+   * (`wageyaba`, `+1e3`; `rawubayamo`, `+0e-1`) or a digitless tail's (`rawuba`, `+e-1`, whose digits follow the
    * tail). `sign` is the exponent's own (`+` for `wa`, `-` for `wu`), `value` its digits' value without the sign
    * (`e-10` is 10), and `digits` how many digit syllables it has. A bare `wa` or `wu` (`+e`) has none.
    */

@@ -59,7 +59,7 @@ export function digitsToSyllables(digits: string, table = NUMBER_SYLLABLES): str
 const DIGITLESS_EXP_RE = /^(\d*(?:\.\d+)?)e(-?)(\d*)$/;
 
 /**
- * Speech for the parser's exponent shorthand (`e`, `1e-`, `e3`, `0e-1`, …).
+ * Speech for the parser's exponent shorthand (`e`, `1e-`, `e3`, `0e-`, …).
  * With exponent digits: `wa`/`wu` + digits, then `ya` + any mantissa.
  * Without: mantissa, then bare `wa`/`wu`.
  */

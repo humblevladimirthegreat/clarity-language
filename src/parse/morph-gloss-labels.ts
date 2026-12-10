@@ -246,10 +246,8 @@ const PREFIX_MARKER: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "
 const ZERO_EXPONENT_KIND: Record<string, string> = {
   "+0e": "total-null",
   "+0e-": "null-grain",
-  "+0e-1": "deci-null",
   "-0e": "absolute-residue",
   "-0e-": "micro-residue",
-  "-0e-1": "deci-residue",
   "#0e": "disqualified",
 };
 

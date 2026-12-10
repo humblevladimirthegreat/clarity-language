@@ -28,10 +28,8 @@ const NUMERIC_KIND: Record<string, string> = {
 const ZERO_EXPONENT_BODY: Record<string, string> = {
   "total-null": "+0e",
   "null-grain": "+0e-",
-  "deci-null": "+0e-1",
   "absolute-residue": "-0e",
   "micro-residue": "-0e-",
-  "deci-residue": "-0e-1",
   disqualified: "#0e",
 };
 

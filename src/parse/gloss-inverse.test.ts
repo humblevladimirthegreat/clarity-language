@@ -272,7 +272,7 @@ describe("glossToAgeben", () => {
       // Numeric prefixes with a digit or an exponent, each by its kind (numeric-derivation.md).
       ["z-quasi-two-x-reciprocity", "zruwudoxewum"],
       ["z-total-null-x-debt", "zramowaxaram"],
-      ["z-deci-residue-x-debt", "zruwubayamoxaram"],
+      ["z-minus-zero-e-minus-one-x-debt", "zruwubayamoxaram"],
       ["z-disqualified-x-challenge", "zromowaxamahum"],
       ["z-minus-gazillion-x-disorder", "zrubawaxazulam"],
       ["z-umpteenth-first-x-disorder", "zrobawuxazulam"],
