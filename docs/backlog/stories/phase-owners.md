@@ -5,7 +5,7 @@
   "related": [
     "calculated-points"
   ],
-  "size": 16,
+  "size": 3,
   "defer_until": null,
   "reload": true
 }
@@ -82,7 +82,7 @@ A `PostToolUse` hook reads the session's context size (input plus cache read plu
 ## 7. Prices and forecasts
 
 - **Phase price:** the calculated points of one phase owner's session, its subagents included, learned per model from the phase lines of `full-runs.jsonl` (the last 20 phases of that model), as `calculated-points` learns its prices now. With no history, $10 a phase. The per-unit and per-conductor prices retire; the per-phase price replaces both, and older lines still read.
-- **`size`** becomes the forecast in phases (1 for a story one context holds). Stories not done are resized at one phase per 12 units of the old forecast, rounded up (calculated-points: 12 units, built in one naive session); refinement corrects from there, comparing `size` with the phases run.
+- **`size`** is the forecast in phases, as every story's already is; `backlog.md`'s wording (*the forecast in units*, from `calculated-points`) goes back to phases, and refinement compares it with the phases run.
 - **Plan budget check:** the story's `size` × the phase price, in place of the plan's phases. **Phase budget check:** one phase price before each phase.
 
 ## 8. What goes
@@ -104,6 +104,5 @@ A `PostToolUse` hook reads the session's context size (input plus cache read plu
 - `npm test` passes, with tests for: the handoff check (each section, every Done item held or left, closed and open paths); the context hook firing once at the threshold and not for leaves; the edit-time hook delivering a tagged section once per session and the store warning on a schema edit; the runner running phases until Done, resuming once on a failed handoff, and parking at the phase cap; a story done in one phase skipping its retro; the phase price learned per model with its default; the plan and phase budget checks from `size` and the phase price; a settings file with `planner` loading; and old plans and lines still reading in `run-stats`.
 - `planner.md` and `conductor.md` are gone, and nothing in `scripts/`, `.claude/` or `docs/meta/` names them as live roles.
 - `planning.md`, `conducting.md`, `runs.md`, `queues.md`, `cloud-runs.md`, `backlog.md` (the `size` field) and `AGENTS.md`'s rows for plans, procedures and unit worktrees describe phase owners and the handoff, and no longer describe planners, conductors, waves or the unit cap.
-- Every story not done has its `size` in phases.
 
 **After it lands:** the story is `reload`, so the next story the runner takes is the first under the new loop. Its retro reports the file-closure measure and the cost against this story's figures.
