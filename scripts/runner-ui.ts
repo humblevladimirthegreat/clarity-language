@@ -10,7 +10,7 @@
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel` and `fableOverride`, where an
+// `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority`
@@ -191,13 +191,13 @@ function control(root: string, action: string, body: Record<string, unknown>, de
 
 /**
  * Writes only the keys the body gives through the settings parser: the run keys `ceiling`, `stories` and `skipRetro`, the
- * standing keys `parallel` and `fableOverride`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
+ * standing keys `parallel`, `fableOverride` and `haltOnPark`, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the file's value and a `null` one clears it, so the page can send
  * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
- * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` leaves the file as they left it.
+ * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` or `haltOnPark` leaves the file as they left it.
  */
 function settings(root: string, body: Record<string, unknown>): Answer {
   const file = relative(root, settingsPath(root));
-  const standingKeys = (["parallel", "fableOverride"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
   let limits = "";
   if (standingKeys.length === 0 || "ceiling" in body || "stories" in body || "skipRetro" in body || "stopAt" in body) {
     // A non-boolean skipRetro goes to the parser as given, which names it.
@@ -213,9 +213,10 @@ function settings(root: string, body: Record<string, unknown>): Answer {
   const standing = setStandingKeys(root, {
     ...("parallel" in body ? { parallel: (body.parallel ?? null) as Parallel | null } : {}),
     ...("fableOverride" in body ? { fableOverride: (body.fableOverride ?? null) as boolean | null } : {}),
+    ...("haltOnPark" in body ? { haltOnPark: (body.haltOnPark ?? null) as boolean | null } : {}),
   });
   if (typeof standing === "string") return replied({ ok: false, message: standing });
-  const shown = standingKeys.map((k) => (k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : `fableOverride ${standing.fableOverride ? "on" : "off"}`));
+  const shown = standingKeys.map((k) => (k === "parallel" ? `parallel ${standing.parallel ?? `${DEFAULT_PARALLEL} (default)`}` : `${k} ${standing[k] ? "on" : "off"}`));
   const names = standingKeys.join(" and ");
   return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names} in ${file}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
 }

@@ -27,6 +27,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     phasePrice: 1,
     parallel: 1,
     fableOverride: false,
+    haltOnPark: false,
     ...extra,
   };
 }

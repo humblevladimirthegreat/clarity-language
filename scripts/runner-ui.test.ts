@@ -815,7 +815,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(all.get("fableOverride"), { value: "", checked: true }, "the checkbox shows the file's fableOverride");
     assert.deepEqual(refreshedInputs({ ...settings, fableOverride: false }, new Set()).get("fableOverride"), typed(""));
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
-    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "fableOverride", "stopAt"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual([...editing.keys()], ["stories", "parallel", "skipRetro", "fableOverride", "haltOnPark", "stopAt"], "the input being edited is left alone, the others refresh");
+    assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     const none = refreshedInputs(null, new Set());
     assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("fableOverride")], [typed(""), typed(""), typed("1"), typed(""), typed("")]);
     assert.deepEqual(none.get("stopAt"), typed(""));

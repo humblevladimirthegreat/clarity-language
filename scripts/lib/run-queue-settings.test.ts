@@ -75,7 +75,7 @@ describe("run-queue settings file", () => {
     assert.match(parseSettings('{"stories": 1, "skipRetro": "yes"}') as string, /skipRetro must be true or false/);
     const all = settingsOf({ planner: { model: "opus", effort: "max" }, phasePrice: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
-    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "fableOverride", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter"]);
+    assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["planner", "checker", "phasePrice", "parallel", "fableOverride", "haltOnPark", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter"]);
   });
 
   it("ignores a retroMinUsd a settings file still holds, and drops it on the next write", () => {
@@ -122,8 +122,8 @@ describe("run-queue settings file", () => {
   it("reads the standing keys, each null or missing one its default", () => {
     const s = parseSettings('{"stories": 1, "checker": {"model": "opus", "effort": "medium"}, "phasePrice": 2}') as RunnerSettings;
     assert.deepEqual([s.planner, s.checker, s.phasePrice], [null, { model: "opus", effort: "medium" }, 2]);
-    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1, fableOverride: false });
-    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: false });
+    assert.deepEqual(standingOf(s), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, phasePrice: 2, parallel: 1, fableOverride: false, haltOnPark: false });
+    assert.deepEqual(standingOf(NO_STANDING), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: false, haltOnPark: false });
     assert.match(parseSettings('{"stories": 1, "phasePrice": 0}') as string, /phasePrice must be null or a positive number/);
     assert.match(parseSettings('{"stories": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
     assert.equal(standingLine(s), "planner opus/high (default), checker opus/medium, phase price 2, parallel 1 (default)");
@@ -338,8 +338,8 @@ describe("run-queue settings file", () => {
   });
 
   it("fableOverride resolves a left-out planner and checker, never an explicit one", () => {
-    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: true }), { planner: { model: "fable", effort: "high" }, checker: { model: "fable", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: true });
-    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: false }), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: false });
+    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: true }), { planner: { model: "fable", effort: "high" }, checker: { model: "fable", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: true, haltOnPark: false });
+    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: false }), { planner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, phasePrice: 1, parallel: 1, fableOverride: false, haltOnPark: false });
     assert.equal(standingOf(NO_STANDING).fableOverride, false, "null reads as false");
     assert.deepEqual(standingOf(NO_STANDING).planner, { model: "opus", effort: "high" });
     const explicit = standingOf({ ...NO_STANDING, planner: { model: "opus", effort: "high" }, fableOverride: true });
@@ -361,6 +361,19 @@ describe("run-queue settings file", () => {
     assert.equal(launchSettings(file, { stories: 1 })!.fableOverride, true, "a limit flag keeps it too");
     assert.equal(launchSettings(file, { fableOverride: false })!.fableOverride, false, "a flag replaces it");
     assert.equal(launchSettings(settingsOf({ ceiling: 90 }), { fableOverride: true })!.fableOverride, true);
+  });
+
+  it("haltOnPark round-trips through the file, reads false when missing, refuses a string, and survives a launch", () => {
+    for (const v of [true, false]) {
+      const s = settingsOf({ stories: 1, haltOnPark: v });
+      assert.deepEqual(parseSettings(formatSettings(s)), s);
+    }
+    assert.equal(standingOf(parseSettings('{"stories": 1}') as RunnerSettings).haltOnPark, false);
+    assert.equal(parseSettings('{"stories": 1, "haltOnPark": "true"}'), "haltOnPark must be null, true or false");
+    const file = settingsOf({ ceiling: 90, haltOnPark: true });
+    assert.equal(launchSettings(file, {})!.haltOnPark, true);
+    assert.equal(launchSettings(file, { stories: 1 })!.haltOnPark, true, "a limit flag keeps it");
+    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "planner opus/high (default), checker opus/high (default), phase price 1 (default), parallel 1 (default), haltOnPark on");
   });
 
   it("standingLine shows the resolved planner and checker, marked when the override changed one", () => {

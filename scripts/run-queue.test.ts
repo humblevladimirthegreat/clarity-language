@@ -769,6 +769,28 @@ describe("run-queue loop", () => {
     assert.equal(w.story("alpha").status, "done");
   });
 
+  it("with haltOnPark on, a park starts no new story and the runner exits 3; the next launch runs as usual", async () => {
+    const w = world(["alpha", "beta"], { settings: { haltOnPark: true } });
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    w.usage = [10];
+    w.outcomes = ["BLOCKED"];
+    w.reportBody = "\n## Open decisions\n\n1. **Which spelling.**\n";
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1"], "beta never starts");
+    assert.equal(w.story("alpha").stop!.parked, true);
+    assert.equal(w.story("beta").status, "todo");
+    assert.ok(lines.includes("run-queue: alpha parked and haltOnPark is on; no new story starts"), lines.join("\n"));
+    assert.equal((parseSettings(w.limits!) as { haltOnPark: boolean | null }).haltOnPark, true, "the key stays set");
+    // A park writes no stop, so the next launch goes on with beta, then exits 3 with alpha still parked.
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2"]);
+    assert.equal(w.story("beta").status, "done");
+  });
+
   it("takes up a story parked mid-run in the same launch once the user deletes its `parked` flag", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];

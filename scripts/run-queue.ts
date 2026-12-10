@@ -41,7 +41,7 @@
 //              carries over to later launches.
 //
 // Every setting lives in the settings file, tmp/state/queues/runner.settings.json (scripts/lib/run-queue-settings.ts):
-// the standing keys (`planner`, `checker`, `phasePrice`, `parallel`, `fableOverride`; null or missing is the default) and the run keys.
+// the standing keys (`planner`, `checker`, `phasePrice`, `parallel`, `fableOverride`, `haltOnPark`; null or missing is the default) and the run keys.
 // `--ceiling` and `--stories` only write the run keys (as `--stories` says above), each
 // standing flag only its own key, every launch clears the reload and sets a `stories` of 0 to null (a launch a reload
 // made keeps the 0), `--stop` writes its `stories`, and `--reload` its reload. The running runner reads it again at each
@@ -74,7 +74,8 @@
 // request. The first SIGINT or SIGTERM (`kill -TERM <pid>`) makes this process read `stories` as 0 from then on, without
 // writing the file. A second signal ends every child process group and exits at once. The settings' `stopAt` (a time)
 // and `stopAfter` (a story) end no slot: from the time, or once the marked story is under way, no new story starts
-// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired.
+// (a story taken up still does), and once no slot is busy the run exits 0, clearing a `stopAfter` that fired. With the
+// standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
 // budget check, after a PARTIAL phase's rest), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
@@ -735,6 +736,14 @@ export class QueueRun {
             spent = true;
             break;
           case "parked":
+            // With `haltOnPark` on, a park ends the run as a stop does, but gracefully: no new story starts, and the
+            // stories under way go on to their merge.
+            if (this.settings.haltOnPark && exit === null) {
+              this.deps.log(`run-queue: ${slot.id} parked and haltOnPark is on; no new story starts${this.busy.length ? `, and the runner exits once ${this.busy.map((s) => s.id).join(", ")} ${this.busy.length > 1 ? "end" : "ends"}` : ""}`);
+              exit = 3;
+              spent = true;
+            }
+            break;
           case "halted":
           case "held":
             break;

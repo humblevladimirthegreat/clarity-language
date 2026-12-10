@@ -20,6 +20,7 @@
             <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
             <label title="Skip each merge's retro and optimize"><input id="skip-retro" type="checkbox" /> skip retro</label>
             <label title="Run every opus launch on fable instead (an explicit planner or checker setting stays as it is)"><input id="fable-override" type="checkbox" /> Fable override</label>
+            <label title="When a story parks on a blocking decision, start no new story: the stories under way finish, then the runner exits"><input id="halt-on-park" type="checkbox" /> halt on park</label>
             <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
           </form>
           <div class="buttons">

@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "fableOverride", "stopAt"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "skipRetro", "fableOverride", "haltOnPark", "stopAt"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or the select) and whether it is checked (the checkbox). */
@@ -37,7 +37,8 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
     case "skipRetro":
       return { skipRetro: input.checked };
     case "fableOverride":
-      return { fableOverride: input.checked };
+    case "haltOnPark":
+      return { [field]: input.checked };
     case "stopAt": {
       const text = input.value.trim();
       return { stopAt: text === "" ? null : (nextTimeOfDay(text, now)?.toISOString() ?? text) };
@@ -75,7 +76,8 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "skipRetro":
       return { value: "", checked: settings?.skipRetro === true };
     case "fableOverride":
-      return { value: "", checked: settings?.fableOverride === true };
+    case "haltOnPark":
+      return { value: "", checked: settings?.[field] === true };
     case "stopAt":
       return { value: stopAtText(settings?.stopAt, now), checked: false };
     default: {
