@@ -1,6 +1,6 @@
 ---
 {
-  "status": "todo",
+  "status": "planned",
   "epic": "simplify-numbers.md",
   "priority": 4,
   "after": [
