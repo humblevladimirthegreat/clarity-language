@@ -4,8 +4,12 @@
  * here-string (`<<<`). The Bash tool runs most commands with `/dev/null` as stdin, but leaves the shell's stdin open
  * (a socket that never closes) when the command holds either, so another statement there that reads stdin waits
  * until the call times out: a stray `cat > /dev/null` before a heredoc held a worker for 400 seconds and then in the
- * background. Heredocs themselves pass. Wired in .claude/settings.json; `diagnose-background.mjs` names the blocked
- * process when a hang gets past this guard.
+ * background. Wired in .claude/settings.json; `diagnose-background.mjs` names the blocked process when a hang gets past
+ * this guard.
+ *
+ * Decision: heredocs themselves pass. A ban on every heredoc (OPT-049) cost more than it saved: agents still spent the
+ * tokens writing the heredoc, only to have it denied and write it again another way. This guard denies only the stray
+ * reader, which is rare.
  *
  * Only a command for which `hasHeredoc` holds is inspected. In it, each statement outside a loop body is split into
  * its pipeline; the first stage is denied when no `<`, `<<` or `<<<` feeds it and it is:
