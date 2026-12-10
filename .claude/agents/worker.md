@@ -51,7 +51,7 @@ You carry out one leaf of an Ageben story for its phase owner: a cluster of work
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
-- A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
+- A hook warns you once your context passes the context threshold (200k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 - When your prompt names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the phase owner's checkout, which another leaf's merge lands on.
 - The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.

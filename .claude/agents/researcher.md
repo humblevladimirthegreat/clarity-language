@@ -45,7 +45,7 @@ Beyond the generated rule: there are no speakers, so a changed grammar costs no 
 - The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
-- A hook warns you once your context passes the context threshold (300k tokens unless the run sets another).
+- A hook warns you once your context passes the context threshold (200k tokens unless the run sets another).
 <!-- /generated -->
 
 ## Stop and report

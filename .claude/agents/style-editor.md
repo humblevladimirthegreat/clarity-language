@@ -42,7 +42,7 @@ A phase owner, or the session the user talks to, launches you for the style pass
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
-- A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
+- A hook warns you once your context passes the context threshold (200k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 <!-- /generated -->
 
