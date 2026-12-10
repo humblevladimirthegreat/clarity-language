@@ -4,6 +4,7 @@
 //
 // Run: npm run token-report -- [--since 2026-11-04] [--until 2026-11-07] [--skip <session id>] [--dir <path>]
 //      npm run token-report -- --story <id> [--retro]
+//      npm run token-report -- --unit-sizes
 //      npm run token-report -- --meta-reads [--since 2026-11-04] [--top N]
 //      npm run token-report -- --help (or -h)   print this header and exit 0
 //   --since / --until  window on each transcript's first timestamp (default: the last 7 days)
@@ -74,7 +75,8 @@
 //                      the call's number, the page and id, the section's size, how it was read and what left
 //                      it out, or one line saying there is none;
 //                      Unit shape: each phase's units from the plan at the phase's start commit, with their
-//                      items, files on May edit, reproduction lines and Procedure part size, tagged [split]
+//                      items, files on May edit, reproduction lines, the May edit files' size in tokens at
+//                      that commit, and Procedure part size, tagged [split]
 //                      or [procedure …] over the sizes npm run brief no longer warns on
 //                      (scripts/lib/token-report-unit-shape.ts);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
@@ -99,6 +101,15 @@
 //                      each run or unit worktree's; TOKEN_REPORT_PROJECTS names another projects folder),
 //                      leaving unread each session whose file was last written before --since. --agent and
 //                      --session narrow it as they narrow any other view
+//   --unit-sizes       only this view, with no other flag: every unit of every story whose phase lines in the
+//                      main checkout's tmp/state/full-runs.jsonl hold a start commit, one row each: its items
+//                      and files outside the editor notes, its May edit files' size in tokens at the phase's
+//                      start commit (editor notes included; files the unit creates counted as new, folder
+//                      entries not sized), the workers the phase's conductors launched for it (a description
+//                      that names the unit's id; more than one is a continuation) and their largest context.
+//                      Then the units with a worker found, bucketed by May edit tokens and by files, each
+//                      bucket with how many continued and how many reached 150k context
+//                      (scripts/lib/token-report-unit-sizes.ts)
 //   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
 //   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
 //   more of them (under --agent / --session only the shapes the selected transcripts used).
@@ -149,7 +160,7 @@ import { tmpPath } from "../src/tmp-paths.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USAGE =
-  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]]";
+  "Usage: npm run token-report -- [--since DATE] [--until DATE] [--skip SESSION] [--dir PATH | --session ID[,ID…] | --story ID [--retro]] [--agent ID_OR_TEXT|main] [--calls [--top N]] [--gaps MINUTES] [--show AGENT|main[:SESSION]:FROM-TO] [--meta-reads [--top N]] [--unit-sizes]";
 
 function parseArgs(argv) {
   const day = (d) => d.toISOString().slice(0, 10);
@@ -172,8 +183,8 @@ function parseArgs(argv) {
   let explicitDir = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
-    if (flag === "--calls" || flag === "--retro" || flag === "--meta-reads") {
-      opts[flag === "--meta-reads" ? "metaReads" : flag.slice(2)] = true;
+    if (flag === "--calls" || flag === "--retro" || flag === "--meta-reads" || flag === "--unit-sizes") {
+      opts[{ "--meta-reads": "metaReads", "--unit-sizes": "unitSizes" }[flag] ?? flag.slice(2)] = true;
       continue;
     }
     const key = { "--since": "since", "--until": "until", "--skip": "skip", "--dir": "dir", "--agent": "agent", "--session": "session", "--top": "top", "--show": "show", "--gaps": "gaps", "--story": "story" }[flag];
@@ -195,6 +206,10 @@ function parseArgs(argv) {
   }
   if (opts.metaReads && (opts.retro || opts.show || opts.calls)) {
     console.error("--meta-reads prints only its own view: give it without --retro, --show and --calls");
+    process.exit(2);
+  }
+  if (opts.unitSizes && argv.length > 1) {
+    console.error("--unit-sizes prints only its own view: give it with no other flag");
     process.exit(2);
   }
   opts.explicitDir = explicitDir;
@@ -243,6 +258,12 @@ const opts = parseArgs(process.argv.slice(2));
 const { register } = await import("tsx/esm/api");
 register();
 const { mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts } = await import("./lib/token-report-story.ts");
+
+if (opts.unitSizes) {
+  const { allUnitRows, unitSizeLines } = await import("./lib/token-report-unit-sizes.ts");
+  console.log(unitSizeLines(allUnitRows(mainCheckoutRoot())).join("\n"));
+  process.exit(0);
+}
 
 // ---------- report ----------
 

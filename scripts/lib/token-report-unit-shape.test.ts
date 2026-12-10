@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import type { StoryRun } from "./token-report-story.ts";
-import { phaseShapeLines, unitShapeLines } from "./token-report-unit-shape.ts";
+import { editSizeAt, globRegExp, phaseShapeLines, unitShapeLines } from "./token-report-unit-shape.ts";
 
 const PLAN = `# A plan
 
@@ -46,6 +46,11 @@ before(() => {
   root = mkdtempSync(join(tmpdir(), "unit-shape-"));
   mkdirSync(join(root, "docs/plans/active"), { recursive: true });
   writeFileSync(join(root, "docs/plans/active/widget.md"), PLAN);
+  mkdirSync(join(root, "src/lib"), { recursive: true });
+  writeFileSync(join(root, "src/widget.ts"), "x".repeat(36));
+  writeFileSync(join(root, "src/lib/a.test.ts"), "x".repeat(72));
+  writeFileSync(join(root, "src/lib/b.test.ts"), "x".repeat(72));
+  writeFileSync(join(root, "src/lib/b.ts"), "x".repeat(720));
   git("init", "-q");
   git("add", ".");
   git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "plan");
@@ -57,9 +62,23 @@ describe("unit shape", () => {
   it("reads each unit of the phase from the plan at its start commit, tags the split shape, and gives no advice", () => {
     const lines = phaseShapeLines(root, "P1", sha, "widget.md");
     assert.equal(lines.length, 3);
-    assert.match(lines[0]!, /^ {2}P1 A1: 3 items, 2 files, 0 reproductions, procedure ~\d+t {2}\[split\]$/);
-    assert.match(lines[1]!, /^ {2}P1 A2: 1 items, 1 files, 0 reproductions, procedure ~\d+t$/);
+    assert.match(lines[0]!, /^ {2}P1 A1: 3 items, 2 files, 0 reproductions, May edit ~10t \(2 new\), procedure ~\d+t {2}\[split\]$/);
+    assert.match(lines[1]!, /^ {2}P1 A2: 1 items, 1 files, 0 reproductions, May edit ~0t \(1 new\), procedure ~\d+t$/);
     assert.match(lines[2]!, /^ {2}P1 S1 \(tail\): /);
+  });
+
+  it("sizes the May edit files at the commit: a glob's matches once each, a new file counted, a folder left unsized", () => {
+    assert.deepEqual(editSizeAt(root, sha, ["src/widget.ts", "src/lib/*.test.ts", "src/lib/a.test.ts", "src/new.ts", "src/lib/"]), { tokens: 50, added: 1, dirs: 1 });
+    assert.deepEqual(editSizeAt(root, sha, ["src/**/*.ts"]), { tokens: 250, added: 0, dirs: 0 });
+    assert.deepEqual(editSizeAt(root, sha, []), { tokens: 0, added: 0, dirs: 0 });
+  });
+
+  it("reads a glob as git paths: * and ? stay in a folder, ** crosses folders", () => {
+    assert.ok(globRegExp("scripts/lib/run-queue-*.test.ts").test("scripts/lib/run-queue-world.test.ts"));
+    assert.ok(!globRegExp("scripts/lib/*.ts").test("scripts/lib/sub/x.ts"));
+    assert.ok(globRegExp("scripts/**/x.ts").test("scripts/lib/sub/x.ts"));
+    assert.ok(globRegExp("scripts/**/x.ts").test("scripts/x.ts"));
+    assert.ok(!globRegExp("a.?s").test("a/ts"));
   });
 
   it("says so when neither plan folder holds the plan at the commit", () => {
