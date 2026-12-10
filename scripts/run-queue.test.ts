@@ -758,7 +758,8 @@ describe("run-queue loop", () => {
     assert.ok(existsSync(join(runStateDir(w.root, "alpha"), "alpha-phase-P1.md")));
     assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
     assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
-    assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
+    assert.ok(w.store.events().some((e) => e.command.kind === "stopped" && e.command.id === "alpha" && e.command.parked === true && /^phase P1 BLOCKED/.test(e.command.reason)), "the park is a stopped command in the store");
+    assert.ok(!w.commits.some((c) => /^alpha: parked/.test(c)), "and the park commits no status of its own");
     assert.equal(w.story("alpha").parked, true, "the blocker commit sets the story's `parked` flag");
     assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then delete its `parked` flag, and the runner takes it up again at its next pick (no --resume needed)"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
