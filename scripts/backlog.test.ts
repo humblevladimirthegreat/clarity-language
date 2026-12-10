@@ -147,10 +147,10 @@ describe("backlog: parseArgs", () => {
       assert.equal(code, 0);
       const help = lines.join("\n");
       assert.doesNotMatch(help, /^\/\*\*|^ \*/m);
-      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "state-log [<id>]"]) {
+      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "state-log [<id>]", "decide <id|epic file> <n>", "--accept", "--accept-all"]) {
         assert.ok(help.includes(flag), flag);
       }
-      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "state-log", "backup", "restore"]) {
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "decide", "state-log", "backup", "restore"]) {
         assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
       }
     }
@@ -927,6 +927,89 @@ describe("backlog: skip-retro", () => {
     assert.deepEqual(written(), []);
     assert.equal(cli("skip-retro", "b", "on").code, 0, "a step that is not the retro refuses nothing");
     assert.equal(storeFor(root).story("b")?.skipRetro, true);
+  });
+});
+
+describe("backlog: decide", () => {
+  afterEach(cleanup);
+
+  const FIRST = "Pick A or B.\n\n   **Recommendation (high):** A.";
+  const PARK = {
+    at: "2026-12-09T09:00:00.000Z",
+    by: "phase" as const,
+    phase: "P1",
+    decisions: [
+      { n: 1, text: FIRST, recommendation: "A.", confidence: "high" as const },
+      { n: 2, text: "Name the flag.", recommendation: null, confidence: null },
+    ],
+  };
+
+  /** A checkout that is a git repo, with story `a` parked on PARK and, when `epicToo`, epic `e.md` parked on its first decision. */
+  function parkedCheckout(epicToo = false): void {
+    checkout([story("a", { body: `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. Name the flag.\n` })]);
+    assert.ok(git(root, "init", "-q", "-b", "main").ok);
+    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) assert.ok(git(root, "config", k, v).ok);
+    assert.ok(git(root, "add", "-A").ok);
+    assert.ok(git(root, "commit", "-q", "-m", "fixture").ok);
+    assert.ok(storeFor(root).apply({ kind: "parked", subject: { kind: "story", id: "a" }, park: PARK }, "runner").ok);
+    if (epicToo) assert.ok(storeFor(root).apply({ kind: "parked", subject: { kind: "epic", id: "e.md" }, park: { ...PARK, by: "planner", decisions: [PARK.decisions[0]!] } }, "runner").ok);
+  }
+
+  it("reads a target, a number and an answer, `--accept` or `--accept-all`, and `--by`", () => {
+    assert.deepEqual(parseArgs(["decide", "a", "2", "yes"]), { command: "decide", target: "a", n: 2, answer: { text: "yes" }, by: null });
+    assert.deepEqual(parseArgs(["decide", "e.md", "1", "--accept", "--by", "ui"]), { command: "decide", target: "e.md", n: 1, answer: { accept: true }, by: "ui" });
+    assert.deepEqual(parseArgs(["decide", "a", "--accept-all"]), { command: "decide", target: "a", n: "all", answer: { accept: true }, by: null });
+    for (const argv of [["decide"], ["decide", "a"], ["decide", "a", "1"], ["decide", "a", "1", "x", "y"], ["decide", "a", "1", "--accept-all"], ["decide", "a", "1", "x", "--accept"]]) {
+      assert.throws(() => parseArgs(argv), /`decide` takes a story id or an epic file/, argv.join(" "));
+    }
+    assert.throws(() => parseArgs(["decide", "a", "0", "x"]), /a whole number above 0, not `0`/);
+    assert.throws(() => parseArgs(["decide", "a", "1", " "]), /the answer is empty/);
+    assert.throws(() => parseArgs(["decide", "a", "--accept", "--accept-all"]), /do not go together/);
+    assert.throws(() => parseArgs(["decide", "a", "1", "x", "--by", "bot"]), /`--by` must be one of/);
+  });
+
+  it("commits the answer, records it, and adds nothing when run again", () => {
+    parkedCheckout();
+    const first = cli("decide", "a", "1", "--accept");
+    assert.equal(first.code, 0, first.lines.join("\n"));
+    assert.equal(first.lines[0], "answered decision 1 of story a, by user");
+    assert.match(first.lines[1]!, /^ {2}committed [0-9a-f]{12}$/);
+    assert.match(readFileSync(storyFile(root, "a"), "utf8"), /\*\*User decision \(\d{4}-\d{2}-\d{2}\):\*\* A\./);
+    assert.deepEqual(cli("decide", "a", "1", "B"), { lines: ["story a: nothing to record", "  decision 1 answered already", "  no commit: the file holds the answers"], code: 0 });
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "decision-answered").length, 1);
+    assert.deepEqual(cli("decide", "a", "3", "x"), { lines: ["backlog: story `a`'s park has decisions 1 to 2, not 3"], code: 2 });
+    assert.deepEqual(cli("decide", "a", "2", "--accept"), { lines: ["backlog: decision 2 has no recommendation to accept"], code: 2 });
+    const last = cli("decide", "a", "2", "name it quiet");
+    assert.equal(last.code, 0, last.lines.join("\n"));
+    assert.equal(last.lines.at(-1), "  the park is lifted");
+  });
+
+  it("refuses `--by user` in a Claude Code session, and a target with no park", () => {
+    parkedCheckout();
+    assert.deepEqual(agentCli("decide", "a", "1", "--accept", "--by", "user"), { lines: ["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent answers as `agent`"], code: 2 });
+    assert.deepEqual(cli("decide", "e.md", "1", "x"), { lines: ["backlog: epic `e.md` is not parked"], code: 2 });
+    assert.deepEqual(cli("decide", "zz", "1", "x"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "decision-answered").length, 0);
+  });
+
+  it("`show` prints the story's park and its epic's, each decision with its recommendation, confidence and answer", () => {
+    parkedCheckout(true);
+    assert.equal(cli("decide", "a", "1", "A, plainly").code, 0);
+    const shown = cli("show", "a");
+    assert.equal(shown.code, 0);
+    const lines = shown.lines;
+    const at = lines.indexOf("  parked   by phase (P1), 2026-12-09T09:00:00.000Z");
+    assert.ok(at > 0, lines.join("\n"));
+    assert.equal(lines[at + 1], "    1. Pick A or B.");
+    assert.equal(lines[at + 2], "       recommendation A. (high)");
+    assert.match(lines[at + 3]!, /^ {7}answer A, plainly, \d{4}-\d{2}-\d{2}T/);
+    assert.deepEqual(lines.slice(at + 4, at + 7), ["    2. Name the flag.", "       recommendation none", "       answer none"]);
+    assert.deepEqual(lines.slice(at + 7), [
+      "  epic e.md parked by planner (P1), 2026-12-09T09:00:00.000Z",
+      "    1. Pick A or B.",
+      "       recommendation A. (high)",
+      "       answer none",
+    ]);
   });
 });
 
