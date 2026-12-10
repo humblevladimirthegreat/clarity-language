@@ -169,15 +169,22 @@ describe("backlog: parseArgs", () => {
 describe("backlog: doctor", () => {
   afterEach(cleanup);
 
+  /** The doctor's printed lines less the backup's note and its fix: the test checkout is no git repo and has no backup. */
+  function doctorLines(): { lines: string[]; code: number } {
+    const { lines, code } = cli("doctor");
+    const at = lines.findIndex((l) => l.startsWith("note backup store: "));
+    return { lines: at < 0 ? lines : lines.filter((_, i) => i !== at && i !== at + 1), code };
+  }
+
   it("prints nothing and exits 0 on a clean backlog", () => {
     checkout([story("a"), story("b", { status: "done" })]);
-    assert.deepEqual(cli("doctor"), { lines: [], code: 0 });
+    assert.deepEqual(doctorLines(), { lines: [], code: 0 });
   });
 
   it("prints a note with its fix and exits 0", () => {
     checkout([story("d", { status: "done" })]);
     renameSync(join(root, DONE_STORIES_DIR, "d.md"), join(root, STORIES_DIR, "d.md"));
-    const { lines, code } = cli("doctor");
+    const { lines, code } = doctorLines();
     assert.equal(code, 0);
     assert.deepEqual(lines, [`note folder d: d is done in the store, and its file is in ${STORIES_DIR}/`, `  fix: git mv ${STORIES_DIR}/d.md ${DONE_STORIES_DIR}/d.md`]);
   });
