@@ -5,7 +5,8 @@
 // (the port: `USAGE`); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
 // The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
-// `/api/story?id=ID` (a story's path, frontmatter and Markdown body); `/api/log?name=NAME&from=BYTE` answers
+// `/api/story?id=ID` (a story's path, its frontmatter with the `status`, `priority` and `skipRetro` of its record in the
+// backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
 // writes as `POST /api/control/{settings,stop,reload,start,resume,priority,skip-retro,stop-after,refill,cloud,cancel}`, each answering
@@ -14,9 +15,9 @@
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `reload` with `{ on: false }` takes a reload back; `priority`
-// (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that file's priority, a missing or `null` one clearing it,
-// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file, and commits that file alone; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro` and commits its
-// file alone; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
+// (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
+// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
+// both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
 // (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `cloud` (`{ id, again? }`) runs
 // `run-story <id> --cloud [--again]`, waits for it, and answers with its output (a session's URL, or the stories a held
@@ -33,17 +34,20 @@ import { execFile, execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { basename, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, readStory, readStoryState, setEpicPriority, setStoryPriority, setStorySkipRetro } from "./lib/backlog.ts";
+import { loadBacklog, readStory } from "./lib/backlog.ts";
+import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
+import { stateOf, storeFor, storeIsLegacy } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import { epicFile, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
+import { sendCommand } from "./lib/run-queue-store.ts";
 import {
   DEFAULT_PARALLEL,
   limitsLine,
@@ -90,8 +94,8 @@ export type StartWatcher = (root: string, id: string) => number | null;
 /** Commits the file at `rel` (relative to `root`) alone with `message`; throws when git refuses. */
 export type CommitStory = (root: string, rel: string, message: string) => void;
 /**
- * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of a
- * backlog file the `priority`, `skip-retro` and `refill` writes make; tests pass stubs.
+ * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the commit of the
+ * story file the `refill` write makes; tests pass stubs.
  */
 type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; commitStory: CommitStory };
 
@@ -170,9 +174,9 @@ function control(root: string, action: string, body: Record<string, unknown>, de
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "priority":
-      return priority(root, body, deps.commitStory);
+      return priority(root, body);
     case "skip-retro":
-      return skipRetro(root, body, deps.commitStory);
+      return skipRetro(root, body);
     case "stop-after":
       return stopAfter(root, body);
     case "refill": {
@@ -224,11 +228,10 @@ function settings(root: string, body: Record<string, unknown>): Answer {
 
 /**
  * Sets the priority of the story or epic the body names (`{ kind: "story" | "epic", name, priority }`, a null
- * priority for none), rewriting only that value in its file, as `docs/meta/procedures/backlog.md#who-sets-a-priority`
- * lets the user do by hand, then commits that file alone through `commitStory`; a value the file already holds is no
- * change and no commit.
+ * priority for none) in the backlog's store, as the writer `ui`; no file changes and nothing is committed. A value the
+ * record already holds sends no command, and a command the store refuses answers with its refusal.
  */
-function priority(root: string, body: Record<string, unknown>, commitStory: CommitStory): Answer {
+function priority(root: string, body: Record<string, unknown>): Answer {
   const { kind, name } = body;
   const value = body.priority ?? null;
   if (kind !== "story" && kind !== "epic") return refused(400, "kind must be story or epic");
@@ -237,50 +240,41 @@ function priority(root: string, body: Record<string, unknown>, commitStory: Comm
   if (problem) return replied({ ok: false, message: problem });
   const file = kind === "story" ? storyFile(root, name) : epicFile(root, name);
   if (file === null || !existsSync(file)) return refused(404, `no ${kind} named ${JSON.stringify(name)}`);
-  const set = kind === "story" ? setStoryPriority : setEpicPriority;
   const p = (n: number | null): string => (n === null ? "none" : String(n));
-  const rel = relative(root, file);
+  const to = value as number | null;
   try {
-    const was = set(root, name, value as number | null);
-    const done = `set the priority of ${kind} ${name} to ${p(value as number | null)} (was ${p(was)}) in ${rel}`;
-    if (was === value) return replied({ ok: true, message: `runner-ui: ${done}; nothing to commit` });
-    try {
-      commitStory(root, rel, `${basename(rel)}: priority ${p(value as number | null)} (runner UI)`);
-    } catch (e) {
-      return replied({ ok: false, message: `runner-ui: ${done}, but the commit failed: ${(e as Error).message}` });
-    }
-    return replied({ ok: true, message: `runner-ui: ${done} and committed it` });
+    const store = storeFor(root);
+    // An epic's record is under its file name, with `.md`.
+    const id = kind === "story" ? name : basename(file);
+    const was = (kind === "story" ? store.story(id) : store.epic(id))?.priority?.value ?? null;
+    if (was === to) return replied({ ok: true, message: `runner-ui: the priority of ${kind} ${name} is already ${p(to)}; nothing to change` });
+    sendCommand(root, { kind: "priority-set", subject: { kind, id }, value: to }, "ui");
+    return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(to)} (was ${p(was)})` });
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
   }
 }
 
 /**
- * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`), then commits its file alone through
- * `commitStory`, its subject ending `(runner UI)`. Refused once the story's `spent` has a `retro`
- * entry, recorded or skipped, since the field no longer changes anything; a value the file already holds is no change
- * and no commit.
+ * Sets (`on` true) or clears story `name`'s `skipRetro` (`{ name, on }`) in the backlog's store, as the writer `ui`;
+ * no file changes and nothing is committed. Refused once the story's `spent` has a `retro` entry, recorded or skipped,
+ * since the field no longer changes anything; a value the record already holds sends no command, and a command the
+ * store refuses answers with its refusal.
  */
-function skipRetro(root: string, body: Record<string, unknown>, commitStory: CommitStory): Answer {
+function skipRetro(root: string, body: Record<string, unknown>): Answer {
   const { name, on } = body;
   if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
   if (typeof on !== "boolean") return refused(400, "on must be true or false");
-  const file = storyFile(root, name);
-  if (!existsSync(file)) return refused(404, `no story named ${JSON.stringify(name)}`);
+  if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
   const word = (b: boolean): string => (b ? "on" : "off");
-  const rel = relative(root, file);
   try {
-    if ((readStoryState(root, name).spent ?? []).some((entry) => entry.step === "retro")) {
+    if ((stateOf(root, name).spent ?? []).some((entry) => entry.step === "retro")) {
       return replied({ ok: false, message: `runner-ui: ${name}'s retro is already recorded, so skipRetro no longer changes it` });
     }
-    const was = setStorySkipRetro(root, name, on);
-    if (was === on) return replied({ ok: true, message: `runner-ui: ${name}'s skipRetro is already ${word(on)} in ${rel}; nothing to commit` });
-    try {
-      commitStory(root, rel, `${name}.md: skipRetro ${word(on)} (runner UI)`);
-    } catch (e) {
-      return replied({ ok: false, message: `runner-ui: set ${name}'s skipRetro ${word(on)} in ${rel}, but the commit failed: ${(e as Error).message}` });
-    }
-    return replied({ ok: true, message: `runner-ui: set ${name}'s skipRetro ${word(on)} (was ${word(was)}) in ${rel} and committed it` });
+    const was = storeFor(root).story(name)?.skipRetro ?? false;
+    if (was === on) return replied({ ok: true, message: `runner-ui: ${name}'s skipRetro is already ${word(on)}; nothing to change` });
+    sendCommand(root, { kind: "skip-retro-set", id: name, on }, "ui");
+    return replied({ ok: true, message: `runner-ui: set ${name}'s skipRetro ${word(on)} (was ${word(was)})` });
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
   }
@@ -363,12 +357,34 @@ function read(root: string, url: URL, deps: Deps): Answer | null {
       const id = url.searchParams.get("id") ?? "";
       const file = STORY_ID.test(id) ? storyFile(root, id) : null;
       if (file === null || !existsSync(file)) return refused(404, `no story named ${JSON.stringify(id)}`);
-      const { body, ...front } = readStory(root, id);
-      return { status: 200, body: { path: relative(root, file), front, body } };
+      return { status: 200, body: { path: relative(root, file), ...storyParts(root, id, file) } };
     }
     default:
       return null;
   }
+}
+
+/**
+ * Story `id`'s frontmatter and body for `/api/story`, from its file at `file`: the file's own keys, with `status`,
+ * `priority` and `skipRetro` from its record in the backlog's store (`todo`, none and unset for a story with no
+ * record). While the store is the fallback over the files, the file's frontmatter as it stands.
+ */
+function storyParts(root: string, id: string, file: string): { front: Record<string, unknown>; body: string } {
+  if (storeIsLegacy(root)) {
+    const { body, ...front } = readStory(root, id);
+    return { front, body };
+  }
+  let parsed: ReturnType<typeof parseStoryFile>["file"];
+  try {
+    parsed = parseStoryFile(id, readFileSync(file, "utf8"), relative(root, dirname(file)) === DONE_STORIES_DIR).file;
+  } catch (e) {
+    throw new Error(`story \`${id}\`: ${(e as Error).message}`);
+  }
+  const { body, done: _done, ...keys } = parsed;
+  const record = storeFor(root).story(id);
+  const front: Record<string, unknown> = { ...keys, status: record?.life.status ?? "todo", priority: record?.priority?.value ?? null };
+  if (record?.skipRetro) front.skipRetro = true;
+  return { front, body };
 }
 
 /** The request's body as text, or null when it is longer than a write needs. */
@@ -447,7 +463,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher` and `o.commitStory` stand in for the runner's launch,
- * the cloud launch, its cancel, B2's `startWatcher` and the `priority` and `skip-retro` writes' commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
+ * the cloud launch, its cancel, B2's `startWatcher` and the `refill` write's commit in tests. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
  */
 export async function createRunnerUi(o: {
