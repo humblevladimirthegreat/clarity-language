@@ -1,6 +1,6 @@
 # Backlog store, the switch: the loop, the CLI and the runner UI on the store, and the migration
 
-**Status:** IN PROGRESS, 2026-12-09, planned by the run queue. Phase 1 stopped at its tail, W1, on a stop-and-alert finding (2026-12-10): S1, J1, O1, O2, B1 and R1 are merged and the tree is green (full verify and full `npm test`); W1 landed nothing, and its two findings wait on the user ([found in phase 1](#found-in-phase-1)). Steps 2 to 4 of [after phase 1](#after-phase-1) ran on the merged wave. Settled in phase 1 (2026-12-09, autonomous, with S1's commit): the store over today's files throws only on a record whose data is bad, and a story file `readStory` refuses gets no record.
+**Status:** IN PROGRESS, 2026-12-09, planned by the run queue. Phase 1 stopped at its tail, W1, on a stop-and-alert finding (2026-12-10): S1, J1, O1, O2, B1 and R1 are merged and the tree is green (full verify and full `npm test`); W1 landed nothing, and its two findings wait on the user ([found in phase 1](#found-in-phase-1)). Steps 2 to 4 of [after phase 1](#after-phase-1) ran on the merged wave. Settled in phase 1 (2026-12-09, autonomous, with S1's commit): the store over today's files throws only on a record whose data is bad, and a story file `readStory` refuses gets no record; 2026-12-10: the user's decisions are recorded under Open decisions in `backlog-store-switch.md` on main, and phase 1 restarts with --rest at the point this line names.
 
 **Epic:** `backlog-store.md`, Part 1, the store, its second story (story `backlog-store-switch.md`, all of it)
 
