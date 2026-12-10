@@ -30,6 +30,8 @@
  *                          (tests only with --tests), the first sentence of its header
  *                          comment, then one line per export: kind, name, line range and
  *                          the first sentence of its doc comment (`—` if none)
+ *          --cluster       a phase owner's cluster size from files and PATH:START-END
+ *                          ranges (`scripts/lib/cluster-size.ts`)
  *
  * Run: npm run outline -- docs/grammar/beginner/clause.md
  *      npm run outline -- --depth 2 AGENTS.md docs/meta/doc-style.md
@@ -48,6 +50,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { BANNER } from "./lib/deps.ts";
+import { clusterMain } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
 import { GRAMMAR_DIR } from "../src/repo-paths.ts";
@@ -63,10 +66,11 @@ type Options = {
   through?: string;
   exports?: boolean;
   tests?: boolean;
+  cluster?: boolean;
 };
 
 const USAGE =
-  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests]] FILE|DIR …";
+  "Usage: npm run outline -- [--depth N] [--min-tokens N] [--no-collapse] [--top N] [--summaries [--band B] [--through PAGE]] [--exports [--tests]] FILE|DIR …  |  npm run outline -- --cluster PATH[:START-END] …";
 
 /** `--help`: the usage line, then one line per flag and one for directory mode. */
 export const HELP = [
@@ -82,6 +86,7 @@ export const HELP = [
   "  --through PAGE      with --summaries: the reading path up to and including PAGE (clause.md or a path)",
   "  --exports           code map of a code file or a directory: each file's header sentence, then one line per export with its doc comment's first sentence",
   "  --tests             with --exports on a directory: include test files",
+  "  --cluster           a phase owner's cluster size: the tokens of each file or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split",
   "  -h, --help          print this and exit",
 ].join("\n");
 
@@ -347,6 +352,7 @@ function main(): void {
     else if (args[i] === "--through") opts.through = args[++i] ?? "";
     else if (args[i] === "--exports") opts.exports = true;
     else if (args[i] === "--tests") opts.tests = true;
+    else if (args[i] === "--cluster") opts.cluster = true;
     else if (args[i] === "--help" || args[i] === "-h") {
       console.log(HELP);
       return;
@@ -354,6 +360,14 @@ function main(): void {
       console.error(`Unknown option ${args[i]}\n${USAGE}`);
       process.exit(1);
     } else files.push(args[i]!);
+  }
+  if (opts.cluster) {
+    if (files.length === 0) {
+      console.error(USAGE);
+      process.exit(1);
+    }
+    clusterMain(files, tokensOf);
+    return;
   }
   const counts = [opts.depth, opts.minTokens, opts.top];
   const selects = opts.band !== undefined || opts.through !== undefined;
