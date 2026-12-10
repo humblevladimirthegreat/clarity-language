@@ -125,6 +125,7 @@ A **plan** is not an epic: a story, a part of a ready epic (`docs/backlog/epics/
 | Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
 | The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), the settings file, the ceiling, stops | `queues.md` |
 | One story in the cloud with `npm run run-story` | `cloud-runs.md` |
+| Measure another way of building a story against a run that built it: base, isolation, prompt, leak check, comparison | `implementation-experiments.md` |
 | Apply a retro's optimizations, or read or edit the optimization ledger | `optimizations.md` |
 
 ## Tooling notes
