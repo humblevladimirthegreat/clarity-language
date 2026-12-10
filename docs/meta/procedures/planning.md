@@ -13,7 +13,7 @@ How an idea becomes an epic, an epic splits into stories, and phase owners build
 <a id="what-an-epic-holds"></a>
 <!-- when: task=write-epic; edits=docs/backlog/epics/** -->
 
-An **epic** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Its **stories** split it into parts, and phase owners build each one ([how a story is built](#what-a-plan-holds)): one story for the whole epic, or one for each part.
+An **epic** is the settled design for a change too large to make in one edit. It starts as an idea, and the agent writes it when the user wants the idea built. The user settles its decisions, and it changes only by a user decision and by its Status line as plans land. Its **stories** split it into parts, and phase owners build each one ([how a story is built](#what-a-plan-holds)): one story for the whole epic, or one for each part. Split it where the files split: stories that edit the same files each pay to read them, so parts that share most of their files are one story of several phases. A part whose change cannot be split where the tests still pass, and is too large for one cluster, names the bulk command that makes it without reading every page (a `find.mjs` rewrite, `retie-docs`).
 
 **Header lines**, in this order:
 
@@ -41,7 +41,7 @@ A **story**, a part of a ready epic or a lone story, is built by **phase owners*
 
 What the owners build from is the story's body, so it holds:
 
-- **A `## Definition of Done` section** at the top level, one bullet per item. The [handoff check](queues.md#the-handoff-check) names the items `D1`, `D2`, … from these bullets in order, so an item that is not a bullet there is never checked. A story whose proof is a command (`npm run engine-diff -- --diff`, `npm run round-trip -- --check`) names it in an item.
+- **A `## Definition of Done` section** at the top level, one bullet per item. The [handoff check](queues.md#the-handoff-check) names the items `D1`, `D2`, … from these bullets in order, so an item that is not a bullet there is never checked. A story whose proof is a command (`npm run engine-diff -- --diff`, `npm run round-trip -- --check`) names it in an item. Give each result that can be checked a bullet of its own: one bullet that bundles several tests leaves the owners to split it, and a requirement of the body that no bullet names is checked only if an owner notices it. Once a run has started, add a bullet only at the end of the list, since an insertion renumbers the items the handoff names.
 - **Cites, not copies.** The story cites its epic's design as a backtick file and anchor, `` `name.md#id` ``, never a link; the owner reads the section it names, up to the next heading of the same or a higher level.
 - **Measured breakage.** A story whose work changes a form gives the count of doc examples it breaks or changes, measured with `find.mjs --count`, and the exact `find.mjs` rewrite command ([rewriting examples after a grammar change](read-ageben.md#rewrite-examples)).
 - **Reproductions.** An item that names a defect (a gap, a bug, a wrong reading) carries one reproduction line: the input, the command, and the wrong output, such as `npm run realize -- view '<text>'` → `gap:noRule lexReading:sake`.
