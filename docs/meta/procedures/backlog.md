@@ -9,6 +9,7 @@ How to write and keep the **product backlog**, the one queue of work the runner 
 | `ask-next` | ask which story runs next, or why a story is not ready |
 | `refine` | hold a refinement sitting with the user |
 | `turn-down` | turn down a story, or record one whose merge was reverted |
+| `mark-done` | mark a story built outside the runner done |
 | `add-follow-up` | write down a small fix you noticed and left alone |
 | `plan-story` | own a phase of a story, map a story at preflight, or split one |
 | `audit-story` | audit a standing epic's story |
@@ -49,7 +50,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 
 Four things are the story's **record**'s, in [the store](#story-state-files), and never keys of its file:
 
-- **Its status** is `todo`, `planned`, `running`, `finishing` or `done`, and only the runner moves it. A new story is `todo`. A `done` story's file sits in `done/`, every other in `stories/`.
+- **Its status** is `todo`, `planned`, `running`, `finishing` or `done`; only the runner and [`done`](#marking-a-story-done) move it. A new story is `todo`. A done story's file is in `done/`, others in `stories/`.
 - **Its priority** is a number, lower first, set with `npm run backlog -- priority` ([who sets a priority](#who-sets-a-priority)). Decimals are allowed, so `1.5` slots between `1` and `2` with no renumbering. In an epic it ranks the story among that epic's stories only; for a lone story it ranks the story among the epics and the other lone stories. A story with none is not ready yet ([no priority](#no-priority-not-ready)).
 - **`skipRetro`** is set for a story whose run needs no retro and no optimize ([the loop](queues.md#the-loop), step 7): the runner skips both, whatever the retro gate or the settings file says. `npm run backlog -- skip-retro <id> on|off` and the runner UI's **Skip retro** button set and clear it ([the runner UI](queues.md#the-runner-ui)); both are refused once the story's retro has run.
 - **Its park** is there while the story waits on decisions the user must settle that the runner met (a phase's `PARKED`, or the [phase cap](queues.md#the-loop)): who raised it and when, each decision with its recommendation, and each answer. The runner sets it; `npm run backlog -- decide` records each answer, and the last one lifts it ([lifting a park](queues.md#lifting-a-park)). It is apart from a stop and a hold: setting one never changes another. While a decision is open the story is not ready, and the runner takes a story parked mid-run up again once its park is lifted, at its next launch.
@@ -180,6 +181,7 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 | `graph [--epic E] [--mermaid]` | Prints the top level, or one epic, as a tree, or its `after` links as a Mermaid block |
 | `new <id>` | Writes a story file from flags; only those [who set a priority](#who-sets-a-priority) pass `--priority` |
 | `refill <epic>` | Writes standing epic `<epic>`'s refill story, a lone story with no priority, and commits it alone, or prints why it writes none ([the refill](standing-epics.md#refill)) |
+| `done <id> "<reason>" [--by WHO]` | Marks a story built outside the runner done ([marking a story done](#marking-a-story-done)) |
 | `turn-down <id> "<reason>" [--reverted]` | Turns a standing epic's story down, or records a reverted one ([turning down](#turning-down)) |
 | `close-epic <name>` | Closes a finished epic: moves its *Decided by agent* entries to the audit log and deletes its file ([finished epics](#finished-epics)) |
 | `refine` | Prints the refinement report ([refinement](#refinement)) |
@@ -213,6 +215,12 @@ The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/
 <!-- when: task=close-epic, refine; edits=docs/backlog/done/** -->
 
 A story is **done** when it meets the [Definition of Done](planning.md#definition-of-done), which also says when an epic is done. The runner then sets its record to `done`. The story file's move to `docs/backlog/done/` is committed on the run branch and reaches `main` with the merge; what else the done step carries is in [the loop](queues.md#the-loop), step 8. A done story keeps naming its epic after the epic is deleted.
+
+### Marking a story done
+<a id="marking-a-story-done"></a>
+<!-- when: task=mark-done -->
+
+A story built outside the runner, by hand or in a trial, is marked done with `npm run backlog -- done <id> "<reason>"`, once its work is on `main`. It moves the story file to `docs/backlog/done/` and deletes its handoff, if any, committing those paths alone, then records the story `done` in the store with the reason, from whatever status it was in; a priority it staged becomes its story's own, as on the runner's `done`. It refuses a story done already, one in the cloud, and one a live runner holds. It closes nothing else: when it says the story's epic is finished, close the epic with `close-epic`, and set a ledger opportunity the story names by hand.
 
 ## Finished epics
 <a id="finished-epics"></a>

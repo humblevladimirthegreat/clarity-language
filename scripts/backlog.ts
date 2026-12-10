@@ -33,6 +33,11 @@
  *                         (`backlog.md#turning-down`)
  *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
  *                         kind's tier to `review`
+ *   done <id> "<reason>"  marks a story built outside the runner done (`backlog.md#marking-a-story-done`): moves its
+ *                         file to `docs/backlog/done/` and deletes its handoff, committing those paths alone, then
+ *                         records it done in the store with the reason. Refused for a story done already, one in the
+ *                         cloud, and one a live runner holds
+ *     --by WHO            who marks it, as `priority` takes it
  *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
  *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
  *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
@@ -115,7 +120,9 @@ import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
-import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
+import { mainCheckout } from "./lib/checkouts.ts";
+import { commitFiles } from "./lib/main-commit.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, epicFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git } from "./lib/run-queue-procs.ts";
@@ -132,6 +139,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- graph [--epic E] [--mermaid]
        npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
+       npm run backlog -- done <id> "<reason>" [--by WHO]
        npm run backlog -- refill <epic>
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
@@ -169,6 +177,7 @@ export type BacklogArgs =
       skipRetro: boolean;
     }
   | { command: "turn-down"; id: string; reason: string; reverted: boolean }
+  | { command: "done"; id: string; reason: string; by: Who | null }
   | { command: "refill"; epic: string }
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
@@ -278,6 +287,13 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow("--reverted");
       if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`turn-down` takes a story id and a reason: turn-down <id> "<reason>"');
       return { command, id: positional[0]!, reason: positional[1]!.trim(), reverted: flags.has("--reverted") };
+    case "done": {
+      allow("--by");
+      if (positional.length !== 2 || !positional[1]!.trim()) throw new Error('`done` takes a story id and a reason: done <id> "<reason>"');
+      const who = flags.get("--by");
+      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
+      return { command, id: positional[0]!, reason: positional[1]!.trim(), by: typeof who === "string" ? (who as Who) : null };
+    }
     case "refill":
       allow();
       if (positional.length !== 1) throw new Error("`refill` takes one epic name: refill <epic>");
@@ -750,6 +766,46 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   return out;
 }
 
+/**
+ * Marks story `args.id` done by hand (`backlog.md#marking-a-story-done`), for a story built outside the runner, as
+ * `--by` names or as `writerOf` says (`--by user` and `--by ui` refused in a Claude Code session, as `priority` refuses
+ * them). Its file moves to the done stories' folder and its handoff, if any, is deleted, those paths alone committed
+ * in the checkout at `root`; then the store records it done. Checks everything before it writes: a story done
+ * already, one in the cloud, and one a live runner holds are refused. A refused commit leaves the store unchanged.
+ */
+function markStoryDone(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
+  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent marks a story done as \`agent\``);
+  const by = args.by ?? writerOf(env);
+  const s = backlog.stories.find((x) => x.id === args.id);
+  if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (s.status === "done") throw new Error(`story \`${s.id}\` is done already`);
+  // The store refuses a story in the cloud; said here, in its words, before any file is written.
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: the story is in the cloud, and its session owns its run`);
+  if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
+  const from = `${STORIES_DIR}/${s.id}.md`;
+  const to = `${DONE_STORIES_DIR}/${s.id}.md`;
+  const handoff = `${PLANS_ACTIVE_DIR}/${s.id}.md`;
+  const writes = existsSync(join(root, from)) ? [{ path: to, text: readFileSync(join(root, from), "utf8") }] : [];
+  const deletes = [...(writes.length ? [from] : []), ...(existsSync(join(root, handoff)) ? [handoff] : [])];
+  let commit: string | null = null;
+  if (writes.length || deletes.length) {
+    const message = `${s.id}: done by hand, ${writes.length ? `its story file moved to ${DONE_STORIES_DIR}/` : ""}${writes.length && deletes.includes(handoff) ? " and " : ""}${deletes.includes(handoff) ? "its handoff deleted" : ""}`;
+    const r = commitFiles(git, mainCheckout(root), { writes, deletes, message });
+    if (!r.ok) throw new Error(`the commit of ${[...writes.map((w) => w.path), ...deletes].join(", ")} failed, so the store is unchanged: ${r.reason}`);
+    commit = r.commit;
+  }
+  try {
+    send(root, { kind: "marked-done", id: s.id, reason: args.reason }, by);
+  } catch (e) {
+    throw new Error(`${commit ? `committed ${commit.slice(0, 12)}, but ` : ""}${(e as Error).message}`);
+  }
+  const out = [`story ${s.id} is done, by ${by}: ${args.reason}`];
+  out.push(commit ? `  committed ${commit.slice(0, 12)}: ${[...writes.map((w) => `${from} → ${w.path}`), ...(deletes.includes(handoff) ? [`deleted ${handoff}`] : [])].join(", ")}` : `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`);
+  if (s.epic !== null && finishedEpic(backlog, md(s.epic), s.id)) out.push(`  epic ${md(s.epic)} is finished: close it with \`npm run backlog -- close-epic ${md(s.epic)}\``);
+  if (s.opportunity) out.push(`  its ledger opportunity ${s.opportunity} is still open: set its status in docs/meta/optimization-ledger.md`);
+  return out;
+}
+
 /** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
 function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): string[] {
   if (epicFile(root, epic) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
@@ -960,6 +1016,8 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
         return { lines: newStory(root, backlog, args, by), code: 0 };
       case "turn-down":
         return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
+      case "done":
+        return { lines: markStoryDone(root, backlog, args, env), code: 0 };
       case "refill": {
         const r = writeRefill(root, args.epic);
         return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };

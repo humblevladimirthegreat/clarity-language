@@ -42,6 +42,7 @@ import {
   holdFor,
   lifeSchema,
   liftHold,
+  markDone,
   markStarted,
   markTrimmed,
   narrow,
@@ -106,6 +107,8 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("reloaded"), id }),
   /** A finishing story merged. Each priority it staged becomes that story's own; a reload owed stays. */
   z.strictObject({ kind: z.literal("done"), id }),
+  /** A story finished outside the runner, from any open status, for `reason` (`backlog done`). Its staged priorities become their stories' own, as on `done`. */
+  z.strictObject({ kind: z.literal("marked-done"), id, reason: z.string().trim().min(1) }),
   /** One step's whole usage entry, outside a phase: planning, a rebase, the retro. */
   z.strictObject({ kind: z.literal("spend-recorded"), id, spent: stepCostSchema }),
   /** A claude session the story started, outside a phase. */
@@ -214,6 +217,17 @@ function withEpic(records: BacklogRecords, name: string, record: EpicRecord): Ba
   return { stories: records.stories, epics: { ...records.epics, [name]: record } };
 }
 
+/**
+ * `records` with story `id` done by `change`, a transition to `done`. A staged story's file is on main now, so each
+ * priority `id` staged goes on that story's own record.
+ */
+function finished(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
+  const record = storyOf(records, id, at);
+  const stories: Record<string, StoryRecord> = { ...records.stories, [id]: { ...record, life: change(runOf(id, record)).life, staged: {} } };
+  for (const [staged, priority] of Object.entries(record.staged)) stories[staged] = { ...storyOf(records, staged, at), priority };
+  return { stories, epics: records.epics };
+}
+
 /** `records` with story `id`'s life changed by `change`, a transition; the rest of its record stays. */
 function withLife(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
   const record = storyOf(records, id, at);
@@ -241,6 +255,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "reload-owed": true,
   reloaded: false,
   done: true,
+  "marked-done": true,
   "spend-recorded": true,
   "session-added": true,
   "refill-recorded": true,
@@ -339,13 +354,10 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => oweReload(narrow(r, "finishing", "done"), { why: c.why, at: c.at }));
     case "reloaded":
       return life(c.id, (r) => clearReload(narrow(r, "finishing", "done")));
-    case "done": {
-      const record = storyOf(records, c.id, ctx.at);
-      const stories: Record<string, StoryRecord> = { ...records.stories, [c.id]: { ...record, life: toDone(narrow(runOf(c.id, record), "finishing")).life, staged: {} } };
-      // A staged story's file is on main now: its priority goes on a record of its own.
-      for (const [staged, priority] of Object.entries(record.staged)) stories[staged] = { ...storyOf(records, staged, ctx.at), priority };
-      return { stories, epics: records.epics };
-    }
+    case "done":
+      return finished(records, c.id, ctx.at, (r) => toDone(narrow(r, "finishing")));
+    case "marked-done":
+      return finished(records, c.id, ctx.at, (r) => markDone(asOpen(r)));
     case "spend-recorded":
       return life(c.id, (r) => addSpent(r, c.spent, ctx.by));
     case "session-added":

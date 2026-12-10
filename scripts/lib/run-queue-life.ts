@@ -289,6 +289,17 @@ export function toDone(run: StoryRun<Finishing>): StoryRun<Done> {
   return withLife(run, { ...kept, status: "done" });
 }
 
+/**
+ * A story finished outside the runner, from any open status (`backlog done`): a person built and merged it. Its
+ * history and what its phases recorded stay; its phase, journal entry, stop, park and hold go, as `toDone` drops them.
+ */
+export function markDone(run: StoryRun<Open>): StoryRun<Done> {
+  const { spent, sessions, takenUp, stops, carryover } = run.life;
+  const ran = run.life.status === "todo" ? {} : (run.life as Partial<Finishing>);
+  const kept = defined({ spent, sessions, takenUp, stops, carryover, phases: ran.phases, finished: ran.finished, small: ran.small, trimmed: ran.trimmed, costs: ran.costs, refill: ran.refill, reloadOwed: ran.reloadOwed });
+  return withLife(run, { ...kept, status: "done" });
+}
+
 /** Why a story in variant `L` may be held: a drift hold only while it runs its phases. */
 export type HoldWhy<L extends Open> = NonNullable<L["held"]>["why"];
 

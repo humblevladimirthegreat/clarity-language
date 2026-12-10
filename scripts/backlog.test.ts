@@ -1171,3 +1171,71 @@ describe("backlog: backup and restore", () => {
     assert.equal(must("for-each-ref", "refs/backlog/"), "");
   });
 });
+
+describe("backlog: done", () => {
+  /** A git checkout of `stories`, all committed, with lone story `a`'s handoff and an unrelated change left dirty. */
+  function doneCheckout(stories: Story[]): void {
+    checkout(stories);
+    mkdirSync(join(root, "docs/plans/active"), { recursive: true });
+    writeFileSync(join(root, "docs/plans/active/a.md"), "# a\n");
+    writeFileSync(join(root, "TODO.md"), "before\n");
+    assert.ok(git(root, "init", "-q", "-b", "main").ok);
+    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) assert.ok(git(root, "config", k, v).ok);
+    assert.ok(git(root, "add", "-A").ok);
+    assert.ok(git(root, "commit", "-q", "-m", "fixture").ok);
+    writeFileSync(join(root, "TODO.md"), "after\n");
+  }
+  const must = (...args: string[]): string => {
+    const r = git(root, ...args);
+    assert.ok(r.ok, r.out);
+    return r.out.trim();
+  };
+
+  it("reads a story id, a reason and `--by`", () => {
+    assert.deepEqual(parseArgs(["done", "a", " built by hand "]), { command: "done", id: "a", reason: "built by hand", by: null });
+    assert.deepEqual(parseArgs(["done", "a", "r", "--by", "agent"]), { command: "done", id: "a", reason: "r", by: "agent" });
+    for (const argv of [["done"], ["done", "a"], ["done", "a", " "], ["done", "a", "r", "s"]]) assert.throws(() => parseArgs(argv), /`done` takes a story id and a reason/, argv.join(" "));
+    assert.throws(() => parseArgs(["done", "a", "r", "--by", "bot"]), /`--by` must be one of/);
+  });
+
+  it("moves the story file to done/, deletes its handoff, commits those alone, and records it done with the reason", () => {
+    doneCheckout([lone("a"), story("b")]);
+    const r = cli("done", "a", "built and merged by hand");
+    assert.equal(r.code, 0, r.lines.join("\n"));
+    assert.equal(r.lines[0], "story a is done, by user: built and merged by hand");
+    assert.match(r.lines[1]!, new RegExp(`^ {2}committed [0-9a-f]{12}: ${STORIES_DIR}/a\\.md → ${DONE_STORIES_DIR}/a\\.md, deleted docs/plans/active/a\\.md$`));
+    assert.equal(r.lines.length, 2);
+    assert.ok(existsSync(join(root, DONE_STORIES_DIR, "a.md")) && !existsSync(join(root, STORIES_DIR, "a.md")) && !existsSync(join(root, "docs/plans/active/a.md")));
+    assert.equal(must("log", "-1", "--format=%s"), `a: done by hand, its story file moved to ${DONE_STORIES_DIR}/ and its handoff deleted`);
+    assert.deepEqual(must("show", "--no-renames", "--name-only", "--format=", "HEAD").split("\n").sort(), [`${DONE_STORIES_DIR}/a.md`, `${STORIES_DIR}/a.md`, "docs/plans/active/a.md"]);
+    assert.equal(must("status", "--porcelain"), "M TODO.md", "an unrelated change stays uncommitted");
+    assert.equal(storeFor(root).story("a")?.life.status, "done");
+    const event = storeFor(root).events().at(-1)!;
+    assert.deepEqual([event.command, event.by], [{ kind: "marked-done", id: "a", reason: "built and merged by hand" }, "user"]);
+    assert.deepEqual(cli("done", "a", "again"), { lines: ["backlog: story `a` is done already"], code: 2 });
+  });
+
+  it("makes no commit for a story whose file is in done/ already, and names a finished epic", () => {
+    doneCheckout([story("e1"), lone("a")]);
+    rmSync(join(root, "docs/plans/active/a.md"));
+    renameSync(join(root, STORIES_DIR, "e1.md"), join(root, DONE_STORIES_DIR, "e1.md"));
+    must("add", "-A", STORIES_DIR, DONE_STORIES_DIR, "docs/plans");
+    must("commit", "-q", "-m", "by hand");
+    const head = must("rev-parse", "HEAD");
+    assert.deepEqual(agentCli("done", "e1", "merged by hand"), {
+      lines: ["story e1 is done, by agent: merged by hand", `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`, "  epic e.md is finished: close it with `npm run backlog -- close-epic e.md`"],
+      code: 0,
+    });
+    assert.equal(must("rev-parse", "HEAD"), head);
+    assert.equal(storeFor(root).story("e1")?.life.status, "done");
+  });
+
+  it("refuses `--by user` in a Claude Code session and a story it does not have, and writes nothing", () => {
+    doneCheckout([lone("a")]);
+    const head = must("rev-parse", "HEAD");
+    assert.deepEqual(agentCli("done", "a", "r", "--by", "user"), { lines: ["backlog: `--by user` is refused in a Claude Code session (`CLAUDECODE` is set): an agent marks a story done as `agent`"], code: 2 });
+    assert.deepEqual(cli("done", "zz", "r"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.equal(must("rev-parse", "HEAD"), head);
+    assert.equal(storeFor(root).events().filter((e) => e.command.kind === "marked-done").length, 0);
+  });
+});

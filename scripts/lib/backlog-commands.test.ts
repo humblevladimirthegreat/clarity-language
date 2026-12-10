@@ -207,6 +207,28 @@ describe("staged priorities", () => {
   });
 });
 
+describe("a story marked done by hand", () => {
+  const stopped: Life = { ...running, stops: 1, stop: { reason: "r", at: T0 }, spent: [{ step: "phase 1", points: 1, id: "runner-1" }], sessions: ["x"] };
+  const mark = (id = "s"): Command => ({ kind: "marked-done", id, reason: "built by hand" });
+
+  it("is done from any open status, its history and phases kept and its stop, park and phase gone", () => {
+    assert.deepEqual(apply(NONE, mark(), "user"), of({ s: rec({ status: "done" }, { created: AT }) }), "a story with no record");
+    assert.deepEqual(apply(of({ s: rec(planned) }), mark(), "agent"), of({ s: rec({ status: "done", phases: ["1", "2"] }) }));
+    assert.deepEqual(apply(of({ s: rec(stopped) }), mark(), "user"), of({ s: rec({ status: "done", phases: ["1", "2"], finished: [], stops: 1, spent: stopped.spent, sessions: ["x"] }) }));
+    assert.deepEqual(apply(of({ s: rec(finishing) }), mark(), "user"), of({ s: rec(done) }));
+  });
+
+  it("gives each priority it staged to its story, as `done` does", () => {
+    const staged = { carry: { value: 3, by: "agent" as const, at: T0 } };
+    assert.deepEqual(apply(of({ s: rec(running, { staged }) }), mark(), "user"), of({ s: rec({ status: "done", phases: ["1", "2"], finished: [] }), carry: rec(todo, { created: AT, priority: staged.carry }) }));
+  });
+
+  it("is refused on a done story and with no reason", () => {
+    assert.equal(refusal(of({ s: rec(done) }), mark(), "user"), "story s: marked-done refused: s is done, not todo or planned or running or finishing");
+    assert.match(refusal(NONE, { kind: "marked-done", id: "s", reason: " " }, "user"), /^story s: not a command: reason: /);
+  });
+});
+
 describe("a refused command", () => {
   it("is a transition from the wrong status", () => {
     assert.equal(refusal(NONE, { kind: "run-started", id: "s" }), "story s: run-started refused: s is todo, not planned");
@@ -431,6 +453,7 @@ const samples: Sample = (() => {
     "reload-owed": { from: story(done), command: { kind: "reload-owed", id: "s", why: "w", at: AT } },
     reloaded: { from: story({ ...done, reloadOwed: { why: "w", at: T0 } }), command: { kind: "reloaded", id: "s" } },
     done: { from: story(finishing), command: { kind: "done", id: "s" } },
+    "marked-done": { from: story(todo), command: { kind: "marked-done", id: "s", reason: "built by hand" }, by: "user" },
     "spend-recorded": { from: story(todo), command: { kind: "spend-recorded", id: "s", spent } },
     "session-added": { from: story(todo), command: { kind: "session-added", id: "s", session: "x" } },
     "refill-recorded": { from: story(running), command: { kind: "refill-recorded", id: "s", written: 1, auto: 0 } },
@@ -468,6 +491,7 @@ const RUN_KINDS = [
   "step-begun",
   "reload-owed",
   "done",
+  "marked-done",
   "spend-recorded",
   "session-added",
   "refill-recorded",
