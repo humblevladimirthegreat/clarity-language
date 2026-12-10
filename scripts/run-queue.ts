@@ -98,7 +98,7 @@ import { assertNever } from "./lib/assert-never.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
@@ -126,11 +126,9 @@ import {
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
-import { addCloudLog, heldOf, phaseOf, RunError, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import { pathsLeft, RunStore, sendWithLog } from "./lib/run-queue-store.ts";
+import { addCloudLog, heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
+import { endOnVersionClash, pathsLeft, runOf, RunStore, sendWithLog } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
-import { parseStoryFile } from "./lib/backlog-files.ts";
-import { storeFor } from "./lib/backlog-store-for.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
   clearedStops,
@@ -632,17 +630,7 @@ export class QueueRun {
 
   /** Story `id`'s run: its story file, with its record in the backlog's store for the priority, `skipRetro` and the lifecycle (`todo` with no record). Throws a `RunError` when either does not read. */
   get(id: string): StoryRun {
-    const { root } = this.deps;
-    const path = storyFile(root, id);
-    try {
-      const { done: _done, ...front } = parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
-      const record = storeFor(root).story(id);
-      const spec = { ...front, priority: record?.priority?.value ?? null, created: record?.created ?? null, ...(record?.skipRetro ? { skipRetro: true as const } : {}) };
-      return { id, spec, life: record?.life ?? { status: "todo" } };
-    } catch (e) {
-      // A store that reads the story's files throws their own `RunError` wrapped: that one is thrown as it is.
-      throw e instanceof Error && e.cause instanceof RunError ? e.cause : new RunError({ file: relative(root, path), issues: [e instanceof Error ? e.message : String(e)] });
-    }
+    return runOf(this.deps.root, id);
   }
 
   /**
@@ -734,9 +722,15 @@ export class QueueRun {
    * (3), no open story is ready (3, with no stop recorded), or a reload in the settings file ends it at a phase or story
    * boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot (`fill`); the loop waits for whichever
    * slot finishes first and handles its end (`settle`). Once a slot's end ends the run, no new story starts, and the
-   * run returns when no slot is busy.
+   * run returns when no slot is busy. A store at another version than this code ends the run where it is, with nothing
+   * recorded (`endOnVersionClash`).
    */
-  async run(): Promise<number> {
+  run(): Promise<number> {
+    return endOnVersionClash(() => this.loop(), (line) => this.deps.log(line));
+  }
+
+  /** The loop of `run`. */
+  async loop(): Promise<number> {
     /** The code the run ends with once no slot is busy; null while new stories may start. */
     let exit: number | null = null;
     /** Whether the end logs the backlog's use so far, as a stop and the stories limit do. */
