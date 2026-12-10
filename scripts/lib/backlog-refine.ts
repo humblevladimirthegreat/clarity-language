@@ -1,16 +1,18 @@
 /**
  * The refinement report, `npm run backlog -- refine` (`docs/meta/procedures/backlog.md#refinement`): what a refinement sitting with
  * the user walks, one section per question. Git dates come from one `git log` call per file set: the stories' and the
- * epics' last edits, and the ideas' first commits (renames followed); the commits that last set the stories' priorities
- * from one `git log -G`. Read-only.
+ * epics' last edits, and the ideas' first commits (renames followed). Who set a priority, an epic's priority and what a
+ * story spent come from the backlog's store. Read-only.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
-import { agentDecisionSections, type Backlog, epicDependencies, epicPriority, finishedEpic, readiness, readStoryState, type Story } from "./backlog.ts";
-import { awaitingReview, lastRefill, openRefill, REFILL_KIND, setsPriorityByRule } from "./backlog-standing.ts";
+import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, readiness, type Story } from "./backlog.ts";
+import type { BacklogRecords } from "./backlog-commands.ts";
+import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
+import { recordsOf, stateOf } from "./backlog-store-for.ts";
 import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -67,32 +69,12 @@ export function firstAdded(root: string, rels: string[]): Map<string, number | n
   return out;
 }
 
-/** A commit that changed a story's priority: its short hash, its subject, and whether an AI made it. */
-type PriorityCommit = { hash: string; subject: string; ai: boolean };
-
 /**
  * Whether a commit is an AI commit: it has a `Co-Authored-By` trailer naming Claude, or (before the trailer was the
  * mark) its subject ends `[skip-cd]`. The runner's own commits carry neither; the ones that may set a priority are
  * matched by `setsPriorityByRule`.
  */
 export const aiCommit = (subject: string, coAuthors: string): boolean => /\bclaude\b/i.test(coAuthors) || subject.trimEnd().endsWith("[skip-cd]");
-
-/**
- * Each of `rels`' (repo-relative paths) last commit that changed its `"priority"` line, from one `git log -G`; a file
- * with no such commit is left out (`backlog.md#who-sets-a-priority`).
- */
-export function lastPriorityCommits(root: string, rels: readonly string[]): Map<string, PriorityCommit> {
-  const out = new Map<string, PriorityCommit>();
-  if (!rels.length) return out;
-  const format = "--format=%x00%h%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
-  for (const chunk of git(root, ["log", "--relative", '-G"priority":', format, "--name-only", "--", ...rels]).split("\0").slice(1)) {
-    const [head, ...files] = chunk.split("\n");
-    const [hash, coAuthors, subject] = head!.split("\x01") as [string, string, string];
-    const commit = { hash, subject, ai: aiCommit(subject, coAuthors) };
-    for (const file of files) if (file && !out.has(file)) out.set(file, commit);
-  }
-  return out;
-}
 
 const mdFiles = (root: string, dir: string): string[] => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(".md")).sort() : []);
 
@@ -130,13 +112,13 @@ function neverLands(backlog: Backlog, s: Story, cycle: Set<string>): string[] {
   return out;
 }
 
-/** What a done story spent, from its state file: the phases it ran and the points they used. */
+/** What a done story spent, from its record: the phases it ran and the points they used. */
 function spent(backlog: Backlog, s: Story): string {
   let state;
   try {
-    state = readStoryState(backlog.root, s.id);
+    state = stateOf(backlog.root, s.id);
   } catch {
-    return "spent unknown (state file does not parse)";
+    return "spent unknown (its record does not parse)";
   }
   const phases = state.costs?.length ? new Set(state.costs.map((c) => c.phase)).size : state.phases?.length;
   if (phases === undefined) return "spent unknown";
@@ -174,17 +156,16 @@ function awaitingLines(backlog: Backlog, open: Story[]): string[] {
 }
 
 /**
- * The stories not done whose priority an AI commit (`aiCommit`) set last, other than the runner's
- * carryover or refill commit and an auditor's (`backlog.md#who-sets-a-priority`).
+ * The stories not done whose priority an agent set last, by their records: the priority and the day it was set
+ * (`backlog.md#who-sets-a-priority`).
  */
-function agentSetLines(backlog: Backlog, open: Story[]): string[] {
-  const rel = (s: Story) => `${STORIES_DIR}/${s.id}.md`;
-  const withPriority = open.filter((s) => s.priority !== null).sort((a, b) => a.id.localeCompare(b.id));
-  const commits = lastPriorityCommits(backlog.root, withPriority.map(rel));
-  return withPriority.flatMap((s) => {
-    const c = commits.get(rel(s));
-    return c && c.ai && !setsPriorityByRule(c.subject) ? [`${s.id} (${p(s.priority)}): ${c.hash} ${c.subject}`] : [];
-  });
+function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
+  return [...open]
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .flatMap((s) => {
+      const priority = Object.hasOwn(records.stories, s.id) ? records.stories[s.id]!.priority : null;
+      return priority?.by === "agent" ? [`${s.id} (${p(priority.value)}): set ${priority.at.slice(0, 10)}`] : [];
+    });
 }
 
 /** The refinement report's lines; `ledgerFile` is the optimization ledger (the repo's by default). */
@@ -208,8 +189,16 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     if (storyDate !== undefined && epicDate !== undefined && epicDate > storyDate) recheck.push(`${s.id}: epic ${epic.name} changed ${day(epicDate)}, after the story (${day(storyDate)})`);
   }
 
+  // The backlog holds the epics a story names and the standing ones; the store's record gives the priority of any other.
+  const { records } = recordsOf(root, open.map((s) => s.id), epicFiles.map((e) => e.name));
+  const epicPriority = (name: string): number | null => {
+    const info = backlog.epics.get(name);
+    if (info) return info.priority;
+    return Object.hasOwn(records.epics, name) ? (records.epics[name]!.priority?.value ?? null) : null;
+  };
+
   const noPriority = [
-    ...epicFiles.filter((e) => epicPriority(root, e.name) === null).map((e) => `epic ${e.name} (${folderName(e.dir)})`),
+    ...epicFiles.filter((e) => epicPriority(e.name) === null).map((e) => `epic ${e.name} (${folderName(e.dir)})`),
     ...open.filter((s) => s.epic === null && s.priority === null).map((s) => `story ${s.id}`),
   ];
 
@@ -240,7 +229,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const sizeLine = (s: Story) => `  ${s.id.padEnd(32)} ${s.status.padEnd(8)} size ${String(s.size ?? "none").padEnd(5)}${s.status === "done" ? ` ${spent(backlog, s)}` : ""}`.trimEnd();
   const byPriority = (a: Story, b: Story) => (a.priority ?? Infinity) - (b.priority ?? Infinity) || a.id.localeCompare(b.id);
   for (const name of [...named].sort()) {
-    sizes.push(`epic ${name} (${p(epicAt.has(name) ? epicPriority(root, name) : null)})`);
+    sizes.push(`epic ${name} (${p(epicAt.has(name) ? epicPriority(name) : null)})`);
     sizes.push(...backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name).sort(byPriority).map(sizeLine));
   }
   const lone = backlog.stories.filter((s) => s.epic === null).sort(byPriority);
@@ -258,7 +247,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...section("size against spent:", sizes),
     ...section("standing epics:", standingLines(backlog)),
     ...section("awaiting review, a priority or a turn-down:", awaitingLines(backlog, open)),
-    ...section("agent-set priorities:", agentSetLines(backlog, open)),
+    ...section("agent-set priorities:", agentSetLines(records, open)),
     ...section("no retro (skipRetro):", open.filter((s) => s.skipRetro === true).map((s) => `${s.id} (${s.epic === null ? "lone" : md(s.epic)})`)),
     ...opportunitySummary(ledgerFile),
   ];

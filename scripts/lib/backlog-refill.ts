@@ -1,6 +1,7 @@
 /**
  * The refill writer (`standing-epics.md#refill`): on demand, adds standing epic `<epic>`'s refill story as a lone story with
- * `standing` naming the epic and no priority, and commits that file alone with `refill <id>: written for <epic>`. The
+ * `standing` naming the epic, and commits that file alone with `refill <id>: written for <epic>`. The file holds no
+ * status and no priority, and the writer sends the store nothing, so the story reads as `todo` with no priority. The
  * story's body names the epic and copies its **Design authority:** line, so it meets a lone story's Definition of Ready
  * once someone gives it a priority; the runner writes its plan from the epic's `## Refill` section when it starts.
  * `npm run backlog -- refill <epic>` and the runner UI's **New refill** button call it.
@@ -9,9 +10,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { loadBacklog, type Story, writeStory } from "./backlog.ts";
-import { REFILL_COMMIT_PREFIX, refillFront, refillId, refillRefusal } from "./backlog-standing.ts";
-import { epicFile, storyDir } from "./plan-paths.ts";
+import { loadBacklog } from "./backlog.ts";
+import { type StoryFile, writeStoryFile } from "./backlog-files.ts";
+import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
+import { epicFile } from "./plan-paths.ts";
 
 /** Commits the file at `rel` (relative to `root`) alone with `message`; throws when git refuses. The shape of `CommitStory` in `scripts/runner-ui.ts`. */
 export type CommitRefill = (root: string, rel: string, message: string) => void;
@@ -59,9 +61,8 @@ export function writeRefill(root: string, epic: string, opts: RefillOptions = {}
   const refusal = refillRefusal(backlog, name);
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
-  const story: Story = { ...refillFront(name), id, body: refillBody(name, readFileSync(epicFile(root, name)!, "utf8")) };
-  writeStory(root, story);
-  const rel = relative(root, join(root, storyDir(story.status), `${id}.md`)).replace(/\\/g, "/");
+  const file: StoryFile = { ...refillFileFront(name), id, body: refillBody(name, readFileSync(epicFile(root, name)!, "utf8")), done: false };
+  const rel = relative(root, writeStoryFile(root, file)).replace(/\\/g, "/");
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   try {
     (opts.commit ?? gitCommitRefill)(root, rel, message);

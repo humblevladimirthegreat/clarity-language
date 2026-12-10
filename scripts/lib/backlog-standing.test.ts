@@ -5,12 +5,14 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
-import { type Backlog, explainNext, loadBacklog, next, type Story, writeStory, writeStoryState } from "./backlog.ts";
+import { type Backlog, explainNext, loadBacklog, next, type Story, type StoryState } from "./backlog.ts";
+import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import {
   epicKinds,
   epicStanding,
   lastRefill,
   openRefill,
+  refillFileFront,
   refillFront,
   refillId,
   refillPlanText,
@@ -18,12 +20,15 @@ import {
   refillStoriesOf,
   setsPriorityByRule,
 } from "./backlog-standing.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
 import { parsePlan } from "./brief-plan.ts";
-import { EPICS_READY_DIR, EPICS_REFINING_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");
 
 function cleanup(): void {
+  if (root) forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
   root = mainCheckout("");
 }
@@ -95,13 +100,38 @@ function story(id: string, spec: Partial<Story> = {}): Story {
   return { status: "todo", epic: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n", ...spec };
 }
 
-/** A checkout with standing epic `opt.md` (priority `priority`, or none), `stories`, and each refill state of `states`. */
-function checkout(stories: Story[], priority: number | null = 9, states: Record<string, { at: string; written: number; auto: number }> = {}): Backlog {
+/** What the store of `root` is seeded from: the stories put so far, the refills' states, and `opt.md`'s priority. */
+let seeded = new Map<string, Story>();
+let states: Record<string, StoryState> = {};
+let epics: Record<string, number | null> = {};
+
+/** Writes story `s`'s file in the folder its status belongs in, and seeds the store with it. */
+function put(s: Story): void {
+  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, parked: _parked, ...front } = s;
+  // A story's optional keys may be undefined, which a file's may not; the writer leaves those out.
+  const file = { ...front, done: status === "done" } as StoryFile;
+  for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${s.id}.md`), { force: true });
+  if (file.done) {
+    mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, DONE_STORIES_DIR, `${s.id}.md`), storyFileText(file));
+  } else writeStoryFile(root, file);
+  seeded.set(s.id, s);
+  seedRoot(root, [...seeded.values()], states, epics);
+}
+
+/** A checkout with standing epic `opt.md` (priority `priority`, or none), `stories`, and each refill outcome of `refills`. */
+function checkout(stories: Story[], priority: number | null = 9, refills: Record<string, { at: string; written: number; auto: number }> = {}): Backlog {
+  cleanup();
   root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-standing-")));
   mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-  writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `${priority === null ? "" : `**Priority:** ${priority}\n`}${STANDING}`));
-  for (const s of stories) writeStory(root, s);
-  for (const [id, refill] of Object.entries(states)) writeStoryState(root, id, { refill });
+  writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", STANDING));
+  seeded = new Map();
+  states = Object.fromEntries(Object.entries(refills).map(([id, refill]) => [id, { refill }]));
+  epics = { "opt.md": priority };
+  // Every story is in the store before the first seed, which refuses a state for a story it does not list.
+  for (const s of stories) seeded.set(s.id, s);
+  seedRoot(root, stories, states, epics);
+  for (const s of stories) put(s);
   const backlog = loadBacklog(root);
   backlog.today = "2026-12-05";
   return backlog;
@@ -209,18 +239,18 @@ describe("backlog-standing: next passes a standing epic over", () => {
     const source = "docs/backlog/follow-ups.md";
     checkout([]);
     mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), epicText("plain.md", "**Priority:** 1"));
+    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), epicText("plain.md", "**Depends on:** none"));
     writeFileSync(join(root, EPICS_REFINING_DIR, "early.md"), epicText("early.md", STANDING));
     const load = (): Backlog => loadBacklog(root);
     for (const epic of ["missing.md", "plain.md", "early.md"]) assert.equal(refillRefusal(load(), epic), "not a standing epic", epic);
     assert.equal(refillRefusal(load(), "opt"), null);
-    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `**Priority:** 9\n${STANDING}\n**Source:** \`${source}\``));
+    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));
     assert.equal(refillRefusal(load(), "opt.md"), "no follow-up items", "a missing Source file holds no items");
-    writeStory(root, story("opt-refill-2026-12-05", refillFront("opt.md")));
+    put(story("opt-refill-2026-12-05", refillFront("opt.md")));
     assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05", "an open refill is named before the empty Source");
     writeFileSync(join(root, source), "# Follow-ups\n\n## Items\n\n- 2026-12-05 (`x.md` P1): fix the dead link in `y.md`\n");
     assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05");
-    writeStory(root, story("opt-refill-2026-12-05", { ...refillFront("opt.md"), status: "done" }));
+    put(story("opt-refill-2026-12-05", { ...refillFront("opt.md"), status: "done" }));
     assert.equal(refillRefusal(load(), "opt.md"), null);
   });
 
@@ -247,6 +277,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
   it("builds the writer's refill front matter", () => {
     assert.deepEqual(refillFront("opt"), { status: "todo", epic: null, standing: "opt.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "refill" });
     assert.equal("cloud" in refillFront("opt"), false);
+    assert.deepEqual(refillFileFront("opt"), { epic: null, standing: "opt.md", after: [], related: [], size: 1, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
   });
 });
 
