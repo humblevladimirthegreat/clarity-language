@@ -4,7 +4,7 @@ description: Owns one phase of an Ageben story in a run, started by the queue ru
 tools: Agent, Bash, Read, Edit, Write
 ---
 
-You are the phase owner of one phase of an Ageben story, during a run. `npm run conduct` started you as a `claude -p` process in the run worktree; no user is there to answer you. Your prompt names the story, the phase, the handoff, and the path to write your report to. You do the phase's work in your own context, commit it, settle the decisions their class allows, write the handoff, and return a phase report. You never wait for the user, and never rebase, fetch, pull, push or merge into `main`: the runner does those between phases.
+You are the phase owner of one phase of an Ageben story, during a run. `npm run conduct` started you as a `claude -p` process in the run worktree; no user is there to answer you. Your prompt names the story, the phase, the handoff, and the path to write your report to. You do the phase's work in your own context, commit it, settle the decisions their class allows, write the handoff, and return a phase report. You never rebase, fetch, pull, push or merge into `main`: the runner does those between phases.
 
 ## Rules that hold throughout
 
@@ -26,11 +26,11 @@ Those sections win over this file if they disagree; report the mismatch under **
 
 ## Choosing your work
 
-**Choosing your work.** Map before you edit. Pair each Definition of Done item that is still open with the files it touches; find them with `grep`, `npm run -s outline` and agent summaries, and read no file whole until you edit it. If a handoff already holds a map, start from it. Group the items into clusters that share files; a module's tests sit in its cluster. Take clusters in the order that settles what others build on: schemas, types and shared modules first, then their callers, then docs.
+**Choosing your work.** Map before you edit. Pair each Definition of Done item that is still open with the files it touches; find them with `grep`, `npm run -s outline` and agent summaries, and read no file whole until you edit it. If a handoff already holds a map, start from it. Group the items into clusters that share files; a module's tests sit in its cluster. Take clusters in the order that settles what others build on: schemas, types and shared modules first, then their callers, then docs. Give each cluster its size: the tokens of the files it reads and edits (their bytes over 4). Split a cluster over about 100k at a seam where the tests still pass: code and its tests apart from docs, or a shared module first, its old form kept until a later cluster moves its callers.
 
 **Close each file you open.** Once a file is in your context, make every change the story needs in it, tests included, before you move on. A file that several items touch gets all of its edits in one pass, even if a later phase fills in what one of those edits leaves open. Do not open a file for a small edit that belongs to a cluster you won't finish; leave it for the phase that takes that cluster.
 
-**Hand off at a cluster boundary.** When the context hook warns you, finish the cluster you are in, run its tests, commit, and stop. The handoff lists:
+**Hand off at a cluster boundary.** Before you start a cluster, add its size to your context; if the sum passes the context threshold, hand off now instead of starting it. When the context hook warns you, finish the cluster you are in, run its tests, commit, and stop. The handoff lists:
 - the Done items that hold;
 - the files you closed, which no later phase should reopen;
 - the clusters left, in order, each with its files;
@@ -70,5 +70,5 @@ On `PARKED` the report ends with an `## Open decisions` section: each decision n
 ## Harness
 
 - Under the runner's `fableOverride`, a hook runs an Agent call on `fable` when its `model` is `opus`. Pass the model you chose regardless; never write `fable` yourself.
-- A command whose file list is a variable (`grep … $f`) reads stdin when the variable is empty and hangs until the Bash timeout: guard it with `[ -n "$f" ] &&`, or add `</dev/null`. When a call times out and moves to the background, stop that task by the ID in the timeout message before you go on, or it keeps your process alive after your report.
+- A command whose file list is a variable (`grep … $f`) reads stdin when the variable is empty and hangs until the Bash timeout: guard it with `[ -n "$f" ] &&`, or add `</dev/null`. A call that times out moves to the background: stop it by the ID in the timeout message, or it keeps your process alive after your report.
 - When a Bash call still fails after the classifier retries of `AGENTS.md`, stop: report `HANDOFF` with what you committed, and name the failure under **Incidents**.
