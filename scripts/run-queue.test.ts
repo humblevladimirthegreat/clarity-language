@@ -783,7 +783,7 @@ describe("run-queue loop", () => {
     w.gitHook = (cwd, args) => {
       if (cwd !== wt) return null;
       inRun.push(args.join(" "));
-      if (args[0] === "commit" && args.includes("--")) status = readFileSync(join(wt, args[args.length - 1]!), "utf8");
+      if (args[0] === "commit" && args.includes("--") && args[2]?.startsWith("alpha.md: the user's decisions")) status = readFileSync(join(wt, args[args.length - 1]!), "utf8");
       return null;
     };
     const start = w.phases.length;
