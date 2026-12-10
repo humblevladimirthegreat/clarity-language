@@ -238,9 +238,12 @@ export function renderSets(sets: readonly GrammarSet[]): string {
     "",
   ];
   for (const set of sorted) {
-    out.push(`// ${set.name}`);
+    out.push(`/** The members of the \`${set.name}\` set. */`);
     out.push(union(`${typeBase(set.name)}Member`, set.members));
-    if (set.jobs.length > 0) out.push(union(`${typeBase(set.name)}Job`, set.jobs));
+    if (set.jobs.length > 0) {
+      out.push(`/** The job ids the \`${set.name}\` set's rows carry. */`);
+      out.push(union(`${typeBase(set.name)}Job`, set.jobs));
+    }
     out.push("");
   }
   out.push("/** Every set name. */");
