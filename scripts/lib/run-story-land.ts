@@ -10,10 +10,9 @@ import type { Command } from "./backlog-commands.ts";
 import type { LandingStep } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { type Story, type StoryState, parseStoryText, storyFront } from "./backlog.ts";
 import type { RunCheckout } from "./checkouts.ts";
-import { runRecordFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
-import { type StoryRun, parseRun, saveParts } from "./run-queue-life.ts";
+import { runRecordFile, runStateDir } from "./plan-paths.ts";
+import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { runOf } from "./run-queue-store.ts";
 import { readBranchFile } from "./run-story-branch.ts";
@@ -55,57 +54,6 @@ export type WatchDeps = {
   /** The restart mark this watcher was started with; left out, taken from the environment (`takeRestartMark`). */
   restartedFor?: string | null;
 };
-
-/** The repo-relative story file and state file of story `id` on its run branch. */
-export function storyPaths(id: string): [string, string] {
-  return [`${STORIES_DIR}/${id}.md`, `${STORIES_DIR}/${id}.state.json`];
-}
-
-/** What `run/<id>` on `origin` holds: its tip, and the story file and state file there. */
-export type Branch = { tip: string; spec: Story; state: StoryState };
-
-/**
- * Fetches `run/<id>` from `origin` and reads its story file and state file; a string names what failed, which a later
- * fetch may mend. A state file that is not JSON, or that with the story file's status is no lifecycle a story can be
- * in (`parseRun`), is a `stop`, naming the file and zod's issue paths: the session wrote a state no runner can read.
- * A branch with no state file reads as an empty state, unchecked.
- */
-export function readBranch(root: string, id: string, deps: WatchDeps): Branch | string | { stop: string } {
-  const ref = `origin/run/${id}`;
-  const fetched = deps.git(root, "fetch", "origin", `run/${id}`);
-  if (!fetched.ok) return `git fetch origin run/${id} failed: ${fetched.out}`;
-  const tip = deps.gitRaw(root, "rev-parse", ref);
-  if (!tip.ok) return `${ref} unread: ${tip.out}`;
-  const [storyPath, statePath] = storyPaths(id);
-  const story = deps.gitRaw(root, "show", `${ref}:${storyPath}`);
-  if (!story.ok) return `${ref} has no ${storyPath}: ${story.out}`;
-  let spec: Story;
-  let state: StoryState = {};
-  try {
-    const { front, body } = parseStoryText(story.out.endsWith("\n") ? story.out : `${story.out}\n`);
-    spec = { ...storyFront(front), id, body };
-  } catch (e) {
-    return `${ref}:${storyPath} does not parse: ${(e as Error).message}`;
-  }
-  const stateText = deps.gitRaw(root, "show", `${ref}:${statePath}`);
-  if (stateText.ok) {
-    let data: unknown;
-    try {
-      data = JSON.parse(stateText.out);
-    } catch (e) {
-      return { stop: `${ref}:${statePath} is not JSON: ${(e as Error).message}` };
-    }
-    const { status, ...rest } = spec;
-    const life = typeof data === "object" && data !== null && !Array.isArray(data) ? { ...data, status } : data;
-    const parsed = parseRun(root, id, { id, spec: rest, life });
-    if (!parsed.ok) {
-      const at = parsed.problem.file.endsWith(".state.json") ? statePath : storyPath;
-      return { stop: `${ref}:${at} does not fit the lifecycle's schema: ${parsed.problem.issues.join("; ")}` };
-    }
-    state = saveParts(parsed.run).state;
-  }
-  return { tip: tip.out.trim(), spec, state };
-}
 
 /** A cloud command the landing sends about its story. */
 type LandingCommand = Extract<Command, { kind: "cloud-stopped" | "cloud-landing" | "cloud-ended" }>;
