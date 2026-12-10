@@ -1,8 +1,8 @@
 # Phase owners: handoff
 
-**Status:** IN PROGRESS. Phase 5 finished C6a and C6b on 2026-12-10, and D1 to D4 hold. Between phases 5 and 6 the user dropped the phase price (story part 7 and the fifth Done bullet, D5; D1 lost its two clauses on the price and the budget checks); phase 6 takes C7.
+**Status:** IN PROGRESS. Phase 5 finished C6a and C6b on 2026-12-10, and D1 to D4 hold. Between phases 5 and 6 the user dropped the phase price (story part 7 and the fifth Done bullet, D5; D1 lost its two clauses on the price and the budget checks); and added readiness on a Done section (part 3's new paragraph and the sixth Done bullet, D6); phase 6 takes C7, then C8.
 
-**Story:** `phase-owners.md` (lone story). This file is the story's handoff (story part 3): the only thing passed from one phase to the next. Done item ids follow the story's top-level `## Definition of Done` bullets: D1 `npm test` with its tests, D2 `planner.md` and `conductor.md` gone, D3 the procedure pages and `AGENTS.md`, D4 the runner's test and verify gate, the 200k threshold, and cluster sizes in `phase-owner.md`, D5 the ceiling check in place of the phase price.
+**Story:** `phase-owners.md` (lone story). This file is the story's handoff (story part 3): the only thing passed from one phase to the next. Done item ids follow the story's top-level `## Definition of Done` bullets: D1 `npm test` with its tests, D2 `planner.md` and `conductor.md` gone, D3 the procedure pages and `AGENTS.md`, D4 the runner's test and verify gate, the 200k threshold, and cluster sizes in `phase-owner.md`, D5 the ceiling check in place of the phase price, D6 a story without a Done section is not ready.
 
 ## Work map
 
@@ -30,6 +30,9 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 | D5a | test: a phase, a story's first included, starts while the window reading is below the ceiling and stops the story at or past it, with no forecast | C7 | left |
 | D5b | no phase price in `scripts/` (`phasePrice`, `priceBook`, `PHASE_WINDOW`, `DEFAULT_PHASE_USD`, the plan and phase budget checks' forecasts, other slots' forecasts) | C7 | left |
 | D5c | `queues.md`, `runs.md` and `planning.md` describe the ceiling check in place of the budget checks | C7 | left |
+| D6a | test: a story with no top-level `## Definition of Done` bullet is not ready, `next --explain` names *no Definition of Done*; an inline `**Definition of Done:**` paragraph or a `### Definition of Done` does not count | C8 | left |
+| D6b | test: a refill story whose standing epic's `## Refill` ends with `### Definition of Done` is ready | C8 | left |
+| D6c | `backlog.md` describes the block (*Ready and next*, and the stories' body in *Stories*) | C8 | left |
 | D4e | *(part 3)* docs: `queues.md` and `runs.md` describe the between-phase `npm test` and verify, and the 200k default | C6b | held |
 | P5 | *(part 5)* per-unit briefs go; the tag matching and the brief rules move to the edit-time hook | C2, C4a, C4c | held |
 | P6 | *(part 6)* footprints from the map; cloud runs follow the loop; no carryovers | C3 | held |
@@ -46,7 +49,7 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 - D4c (phase 5): `scripts/hooks/count-calls.test.ts`, *takes the phase owner's threshold, else 200k, the default of the runner's contextThreshold and of conduct's --context*.
 - D4d, D4e (phase 5): `.claude/agents/phase-owner.md` carries part 1's revised wording word for word; `queues.md` (*The gate*, `contextThreshold`, the loop's step 5, *The context hook*, the stops table) and `runs.md` (*After each phase* step 4) describe the gate and the 200k default; `conducting.md` (*Owning a phase*, the handoff's step 6) follows.
 - D1 (phase 5): the full `npm run verify` passed (0 new, every job; its test job runs the whole suite) after the last code and docs commit.
-- D1 to D4 hold: D1 (D1a to D1i), D2, D3 (D3a, D3b), D4 (D4a to D4e). D5 is left (see *Clusters left*).
+- D1 to D4 hold: D1 (D1a to D1i), D2, D3 (D3a, D3b), D4 (D4a to D4e). D5 and D6 are left (see *Clusters left*).
 
 ## Closed files
 
@@ -76,6 +79,7 @@ Phase 5:
 ## Clusters left
 
 1. **C7 The ceiling check** (D5a, D5b, D5c), about 60k: read story part 7 and the fifth Done bullet first. Reopens closed files, by the user's call. Code: `scripts/lib/learned-prices.ts` + test and `DEFAULT_PHASE_USD` in `scripts/lib/calculated-points.ts` (delete what only the budget checks read; keep what `run-stats` or `token-report` still read, and say which under *Facts*); the plan budget check in `scripts/lib/run-queue-planning.ts` (`priceBook`, `forecastStory`, `phasePrice` at about line 258) becomes the ceiling check before the first phase; the phase budget check and `tr.running`'s forecasts in `scripts/lib/run-queue-phases.ts` (`phasePrice` at about line 70); `scripts/run-queue.ts` (5 mentions; grep, do not read it whole); `scripts/lib/run-queue-lines.ts` + test, `scripts/runner-ui/stage-view.ts`, `scripts/lib/run-queue-life.ts`, `scripts/lib/run-queue-status.ts` where they show a forecast. Tests: `scripts/run-queue-plan-budget.test.ts` and `scripts/run-queue-phase-budget.test.ts` (rewrite as the ceiling check, or merge into one), the other-slot forecast cases in `scripts/run-queue-parallel.test.ts`, `scripts/lib/run-queue-settings.test.ts`. Leave `size` (the backlog's forecast in phases) and its readers in `backlog.ts`, `backlog-files.ts` and `backlog-standing.ts` alone. Docs: `docs/meta/procedures/queues.md` *The window* (and the loop's step 3, the reload sentence naming *the plan budget check*, the stops table row), `docs/meta/procedures/runs.md` *Phase budget check* (keep its id; it becomes the ceiling check) and the lines that name it, `docs/meta/procedures/planning.md` *Sizing a story* (the phase price paragraph).
+2. **C8 Readiness on a Done section** (D6a, D6b, D6c), about 30k: read part 3's paragraph *A story is ready only when…* and the sixth Done bullet. `readiness` in `scripts/lib/backlog.ts` (about line 395) adds the block; the story's body must reach it (a `Story` field set where stories are loaded, `scripts/lib/backlog-files.ts`, is one way; `doneItems` in `scripts/lib/handoff-check.ts` already parses the section). One reading for both: `withRefillDone` in `scripts/lib/run-queue-phases.ts` (private) moves beside `doneItems` with `npm run move-decl`, so readiness and the handoff check read a refill story's Done list alike. Tests in `scripts/lib/backlog.test.ts`. **Fixtures:** about 20 test files build stories (grep `defer_until` in `*.test.ts`; `writeStoryFileOf` in `scripts/lib/run-queue-world.ts`); make their builders give a story a Done section by default, so only the new tests build one without, rather than editing each test. Then the refinement report and the runner UI, which print the readiness reasons (check they need no change). Docs: `docs/meta/procedures/backlog.md` *Ready and next* and *Stories*. Note: on `main` today 38 of 39 open stories have no `## Definition of Done`; after this lands they are not ready until a migration story (the user's, written on `main`) gives them one. Do not migrate them here.
 
 ## Open files
 
