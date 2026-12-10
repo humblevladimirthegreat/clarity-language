@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next, readStory, writeStory, writeStoryState, type Story } from "./lib/backlog.ts";
+import { loadBacklog, next, readStory, writeStory, type Story } from "./lib/backlog.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
@@ -33,9 +33,10 @@ import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE,
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore } from "./lib/backlog-store-for.ts";
-import { seedRoot } from "./lib/backlog-store-seed.ts";
+import { seedPriority, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { RunError } from "./lib/run-queue-life.ts";
-import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions } from "./lib/run-queue-world.ts";
+import { sendCommand } from "./lib/run-queue-store.ts";
+import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 
 /** As the user does once each decision is settled: deletes story `id`'s `parked` flag on main. */
 function unpark(root: string, id: string): void {
@@ -646,7 +647,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.agents, []);
     assert.equal(w.story("alpha").status, "todo");
     const s = world(["alpha"]);
-    writeStoryState(s.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00Z" } });
+    seedState(s.root, "alpha", { stop: { reason: "window", at: "2026-12-05T00:00:00Z" } });
     s.limits = limitsOf({ ceiling: 98, reload: true });
     assert.equal(await new QueueRun(s.deps, { resume: false }).run(), 3);
   });
@@ -654,7 +655,7 @@ describe("run-queue loop", () => {
   it("a story's reload flag reloads after its merge, before the next story", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
-    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    putStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
     assert.equal(w.story("alpha").status, "done");
     assert.equal(w.story("beta").status, "todo");
@@ -678,7 +679,7 @@ describe("run-queue loop", () => {
   it("stories 1 ends the run after a flagged story's merge with no reload", async () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
-    writeStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
+    putStory(w.root, storyOf("alpha", { priority: 1, reload: true }));
     w.afterPhase = () => (w.limits = limitsOf({ ceiling: 98, stories: 1 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
@@ -731,7 +732,7 @@ describe("run-queue loop", () => {
     assert.ok(existsSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md")), "the epic stays in ready/");
     assert.ok(!existsSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md")));
     assert.ok(w.commits.some((c) => /^alpha: parked: phase P1 BLOCKED/.test(c)));
-    assert.equal(readStory(w.root, "alpha").parked, true, "the blocker commit sets the story's `parked` flag");
+    assert.equal(w.story("alpha").parked, true, "the blocker commit sets the story's `parked` flag");
     assert.ok(lines.includes("run-queue: going on with the next story; add a **User decision (date):** line under each decision in docs/backlog/stories/alpha.md on main, then delete its `parked` flag, and the runner takes it up again at its next pick (no --resume needed)"));
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
     // With a decision still open and the flag set, a launch leaves it parked, --resume or not.
@@ -764,7 +765,7 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, "a settled parked story needs no --resume");
     assert.deepEqual(w.phases, ["alpha:P1", "beta:P1", "beta:P2", "alpha:P1:rest", "alpha:P2"]);
-    assert.equal(readStory(w.root, "alpha").parked, undefined);
+    assert.equal(w.story("alpha").parked, undefined);
     const rebase = inRun.indexOf("rebase main");
     const restart = inRun.findIndex((c) => c.startsWith("commit -m alpha.md: the user's decisions are recorded, phase P1 restarts -- docs/plans/"));
     assert.ok(rebase >= 0 && restart > rebase && inRun.indexOf("phase") > restart, inRun.join("\n"));
@@ -970,7 +971,7 @@ describe("run-queue loop", () => {
     addLone(w, "solo", 0.5);
     addLone(w, "mid", 1.5);
     addLone(w, "later", null);
-    writeStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5 }));
+    putStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5 }));
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(
@@ -985,18 +986,20 @@ describe("run-queue loop", () => {
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const own = [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`];
+    // The store holds the state, so no state file is left behind in stories/ when the story's file moves to done/.
+    const moved = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`];
     const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|finishing|merged)\b/.test(a[2]!));
     assert.deepEqual(
       commits.map((a) => a[2]),
       ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: finishing", "alpha: merged"],
     );
-    const done = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, ...own, `${EPICS_READY_DIR}/alpha-epic.md`];
+    const done = [...moved, `${EPICS_READY_DIR}/alpha-epic.md`];
     for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
-    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p)), a.join(" "));
-    assert.ok(existsSync(storyStateFile(w.root, "alpha")));
-    assert.equal(storyStateFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.state.json"));
+    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p) || own.includes(p)), a.join(" "));
+    assert.ok(!existsSync(storyStateFile(w.root, "alpha")), "the store holds the state, in no file");
+    assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));
     assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.md")));
-    assert.match(readFileSync(storyFile(w.root, "alpha"), "utf8"), /"status": "done"/);
+    assert.equal(w.story("alpha").status, "done");
   });
   it("with no ceiling the run's ceiling is its default: 98 when not given", async () => {
     const w = world(["alpha"]);
@@ -1231,7 +1234,8 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   const w = world([], opts) as StandingWorld;
   mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
-  writeStory(w.root, REFILL_STORY);
+  seedPriority(w.root, { kind: "epic", id: "opt.md" }, 1, "user");
+  putStory(w.root, REFILL_STORY);
   w.refill = REFILL_STORY.id;
   w.lines = [];
   w.auditorExit = 0;
@@ -1311,11 +1315,13 @@ describe("run-queue standing epics", () => {
     const [quoted, open] = ["- 2026-12-01 (`a.md` P1): fix the dead link", "- 2026-12-02 (`b.md` P1): rename the field"];
     const quoting = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${source}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
     const w = standingWorld([written("opt-a", "auto")]);
+    // A checkout's files: the done story's, the epic's and the source's, on main and in the run worktree.
     const seed = (root: string): void => {
       writeStory(root, quoting);
       writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epic);
       writeFileSync(join(root, source), items(quoted, open));
     };
+    putStory(w.root, quoting);
     seed(w.root);
     const { makeWorktree } = w.deps;
     w.deps.makeWorktree = (id) => {
@@ -1329,7 +1335,7 @@ describe("run-queue standing epics", () => {
       if (cwd !== w.root && args[0] === "commit") commits.push(args);
       return hook(cwd, args);
     };
-    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     const id = w.refill;
     const plan = commits.find((args) => args[2] === `${id}: plan written from the Refill section of opt.md`);
     assert.ok(plan?.slice(plan.indexOf("--") + 1).includes(source), JSON.stringify(commits));
@@ -1367,14 +1373,14 @@ describe("run-queue standing epics", () => {
     const w = standingWorld([]);
     const epicLine = () => statusLines(loadBacklog(w.root), join(w.root, "missing.md")).find((l) => l.startsWith("epic opt.md"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 0 open, open refill ${w.refill}`);
-    for (const id of ["opt-a", "opt-b"]) writeStory(w.root, written(id, "review"));
+    for (const id of ["opt-a", "opt-b"]) putStory(w.root, written(id, "review"));
     assert.equal(epicLine(), `epic opt.md (p1, standing): 2 open, open refill ${w.refill}`);
   });
 
   it("sets a done story's ledger opportunity to done in the commit that marks it done", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
-    writeStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
+    putStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
     const ledger = ledgerFile(w.root);
     const opportunity = (key: string) =>
       [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", "- **Status:** open", ""].join("\n");
@@ -1396,7 +1402,7 @@ describe("run-queue standing epics", () => {
     w.usage = [10];
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
-    writeStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
+    putStory(w.root, storyOf("alpha", { opportunity: "slow-reads" }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
     assert.ok(lines.some((l) => l.startsWith("run-queue: alpha: could not set ledger opportunity slow-reads to done")));
@@ -1464,7 +1470,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     smallRun(w);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+    sendCommand(w.root, { kind: "skip-retro-set", id: "alpha", on: true }, "user");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
@@ -1481,7 +1487,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha"], { small: true, planPhases: 1 });
     w.usage = [10];
     smallRun(w);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+    sendCommand(w.root, { kind: "skip-retro-set", id: "alpha", on: true }, "user");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.story("alpha").spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story)"), w.lines.join("\n"));
@@ -1491,7 +1497,7 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha", "beta"]);
     w.usage = [10];
     smallRun(w);
-    writeStory(w.root, { ...readStory(w.root, "beta"), skipRetro: true });
+    sendCommand(w.root, { kind: "skip-retro-set", id: "beta", on: true }, "user");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
       w.agents.filter((a) => a.role === "retro").map((a) => a.id),
@@ -1507,7 +1513,7 @@ describe("run-queue and the optimize launcher", () => {
     w.usage = [10];
     smallRun(w);
     w.afterPhase = (count) => {
-      if (count === 2) writeStory(w.root, { ...readStory(w.root, "alpha"), skipRetro: true });
+      if (count === 2) sendCommand(w.root, { kind: "skip-retro-set", id: "alpha", on: true }, "user");
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.agents.some((a) => a.role === "retro"));
@@ -1726,19 +1732,6 @@ describe("run-queue lock and launch checks", () => {
 
 describe("run-queue commands", () => {
   const AT = "2026-12-07T10:00:00.000Z";
-  const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
-
-  /** Runs `body` with the store built over a folder's files allowed, whatever the environment says. */
-  async function onFiles(body: () => Promise<void>): Promise<void> {
-    const setting = process.env[DEFAULT_ENV];
-    delete process.env[DEFAULT_ENV];
-    try {
-      await body();
-    } finally {
-      if (setting !== undefined) process.env[DEFAULT_ENV] = setting;
-    }
-  }
-
   it("apply sends a command to the store as the runner, or as the writer the options name", () => {
     const w = world(["alpha"]);
     const store = seedRoot(w.root, [storyOf("alpha")]);
@@ -1775,34 +1768,31 @@ describe("run-queue commands", () => {
     }
   });
 
-  it("setStatus takes a command, and commits the story's files where they are and where they were", () =>
-    onFiles(async () => {
-      const w = world(["alpha"]);
-      writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-      writeStoryState(w.root, "alpha", { phases: ["P1"] });
-      await new QueueRun(w.deps, { resume: false }).setStatus("alpha", { kind: "done", id: "alpha" }, "done", ["extra.md"]);
-      forgetStore(w.root);
-      assert.equal(w.story("alpha").status, "done");
-      assert.ok(storyFile(w.root, "alpha").includes(DONE_STORIES_DIR));
-      const add = w.mainGit.find((a) => a[0] === "add")!;
-      assert.deepEqual(add.slice(2).sort(), [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, "extra.md"].sort());
-      assert.deepEqual(w.commits, ["alpha: done"]);
-    }));
+  it("setStatus takes a command, moves a done story's file itself, and commits the story's file where it is and where it was", async () => {
+    const w = world(["alpha"]);
+    seedState(w.root, "alpha", { phases: ["P1"] }, "finishing");
+    await new QueueRun(w.deps, { resume: false }).setStatus("alpha", { kind: "done", id: "alpha" }, "done", ["extra.md"]);
+    assert.equal(w.story("alpha").status, "done");
+    // The world's store moves no file: the story's file is in done/ because setStatus moved it.
+    assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));
+    const add = w.mainGit.find((a) => a[0] === "add")!;
+    assert.deepEqual(add.slice(2).sort(), [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`, "extra.md"].sort());
+    assert.deepEqual(w.commits, ["alpha: done"]);
+    assert.deepEqual(w.store.events().map((e) => [e.by, e.command.kind]), [["runner", "done"]]);
+  });
 
-  it("spend hands its entry back without writing it, for a later command to carry", () =>
-    onFiles(async () => {
-      const w = world(["alpha"]);
-      const tr = new QueueRun(w.deps, { resume: false });
-      w.usage = [10, 12.5];
-      tr.begin("alpha", w.root, "plan");
-      const { entry, points } = tr.spend("alpha", false);
-      assert.equal(points, 2.5);
-      assert.equal(entry?.step, "plan");
-      assert.equal(entry?.points, 2.5);
-      assert.equal(w.story("alpha").spent, undefined);
-      assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
-      tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
-      forgetStore(w.root);
-      assert.deepEqual(w.story("alpha").spent, [JSON.parse(JSON.stringify(entry))]);
-    }));
+  it("spend hands its entry back without writing it, for a later command to carry", () => {
+    const w = world(["alpha"]);
+    const tr = new QueueRun(w.deps, { resume: false });
+    w.usage = [10, 12.5];
+    tr.begin("alpha", w.root, "plan");
+    const { entry, points } = tr.spend("alpha", false);
+    assert.equal(points, 2.5);
+    assert.equal(entry?.step, "plan");
+    assert.equal(entry?.points, 2.5);
+    assert.equal(w.story("alpha").spent, undefined);
+    assert.deepEqual(tr.spend("alpha", false), { after: null, points: null, entry: null });
+    tr.apply({ kind: "spend-recorded", id: "alpha", spent: entry! });
+    assert.deepEqual(w.story("alpha").spent, [JSON.parse(JSON.stringify(entry))]);
+  });
 });

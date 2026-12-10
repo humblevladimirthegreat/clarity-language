@@ -3,10 +3,10 @@ import { mkdirSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { readStory, writeStory } from "./backlog.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
 import { type GitResult, resultPath } from "./run-queue-procs.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { world, type World, putStory } from "./run-queue-world.ts";
+import { seedState } from "./backlog-store-seed.ts";
 
 describe("rebaseOntoMain: a failed git call is read as a failure", () => {
   /**
@@ -16,7 +16,7 @@ describe("rebaseOntoMain: a failed git call is read as a failure", () => {
   function rebasing(git: (cwd: string, line: string) => GitResult | null, merger: unknown = null): { w: World; wt: string; tr: QueueRun; rebase: (opts?: { parked?: boolean }) => Promise<string[]> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
+    seedState(w.root, "alpha", {}, "finishing");
     mkdirSync(wt, { recursive: true });
     w.gitHook = (cwd, args) => git(cwd, args.join(" "));
     const agent = w.deps.agent;

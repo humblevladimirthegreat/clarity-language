@@ -6,12 +6,13 @@ import { after, beforeEach, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { QueueRun } from "../run-queue.ts";
-import { readStory, writeStory, writeStoryState, type StoryState } from "./backlog.ts";
+import { readStory, type StoryState } from "./backlog.ts";
 import { merge } from "./run-queue-phases.ts";
 import type { GitResult } from "./run-queue-procs.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { world, type World, putStory } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
+import { seedState } from "./backlog-store-seed.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -25,14 +26,13 @@ describe("merge: the merge lock and a recorded retro", () => {
   /** A world whose story alpha is at `finishing`, its retro and optimize recorded under `spent`, and its merge, not yet run. */
   function finishing(): { w: World; run: () => Promise<void> } {
     const w = world(["alpha"]);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    writeStoryState(w.root, "alpha", {
+    seedState(w.root, "alpha", {
       spent: [
         { step: "phase P1", points: 2 },
         { step: "retro", points: 1 },
         { step: "optimize", points: 0.5 },
       ],
-    });
+    }, "finishing");
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
     const tr = new QueueRun(w.deps, { resume: false });
     return { w, run: () => merge(tr, "alpha") };
@@ -59,15 +59,14 @@ describe("merge: the merge lock and a recorded retro", () => {
     const w = world(["alpha"]);
     // The skip was recorded, then a stop (counted in `stops`, which the resume keeps) came before the merge; the gate
     // would now run the retro, but the recorded skip stands.
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    writeStoryState(w.root, "alpha", {
+    seedState(w.root, "alpha", {
       stops: 1,
       spent: [
         { step: "planning", points: 1, usd: 1.5 },
         { step: "phase P1", points: 2, usd: 0.8 },
         { step: "retro", points: 0, usd: 0, skipped: "small: $2.30, no incident" },
       ],
-    });
+    }, "finishing");
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
     await merge(new QueueRun(w.deps, { resume: true }), "alpha");
     const alpha = w.story("alpha");
@@ -84,7 +83,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     w.gitHook = (cwd, args) => (cwd === w.root && args[0] === "ls-files" ? { ok: true, out: args.filter((a) => a === "docs/backlog/stories/alpha.md").join("\n") } : null);
     await run();
     const done = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged")!;
-    assert.deepEqual(done.slice(done.indexOf("--") + 1).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/done/alpha.state.json", "docs/backlog/stories/alpha.md"]);
+    assert.deepEqual(done.slice(done.indexOf("--") + 1).sort(), ["docs/backlog/done/alpha.md", "docs/backlog/stories/alpha.md"]);
     assert.ok(!w.lines.some((l) => l.includes("left uncommitted")));
   });
 
@@ -98,7 +97,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
     for (const exit of [1, undefined]) {
       const { w, run } = finishing();
-      writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
+      seedState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
       await run();
       assert.equal(w.story("alpha").status, "done");
       assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
@@ -108,13 +107,13 @@ describe("merge: the merge lock and a recorded retro", () => {
 
   it("bug N: records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
     const failed = finishing();
-    writeStoryState(failed.w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }] });
+    seedState(failed.w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }] });
     failed.w.retroExit = 2;
     await failed.run();
     assert.equal(failed.w.story("alpha").spent!.find((e) => e.step === "retro")!.exit, 2);
     assert.deepEqual(failed.w.detached.filter((d) => d.includes("optimize")), []);
     const recorded = finishing();
-    writeStoryState(recorded.w.root, "alpha", { spent: [{ step: "retro", points: 1, exit: 0 }] });
+    seedState(recorded.w.root, "alpha", { spent: [{ step: "retro", points: 1, exit: 0 }] });
     await recorded.run();
     assert.equal(recorded.w.detached.filter((d) => d.includes("optimize")).length, 1);
   });
@@ -185,8 +184,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
   function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: string; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    writeStoryState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }], ...state });
+    seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }], ...state }, "finishing");
     mkdirSync(wt, { recursive: true });
     let inMain = false;
     let based = true;
@@ -311,13 +309,11 @@ describe("merge: a finished epic", () => {
   /** A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro and optimize recorded, and `state` added to its state. */
   function finishing(epicText?: string, others: string[] = [], state: StoryState = {}): { w: World; run: () => Promise<void>; done: () => string[] } {
     const w = world(["alpha"]);
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
     for (const id of others) {
-      writeStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" });
-      writeStoryState(w.root, id, { phases: ["P1"], phase: "P1" });
+      putStory(w.root, { ...readStory(w.root, "alpha"), id, status: "planned" }, { phases: ["P1"], phase: "P1" });
     }
     if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
-    writeStoryState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }], ...state });
+    seedState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }], ...state }, "finishing");
     mkdirSync(w.deps.worktree("alpha"), { recursive: true });
     const tr = new QueueRun(w.deps, { resume: false });
     const done = (): string[] => {

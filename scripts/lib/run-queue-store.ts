@@ -1,68 +1,17 @@
 /**
- * The run store: the one place a story's run is read and written (`run-queue-life.ts`). `get` loads a run, and
- * `update` hands the current run to a change and checks the run it returns before it writes anything: the schema,
- * then `backlogProblems` across the open stories. A refused change throws a `RunError` naming the file and the issue
- * paths, and leaves both files as they were.
- *
- * The other door to the same state is a command sent to the backlog's store (`sendCommand`, `sendWithLog`), which a
- * refusal leaves unchanged the same way; `pathsLeft` finds what a command moved, for the caller's commit.
+ * The runner's door to the backlog's store. A story's run is read with `runOf`: its story file, with its record. A
+ * write is a command (`sendCommand`, `sendWithLog`), which a refusal leaves unchanged and reports as a `RunError`;
+ * `pathsLeft` finds what a command moved, for the caller's commit, and `moveToDone` moves a done story's file.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, setStoryStatus, writeStoryState } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
 import { parseStoryFile } from "./backlog-files.ts";
 import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import type { MainCheckout } from "./checkouts.ts";
-import { DONE_STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
-import { backlogProblems, parseRun, RunError, saveParts, type StoryRun } from "./run-queue-life.ts";
-import { loadRun } from "./run-queue-load.ts";
-
-export class RunStore {
-  constructor(readonly root: MainCheckout) {}
-
-  /** Story `id`'s run as its two files hold it; throws a `RunError` when they do not parse. */
-  get(id: string): StoryRun {
-    const r = loadRun(this.root, id);
-    if (!r.ok) throw new RunError(r.problem);
-    return r.run;
-  }
-
-  /**
-   * Story `id`'s run changed by `change`, checked and written: the status to the story file when it changed (which
-   * moves both files when it crosses `done`), the rest to the state file. Refuses a run the schema refuses, and one
-   * that adds a problem across the open stories (a problem already there is not this change's). Returns the run
-   * written, and the paths the files left, for the caller's commit.
-   */
-  update(id: string, change: (run: StoryRun) => StoryRun): { run: StoryRun; left: string[] } {
-    const current = this.get(id);
-    const proposed = change(current);
-    if (proposed.id !== id) throw new RunError({ file: relative(this.root, storyFile(this.root, id)), issues: [`id: a change to ${id} returned the run of ${proposed.id}`] });
-    const parsed = parseRun(this.root, id, proposed);
-    if (!parsed.ok) throw new RunError(parsed.problem);
-    const next = parsed.run;
-    const others = this.openRuns().filter((r) => r.id !== id);
-    const before = new Set(backlogProblems([...others, current]));
-    const added = backlogProblems([...others, next]).filter((p) => !before.has(p));
-    if (added.length) throw new RunError({ file: relative(this.root, storyStateFile(this.root, id)), issues: added });
-    const { status, state } = saveParts(next);
-    const left = status === current.life.status ? [] : setStoryStatus(this.root, id, status);
-    if (Object.keys(state).length || existsSync(storyStateFile(this.root, id))) writeStoryState(this.root, id, state);
-    return { run: next, left };
-  }
-
-  /** Every open story's run that loads; one that does not is its own `get`'s to report. */
-  private openRuns(): StoryRun[] {
-    return loadBacklog(this.root)
-      .stories.filter((s) => s.status !== "done")
-      .flatMap((s) => {
-        const r = loadRun(this.root, s.id);
-        return r.ok ? [r.run] : [];
-      });
-  }
-}
+import { DONE_STORIES_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { RunError, type StoryRun } from "./run-queue-life.ts";
 
 /**
  * Sends `command` to the backlog's store of the checkout at `root` as `by`. Returns the record, after it, of the story
@@ -102,6 +51,17 @@ export function pathsLeft(root: string, id: string, act: () => void): string[] {
   act();
   const after = at();
   return before.filter((file) => !after.includes(file)).map((file) => relative(root, file));
+}
+
+/**
+ * Moves story `id`'s file from the open stories' folder to the done ones' in the checkout at `root`, when it is still
+ * among the open: a store that keeps its records apart from the files moves no file as a story is done.
+ */
+export function moveToDone(root: string, id: string): void {
+  const from = join(root, STORIES_DIR, `${id}.md`);
+  if (!existsSync(from)) return;
+  mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+  renameSync(from, join(root, DONE_STORIES_DIR, `${id}.md`));
 }
 
 /** The versions a store call's error names when the store is at another version than this code: the store's, and the code's. */

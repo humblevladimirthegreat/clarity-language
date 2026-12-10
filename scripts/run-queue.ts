@@ -126,8 +126,8 @@ import {
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
-import { addCloudLog, heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import { endOnVersionClash, pathsLeft, runOf, RunStore, sendWithLog } from "./lib/run-queue-store.ts";
+import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
+import { endOnVersionClash, moveToDone, pathsLeft, runOf, sendWithLog } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
@@ -634,20 +634,6 @@ export class QueueRun {
   }
 
   /**
-   * Story `id`'s run changed by `change` through the store, with the cloud story's log lines since its last write
-   * (`copyLine`). Returns the run written and the paths of the files a status change left, to commit.
-   */
-  update(id: string, change: (run: StoryRun) => StoryRun): { run: StoryRun; left: string[] } {
-    const lines = id === this.mode.logStory() ? this.cloudLines.splice(0) : [];
-    try {
-      return new RunStore(this.deps.root).update(id, (run) => lines.reduce((r, line) => addCloudLog(r, line, CLOUD_LOG_LINES), change(run)));
-    } catch (e) {
-      this.cloudLines.unshift(...lines);
-      throw e;
-    }
-  }
-
-  /**
    * Sends `command` to the backlog's store as this run's `writer`, after the cloud story's log lines since its last
    * write (`copyLine`) as a command of their own when `command` names that story. Returns the record, after it, of the
    * story the command names by `id` (null for one about a `subject`). Throws a `RunError` on a refusal, which changes nothing.
@@ -1025,12 +1011,16 @@ export class QueueRun {
   }
 
   /**
-   * Moves story `id` on to another status through the store, by `change` (a transition: `toRunning`, `toDone`, ..., or
-   * a command for `apply`), and commits its story file and state file, where they are and were; `also` adds paths.
+   * Moves story `id` on to another status by `command`, sent as `apply` sends it, and commits its story file and state
+   * file, where they are and were; `also` adds paths. A story done has its file moved to the done stories' folder
+   * here, for a store that moves no file.
    */
-  setStatus(id: string, change: ((run: StoryRun) => StoryRun) | Command, message: string, also: string[] = []): Promise<void> {
+  setStatus(id: string, command: Command, message: string, also: string[] = []): Promise<void> {
     return this.onMain(async () => {
-      const left = typeof change === "function" ? this.update(id, change).left.map((f) => relative(this.deps.root, f)) : pathsLeft(this.deps.root, id, () => void this.apply(change));
+      const left = pathsLeft(this.deps.root, id, () => {
+        this.apply(command);
+        if (command.kind === "done") moveToDone(this.deps.root, id);
+      });
       await this.commitStory(id, message, [...left, ...also]);
     });
   }

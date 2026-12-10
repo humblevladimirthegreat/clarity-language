@@ -4,10 +4,10 @@ import { describe, it } from "node:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { writeStory, writeStoryState } from "./lib/backlog.ts";
 import { newPlanFile } from "./lib/plan-paths.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES, QueueRun } from "./run-queue.ts";
-import { planWith, smallRun, storyOf, world, type World } from "./lib/run-queue-world.ts";
+import { planWith, smallRun, storyOf, world, type World, putStory } from "./lib/run-queue-world.ts";
+import { seedState } from "./lib/backlog-store-seed.ts";
 
 describe("run-queue single story", () => {
   /** The main checkout's commits, by message, and its pushes, as `push <branch>`, in order. */
@@ -19,8 +19,7 @@ describe("run-queue single story", () => {
     const file = newPlanFile(join(w.root, "wt", id), id);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, planWith(2).replace(/^- \*\*P1,.*\n/m, ""));
-    writeStory(w.root, storyOf(id, { status: "running" }));
-    writeStoryState(w.root, id, { phases: ["P1", "P2"], phase: "P2", rest: false, finished: ["P1"], ...state });
+    putStory(w.root, storyOf(id, { status: "running" }), { phases: ["P1", "P2"], phase: "P2", rest: false, finished: ["P1"], ...state });
   };
 
   it("runs a todo story to finishing, pushing after the plan, each phase and the end, with the retro and the optimize and no merge", async () => {
@@ -65,7 +64,7 @@ describe("run-queue single story", () => {
   it("records a skipped retro for a cloud story with skipRetro, and runs neither the retro nor the optimize", async () => {
     const w = world(["alpha"]);
     smallRun(w);
-    writeStory(w.root, storyOf("alpha", { skipRetro: true }));
+    putStory(w.root, storyOf("alpha", { skipRetro: true }));
     assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
     const alpha = w.story("alpha");
     assert.equal(alpha.status, "finishing");
@@ -90,7 +89,7 @@ describe("run-queue single story", () => {
 
   it("exits 3 when the story parks", async () => {
     const w = world(["alpha", "beta"]);
-    writeStory(w.root, storyOf("alpha", { after: ["beta"] }));
+    putStory(w.root, storyOf("alpha", { after: ["beta"] }));
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 3);
     assert.equal(w.story("alpha").stop!.parked, true);
@@ -110,10 +109,8 @@ describe("run-queue single story", () => {
 
   it("writes no other story's state file when it orders the stories under way", async () => {
     const w = world(["alpha", "beta", "gamma"]);
-    writeStory(w.root, storyOf("beta", { status: "planned" }));
-    writeStory(w.root, storyOf("gamma", { status: "running" }));
-    writeStoryState(w.root, "beta", { phases: ["P1"], phase: "P1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
-    writeStoryState(w.root, "gamma", { phases: ["P1"], phase: "P1" });
+    putStory(w.root, storyOf("gamma", { status: "running" }), { phases: ["P1"], phase: "P1" });
+    putStory(w.root, storyOf("beta", { status: "planned" }), { phases: ["P1"], phase: "P1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);
     assert.equal(w.story("beta").takenUp, undefined, "a held story waiting elsewhere gets no takenUp here");

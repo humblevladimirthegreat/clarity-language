@@ -17,6 +17,7 @@ import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillPlan } from "./run-queue-standing.ts";
+import { sendCommand } from "./run-queue-store.ts";
 import { finishedOf, heldOf, narrow, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
 import { planPhases, phaseWave, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
@@ -432,13 +433,17 @@ async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResu
   await tr.onMain(async () => {
     let also: string[] = [];
     let carryover: string | undefined;
+    let priority: number | null = null;
     if (result.carryover?.id && result.carryover.part) {
       const added = writeCarryover(tr.deps.root, storyOf(tr.get(id)), result.carryover);
       note += `, carryover story written as ${added.story.id}`;
       also = added.files;
       carryover = added.story.id;
+      priority = added.story.priority;
     }
     await tr.setStatus(id, { kind: "planned", id, phases: phases.map((p) => p.name), small, ...(carryover === undefined ? {} : { carryover }) }, `planned: ${note}`, also);
+    // The carryover has no record until its parent is done: its priority waits on the parent's record until then.
+    if (carryover !== undefined && priority !== null) sendCommand(tr.deps.root, { kind: "priority-staged", id, story: carryover, value: priority }, "runner-carryover");
   });
   tr.deps.log(`run-queue: planned ${id}: ${note}`);
   // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.

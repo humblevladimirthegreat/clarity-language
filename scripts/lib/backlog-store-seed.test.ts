@@ -68,6 +68,42 @@ describe("seedRoot", () => {
     assert.equal(store.story("alpha")?.life.status, "planned");
   });
 
+  it("stamps a hold with the clock a seed names, also after a refill, and with `SEED_AT` when it names none", () => {
+    const stories = [story("alpha", { status: "running" }), story("beta", { status: "running" }), story("gamma", { status: "running" })];
+    const states = { alpha: RUNNING, beta: RUNNING, gamma: RUNNING };
+    /** Holds `id` for alpha in the root's store, and gives the hold's date. */
+    const heldAt = (id: string): string | undefined => {
+      const result = storeFor(root).apply({ kind: "held", id, for: "alpha", paths: ["a.ts"], why: "drift" }, "runner");
+      assert.ok(result.ok, result.ok ? "" : result.refusal);
+      return stateOf(root, id).held?.at;
+    };
+
+    const store = seedRoot(root, stories, states, {}, { now: () => new Date("2026-03-04T05:06:07.000Z") });
+    assert.equal(heldAt("beta"), "2026-03-04");
+    assert.equal(store.events().at(-1)?.at, "2026-03-04T05:06:07.000Z");
+    assert.equal(store.story("beta")?.created, SEED_AT, "the clock stamps no seeded record");
+    seedState(root, "gamma", RUNNING);
+    assert.equal(storeFor(root), store);
+    assert.equal(heldAt("gamma"), "2026-03-04");
+
+    const records = store.all().stories;
+    seedDump(root, { stories: { alpha: records.alpha, beta: { ...records.beta, life: { status: "running", ...RUNNING } }, gamma: records.gamma } }, { now: () => new Date("2026-05-06T07:08:09.000Z") });
+    assert.equal(stateOf(root, "beta").held, undefined);
+    assert.equal(heldAt("beta"), "2026-05-06");
+    seedPriority(root, { kind: "story", id: "gamma" }, 4, "ui");
+    assert.equal(stateOf(root, "gamma").held?.at, "2026-03-04", "a refill keeps the records");
+    seedState(root, "gamma", RUNNING);
+    assert.equal(heldAt("gamma"), "2026-05-06");
+
+    seedRoot(root, stories, states);
+    assert.equal(heldAt("beta"), SEED_AT.slice(0, 10));
+    seedState(root, "gamma", RUNNING);
+    assert.equal(heldAt("gamma"), SEED_AT.slice(0, 10));
+    seedDump(root, { stories: storeFor(root).all().stories });
+    seedState(root, "beta", RUNNING);
+    assert.equal(heldAt("beta"), SEED_AT.slice(0, 10));
+  });
+
   it("starts over when a root is seeded again", () => {
     const first = seedRoot(root, [story("alpha", { priority: 2 })]);
     const second = seedRoot(root, [story("beta")]);

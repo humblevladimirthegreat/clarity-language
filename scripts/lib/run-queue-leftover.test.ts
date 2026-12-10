@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, newPlanFile, planFile, runStateDir } from "./plan-paths.ts";
-import { readStory, writeStory } from "./backlog.ts";
 import { addLone, planWith, world, type World } from "./run-queue-world.ts";
+import { readStory, writeStory } from "./backlog.ts";
 
 const REMOVED = "alpha.md: removed by the runner; phase P2, the plan's last, left it in the tree";
 const LOG = "run-queue: alpha phase P2 was the last, but the plan was left in the tree; the runner removed it";

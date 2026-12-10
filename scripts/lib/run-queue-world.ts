@@ -4,16 +4,16 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import type { Deps } from "../run-queue.ts";
 import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
-import { type Story, writeStory, type StoryState, readStory, readStoryState, loadBacklog } from "./backlog.ts";
-import { provideStore } from "./backlog-store-for.ts";
-import { legacyStore } from "./backlog-store-legacy.ts";
+import { type Story, writeStory, type StoryState, loadBacklog } from "./backlog.ts";
+import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
+import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
-import type { Life, StoryRun } from "./run-queue-life.ts";
-import { RunStore } from "./run-queue-store.ts";
+import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
+import { runOf, sendCommand } from "./run-queue-store.ts";
 
 export function planWith(phases: number, prefix = "P"): string {
   const bullets = Array.from({ length: phases }, (_, i) => `- **${prefix}${i + 1}, part ${i + 1} (wave: U${i + 1}a, U${i + 1}b).** Text.`);
@@ -39,22 +39,47 @@ export function storyOf(id: string, front: Partial<Story> = {}): Story {
   return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n`, ...front };
 }
 
-/** A temp checkout holding the given stories. */
-export function backlogRoot(stories: Story[]): MainCheckout {
+/** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
+const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
+
+/**
+ * A temp checkout holding the given stories: each one's file, and its record (its status, priority and `skipRetro`,
+ * with its lifecycle in `states`) in a memory store seeded for the checkout, which runs on the world's clock. The file
+ * is written with the keys the record now holds too, since the runner's steps that rewrite a story's body on main
+ * still read the whole file; the store alone says what state a story is in.
+ */
+export function backlogRoot(stories: Story[], states: Record<string, StoryState> = {}): MainCheckout {
   const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-")));
   for (const s of stories) writeStory(root, s);
+  seedRoot(root, stories, states, {}, { now: worldNow });
   return root;
 }
 
-/** Writes epic `name` in `dir`, with a **Priority:** line when `priority` is a number. */
+/**
+ * Adds story `story` to the backlog of a `backlogRoot` checkout, or rewrites it: its file, and its record's priority
+ * and `skipRetro`. Its lifecycle becomes `state` under the story's status; with no `state`, a story whose status is
+ * its record's keeps the lifecycle it has. Throws for a lifecycle no story can be in.
+ */
+export function putStory(root: string, story: Story, state?: StoryState): void {
+  writeStory(root, story);
+  const record = storeFor(root).story(story.id);
+  if (state !== undefined || !record || record.life.status !== story.status) seedState(root, story.id, state ?? {}, story.status);
+  if ((record?.priority?.value ?? null) !== (story.priority ?? null)) seedPriority(root, { kind: "story", id: story.id }, story.priority ?? null, "user");
+  if ((record?.skipRetro ?? false) !== (story.skipRetro === true)) sendCommand(root, { kind: "skip-retro-set", id: story.id, on: story.skipRetro === true }, "user");
+}
+
+/** Writes epic `name` in `dir`, and gives its record `priority` in the store seeded for `root`. */
 function writeEpic(root: string, name: string, priority: number | null, dir = EPICS_READY_DIR): void {
   mkdirSync(join(root, dir), { recursive: true });
-  writeFileSync(join(root, dir, name), `# Epic\n\n**Status:** READY\n${priority === null ? "" : `**Priority:** ${priority}\n`}\n## Open decisions\n\nnone\n`);
+  writeFileSync(join(root, dir, name), `# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n`);
+  seedPriority(root, { kind: "epic", id: name }, priority, "user");
 }
 
 export type World = {
   deps: Deps;
   root: MainCheckout;
+  /** The backlog's store of the world's root, a memory store on the world's clock: a test reads its `events()`. */
+  store: BacklogStore;
   usage: number[];
   /** Each story's session costs in dollars, by session, as `deps.costs` reads them; a test sets them as a step runs. */
   costs: Map<string, Map<string, number>>;
@@ -124,11 +149,11 @@ export type World = {
   /** Answers a planner launch with its own plan text and fields added to its result, before the default plan; null to fall through. */
   planHook: ((launch: AgentLaunch) => { plan?: string; result?: Record<string, unknown> } | null) | null;
   lines: string[];
-  /** Story `id`'s file and its state file, as one object. */
+  /** Story `id`'s file and its record in the store, as one object: the joined story, with its lifecycle's fields. */
   story(id: string): Story & StoryState;
   /** Every story, by id, as `story` reads it. */
   stories(): (Story & StoryState)[];
-  /** Story `id`'s run, read through the store and its schema. */
+  /** Story `id`'s run: its file, with its record in the store. */
   run(id: string): StoryRun;
 };
 
@@ -136,9 +161,6 @@ export type World = {
 export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingKeys> = {}): string {
   return formatSettings({ ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits });
 }
-
-/** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
-const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
 
 export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };
 
@@ -148,13 +170,15 @@ export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?:
  */
 export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
-  // The world's store reads the root's files as the default one does, on the world's clock.
-  provideStore(root, legacyStore(root, { now: worldNow }));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
   const gates = new Map<string, Promise<void>>();
-  const read = (id: string) => ({ ...readStory(root, id), ...readStoryState(root, id) });
+  const read = (id: string) => {
+    const run = runOf(root, id);
+    return { ...storyOfRun(run), ...saveParts(run).state };
+  };
   const w: World = {
     root,
+    store: storeFor(root),
     usage: [],
     costs: new Map(),
     phases: [],
@@ -196,7 +220,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     lines: [],
     story: read,
     stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
-    run: (id) => new RunStore(root).get(id),
+    run: (id) => runOf(root, id),
     deps: undefined as unknown as Deps,
   };
   let stop = false;
@@ -234,6 +258,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     worktree,
     makeWorktree: (id) => {
       mkdirSync(worktree(id), { recursive: true });
+      // Every checkout of a clone has the one store, so a read in the run worktree gets the world's.
+      provideStore(worktree(id), w.store);
       return { ok: true, out: "" };
     },
     agent: async (launch): Promise<AgentRun> => {
@@ -305,11 +331,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
 }
 
 /**
- * Sets story `id`'s life in the checkout at `root` through the store, so its schema and the backlog's checks see it
- * (a state no variant allows throws): a test's run part way through its life. Returns the run written.
+ * Sets story `id`'s life in the store seeded for the checkout at `root`, checked as a story's lifecycle (a state no
+ * variant allows throws): a test's run part way through its life. Returns the run as it then reads.
  */
 export function putRun(root: MainCheckout, id: string, life: Life): StoryRun {
-  return new RunStore(root).update(id, (run) => ({ ...run, life })).run;
+  seedState(root, id, saveParts({ id, spec: runOf(root, id).spec, life }).state, life.status);
+  return runOf(root, id);
 }
 
 /**
@@ -335,5 +362,5 @@ export function smallRun(w: World): void {
 
 /** Adds lone story `id` to the world's backlog, with a Design authority line. */
 export function addLone(w: World, id: string, priority: number | null): void {
-  writeStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
+  putStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
 }

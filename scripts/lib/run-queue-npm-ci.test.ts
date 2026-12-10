@@ -7,10 +7,10 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { readStory, writeStory, writeStoryState } from "./backlog.ts";
 import { launchSync, npmCiLog } from "./node-modules-sync.ts";
 import { merge } from "./run-queue-phases.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { world, type World, putStory } from "./run-queue-world.ts";
+import { seedState } from "./backlog-store-seed.ts";
 
 type Packages = Record<string, { version: string }>;
 
@@ -44,8 +44,7 @@ describe("run-queue: npm ci after the merge rebase", () => {
   function finishing(): { w: World; wt: string; link: string; order: string[]; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
-    writeStory(w.root, { ...readStory(w.root, "alpha"), status: "finishing" });
-    writeStoryState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] });
+    seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }] }, "finishing");
     mkdirSync(wt, { recursive: true });
     const link = linkModules(w, wt);
     let inMain = false;

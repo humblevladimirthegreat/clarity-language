@@ -8,7 +8,7 @@ import { readStory, writeStory } from "./backlog.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
-import { addLone, world, limitsOf, type World } from "./run-queue-world.ts";
+import { addLone, world, limitsOf, type World, putStory } from "./run-queue-world.ts";
 import { QueueRun } from "../run-queue.ts";
 
 const REFUSED = "error: unable to write new index file";
@@ -71,7 +71,7 @@ function refillWorld(): { w: World; id: string } {
     return made;
   };
   const id = "opt-refill-2026-12-05";
-  writeStory(w.root, { ...refillFront("opt.md"), id, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+  putStory(w.root, { ...refillFront("opt.md"), id, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
   return { w, id };
 }
 
