@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Deps } from "../run-queue.ts";
+import type { StoryRecord } from "./backlog-record.ts";
+import { branchFileText, recordOfBranchFile } from "./backlog-store-branch.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import { runRecordFile } from "./plan-paths.ts";
 import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
@@ -14,6 +18,23 @@ function addStory(root: string, id: string, cloud = true, kind?: string): void {
   mkdirSync(join(root, "docs", "backlog", "stories"), { recursive: true });
   const front = { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, ...(cloud ? { cloud: true } : {}), ...(kind ? { kind } : {}) };
   writeFileSync(join(root, "docs", "backlog", "stories", `${id}.md`), `---\n${JSON.stringify(front, null, 2)}\n---\nThe spec.\n`);
+}
+
+/** A planned story's record, as the launch writes it into the branch's record file. */
+const PLANNED: StoryRecord = {
+  life: { status: "planned", phases: ["1", "2"], phase: "1", rest: false },
+  priority: { value: 3, by: "user", at: "2026-12-01T08:00:00.000Z" },
+  skipRetro: false,
+  created: "2026-12-01T08:00:00.000Z",
+  staged: {},
+};
+
+/** Writes story `id`'s record file in the checkout `root`, untracked, as the launch's first commit holds it; gives its path. */
+function addRecord(root: string, id: string, text: string = branchFileText(id, PLANNED)): string {
+  const file = runRecordFile(root, id);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+  return file;
 }
 
 /** `runInCloud`'s deps, recording each call; `git` is the given one, a fake on `run/s` by default. */
@@ -191,6 +212,7 @@ describe("run-story cloud deps", () => {
 
   it("runs npm ci only when node_modules is missing", async () => {
     addStory(clone, "s");
+    addRecord(clone, "s");
     const first = recording();
     assert.equal(await runInCloud(clone, { id: "s", ceiling: 50 }, first.deps), 0);
     assert.equal(first.calls.install, 1);
@@ -202,6 +224,7 @@ describe("run-story cloud deps", () => {
 
   it("takes the ceiling from --ceiling, else from a reading at start", async () => {
     addStory(clone, "s");
+    addRecord(clone, "s");
     mkdirSync(join(clone, "node_modules"));
     const ceilingOf = (d: Deps) => {
       const parsed = parseSettings(d.limits() ?? "");
@@ -226,6 +249,7 @@ describe("run-story cloud deps", () => {
 
   it("runs the story alone with --resume, on the clone's deps", async () => {
     addStory(clone, "s");
+    addRecord(clone, "s");
     mkdirSync(join(clone, "node_modules"));
     const { calls, deps } = recording();
     await runInCloud(clone, { id: "s", ceiling: 60 }, deps);
@@ -239,7 +263,8 @@ describe("run-story cloud deps", () => {
 
   it("checks out an existing origin/run/<id> on a re-run", async () => {
     must(seed, "checkout", "-q", "-b", "run/s");
-    const runSha = commit(seed, "b.txt", "b\n");
+    addRecord(seed, "s");
+    const runSha = commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
     must(seed, "push", "-q", "origin", "run/s");
     addStory(clone, "s");
     mkdirSync(join(clone, "node_modules"));
@@ -248,5 +273,118 @@ describe("run-story cloud deps", () => {
     assert.equal(must(clone, "symbolic-ref", "--short", "HEAD"), "run/s");
     assert.equal(must(clone, "rev-parse", "HEAD"), runSha);
     assert.equal(calls.runs.length, 1);
+  });
+  describe("the session's store", () => {
+    let had: string | undefined;
+
+    beforeEach(() => {
+      had = process.env.BACKLOG_STORE_DEFAULT;
+      process.env.BACKLOG_STORE_DEFAULT = "none";
+      addStory(clone, "s");
+      mkdirSync(join(clone, "node_modules"));
+    });
+
+    afterEach(() => {
+      if (had === undefined) delete process.env.BACKLOG_STORE_DEFAULT;
+      else process.env.BACKLOG_STORE_DEFAULT = had;
+    });
+
+    it("is the branch's record file, and a command the run applies is in the file", async () => {
+      const file = addRecord(clone, "s");
+      const { calls, deps } = recording();
+      deps.run = async (d, options) => {
+        calls.runs.push({ deps: d, options });
+        const store = storeFor(d.root);
+        assert.equal(store.story("s")?.life.status, "planned");
+        assert.deepEqual(Object.keys(store.all().stories), ["s"]);
+        assert.equal(store.apply({ kind: "run-started", id: "s" }, "runner").ok, true);
+        return 0;
+      };
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
+      assert.equal(calls.runs.length, 1);
+      const read = recordOfBranchFile(readFileSync(file, "utf8"), "s");
+      assert.ok(read.ok, read.ok ? "" : read.problem);
+      assert.equal(read.record.life.status, "running");
+      const events = (JSON.parse(readFileSync(file, "utf8")) as { events: { command: { kind: string } }[] }).events;
+      assert.deepEqual(events.map((e) => e.command.kind), ["run-started"]);
+    });
+
+    it("opens the file the checkout brought from origin/run/<id>", async () => {
+      must(seed, "checkout", "-q", "-b", "run/s");
+      addRecord(seed, "s");
+      commit(seed, "docs/plans/run-state/s/record.json", branchFileText("s", PLANNED));
+      must(seed, "push", "-q", "origin", "run/s");
+      assert.equal(existsSync(runRecordFile(clone, "s")), false);
+      const { calls, deps } = recording({ git });
+      deps.run = async (d, options) => {
+        calls.runs.push({ deps: d, options });
+        assert.equal(storeFor(d.root).story("s")?.life.status, "planned");
+        return 0;
+      };
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
+      assert.equal(calls.runs.length, 1);
+    });
+
+    it("exits 2 on a branch with no record file, before any reading or run", async () => {
+      const { calls, deps } = recording({ reading: { used: 50, resetsAt: 0 } });
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: null }, deps), 2);
+      assert.equal(calls.usage + calls.runs.length, 0);
+      assert.deepEqual(calls.lines, ["run-story: s: run/s holds no record file docs/plans/run-state/s/record.json: the launch seeds it when it pushes the branch; not run"]);
+      assert.equal(existsSync(runRecordFile(clone, "s")), false);
+    });
+
+    it("exits 2 on a record file of another version, naming both versions", async () => {
+      const dump = JSON.parse(branchFileText("s", PLANNED)) as { version: number };
+      const code = dump.version;
+      const text = JSON.stringify({ ...dump, version: code + 1 }, null, 2) + "\n";
+      const file = addRecord(clone, "s", text);
+      const { calls, deps } = recording();
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 2);
+      assert.equal(calls.runs.length, 0);
+      assert.deepEqual(calls.lines, [
+        `run-story: s: the record file of run/s does not open: docs/plans/run-state/s/record.json is at version ${code + 1} and this code is at version ${code}; not run`,
+      ]);
+      assert.equal(readFileSync(file, "utf8"), text);
+    });
+
+    it("exits 2 on a record file that is no dump", async () => {
+      addRecord(clone, "s", "{}\n");
+      const { calls, deps } = recording();
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 2);
+      assert.equal(calls.runs.length, 0);
+      assert.equal(calls.lines.length, 1);
+      assert.match(calls.lines[0]!, /^run-story: s: the record file of run\/s does not open: docs\/plans\/run-state\/s\/record\.json is no branch file: .*; not run$/);
+    });
+
+    // Only the runner's process writes the record file: the store is this process's alone, kept for the run and no
+    // longer, and nothing a child process inherits (the environment, the run's deps) carries the file's path.
+    it("is provided to this process for the run alone, and hands no child the file's path", async () => {
+      const file = addRecord(clone, "s");
+      const env = { ...process.env };
+      const { calls, deps } = recording();
+      deps.run = async (d, options) => {
+        calls.runs.push({ deps: d, options });
+        assert.deepEqual({ ...process.env }, env);
+        const own = Object.entries(d).filter(([, value]) => typeof value !== "function");
+        assert.equal(own.some(([, value]) => JSON.stringify(value)?.includes("record.json")), false);
+        return 0;
+      };
+      assert.throws(() => storeFor(clone), /no backlog store was provided/);
+      assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);
+      assert.equal(calls.runs.length, 1);
+      assert.deepEqual({ ...process.env }, env);
+      assert.throws(() => storeFor(clone), /no backlog store was provided/);
+      assert.equal(readFileSync(file, "utf8"), branchFileText("s", PLANNED));
+    });
+
+    it("forgets the store when the run throws", async () => {
+      addRecord(clone, "s");
+      const { deps } = recording();
+      deps.run = async () => {
+        throw new Error("the run broke");
+      };
+      await assert.rejects(runInCloud(clone, { id: "s", ceiling: 60 }, deps), /the run broke/);
+      assert.throws(() => storeFor(clone), /no backlog store was provided/);
+    });
   });
 });

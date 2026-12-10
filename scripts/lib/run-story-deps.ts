@@ -5,14 +5,16 @@
 // text `cloudLimits` builds once at start, and a stop in the cloud is the session ending (SIGTERM). `runInCloud` is
 // the mode itself: the payload's checks, the setup, the checkout, and the runner's single-story run.
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 import { type Deps, QueueRun } from "../run-queue.ts";
 import { cloneCheckouts } from "./checkouts.ts";
 import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
+import { openBranchStore } from "./backlog-store-branch.ts";
+import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { lockDrift } from "./node-modules-sync.ts";
-import { STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { runRecordFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
@@ -121,6 +123,11 @@ export type CloudRunDeps = {
  * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
  * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
  * after a lost session clears and logs a recorded stop and carries on from the branch.
+ *
+ * The run's backlog store is the record file on the branch (`runRecordFile`), opened after the checkout and provided
+ * for `root` in this process alone; the clone's own store is never opened. A branch with no record file, or one that
+ * does not open (another version than this code, no dump, a record the rules refuse), is logged in one line and exits
+ * 2 before any reading or run. The store is closed and forgotten when the run ends.
  */
 export async function runInCloud(root: string, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
   const { id } = args;
@@ -151,6 +158,29 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
     deps.log(`run-story: could not check out ${branch}: ${checkout.out}`);
     return 1;
   }
+  const file = runRecordFile(root, id);
+  let store: BacklogStore;
+  try {
+    store = openBranchStore(file);
+  } catch (e) {
+    const at = relative(root, file);
+    if (!existsSync(file)) deps.log(`run-story: ${id}: ${branch} holds no record file ${at}: the launch seeds it when it pushes the branch; not run`);
+    else deps.log(`run-story: ${id}: the record file of ${branch} does not open: ${(e instanceof Error ? e.message : String(e)).replace(file, at)}; not run`);
+    return 2;
+  }
+  provideStore(root, store);
+  try {
+    return await runWithStore(root, args, deps);
+  } finally {
+    forgetStore(root);
+    store.close();
+  }
+}
+
+/** The rest of `runInCloud`, once the branch's record file is the store of `root`: the ceiling, then the story's run. */
+async function runWithStore(root: string, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
+  const { id } = args;
+  const branch = `run/${id}`;
   let ceiling: number;
   let why: string;
   if (args.ceiling !== null) [ceiling, why] = [args.ceiling, "--ceiling"];
