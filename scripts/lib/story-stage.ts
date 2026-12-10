@@ -26,8 +26,7 @@ export function nextEndStep(refill: boolean, spent: readonly { step: string; ski
  * What `storyStage` reads of a story. `status` is the story file's (for a cloud story, its branch's), null when the
  * file is unreadable or, for a cloud story, not read yet. `step` is the end step: the runner lock's for a slot,
  * `nextEndStep`'s for an idle story, the record's `seen.step` for a cloud story. `phase` is the phase under way and
- * `rest` whether it rests; `stop` the story's stop (`parked` set only on a stop from before parks had a field of their
- * own, which a cloud record's stop still reads as); `park` the story's park, when it waits on the user's decisions;
+ * `rest` whether it rests; `stop` the story's stop, when a step failed; `park` the story's park, when it waits on the user's decisions;
  * `held` the story it waits for and the paths they share. `idle` says
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
  * cloud. `phases`, when given, is the plan's phases in order: a running phase then reads as its place, `2 / 4`.
@@ -38,7 +37,7 @@ export type StageInput = {
   phase: string | null;
   phases?: readonly string[] | undefined;
   rest: boolean;
-  stop: { parked: boolean } | null;
+  stop: { reason: string } | null;
   park?: { decisions: readonly unknown[] } | null | undefined;
   held: { by: string; paths: readonly string[] } | null;
   idle: boolean;
@@ -51,7 +50,7 @@ export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
 
 /**
  * A story's stage, by the first that holds: an unreadable local file gives `unreadable`; a park gives `parked at X`,
- * a stop `stopped at X` (`parked at X` for a stop marked parked), and a park with a stop besides `parked and stopped
+ * a stop `stopped at X`, and a park with a stop besides `parked and stopped
  * at X`, X being the word its status gives (with no ` (rest)`); a held story gives `held`; an idle one
  * `goes on at <step, else phase, else its first phase>`, plus ` on the next launch` while no runner runs. Each of these
  * is amber (`warn`). Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held
@@ -60,8 +59,8 @@ export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
 export function storyStage(input: StageInput): Stage {
   const title = `status: ${input.status ?? (input.cloud ? "not read yet" : "unreadable")}${input.held ? `; held for ${input.held.by}: ${input.held.paths.join(", ")}` : ""}`;
   if (input.status === null && !input.cloud) return { word: "unreadable", tone: "warn", title };
-  const parked = Boolean(input.park) || input.stop?.parked === true;
-  const stopped = input.stop !== null && !input.stop.parked;
+  const parked = Boolean(input.park);
+  const stopped = input.stop !== null;
   if (parked || stopped) {
     const what = parked && stopped ? "parked and stopped" : parked ? "parked" : "stopped";
     return { word: `${what} at ${statusWord(input, false).word}`, tone: "warn", title };

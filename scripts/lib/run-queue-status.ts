@@ -111,10 +111,10 @@ export type BacklogStoryView = {
   /** The next phase to run, null before the first; `rest` when it was started before. */
   phase: string | null;
   rest: boolean;
-  stop: { reason: string; parked: boolean } | null;
+  stop: { reason: string } | null;
   /** The park on the story itself (`blockers`), null with none or lifted; its epic's park is on the epic's view. */
   park: Park | null;
-  /** Whether it was parked and its decision is settled since (`shownStop` hides the stop), so the runner takes it up. */
+  /** Whether its own park is lifted (every decision answered) and it has no stop, so the runner's next pick takes it up. */
   settled: boolean;
   /** `blocks`: the lines `next --explain` prints for a story that is not ready, empty when it is. */
   ready: boolean;
@@ -178,8 +178,8 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     size: story.size,
     phase: state.phase || null,
     rest: !!state.rest,
-    stop: stop ? { reason: stop.reason, parked: !!stop.parked } : null,
-    settled: !!state.stop?.parked && stop === null,
+    stop: stop ? { reason: stop.reason } : null,
+    settled: stop === null && reads.lifted(story.id),
     park: park?.on === "story" ? park.park : null,
     ready: r.ready,
     blocks: r.ready ? [] : r.blocks,
@@ -254,12 +254,12 @@ function storyLine(s: BacklogStoryView, step: EndStep | null): string {
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
   const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
   if (underWay(s.status)) {
-    // A settled park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
+    // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
     const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
   }
   const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
-  const stop = s.stop ? `, ${s.stop.parked ? "parked" : "stopped"}: ${s.stop.reason}` : "";
+  const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
 }
 

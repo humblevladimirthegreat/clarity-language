@@ -10,7 +10,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { backupBehind } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
-import { saveParts, type StorySpec } from "./run-queue-life.ts";
+import { parkOf, saveParts, type StorySpec } from "./run-queue-life.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { readSettings, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { waitingStories, workersLine } from "./run-queue-slots.ts";
@@ -27,8 +27,8 @@ import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 
-/** A story's stop, as its state holds it: the reason, and whether it is parked on a decision. */
-export type StoryStop = { reason: string; parked: boolean };
+/** A story's stop, as its state holds it: why a step failed. */
+export type StoryStop = { reason: string };
 
 /** A story held off a slot, as its state holds it: the story under way it overlaps (`by`) and the paths they share. */
 export type StoryHeld = { by: string; paths: string[] };
@@ -122,7 +122,7 @@ function loadOf(root: string): RunnerLoad | null {
 }
 
 function stopOf(state: StoryState): StoryStop | null {
-  return state.stop ? { reason: state.stop.reason, parked: !!state.stop.parked } : null;
+  return state.stop ? { reason: state.stop.reason } : null;
 }
 
 /** No reader of a state looks at the story file, so a record's lifecycle is wrapped with this in its place. */
@@ -134,13 +134,15 @@ const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`
  * What the status views read of the store, read in one go: `stateOf` gives a story's lifecycle by its id, flat and
  * without its status (`{}` for a story with no record); `blockersOf` what blocks story `id` of epic `epic` (null for a
  * lone story), as `blockers` gives it, none for a story with no record; `epicPark` the park on an epic, null when it
- * has none or it is lifted; `epicParks` each epic's such park, by file name in order.
+ * has none or it is lifted; `epicParks` each epic's such park, by file name in order; `lifted` whether story `id`'s own
+ * park is lifted (every decision answered), so the runner's next pick takes the story up.
  */
 export type StoreReads = {
   stateOf: (id: string) => StoryState;
   blockersOf: (id: string, epic: string | null) => Blocker[];
   epicPark: (file: string) => Park | null;
   epicParks: () => { file: string; park: Park }[];
+  lifted: (id: string) => boolean;
 };
 
 /**
@@ -176,6 +178,7 @@ export function storeReads(root: string): StoreReads {
           const park = epicPark(file);
           return park ? [{ file, park }] : [];
         }),
+    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[id]!.life)?.lifted !== undefined,
   };
 }
 
@@ -273,7 +276,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .filter((s) => underWay(s.status) && !taken.has(s.id))
     .flatMap((spec) => {
       const state = stateOf(spec.id);
-      // A settled park (`shownStop` null) goes on at its phase like any idle story.
+      // A stopped story waits for `--resume`; one whose park is lifted goes on at its phase like any idle story.
       if (shownStop(backlog, spec, state)) return [];
       // A park, on the story or on its epic, keeps it from going on until it is lifted.
       if (parkFor(spec.id, spec.epic ?? null)) return [];

@@ -491,7 +491,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   const end = record.life.status === "finishing" ? record.life.end : undefined;
   if (end) out.push(`  merge    ${end.step} begun ${end.at} (main ${end.main.slice(0, 12)}, tip ${end.tip.slice(0, 12)})`);
   if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
-  if (state.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
+  if (state.stop) out.push(`  stopped  ${state.stop.reason} (${state.stop.at})`);
   const park = parkOf(record.life);
   if (park) out.push(...parkLines("parked  ", park));
   return [...out, ...epicLines];

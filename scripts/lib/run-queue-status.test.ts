@@ -110,6 +110,15 @@ const TWO: Park = {
   ],
 };
 
+/** A park a phase raised, its one decision answered, so it is lifted. */
+const LIFTED: Park = {
+  at: "2026-12-01T00:00:00Z",
+  by: "phase",
+  phase: "P1",
+  decisions: [{ n: 1, text: "Which form?", recommendation: null, confidence: null, answer: { text: "the short one", accepted: false, at: "2026-12-02T00:00:00Z" } }],
+  lifted: "2026-12-02T00:00:00Z",
+};
+
 /** A park the planner raised, with one open decision. */
 const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{ n: 1, text: "Split the epic?", recommendation: "split it", confidence: "low" }] };
 
@@ -266,19 +275,22 @@ describe("run-queue status", () => {
     assert.doesNotMatch(lines.find((l) => l.startsWith("  a:"))!, /no retro/);
   });
 
-  it("drops a parked stop once the story parked before planning is ready, and keeps it while blocked or mid-run with its flag", () => {
+  it("keeps a stop, ready or blocked, and shows a park as a park and not as a stop", () => {
     checkout();
-    const parked = { stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } };
-    put(story("c", { status: "planned", parked: true }), { ...PLAN, ...parked });
-    for (const id of ["z", "b"]) setState(id, parked);
-    const stops = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s.stop] as const)));
-    const kept = { reason: "a decision", parked: true };
-    assert.deepEqual([stops.get("z"), stops.get("b"), stops.get("c")], [null, kept, kept]);
+    const stopped = { stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } };
+    put(story("c", { status: "planned" }), PLAN);
+    for (const id of ["z", "b"]) setState(id, stopped);
+    parkIn({ id: "c" }, PLANNER);
+    const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
+    const kept = { reason: "the verify failed" };
+    assert.deepEqual([stories.get("z")!.stop, stories.get("b")!.stop, stories.get("c")!.stop], [kept, kept, null]);
+    assert.deepEqual([stories.get("z")!.settled, stories.get("c")!.settled, stories.get("c")!.park], [false, false, PLANNER]);
   });
 
-  it("shows a story parked mid-run whose `parked` flag is gone as going on at its phase, with no stop", () => {
+  it("shows a story under way whose park is lifted as going on at its phase, with no stop", () => {
     checkout();
-    put(story("c", { status: "running" }), { ...PLAN, rest: true, stop: { reason: "phase P1 BLOCKED", at: "2026-12-01T00:00:00Z", parked: true } });
+    put(story("c", { status: "running" }), { ...PLAN, rest: true });
+    parkIn({ id: "c" }, LIFTED);
     const backlog = load();
     const c = backlogView(backlog, noLedger()).items.flatMap((i) => i.stories).find((s) => s.id === "c")!;
     assert.deepEqual([c.stop, c.settled], [null, true]);
@@ -319,7 +331,7 @@ describe("run-queue status", () => {
     parkIn({ id: "q" }, PLANNER);
     const backlog = load();
     const r = backlogView(backlog, noLedger()).items.find((i) => i.name === "r")!.stories[0]!;
-    assert.deepEqual([r.stop, r.park], [{ reason: "the verify failed", parked: false }, TWO]);
+    assert.deepEqual([r.stop, r.park], [{ reason: "the verify failed" }, TWO]);
     const lines = statusLines(backlog, noLedger());
     assert.match(lines.find((l) => l.startsWith("  r:"))!, /^ {2}r: stopped at P1: the verify failed, parked \(phase, phase P1\); blocked /);
     assert.match(lines.find((l) => l.startsWith("  q:"))!, /^ {2}q: planned at phase P1, stopped: the plan check failed, parked \(planner\); blocked /);
@@ -399,7 +411,7 @@ describe("run-queue status", () => {
     const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     const shape = (id: string) => [stories.get(id)!.status, stories.get(id)!.phase, stories.get(id)!.rest, stories.get(id)!.stop, stories.get(id)!.cloud];
-    assert.deepEqual(shape("c"), ["running", "P2", true, { reason: "the verify failed", parked: false }, "running"]);
+    assert.deepEqual(shape("c"), ["running", "P2", true, { reason: "the verify failed" }, "running"]);
     assert.deepEqual(shape("f"), ["finishing", "P2", false, null, "running"]);
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => /^ {2}[cf]:/.test(l)),

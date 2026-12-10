@@ -74,8 +74,8 @@ const RUN = { phases: ["P1", "P2", "P3"], phase: "P2", rest: true };
 function setUp(): void {
   root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-status-")));
   put(story("s-run", "running", "e.md"), RUN);
-  put({ ...story("s-stop", "planned", null), parked: true }, { ...PLAN, stop: { reason: "a decision", at: "2026-12-01T00:00:00Z", parked: true } });
-  put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" }, { stop: { reason: "a settled decision", at: "2026-12-01T00:00:00Z", parked: true } });
+  put(story("s-stop", "planned", null), { ...PLAN, stop: { reason: "a failed check", at: "2026-12-01T00:00:00Z" } });
+  put({ ...story("s-settled", "todo", null), body: "The spec.\n\n**Design authority:** *none*.\n" });
   put(story("s-done", "done", null));
   writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: ["a", "b"], stories: ["s-run", "s-stop"] });
   write(settingsPath(root), formatSettings(SETTINGS));
@@ -85,6 +85,7 @@ function setUp(): void {
   write(join(wt, "conduct-s-run-phase-P1.log"), "conductor\n");
   write(join(wt, "agent-x.log"), "agent\n");
   write(join(wt, "conduct-other-phase-P1.log"), "not this worktree's\n");
+  parkIn({ id: "s-settled" }, LIFTED);
 }
 
 /**
@@ -111,6 +112,14 @@ const TWO: Park = {
   ],
 };
 
+/** A park the planner raised, its one decision answered, so it is lifted. */
+const LIFTED: Park = {
+  at: "2026-12-01T00:00:00Z",
+  by: "planner",
+  decisions: [{ n: 1, text: "Which form?", recommendation: null, confidence: null, answer: { text: "the short one", accepted: false, at: "2026-12-02T00:00:00Z" } }],
+  lifted: "2026-12-02T00:00:00Z",
+};
+
 /** A park the planner raised, with one open decision. */
 const PLANNER: Park = { at: "2026-12-04T00:00:00Z", by: "planner", decisions: [{ n: 1, text: "Split the epic?", recommendation: null, confidence: null }] };
 
@@ -134,12 +143,12 @@ describe("runner-status", () => {
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
         { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a decision", parked: true }, held: null, park: null, reload: false, skipRetro: false },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, skipRetro: false },
       ]);
-      assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(parked at starting\\), 2 stories merged in this run$`));
+      assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(stopped at starting\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
       assert.equal(s.settingsError, null);
-      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
+      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a failed check" }]);
       assert.equal(s.canResume, true);
       assert.equal(s.parallel, 1);
       assert.deepEqual(s.cloud, []);
@@ -236,7 +245,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.stories[0]!.park, { on: "story", park: TWO });
       assert.deepEqual(s.idle, []);
       assert.deepEqual(s.parked.map((p) => [p.id, p.on, p.park]), [["s-idle", "story", TWO], ["s-run", "story", TWO]]);
-      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(phase, phase P2\), at s-stop \(parked at starting\), parked: s-idle \(phase, phase P2\), s-run \(phase, phase P2\), 2 stories merged/);
+      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(phase, phase P2\), at s-stop \(stopped at starting\), parked: s-idle \(phase, phase P2\), s-run \(phase, phase P2\), 2 stories merged/);
     });
 
     it("shows a parked epic in the parked list, and on its story's slot as its epic's", () => {
@@ -250,11 +259,11 @@ describe("runner-status", () => {
     it("shows a story both parked and stopped in the stops and in the parked list", () => {
       parkIn({ id: "s-stop" }, PLANNER);
       const s = runnerStatus(root, {}, 0);
-      assert.deepEqual(s.stories[1]!.stop, { reason: "a decision", parked: true });
+      assert.deepEqual(s.stories[1]!.stop, { reason: "a failed check" });
       assert.deepEqual(s.stories[1]!.park, { on: "story", park: PLANNER });
-      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a decision", parked: true }]);
+      assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a failed check" }]);
       assert.deepEqual(s.parked, [{ id: "s-stop", on: "story", park: PLANNER }]);
-      assert.match(runnerLine(s), /, at s-stop \(parked at starting\), parked \(planner\), parked: s-stop \(planner\), /);
+      assert.match(runnerLine(s), /, at s-stop \(stopped at starting\), parked \(planner\), parked: s-stop \(planner\), /);
     });
 
     it("shows a held slot, and the workers line when parallel is 2", () => {
