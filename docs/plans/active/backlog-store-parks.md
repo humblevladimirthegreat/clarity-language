@@ -59,8 +59,8 @@ Agent `worker`, `model: opus`, effort `high`. Procedure: `code-layout write-test
 **U2 The runner UI shows the doctor's lines** (phase 4).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: `code-layout write-test`.
 (1) Per `backlog-store.md#the-doctor`: the `/api/status` answer (`status()`, `scripts/runner-ui.ts` 338) carries the doctor's lines, run at most once a minute and cached between; `scripts/runner-ui/page.ts` shows them in a block above the slots, each with its command, and nothing when there are none. Tests in `scripts/runner-ui.test.ts`.
-(2) The page's own stop type loses `parked`, with the `stopText` case that passes it (`runner-ui.test.ts` about 1108).
-**May edit:** `scripts/runner-ui.ts`, `scripts/runner-ui.test.ts`, `scripts/runner-ui/page.ts`.
+(2) The page's own stop type loses `parked` (`Stop` in `scripts/runner-ui/stage-view.ts`, `LiveStop` and `cloudStep`'s stop in `scripts/runner-ui/cloud-view.ts`), with the `stopText` case that passes it (`runner-ui.test.ts` about 1108).
+**May edit:** `scripts/runner-ui.ts`, `scripts/runner-ui.test.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/stage-view.ts`, `scripts/runner-ui/cloud-view.ts`.
 
 **X1 The frontmatter `parked` flag goes** (phase 4).
 Agent `worker`, `model: opus`, effort `medium`. Procedure: `code-layout write-test`.
