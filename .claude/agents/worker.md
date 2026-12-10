@@ -39,6 +39,8 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.
 - Tests: `npm test -- FILE` for one file, plus `--test-name-pattern=NAME` for one test; never a bare `tsx --test` or `npx vitest`.
+- When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it. When your task is to fix a test that failed once and passes alone, do not loop the suite until it fails: give a reproduction at most 3 runs or 3 minutes, then fix the cause you can show from the code or a small script.
+- Split code with `npm run deps` and `npm run move-decl`, never by hand (`docs/meta/code-layout.md#splitting-a-file`).
 - Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Batch Ageben probes: gather every form a task will cite, test or propose, then check them in one `parse.mjs` call (and one `find.mjs --batch` or `reading.mjs` file), never one call per question.
@@ -51,7 +53,7 @@ You carry out one unit of an Ageben plan for a conductor. Your brief is your tas
 - If a Bash call still fails after the classifier retries, stop and report it.
 - A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
-- When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.
+- When your prompt names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the phase owner's checkout, which another leaf's merge lands on.
 - The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
 <!-- /generated -->
 

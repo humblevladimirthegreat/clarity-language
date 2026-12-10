@@ -61,6 +61,10 @@ On `PARKED` the report ends with an `## Open decisions` section: each decision n
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- `npm run verify` prints only errors new since the baseline, then a `rerun: npm test -- …` line naming the test files behind them; `npm run verify -- --last` prints them again without a rerun, and the full log is `tmp/logs/verify-last.log`.
+- Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).
+- The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.
+- The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.
 <!-- /generated -->
 
 ## Harness

@@ -51,7 +51,7 @@ A conductor launches you to write or top up the translation checkpoint on one to
 - If a Bash call still fails after the classifier retries, stop and report it.
 - A hook warns you once your context passes the context threshold (300k tokens unless the run sets another); then finish the item you are on and start no new one.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
-- When the brief names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the conductor's checkout, which another unit's merge lands on.
+- When your prompt names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the phase owner's checkout, which another leaf's merge lands on.
 <!-- /generated -->
 
 ## Stop and report
