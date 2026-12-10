@@ -103,10 +103,10 @@ describe("run-queue settings file", () => {
     assert.ok(!readFileSync(settingsPath(root), "utf8").includes("planner"), "the write drops the key");
   });
 
-  it("reads phaseCap and contextThreshold, default 6 and 300000, and refuses a value that is not a whole number above 0", () => {
+  it("reads phaseCap and contextThreshold, default 6 and 200000, and refuses a value that is not a whole number above 0", () => {
     const set = parseSettings('{"stories": 1, "phaseCap": 3, "contextThreshold": 200000}') as RunnerSettings;
     assert.deepEqual([standingOf(set).phaseCap, standingOf(set).contextThreshold], [3, 200000]);
-    assert.deepEqual([standingOf(NO_STANDING).phaseCap, standingOf(NO_STANDING).contextThreshold], [6, 300000]);
+    assert.deepEqual([standingOf(NO_STANDING).phaseCap, standingOf(NO_STANDING).contextThreshold], [6, 200000]);
     assert.equal(standingLine(set), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 3, contextThreshold 200000");
     assert.equal(parseSettings('{"stories": 1, "phaseCap": 0}'), "phaseCap must be null or a whole number, at least 1");
     assert.equal(parseSettings('{"stories": 1, "phaseCap": 2.5}'), "phaseCap must be null or a whole number, at least 1");
@@ -150,10 +150,10 @@ describe("run-queue settings file", () => {
   it("reads the standing keys, each null or missing one its default", () => {
     const s = parseSettings('{"stories": 1, "checker": {"model": "opus", "effort": "medium"}, "parallel": 2}') as RunnerSettings;
     assert.deepEqual([s.owner, s.checker, s.parallel], [null, { model: "opus", effort: "medium" }, 2]);
-    assert.deepEqual(standingOf(s), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300000 });
-    assert.deepEqual(standingOf(NO_STANDING), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300000 });
+    assert.deepEqual(standingOf(s), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "medium" }, parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000 });
+    assert.deepEqual(standingOf(NO_STANDING), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000 });
     assert.match(parseSettings('{"stories": 1, "checker": {"model": "fable"}}') as string, /checker must be null or/);
-    assert.equal(standingLine(s), "owner opus/high (default), checker opus/medium, parallel 2, phaseCap 6 (default), contextThreshold 300000 (default)");
+    assert.equal(standingLine(s), "owner opus/high (default), checker opus/medium, parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)");
     assert.deepEqual(parseAgentSetting("fable/high"), { model: "fable", effort: "high" });
     assert.equal(parseAgentSetting("fable"), null);
   });
@@ -246,7 +246,7 @@ describe("run-queue settings file", () => {
   it("a launch writes its settings, and --status and --stop read and write them in place, never a stop", () => {
     checkout();
     writeSettings(root, settingsOf({ parallel: 2, ceiling: 75 }));
-    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 2, phaseCap 6 (default), contextThreshold 300000 (default)", "limits: ceiling 75%, stories no cap"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 2, phaseCap 6 (default), contextThreshold 200000 (default)", "limits: ceiling 75%, stories no cap"]);
     const asked = askRunner(root, (s) => stopLimits(s, "after-story", 1));
     assert.equal(asked.file, settingsPath(root));
     assert.deepEqual(readSettings(settingsPath(root)), settingsOf({ parallel: 2, ceiling: 75, stories: 1 }), "the stop keeps the standing keys");
@@ -313,7 +313,7 @@ describe("run-queue settings file", () => {
 
   it("with no file, --status shows the defaults and --stop finds nothing to write", () => {
     checkout();
-    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
+    assert.deepEqual(settingsStatusLines(root), ["settings: owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)", "limits: no tmp/state/queues/runner.settings.json"]);
     assert.deepEqual(askRunner(root, (s) => stopLimits(s, "now")), { file: settingsPath(root), settings: null });
     assert.equal(existsSync(settingsPath(root)), false);
   });
@@ -365,8 +365,8 @@ describe("run-queue settings file", () => {
   });
 
   it("fableOverride resolves a left-out owner and checker, never an explicit one", () => {
-    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: true }), { owner: { model: "fable", effort: "high" }, checker: { model: "fable", effort: "high" }, parallel: 1, fableOverride: true, haltOnPark: false, phaseCap: 6, contextThreshold: 300000 });
-    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: false }), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300000 });
+    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: true }), { owner: { model: "fable", effort: "high" }, checker: { model: "fable", effort: "high" }, parallel: 1, fableOverride: true, haltOnPark: false, phaseCap: 6, contextThreshold: 200000 });
+    assert.deepEqual(standingOf({ ...NO_STANDING, fableOverride: false }), { owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "high" }, parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 200000 });
     assert.equal(standingOf(NO_STANDING).fableOverride, false, "null reads as false");
     assert.deepEqual(standingOf(NO_STANDING).owner, { model: "opus", effort: "high" });
     const explicit = standingOf({ ...NO_STANDING, owner: { model: "opus", effort: "high" }, fableOverride: true });
@@ -400,18 +400,18 @@ describe("run-queue settings file", () => {
     const file = settingsOf({ ceiling: 90, haltOnPark: true });
     assert.equal(launchSettings(file, {})!.haltOnPark, true);
     assert.equal(launchSettings(file, { stories: 1 })!.haltOnPark, true, "a limit flag keeps it");
-    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default), haltOnPark on");
+    assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), haltOnPark on");
   });
 
   it("standingLine shows the resolved owner and checker, marked when the override changed one", () => {
-    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "owner fable/high (fableOverride) (default), checker fable/high (fableOverride) (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default), fableOverride on");
+    assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "owner fable/high (fableOverride) (default), checker fable/high (fableOverride) (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on");
     assert.equal(
       standingLine({ ...NO_STANDING, owner: { model: "opus", effort: "high" }, checker: { model: "opus", effort: "max" }, fableOverride: true }),
-      "owner opus/high, checker opus/max, parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default), fableOverride on",
+      "owner opus/high, checker opus/max, parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default), fableOverride on",
       "no mark for an explicit setting",
     );
-    assert.equal(standingLine({ ...NO_STANDING, fableOverride: false }), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default)");
-    assert.equal(standingLine(NO_STANDING), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 300000 (default)");
+    assert.equal(standingLine({ ...NO_STANDING, fableOverride: false }), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
+    assert.equal(standingLine(NO_STANDING), "owner opus/high (default), checker opus/high (default), parallel 1 (default), phaseCap 6 (default), contextThreshold 200000 (default)");
   });
 
   it("setStandingKeys writes only the keys given, and refuses a bad value without writing", () => {

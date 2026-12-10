@@ -54,8 +54,8 @@ describe("history", () => {
     );
   });
   it("keeps the real allowlist to the pages its entries name", () => {
-    assert.deepEqual(history([page("Stop at 300k tokens; retry after 625 s.", ".claude/agents/worker.md")]), []);
-    assert.deepEqual(spans(history([page("Stop at 300k tokens; retry after 625 s.", "docs/meta/x.md")])), [["300k tokens", "token count"]]);
+    assert.deepEqual(history([page("Stop at 200k tokens; retry after 625 s.", ".claude/agents/worker.md")]), []);
+    assert.deepEqual(spans(history([page("Stop at 200k tokens; retry after 625 s.", "docs/meta/x.md")])), [["200k tokens", "token count"]]);
   });
 });
 

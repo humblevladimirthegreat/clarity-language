@@ -90,8 +90,8 @@ export type RunnerSettings = StandingKeys & RunLimits;
 
 export const DEFAULT_PARALLEL = 1;
 export const DEFAULT_PHASE_CAP = 6;
-/** The context hook's own default (`DEFAULT_THRESHOLD` in `scripts/hooks/context-threshold.mjs`). */
-export const DEFAULT_CONTEXT_THRESHOLD = 300000;
+/** The context hook's own default, 200k tokens: `DEFAULT_THRESHOLD` of `scripts/hooks/count-calls.mjs`, which `context-threshold.mjs` re-exports; `count-calls.test.ts` checks that they agree. */
+export const DEFAULT_CONTEXT_THRESHOLD = 200000;
 export const NO_STANDING: StandingKeys = { owner: null, checker: null, parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
@@ -423,7 +423,7 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 
 /**
  * One line for the log and `--status`: `owner opus/high (default), checker opus/high (default), parallel 1 (default),
- * phaseCap 6 (default), contextThreshold 300000 (default)`. The owner and checker show resolved, each followed by
+ * phaseCap 6 (default), contextThreshold 200000 (default)`. The owner and checker show resolved, each followed by
  * ` (fableOverride)` when the override changed its model (before any ` (default)`), and `, fableOverride on` and
  * `, haltOnPark on` end the line when those keys are set.
  */

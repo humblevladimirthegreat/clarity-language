@@ -71,7 +71,7 @@
     "reads": []
   },
   "scripts/conduct.test.ts": {
-    "hash": "a10718ff6830",
+    "hash": "bd19141e9c32",
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
@@ -213,7 +213,7 @@
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "cdad918d2d4b",
+    "hash": "a74c314ea8ef",
     "reads": []
   },
   "scripts/hooks/deny-generic-agent.test.ts": {
@@ -924,7 +924,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-content.test.ts": {
-    "hash": "40b09443502c",
+    "hash": "fc40eeed82f1",
     "reads": []
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
@@ -1015,6 +1015,10 @@
   },
   "scripts/lib/peel-headings.test.ts": {
     "hash": "109de19e1cb0",
+    "reads": []
+  },
+  "scripts/lib/phase-gate.test.ts": {
+    "hash": "28e4a3759557",
     "reads": []
   },
   "scripts/lib/plan-paths.test.ts": {
@@ -1117,7 +1121,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "5c82a6e9cee6",
+    "hash": "28fbf4bf95d6",
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
@@ -1145,7 +1149,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-stops.test.ts": {
-    "hash": "4231a8239737",
+    "hash": "bc72f2a7f343",
     "reads": []
   },
   "scripts/lib/run-queue-store.test.ts": {
@@ -1534,10 +1538,6 @@
     "hash": "60a80d8e4f01",
     "reads": []
   },
-  "scripts/run-queue-planner-block.test.ts": {
-    "hash": "4145271d7267",
-    "reads": []
-  },
   "scripts/run-queue-standing.test.ts": {
     "hash": "c4ede00846a1",
     "reads": []
@@ -1547,7 +1547,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "1e231bc725e2",
+    "hash": "c75204af102d",
     "reads": []
   },
   "scripts/run-story.test.ts": {

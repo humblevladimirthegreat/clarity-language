@@ -72,6 +72,8 @@ import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex } from "./lib/folder-tests.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+// The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
+import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
@@ -91,8 +93,6 @@ const FULL_RUN_TIME = "about 2 min; a cold cache or a busy machine can pass 5";
 const LOCATIONS = 8;
 /** In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. */
 const HUB_IMPORTERS = 10;
-/** The line that opens the full list of new keys at the end of the log, which `--last` prints. */
-const NEW_KEYS_MARK = "$ verify: new since the baseline";
 
 /** `ran`: the jobs the baseline's build reached; a reused baseline has none. */
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };

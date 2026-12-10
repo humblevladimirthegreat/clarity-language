@@ -12,9 +12,9 @@ import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffR
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("conduct arguments", () => {
-  it("takes a story by id, file name or path, and defaults to opus at high effort and a 300k context", () => {
+  it("takes a story by id, file name or path, and defaults to opus at high effort and a 200k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, model: "opus", effort: "high", context: 300000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, fixHandoff: false, fixGate: false, model: "opus", effort: "high", context: 200000, fableOverride: false });
     }
   });
 
@@ -24,20 +24,23 @@ describe("conduct arguments", () => {
       phase: "3",
       rest: true,
       fixHandoff: true,
+      fixGate: false,
       model: "sonnet",
       effort: "xhigh",
       context: 200000,
       fableOverride: false,
     });
     assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
+    assert.equal(parseArgs(["x", "1", "--fix-gate"]).fixGate, true);
+    assert.throws(() => parseArgs(["x", "1", "--fix-gate", "--fix-handoff"]), /two different fixes/);
   });
 
   it("--help prints the header, which names every flag and the defaults", () => {
     const help = helpText();
-    for (const flag of ["--rest", "--fix-handoff", "--model", "--effort", "--context", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
+    for (const flag of ["--rest", "--fix-handoff", "--fix-gate", "--model", "--effort", "--context", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
     assert.match(help, /default opus/);
     assert.match(help, /default high/);
-    assert.match(help, /default 300000/);
+    assert.match(help, /default 200000/);
     assert.ok(!help.includes("//"));
   });
 
@@ -64,6 +67,9 @@ describe("conduct arguments", () => {
     assert.match(rest, /Start from the handoff .* This is the rest of phase 1: .* recorded in the story file under its \*\*User decision\*\* line\./);
     const fix = buildPrompt(parseArgs(["x", "2", "--fix-handoff"]), UUID, started, ["no section *Facts*", "`a.ts` is under both"]);
     assert.match(fix, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase's handoff `docs\/plans\/active\/x\.md` fails the handoff check \(`npm run -s handoff-check -- docs\/plans\/active\/x\.md docs\/backlog\/stories\/x\.md`\): no section \*Facts\*; `a\.ts` is under both\. Fix the handoff alone/);
+    const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);
+    assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: the full `npm test` fails: ✖ a test\. Fix these alone/);
+    assert.match(buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`/);
     assert.equal(handoffRel("x"), `${PLANS_ACTIVE_DIR}/x.md`);
   });
 
@@ -84,7 +90,7 @@ describe("conduct arguments", () => {
     assert.deepEqual(claudeEnv({ PATH: "/bin", HOME: "/h", CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" }), {
       PATH: "/bin",
       HOME: "/h",
-      PHASE_OWNER_CONTEXT: "300000",
+      PHASE_OWNER_CONTEXT: "200000",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
     assert.equal(claudeEnv({}, false, 250000)[CONTEXT_ENV], "250000");

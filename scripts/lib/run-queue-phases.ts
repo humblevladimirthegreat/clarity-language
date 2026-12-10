@@ -33,6 +33,7 @@ import { reloadCheck } from "./run-queue-reload.ts";
 import { formatPoints, modelFamily } from "./calculated-points.ts";
 import { phasePrice } from "./learned-prices.ts";
 import { h2Sections, handoffIssues } from "./handoff-check.ts";
+import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -120,19 +121,26 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       record({ next: null });
       await blocked(tr, id, cwd, phase);
     }
-    // A handoff that fails the handoff check gets one fix, a fresh owner session on the same phase, as a step of its own.
-    const issues = handsOff(outcome) ? handoffCheck(cwd, id) : [];
-    if (issues.length) {
-      tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails the handoff check (${issues.join("; ")}); its owner fixes it once`);
+    // A handoff that fails the handoff check, or then the gate (the full `npm test` and verify), gets one fix, a fresh
+    // owner session on the same phase, as a step of its own; the check and the gate run again after it.
+    const check = async (): Promise<{ what: string; issues: string[]; gate: boolean }> => {
+      const issues = handoffCheck(cwd, id);
+      if (issues.length) return { what: "the handoff check", issues, gate: false };
+      return { what: "the gate", issues: await phaseGate(tr, id, cwd), gate: true };
+    };
+    const first = handsOff(outcome) ? await check() : null;
+    if (first?.issues.length) {
+      tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
       tr.begin(id, cwd, `phase ${phase} fix`);
       tr.running.set(id, forecast);
-      const fix = await tr.deps.phase(cwd, id, phase, { ...launch, rest: true, fix: issues }).finally(() => tr.running.delete(id));
+      const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
+      const fix = await tr.deps.phase(cwd, id, phase, fixLaunch).finally(() => tr.running.delete(id));
       queueRunSession(tr, id, fix.session);
       const fixed = tr.spend(id, false).entry;
       if (fixed) fixes.push({ ...fixed, model });
       await dirtyCheck();
-      const still = fix.ok && fix.report !== null ? handoffCheck(cwd, id) : [`the fix failed: ${fix.line}`];
-      if (still.length) await stopEnded(`phase ${phase}'s handoff still fails the handoff check after one fix: ${still.join("; ")}`);
+      const still = fix.ok && fix.report !== null ? await check() : { what: "its fix", issues: [`the fix failed: ${fix.line}`] };
+      if (still.issues.length) await stopEnded(`phase ${phase}'s handoff still fails ${still.what} after one fix: ${still.issues.join("; ")}`);
     }
     const done = outcome === "DONE";
     // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
@@ -161,6 +169,8 @@ export type PhaseLaunch = {
   contextThreshold: number;
   /** The handoff check's issues, for the one fresh session that fixes the handoff. */
   fix?: string[] | undefined;
+  /** The gate's issues (`phaseGate`), for the one fresh session that fixes what the full `npm test` or verify found. */
+  gate?: string[] | undefined;
 };
 
 /** A phase's number: `3` for `3` (or an older plan's `P3`); 0 when it names none. */
@@ -180,6 +190,21 @@ function handoffCheck(cwd: string, id: string): string[] {
   if (handoff === null) return [`there is no handoff at \`${PLANS_ACTIVE_DIR}/${id}.md\``];
   if (!existsSync(story)) return [`there is no story file \`${STORIES_DIR}/${id}.md\` to check the handoff against`];
   return handoffIssues(cwd, handoff, withRefillDone(cwd, id, readFileSync(story, "utf8")));
+}
+
+/**
+ * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-handoff-check): the full
+ * `npm test`, then `npm run verify -- --since main` in the run worktree, which the runner rebased onto `main` before
+ * the phase. Its issues: a failing test, and each new verify error in a closed file or naming no file
+ * (`closedFileErrors`); empty when it passes.
+ */
+async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[]> {
+  const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
+  const issues = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
+  if (await tr.deps.npm(cwd, "verify", "--since", "main")) return issues;
+  const errors = closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
+  if (errors?.held) tr.deps.log(`run-queue: ${id}: ${errors.held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
+  return errors?.failing.length === 0 ? issues : [...issues, verifyIssue(errors?.failing ?? null)];
 }
 
 /**

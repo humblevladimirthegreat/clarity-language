@@ -29,8 +29,11 @@ export const WARNED = new Set([...COUNTED, "style-editor", "researcher"]);
 
 /** The environment variable that holds the context threshold in tokens; `npm run conduct` sets it for a phase owner. */
 export const THRESHOLD_ENV = "PHASE_OWNER_CONTEXT";
-/** The context threshold when the variable is unset, empty or not a positive number. */
-export const DEFAULT_THRESHOLD = 300_000;
+/**
+ * The context threshold when the variable is unset, empty or not a positive number: 200k tokens. The runner's
+ * `contextThreshold` setting (scripts/lib/run-queue-settings.ts) and `npm run conduct`'s `--context` default to it.
+ */
+export const DEFAULT_THRESHOLD = 200_000;
 /** How much of the transcript's end the hook reads. */
 export const TAIL_BYTES = 256 * 1024;
 /** Calls with no write at which the once-per-agent idle nudge fires. */

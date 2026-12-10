@@ -170,11 +170,11 @@ function mainMoves(w: World, id: string, phases = 2): { rebases: () => number; m
   return { rebases: () => rebases, moved: () => (based = false), onRebase: (f) => (hook = f) };
 }
 
-/** Counts the verify runs in the run worktree, running `during` inside each. */
+/** Counts the merge's verify runs in the run worktree (not the gate's `--since main`), running `during` inside each. */
 function verifies(w: World, during: (n: number) => void = () => {}): () => number {
   let n = 0;
-  w.npmHook = (_cwd, script) => {
-    if (script !== "verify") return null;
+  w.npmHook = (_cwd, script, args) => {
+    if (script !== "verify" || args.length) return null;
     during(++n);
     return true;
   };
@@ -330,8 +330,8 @@ describe("run-queue stories 0 at each step boundary", () => {
     const main = mainMoves(w, "alpha");
     let passes = false;
     let verified = 0;
-    w.npmHook = (_cwd, script) => {
-      if (script !== "verify") return null;
+    w.npmHook = (_cwd, script, args) => {
+      if (script !== "verify" || args.length) return null;
       verified++;
       return passes;
     };

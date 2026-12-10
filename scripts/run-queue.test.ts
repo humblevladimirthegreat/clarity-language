@@ -11,6 +11,7 @@ import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, runStateDir, STO
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
+import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
@@ -20,7 +21,7 @@ import { forgetStore } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory } from "./lib/run-queue-world.ts";
+import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith } from "./lib/run-queue-world.ts";
 
 /** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
 function branchCommits(w: World): { message: string; paths: string[] }[] {
@@ -141,7 +142,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2", "alpha:3"]);
     assert.deepEqual(
       w.owners.map((o) => `${o.phase} ${o.rest} ${o.contextThreshold}`),
-      ["alpha:1 false 300000", "alpha:2 false 300000", "alpha:3 false 300000"],
+      ["alpha:1 false 200000", "alpha:2 false 200000", "alpha:3 false 200000"],
     );
     assert.equal(w.story("alpha").status, "done");
     assert.deepEqual(w.merges, ["alpha"]);
@@ -169,6 +170,79 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
     assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the handoff check after one fix: /);
+  });
+
+  it("gives a handed-off phase whose full npm test fails one fix session, then runs the gate again, and the story goes on", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    const runs: string[] = [];
+    w.npmHook = (cwd, script, args) => {
+      runs.push([script, ...args].join(" "));
+      if (script !== "test") return null;
+      mkdirSync(join(cwd, "tmp", "logs"), { recursive: true });
+      writeFileSync(join(cwd, TEST_LOG), "✖ failing tests:\n\n✖ a test breaks (1ms)\n");
+      return runs.filter((r) => r === "test").length > 1;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
+    assert.deepEqual(runs.slice(0, 4), ["test", "verify --since main", "test", "verify --since main"], "the full npm test, then verify since main, after the handoff and again after its fix");
+    const fix = w.owners[1]!;
+    assert.equal(fix.fix, undefined);
+    assert.match(fix.gate!.join("\n"), /^the full `npm test` fails: .*a test breaks.*tmp\/logs\/test-last\.log/);
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha phase 1's handoff fails the gate (the full `npm test` fails")), w.lines.join("\n"));
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("stops a story whose full npm test still fails after the gate's one fix", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    w.npmHook = (_cwd, script) => (script === "test" ? false : null);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
+    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: the full `npm test` fails/);
+  });
+
+  /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main lists `keys` as new. */
+  function verifyWorld(keys: string[], passes: () => boolean = () => false): World {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    const handoff = handoffWith("alpha", "1")
+      .replace("## Closed files\n\n- none", "## Closed files\n\n- `docs/plans/active/alpha.md`")
+      .replace("1. D1, the rest", "1. D1, the rest: `docs/backlog/stories/alpha.md`");
+    w.handoffHook = () => handoff;
+    w.npmHook = (cwd, script, args) => {
+      if (script !== "verify" || args[0] !== "--since") return null;
+      if (passes()) return true;
+      mkdirSync(join(cwd, "tmp", "logs"), { recursive: true });
+      writeFileSync(join(cwd, VERIFY_LOG), `verify: building\n\n${NEW_KEYS_MARK} (${keys.length})\n${keys.map((k) => `  ${k}`).join("\n")}\n`);
+      return false;
+    };
+    return w;
+  }
+
+  it("fails a handed-off phase on a new verify error in a closed file: one fix, then the story stops", async () => {
+    const w = verifyWorld(["lint meta-docs | docs/plans/active/alpha.md | a broken link", "lint meta-docs | docs/backlog/stories/alpha.md | left to the cluster"]);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
+    const gate = w.owners[1]!.gate!;
+    assert.deepEqual(gate, ["`npm run verify -- --since main` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
+    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run verify -- --since main` has 1 new error/);
+  });
+
+  it("passes the gate when a fix clears a closed file's verify error", async () => {
+    let fixed = false;
+    const w = verifyWorld(["tsc | docs/plans/active/alpha.md | a type error"], () => fixed);
+    w.afterPhase = (n) => (fixed = n >= 2);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("does not fail a phase on new verify errors only in files a cluster left still owns, or on verify's test keys", async () => {
+    const w = verifyWorld(["lint meta-docs | docs/backlog/stories/alpha.md | left to the cluster", "test | a test that npm test judges"]);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
+    assert.ok(w.lines.some((l) => l === "run-queue: alpha: 1 new verify error(s) are in files a cluster left still owns, so they do not fail the gate"), w.lines.join("\n"));
   });
 
   it("parks a story whose next phase is past the phaseCap setting, before that phase runs", async () => {
@@ -259,8 +333,9 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     const calls: string[] = [];
     let verifies = 0;
-    w.deps.npm = async (_cwd, script) => {
-      if (script === "verify") verifies++;
+    w.deps.npm = async (_cwd, script, ...args) => {
+      // The merge's verify; the gate after a handoff runs `verify --since main`.
+      if (script === "verify" && !args.length) verifies++;
       return true;
     };
     // main moves while phase 1 runs; the rebase before phase 2 catches the branch up.
@@ -400,7 +475,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
     const owner = w.owners[0]!;
-    assert.deepEqual([owner.model, owner.effort, owner.contextThreshold], ["opus", "high", 300000]);
+    assert.deepEqual([owner.model, owner.effort, owner.contextThreshold], ["opus", "high", 200000]);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "high"]);
   });
@@ -414,7 +489,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["opus", "max"]);
-    assert.ok(w.lines.includes("run-queue: settings: owner opus/high, checker opus/max, parallel 1, phaseCap 6, contextThreshold 300000"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: owner opus/high, checker opus/max, parallel 1, phaseCap 6, contextThreshold 200000"), w.lines.join("\n"));
   });
 
   it("the settings file's ceiling is the run's ceiling", async () => {
@@ -784,7 +859,7 @@ describe("run-queue loop", () => {
     );
     assert.ok(lines.includes("run-queue: limits: ceiling 98% (default), stories 2 left"));
     // alpha's merge wrote stories 1; the bad file is left as it is, and beta's merge counts off the last good limits.
-    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; owner opus\/high, checker opus\/high, parallel 1, phaseCap 6, contextThreshold 300000$/.test(l)));
+    assert.ok(lines.some((l) => /^run-queue: the settings file is not usable \(not JSON .*\); keeping ceiling 98% \(default\), stories 1 left; owner opus\/high, checker opus\/high, parallel 1, phaseCap 6, contextThreshold 200000$/.test(l)));
     assert.equal(w.limits, "{ stories: 3 ");
   });
 

@@ -34,7 +34,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     fableOverride: false,
     haltOnPark: false,
     phaseCap: 6,
-    contextThreshold: 300000,
+    contextThreshold: 200000,
     ...extra,
   };
 }
@@ -351,7 +351,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.started.push(`${id}:${phase}`);
       w.owners.push({ phase: `${id}:${phase}`, ...launch });
       await gates.get(`${id}:${phase}`);
-      const fix = !!launch.fix?.length;
+      const fix = !!(launch.fix?.length || launch.gate?.length);
       w.phases.push(`${id}:${phase}${launch.rest ? ":rest" : ""}${fix ? ":fix" : ""}`);
       const last = Number(phase) >= (opts.phases ?? 2);
       const outcome = w.outcomesBy[id]?.shift() ?? w.outcomes.shift() ?? (last ? "DONE" : "HANDOFF");

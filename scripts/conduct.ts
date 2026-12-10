@@ -1,15 +1,18 @@
 // Starts the phase owner of one phase of a story as a top-level `claude -p` process, and waits for it.
 //
-// Run: npm run conduct -- <story> <phase> [--rest] [--fix-handoff] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]
+// Run: npm run conduct -- <story> <phase> [--rest] [--fix-handoff | --fix-gate] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]
 //   <story>     the story's id (its file name under docs/backlog/stories/, with or without `.md`)
 //   <phase>     the phase's number (`3`); the story's handoff is docs/plans/active/<story>.md
 //   --rest      the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing
 //               report, a stop, or a park the user has answered)
 //   --fix-handoff  the prompt asks the owner to fix the phase's handoff alone, naming the issues the handoff check
 //               (scripts/lib/handoff-check.ts) finds in it now; the runner's one fix of a failed handoff
+//   --fix-gate  the prompt asks the owner to fix what the runner's gate after the handoff found (a failing full
+//               `npm test`, new verify errors in closed files), naming the issues the runner left in
+//               tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate
 //   --model     the owner's model (default opus)
 //   --effort    the owner's effort: low, medium, high, xhigh or max (default high)
-//   --context   the context hook's threshold in tokens, set as PHASE_OWNER_CONTEXT (default 300000)
+//   --context   the context hook's threshold in tokens, set as PHASE_OWNER_CONTEXT (default 200000)
 //   --fable-override  sets FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable` (default off)
 //   --help, -h  prints this header and exits 0
 //
@@ -49,8 +52,10 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { phaseLabel } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { handoffIssues } from "./lib/handoff-check.js";
+import { gateRel } from "./lib/phase-gate.js";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
+import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
 import { reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
@@ -63,8 +68,8 @@ export const MIN_CLAUDE = "2.1.332";
 /** The environment variable the context hook reads its threshold from (`THRESHOLD_ENV` of scripts/hooks/context-threshold.mjs). */
 export const CONTEXT_ENV = "PHASE_OWNER_CONTEXT";
 
-/** The context threshold with no `--context`, as the settings file's `contextThreshold` defaults (300k tokens). */
-export const DEFAULT_CONTEXT = 300000;
+/** The context threshold with no `--context`: the settings file's `contextThreshold` default (200k tokens). */
+export const DEFAULT_CONTEXT = DEFAULT_CONTEXT_THRESHOLD;
 
 /** Whether `claude --version` output names a version at or above `min`; false when it names none. */
 export function versionAtLeast(text: string, min: string): boolean {
@@ -76,15 +81,16 @@ export function versionAtLeast(text: string, min: string): boolean {
   return true;
 }
 
-export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; model: string; effort: string; context: number; fableOverride: boolean };
+export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string; effort: string; context: number; fableOverride: boolean };
 
-const USAGE = "Usage: npm run conduct -- <story> <phase> [--rest] [--fix-handoff] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]";
+const USAGE = "Usage: npm run conduct -- <story> <phase> [--rest] [--fix-handoff | --fix-gate] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]";
 
 /** Parses the launcher's arguments; throws an Error whose message names the problem and the usage. */
 export function parseArgs(argv: string[]): ConductArgs {
   const positional: string[] = [];
   let rest = false;
   let fixHandoff = false;
+  let fixGate = false;
   let fableOverride = false;
   let model = "opus";
   let effort = "high";
@@ -93,6 +99,7 @@ export function parseArgs(argv: string[]): ConductArgs {
     const arg = argv[i]!;
     if (arg === "--rest") rest = true;
     else if (arg === "--fix-handoff") fixHandoff = true;
+    else if (arg === "--fix-gate") fixGate = true;
     else if (arg === "--fable-override") fableOverride = true;
     else if (arg === "--model" || arg === "--effort" || arg === "--context") {
       const value = argv[++i];
@@ -104,13 +111,14 @@ export function parseArgs(argv: string[]): ConductArgs {
     } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
     else positional.push(arg);
   }
+  if (fixHandoff && fixGate) throw new Error(`--fix-handoff and --fix-gate are two different fixes; give one\n${USAGE}`);
   if (positional.length !== 2) throw new Error(`expected a story and a phase, got ${positional.length} argument(s)\n${USAGE}`);
   const [story, phaseText] = positional as [string, string];
   if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be its number, a positive number such as 3, got ${phaseText}\n${USAGE}`);
   if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
   const name = basename(story).replace(/\.md$/, "");
   if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error(`not a story id: ${story}`);
-  return { name, phase: phaseText, rest, fixHandoff, model, effort, context, fableOverride };
+  return { name, phase: phaseText, rest, fixHandoff, fixGate, model, effort, context, fableOverride };
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -126,7 +134,7 @@ export function handoffRel(name: string): string {
 /**
  * The prompt the phase owner starts from: its story, its handoff (phase 1, fresh, maps the story and writes it before
  * its first edit; a later phase starts from it), a rest's note, a fix's issues, its session id, and its report's path.
- * `issues` (with `--fix-handoff`) are the handoff check's issues now.
+ * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
  */
 export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = []): string {
   const story = `${STORIES_DIR}/${args.name}.md`;
@@ -135,6 +143,10 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
   if (args.fixHandoff) {
     const check = `npm run -s handoff-check -- ${handoff} ${story}`;
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`. ${report}`;
+  }
+  if (args.fixGate) {
+    const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; rerun the full \`npm test\` and \`npm run verify -- --since main\` to see them`;
+    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`. ${report}`;
   }
   const start =
     args.phase === "1" && !args.rest
@@ -380,9 +392,16 @@ async function main(): Promise<void> {
     console.error(`conduct: no story ${args.name}.md in ${STORIES_DIR}/`);
     process.exit(2);
   }
-  // A fix names the handoff check's issues as they stand now.
+  // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const handoff = planFile(REPO_ROOT, args.name);
-  const issues = args.fixHandoff ? (handoff === null ? [`there is no handoff at \`${handoffRel(args.name)}\``] : handoffIssues(REPO_ROOT, readFileSync(handoff, "utf8"), readFileSync(story, "utf8"))) : [];
+  const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
+  const issues = args.fixHandoff
+    ? handoff === null
+      ? [`there is no handoff at \`${handoffRel(args.name)}\``]
+      : handoffIssues(REPO_ROOT, readFileSync(handoff, "utf8"), readFileSync(story, "utf8"))
+    : args.fixGate && existsSync(gate)
+      ? readFileSync(gate, "utf8").split("\n").filter((l) => l.trim())
+      : [];
   const version = spawnSync("claude", ["--version"], { encoding: "utf8" });
   if (version.error || !versionAtLeast(version.stdout ?? "", MIN_CLAUDE)) {
     const have = version.error ? `could not run claude (${version.error.message})` : `claude is ${(version.stdout ?? "").trim() || "of unknown version"}`;
@@ -406,7 +425,7 @@ async function main(): Promise<void> {
     phase: phaseLabel(args.phase),
     ...phaseIndex(args.phase),
     rest: args.rest,
-    ...(args.fixHandoff ? { handoff_fix: true } : {}),
+    ...(args.fixHandoff || args.fixGate ? { handoff_fix: true } : {}),
     session,
     start: start.toISOString(),
     head_start: headStart,

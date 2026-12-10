@@ -6,7 +6,7 @@
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, symlinkSync } from "node:fs";
+import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -16,6 +16,7 @@ import { REPO_ROOT } from "../../src/repo-paths.js";
 import { finishOutput, recordEnd, recordStart, resultJsonPath, sessionCosts, sessionField } from "../conduct.ts";
 import type { UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
+import { gateRel } from "./phase-gate.ts";
 import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
@@ -224,10 +225,17 @@ export type PhaseRun = { ok: boolean; exit: number; session: string | null; repo
 /**
  * Runs `conduct` in the run worktree for story `id`'s phase `phase` and waits for it; `report` is the report's text
  * when it was written. `launch` gives the owner's model and effort, `--rest`, `--fable-override` (which turns its
- * subagents' `opus` into `fable`), the context threshold, and `--fix-handoff` for the one fix of a failed handoff.
+ * subagents' `opus` into `fable`), the context threshold, and `--fix-handoff` for the one fix of a failed handoff,
+ * or `--fix-gate` for the one fix of a failed gate, whose issues it first writes where `conduct` reads them (`gateRel`).
  */
 export async function runPhase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun> {
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.fix?.length ? ["--fix-handoff"] : [])];
+  if (launch.gate?.length) {
+    const gate = join(cwd, gateRel(id, phase));
+    mkdirSync(dirname(gate), { recursive: true });
+    writeFileSync(gate, `${launch.gate.join("\n")}\n`);
+  }
+  const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...fixes];
   const args = ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
   const child = track(spawn("npx", args, { cwd, stdio: ["ignore", "pipe", "inherit"], detached: true }));
   let out = "";
