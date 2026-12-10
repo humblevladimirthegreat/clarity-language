@@ -1458,3 +1458,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/lib/backlog-schemas.ts`
 - **Status:** trial
 - **Runs:**
+
+### OPT-056 The planner gathers its own reads into one call
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `ba649f549`, `tips-from_calculated-points.md` #2
+- **Cause:** the `calculated-points.md` planner made 11 lookups after its research answers came back (`jq` over `full-runs.jsonl`, greps, procedure slices, an outline), one per turn at 103-145k of context, so each turn re-read the context (about 125k weighted tokens avoidable, about 2 planning minutes)
+- **Change:** `docs/meta/procedures/queues.md`: *The planner*, *Research*: the reads the planner makes itself after the answers go in one call, the commands chained, rather than one lookup per turn
+- **Expected:** about 125k weighted tokens and about 2 critical-path minutes per planning step
+- **Watch:** planner transcripts: the run of lookups (Read, grep, `jq`, procedure slices, outlines) after the research answers come back, against one or two chained calls
+- **Harm:** chained calls whose output runs long enough to cost more than the turns saved, or reads chained before the planner knows what it needs, so it reads again
+- **Probe:** `agent planner`
+- **Status:** trial
+- **Runs:**
