@@ -185,7 +185,7 @@ function isOrdinalMarker(marker: NumberMarker): boolean {
 }
 
 function isLabelMarker(marker: NumberMarker): boolean {
-  return marker === "_" || marker === "re" || marker === "#_" || marker === "roe";
+  return marker === "_" || marker === "re" || marker === "_-" || marker === "roe";
 }
 
 /**

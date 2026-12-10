@@ -44,10 +44,10 @@ describe("NumberBody.exponent", () => {
   });
   it("value: the exponent's digits, without the sign", () => {
     assert.equal(holds({ exponent: { value: { min: 3 } } }, "ruwuza"), true); // quasiMany: -e-5
-    assert.equal(holds({ exponent: { value: { min: 2 } } }, "rawubayamo"), false); // wipeAtScale's twin +0e-1
+    assert.equal(holds({ exponent: { value: { min: 2 } } }, "rawubayamo"), false); // zeroExponent: +0e-1
   });
   it("value reads the digits after a tail and in a group", () => {
-    assert.equal(holds({ exponent: { value: { min: 2 } } }, "rawudoyamo"), true); // wipeAtScale: +0e-2
+    assert.equal(holds({ exponent: { value: { min: 2 } } }, "rawudoyamo"), true); // zeroExponent: +0e-2
     assert.equal(holds({ exponent: { sign: "-", value: { max: 0 } } }, "rawuba"), false); // onesBand: +e-1
   });
   it("digits: how many exponent digit syllables", () => {
@@ -59,11 +59,12 @@ describe("NumberBody.exponent", () => {
 describe("NumberBody.digit", () => {
   it("reads the digits after an exponent", () => {
     assert.equal(holds({ digit: { min: 1 } }, "rowageyage"), true); // rankExponent: #3e3
-    assert.equal(holds({ digit: { min: 1 } }, "rawudoyamo"), false); // wipeAtScale: +0e-2
+    assert.equal(holds({ digit: { min: 1 } }, "rawudoyamo"), false); // zeroExponent: +0e-2
   });
   it("reads the digits a tail folds in", () => {
-    assert.equal(holds({ digit: { max: 0 } }, "rawubayamo"), true); // wipeAtScale's twin +0e-1
-    assert.equal(holds({ digit: { min: 1 } }, "rawubayamo"), false);
+    assert.equal(holds({ digit: { max: 0 } }, "ramowa"), true); // zeroExponent: +0e
+    assert.equal(holds({ digit: { min: 1 } }, "ramowa"), false);
+    assert.equal(holds({ digit: { min: 3, max: 3 } }, "ragewa"), true); // a comic body: +3e
   });
   it("fails on a body with no digits", () => {
     assert.equal(holds({ digit: { min: 0 } }, "rawuba"), false); // onesBand: +e-1

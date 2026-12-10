@@ -170,12 +170,6 @@ Four `/h/` words for how a change stands now, not when it happened.
 
 [Already and still](/already-still-yet#stage-of-change)
 
-### Ambient magnitude
-
-A casual claim in which an omitted exponent takes the order of magnitude the conversation is already using. `Ne0` asserts order of magnitude 0.
-
-[How many and how big](/digitless-exponents#ambient-magnitude)
-
 ### Antecedent
 
 The word a `-r` form points back to.

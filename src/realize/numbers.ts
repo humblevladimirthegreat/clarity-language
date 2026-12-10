@@ -33,7 +33,7 @@ const CARDINALS = ["zero", "one", "two", "three", "four", "five", "six", "seven"
 export const ENDING_SUFFIX: Record<string, string> = { l: "", m: ".about", n: ".named" };
 
 /** Spoken markers by their written symbol (number-markers.md#markers). */
-const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
+const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
 
 const PLAIN_MARKERS: ReadonlySet<string> = new Set(["+", "#", "-", "#-"]);
 
@@ -63,7 +63,7 @@ const DIGITLESS_EXP = /^(?:-e-|e-?\d*|\d*(?:\.\d+)?e-?)$/;
  */
 export function numOfBody(body: string | undefined): Num {
   if (body === undefined) throw new Unrealized("missingValue", "a number detail with no value in the view");
-  const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
+  const match = body.match(/^(#-|_-|\+-|_#|[+#_-])(.*)$/);
   if (!match) throw noRule(`a number ${body}`);
   const [, marker, rest] = match as unknown as [string, string, string];
   // A calendar date's fields (digit-strings.md#time): day, month, optional year.
@@ -181,7 +181,7 @@ const DIGITLESS: Record<string, string> = {
   "#-": "some-rank-from-end",
   // A date with no fields keeps its marker (digit-strings.md#time); so do a bare `rue` and `rua`, which no page reads.
   "_#": "_#",
-  "#_": "#_",
+  "_-": "_-",
   "+-": "+-",
 };
 
@@ -211,7 +211,7 @@ function label(num: Num, pos?: string): string {
     return value;
   }
   const body = num.groups.join(",");
-  if (num.marker === "#_") return `negative-label-${body}`;
+  if (num.marker === "_-") return `negative-label-${body}`;
   if (num.marker === "+-") return `plus-minus-${body}`;
   if (num.marker === "_") return `_${body}`;
   if (num.marker === "_#") return `_#${body}`;
@@ -240,10 +240,8 @@ const NUMERIC_KIND: Record<string, string> = {
 const ZERO_EXPONENT_KIND: Record<string, string> = {
   "+0e": "total-null",
   "+0e-": "null-grain",
-  "+0e-1": "deci-null",
   "-0e": "absolute-residue",
   "-0e-": "micro-residue",
-  "-0e-1": "deci-residue",
   "#0e": "disqualified",
 };
 
@@ -273,7 +271,7 @@ function comicLabel(marker: string, mantissa: string, tiny: boolean): string | u
 function bodyKindLabel(body: string): string | undefined {
   const zero = ZERO_EXPONENT_KIND[body];
   if (zero) return zero;
-  const match = body.match(/^(#-|#_|\+-|_#|[+#_-])(.*)$/);
+  const match = body.match(/^(#-|_-|\+-|_#|[+#_-])(.*)$/);
   if (!match) return undefined;
   const [, marker, rest] = match as unknown as [string, string, string];
   const signed = marker === "+" || marker === "-";

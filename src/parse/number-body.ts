@@ -9,7 +9,7 @@ import type { LexWord, NumberStem } from "./types.js";
 export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
-const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
+const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "_-": "rue", "+-": "rua" };
 
 /** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
 export function bodyStem(word: LexWord): NumberStem | undefined {
@@ -82,8 +82,8 @@ export function bodySign(stem: NumberStem): "+" | "-" | undefined {
 export type BodyExponent = { sign: "+" | "-"; digits: string };
 
 /**
- * The exponents with digits a body has: each group's (`wageyaba`, `+1e3`), and its digitless tail's, whose digits
- * follow the tail (`rawuba`, `+e-1`; `rawubayamo`, `+0e-1`). A bare `wa` or `wu` has none.
+ * The exponents with digits a body has: each group's (`wageyaba`, `+1e3`; `rawubayamo`, `+0e-1`), and its digitless
+ * tail's, whose digits follow the tail (`rawuba`, `+e-1`). A bare `wa` or `wu` has none.
  */
 export function bodyExponents(stem: NumberStem): BodyExponent[] {
   const exponents: BodyExponent[] = [];
@@ -97,7 +97,7 @@ export function bodyExponents(stem: NumberStem): BodyExponent[] {
 
 /**
  * The value of a body's one group of whole digits, before or after an exponent (`3` in `+3e0`, `12` in `#12e`), or of
- * the whole digits a digitless tail folds in (`0` in `+0e-1`): a plain body's value (`plainDigits`), with an
+ * the whole digits a digitless tail folds in (`0` in `+0e`): a plain body's value (`plainDigits`), with an
  * exponent allowed. Undefined for no digits, a point, a percent, a code, or two or more groups.
  */
 export function bodyDigitValue(stem: NumberStem): number | undefined {

@@ -1,5 +1,5 @@
 /**
- * The realizer on a digitless `rua` (`+-`) and `rue` (`#_`) (numbers.ts `label`): no page reads them, so each writes back
+ * The realizer on a digitless `rua` (`+-`) and `rue` (`_-`) (numbers.ts `label`): no page reads them, so each writes back
  * as the parser glosses it, its bare marker (`bl-+-`), or the marker and its digitless exponent (`bl-+--e-.about`).
  */
 import assert from "node:assert/strict";

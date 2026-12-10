@@ -244,9 +244,9 @@ describe("glossToAgeben", () => {
       ["z-book | g-+-1e.about", "zanal grabawam"],
       // A bare `rua` / `rue` glosses as its marker, and keeps a digitless exponent.
       ["z-book | g-+-", "zanal grual"],
-      ["z-book | g-#_", "zanal gruel"],
+      ["z-book | g-_-", "zanal gruel"],
       ["z-book | g-+--e-.about", "zanal gruawum"],
-      ["z-book | g-#_-e-", "zanal gruewul"],
+      ["z-book | g-_--e-", "zanal gruewul"],
       // Percent, decimal and exponent bodies, written.
       ["z-book | g-12yo", "zanal g+12%"],
       ["z-book | g-4.5", "zanal g+4.5"],
@@ -272,7 +272,7 @@ describe("glossToAgeben", () => {
       // Numeric prefixes with a digit or an exponent, each by its kind (numeric-derivation.md).
       ["z-quasi-two-x-reciprocity", "zruwudoxewum"],
       ["z-total-null-x-debt", "zramowaxaram"],
-      ["z-deci-residue-x-debt", "zruwubayamoxaram"],
+      ["z-minus-zero-e-minus-one-x-debt", "zruwubayamoxaram"],
       ["z-disqualified-x-challenge", "zromowaxamahum"],
       ["z-minus-gazillion-x-disorder", "zrubawaxazulam"],
       ["z-umpteenth-first-x-disorder", "zrobawuxazulam"],

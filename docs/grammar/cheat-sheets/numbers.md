@@ -170,7 +170,7 @@ Each comma is spoken as the separator `the`, on every marker.
 
 On a rank, each comma opens a place within the one before. A large ordinal is one group (`g#1005`).
 
-In casual talk a stretch may set an ambient order of magnitude, so bare numbers are heard at that size until cancelled. Write `Ne0` to insist on ones ([ambient](/digitless-exponents#ambient-magnitude)).
+A number with no exponent is always the ones place; `Ne0` is the same number with the ones place written out ([exponents](/digitless-exponents#exponents)).
 
 <PageBreak />
 
@@ -389,14 +389,14 @@ The same values in each role (on `/ɡ/` they are the tables above; † marks a c
 |-------------|-------|-------|-------|-------|-------|-------|--------|-------|
 | [Landmark, `wa`](/special-values#special-referential) | `grawal` +∞ | [`v+e`](/special-values#special-number-as-verb-and-adverb) *increase without bound* | `hrawal` *unboundedly many times* | [`y+e`](/special-values#special-number-as-interjection) *To infinity!*; `y#e` *Finally!* | [`xrowal`](/special-values#special-number-as-discourse) *Finally:* | — | [`th+e`](/special-values#special-number-as-stance) *certain* | A |
 | [Landmark, `wu`](/special-values#special-referential) | `gruwul` *just short* | [`vruwul`](/special-values#special-number-as-verb-and-adverb) *nudge down* | `hrawul` *barely*, `hruwul` *almost* † | [`yruwul`](/special-values#special-number-as-interjection) *So close!* | [`xruwul`](/special-values#special-number-as-discourse) *just before that:* | `wruwul` *almost* † | [`thruwul`](/special-values#special-number-as-stance) *virtually* † | A |
-| [Zero × exponent](/special-values#zero-exponent) | `gramowal` *absolute zero* | `v+0e` *annihilate* | `h+0e` *zero times* | `y+0e` *Annihilate!*; `y#0e` *Disqualified!* |  | — | [`th+0e`](/special-values#special-number-as-stance) *no chance at all* | A |
+| [Zero × digitless exponent](/special-values#zero-exponent) | `gramowal` *absolute zero* | `v+0e` *annihilate* | `h+0e` *zero times* | `y+0e` *Annihilate!*; `y#0e` *Disqualified!* |  | — | [`th+0e`](/special-values#special-number-as-stance) *no chance at all* | A |
 | [Hyperbole](/special-values#hyperbole) | `g+1e` *one gazillion* | `v+1e` *add a gazillion* | `h+1e` *a gazillion times* | `y+1e` *a gazillion more!* | `x#1e` *umpteenth point:* | — | [`th+1e`](/special-values#special-number-as-stance) *a gazillion percent sure* | A |
 
 On `/h/`, `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny amount under); `-m` reports the felt effort (`hrawum` *managed it, just*; `hruwum` *tried hard and didn't quite*).
 
 ### Zero and hyperbole {#zero-hyperbole}
 
-Mantissa `0` with a digitless exponent is a strong zero. A nonzero mantissa with a digitless exponent is a joke size.
+Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, it is zero measured to the exponent's place, or with `ru` a residue too small for that place to show. A nonzero mantissa with a digitless exponent is a joke size.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
@@ -405,8 +405,8 @@ Mantissa `0` with a digitless exponent is a strong zero. A nonzero mantissa with
 | [`g+0e-`](/special-values#zero-exponent-referential) | sterile: empty at the seed | A |
 | [`g-0e`](/special-values#zero-exponent-referential) | absolute residue: will not wipe | A |
 | [`g-0e-`](/special-values#zero-exponent-referential) | micro-residue | A |
-| [`g+0e-1`](/special-values#zero-exponent-referential) | engineering null at 10⁻¹ | A |
-| [`g-0e-1`](/special-values#zero-exponent-referential) | engineering residue at 10⁻¹ | A |
+| [`g+0eK`](/special-values#zero-exponent-referential) | zero measured to the 10^K place | A |
+| [`g-0eK`](/special-values#zero-exponent-referential) | residue at the 10^K place: too small to show | A |
 | [`g#0e`](/special-values#rank-annihilated) | rank annihilated: disqualified | A |
 
 <!-- cheat-sheet: numbers -->
@@ -417,7 +417,7 @@ Mantissa `0` with a digitless exponent is a strong zero. A nonzero mantissa with
 | [`g+1e-`](/special-values#hyperbole) | *one gazillionth*, vanishingly small | A |
 | [`g-1e`](/special-values#hyperbole) | *minus one gazillion* | A |
 
-Plain zero is `g+0` and the bare band at 10⁻¹ is `g+e-1`. `gramol` is plain zero, `gramowal` absolute zero, `grawamol` the ones band. A gazillionth is `g#1e` (late) and `g#1e-` (early): finite jokes.
+Plain zero is `g+0`, zero to the tenths is `g+0e-1`, and the bare band at 10⁻¹ is `g+e-1`. `gramol` is plain zero, `gramowal` absolute zero, `grawamol` the ones band. A gazillionth is `g#1e` (late) and `g#1e-` (early): finite jokes.
 
 <PageBreak />
 
@@ -446,7 +446,7 @@ Two marker vowels in one word: speak `u` first.
 <!-- cheat-sheet: numbers -->
 | Stack | Spoken | Use | Stage |
 |-------|--------|-----|-------|
-| [`#_`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
+| [`_-`](/stacked-markers#stacked-markers) | `rue` | a label whose value is negative: a basement floor (`gruebal`) | A |
 | [`+-`](/stacked-markers#stacked-markers) | `rua` | a symmetric error bound ±N (`gruagel`) | A |
 | [`#-`](/stacked-markers#stacked-markers) | `ruo` | count from the end | A |
 | [`_#`](/stacked-markers#stacked-markers) | `roe` | a calendar date | A |

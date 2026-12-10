@@ -18,7 +18,7 @@ export function markerToSpeech(marker: NumberMarker): string {
   if (marker === "-" || marker === "ru") return "ru";
   if (marker === "#" || marker === "ro") return "ro";
   if (marker === "#-" || marker === "ruo") return "ruo";
-  if (marker === "#_" || marker === "rue") return "rue";
+  if (marker === "_-" || marker === "rue") return "rue";
   if (marker === "+-" || marker === "rua") return "rua";
   return "re";
 }
@@ -59,7 +59,7 @@ export function digitsToSyllables(digits: string, table = NUMBER_SYLLABLES): str
 const DIGITLESS_EXP_RE = /^(\d*(?:\.\d+)?)e(-?)(\d*)$/;
 
 /**
- * Speech for the parser's exponent shorthand (`e`, `1e-`, `e3`, `0e-1`, …).
+ * Speech for the parser's exponent shorthand (`e`, `1e-`, `e3`, `0e-`, …).
  * With exponent digits: `wa`/`wu` + digits, then `ya` + any mantissa.
  * Without: mantissa, then bare `wa`/`wu`.
  */

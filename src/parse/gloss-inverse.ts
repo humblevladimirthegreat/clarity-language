@@ -282,7 +282,7 @@ const DIGITLESS_EXPONENTS = ["", "wa", "wu"];
  * and residues, the wiped rank, the comic bodies, a band, a digit with an exponent, a percent.
  */
 const LABELED_BODIES = [
-  "ruwuba", "ruwudo", "ramowa", "ramowu", "rawubayamo", "rumowa", "rumowu", "ruwubayamo", "romowa",
+  "ruwuba", "ruwudo", "ramowa", "ramowu", "rumowa", "rumowu", "romowa",
   "rabawa", "rabawu", "rubawa", "rubawu", "robawa", "robawu", "ragewa", "rogewu",
   "rawage", "rawuba", "ruwage", "rawubayaza", "rageyo",
 ];

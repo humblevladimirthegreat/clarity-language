@@ -592,10 +592,10 @@ export type ParserSequenceSeriesMember = "a" | "ae" | "e" | "u" | "uo";
 export type ParserSpanEndpointKindMember =
   | "#"
   | "#-"
-  | "#_"
   | "+"
   | "-"
   | "_"
+  | "_-"
   | "ra"
   | "re"
   | "ro"
@@ -1056,7 +1056,7 @@ export const GRAMMAR_SETS = {
     members: ["a", "ae", "e", "u", "uo"],
   },
   "parser.SPAN_ENDPOINT_KIND": {
-    members: ["#", "#-", "#_", "+", "-", "_", "ra", "re", "ro", "roe", "ru", "rue", "ruo"],
+    members: ["#", "#-", "+", "-", "_", "_-", "ra", "re", "ro", "roe", "ru", "rue", "ruo"],
   },
   "parser.SPAN_VOWELS": {
     members: ["ao", "oe", "ua", "ue", "uo"],

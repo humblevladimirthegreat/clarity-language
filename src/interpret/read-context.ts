@@ -117,7 +117,7 @@ export const SAY_VALUES = (word: LexWord): Record<string, string> => {
 };
 
 /** The shorthand symbol of each speech marker (number-markers.md#writing-preferred-shorthand). */
-const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
+const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
 
 /**
  * A number stem as its shorthand body, with no role letter or ending mark (`+3`, `#2`, `+5e3,860`): the marker symbol,

@@ -31,7 +31,7 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
       ["a label, code unnamed", "_"],
       ["a label", "_1"],
       ["a label, groups", "_12,3"],
-      ["a negative label", "#_1"],
+      ["a negative label", "_-1"],
       ["hyperbole", "+1e"],
       ["hyperbole, tiny", "+1e-"],
       ["hyperbole, a rank", "#1e"],
@@ -42,6 +42,8 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
       ["a residue, huge", "-0e"],
       ["a residue, tiny", "-0e-"],
       ["a residue, at a scale", "-0e-1"],
+      ["a residue, at a precision", "-0e2"],
+      ["a residue, at a precision, tiny", "-0e-3"],
     ];
     for (const [what, body] of keeps) assert.equal(bodyKeepsKind(body!), true, `${what} ${body}`);
   });
@@ -57,6 +59,8 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
       ["a zero × exponent wipe", "+0e"],
       ["a zero × exponent wipe, tiny", "+0e-"],
       ["a zero × exponent wipe, at a scale", "+0e-1"],
+      ["zero at a precision", "+0e2"],
+      ["zero at a precision, tiny", "+0e-3"],
       ["the wiped rank", "#0e"],
       ["percent", "+3yo"],
     ];

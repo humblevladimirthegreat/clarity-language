@@ -240,16 +240,14 @@ function restrictorLabel(
 }
 
 /** A numeric prefix's speech marker as its shorthand symbol (number-markers.md#writing-preferred-shorthand). */
-const PREFIX_MARKER: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "#_", rua: "+-" };
+const PREFIX_MARKER: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
 
 /** A numeric prefix's zero × exponent body (numeric-derivation.md#zero-exponent-derivation) and its wiped rank, by marker and exponent. */
 const ZERO_EXPONENT_KIND: Record<string, string> = {
   "+0e": "total-null",
   "+0e-": "null-grain",
-  "+0e-1": "deci-null",
   "-0e": "absolute-residue",
   "-0e-": "micro-residue",
-  "-0e-1": "deci-residue",
   "#0e": "disqualified",
 };
 
@@ -420,7 +418,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
 
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
-  if ((stem.marker === "#_" || stem.marker === "rue") && (body || !exp)) {
+  if ((stem.marker === "_-" || stem.marker === "rue") && (body || !exp)) {
     return body ? `negative-label-${body}` : "negative-label";
   }
   if ((stem.marker === "+-" || stem.marker === "rua") && (body || !exp)) {

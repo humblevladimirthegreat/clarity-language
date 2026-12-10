@@ -77,7 +77,7 @@
   function writingMarkerFromSpeechV(v) {
     if (v === "oe") return "_";
     if (v === "uo") return "#-";
-    if (v === "ue") return "#_";
+    if (v === "ue") return "_-";
     if (v === "ua") return "+-";
     if (v === "a") return "+";
     if (v === "u") return "-";
@@ -102,7 +102,7 @@ function foldDigitlessTail(stem, digitless) {
 }
 
 // A numeric prefix's body (numeric-derivation.md, unassigned-reserved.md#numeric-prefixes): no percentage points
-// (`yu`), and none of the open cells: `+e0`, `+0e0`, `±Ne0`, `#0e0`, `±0eN` but `±0e-1`, `-e-0`, `-e-N` past two,
+// (`yu`), and none of the open cells: `+e0`, `+0e0`, `±Ne0`, `±0e-0`, `#0e0`, `-e-0`, `-e-N` past two,
 // the bare `+e-N` (a kind has no band below tens), `-eN`, `-N%`, and a rank (`#`, `#-`) with exponent digits,
 // a decimal or a percent (a hyperbole keeps its decimal mantissa: `#1.1e`). A `#-` body with a digitless exponent
 // is `specialValueMarker` (enforce-word.ts).
@@ -125,13 +125,12 @@ function numericBodyOk(stem) {
   if (!only || only.mantissa === undefined || !only.exponentSign) return true;
   const keys = Object.keys(only).filter((k) => k !== "hasJa");
   if (keys.length !== 3) return true;
-  const expZero = only.exponentSign === "wa" && only.exponentDigits === "0";
+  const expZero = only.exponentDigits === "0" && (only.exponentSign === "wa" || only.mantissa === "0");
   if ((marker === "+" || marker === "-") && expZero) return false;
-  if ((marker === "+" || marker === "-") && only.mantissa === "0") return false;
   return true;
 }
 
-// A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`, `rawubayamo` = `+0e-1`).
+// A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`).
 function foldBareExponent(stem) {
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
   if (!only || !only.exponentSign || only.exponentDigits === undefined || only.percent || only.decimal) return;
@@ -140,9 +139,6 @@ function foldBareExponent(stem) {
   if (keys.length === 2) {
     stem.groups = [];
     stem.digitlessExp = exp;
-  } else if (keys.length === 3 && only.mantissa === "0" && exp === "e-1") {
-    stem.groups = [];
-    stem.digitlessExp = "0e-1";
   }
 }
 
@@ -399,7 +395,13 @@ WritingEndingMark
 
 // Writing-style number stem (mantissa, then exponent — opposite of speech)
 WritingNumberStem
-  = "_" "#" body:WritingNumberBody? {
+  // The marker branch comes first, so the negative label `_-` is not read as a code `_`.
+  = marker:WritingMarker body:WritingNumberBody? {
+      const stem = { marker, groups: body && body.groups ? body.groups : [] };
+      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
+      return stem;
+    }
+  / "_" "#" body:WritingNumberBody? {
       // Calendar-ordinal date (numbers.md § Time): fields read day, month, year.
       const stem = { marker: "_", calendarOrdinal: true, groups: body && body.groups ? body.groups : [] };
       if (body && body.digitlessExp) stem.digitlessExp = body.digitlessExp;
@@ -408,14 +410,9 @@ WritingNumberStem
   / "_" body:WritingCodeBody? {
       return { marker: "_", groups: body || [] };
     }
-  / marker:WritingMarker body:WritingNumberBody? {
-      const stem = { marker, groups: body && body.groups ? body.groups : [] };
-      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
-      return stem;
-    }
 
 WritingMarker
-  = "#_" / "+-" / "#-" / "#" / "+" / "-"
+  = "_-" / "+-" / "#-" / "#" / "+" / "-"
 
 // A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
 // always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
@@ -487,8 +484,7 @@ WritingPercent
   / "%" { return "yo"; }
 
 WritingDigitlessExp
-  = "0e-1" { return "0e-1"; }
-  / "0e-" { return "0e-"; }
+  = "0e-" { return "0e-"; }
   / "0e" { return "0e"; }
   / "1e-" { return "1e-"; }
   / "1e" { return "1e"; }

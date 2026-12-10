@@ -521,13 +521,12 @@ describe("parseWord — x families, revisers, joins, foreign", () => {
   it("reads no numeric prefix on percentage points, a `rua` / `roe` body, an open cell, or -rl / -rm / -rn", () => {
     const none = [
       "zrageyuxezuyol", "zruabaxezuyol", "zroebaxezuyol", "zragexezuyerl", "zragexezuyerm", "zragexezuyern",
-      "zrawamoxolamal", "zrawamoyamoxolamal", "zrawamoyagexolamal", "zrowamoyamoxolamal", "zrawudoyamoxaram",
-      "zrawadoyamoxaram", "zruwudoyamoxaram", "zruwumoxaram", "zruwugexezuyol", "zruwuzaxezuyol",
+      "zrawamoxolamal", "zrawamoyamoxolamal", "zrawamoyagexolamal", "zrowamoyamoxolamal", "zruwumoxaram", "zruwugexezuyol", "zruwuzaxezuyol",
     ];
     for (const raw of none) assert.throws(() => parseWord(raw), WordParseError, raw);
     const kept = [
       "zrageyoxezuyol", "zruobaxezuyol", "zruebaxezuyol", "zrawagexolamal", "zrawubayazaxaram", "zrubawaxazulam",
-      "zrobawuxazulam", "zrebawaxazulam", "zruwudoxewum", "zrawubayamoxobevam", "zruwubayamoxaram", "zragegexezuyol",
+      "zrobawuxazulam", "zrebawaxazulam", "zruwudoxewum", "zrawubayamoxobevam", "zruwubayamoxaram", "zrawudoyamoxaram", "zrawadoyamoxaram", "zruwudoyamoxaram", "zragegexezuyol",
       "zrabayebaxezuyol", "zragethemomomoxezuyol", "zrebadothegexohahal",
     ];
     for (const raw of kept) assert.equal(parseOk(raw).family.kind, "x", raw);

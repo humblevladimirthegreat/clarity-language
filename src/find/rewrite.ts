@@ -25,9 +25,9 @@ export type FieldMaps = Partial<Record<MapField, Map<string, string>>>;
 
 const MAP_FIELD_SET = new Set<string>(MAP_FIELDS);
 const MAP_FIELD_SPLIT = new RegExp(`,(?=(?:${MAP_FIELDS.join("|")})=)`);
-const WRITING_MARKER_KEYS = new Set(["#", "_", "+", "-", "#-", "#_", "+-"]);
+const WRITING_MARKER_KEYS = new Set(["#", "_", "+", "-", "#-", "_-", "+-"]);
 const SPEECH_MARKERS = ["rue", "ruo", "rua", "roe", "ra", "ru", "re", "ro"] as const;
-const WRITING_MARKERS = ["#_", "+-", "#-", "#", "+", "-"] as const;
+const WRITING_MARKERS = ["_-", "+-", "#-", "#", "+", "-"] as const;
 
 export type SpliceOutcome =
   | { kind: "same"; raw: string }

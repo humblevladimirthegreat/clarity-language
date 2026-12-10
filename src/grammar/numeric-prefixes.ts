@@ -380,14 +380,18 @@ export const grammar = {
       reject: [],
     },
     {
-      // +0e / -0e / +0e- / -0e- (marker, digit 0, tail); +0e-1 / -0e-1 are `wu` + `ba` + `ya` + `mo` (a lone exponent group).
+      // +0e / -0e / +0e- / -0e- (marker, digit 0, tail), and ±0eK with an exponent of any digits but 0 (a lone exponent
+      // group: +0e-1 is `wu` + `ba` + `ya` + `mo`).
       id: "numeric.body.zeroExponent",
       shape: "word",
-      slots: [{ body: { markers: ["ra", "ru"], digits: { min: 1, max: 1 }, tails: ["wa", "wu"] } }],
+      slots: [{ body: { markers: ["ra", "ru"], digit: { max: 0 }, plain: false } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: { anchor: "numeric-derivation.md#zero-exponent-derivation", quote: "they say the kind is wiped out, or leaves a residue, instead of naming an amount." },
-      accept: ["zazozon vramowaxodoram.", "zramowuxeguyom vayebel.", "zrumowaxaram vayebel.", "zrumowuxevum vayebel.", "zrawubayamoxobevam vayebel.", "zruwubayamoxaram vayebel."],
+      accept: [
+        "zazozon vramowaxodoram.", "zramowuxeguyom vayebel.", "zrumowaxaram vayebel.", "zrumowuxevum vayebel.", "zrawubayamoxobevam vayebel.", "zruwubayamoxaram vayebel.",
+        "zrawabayamoxaram vayebel.", "zrawudoyamoxaram vayebel.", "zrawadoyamoxaram vayebel.", "zruwudoyamoxaram vayebel.",
+      ],
       reject: ["zrumowadoxaram vayebel."],
     },
     {
@@ -515,7 +519,7 @@ export const grammar = {
       slots: [{ body: { markers: ["rue"], digits: { min: 1 }, tails: [] } }],
       reads: { class: "label", classKey: "xFamily:numeric", classAnchor: "numeric-derivation.md" },
       status: "allowed",
-      cite: { anchor: "numeric-derivation.md#label-below-zero", quote: "A free [label below zero](/stacked-markers#stacked-markers), `#_N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too." },
+      cite: { anchor: "numeric-derivation.md#label-below-zero", quote: "A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`, can be the body of a [numeric prefix](#numeric-derivation) too." },
       accept: ["zruebaxezuyol vayebel.", "zazozon druebaxurahal vayebel."],
       reject: [],
     },
@@ -698,7 +702,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra"] } }],
       status: "open",
-      note: "The prefix rule gives no reading yet: the free `…0e0` has none in front of a root, since zero at any magnitude is zero",
+      note: "The prefix rule gives no reading yet: the free `±0e0` is zero measured to the ones place, and before a root it stays a gap with the other prefix `e0` bodies",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -720,7 +724,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru"] } }],
       status: "open",
-      note: "The prefix rule gives no reading yet: the free scale-assert `Ne0` has none in front of a root, since a numeric prefix has no ambient magnitude to break out of",
+      note: "The prefix rule gives no reading yet: the free `Ne0` is the ones place written out, which adds nothing to the bare `N` in front of a root",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -758,28 +762,6 @@ export const grammar = {
       },
       accept: [],
       reject: ["zrowamoyamoxolamal vayebel."],
-    },
-    {
-      id: "numeric.reserved.wipeAtScale",
-      shape: "word",
-      slots: [{ body: { markers: ["ra", "ru"] } }],
-      status: "open",
-      note: "Only `±0e-1` assigned; no job for a wipe at another scale",
-      noWord: true,
-      wordShape: {
-        scope: "word",
-        positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 },
-          { name: "NUM", body: { markers: ["ra", "ru"], digit: { max: 0 }, exponent: { value: { min: 2 } } }, min: 1, max: 1 },
-          { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
-          { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
-          { name: "ROOT", root: true, min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
-          { name: "plural", spell: ["x"], min: 0, max: 1 },
-        ],
-      },
-      accept: ["zrawubayamoxobevam vayebel."],
-      reject: ["zrawudoyamoxaram vayebel.", "zrawadoyamoxaram vayebel.", "zruwudoyamoxaram vayebel."],
     },
     {
       id: "numeric.reserved.quasiZero",

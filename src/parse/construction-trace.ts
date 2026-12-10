@@ -58,6 +58,9 @@ function numberFeatures(stem: NumberStem): string[] {
   if (stem.groups.length > 1) ids.push("number.groups");
   if (stem.calendarOrdinal) ids.push("number.calendar");
   if (stem.digitlessExp) ids.push(`number.exp.${digitlessExpClass(stem, stem.digitlessExp)}`);
+  // A lone mantissa-`0` group with exponent digits (`+0e2`, `-0e-1`) is zero × exponent too.
+  const only = stem.groups.length === 1 ? stem.groups[0]! : undefined;
+  if (only?.mantissa === "0" && only.exponentDigits) ids.push("number.exp.zero");
   for (const group of stem.groups) {
     if (group.exponentDigits) ids.push("number.exponent");
     if (group.decimal) ids.push("number.decimal");

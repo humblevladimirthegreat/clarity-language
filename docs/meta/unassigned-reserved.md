@@ -47,9 +47,10 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-91](design-decisions.md)):** For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`). Spellings: `zogozelx g+1,5 vuzuvem.`, `zogozelx g-1,5 vuzuvem.`; parser: `thousandsGroup`. Row `number.reserved.shortGroup`.
 - **open:** Counting from the end flips which landmark the form points at, so no reading is guessable. Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `zazozon gruowal vayebel.`, `zazozon gruowul vayebel.`, `zazozon g#-e vayebel.`, `zazozon g~#-e- vayebel.`, `yruowul.`, `vruomowal.`, `zazozon gruowamol vayebel.`, `zazozon g#-e3 vayebel.`, `zazozon gruobawal vayebel.`; parser: `specialValueMarker`. Row `number.reserved.fromEndSpecial`.
 - **open:** Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`. Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`). Spellings: `xruowal zazozon vayebel.`, `x#-e zazozon vayebel.`; parser: `specialValueMarker`. Row `number.reserved.discourseFromEnd`.
+- **closed ([D-92](design-decisions.md)):** The label below zero is written `_-` (`g_-1`). Spellings: `zazozon debebul g#_1 vozedal.`; parser: no word. Row `number.reserved.labelStackReversed`.
 - **closed ([D-60](design-decisions.md)):** Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix. Spellings: `zazozon debebul g_1xzy vozedal.`; parser: no word. Row `number.reserved.codeX`.
 - **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
-- **closed ([D-62](design-decisions.md)):** Only `_` takes letters: write the code with `_` (`g_b12`). Spellings: `zazozon debebul g+b12 vozedal.`, `zazozon debebul g-b12 vozedal.`, `zazozon debebul g#b vozedal.`, `zazozon debebul g#-b vozedal.`, `zazozon debebul g#_b vozedal.`, `zazozon debebul g+-b vozedal.`, `zazozon debebul g_#b vozedal.`, `zazozon debebul grabubadol vozedal.`, `zazozon debebul grobul vozedal.`; parser: no word. Row `number.reserved.letterMarker`.
+- **closed ([D-62](design-decisions.md)):** Only `_` takes letters: write the code with `_` (`g_b12`). Spellings: `zazozon debebul g+b12 vozedal.`, `zazozon debebul g-b12 vozedal.`, `zazozon debebul g#b vozedal.`, `zazozon debebul g#-b vozedal.`, `zazozon debebul g_-b vozedal.`, `zazozon debebul g+-b vozedal.`, `zazozon debebul g_#b vozedal.`, `zazozon debebul grabubadol vozedal.`, `zazozon debebul grobul vozedal.`; parser: no word. Row `number.reserved.letterMarker`.
 - **closed ([D-45](design-decisions.md)):** A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`). Spellings: `zazozon thevum blugorum grugel blahelan vowurol.`; parser: `slotlessHost`. Row `slotlessHost`.
 <!-- /generated -->
 
@@ -57,13 +58,9 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **open:** `w#N` needs one name before the fence to rank within. Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`). Spellings: `zazozon zalazun zol wrodol gelazem.`, `zazozon zalazun zol wrogel gelazem.`, `zol wrodol gelazem.`, `zazozon wrodol gelazem.`, `zazozon zalazun zal wrodol gelazem.`, `zazozon zoel wrodol gelazem.`; parser: `degreePlaceShape`, `tieDegree`. Row `reserved.degreePlaceShape`.
 <!-- /generated -->
 
-### Mantissa `0` + named exp `0` (`…0e0`)
+### Ordinal `#0e0`
 
-- **`g+0e0`**, **`v+0e0`**, **`h+0e0`**, **`y+0e0`**, ordinal **`#0e0`**, overlays, …: mantissa **`0`** + named exp **`0`**. Zero is zero at every magnitude, so asserting the ones place on it changes nothing.
-
-### Other `±0eN` / `±0e-N` for `N≠1`
-
-- Positive **`…0eN`** and other **`±0eN`** / **`±0e-N`** bands. Only **`±0e-1`** is assigned ([zero × exponent](/special-values#zero-exponent)); no job has asked for a wipe or residue at another named scale.
+- Ordinal **`#0e0`** (and its overlays): a rank with mantissa **`0`** and named exp **`0`**. A free **`±0e0`** reads as any **`±0eK`** does, zero measured to the ones place ([zero × exponent](/special-values#zero-exponent)); a rank at zero with the ones place written out has no job yet.
 
 ### Codes (`_`)
 
@@ -82,7 +79,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Digitless-exp on the end-relative marker **`rue`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
+- Digitless-exp on the end-relative marker **`ruo`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
@@ -100,10 +97,9 @@ Source: [numeric-derivation.md](/numeric-derivation).
 - **open:** A plus-or-minus body (`rua`) before a kind has no job yet. Spellings: `zruabaxezuyol vayebel.`; parser: no word. Row `numeric.body.plusMinusMarker`.
 - **open:** A calendar-ordinal body (`roe`) before a kind has no job yet. Spellings: `zroebaxezuyol vayebel.`; parser: no word. Row `numeric.body.calendarMarker`.
 - **open:** The prefix rule gives no reading yet: the free bands `g+e0` and `g+e-1` have none in front of a root, since a kind has no band below tens. Spellings: `zrawamoxolamal vayebel.`, `zrawubaxolamal vayebel.`, `zrawumoxolamal vayebel.`; parser: no word. Row `numeric.reserved.onesBand`.
-- **open:** The prefix rule gives no reading yet: the free `…0e0` has none in front of a root, since zero at any magnitude is zero. Spellings: `zrawamoyamoxolamal vayebel.`, `zramowamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.zeroAtMagnitude`.
-- **open:** The prefix rule gives no reading yet: the free scale-assert `Ne0` has none in front of a root, since a numeric prefix has no ambient magnitude to break out of. Spellings: `zrawamoyagexolamal vayebel.`, `zruwamoyagexolamal vayebel.`; parser: no word. Row `numeric.reserved.scaleAssert`.
+- **open:** The prefix rule gives no reading yet: the free `±0e0` is zero measured to the ones place, and before a root it stays a gap with the other prefix `e0` bodies. Spellings: `zrawamoyamoxolamal vayebel.`, `zramowamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.zeroAtMagnitude`.
+- **open:** The prefix rule gives no reading yet: the free `Ne0` is the ones place written out, which adds nothing to the bare `N` in front of a root. Spellings: `zrawamoyagexolamal vayebel.`, `zruwamoyagexolamal vayebel.`; parser: no word. Row `numeric.reserved.scaleAssert`.
 - **open:** Ordinal prefix: no job. Spellings: `zrowamoyamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.rankZeroMagnitude`.
-- **open:** Only `±0e-1` assigned; no job for a wipe at another scale. Spellings: `zrawudoyamoxaram vayebel.`, `zrawadoyamoxaram vayebel.`, `zruwudoyamoxaram vayebel.`; parser: no word. Row `numeric.reserved.wipeAtScale`.
 - **open:** Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`). Spellings: `zruwumoxaram vayebel.`; parser: no word. Row `numeric.reserved.quasiZero`.
 - **open:** No job: *quasi-* with a part count past two (*as-if three-part*) has not come up. Spellings: `zruwugexezuyol vayebel.`, `zruwuzaxezuyol vayebel.`, `zruwubamoxolamal vayebel.`; parser: no word. Row `numeric.reserved.quasiMany`.
 - **open:** The prefix rule gives no reading yet: a free generation (`g#e2`) has none in front of a root, since a generation counts from a focus, and a kind has none. Spellings: `zrowagexolamal vayebel.`, `zrowubaxolamal vayebel.`, `zrowageyagexobeval vayebel.`, `zrowamoxolamal vayebel.`, `zruowagexolamal vayebel.`; parser: no word. Row `numeric.reserved.rankExponent`.

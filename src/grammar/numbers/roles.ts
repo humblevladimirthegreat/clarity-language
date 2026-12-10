@@ -126,12 +126,12 @@ export const grammar = {
       id: "number.marker.negativeLabel",
       idKey: "wordFamily:number",
       shape: "word",
-      summary: "#_ negative label",
+      summary: "_- negative label",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.negativeLabel" }],
       status: "allowed",
       cite: {
         anchor: "stacked-markers.md#stacked-markers",
-        quote: "So you spell and say **`rue`** for a negative digit-string label (`#_`) and **`rua`** for a symmetric error bound (`+-`).",
+        quote: "So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`).",
       },
       accept: ["zazozon al burahal gruebal vehohel."],
       reject: [],
@@ -180,7 +180,7 @@ export const grammar = {
       ],
       accept: [
         "zazozon zol wrodol gelazem.", "zazozon zol wrar gelazem.", "zazozon zol wrer gelazem.", "zazozon zol wrawul gelazem.",
-        "zazozon zol w#_r gelazem.",
+        "zazozon zol w_-r gelazem.",
       ],
       reject: [
         "zazozon zol wragel gelazem.", "zazozon zol wrugel gelazem.", "zazozon zol wregel gelazem.", "zazozon zol w+3 gelazem.",

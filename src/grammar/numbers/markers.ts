@@ -110,7 +110,7 @@ export const grammar = {
         positions: [
           { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
           { name: "marks", spell: ["@~", "~@"], min: 1, max: 1 },
-          { name: "marker", spell: ["+", "-", "#", "_", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+          { name: "marker", spell: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],
       },
@@ -138,7 +138,7 @@ export const grammar = {
               { group: [{ name: "mark", spell: ["~", "@"], min: 1 }, { name: "resume", spell: ["="], min: 1, max: 1 }] },
             ],
           },
-          { name: "marker", spell: ["+", "-", "#", "_", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+          { name: "marker", spell: ["+", "-", "#", "_", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],
       },
@@ -158,7 +158,7 @@ export const grammar = {
         positions: [
           { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
           { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-          { name: "signed label", spell: ["_-", "-_", "_+", "+_"], min: 1, max: 1 },
+          { name: "signed label", spell: ["-_", "_+", "+_"], min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],
       },
@@ -169,7 +169,33 @@ export const grammar = {
         { anchor: "number-markers.md#sign", quote: "Labels are unsigned." },
       ],
       accept: ["zazozon debebul g_3 vozedal."],
-      reject: ["zazozon debebul g_-3 vozedal.", "zazozon debebul g-_3 vozedal."],
+      reject: ["zazozon debebul g_+3 vozedal.", "zazozon debebul g-_3 vozedal."],
+    },
+    {
+      // D-92: a stack writes its base marker first and `-` second, so the label below zero is `_-`.
+      id: "number.reserved.labelStackReversed",
+      shape: "word",
+      slots: [{ body: { markers: ["rue"] } }],
+      // Shorthand: the stack `#_`, the label below zero with its symbols in the wrong order.
+      wordShape: {
+        scope: "word",
+        positions: [
+          { optional: { choice: [{ name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 }, { name: "PoS", spell: ["bl"], min: 1, max: 1 }] } },
+          { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
+          { name: "marker", spell: ["#_"], min: 1, max: 1 },
+          { name: "body", rest: true, min: 0 },
+        ],
+      },
+      status: "closed",
+      decision: "D-92",
+      advice: "The label below zero is written `_-` (`g_-1`).",
+      noWord: true,
+      cite: {
+        anchor: "stacked-markers.md#stacked-markers",
+        quote: "A stack writes the symbols of its two vowels, and the vowels are spoken `u` first.",
+      },
+      accept: ["zazozon debebul g_-1 vozedal."],
+      reject: ["zazozon debebul g#_1 vozedal."],
     },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms, ### Codes (`_`), that a row now states ----
     {
@@ -257,7 +283,7 @@ export const grammar = {
               {
                 group: [
                   { name: "mark", spell: ["~", "@", "="], min: 0, max: 1 },
-                  { name: "marker", spell: ["+", "-", "#", "#_", "+-", "#-", "_#"], min: 1, max: 1 },
+                  { name: "marker", spell: ["+", "-", "#", "_-", "+-", "#-", "_#"], min: 1, max: 1 },
                   { name: "digits", spell: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "."], min: 0 },
                   { name: "letter", spell: ["th", "b", "d", "g", "h", "z", "v", "r", "l", "n", "m", "w", "y", "u", "a", "o"], min: 1, max: 1 },
                   { name: "rest", rest: true, min: 0 },
@@ -296,7 +322,7 @@ export const grammar = {
         "zazozon debebul g-b12 vozedal.",
         "zazozon debebul g#b vozedal.",
         "zazozon debebul g#-b vozedal.",
-        "zazozon debebul g#_b vozedal.",
+        "zazozon debebul g_-b vozedal.",
         "zazozon debebul g+-b vozedal.",
         "zazozon debebul g_#b vozedal.",
         "zazozon debebul grabubadol vozedal.",
