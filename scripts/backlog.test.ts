@@ -268,7 +268,7 @@ describe("backlog: next, ready, show", () => {
     assert.match(out, new RegExp(`created +${SEED_AT}`));
     assert.match(out, /retro +skipped/);
     assert.match(out, /phase +P2 \(rest\) of P1, P2/);
-    assert.match(out, /spent +1 phases/);
+    assert.match(out, /spent +2 units in 1 phase\n/);
     assert.match(out, /stopped +window/);
     assert.match(cli("show", "a").lines.join("\n"), /unblocks b/);
     assert.deepEqual(cli("show", "zz"), { lines: ["backlog: no story `zz`"], code: 2 });

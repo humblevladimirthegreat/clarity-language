@@ -9,7 +9,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
-import { parsePlan } from "./brief-plan.ts";
+import { findPhase, parsePlan } from "./brief-plan.ts";
 import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 
 export type AgentSetting = { model: string; effort: string };
@@ -290,4 +290,10 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
 /** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
 export function buildReads(paths: string[]): boolean {
   return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
+}
+
+/** The unit ids of phase `phase` in the plan's text, its wave then its tail; [] when the plan does not list the phase. */
+export function phaseUnitIds(text: string, phase: string): string[] {
+  const found = findPhase(parsePlan(text), phase);
+  return found ? [...found.wave, ...found.tail] : [];
 }

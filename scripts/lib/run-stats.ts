@@ -54,6 +54,60 @@ export type KindRate = { added: number; addedExMoved: number; perDollar: number 
 /** Two readings where the 7-day window ticked up a whole point, the points between them and the dollars inside. */
 export type TickSpan = { from: number; to: number; points: number; dollars: number; dollarsPerPoint: number | null };
 
+/** Dollars per unit over a set of units: how many, total, mean, median, 90th percentile, and how many needed a continuation. */
+export type UnitSpread = { units: number; dollars: number; mean: number; median: number; p90: number; continued: number };
+
+/** The model a line spent most on (`models`), without the `claude-` prefix; `unknown` when it has none. */
+export function lineModel(line: RunLine): string {
+  const top = Object.entries(line.models ?? {}).sort(([, a], [, b]) => b - a)[0]?.[0];
+  return top ? top.replace(/^claude-/, "") : "unknown";
+}
+
+/** The value at share `p` (0–1) of sorted `xs`, interpolated. */
+function quantile(xs: number[], p: number): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const i = (s.length - 1) * p;
+  const lo = Math.floor(i);
+  return s[lo]! + (s[Math.ceil(i)]! - s[lo]!) * (i - lo);
+}
+
+/** Per-model figures of a phase's units and conductor (`perPlannedUnit`, `unitCosts`, `conductors`). */
+export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUnit" | "unitCosts" | "conductors"> {
+  const perPlannedUnit: RunStats["perPlannedUnit"] = {};
+  const conductors: RunStats["conductors"] = {};
+  const units = new Map<string, { usd: number[]; continued: number }>();
+  for (const line of phaseLines) {
+    const model = lineModel(line);
+    if (num(line.cost_usd) && num(line.units_planned) && line.units_planned > 0) {
+      const p = (perPlannedUnit[model] ??= { phases: 0, units: 0, dollars: 0, perUnit: null });
+      p.phases++;
+      p.units += line.units_planned;
+      p.dollars += line.cost_usd;
+      p.perUnit = p.dollars / p.units;
+    }
+    if (num(line.conductor_usd)) {
+      const c = (conductors[model] ??= { phases: 0, dollars: 0, perPhase: null });
+      c.phases++;
+      c.dollars += line.conductor_usd;
+      c.perPhase = c.dollars / c.phases;
+    }
+    for (const u of Array.isArray(line.units) ? line.units : []) {
+      if (!u || !(u.workers > 0) || !num(u.cost_usd)) continue;
+      const key = typeof u.model === "string" && u.model ? u.model.replace(/^claude-/, "") : "unknown";
+      const g = units.get(key) ?? { usd: [], continued: 0 };
+      g.usd.push(u.cost_usd);
+      if (u.workers > 1) g.continued++;
+      units.set(key, g);
+    }
+  }
+  const unitCosts: Record<string, UnitSpread> = {};
+  for (const [model, g] of [...units].sort(([a], [b]) => a.localeCompare(b))) {
+    const total = g.usd.reduce((sum, x) => sum + x, 0);
+    unitCosts[model] = { units: g.usd.length, dollars: total, mean: total / g.usd.length, median: quantile(g.usd, 0.5), p90: quantile(g.usd, 0.9), continued: g.continued };
+  }
+  return { perPlannedUnit, unitCosts, conductors };
+}
+
 /** A phase step's forecast (`budget_points`) against its 7-day points. */
 export type Forecast = { run: string; step: string; phase: string | undefined; budget: number; actual: number | null };
 
@@ -88,6 +142,12 @@ export type RunStats = {
     byKind: Record<string, KindRate>;
     total: KindRate;
   };
+  /** Per conductor model, phase lines with `units_planned` and dollars: their dollars over their planned units. */
+  perPlannedUnit: Record<string, { phases: number; units: number; dollars: number; perUnit: number | null }>;
+  /** Per unit model, the units of `units` records that a worker ran and that are priced: their dollars, spread and continuations. */
+  unitCosts: Record<string, UnitSpread>;
+  /** Per conductor model, phase lines with `conductor_usd`: the conductor's own dollars, apart from its subagents. */
+  conductors: Record<string, { phases: number; dollars: number; perPhase: number | null }>;
   forecasts: Forecast[];
   /** Per role, per outcome (`none` for a line with no outcome), the count of lines. */
   outcomes: Record<string, Record<string, number>>;
@@ -235,6 +295,7 @@ export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
     dollarsPerPhaseAllIn: ratio(dollars, phaseLines.length),
     overheadShare: ratio(dollars - phaseDollars, dollars),
     linesPerDollar: { dollars: linedDollars, missing, byKind, total: kindRate(allAdded, allMoved, linedDollars) },
+    ...unitFigures(phaseLines),
     forecasts,
     outcomes,
   };

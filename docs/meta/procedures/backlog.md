@@ -28,7 +28,7 @@ A **story** is one part of an epic, or a **lone story** outside any epic, planne
     "grammar-tables-pronouns"
   ],
   "related": [],
-  "size": 4,
+  "size": 8,
   "defer_until": null
 }
 ---
@@ -39,7 +39,7 @@ The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner bot
 
 - **The id** is the file name without `.md`. It also names the plan, the run branch `run/<id>` and the run worktree, so it is unique across the backlog.
 - **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic, in `docs/backlog/epics/ready/`; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
-- **`size`** is the forecast in phases. Refinement compares it with what the story spent.
+- **`size`** is the forecast in units: every phase's units added together. Refinement compares it with the units the story's phases launched, a rest phase's again.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise. A merge that changes the runner's code does not reload it by itself, at any `parallel`, so the flag is how a story gets the runner onto its new code; the runner UI marks such a story with a `reload` badge until it is done.
 - **`cloud`** is `true` when the story is safe to run in a [cloud session](cloud-runs.md#a-story-in-the-cloud); it is left out otherwise, and the cloud launch refuses the story. Mark a story only when everything its plan and its **Definition of Done** need is in git or made during the run. The cloud session clones `origin`, so the story must not need a local transcript, a file under the local `tmp/`, a key from `.env`, or a check done by hand, such as looking at a page in a browser. Its proofs must also not leave probe commits on the run branch, since that branch lands on `main`.

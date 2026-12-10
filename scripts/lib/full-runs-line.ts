@@ -20,6 +20,9 @@ export type KindLines = { added: number; removed: number; moved: number };
 /** A session's subagents of one type. */
 export type AgentLine = { type: string; count: number; cost_usd: number | null; output_tokens: number; model: string | null };
 
+/** One planned unit of a phase: its workers (continuations included), their dollars (null when none ran or one is unpriced), output tokens and model. */
+export type UnitLine = { id: string; workers: number; cost_usd: number | null; output_tokens: number; model: string | null };
+
 /** One line of `full-runs.jsonl`, schema 1 or 2; every field but `proposal` and `session` may be missing. */
 export type RunLine = {
   // Schema 1
@@ -80,6 +83,9 @@ export type RunLine = {
   wall_ms?: number;
   heavy_wait_ms?: number;
   agents?: AgentLine[];
+  // A phase's units and its conductor's own dollars (`cost_usd` less every subagent's)
+  units?: UnitLine[];
+  conductor_usd?: number;
   [key: string]: unknown;
 };
 

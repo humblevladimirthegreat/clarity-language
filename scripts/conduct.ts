@@ -23,8 +23,10 @@
 // report (the report's path); the cost fields of the result (`parseResult`: cost_usd from `total_cost_usd`, turns,
 // api_ms, token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what
 // the session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
-// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); and the
-// report's outcome, units_done and verify (`reportFields`). One result line is printed at exit:
+// scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents, and units: each of
+// the phase's planned units with its workers' count, dollars, output tokens and model); conductor_usd (`cost_usd` less
+// the subagents' dollars, which are priced from their transcripts); and the report's outcome, units_done and verify
+// (`reportFields`). One result line is printed at exit:
 //   conduct: <report path> exit <code> session <uuid>
 //   conduct: FAIL report missing <report path> exit <code> session <uuid>
 // It exits 2 when the phase's wave holds more units than this machine's unit cap (`MAX_WORKERS`;
@@ -46,11 +48,12 @@ import { phaseLabel } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { PLAN_DIRS, planFile } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
-import { phaseUnits, planPhases, reportOutcome, reportUnits, type RunPhase } from "./lib/run-queue-state.js";
+import { phaseUnitIds, phaseUnits, planPhases, reportOutcome, reportUnits, type RunPhase } from "./lib/run-queue-state.js";
 import { nextPhase } from "./lib/run-queue-life.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { conductorUsd } from "./lib/session-agents.js";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
@@ -425,13 +428,17 @@ async function main(): Promise<void> {
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
   const lineStats = sessionLineStats(REPO_ROOT, headStart);
   const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  const output = finishOutput(json, log);
+  const unitIds = text === null ? [] : phaseUnitIds(text, args.phase);
+  const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT), unitIds });
   recordEnd(runs, session, {
     end: end.toISOString(),
     exit,
     report: reportRel(args.name, args.phase),
-    ...finishOutput(json, log),
+    ...output,
     ...lineStats,
-    ...endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) }),
+    ...ends,
+    ...conductorUsd(output.cost_usd, ends.agents),
     ...reportFields(ok ? readFileSync(report, "utf8") : null),
   });
   console.log(resultLine(reportRel(args.name, args.phase), ok, exit, session));

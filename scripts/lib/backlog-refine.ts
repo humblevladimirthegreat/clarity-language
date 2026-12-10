@@ -118,7 +118,7 @@ function neverLands(backlog: Backlog, s: Story, cycle: Set<string>): string[] {
   return out;
 }
 
-/** What a done story spent, from its record: the phases it ran and the points they used. */
+/** What a done story spent, from its record: the units its phases launched (a rest phase's again), the phases, and the points they used. */
 function spent(backlog: Backlog, s: Story): string {
   let state;
   try {
@@ -128,8 +128,11 @@ function spent(backlog: Backlog, s: Story): string {
   }
   const phases = state.costs?.length ? new Set(state.costs.map((c) => c.phase)).size : state.phases?.length;
   if (phases === undefined) return "spent unknown";
+  const units = state.costs?.length ? state.costs.reduce((sum, c) => sum + c.units, 0) : undefined;
   const points = (state.spent ?? []).reduce((sum, c) => sum + (c.points ?? 0), 0);
-  return `spent ${phases} phase${phases === 1 ? "" : "s"}${points ? `, ${Math.round(points * 10) / 10} points` : ""}`;
+  const phaseWord = `${phases} phase${phases === 1 ? "" : "s"}`;
+  const ran = units === undefined ? phaseWord : `${units} unit${units === 1 ? "" : "s"} in ${phaseWord}`;
+  return `spent ${ran}${points ? `, ${Math.round(points * 10) / 10} points` : ""}`;
 }
 
 const section = (title: string, lines: string[]): string[] => [title, ...(lines.length ? lines.map((l) => `  ${l}`) : ["  none"])];

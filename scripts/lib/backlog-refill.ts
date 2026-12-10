@@ -12,7 +12,7 @@ import { join, relative } from "node:path";
 
 import { loadBacklog } from "./backlog.ts";
 import { type StoryFile, writeStoryFile } from "./backlog-files.ts";
-import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
+import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal, refillUnits } from "./backlog-standing.ts";
 import { epicFile } from "./plan-paths.ts";
 
 /** Commits the file at `rel` (relative to `root`) alone with `message`; throws when git refuses. The shape of `CommitStory` in `scripts/runner-ui.ts`. */
@@ -61,7 +61,8 @@ export function writeRefill(root: string, epic: string, opts: RefillOptions = {}
   const refusal = refillRefusal(backlog, name);
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
-  const file: StoryFile = { ...refillFileFront(name), id, body: refillBody(name, readFileSync(epicFile(root, name)!, "utf8")), done: false };
+  const epicText = readFileSync(epicFile(root, name)!, "utf8");
+  const file: StoryFile = { ...refillFileFront(name, refillUnits(name, epicText)), id, body: refillBody(name, epicText), done: false };
   const rel = relative(root, writeStoryFile(root, file)).replace(/\\/g, "/");
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   try {

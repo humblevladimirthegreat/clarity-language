@@ -86,7 +86,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   related: "`related` must be a list of story ids",
   supersedes: "`supersedes` must be a list of story ids",
   from: "`from` must be a story id or null",
-  size: "`size` must be a number of phases or null",
+  size: "`size` must be a number of units or null",
   defer_until: "`defer_until` must be an ISO date or null",
   reload: "`reload` must be true or false, or left out",
   cloud: "`cloud` must be true or false, or left out",

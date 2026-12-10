@@ -9,7 +9,7 @@ import { RUN_LINE_SCHEMA } from "./full-runs-line.ts";
 import { lineKinds } from "./git-line-stats.ts";
 import { storyFile } from "./plan-paths.ts";
 import { heavyWaitMs } from "./run-line-join.ts";
-import { sessionAgents } from "./session-agents.ts";
+import { agentsByType, sessionSubagents, unitCosts } from "./session-agents.ts";
 import { readHeavyRuns } from "./token-report-story.ts";
 
 /**
@@ -57,12 +57,15 @@ export type EndInput = {
   mainRoot: string;
   /** The folder of transcript project folders, for a test; `repoProjectDirs`'s default otherwise. */
   projects?: string;
+  /** A phase's planned unit ids, for `units`; absent for a session that runs no plan units. */
+  unitIds?: readonly string[];
 };
 
 /**
  * The exit fields of a session line: `wall_ms`; `commits` and `lines` (`lineKinds`) of `headStart..headEnd`, absent
  * when either head is null or git fails; `heavy_wait_ms`, the heavy-lock wait of `cwd`'s runs inside the session,
- * absent when there is no heavy-run log; and `agents` (`sessionAgents`), absent when no project folder holds the session.
+ * absent when there is no heavy-run log; `agents` (`agentsByType`), absent when no project folder holds the session; and,
+ * given `unitIds`, `units` (`unitCosts`), absent likewise.
  */
 export function endFields(o: EndInput): Record<string, unknown> {
   const fields: Record<string, unknown> = { wall_ms: o.end.getTime() - o.start.getTime() };
@@ -74,7 +77,10 @@ export function endFields(o: EndInput): Record<string, unknown> {
   }
   const wait = heavyWaitMs({ start: o.start.toISOString(), end: o.end.toISOString() }, o.cwd, readHeavyRuns(o.mainRoot));
   if (wait !== undefined) fields.heavy_wait_ms = wait;
-  const agents = sessionAgents(o.session, o.mainRoot, o.projects);
-  if (agents !== undefined) fields.agents = agents;
+  const subs = sessionSubagents(o.session, o.mainRoot, o.projects);
+  if (subs !== undefined) {
+    fields.agents = agentsByType(subs);
+    if (o.unitIds?.length) fields.units = unitCosts(subs, o.unitIds);
+  }
   return fields;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { RunLine } from "./full-runs-line.ts";
-import { runStats, selectLines, tickToTick } from "./run-stats.ts";
+import { runStats, selectLines, tickToTick, unitFigures } from "./run-stats.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 describe("run stats", () => {
@@ -138,5 +138,25 @@ describe("run stats", () => {
     assert.equal(s.dollarsPerPhase, null);
     assert.equal(s.overheadShare, null);
     assert.equal(s.unpriced, 1);
+  });
+
+  it("gives per-model dollars per planned unit, unit spreads from worker-run priced units, and conductor dollars", () => {
+    const unit = (id: string, workers: number, cost_usd: number | null, model: string | null) => ({ id, workers, cost_usd, output_tokens: 0, model });
+    const phase = (extra: Partial<RunLine>): RunLine => ({ proposal: "s.md", session: "x", role: "phase", models: { "claude-opus-5-5": 1 }, ...extra });
+    const got = unitFigures([
+      phase({ cost_usd: 6, units_planned: 3, conductor_usd: 2, units: [unit("A1", 1, 1, "claude-opus-5-5"), unit("A2", 2, 3, "claude-opus-5-5"), unit("A3", 0, null, null)] }),
+      phase({ cost_usd: 4, units_planned: 1, units: [unit("B1", 1, null, "claude-opus-5-5")] }),
+      phase({ cost_usd: 10, models: { "claude-fable-5-2": 10 }, units_planned: 2, conductor_usd: 4, units: [unit("C1", 1, 2, "claude-fable-5-2"), unit("C2", 1, 4, "claude-fable-5-2")] }),
+      phase({ units_planned: 2 }),
+    ]);
+    assert.deepEqual(got.perPlannedUnit, {
+      "opus-5-5": { phases: 2, units: 4, dollars: 10, perUnit: 2.5 },
+      "fable-5-2": { phases: 1, units: 2, dollars: 10, perUnit: 5 },
+    });
+    assert.deepEqual(got.unitCosts, {
+      "fable-5-2": { units: 2, dollars: 6, mean: 3, median: 3, p90: 3.8, continued: 0 },
+      "opus-5-5": { units: 2, dollars: 4, mean: 2, median: 2, p90: 2.8, continued: 1 },
+    });
+    assert.deepEqual(got.conductors, { "opus-5-5": { phases: 1, dollars: 2, perPhase: 2 }, "fable-5-2": { phases: 1, dollars: 4, perPhase: 4 } });
   });
 });

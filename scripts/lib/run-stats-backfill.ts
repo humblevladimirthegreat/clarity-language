@@ -1,6 +1,6 @@
 // `npm run run-stats -- --backfill`: the fields of a schema 2 line that the older lines of `full-runs.jsonl` can still
-// give, recovered from the lines themselves, the labeled usage readings, the plan and the git history. Nothing here
-// reads a file: the caller passes the readings, the story's epic and plan phases, and the git helpers (`lineKinds`, a
+// give, recovered from the lines themselves, the labeled usage readings, the plan, the git history and the transcripts. Nothing here
+// reads a file: the caller passes the readings, the story's epic and plan phases, a phase's units, and the git helpers (`lineKinds`, a
 // `rev-list --count`), which default to running git in `repo`.
 import { spawnSync } from "node:child_process";
 
@@ -26,6 +26,8 @@ export type BackfillContext = {
   lineKinds?: (repo: string, from: string, to: string) => Record<string, KindLines> | null;
   /** The commits in `from..to`; null when git cannot count them (default: `git rev-list --count`). */
   revCount?: (repo: string, from: string, to: string) => number | null;
+  /** A phase line's `units` and `conductor_usd`, from its transcripts and its plan at `head_start`; either absent when they cannot be read (default: none). */
+  phaseUnits?: (line: RunLine) => { units?: RunLine["units"]; conductor_usd?: number };
 };
 
 /** The lines with what could be filled, in their order, and how many lines each field was filled on. */
@@ -255,6 +257,11 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
       set("concurrent", n);
       set("exclusive", n === 0);
       set("wall_ms", end - start);
+    }
+    if (role === "phase" && ctx.phaseUnits && (next.units === undefined || next.conductor_usd === undefined)) {
+      const got = ctx.phaseUnits(line);
+      set("units", got.units);
+      set("conductor_usd", got.conductor_usd);
     }
     if (typeof line.head_start === "string" && typeof line.head_end === "string" && line.head_start && line.head_end) {
       if (next.lines === undefined) set("lines", kinds(ctx.repo, line.head_start, line.head_end) ?? undefined);

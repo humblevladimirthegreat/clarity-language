@@ -172,4 +172,13 @@ describe("run stats backfill", () => {
     assert.equal(alone.concurrent, 0);
     assert.equal(alone.exclusive, true);
   });
+
+  it("fills a phase line's units and conductor dollars from its hook, and never overwrites them", () => {
+    const units = [{ id: "A1", workers: 1, cost_usd: 2, output_tokens: 5, model: "claude-opus-5-5" }];
+    const hook: BackfillContext = { ...ctx, readings: [], phaseUnits: () => ({ units, conductor_usd: 1.5 }) };
+    const [phase, planner, kept] = backfill([line("p", 0, 10, { phase: "1" }), line("q", 0, 10, { role: "planner" }), line("r", 0, 10, { phase: "1", conductor_usd: 9 })], hook).lines;
+    assert.deepEqual([phase!.units, phase!.conductor_usd], [units, 1.5]);
+    assert.deepEqual([planner!.units, planner!.conductor_usd], [undefined, undefined]);
+    assert.deepEqual([kept!.units, kept!.conductor_usd], [units, 9]);
+  });
 });

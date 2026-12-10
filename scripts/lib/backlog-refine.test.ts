@@ -245,7 +245,7 @@ describe("backlog-refine: the report", () => {
     });
     const lines = report();
     const sizes = sectionOf(lines, "size against spent").map((l) => l.replace(/\s+/g, " "));
-    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 2 phases, 3.5 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
+    assert.deepEqual(sizes, ["epic e.md (p1)", " a done size 2 spent 3 units in 2 phases, 3.5 points", " b todo size 3", "lone stories", " c done size none spent unknown"]);
     assert.equal(lines.at(-1), "opportunities: none");
   });
 });

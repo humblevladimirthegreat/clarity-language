@@ -16,6 +16,7 @@ import {
   refillFront,
   refillId,
   refillPlanText,
+  refillUnits,
   refillRefusal,
   refillStoriesOf,
   setsPriorityByRule,
@@ -183,6 +184,11 @@ describe("backlog-standing: the epic", () => {
     assert.equal(plan.digest?.reserved, "*Reserved:* `AGENTS.md`.");
     assert.throws(() => refillPlanText("x.md", "# x\n", "x-refill", "2026-12-05"), /no `## Refill` section/);
   });
+
+  it("sizes a refill by its plan's units, and gives null for an epic with no refill plan", () => {
+    assert.equal(refillUnits("opt.md", epicText("opt.md", STANDING)), 2);
+    assert.equal(refillUnits("x.md", "# x\n"), null);
+  });
 });
 
 describe("backlog-standing: next passes a standing epic over", () => {
@@ -275,9 +281,9 @@ describe("backlog-standing: next passes a standing epic over", () => {
   });
 
   it("builds the writer's refill front matter", () => {
-    assert.deepEqual(refillFront("opt"), { status: "todo", epic: null, standing: "opt.md", priority: null, after: [], related: [], size: 1, defer_until: null, kind: "refill" });
+    assert.deepEqual(refillFront("opt"), { status: "todo", epic: null, standing: "opt.md", priority: null, after: [], related: [], size: null, defer_until: null, kind: "refill" });
     assert.equal("cloud" in refillFront("opt"), false);
-    assert.deepEqual(refillFileFront("opt"), { epic: null, standing: "opt.md", after: [], related: [], size: 1, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
+    assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], size: 2, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
   });
 });
 

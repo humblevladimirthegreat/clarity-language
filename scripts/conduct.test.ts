@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { PLANS_ACTIVE_DIR, PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
 import { buildPrompt, claudeArgs, claudeEnv, finishOutput, helpText, isLastPhase, parseArgs, parseResult, planFields, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { conductorUsd } from "./lib/session-agents.ts";
+import { phaseUnitIds } from "./lib/run-queue-state.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -215,6 +217,22 @@ describe("conduct run record", () => {
     assert.deepEqual(planFields(TWO, "P9"), {});
     const consolidated = TWO.replace(/^- \*\*P1[^\n]*\n(?: [^\n]*\n)*/m, "");
     assert.deepEqual(planFields(consolidated, "P2"), { phase_index: 2, units_planned: 1 });
+  });
+
+  it("names a phase's unit ids, wave then tail, and none for a phase the plan does not list", () => {
+    assert.deepEqual(phaseUnitIds(TWO, "P1"), ["A1", "A2"]);
+    assert.deepEqual(phaseUnitIds(TWO, "2"), ["B1"]);
+    assert.deepEqual(phaseUnitIds(TWO.replace("Units: B1.", "Units: B1. Tail: B2."), "P2"), ["B1", "B2"]);
+    assert.deepEqual(phaseUnitIds(TWO, "P9"), []);
+  });
+
+  it("gives the conductor's own dollars only when the session and every subagent are priced", () => {
+    const agent = (cost_usd: number | null) => ({ type: "worker", count: 1, cost_usd, output_tokens: 0, model: null });
+    assert.deepEqual(conductorUsd(5, [agent(1.5), agent(2)]), { conductor_usd: 1.5 });
+    assert.deepEqual(conductorUsd(5, []), { conductor_usd: 5 });
+    assert.deepEqual(conductorUsd(5, [agent(1), agent(null)]), {});
+    assert.deepEqual(conductorUsd(undefined, [agent(1)]), {});
+    assert.deepEqual(conductorUsd(5, undefined), {});
   });
 });
 

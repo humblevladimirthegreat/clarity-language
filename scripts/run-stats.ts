@@ -1,5 +1,5 @@
 /**
- * What the runs cost: dollars, 7-day points, dollars per phase and per line, overhead and outcomes, from
+ * What the runs cost: dollars, 7-day points, dollars per phase, per unit and per line, overhead and outcomes, from
  * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`.
  *
  *   npm run run-stats                                  every line
@@ -20,11 +20,13 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
-import { readRunLines, type RunLine } from "./lib/full-runs-line.ts";
-import { planPhases } from "./lib/run-queue-state.ts";
+import { phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
+import { phaseUnitIds, planPhases } from "./lib/run-queue-state.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
 import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
+import { agentsByType, conductorUsd, sessionSubagents, unitCosts } from "./lib/session-agents.ts";
 import { readHeavyRuns } from "./lib/token-report-story.ts";
+import { planAt } from "./lib/token-report-unit-shape.ts";
 import { history } from "./lib/usage-window-deltas.ts";
 
 const argv = process.argv.slice(2);
@@ -64,6 +66,10 @@ function format(s: RunStats): string[] {
     for (const [k, r] of Object.entries(ld.byKind)) out.push(`lines added, ${k}: ${kind(r)}`);
   } else out.push("lines added: none");
   if (ld.missing) out.push(`lines with no line counts: ${ld.missing}`);
+  for (const [model, p] of Object.entries(s.perPlannedUnit)) out.push(`dollars per planned unit, ${model}: ${dollars(p.perUnit)} (${p.units} units in ${p.phases} phases, ${dollars(p.dollars)})`);
+  for (const [model, u] of Object.entries(s.unitCosts))
+    out.push(`unit dollars, ${model}: ${u.units} units, mean ${dollars(u.mean)}, median ${dollars(u.median)}, p90 ${dollars(u.p90)}, ${u.continued} continued`);
+  for (const [model, c] of Object.entries(s.conductors)) out.push(`conductor dollars per phase, ${model}: ${dollars(c.perPhase)} (${c.phases} phases)`);
   for (const f of s.forecasts) out.push(`forecast ${f.run} ${f.phase ?? f.step}: ${points(f.budget)} planned, ${points(f.actual)} actual`);
   for (const [role, counts] of Object.entries(s.outcomes).sort(([a], [b]) => a.localeCompare(b))) {
     const parts = Object.entries(counts)
@@ -75,7 +81,7 @@ function format(s: RunStats): string[] {
 }
 
 /** The fields `--backfill` reports, in the order of the schema. */
-const BACKFILL_FIELDS = ["schema", "role", "phase", "phase_index", "story", "epic", "run_id", "step", "usage", "points_7d", "points_5h", "concurrent", "exclusive", "wall_ms", "lines", "commits"];
+const BACKFILL_FIELDS = ["schema", "role", "phase", "phase_index", "story", "epic", "run_id", "step", "usage", "points_7d", "points_5h", "concurrent", "exclusive", "wall_ms", "lines", "commits", "units", "conductor_usd"];
 /** The day from which every line should carry `role`, `story` and `usage`: the backfill reports those still without. */
 const SCHEMA_2_SINCE = "2026-12-08";
 
@@ -111,6 +117,20 @@ function gitPlanPhases(root: string, story: string): string[] | undefined {
   }
 }
 
+/**
+ * A phase line's `units` (its plan at `head_start`, its workers from its transcripts) and `conductor_usd`; each absent
+ * when the transcripts, the plan or the phase cannot be found.
+ */
+function linePhaseUnits(root: string, line: RunLine): { units?: RunLine["units"]; conductor_usd?: number } {
+  const subs = sessionSubagents(line.session, root);
+  if (!subs) return {};
+  const label = phaseLabel(line.phase);
+  const plan = typeof line.head_start === "string" && line.head_start && label ? planAt(root, line.head_start, line.proposal) : null;
+  const ids = plan && label ? phaseUnitIds(plan.text, label) : [];
+  const conductor = conductorUsd(line.cost_usd, agentsByType(subs)).conductor_usd;
+  return { ...(ids.length ? { units: unitCosts(subs, ids) } : {}), ...(typeof conductor === "number" ? { conductor_usd: conductor } : {}) };
+}
+
 /** `--backfill [--write]`: the counts per field, and with `--write` the file rewritten (its old copy kept as `.bak`). */
 function runBackfill(root: string): void {
   const state = join(root, "tmp", "state");
@@ -136,6 +156,7 @@ function runBackfill(root: string): void {
     repo: root,
     storyEpic: (s) => storyEpic(root, s),
     planPhases: (s) => gitPlanPhases(root, s),
+    phaseUnits: (line) => linePhaseUnits(root, line),
   });
   for (const f of BACKFILL_FIELDS) console.log(`${f}: ${filled[f] ?? 0} of ${lines.length} lines`);
   const recent = out.filter((l) => typeof l.start === "string" && l.start >= SCHEMA_2_SINCE);

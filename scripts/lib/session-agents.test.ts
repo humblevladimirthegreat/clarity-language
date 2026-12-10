@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { sessionAgents } from "./session-agents.ts";
+import { sessionAgents, unitCosts, type PricedSubagent } from "./session-agents.ts";
 
 const MAIN_ROOT = "/work/fake-repo";
 const at = "2026-01-01T10:00:00.000Z";
@@ -63,5 +63,18 @@ describe("sessionAgents", () => {
 
   it("gives undefined for a session in no project folder", () => {
     assert.equal(sessionAgents("nope", MAIN_ROOT, projects), undefined);
+  });
+});
+
+describe("unitCosts", () => {
+  const sub = (desc: string, usd: number | null, model: string, parent: string | null = null): PricedSubagent => ({ type: "worker", desc, parent, usd, output: 10, model });
+  const subs = [sub("X1 the rows", 1, "claude-opus-4"), sub("X1-B the rest of the rows", 0.5, "claude-opus-4"), sub("X12 other", 9, "claude-opus-4"), sub("Y1 tail", null, "claude-fable-5"), sub("X1 a worker's own helper", 7, "claude-haiku-4", "a1")];
+
+  it("sums each unit's own workers, continuations included, and leaves out other units and nested subagents", () => {
+    assert.deepEqual(unitCosts(subs, ["X1", "Y1", "Z1"]), [
+      { id: "X1", workers: 2, cost_usd: 1.5, output_tokens: 20, model: "claude-opus-4" },
+      { id: "Y1", workers: 1, cost_usd: null, output_tokens: 10, model: "claude-fable-5" },
+      { id: "Z1", workers: 0, cost_usd: null, output_tokens: 0, model: null },
+    ]);
   });
 });

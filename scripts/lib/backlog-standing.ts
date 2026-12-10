@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
+import { phaseUnits, planPhases } from "./run-queue-state.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -239,14 +240,29 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
   return null;
 }
 
-/** The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming it. */
-export function refillFileFront(epic: string): Omit<StoryFile, "id" | "body" | "done"> {
-  return { epic: null, standing: md(epic), after: [], related: [], size: 1, defer_until: null, kind: REFILL_KIND };
+/**
+ * The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming
+ * it, and `size`, the units of its refill plan (`refillUnits`).
+ */
+export function refillFileFront(epic: string, size: number | null = null): Omit<StoryFile, "id" | "body" | "done"> {
+  return { epic: null, standing: md(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
+}
+
+/** The units of every phase of epic `epic`'s refill plan (`refillPlanText`); null when it has no `## Refill` section or names no unit. */
+export function refillUnits(epic: string, epicText: string): number | null {
+  let text;
+  try {
+    text = refillPlanText(epic, epicText, "refill", "today");
+  } catch {
+    return null;
+  }
+  const units = planPhases(text).reduce((sum, p) => sum + phaseUnits(p), 0);
+  return units > 0 ? units : null;
 }
 
 /** A refill story of standing epic `epic` as the backlog reads one just written: `refillFileFront`, `todo`, with no priority. */
-export function refillFront(epic: string): StoryFront {
-  return { status: "todo", priority: null, ...refillFileFront(epic) };
+export function refillFront(epic: string, size: number | null = null): StoryFront {
+  return { status: "todo", priority: null, ...refillFileFront(epic, size) };
 }
 
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */

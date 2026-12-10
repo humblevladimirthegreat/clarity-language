@@ -18,7 +18,7 @@ import { CHARS_PER_TOKEN } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 /** The plan `proposal` at commit `sha`, with its repo path, or null when neither plan folder holds it there. */
-function planAt(root: string, sha: string, proposal: string): { path: string; text: string } | null {
+export function planAt(root: string, sha: string, proposal: string): { path: string; text: string } | null {
   for (const dir of PLAN_DIRS) {
     const path = `${dir}/${proposal}`;
     const r = spawnSync("git", ["show", `${sha}:${path}`], { cwd: root, encoding: "utf8" });

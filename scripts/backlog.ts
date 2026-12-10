@@ -432,7 +432,11 @@ function showLines(backlog: Backlog, id: string): string[] {
   for (const [story, staged] of Object.entries(record.staged)) out.push(`  staged   ${story} ${p(staged.value)}, set by ${setBy(staged)}`);
   if (state.takenUp) out.push(`  taken up ${state.takenUp}`);
   if (state.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
-  if (state.costs?.length) out.push(`  spent    ${new Set(state.costs.map((c) => c.phase)).size} phases`);
+  if (state.costs?.length) {
+    const units = state.costs.reduce((sum, c) => sum + c.units, 0);
+    const phases = new Set(state.costs.map((c) => c.phase)).size;
+    out.push(`  spent    ${units} unit${units === 1 ? "" : "s"} in ${phases} phase${phases === 1 ? "" : "s"}`);
+  }
   if (state.merge) out.push(`  merge    ${state.merge}`);
   if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
   if (state.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);

@@ -135,7 +135,7 @@ describe("backlog files: a story file", () => {
       [{ epic: null, related: [1, 2] }, "`related` must be a list of story ids"],
       [{ epic: null, supersedes: "b" }, "`supersedes` must be a list of story ids"],
       [{ epic: null, from: 3 }, "`from` must be a story id or null"],
-      [{ epic: null, size: -1 }, "`size` must be a number of phases or null"],
+      [{ epic: null, size: -1 }, "`size` must be a number of units or null"],
       [{ epic: null, defer_until: "2027-1-1" }, "`defer_until` must be an ISO date or null"],
       [{ epic: null, reload: "yes" }, "`reload` must be true or false, or left out"],
       [{ epic: null, cloud: 1 }, "`cloud` must be true or false, or left out"],
@@ -145,7 +145,7 @@ describe("backlog files: a story file", () => {
       [{ epic: null, standing: "opt" }, "standing must be an epic file name"],
       [{ epic: null, audit: "never" }, "`audit` must be one of auto, review, or left out"],
       [{ epic: null, opportunity: "Slow Verify" }, "`opportunity` must be a ledger cause key, or left out"],
-      [{ epic: 1, size: "big" }, "`epic` must be an epic's file name or null; `size` must be a number of phases or null"],
+      [{ epic: 1, size: "big" }, "`epic` must be an epic's file name or null; `size` must be a number of units or null"],
     ];
     for (const [front, message] of cases) assert.equal(problem(front), message, JSON.stringify(front));
     assert.equal(problem({ epic: null, from: null }), "");
