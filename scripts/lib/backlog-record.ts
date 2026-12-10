@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 
-import { priorityProblem } from "./backlog.ts";
+import { priorityProblem } from "./backlog-schemas.ts";
 import { lifeSchema } from "./run-queue-life.ts";
 
 /** Who may write the store: a person at the CLI, the runner UI, an agent, the runner, the runner for a carryover story, the auditor, the watcher. */

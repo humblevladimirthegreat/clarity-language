@@ -38,7 +38,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, priorityProblem, readStory, readStoryState, setEpicPriority, setStoryPriority, setStorySkipRetro } from "./lib/backlog.ts";
+import { loadBacklog, readStory, readStoryState, setEpicPriority, setStoryPriority, setStorySkipRetro } from "./lib/backlog.ts";
+import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";

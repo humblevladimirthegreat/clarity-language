@@ -10,7 +10,8 @@
 // minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
 // this file comes in through `WatchDeps`, so tests need no network.
 import type { RunCheckout } from "./checkouts.ts";
-import { loadBacklog, parseStoryText, stateFileSchema, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { loadBacklog, parseStoryText, type Story, type StoryState, storyFront, type StoryStatus } from "./backlog.ts";
+import { stateFileSchema } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, remoteTip } from "./run-queue-procs.ts";
