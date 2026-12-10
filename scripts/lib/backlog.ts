@@ -17,6 +17,9 @@ import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, RE
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, validateFiles } from "./backlog-files.ts";
 import { recordsOf } from "./backlog-store-for.ts";
+import { blockers } from "./backlog-blockers.ts";
+import type { BacklogRecords } from "./backlog-commands.ts";
+import type { Park } from "./backlog-schemas.ts";
 import type { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
@@ -131,6 +134,8 @@ export type Backlog = {
   unparsed: string[];
   /** Today's ISO date, for `defer_until`. */
   today: string;
+  /** The store's records the stories and epics were joined with, for their parks; left out, nothing is parked in the store. */
+  records?: BacklogRecords;
 };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -316,6 +321,7 @@ export function loadBacklog(root: string): Backlog {
   for (const { subject, problem } of bad) backlog.problems.push(`${subject.kind} \`${subject.id}\`: its record does not parse: ${problem}`);
   for (const file of files.legacy) backlog.problems.push(`\`${file}\`: holds state that is the store's now (a story file's ${LEGACY_KEYS.map((key) => `\`${key}\``).join(", ")}, an epic's **Priority:** line); take it out of the file`);
   backlog.unparsed.push(...unread);
+  backlog.records = records;
   return backlog;
 }
 
@@ -386,6 +392,21 @@ export function storyParked(root: string, id: string): boolean {
   return existsSync(file) && parseStoryFile(id, readFileSync(file, "utf8"), false).file.parked === true;
 }
 
+/** The unanswered decisions of `park`, as a block's count. */
+const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.answer === undefined).length} open decisions`;
+
+/**
+ * The blocks the store's parks give `story`: its own park and its epic's, each unless lifted, read through `blockers`.
+ * A story with no record is blocked by its epic's park alone.
+ */
+function parkBlocks(backlog: Backlog, story: Story): string[] {
+  const epicFile = story.epic === null ? null : md(story.epic);
+  const epic = epicFile === null ? null : (backlog.records?.epics[epicFile] ?? null);
+  const record = backlog.records?.stories[story.id];
+  const found = record ? blockers(record, epic) : story.status !== "done" && epic?.park !== undefined && epic.park.lifted === undefined ? [{ kind: "parked" as const, on: "epic" as const, park: epic.park }] : [];
+  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${epicFile} parked: ${openDecisions(b.park)}`]));
+}
+
 /**
  * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block as a reason in the shape of the
  * `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`, `epic in refining/`).
@@ -402,6 +423,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   }
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
   if (story.parked) blocks.push(PARKED_BLOCK);
+  blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
     const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
     if (epic.folder === null) blocks.push(`epic ${epic.name} not found`);
@@ -420,13 +442,13 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
 /**
  * The stop the status views show for `story`: its state's stop, or null for a story parked before planning whose
  * readiness now holds, since `next` takes it again with no `--resume` (docs/meta/procedures/queues.md#a-parked-story),
- * and for one parked mid-run whose `parked` flag is gone, since the runner's next pick takes it up: the views then show
- * it as going on at its phase. One parked mid-run keeps its stop while the flag stays.
+ * and for one parked mid-run whose `parked` flag is gone and whose `blockers` hold no park, since the runner's next pick
+ * takes it up: the views then show it as going on at its phase. One parked mid-run keeps its stop while either stays.
  */
 export function shownStop(backlog: Backlog, story: Story, state: StoryState): StoryState["stop"] | null {
   if (!state.stop) return null;
   if (state.stop.parked && story.status === "todo" && readiness(backlog, story).ready) return null;
-  if (state.stop.parked && story.status !== "todo" && !story.parked) return null;
+  if (state.stop.parked && story.status !== "todo" && !story.parked && parkBlocks(backlog, story).length === 0) return null;
   return state.stop;
 }
 

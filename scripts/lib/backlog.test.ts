@@ -27,7 +27,9 @@ import {
   validate,
 } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
+import type { Park } from "./backlog-schemas.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
@@ -311,6 +313,49 @@ describe("backlog: readiness", () => {
     const b = checkout([story("p", { parked: true }), lone("l", { parked: true })]);
     assert.ok(blocksOf(b, "p").includes(PARKED_BLOCK));
     assert.ok(blocksOf(b, "l").includes(PARKED_BLOCK));
+  });
+
+  /** `b`'s backlog read again once `change` has edited the records of its store. */
+  function reseeded(b: Backlog, change: (records: { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord> }) => void): Backlog {
+    const records = structuredClone(storeFor(b.root).all());
+    change(records);
+    seedDump(b.root, records);
+    const again = loadBacklog(b.root);
+    again.today = b.today;
+    return again;
+  }
+
+  const PARK: Park = { at: SEED_AT, by: "planner", decisions: [{ n: 1, text: "Which one?", recommendation: null, confidence: null }, { n: 2, text: "And then?", recommendation: "this", confidence: "high" }] };
+
+  it("holds every story of a parked epic back while the epic is in ready/, and none once the park goes", () => {
+    const b = checkout([story("a"), story("b"), story("c", { epic: "f.md" }), lone("l")], [epic("e.md", "**Priority:** 1\n"), epic("f.md", "**Priority:** 1\n")]);
+    const parked = reseeded(b, (records) => {
+      records.epics["e.md"] = { ...records.epics["e.md"]!, park: PARK };
+    });
+    assert.deepEqual(parked.epics.get("e.md")?.folder, "ready");
+    assert.deepEqual(blocksOf(parked, "a"), ["epic e.md parked: 2 open decisions"]);
+    assert.deepEqual(blocksOf(parked, "b"), ["epic e.md parked: 2 open decisions"]);
+    assert.deepEqual(blocksOf(parked, "c"), []);
+    assert.deepEqual(blocksOf(parked, "l"), []);
+    assert.notEqual(next(parked).story?.id, "a");
+    const freed = reseeded(parked, (records) => {
+      delete records.epics["e.md"]!.park;
+    });
+    assert.deepEqual(blocksOf(freed, "a"), []);
+    assert.deepEqual(blocksOf(freed, "b"), []);
+  });
+
+  it("holds a story with a park back by its open decisions, and not once the park is lifted", () => {
+    const b = checkout([story("p"), lone("l"), story("q")]);
+    const answer = { text: "That one.", accepted: false, at: SEED_AT };
+    const parked = reseeded(b, (records) => {
+      records.stories["p"]!.life = { ...records.stories["p"]!.life, park: { ...PARK, decisions: [{ ...PARK.decisions[0]!, answer }, PARK.decisions[1]!] } } as StoryRecord["life"];
+      records.stories["l"]!.life = { ...records.stories["l"]!.life, park: PARK } as StoryRecord["life"];
+      records.stories["q"]!.life = { ...records.stories["q"]!.life, park: { ...PARK, decisions: PARK.decisions.map((d) => ({ ...d, answer })), lifted: SEED_AT } } as StoryRecord["life"];
+    });
+    assert.deepEqual(blocksOf(parked, "p"), ["parked: 1 open decisions"]);
+    assert.deepEqual(blocksOf(parked, "l"), ["parked: 2 open decisions"]);
+    assert.deepEqual(blocksOf(parked, "q"), []);
   });
 
 
