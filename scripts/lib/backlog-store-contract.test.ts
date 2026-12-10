@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { after, afterEach, beforeEach, describe, it } from "node:test";
 
 import { backlogRules } from "./backlog-commands.ts";
+import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, storeContract } from "./backlog-store-contract.ts";
 import { createStore, memoryStore, openStore, type StoreDump, StoreRecordError, type StoreRules, STORE_VERSION } from "./backlog-store.ts";
 
@@ -13,7 +14,7 @@ const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, event
 /** A new folder for one database file, removed by its caller. */
 const tempFolder = (): string => mkdtempSync(join(tmpdir(), "backlog-store-contract-"));
 
-describe("the backlog store, on a database file and in memory", () => {
+describe("the backlog store, on a database file, in memory and on a branch file", () => {
   const folders: string[] = [];
   after(() => {
     for (const folder of folders) rmSync(folder, { recursive: true, force: true });
@@ -26,6 +27,12 @@ describe("the backlog store, on a database file and in memory", () => {
   });
 
   storeContract("in memory", (now) => memoryStore(backlogRules, null, { now }));
+
+  storeContract("on a branch file", (now) => {
+    const folder = tempFolder();
+    folders.push(folder);
+    return createBranchStore(join(folder, "run-state", "record.json"), null, { now });
+  });
 });
 
 describe("a database file that holds a record its status does not allow", () => {

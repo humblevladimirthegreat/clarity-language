@@ -105,6 +105,16 @@ export function runStateDir(root: string, name: string): string {
   return join(root, RUN_STATE_DIR, name.replace(/\.md$/, ""));
 }
 
+/** Story `id`'s record file on its run branch: the store a cloud session reads and writes, as one JSON dump. */
+export function runRecordFile(root: string, id: string): string {
+  return join(runStateDir(root, id), "record.json");
+}
+
+/** Story `id`'s log file on its run branch: the last lines of its cloud session's runner log. */
+export function runLogFile(root: string, id: string): string {
+  return join(runStateDir(root, id), "cloud.log");
+}
+
 /** Whether repo-relative `rel` is an editor note: under `docs/meta/`, `docs/backlog/` or `docs/plans/`. */
 export function isEditorNote(rel: string): boolean {
   const path = slash(rel);
