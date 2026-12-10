@@ -51,14 +51,13 @@ export function mergeProgress(step: MergeStep | undefined): number {
 }
 
 /**
- * What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, a
- * cloud run's log, how many stops were recorded, and the carryover story the planner handed back.
+ * What every status keeps from the story's history: the steps' usage, the claude sessions, when it was taken up, how
+ * many stops were recorded, and the carryover story the planner handed back.
  */
 const history = {
   spent: z.array(stepCostSchema).optional(),
   sessions: z.array(z.string()).optional(),
   takenUp: z.string().optional(),
-  cloudLog: z.array(z.string()).optional(),
   stops: z.number().optional(),
   carryover: z.string().optional(),
 };
@@ -265,10 +264,10 @@ function defined<T extends object>(value: T): T {
 export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean; carryover?: string | undefined }): StoryRun<Planned> {
   const first = plan.phases[0];
   if (first === undefined) throw new Error(`${run.id}: a plan with no phase`);
-  const { spent, sessions, takenUp, cloudLog, stops, stop, held } = run.life;
+  const { spent, sessions, takenUp, stops, stop, held } = run.life;
   const carryover = plan.carryover ?? run.life.carryover;
   const trimmed = run.life.status === "planned" ? run.life.trimmed : undefined;
-  const kept = defined({ spent, sessions, takenUp, cloudLog, stops, carryover, stop, held, trimmed });
+  const kept = defined({ spent, sessions, takenUp, stops, carryover, stop, held, trimmed });
   return withLife(run, { ...kept, status: "planned", phases: [...plan.phases], phase: first, rest: false, ...(plan.small ? { small: true } : {}) });
 }
 
@@ -381,11 +380,6 @@ export function addSpent<L extends Life>(run: StoryRun<L>, entry: SpentEntry, wr
 export function addSession<L extends Life>(run: StoryRun<L>, session: string): StoryRun<L> {
   if (run.life.sessions?.includes(session)) return run;
   return withLife(run, { ...run.life, sessions: [...(run.life.sessions ?? []), session] });
-}
-
-/** A runner log line added to `run`'s `cloudLog`, which keeps the last `max`. */
-export function addCloudLog<L extends Life>(run: StoryRun<L>, line: string, max: number): StoryRun<L> {
-  return withLife(run, { ...run.life, cloudLog: [...(run.life.cloudLog ?? []), line].slice(-max) });
 }
 
 // ---------------------------------------------------------------------------

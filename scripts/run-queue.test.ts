@@ -1776,7 +1776,7 @@ describe("run-queue commands", () => {
       tr.copyLine("one");
       tr.copyLine("two");
       const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });
-      assert.equal(record?.life.cloudLog, undefined);
+      assert.ok(!Object.hasOwn(record?.life ?? {}, "cloudLog"));
       assert.deepEqual(store.events().map((e) => e.command.kind), ["taken-up"]);
       const file = join(runStateDir(w.deps.worktree("alpha"), "alpha"), "cloud.log");
       assert.ok(!existsSync(file), "the lines wait until a flush");

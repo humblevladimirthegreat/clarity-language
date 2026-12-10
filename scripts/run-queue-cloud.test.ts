@@ -172,7 +172,7 @@ describe("run-queue single story on its branch file", () => {
     const own = [recordPath(w, "alpha"), logPath(w, "alpha")];
     assert.deepEqual(committed(w, "alpha"), [own, own, own, own]);
     assert.ok(w.git.filter(({ args }) => args[0] === "push").every(({ args }) => args.join(" ") === "push origin run/alpha"));
-    assert.ok(!w.store.events().some((e) => e.command.kind === "cloud-log-added"));
+    assert.ok(!w.store.events().some((e) => (e.command.kind as string) === "cloud-log-added"));
   });
 
   it("commits and pushes the record file at a stop, and exits 3", async () => {
@@ -241,6 +241,6 @@ describe("run-queue single story on its branch file", () => {
     assert.equal(kept.at(-1), "old 299");
     assert.ok(!log.includes("old 0"));
     assert.ok(committed(w, "alpha").at(-1)!.includes(logPath(w, "alpha")), "the last commit holds the log");
-    assert.equal(w.story("alpha").cloudLog, undefined, "and the record holds none of it");
+    assert.ok(!Object.hasOwn(w.story("alpha"), "cloudLog"), "and the record holds none of it");
   });
 });

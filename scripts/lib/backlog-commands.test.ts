@@ -151,12 +151,6 @@ describe("each command", () => {
     assert.deepEqual(lifeOf(at, "s"), { status: "todo", takenUp: T0 });
   });
 
-  it("keeps the last lines of a cloud run's log", () => {
-    let at = apply(of({ s: rec(running) }), { kind: "cloud-log-added", id: "s", lines: ["a", "b"], max: 3 });
-    at = apply(at, { kind: "cloud-log-added", id: "s", lines: ["c", "d"], max: 3 });
-    assert.deepEqual(lifeOf(at, "s"), { ...running, cloudLog: ["b", "c", "d"] });
-  });
-
   it("sets a story's and an epic's priority, to a number or to none", () => {
     let at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 2 }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
@@ -298,7 +292,6 @@ const samples: Sample = (() => {
     stopped: { from: story(todo), command: { kind: "stopped", id: "s", reason: "r" } },
     "stop-cleared": { from: story({ ...todo, stops: 1, stop: { reason: "r", at: T0 } }), command: { kind: "stop-cleared", id: "s" } },
     "taken-up": { from: story(todo), command: { kind: "taken-up", id: "s", at: AT } },
-    "cloud-log-added": { from: story(running), command: { kind: "cloud-log-added", id: "s", lines: ["l"], max: 10 } },
     "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" } },
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
@@ -430,7 +423,7 @@ describe("the copy of a cloud story's branch", () => {
   const copy = (tip: string, life: Life): Command => ({ kind: "cloud-copied", id: "s", tip, life });
 
   it("sets the run fields whole, and keeps the priority, `skipRetro`, the staged priorities and the rest of `cloud`", () => {
-    const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, cloudLog: ["a line"], spent: [step("plan", "runner-1")] };
+    const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, spent: [step("plan", "runner-1")] };
     const cloud: Cloud = { ...fired, tip: "old111", copied: T0, stop: "a stop", landing: "merged" };
     const at = apply(of({ s: rec(store, { priority, skipRetro: true, staged, cloud }), b: rec(planned) }), copy("new222", branch), "watcher", LATER);
     assert.deepEqual(at.stories.s, rec(branch, { priority, skipRetro: true, staged, cloud: { ...cloud, tip: "new222", copied: LATER } }));

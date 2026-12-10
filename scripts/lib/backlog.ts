@@ -27,7 +27,7 @@ export const STORY_AUDITS: readonly StoryAudit[] = ["auto", "review"];
 /** A story's links: `after` blocks (a story of any epic); `related` and `supersedes` never block; `from` names the story a carryover came from. */
 export type StoryLinks = { after: string[]; related: string[]; supersedes?: string[]; from?: string | null };
 
-/** The frontmatter of a story file. Keys outside the model are kept, after the model's own, when the file is written. */
+/** The frontmatter of a story file, with its status and priority: the model's keys, and no other. */
 export type StoryFront = StoryLinks & {
   status: StoryStatus;
   /** The epic's file name (`name.md`), or null for a lone story. */
@@ -41,7 +41,7 @@ export type StoryFront = StoryLinks & {
   /** `true` has the runner reload on its new code after this story merges; left out otherwise. */
   reload?: boolean;
   /** `true` marks the story safe to run in a cloud session (`cloud-runs.md#a-story-in-the-cloud`); left out, the cloud launch refuses it. */
-  cloud?: boolean;
+  cloud?: boolean | undefined;
   /**
    * `true` marks a story whose change reaches across much of the repo (`backlog.md#stories`): the runner starts it only
    * with `parallel` at 1 and no other story under way, and starts no other story beside it; left out otherwise.
@@ -57,12 +57,11 @@ export type StoryFront = StoryLinks & {
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
   kind?: string | undefined;
   /** A refill story's standing epic, its file name (e.g. `optimization.md`); left out on every other story. */
-  standing?: string;
+  standing?: string | undefined;
   /** Whether the story may run unattended (`auto`) or waits for the user's review first. */
   audit?: StoryAudit;
   /** The optimization ledger's cause key the story acts on. */
   opportunity?: string | undefined;
-  [extra: string]: unknown;
 };
 
 /**
@@ -112,8 +111,6 @@ export type StoryState = {
    * stories under way, kept across a reload and `--resume`, so a hold points to a story taken up earlier.
    */
   takenUp?: string | undefined;
-  /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
-  cloudLog?: string[] | undefined;
 };
 
 /**
@@ -137,10 +134,6 @@ export type Backlog = {
 };
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
-const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-/** A cause key of the optimization ledger: an H3 of its `## Opportunities`, lowercase words joined by `-`. */
-const CAUSE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // ---------------------------------------------------------------------------
 // Story files
@@ -160,45 +153,6 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
   }
   if (!front || typeof front !== "object" || Array.isArray(front)) throw new Error("frontmatter is not a JSON object");
   return { front: front as Record<string, unknown>, body: src.slice(close + 5) };
-}
-
-/**
- * Checks a frontmatter object against the story model, filling a left-out link list with `[]`; throws an Error naming
- * the first problem. These hand checks, and `StoryFront`'s index signature, stay beside `parseStoryFile` because the
- * watcher of a cloud run reads the run branch's story file with them, and that file still holds its status and priority.
- */
-export function storyFront(raw: Record<string, unknown>): StoryFront {
-  const fail = (what: string): never => {
-    throw new Error(what);
-  };
-  const status = raw.status;
-  if (!STORY_STATUSES.includes(status as StoryStatus)) fail(`status \`${String(status)}\` is not one of ${STORY_STATUSES.join(", ")}`);
-  if (raw.epic !== null && (typeof raw.epic !== "string" || !raw.epic.trim())) fail("`epic` must be an epic's file name or null");
-  if (raw.priority !== null && !(typeof raw.priority === "number" && Number.isFinite(raw.priority))) fail("`priority` must be a number or null");
-  for (const key of ["after", "related"] as const) if (raw[key] !== undefined && !isStringArray(raw[key])) fail(`\`${key}\` must be a list of story ids`);
-  if (raw.supersedes !== undefined && !isStringArray(raw.supersedes)) fail("`supersedes` must be a list of story ids");
-  if (raw.from !== undefined && raw.from !== null && typeof raw.from !== "string") fail("`from` must be a story id or null");
-  if (raw.size !== undefined && raw.size !== null && !(typeof raw.size === "number" && raw.size >= 0)) fail("`size` must be a number of phases or null");
-  if (raw.defer_until !== undefined && raw.defer_until !== null && !(typeof raw.defer_until === "string" && ISO_DATE.test(raw.defer_until))) fail("`defer_until` must be an ISO date or null");
-  if (raw.reload !== undefined && typeof raw.reload !== "boolean") fail("`reload` must be true or false, or left out");
-  if (raw.cloud !== undefined && typeof raw.cloud !== "boolean") fail("`cloud` must be true or false, or left out");
-  if (raw.global !== undefined && typeof raw.global !== "boolean") fail("`global` must be true or false, or left out");
-  if (raw.skipRetro !== undefined && typeof raw.skipRetro !== "boolean") fail("`skipRetro` must be true or false, or left out");
-  if (raw.parked !== undefined && raw.parked !== true) fail("`parked` must be true, or left out");
-  if (raw.kind !== undefined && !(typeof raw.kind === "string" && raw.kind.trim())) fail("`kind` must be a kind's name, or left out");
-  if (raw.standing !== undefined && !(typeof raw.standing === "string" && raw.standing.endsWith(".md"))) fail("standing must be an epic file name");
-  if (raw.audit !== undefined && !STORY_AUDITS.includes(raw.audit as StoryAudit)) fail(`\`audit\` must be one of ${STORY_AUDITS.join(", ")}, or left out`);
-  if (raw.opportunity !== undefined && !(typeof raw.opportunity === "string" && CAUSE_KEY.test(raw.opportunity))) fail("`opportunity` must be a ledger cause key, or left out");
-  return {
-    ...raw,
-    status: status as StoryStatus,
-    epic: raw.epic as string | null,
-    priority: raw.priority as number | null,
-    after: (raw.after as string[] | undefined) ?? [],
-    related: (raw.related as string[] | undefined) ?? [],
-    size: (raw.size as number | null | undefined) ?? null,
-    defer_until: (raw.defer_until as string | null | undefined) ?? null,
-  };
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */

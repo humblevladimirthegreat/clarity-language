@@ -27,7 +27,6 @@ import {
   whoSchema,
 } from "./backlog-record.ts";
 import {
-  addCloudLog,
   addCost,
   addFinished,
   addSession,
@@ -107,7 +106,6 @@ export const commandSchema = z.discriminatedUnion("kind", [
   /** An open story taken up by the runner, with the order stamp `at`; a story taken up before keeps its stamp. */
   z.strictObject({ kind: z.literal("taken-up"), id, at: z.iso.datetime() }),
   /** A cloud run's log lines, of which the story keeps the last `max`. */
-  z.strictObject({ kind: z.literal("cloud-log-added"), id, lines: z.array(z.string()).min(1), max: z.number().int().positive() }),
   /** A story's or an epic's priority set, or taken away (`null`). */
   z.strictObject({ kind: z.literal("priority-set"), subject: subjectSchema, value: priorityValueSchema.nullable() }),
   /**
@@ -210,7 +208,6 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
   "stop-cleared": true,
   "taken-up": true,
   removed: true,
-  "cloud-log-added": false,
   "priority-set": false,
   "priority-staged": false,
   "skip-retro-set": false,
@@ -298,8 +295,6 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       return life(c.id, (r) => clearStop(asOpen(r)));
     case "taken-up":
       return life(c.id, (r) => (r.life.takenUp !== undefined ? r : takeUp(asOpen(r), c.at)));
-    case "cloud-log-added":
-      return life(c.id, (r) => c.lines.reduce((run, line) => addCloudLog(run, line, c.max), r));
     case "priority-set": {
       const priority: Priority | null = c.value === null ? null : { value: c.value, by: ctx.by, at: ctx.at };
       const { kind, id: name } = c.subject;

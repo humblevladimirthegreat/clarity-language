@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import {
-  addCloudLog,
   addCost,
   addFinished,
   addSession,
@@ -62,6 +61,10 @@ describe("the lifecycle schema", () => {
     assert.match(issues(raw("s", { status: "running", phases: ["1"] }))[0]!, /^phase: /);
     assert.match(issues(raw("s", { status: "finishing", held: { by: "b", paths: [], why: "drift", at: "2026-12-07" } }))[0]!, /^held\.why: /);
     assert.match(issues(run("s", { status: "done", stop: { reason: "r", at: "2026-12-07T00:00:00.000Z" } }))[0]!, /Unrecognized key: "stop"/);
+  });
+
+  it("refuses a life that holds a cloud log, which goes to a log file instead", () => {
+    assert.deepEqual(issues(raw("s", { status: "todo", cloudLog: ["a line"] })), ['(root): Unrecognized key: "cloudLog"']);
   });
 
   it("names the story file for a bad status, and the state file for a bad field", () => {
@@ -148,11 +151,10 @@ describe("the transitions", () => {
     for (const step of [started, costed, moved, finishing]) assert.deepEqual(issues(step), [], step.life.status);
   });
 
-  it("add the history: taken up, usage, sessions once, the cloud log's last lines", () => {
+  it("add the history: taken up, usage, sessions once", () => {
     let r: StoryRun = takeUp(run<Todo>("s", { status: "todo" }), "2026-12-07T10:00:00.000Z");
     r = addSpent(addSpent(r, { step: "plan", points: 2 }, "runner"), { step: "retro", points: null, shared: true }, "runner");
     r = addSession(addSession(addSession(r, "x"), "y"), "x");
-    r = addCloudLog(addCloudLog(addCloudLog(r, "one", 2), "two", 2), "three", 2);
     assert.deepEqual(r.life, {
       status: "todo",
       takenUp: "2026-12-07T10:00:00.000Z",
@@ -161,7 +163,6 @@ describe("the transitions", () => {
         { step: "retro", points: null, shared: true, id: "runner-2" },
       ],
       sessions: ["x", "y"],
-      cloudLog: ["two", "three"],
     });
     assert.deepEqual(issues(r), []);
   });
