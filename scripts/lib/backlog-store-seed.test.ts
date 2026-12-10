@@ -129,7 +129,7 @@ describe("seedState", () => {
     const store = seedRoot(root, [story("alpha", { priority: 2 }), story("beta", { status: "running", priority: 1 })], { beta: RUNNING });
     const planned = store.apply({ kind: "planned", id: "alpha", phases: ["1"], small: false }, "runner");
     assert.ok(planned.ok);
-    const state: StoryState = { ...RUNNING, finished: ["1"], stop: { reason: "a decision", at: SEED_AT, parked: true }, stops: 1 };
+    const state: StoryState = { ...RUNNING, finished: ["1"], stop: { reason: "a decision", at: SEED_AT }, stops: 1 };
     seedState(root, "beta", state);
     assert.equal(storeFor(root), store);
     assert.deepEqual(stateOf(root, "beta"), state);
@@ -140,8 +140,8 @@ describe("seedState", () => {
 
   it("takes a status with the state, and makes a record for a story with none", () => {
     const store = seedRoot(root, [story("alpha", { status: "running" })], { alpha: RUNNING });
-    seedState(root, "alpha", { ...RUNNING, merge: "rebased" }, "finishing");
-    assert.deepEqual(store.story("alpha")?.life, { status: "finishing", ...RUNNING, merge: "rebased" });
+    seedState(root, "alpha", RUNNING, "finishing");
+    assert.deepEqual(store.story("alpha")?.life, { status: "finishing", ...RUNNING });
     seedState(root, "new", { stop: { reason: "why", at: SEED_AT } });
     assert.deepEqual(store.story("new"), { life: { status: "todo", stop: { reason: "why", at: SEED_AT } }, priority: null, skipRetro: false, created: SEED_AT, staged: {} });
   });

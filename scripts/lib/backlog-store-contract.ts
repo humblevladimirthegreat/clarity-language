@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Command } from "./backlog-commands.ts";
 import { type EpicRecord, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import type { Store, StoreEvent, Subject } from "./backlog-store.ts";
-import { type Life, MERGE_STEPS } from "./run-queue-life.ts";
+import type { Life } from "./run-queue-life.ts";
 
 // What any store of the backlog must do, as cases that go through real commands and the `Store` interface only.
 // A test file calls `storeContract` once for each implementation it has.
@@ -99,10 +99,9 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       const history = { ...afterOne, finished: ["1", "2"], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
       step({ kind: "phase-ended", id: "s", spent: spent2, finished: "2", next: "2" }, { status: "running", ...history, phase: "2", rest: false });
       step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: "2", rest: false });
-      for (const merge of MERGE_STEPS) step({ kind: "merge-step", id: "s", step: merge }, { status: "finishing", ...history, phase: "2", rest: false, merge });
       step({ kind: "done", id: "s" }, { status: "done", ...history });
 
-      assert.equal(sent.length, 8 + MERGE_STEPS.length);
+      assert.equal(sent.length, 8);
       assert.deepEqual(store.events().map((e) => e.command), sent, "the log is the commands sent, in order");
       assert.equal(created, given[0], "`created` stays the first write's time");
     });

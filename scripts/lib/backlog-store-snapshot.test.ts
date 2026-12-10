@@ -103,7 +103,7 @@ describe("a store's snapshot, pushed and rebuilt in a second clone", () => {
     land(first, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
     land(first, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");
     land(first, { kind: "priority-staged", id: "walk", story: "walk-rest", value: 3 }, "runner-carryover");
-    land(first, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open", parked: true }, "watcher");
+    land(first, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open" }, "watcher");
     land(first, { kind: "held", id: "tidy-up", for: "walk", paths: ["scripts/lib/a.ts"], why: "footprint" });
     assert.deepEqual(Object.keys(first.all().stories), ["held-up", "tidy-up", "walk"]);
     assert.deepEqual(Object.keys(first.all().epics), ["big.md"]);

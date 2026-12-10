@@ -39,11 +39,6 @@ describe("blockers", () => {
     assert.deepEqual(blockers(rec({ ...planned, park: lifted, held }), epicRec(lifted)), [{ kind: "held", held }]);
   });
 
-  it("read a stop marked parked as a stop", () => {
-    const parkedStop = { ...stop, parked: true };
-    assert.deepEqual(blockers(rec({ ...planned, stop: parkedStop }), null), [{ kind: "stopped", stop: parkedStop }]);
-  });
-
   it("are none for a done story, whatever its epic", () => {
     assert.deepEqual(blockers(rec(done), epicRec(park)), []);
   });

@@ -20,7 +20,6 @@ import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
 const NEXT = STORE_VERSION + 1;
 const TODO = { life: { status: "todo" }, priority: null, skipRetro: false, created: null, staged: {} };
 const PLANNED = { ...TODO, life: { status: "planned", phases: ["1"], phase: "1" } };
-const PARKED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", stop: { reason: "set aside", at: "2026-01-02T03:04:05.000Z", parked: true } } };
 const PARK = { at: "2026-01-02T03:04:05.000Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
 /** Under way with a park and no stop, one with its park lifted, and one with a stop that is not a park. */
 const WITH_PARK = { ...TODO, life: { status: "running", phases: ["1"], phase: "1", park: PARK } };
@@ -84,7 +83,7 @@ describe("prepareStore", () => {
   });
 
   it("upgrades an older store with the steps when nothing is in flight, and logs it", () => {
-    database(STORE_VERSION, { a: TODO, b: PARKED });
+    database(STORE_VERSION, { a: TODO, b: WITH_PARK });
     assert.equal(prepareStore(root, deps(upgrade())), null);
     assert.equal(storeVersion(db()), NEXT);
     assert.deepEqual(logged, [`upgraded the backlog store at ${db()} from version ${STORE_VERSION} to ${NEXT}`]);

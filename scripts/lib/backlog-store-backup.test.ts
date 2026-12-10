@@ -82,7 +82,7 @@ describe("a store's backup and restore", () => {
     land(store, { kind: "phase-started", id: "walk", session: "sess-1" });
     land(store, { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 }, "agent");
     land(store, { kind: "skip-retro-set", id: "tidy-up", on: true }, "user");
-    land(store, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open", parked: true }, "watcher");
+    land(store, { kind: "stopped", id: "held-up", reason: "naïve — a decision is open" }, "watcher");
   }
 
   /** Closes `store` and removes its clone's database, with the files SQLite keeps beside it. */
