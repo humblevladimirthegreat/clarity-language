@@ -1,15 +1,19 @@
-// The launch's argument parsing, the cloud launch's refusal and the help of `npm run run-story`. The launch's own
-// tests are in `lib/run-story-launch-flow.test.ts`, the watcher's in `lib/run-story-watch.test.ts` and the landing's
-// in `lib/run-story-land.test.ts`.
+// The launch's argument parsing, the cloud launch over its real deps and the help of `npm run run-story`. The launch's
+// own tests are in `lib/run-story-launch-flow.test.ts`, the watcher's in `lib/run-story-watch.test.ts` and the
+// landing's in `lib/run-story-land.test.ts`.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
+import { type spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { forgetStore } from "./lib/backlog-store-for.ts";
 import { headerHelp } from "./lib/run-queue-args.ts";
-import { parseStoryArgs } from "./lib/run-story-launch.ts";
-import { launchRefusal } from "./run-story.ts";
+import { cloudOf } from "./lib/run-story-cloud.ts";
+import type { FireResult, Routine } from "./lib/run-story-fire.ts";
+import { launch, parseStoryArgs } from "./lib/run-story-launch.ts";
+import { type Known, lone, put, putEpic, ROUTINE } from "./lib/run-story-watch-fakes.ts";
+import { launchDeps } from "./run-story.ts";
 
 describe("run-story launch", () => {
   it("parses each mode, and refuses --ceiling 100 and anything else", () => {
@@ -41,12 +45,74 @@ describe("run-story launch", () => {
   });
 });
 
+/** Runs git in `cwd` and fails the test when git does. */
+function mustGit(cwd: string, ...args: string[]): string {
+  const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+  assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`);
+  return r.stdout.trim();
+}
+
 describe("run-story --cloud", () => {
-  it("refuses with one line naming the story that brings cloud runs back, exit 2, whatever the story", () => {
-    assert.equal(launchRefusal("a"), "run-story: a not launched: cloud runs are off until the story backlog-store-cloud lands; a story marked cloud runs locally meanwhile");
-    const script = fileURLToPath(new URL("./run-story.ts", import.meta.url));
-    const ran = spawnSync(process.execPath, ["--import", "tsx", script, "no-such-story", "--cloud", "--again", "--ceiling", "30"], { cwd: dirname(dirname(script)), encoding: "utf8" });
-    assert.deepEqual([ran.status, ran.stdout], [2, `${launchRefusal("no-such-story")}\n`], ran.stderr);
+  let root = "";
+  let origin = "";
+
+  // A temp repo with stories `a`, cloud-safe, and `b`, not, committed on `main` and pushed to a bare `origin`.
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "run-story-cloud-"));
+    origin = mkdtempSync(join(tmpdir(), "run-story-origin-"));
+    mustGit(origin, "init", "--bare", "-b", "main");
+    mustGit(root, "init", "-b", "main");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) mustGit(root, "config", key!, value!);
+    putEpic(root);
+    const known: Known = new Map();
+    put(root, known, [lone("a"), lone("b", { cloud: false })]);
+    mustGit(root, "add", "-A");
+    mustGit(root, "commit", "-m", "stories");
+    mustGit(root, "remote", "add", "origin", origin);
+    mustGit(root, "push", "origin", "main");
+  });
+
+  afterEach(() => {
+    forgetStore(root);
+    rmSync(root, { recursive: true, force: true });
+    rmSync(origin, { recursive: true, force: true });
+  });
+
+  it("refuses a story that is not cloud-safe with launchBlock's line, exit 2, firing nothing", async () => {
+    const lines: string[] = [];
+    const fires: string[] = [];
+    const fire = async (payload: string): Promise<FireResult> => {
+      fires.push(payload);
+      return { ok: false, message: "a test never fires" };
+    };
+    const code = await launch(root, { mode: "launch", id: "b", again: false, ceiling: null }, { ...launchDeps(root), fire, log: (line) => void lines.push(line) });
+    assert.equal(code, 2);
+    assert.deepEqual(lines, ['run-story: b not launched: b is not marked cloud-safe ("cloud": true in its frontmatter)']);
+    assert.ok(!lines.some((l) => /cloud runs are off/.test(l)), "no refusal line");
+    assert.deepEqual(fires, []);
+  });
+
+  it("with a fake routine, pushes run/<id> to origin, fires once and records the session", async () => {
+    const lines: string[] = [];
+    const fires: string[] = [];
+    const spawns: string[][] = [];
+    const fire = async (payload: string, routine: Routine): Promise<FireResult> => {
+      fires.push(payload);
+      assert.deepEqual(routine, ROUTINE);
+      return { ok: true, session: "session_new", url: "https://claude.ai/code/session_new" };
+    };
+    const fakeSpawn = (_command: string, args: string[]) => {
+      spawns.push(args);
+      return { pid: 4242, unref: () => {} };
+    };
+    const deps = { ...launchDeps(root), fire, routine: () => ROUTINE, spawn: fakeSpawn as unknown as typeof spawn, log: (line: string) => void lines.push(line) };
+    const code = await launch(root, { mode: "launch", id: "a", again: false, ceiling: 30 }, deps);
+    assert.equal(code, 0, lines.join("\n"));
+    assert.deepEqual(fires, ["a --ceiling 30"]);
+    assert.deepEqual(spawns, [["scripts/run-story.ts", "--watch", "a"]]);
+    assert.equal(cloudOf(root, "a")?.url, "https://claude.ai/code/session_new");
+    assert.notEqual(mustGit(origin, "rev-parse", "--verify", "run/a"), "");
+    assert.match(lines.join("\n"), /run-story: a fired, session https:\/\/claude\.ai\/code\/session_new/);
   });
 });
 

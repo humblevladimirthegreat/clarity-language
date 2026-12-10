@@ -1,10 +1,15 @@
 // Runs one story of the product backlog in a cloud session instead of the local runner (docs/meta/procedures/cloud-runs.md).
 //
-// Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   the launch, refused for now: it prints one line
-//        naming the story that brings cloud runs back and exits 2, launching nothing (`launchRefusal`). A story marked
-//        `cloud` runs locally meanwhile. The launch itself (`launch`, scripts/lib/run-story-launch.ts) checks the
-//        story is ready, holds it beside a story under way or fires the routine once, writes the story's cloud record
-//        and starts its watcher
+// Run: npm run run-story -- <id> --cloud [--again] [--ceiling N]   the launch, quick, in the main checkout (`launch`,
+//        scripts/lib/run-story-launch.ts): refuse with exit 2 a story that is not ready for the cloud (not marked
+//        cloud-safe, done, already in the cloud, or not ready but for its priority), whose file has uncommitted
+//        changes, or with a routine key missing from .env. When the slot checks keep it back beside a story under way,
+//        hold it: mark it held in the backlog's store and start its watcher, which fires it once those stories land;
+//        exit 0, pushing and firing nothing. Else push `main` when it is ahead of `origin/main` (never pull or rebase
+//        it), push `run/<id>` with the story's record, fire the routine once with `<id>` (and `--ceiling N`), never
+//        retried (a refused push exits 2, a failed fire 1), record the session in the store, start the story's
+//        watcher detached, and print the session URL and the watcher's log. `--again` fires a new session on a story
+//        whose session was lost or whose held launch stopped, and starts a watcher only when none is alive
 //      npm run run-story -- --in-cloud <id> [--ceiling N]   the run, in the cloud session: refuse with `payload
 //        rejected` and exit 2, before anything else, unless the line matches the payload's pattern and names a story in
 //        docs/backlog/stories/; run `npm ci` when node_modules is missing; then the runner's steps on the one story,
@@ -12,8 +17,8 @@
 //        and the run worktree at once, on `run/<id>` (from `origin/run/<id>` when the branch is there, a re-fire after
 //        a lost session, else `origin/main`); push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
 //        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
-//        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to the
-//        story record's `cloudLog`
+//        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to
+//        docs/plans/run-state/<id>/cloud.log on the branch
 //      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
 //        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `finishing` with
 //        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,
@@ -47,7 +52,7 @@ import { git, gitRaw, makeWorktree, readUsage, worktreePath } from "./lib/run-qu
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settings.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
-import { cancel, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
+import { cancel, launch, type LaunchDeps, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
 import { cloudLines, cloudViews } from "./lib/run-story-cloud.ts";
 import { HELD_POLL_MS, WATCH_POLL_MS, watchStory } from "./lib/run-story-watch.ts";
 import { landByHand, type WatchDeps } from "./lib/run-story-land.ts";
@@ -61,12 +66,21 @@ import { QueueRun } from "./run-queue.ts";
  */
 export const LANDING_SETTINGS = formatSettings({ ...NO_STANDING, ...NO_RUN_KEYS, stories: 1 });
 
-/** The story that brings cloud runs back, over the backlog's store. */
-const CLOUD_RUNS_STORY = "backlog-store-cloud";
-
-/** The one line `<id> --cloud` refuses with: no cloud run starts until `CLOUD_RUNS_STORY` has landed. */
-export function launchRefusal(id: string): string {
-  return `run-story: ${id} not launched: cloud runs are off until the story ${CLOUD_RUNS_STORY} lands; a story marked cloud runs locally meanwhile`;
+/**
+ * The launch's real deps for the main checkout `root`: the routine's fire with its keys from `root`'s `.env`, the
+ * checkout's git for the pushes and for the story file's `git status`, a detached spawn for the watcher, the clock,
+ * and the terminal for its lines.
+ */
+export function launchDeps(root: string): LaunchDeps {
+  return {
+    fire: (payload, routine) => fireRoutine(payload, routine),
+    git,
+    status: git,
+    spawn,
+    now: () => new Date(),
+    log: (line) => console.log(line),
+    routine: () => routineEnv(root),
+  };
 }
 
 /**
@@ -173,8 +187,7 @@ async function main(): Promise<number> {
   }
   switch (args.mode) {
     case "launch":
-      console.log(launchRefusal(args.id));
-      return 2;
+      return launch(REPO_ROOT, args, launchDeps(REPO_ROOT));
     case "status": {
       const views = cloudViews(REPO_ROOT);
       if (args.id === null) for (const line of cloudLines(views)) console.log(line);
