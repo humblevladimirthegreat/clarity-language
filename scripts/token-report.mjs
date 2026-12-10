@@ -73,6 +73,10 @@
 //                      cat) after its brief or a procedure call for tasks left it out, with the transcript,
 //                      the call's number, the page and id, the section's size, how it was read and what left
 //                      it out, or one line saying there is none;
+//                      Unit shape: each phase's units from the plan at the phase's start commit, with their
+//                      items, files on May edit, reproduction lines and Procedure part size, tagged [split]
+//                      or [procedure …] over the sizes npm run brief no longer warns on
+//                      (scripts/lib/token-report-unit-shape.ts);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens

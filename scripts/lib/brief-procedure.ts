@@ -18,8 +18,12 @@ import { pageArg, pageFile, printed } from "../procedure.ts";
 import { loadMetaPages } from "./meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, joinSelections, matchSections, parsePage, selectIds, selectTasks } from "./procedure-sections.ts";
 
-/** A *Procedure* part over this many tokens of sections gets the brief warning `procedure`. */
-export const PROCEDURE_WARN_TOKENS = 4000;
+/**
+ * A *Procedure* part over this many tokens of sections is named in the retro pack's *Unit shape*
+ * (scripts/lib/token-report-unit-shape.ts). `npm run brief` never warns on it: a part's size is the retro's to judge,
+ * never an action item for the planner.
+ */
+export const PROCEDURE_LIMIT_TOKENS = 4000;
 
 /** The heading level of the brief's *Procedure* part; a section's heading is set one level below it. */
 const PART_LEVEL = 2;
@@ -58,20 +62,16 @@ export type PartBlock = { file: string; tokens: number; cited: boolean; matched:
  */
 export type ProcedurePart = { lines: string[]; tokens: number; blocks: PartBlock[]; missing: string[] };
 
-/** Under this share over `PROCEDURE_WARN_TOKENS`, the warning says to leave the part unless a cite is unneeded. */
-const SMALL_OVERRUN = 0.1;
-
 /**
- * The brief warning `procedure` for a part over `PROCEDURE_WARN_TOKENS`, or null: its size, how far over, and each
- * block's size and whether it was cited or matched, since dropping a cite does not shrink a matched block.
+ * A part over `PROCEDURE_LIMIT_TOKENS`, as the retro pack names it, or null: its size, how far over, and each block's
+ * size and whether it was cited or matched, since dropping a cite does not shrink a matched block.
  */
-export function procedureWarning(part: ProcedurePart): string | null {
-  if (part.tokens <= PROCEDURE_WARN_TOKENS) return null;
-  const over = (part.tokens - PROCEDURE_WARN_TOKENS) / PROCEDURE_WARN_TOKENS;
+export function procedureOverrun(part: ProcedurePart): string | null {
+  if (part.tokens <= PROCEDURE_LIMIT_TOKENS) return null;
+  const over = (part.tokens - PROCEDURE_LIMIT_TOKENS) / PROCEDURE_LIMIT_TOKENS;
   const how = (b: PartBlock): string => (b.cited && b.matched ? "cited and matched" : b.cited ? "cited" : "matched");
   const sizes = part.blocks.map((b) => `${posix.basename(b.file, ".md")} ~${b.tokens}t ${how(b)}`).join(", ");
-  const advice = over < SMALL_OVERRUN ? ": leave it unless a cite is unneeded" : "";
-  return `procedure ~${part.tokens}t, ${Math.max(1, Math.round(over * 100))}% over (${sizes})${advice}`;
+  return `procedure ~${part.tokens}t, ${Math.max(1, Math.round(over * 100))}% over (${sizes})`;
 }
 
 /**

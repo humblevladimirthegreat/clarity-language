@@ -1,5 +1,5 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
-// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, the phase reports'
+// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, Unit shape, the phase reports'
 // Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
 // token-report.mjs loads this module through tsx's `tsImport`.
@@ -12,6 +12,7 @@ import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
 import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
+import { unitShapeLines } from "./token-report-unit-shape.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
@@ -202,6 +203,7 @@ export function retroLines(input: RetroInput): string[] {
     ...retroShapeLines(all),
     ...retroHookLines(input.fires, all),
     ...retroMissLines(all, input.mainRoot),
+    ...unitShapeLines(run, input.root),
     ...reportLines(run.reports),
     ...skippedLines(run, input.skipped),
   ];

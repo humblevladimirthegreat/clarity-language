@@ -19,12 +19,14 @@ import {
   planSource,
   sourceCites,
   reservedLines,
+  splitShape,
   stubFiles,
   TURN_CAP,
+  unitSize,
   unitWarnings,
 } from "./brief.ts";
 import { findPhase, parsePlan, type PlanUnit } from "./lib/brief-plan.ts";
-import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS } from "./lib/brief-procedure.ts";
+import { NO_PROCEDURE, PROCEDURE_LIMIT_TOKENS, PROCEDURE_OPENER } from "./lib/brief-procedure.ts";
 import { BRIEF_RULES, briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { unitPaths } from "./unit-worktree.ts";
@@ -305,23 +307,27 @@ describe("warnings", () => {
     .map((j) => j.unit);
   const get = (id: string): PlanUnit => plan.units.find((u) => u.id === id)!;
 
-  it("split: more than two items and more than one file outside the editor notes", () => {
-    assert.ok(unitWarnings(get("A1"), []).includes("split"));
+  const split = (u: PlanUnit): boolean => splitShape(unitSize(u));
+
+  it("split shape: more than two items and more than one file outside the editor notes, never a warning", () => {
+    assert.ok(split(get("A1")));
+    assert.ok(!unitWarnings(get("A1"), []).includes("split"));
     const two = unit("X1", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/backlog/p.md"] });
-    assert.deepEqual(unitWarnings(two, []), []);
+    assert.ok(!split(two));
     const notes = unit("X2", { items: ["(1) a", "(2) b", "(3) c"], mayEdit: ["a.ts", "docs/meta/m.md", "docs/plans/p.md"] });
-    assert.deepEqual(unitWarnings(notes, []), []);
+    assert.ok(!split(notes));
   });
 
-  it("split: two reproduction lines and more than five files outside docs/backlog/", () => {
+  it("split shape: two reproduction lines and more than five files outside docs/backlog/", () => {
     const paragraph = "**S4 Two rows.**\n(1) row B: `npm run realize -- view 'x'` → gap\n(2) row C: `npm run realize -- view 'y'` → gap";
     const six = ["a.ts", "b.ts", "c.ts", "d.ts", "e.ts", "src/realize/f.ts"];
-    assert.ok(unitWarnings(unit("S4", { paragraph, mayEdit: six }), []).includes("split"));
-    assert.deepEqual(unitWarnings(unit("S5", { paragraph, mayEdit: six.slice(1) }), []), []);
+    assert.ok(split(unit("S4", { paragraph, mayEdit: six })));
+    assert.deepEqual(unitSize(unit("S4", { paragraph, mayEdit: six })), { items: 0, files: 6, reproductions: 2 });
+    assert.ok(!split(unit("S5", { paragraph, mayEdit: six.slice(1) })));
     const english = "**S6 Two items.**\n(1) English → Ageben items: the greetings\n(2) English → Ageben items: the farewells";
-    assert.deepEqual(unitWarnings(unit("S6", { paragraph: english, mayEdit: six }), []), []);
+    assert.ok(!split(unit("S6", { paragraph: english, mayEdit: six })));
     const one = "**S1 One row.**\n(1) row A: `npm run realize -- view 'x'` → gap\n(2) its test";
-    assert.deepEqual(unitWarnings(unit("S1", { paragraph: one, mayEdit: six }), []), []);
+    assert.ok(!split(unit("S1", { paragraph: one, mayEdit: six })));
   });
 
   it("large: more than 15 files outside the editor notes", () => {
@@ -678,13 +684,12 @@ describe("the Procedure part", () => {
     assert.deepEqual(printed.parts[0], [NO_PROCEDURE]);
   });
 
-  it("warns procedure for a part over the size limit, with its size, how far over, and each block's size", (t) => {
+  it("never warns on a part over the size limit: the retro pack names it", (t) => {
     const { parts, out } = briefs(t, ["T6", "T1"]);
     const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
-    assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
-    assert.match(out[0]!, new RegExp(`^out/brief-T6\\.md \\d+ lines  \\[procedure ~${size}t, 20% over \\(big ~${size}t cited\\)\\]$`));
+    assert.ok(size > PROCEDURE_LIMIT_TOKENS, String(size));
+    assert.match(out[0]!, /^out\/brief-T6\.md \d+ lines$/);
     assert.match(out[1]!, /^out\/brief-T1\.md \d+ lines$/);
-    assert.ok(!parts[0]!.some((line) => line.includes("[procedure")));
   });
 
   /** The first lines of a part's blocks, and its headings. */
@@ -721,12 +726,12 @@ describe("the Procedure part", () => {
     assert.match(out[0]!, /^out\/brief-T9\.md \d+ lines$/);
   });
 
-  it("warns procedure for matched sections alone", (t) => {
+  it("never warns on matched sections over the size limit", (t) => {
     const { parts, out } = briefs(t, ["T10"]);
     assert.match(parts[0]![2]!, /^docs\/meta\/big\.md: matched #long, ~\d+t of ~\d+t$/);
     const size = Number(/ ~(\d+)t of ~/.exec(parts[0]![2]!)![1]);
-    assert.ok(size > PROCEDURE_WARN_TOKENS, String(size));
-    assert.match(out[0]!, new RegExp(`^out/brief-T10\\.md \\d+ lines  \\[procedure ~${size}t, 20% over \\(big ~${size}t matched\\)\\]$`));
+    assert.ok(size > PROCEDURE_LIMIT_TOKENS, String(size));
+    assert.match(out[0]!, /^out\/brief-T10\.md \d+ lines$/);
   });
 
   it("matches a folder on the May edit list through its tracked files, never by its own path, after the cited pages' blocks", (t) => {

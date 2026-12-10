@@ -21,7 +21,7 @@
  * briefs the unit under the id ID: the brief file, the notes file and the worktree path use ID, the
  * heading names both, and the paragraph, wave, **Reserved** list and warnings stay the plan unit's. The summary
  * line per brief holds the path, its size in lines, and its
- * warnings (`split`, `large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `procedure`, `checks`), which go on that line only, never into the brief. After those lines
+ * warnings (`large`, `survey`, `realize`, `shared`, `shape`, `link`, `cite`, `checks`), which go on that line only, never into the brief. After those lines
  * it prints on stderr one line per `large` unit, saying what the tag asks for (`largeAdvice`). The stdout
  * brief is for a person; a conductor never prints a finished brief.
  *
@@ -46,8 +46,9 @@
  * read from the checkout the plan is in and each printed once, then the list of the sections it left out. The
  * block's first line names what was cited, then, after *matched*, the matched sections. A page named with no task
  * and no id gets one line and no section, and with no cite and no matched section the part is one line. A cite
- * whose page, task or id does not resolve gets the warning `cite`, and a part over 4,000 tokens of sections, cited
- * or matched, the warning `procedure`. Then the
+ * whose page, task or id does not resolve gets the warning `cite`. A part's size, and a unit's item and file counts
+ * (`splitShape`), get no warning: they are never an action item for the planner, and the retro pack's *Unit shape*
+ * names them (scripts/lib/token-report-unit-shape.ts). Then the
  * **Reserved** list; the turn cap; the rule digest; under *Rules for this unit*, each conditional rule of scripts/lib/brief-rules.ts that the unit's items,
  * **May edit** paths, or the plan's *Checks* section and digest trigger (no heading when none does); and
  * `--notes DIR/<ID>.md` when it exists, under *Conductor notes*.
@@ -66,7 +67,7 @@ import {
   type Plan,
   type PlanUnit,
 } from "./lib/brief-plan.ts";
-import { procedurePart, procedureWarning } from "./lib/brief-procedure.ts";
+import { procedurePart } from "./lib/brief-procedure.ts";
 import { briefRules, editPaths, runScripts, type RuleContext } from "./lib/brief-rules.ts";
 import { epicFile, isEditorNote, storyFile } from "./lib/plan-paths.ts";
 import { UNIT_CAP_ENV, phaseOverCap, unitCap } from "./lib/unit-cap.ts";
@@ -177,13 +178,30 @@ export function checksWarnings(planText: string): string[] {
   return [...out];
 }
 
+/** A unit's size: its items, its **May edit** files outside the editor notes, and its reproduction lines. */
+export type UnitSize = { items: number; files: number; reproductions: number };
+
+export function unitSize(unit: PlanUnit): UnitSize {
+  return {
+    items: unit.items.length,
+    files: (unit.mayEdit ?? []).filter(outsideEditorNotes).length,
+    reproductions: unit.paragraph.split("\n").filter(isReproduction).length,
+  };
+}
+
+/**
+ * The shape planning.md's *When a unit splits* names: more than two items over more than one file outside the editor
+ * notes, or two or more reproduction lines over more than five. Not a brief warning: the retro pack names it.
+ */
+export function splitShape(size: UnitSize): boolean {
+  return (size.items > 2 && size.files > 1) || (size.reproductions >= 2 && size.files > 5);
+}
+
 /** The summary-line warnings for `unit`; `wave` holds the other units of its wave (none for a tail unit). */
 export function unitWarnings(unit: PlanUnit, wave: readonly PlanUnit[]): string[] {
   const out: string[] = [];
   const files = unit.mayEdit ?? [];
-  const outside = files.filter(outsideEditorNotes).length;
-  const reproductions = unit.paragraph.split("\n").filter(isReproduction).length;
-  if ((unit.items.length > 2 && outside > 1) || (reproductions >= 2 && outside > 5)) out.push("split");
+  const outside = unitSize(unit).files;
   if (outside > LARGE_MAX_FILES) out.push("large");
   if (isSurvey(unit, files)) out.push("survey");
   if (files.some(reachesReader) && !files.some((file) => overlaps(file, "src/realize/"))) out.push("realize");
@@ -469,13 +487,11 @@ export function main(argv: readonly string[], cwd = process.cwd()): number {
         checks: ctx.checks,
         notes: notesFile && existsSync(notesFile) ? readFileSync(notesFile, "utf8") : null,
       });
-      const oversize = procedureWarning(procedure);
       const warnings = [
         ...unitWarnings(job.unit, job.wave),
         ...missing.map((id) => `link #${id} not found`),
         ...cited.missing.map((cite) => `cite ${cite}`),
         ...procedure.missing.map((cite) => `cite ${cite}`),
-        ...(oversize ? [oversize] : []),
         ...checks,
       ];
       if (warnings.includes("large")) advice.push(largeAdvice(job.unit));

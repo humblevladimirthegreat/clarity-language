@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { tokensOf } from "../outline.ts";
-import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_WARN_TOKENS, type UnitMatch, agentCites, procedurePart, procedureWarning } from "./brief-procedure.ts";
+import { NO_PROCEDURE, PROCEDURE_OPENER, PROCEDURE_LIMIT_TOKENS, type UnitMatch, agentCites, procedurePart, procedureOverrun } from "./brief-procedure.ts";
 
 const THINGS = [
   "# Things",
@@ -269,18 +269,18 @@ describe("procedurePart", () => {
     assert.deepEqual(part("Procedure: `plain one`.").lines, [NO_PROCEDURE]);
   });
 
-  it("sizes the part by its sections, which the warning limit is compared with", () => {
-    assert.equal(PROCEDURE_WARN_TOKENS, 4000);
+  it("sizes the part by its sections, which the limit is compared with", () => {
+    assert.equal(PROCEDURE_LIMIT_TOKENS, 4000);
     assert.equal(part("Procedure: `things#sorting`.").tokens, size(...SORTING));
   });
 
-  it("warns procedure with each block's size and how it got in, and says to leave a small overrun", () => {
+  it("names an overrun with each block's size and how it got in, and no advice", () => {
     const block = (file: string, tokens: number, cited: boolean, matched: boolean) => ({ file, tokens, cited, matched });
-    const at = (blocks: ReturnType<typeof block>[]) => procedureWarning({ lines: [], tokens: blocks.reduce((n, b) => n + b.tokens, 0), blocks, missing: [] });
+    const at = (blocks: ReturnType<typeof block>[]) => procedureOverrun({ lines: [], tokens: blocks.reduce((n, b) => n + b.tokens, 0), blocks, missing: [] });
     assert.equal(at([block("docs/meta/a.md", 4000, true, false)]), null);
     assert.equal(
       at([block("docs/meta/grammar-docs.md", 1900, true, false), block("docs/meta/cheat-sheets.md", 1436, false, true), block("docs/meta/runs.md", 800, true, true)]),
-      "procedure ~4136t, 3% over (grammar-docs ~1900t cited, cheat-sheets ~1436t matched, runs ~800t cited and matched): leave it unless a cite is unneeded",
+      "procedure ~4136t, 3% over (grammar-docs ~1900t cited, cheat-sheets ~1436t matched, runs ~800t cited and matched)",
     );
     assert.equal(at([block("docs/meta/a.md", 4400, true, false)]), "procedure ~4400t, 10% over (a ~4400t cited)");
   });

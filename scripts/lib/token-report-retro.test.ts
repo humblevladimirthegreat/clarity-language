@@ -202,10 +202,12 @@ describe("token-report --retro reports and skipped stories", () => {
     const lines = retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot: root });
     const gaps = lines.findIndex((l) => l.startsWith("\n## Gaps over 2 min between calls"));
     assert.deepEqual(lines.slice(gaps + 1, gaps + 4), ["  none", "  Between the run's sessions, in no transcript (a hold, the queue, a relaunch), over 2 min (0): length, from, the sessions before and after", "  none"]);
-    // The procedure misses follow the hook fires and come before the phase reports.
+    // The procedure misses follow the hook fires, then the unit shape, then the phase reports.
     const hooks = lines.indexOf("\n## Hook fires");
     assert.match(lines[hooks + 2]!, /^\n## Procedure misses: none /);
-    assert.match(lines[hooks + 3]!, /^\n## Phase reports/);
+    assert.match(lines[hooks + 3]!, /^\n## Unit shape at each phase's start/);
+    assert.equal(lines[hooks + 4], "  no phase line with a start commit");
+    assert.match(lines[hooks + 5]!, /^\n## Phase reports/);
   });
 
   it("prints no skipped section for a lone story", () => {
