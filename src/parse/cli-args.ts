@@ -1,5 +1,6 @@
 /** Flags `parse.mjs` accepts. Unknown `--…` flags are rejected so they are not parsed as Ageben. */
 
+/** Every `--…` flag `parse.mjs` knows; `--examples` and `--at` take a value. */
 export const PARSE_FLAGS = [
   "--check-ambiguity",
   "--check-lexicon",
@@ -12,12 +13,19 @@ export const PARSE_FLAGS = [
   "--at",
 ] as const;
 
+/** The `parse.mjs` command line read into flags and the inputs. */
 export type ParseCliOptions = {
+  /** Also report readings no grammar rule picks between. */
   checkAmbiguity: boolean;
+  /** Also list the construction ids each parse used. */
   constructions: boolean;
+  /** Also fail when a word is not in the lexicon. */
   checkLexicon: boolean;
+  /** Print a translation prompt for an LLM instead of the gloss report. */
   llmPrompt: boolean;
+  /** With `llmPrompt`: ask for the sentence only, no note. */
   loose: boolean;
+  /** With `llmPrompt`: how many doc examples to show; undefined leaves the default. */
   examples: number | undefined;
   /** Print the parse tree instead of the gloss report. */
   json: boolean;
@@ -25,6 +33,7 @@ export type ParseCliOptions = {
   rejections: boolean;
   /** `--at <page>[#<id>]`: also report constructions taught after that point in the reading order. */
   at: string | undefined;
+  /** The Ageben inputs, in order; a `-` among them also reads one input per line of stdin. */
   args: string[];
 };
 

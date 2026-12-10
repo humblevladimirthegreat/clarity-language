@@ -24,6 +24,7 @@ export const RANK_SERIES = new Set(["o", "ao", "uo", "oe"]);
 export const BAR_SERIES = new Set(["o", "uo", "oe"]);
 /** The rank series that order rather than equate (`oe` is the equative). */
 export const SCALE_SERIES = new Set(["o", "ao", "uo"]);
+/** Series whose shared `/ɡ/` names a kind or domain: `ua` everything but, `ue` anything but (list-structure.md#a-word-for-the-whole-list). */
 export const KIND_SERIES = new Set(["ua", "ue"]);
 
 /** A hooked join's hook, as its free form (`ol`, `om`, `or`; hooked-joins.md#hooked-joins); undefined on any other word. */

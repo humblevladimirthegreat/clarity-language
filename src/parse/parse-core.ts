@@ -1,3 +1,8 @@
+/**
+ * The parse pipeline shared by the Node and browser entries: tokenize, enforce the word and tone rules, parse the
+ * sentence grammar, resolve, then enforce the whole result, with optional construction and ambiguity traces.
+ */
+
 import type { IToken } from "chevrotain";
 
 import { withLexiconClosedRoots } from "../closed-roots.js";

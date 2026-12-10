@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+/**
+ * The `scripts/parse.mjs` command: parses each Ageben input and prints its morph gloss or error and its unknown
+ * words, or the parse tree, rejection ids, constructions, reading-order check or an LLM translation prompt.
+ */
+
 import { readFileSync } from "node:fs";
 
 import { classifyAgebenSpan, wordSpanConstructions } from "../lint/ageben-docs.js";

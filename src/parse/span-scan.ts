@@ -1,3 +1,8 @@
+/**
+ * Character-level scans over surface text that the tokenizer, word parser and doc tools share: lowercasing native
+ * text, finding where a written span or tone mark ends, and splitting text into word chunks.
+ */
+
 const POS = new Set(["z", "d", "b", "v", "g", "w", "h", "x", "y"]);
 const OPEN_CLOSE: Record<string, string> = {
   "[": "]",
