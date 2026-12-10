@@ -191,7 +191,7 @@ export function storySpentLine(run: { id: string; spent?: StepCost[] | undefined
 
 const storiesWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}`;
 
-/** The cost over every story whose state file records steps, and how many stories those are. */
+/** The cost over every story whose state records steps, and how many stories those are. */
 export function backlogSpentLine(states: { spent?: StepCost[] | undefined }[]): string {
   const used = states.filter((t) => t.spent?.length);
   return `${totalText(used.flatMap((t) => t.spent!))} over ${storiesWord(used.length)}`;

@@ -13,7 +13,7 @@
 //        a lost session, else `origin/main`); push the branch after the plan, each phase and at the end; at `finishing` run the audit, the retro and
 //        the optimize, push and exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the
 //        runner's log (tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to the
-//        state file's `cloudLog`
+//        story record's `cloudLog`
 //      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
 //        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `finishing` with
 //        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,

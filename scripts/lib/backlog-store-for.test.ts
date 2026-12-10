@@ -9,7 +9,7 @@ import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import { createStore, memoryStore, storePath, StoreRecordError } from "./backlog-store.ts";
 import { CloneStoreError } from "./backlog-store-clone.ts";
-import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor, storeIsLegacy } from "./backlog-store-for.ts";
+import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 
@@ -123,7 +123,6 @@ describe("storeFor", () => {
     // A story file that still holds its status makes the folder a clone to migrate.
     put(story("alpha", { priority: 2 }));
     assert.equal(problemOf(), "unmigrated");
-    assert.throws(() => storeIsLegacy(root), CloneStoreError);
     const store = memory();
     provideStore(root, store);
     assert.equal(storeFor(root), store);
@@ -177,30 +176,6 @@ describe("storeFor", () => {
       forgetStore(other);
       rmSync(other, { recursive: true, force: true });
     }
-  });
-});
-
-describe("storeIsLegacy", () => {
-  beforeEach(setUp);
-  afterEach(restore);
-
-  it("is false for the clone's own store, and for a provided one", () => {
-    makeClone(root, [story("alpha", { priority: 2 })]);
-    assert.equal(storeIsLegacy(root), false);
-    assert.equal(storeIsLegacy(`${root}/`), false);
-    const store = memory();
-    provideStore(root, store);
-    assert.equal(storeIsLegacy(root), false);
-    store.close();
-  });
-
-  it("asks for the root's store, so it throws when the default is set to none", () => {
-    process.env[DEFAULT_ENV] = "none";
-    assert.throws(() => storeIsLegacy(root), /BACKLOG_STORE_DEFAULT=none/);
-    const store = memory();
-    provideStore(root, store);
-    assert.equal(storeIsLegacy(root), false);
-    store.close();
   });
 });
 

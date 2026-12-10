@@ -183,13 +183,6 @@ describe("unit-worktree add", () => {
     addUnits(repo, ["U1"]);
   });
 
-  it("does not refuse a changed story state file, which the run queue writes while the story runs", () => {
-    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
-    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
-    const [path] = add(repo, "U1");
-    assert.ok(existsSync(path));
-  });
-
   it("refuses an existing branch or a bad ID before making any worktree", () => {
     git(repo, "branch", "unit/U2");
     assert.throws(() => addUnits(repo, ["U1", "U2"]), /unit\/U2 already exists/);
@@ -266,15 +259,6 @@ describe("unit-worktree merge", () => {
     assert.deepEqual(result.picked, [{ id: "U1", commits: 1 }]);
     assert.deepEqual(result.files, [join(repo, "a.txt")]);
     assert.ok(existsSync(join(repo, ".git", "CHERRY_PICK_HEAD")));
-  });
-
-  it("does not refuse a changed story state file, and leaves it changed", () => {
-    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
-    const [u1] = add(repo, "U1");
-    commit(u1, "b.txt", "b\n");
-    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
-    assert.deepEqual(mergeUnits(repo, ["U1"]), { ok: true, picked: [{ id: "U1", commits: 1 }] });
-    assert.equal(git(repo, "status", "--porcelain"), "M docs/backlog/stories/x.state.json");
   });
 
   it("refuses a missing branch", () => {
@@ -398,24 +382,21 @@ describe("unit-worktree merge --generate", () => {
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "src/generated/english-wordnet.json");
   });
 
-  it("names the commit by the plan's file name, and leaves a story's state file out and still modified", () => {
-    commit(repo, "docs/backlog/stories/x.state.json", "{}\n");
+  it("names the commit by the plan's file name", () => {
     const [u1] = add(repo, "U1");
     commit(u1, "b.txt", "b\n");
-    write(join(repo, "docs", "backlog", "stories", "x.state.json"), '{"phase": 1}\n');
     const before = git(repo, "rev-parse", "HEAD");
     mergeUnits(repo, ["U1"]);
     const picked = git(repo, "rev-list", `${before}..HEAD`).split("\n");
     const { run } = fakeRunner({
       "page-readers": (checkout) => {
         write(join(checkout, "a.txt"), "read by\n");
-        write(join(checkout, "docs", "backlog", "stories", "x.state.json"), '{"phase": 2}\n');
       },
     });
     runGenerators(repo, "docs/plans/active/x.md", undefined, picked, run);
     assert.equal(message("HEAD"), "x.md: npm run page-readers -- --write");
     assert.equal(git(repo, "show", "--name-only", "--format=", "HEAD"), "a.txt");
-    assert.equal(git(repo, "status", "--porcelain"), "M docs/backlog/stories/x.state.json");
+    assert.equal(git(repo, "status", "--porcelain"), "");
   });
 });
 

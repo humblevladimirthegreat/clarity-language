@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Deps } from "../run-queue.ts";
 import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
-import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyExists } from "./run-story-deps.ts";
+import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
 
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
 function addStory(root: string, id: string, cloud = true, kind?: string): void {
@@ -132,6 +132,21 @@ describe("run-story cloud deps", () => {
     mkdirSync(join(clone, "docs", "backlog", "stories"), { recursive: true });
     writeFileSync(join(clone, "docs", "backlog", "stories", "s.md"), "---\n---\n");
     assert.equal(storyExists(clone, "s"), true);
+  });
+
+  it("reads the cloud mark and the refill kind of a story file that holds no status", () => {
+    const stories = join(clone, "docs", "backlog", "stories");
+    mkdirSync(stories, { recursive: true });
+    const put = (id: string, front: object): void =>
+      writeFileSync(join(stories, `${id}.md`), `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nThe spec.\n`);
+    put("safe", { cloud: true });
+    put("fill", { kind: "refill", standing: "opt.md", cloud: true });
+    put("plain", {});
+    // A file that does not parse, and no file at all, are neither.
+    writeFileSync(join(stories, "bad.md"), "no frontmatter\n");
+    const ids = ["safe", "fill", "plain", "bad", "none"];
+    assert.deepEqual(ids.map((id) => storyCloudSafe(clone, id)), [true, true, false, false, false]);
+    assert.deepEqual(ids.map((id) => storyRefill(clone, id)), [false, true, false, false, false]);
   });
 
   it("finds a node_modules out of step with the lockfile", () => {

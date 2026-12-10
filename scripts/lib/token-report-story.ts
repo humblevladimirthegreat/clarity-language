@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 
 import type { StoryState } from "./backlog.ts";
-import { stateOf, storeIsLegacy } from "./backlog-store-for.ts";
+import { stateOf } from "./backlog-store-for.ts";
 import { lineRole, phaseLabel, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
@@ -93,22 +93,17 @@ function runLines(file: string, id: string): RunLine[] {
 
 /**
  * Story `id`'s lifecycle (its phases, its `sessions`, its `spent`), from the backlog store of `mainRoot`. With no
- * store to read, the story's state file while one exists: that is when the store cannot be opened or the record
- * cannot be read, and when the store is the fallback over the folder's own files, which holds nothing they do not.
- * With neither a store nor a state file it throws what the store threw, one line that says why there is none; over
- * the fallback a story with no state file has `{}`, as a story never taken up has.
+ * store to read (it cannot be opened, or the record cannot be read), the story's state file while one exists. With
+ * neither a store nor a state file it throws what the store threw, one line that says why there is none.
  */
 function storyState(mainRoot: string, id: string): StoryState {
-  let refused: unknown = null;
   try {
-    if (!storeIsLegacy(mainRoot)) return stateOf(mainRoot, id);
+    return stateOf(mainRoot, id);
   } catch (e) {
-    refused = e;
+    const stateFile = storyStateFile(mainRoot, id);
+    if (fs.existsSync(stateFile)) return JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState;
+    throw e;
   }
-  const stateFile = storyStateFile(mainRoot, id);
-  if (fs.existsSync(stateFile)) return JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState;
-  if (refused !== null) throw refused;
-  return {};
 }
 
 /**

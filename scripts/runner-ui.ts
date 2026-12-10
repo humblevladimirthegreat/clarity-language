@@ -39,10 +39,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, readStory } from "./lib/backlog.ts";
+import { loadBacklog } from "./lib/backlog.ts";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
-import { stateOf, storeFor, storeIsLegacy } from "./lib/backlog-store-for.ts";
+import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { DONE_STORIES_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
@@ -368,13 +368,9 @@ function read(root: string, url: URL, deps: Deps): Answer | null {
 /**
  * Story `id`'s frontmatter and body for `/api/story`, from its file at `file`: the file's own keys, with `status`,
  * `priority` and `skipRetro` from its record in the backlog's store (`todo`, none and unset for a story with no
- * record). While the store is the fallback over the files, the file's frontmatter as it stands.
+ * record).
  */
 function storyParts(root: string, id: string, file: string): { front: Record<string, unknown>; body: string } {
-  if (storeIsLegacy(root)) {
-    const { body, ...front } = readStory(root, id);
-    return { front, body };
-  }
   let parsed: ReturnType<typeof parseStoryFile>["file"];
   try {
     parsed = parseStoryFile(id, readFileSync(file, "utf8"), relative(root, dirname(file)) === DONE_STORIES_DIR).file;

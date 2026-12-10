@@ -52,15 +52,6 @@ export function storeFor(root: string): BacklogStore {
   return store;
 }
 
-/**
- * Whether the store of `root` is a fallback over the folder's own files. No store is one, so this is false for every
- * root that has a store. It still asks for the store, and throws what `storeFor` throws.
- */
-export function storeIsLegacy(root: string): boolean {
-  storeFor(root);
-  return false;
-}
-
 /** Makes `store` the store of `root` for this process, in place of any it had. The caller closes `store`. */
 export function provideStore(root: string, store: BacklogStore): void {
   const key = resolve(root);

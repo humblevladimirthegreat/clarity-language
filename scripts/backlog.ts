@@ -100,7 +100,7 @@ import { refineReport } from "./lib/backlog-refine.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
-import { stateOf, storeFor, storeIsLegacy } from "./lib/backlog-store-for.ts";
+import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
@@ -777,11 +777,9 @@ const PUSH_WORDS: Record<BackupOutcome["push"], string> = {
 
 /**
  * Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` does not hold the
- * snapshot afterwards. The store over the backlog's own files is refused: its records are those files, which git
- * already keeps, and a snapshot of them would stand where the real store's first one belongs.
+ * snapshot afterwards.
  */
 function backup(root: string): { lines: string[]; code: number } {
-  if (storeIsLegacy(root)) throw new Error("this clone has no store yet, so there is nothing to back up");
   const r = backupStore(root, storeFor(root));
   const head = `snapshot ${r.snapshot}${r.commit ? ` (${r.commit.slice(0, 12)})` : ""}, ${PUSH_WORDS[r.push]}`;
   return { lines: [r.ok ? head : `backlog: ${head}`, ...(r.out ? [r.out] : [])], code: r.ok ? 0 : 1 };
@@ -807,7 +805,7 @@ export function migrationViews(root: string, at: Date, env: NodeJS.ProcessEnv = 
   return {
     "next --explain": nextLines(backlog, true),
     "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
-    refine: refineReport(backlog),
+    refine: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))),
     "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null }, at).split("\n")],
   };
 }
@@ -822,10 +820,10 @@ const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.repl
 
 /**
  * Stops a command whose answer every record bears on: throws the store's error, naming the record, when one does not
- * parse. The store over the backlog's own files is passed by, since whoever reads those files reports them.
+ * parse.
  */
 function checkRecords(root: string): void {
-  if (!storeIsLegacy(root)) storeFor(root).all();
+  storeFor(root).all();
 }
 
 /**
@@ -881,7 +879,7 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
       case "close-epic":
         return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
       case "refine":
-        return { lines: refineReport(backlog), code: 0 };
+        return { lines: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
       case "follow-ups-prune":
         return { lines: followUpsPrune(root, backlog, args.write), code: 0 };
     }
