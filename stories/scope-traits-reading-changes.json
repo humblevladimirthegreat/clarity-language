@@ -22,30 +22,36 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 1,
         "shared": true,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "shared": true,
         "step": "rebase before phase 1"
       },
       {
+        "id": "runner-3",
         "points": 1,
         "shared": true,
         "step": "phase 1"
       },
       {
         "exit": 0,
+        "id": "runner-4",
         "points": 0,
         "step": "retro"
       },
       {
+        "id": "runner-5",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "rebase"
       }

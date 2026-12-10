@@ -44,61 +44,73 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 1,
         "shared": true,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "shared": true,
         "step": "rebase before phase P1"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "shared": true,
         "step": "phase P1"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "shared": true,
         "step": "rebase before phase P2"
       },
       {
+        "id": "runner-5",
         "points": 1,
         "shared": true,
         "step": "phase P2"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "shared": true,
         "step": "rebase before phase P3"
       },
       {
+        "id": "runner-7",
         "points": 0,
         "shared": true,
         "step": "rebase before phase P3"
       },
       {
+        "id": "runner-8",
         "points": 0,
         "shared": true,
         "step": "phase P3"
       },
       {
+        "id": "runner-9",
         "points": 0,
         "shared": true,
         "step": "rebase before phase P4"
       },
       {
+        "id": "runner-10",
         "points": 1,
         "shared": true,
         "step": "phase P4"
       },
       {
+        "id": "runner-11",
         "points": 1,
         "shared": true,
         "step": "retro"
       },
       {
+        "id": "runner-12",
         "points": 0,
         "shared": true,
         "step": "rebase"

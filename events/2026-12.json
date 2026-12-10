@@ -466,5 +466,507 @@
       "id": "backlog-store-cloud",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T15:07:49.224Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T15:07:49.221Z",
+      "id": "backlog-store-parks",
+      "kind": "taken-up"
+    },
+    "seq": 29,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:21:34.921Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "session-added",
+      "session": "95015732-9291-476b-83b9-a3a77dff6a09"
+    },
+    "seq": 30,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:21:36.842Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 1,
+        "step": "planning",
+        "usd": 8.53
+      }
+    },
+    "seq": 31,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:21:36.863Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "planned",
+      "phases": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "small": false
+    },
+    "seq": 32,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:21:38.620Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "run-started"
+    },
+    "seq": 33,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:38:43.571Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "phase-started",
+      "session": "6cee0eb4-9207-4f4c-83bb-6d5d19389127"
+    },
+    "seq": 34,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:38:45.477Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 0,
+        "model": "opus",
+        "phase": "1",
+        "units": 7
+      },
+      "finished": "1",
+      "id": "backlog-store-parks",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 1",
+        "usd": 6.39
+      }
+    },
+    "seq": 35,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T15:38:52.008Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 36,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:00:01.632Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "phase-started",
+      "session": "33b7aa44-b257-487a-b6fd-abd56c30aaf4"
+    },
+    "seq": 37,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:00:06.514Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 1,
+        "model": "opus",
+        "phase": "2",
+        "units": 9
+      },
+      "finished": "2",
+      "id": "backlog-store-parks",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 2",
+        "usd": 13.36
+      }
+    },
+    "seq": 38,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:00:33.510Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 39,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:23:33.880Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "phase-started",
+      "session": "da7e3464-f52c-4206-a45c-2abeeb1435c7"
+    },
+    "seq": 40,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:23:35.698Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 1,
+        "model": "opus",
+        "phase": "3",
+        "units": 7
+      },
+      "finished": "3",
+      "id": "backlog-store-parks",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 3",
+        "usd": 13.89
+      }
+    },
+    "seq": 41,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:49:14.447Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "phase-started",
+      "session": "0acdf276-bb31-4d4a-8b17-9614b4b30bc4"
+    },
+    "seq": 42,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:49:16.250Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 0,
+        "model": "opus",
+        "phase": "4",
+        "units": 10
+      },
+      "finished": "4",
+      "id": "backlog-store-parks",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "model": "opus",
+        "points": 0,
+        "step": "phase 4",
+        "usd": 13.18
+      }
+    },
+    "seq": 43,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:57:38.212Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "phase-started",
+      "session": "a24bb6d5-154e-40b9-b851-dabcaef42e71"
+    },
+    "seq": 44,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:57:40.290Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "delta": 1,
+        "model": "opus",
+        "phase": "5",
+        "units": 3
+      },
+      "finished": "5",
+      "id": "backlog-store-parks",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "model": "opus",
+        "points": 1,
+        "step": "phase 5",
+        "usd": 3.94
+      }
+    },
+    "seq": 45,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T16:57:40.390Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "finishing"
+    },
+    "seq": 46,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:05:27.695Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "exit": 0,
+        "points": 0,
+        "step": "retro",
+        "usd": 3.01
+      }
+    },
+    "seq": 47,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:06:51.476Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "calculated-points",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 48,
+    "subject": {
+      "id": "calculated-points",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:08:13.319Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 49,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:08:18.840Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "unverified"
+    },
+    "seq": 50,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:15.550Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "rebased"
+    },
+    "seq": 51,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:17.793Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 52,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:17.806Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "rebased"
+    },
+    "seq": 53,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:17.939Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "merged"
+    },
+    "seq": 54,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:18.326Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "folded"
+    },
+    "seq": 55,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:18.607Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "merge-step",
+      "step": "cleaned"
+    },
+    "seq": 56,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T17:10:18.625Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-parks",
+      "kind": "done"
+    },
+    "seq": 57,
+    "subject": {
+      "id": "backlog-store-parks",
+      "kind": "story"
+    }
   }
 ]

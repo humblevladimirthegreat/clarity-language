@@ -1,7 +1,135 @@
 {
   "created": "2026-12-09T13:14:28.000Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "1",
+        "units": 7
+      },
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "2",
+        "units": 9
+      },
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "3",
+        "units": 7
+      },
+      {
+        "delta": 0,
+        "model": "opus",
+        "phase": "4",
+        "units": 10
+      },
+      {
+        "delta": 1,
+        "model": "opus",
+        "phase": "5",
+        "units": 3
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "phases": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "sessions": [
+      "95015732-9291-476b-83b9-a3a77dff6a09",
+      "6cee0eb4-9207-4f4c-83bb-6d5d19389127",
+      "33b7aa44-b257-487a-b6fd-abd56c30aaf4",
+      "da7e3464-f52c-4206-a45c-2abeeb1435c7",
+      "0acdf276-bb31-4d4a-8b17-9614b4b30bc4",
+      "a24bb6d5-154e-40b9-b851-dabcaef42e71"
+    ],
+    "spent": [
+      {
+        "id": "runner-1",
+        "points": 1,
+        "step": "planning",
+        "usd": 8.53
+      },
+      {
+        "id": "runner-2",
+        "model": "opus",
+        "points": 0,
+        "step": "phase 1",
+        "usd": 6.39
+      },
+      {
+        "id": "runner-3",
+        "points": 0,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "id": "runner-4",
+        "model": "opus",
+        "points": 1,
+        "step": "phase 2",
+        "usd": 13.36
+      },
+      {
+        "id": "runner-5",
+        "points": 0,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "id": "runner-6",
+        "model": "opus",
+        "points": 1,
+        "step": "phase 3",
+        "usd": 13.89
+      },
+      {
+        "id": "runner-7",
+        "model": "opus",
+        "points": 0,
+        "step": "phase 4",
+        "usd": 13.18
+      },
+      {
+        "id": "runner-8",
+        "model": "opus",
+        "points": 1,
+        "step": "phase 5",
+        "usd": 3.94
+      },
+      {
+        "exit": 0,
+        "id": "runner-9",
+        "points": 0,
+        "step": "retro",
+        "usd": 3.01
+      },
+      {
+        "id": "runner-10",
+        "points": 0,
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "id": "runner-11",
+        "points": 0,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-10T15:07:49.221Z"
   },
   "priority": {
     "at": "2026-12-09T13:19:21.000Z",

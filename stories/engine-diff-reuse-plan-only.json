@@ -1,30 +1,6 @@
 {
   "created": "2026-12-07T04:20:26.000Z",
   "life": {
-    "cloudLog": [
-      "run-queue: engine-diff-reuse-plan-only planning starts; run worktree ",
-      "run-queue: engine-diff-reuse-plan-only planning: 7d 73%, at most 20 phase(s) of at most 4 unit(s)",
-      "run-queue: engine-diff-reuse-plan-only planner starts (opus, high), log tmp/logs/queue/engine-diff-reuse-plan-only-planner.log",
-      "run-queue: engine-diff-reuse-plan-only planner finished, exit 0, 2m36s",
-      "run-queue: engine-diff-reuse-plan-only plan check round 1: pass",
-      "run-queue: engine-diff-reuse-plan-only planning used 0.0 points in 2m42s; 7d 73%",
-      "run-queue: planned engine-diff-reuse-plan-only: 1 phase(s), a small story",
-      "run-queue: engine-diff-reuse-plan-only is a small story: its one phase runs with no plan budget check",
-      "run-queue: engine-diff-reuse-plan-only phase P1 of 1 starts: 1 unit(s), forecast 0.2 points, 7d 73% (ceiling 93%, limit 99%)",
-      "run-queue: engine-diff-reuse-plan-only phase P1 conductor finished, 10m21s",
-      "run-queue: engine-diff-reuse-plan-only phase P1 used 1.0 points in 10m25s; 7d 74%",
-      "run-queue: resuming engine-diff-reuse-plan-only at status running (was: the run worktree is dirty after phase P1: ocs/backlog/stories/engine-diff-reuse-plan-only.state.json)",
-      "run-queue: engine-diff-reuse-plan-only retro starts (fable, high), log tmp/logs/queue/engine-diff-reuse-plan-only-retro.log",
-      "run-queue: engine-diff-reuse-plan-only retro finished, exit 0, no result file, 3m30s",
-      "run-queue: retro for engine-diff-reuse-plan-only exit 0, log /home/user/clarity-language/tmp/logs/queue/engine-diff-reuse-plan-only-retro.log",
-      "run-queue: engine-diff-reuse-plan-only retro used 0.0 points in 3m36s; 7d 75%",
-      "run-queue: engine-diff-reuse-plan-only used 1.0 points: planning 0.0, phase P1 1.0, retro 0.0",
-      "run-queue: optimize for engine-diff-reuse-plan-only started in , log tmp/logs/queue/optimize-engine-diff-reuse-plan-only.log",
-      "run-queue: optimize for engine-diff-reuse-plan-only exit 0, log tmp/logs/queue/optimize-engine-diff-reuse-plan-only.log",
-      "run-queue: engine-diff-reuse-plan-only optimize used 0.0 points in 49s; 7d 75%",
-      "run-queue: engine-diff-reuse-plan-only used 1.0 points: planning 0.0, phase P1 1.0, retro 0.0, optimize 0.0",
-      "run-queue: engine-diff-reuse-plan-only reached merging in the cloud; the landing merges it"
-    ],
     "costs": [
       {
         "delta": 1,
@@ -43,26 +19,32 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 1,
         "step": "phase P1"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "step": "retro"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-5",
         "points": 1,
         "step": "rebase"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "rebase"
       }

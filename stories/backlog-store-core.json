@@ -30,39 +30,46 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 1,
         "step": "planning",
         "usd": 9.01
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase 1",
         "usd": 0
       },
       {
+        "id": "runner-3",
         "model": "fable",
         "points": 1,
         "step": "phase 1",
         "usd": 15.21
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "rebase before phase 2",
         "usd": 0
       },
       {
+        "id": "runner-5",
         "model": "fable",
         "points": 1,
         "step": "phase 2",
         "usd": 10.63
       },
       {
+        "id": "runner-6",
         "points": 0,
         "skipped": "skipRetro",
         "step": "retro",
         "usd": 0
       },
       {
+        "id": "runner-7",
         "points": 0,
         "step": "rebase",
         "usd": 0

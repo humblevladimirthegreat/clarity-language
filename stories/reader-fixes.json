@@ -39,28 +39,33 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning",
         "usd": 4.84
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase 1",
         "usd": 0
       },
       {
+        "id": "runner-3",
         "model": "opus",
         "points": 0,
         "step": "phase 1",
         "usd": 6.06
       },
       {
+        "id": "runner-4",
         "model": "opus",
         "points": 0,
         "step": "phase 2",
         "usd": 3.2
       },
       {
+        "id": "runner-5",
         "model": "opus",
         "points": 0,
         "step": "phase 3",
@@ -68,16 +73,19 @@
       },
       {
         "exit": 0,
+        "id": "runner-6",
         "points": 0,
         "step": "retro",
         "usd": 1.66
       },
       {
+        "id": "runner-7",
         "points": 0,
         "step": "optimize",
         "usd": 0
       },
       {
+        "id": "runner-8",
         "points": 0,
         "step": "rebase",
         "usd": 0

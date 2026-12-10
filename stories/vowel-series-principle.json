@@ -22,36 +22,43 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "shared": true,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "shared": true,
         "step": "planning"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "shared": true,
         "step": "rebase before phase 1"
       },
       {
+        "id": "runner-4",
         "points": 1,
         "shared": true,
         "step": "phase 1"
       },
       {
+        "id": "runner-5",
         "points": 1,
         "shared": true,
         "step": "retro"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "shared": true,
         "step": "rebase"
       },
       {
+        "id": "runner-7",
         "points": 0,
         "shared": true,
         "step": "rebase"

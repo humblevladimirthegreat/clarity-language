@@ -28,31 +28,38 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase P1"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "step": "phase P1"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "phase P2"
       },
       {
         "exit": 0,
+        "id": "runner-5",
         "points": 1,
         "step": "retro"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-7",
         "points": 0,
         "step": "rebase"
       }

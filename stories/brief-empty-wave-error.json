@@ -1,31 +1,6 @@
 {
   "created": "2026-12-07T04:20:26.000Z",
   "life": {
-    "cloudLog": [
-      "run-queue: brief-empty-wave-error planning starts; run worktree ",
-      "run-queue: brief-empty-wave-error planning: 7d 79%, at most 19 phase(s) of at most 4 unit(s)",
-      "run-queue: brief-empty-wave-error planner starts (opus, high), log tmp/logs/queue/brief-empty-wave-error-planner.log",
-      "run-queue: brief-empty-wave-error planner finished, exit 0, 3m03s",
-      "run-queue: brief-empty-wave-error plan check round 1: pass",
-      "run-queue: brief-empty-wave-error planning used 0.0 points in 3m08s; 7d 79%",
-      "run-queue: planned brief-empty-wave-error: 1 phase(s), a small story",
-      "run-queue: brief-empty-wave-error is a small story: its one phase runs with no plan budget check",
-      "run-queue: brief-empty-wave-error phase P1 of 1 starts: 1 unit(s), forecast 0.2 points, 7d 79% (ceiling 98%, limit 99%)",
-      "run-queue: brief-empty-wave-error phase P1 conductor finished, 7m42s",
-      "run-queue: brief-empty-wave-error phase P1 used 0.0 points in 7m45s; 7d 79%",
-      "run-queue: brief-empty-wave-error phase P1 DONE",
-      "run-queue: left: 0 phase(s) of brief-empty-wave-error; 9 stories after it (4 planned with 9 phase(s), 5 not planned yet); the plans limit ends this run after brief-empty-wave-error",
-      "run-queue: brief-empty-wave-error retro starts (fable, high), log tmp/logs/queue/brief-empty-wave-error-retro.log",
-      "run-queue: brief-empty-wave-error retro finished, exit 0, no result file, 2m48s",
-      "run-queue: retro for brief-empty-wave-error exit 0, log /home/user/clarity-language/tmp/logs/queue/brief-empty-wave-error-retro.log",
-      "run-queue: brief-empty-wave-error retro used 0.0 points in 2m53s; 7d 79%",
-      "run-queue: brief-empty-wave-error used 0.0 points: planning 0.0, phase P1 0.0, retro 0.0",
-      "run-queue: optimize for brief-empty-wave-error started in , log tmp/logs/queue/optimize-brief-empty-wave-error.log",
-      "run-queue: optimize for brief-empty-wave-error exit 0, log tmp/logs/queue/optimize-brief-empty-wave-error.log",
-      "run-queue: brief-empty-wave-error optimize used 0.0 points in 7s; 7d 79%",
-      "run-queue: brief-empty-wave-error used 0.0 points: planning 0.0, phase P1 0.0, retro 0.0, optimize 0.0",
-      "run-queue: brief-empty-wave-error reached merging in the cloud; the landing merges it"
-    ],
     "costs": [
       {
         "delta": 0,
@@ -46,22 +21,27 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "phase P1"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "step": "retro"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-5",
         "points": 0,
         "step": "rebase"
       }

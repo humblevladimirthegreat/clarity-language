@@ -22,28 +22,33 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning",
         "usd": 0.73
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase P1",
         "usd": 0
       },
       {
+        "id": "runner-3",
         "model": "opus",
         "points": 0,
         "step": "phase P1",
         "usd": 0.67
       },
       {
+        "id": "runner-4",
         "points": 0,
         "skipped": "small story, no incident",
         "step": "retro",
         "usd": 0
       },
       {
+        "id": "runner-5",
         "points": 0,
         "step": "rebase",
         "usd": 0

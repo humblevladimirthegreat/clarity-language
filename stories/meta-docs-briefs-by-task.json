@@ -30,34 +30,40 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning",
         "usd": 8.95
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase 1",
         "usd": 0
       },
       {
+        "id": "runner-3",
         "model": "fable",
         "points": 2,
         "step": "phase 1",
         "usd": 16.83
       },
       {
+        "id": "runner-4",
         "model": "fable",
         "points": 2,
         "step": "phase 2",
         "usd": 12.31
       },
       {
+        "id": "runner-5",
         "points": 0,
         "skipped": "skipRetro",
         "step": "retro",
         "usd": 0
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "rebase",
         "usd": 0

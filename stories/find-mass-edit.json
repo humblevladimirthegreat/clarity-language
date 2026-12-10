@@ -29,43 +29,53 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "step": "plan check"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "rebase before phase 1"
       },
       {
+        "id": "runner-5",
         "points": 1,
         "step": "phase 1"
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "rebase before phase 2"
       },
       {
+        "id": "runner-7",
         "points": 0,
         "step": "phase 2"
       },
       {
         "exit": 0,
+        "id": "runner-8",
         "points": 0,
         "step": "retro"
       },
       {
+        "id": "runner-9",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-10",
         "points": 0,
         "step": "rebase"
       }

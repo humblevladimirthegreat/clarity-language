@@ -52,67 +52,80 @@
     ],
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning",
         "usd": 4.72
       },
       {
+        "id": "runner-2",
         "points": 0,
         "step": "rebase before phase 1",
         "usd": 0
       },
       {
+        "id": "runner-3",
         "points": 1,
         "step": "phase 1",
         "usd": 4.23
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "rebase before phase 2",
         "usd": 0
       },
       {
+        "id": "runner-5",
         "points": 0,
         "step": "phase 2",
         "usd": 7.72
       },
       {
+        "id": "runner-6",
         "points": 0,
         "step": "rebase before phase 3",
         "usd": 0
       },
       {
+        "id": "runner-7",
         "points": 0,
         "step": "phase 3",
         "usd": 6.58
       },
       {
+        "id": "runner-8",
         "points": 1,
         "step": "phase 4",
         "usd": 3.59
       },
       {
+        "id": "runner-9",
         "points": 0,
         "step": "rebase before phase 5",
         "usd": 0
       },
       {
+        "id": "runner-10",
         "points": 0,
         "step": "phase 5",
         "usd": 5.05
       },
       {
+        "id": "runner-11",
         "points": 0,
         "skipped": "skipRetro",
         "step": "retro",
         "usd": 0
       },
       {
+        "id": "runner-12",
         "points": 0,
         "step": "rebase",
         "usd": 0
       },
       {
+        "id": "runner-13",
         "points": 0,
         "step": "rebase",
         "usd": 0

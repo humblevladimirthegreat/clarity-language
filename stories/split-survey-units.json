@@ -1,31 +1,6 @@
 {
   "created": "2026-12-07T04:20:26.000Z",
   "life": {
-    "cloudLog": [
-      "run-queue: split-survey-units planning starts; run worktree ",
-      "run-queue: split-survey-units planning: 7d 85%, at most 13 phase(s) of at most 4 unit(s)",
-      "run-queue: split-survey-units planner starts (opus, high), log tmp/logs/queue/split-survey-units-planner.log",
-      "run-queue: split-survey-units planner finished, exit 0, 2m49s",
-      "run-queue: split-survey-units plan check round 1: pass",
-      "run-queue: split-survey-units planning used 0.0 points in 2m55s; 7d 85%",
-      "run-queue: planned split-survey-units: 1 phase(s), a small story",
-      "run-queue: split-survey-units is a small story: its one phase runs with no plan budget check",
-      "run-queue: split-survey-units phase P1 of 1 starts: 2 unit(s), forecast 0.4 points, 7d 85% (ceiling 98%)",
-      "run-queue: split-survey-units phase P1 conductor finished, 9m19s",
-      "run-queue: split-survey-units phase P1 used 1.0 points in 9m21s; 7d 86%",
-      "run-queue: split-survey-units phase P1 DONE",
-      "run-queue: left: 0 phase(s) of split-survey-units; 8 stories after it (6 planned with 12 phase(s), 2 not planned yet); the plans limit ends this run after split-survey-units",
-      "run-queue: split-survey-units retro starts (fable, high), log tmp/logs/queue/split-survey-units-retro.log",
-      "run-queue: split-survey-units retro finished, exit 0, no result file, 2m49s",
-      "run-queue: retro for split-survey-units exit 0, log /home/user/clarity-language/tmp/logs/queue/split-survey-units-retro.log",
-      "run-queue: split-survey-units retro used 0.0 points in 2m52s; 7d 86%",
-      "run-queue: split-survey-units used 1.0 points: planning 0.0, phase P1 1.0, retro 0.0",
-      "run-queue: optimize for split-survey-units started in , log tmp/logs/queue/optimize-split-survey-units.log",
-      "run-queue: optimize for split-survey-units exit 0, log tmp/logs/queue/optimize-split-survey-units.log",
-      "run-queue: split-survey-units optimize used 0.0 points in 45s; 7d 86%",
-      "run-queue: split-survey-units used 1.0 points: planning 0.0, phase P1 1.0, retro 0.0, optimize 0.0",
-      "run-queue: split-survey-units reached merging in the cloud; the landing merges it"
-    ],
     "costs": [
       {
         "delta": 1,
@@ -46,22 +21,27 @@
     "small": true,
     "spent": [
       {
+        "id": "runner-1",
         "points": 0,
         "step": "planning"
       },
       {
+        "id": "runner-2",
         "points": 1,
         "step": "phase P1"
       },
       {
+        "id": "runner-3",
         "points": 0,
         "step": "retro"
       },
       {
+        "id": "runner-4",
         "points": 0,
         "step": "optimize"
       },
       {
+        "id": "runner-5",
         "points": 1,
         "step": "rebase"
       }
