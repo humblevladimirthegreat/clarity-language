@@ -45,15 +45,33 @@
  *   migrate               a dry run of the backlog's move into a store: the records each story and epic would get,
  *                         as counts, and each value that could not be carried over; exits 1 when there is one. It
  *                         takes no flag, writes no database and changes no file (`scripts/lib/backlog-migrate.ts`)
+ *   priority <id|epic file> <n|none>
+ *                         sets a story's or an epic's priority in the store, or takes it away with `none`
+ *                         (`backlog.md#who-sets-a-priority`). A story whose file `main` does not have yet, set from
+ *                         the run branch `run/<parent>` that wrote it, has it staged on `<parent>`'s record until
+ *                         `<parent>` is done
+ *     --by WHO            who sets it: user, ui, agent, runner, runner-carryover, auditor or watcher; default `agent`
+ *                         in a Claude Code session (`CLAUDECODE` set), where `user` and `ui` are refused, else `user`
+ *   skip-retro <id> on|off
+ *                         has a story skip its retro and optimize (`on`) or run them (`off`), set in the store;
+ *                         refused once the story's retro has run
+ *   state-log [<id>]      the store's events, oldest first: sequence, time, who, the story or epic, and the command
+ *                         with its values; with a story id or an epic file, only the events about it. Past 40
+ *                         events it prints the last 40 and writes them all to `tmp/logs/backlog-state-log.txt`
+ *   backup                commits the store as a snapshot on `refs/backlog/state` and pushes it to `origin`, never
+ *                         forced; exits 1 when `origin` does not hold the snapshot afterwards
+ *   restore               builds the clone's store from the snapshot, fetched from `origin` when the clone has none;
+ *                         it never replaces a store, and exits 1 when it builds none
  *
  * Output is a short summary on stdout; a bad command line or story id exits 2. The library is `scripts/lib/backlog.ts`;
  * this file only parses flags and prints.
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
+import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import {
   type Backlog,
   closeFinishedEpic,
@@ -72,11 +90,13 @@ import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.t
 import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import type { Who } from "./lib/backlog-record.ts";
+import { type Who, WHOS } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
+import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { stateOf, storeFor, storeIsLegacy } from "./lib/backlog-store-for.ts";
+import { clip } from "./lib/build-output.ts";
 import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { git } from "./lib/run-queue-procs.ts";
@@ -95,7 +115,15 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
        npm run backlog -- close-epic <name>
        npm run backlog -- refine
        npm run backlog -- follow-ups-prune [--write]
-       npm run backlog -- migrate`;
+       npm run backlog -- migrate
+       npm run backlog -- priority <id|epic file> <n|none> [--by WHO]
+       npm run backlog -- skip-retro <id> on|off
+       npm run backlog -- state-log [<id>]
+       npm run backlog -- backup
+       npm run backlog -- restore`;
+
+/** A story or an epic, as a command names it. */
+type Subject = Extract<Command, { kind: "removed" }>["subject"];
 
 export type BacklogArgs =
   | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
@@ -122,9 +150,14 @@ export type BacklogArgs =
   | { command: "close-epic"; epic: string }
   | { command: "refine" }
   | { command: "follow-ups-prune"; write: boolean }
-  | { command: "migrate" };
+  | { command: "migrate" }
+  | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
+  | { command: "skip-retro"; id: string; on: boolean }
+  | { command: "state-log"; of: Subject | null }
+  | { command: "backup" }
+  | { command: "restore" };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
+const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
 const FOLLOW_UPS_EPIC = "follow-ups.md";
@@ -136,12 +169,15 @@ function priorityArg(what: string, text: string): number {
   return value;
 }
 
+/** The story or epic a command line names: an epic by its file name, which ends `.md`, and a story by its id. */
+const subjectArg = (name: string): Subject => ({ kind: name.endsWith(".md") ? "epic" : "story", id: name });
+
 /** Parses the command line; throws an Error whose message names the problem. */
 export function parseArgs(argv: string[]): BacklogArgs {
   const [command, ...rest] = argv;
   const positional: string[] = [];
   const flags = new Map<string, string | true>();
-  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel"]);
+  const valued = new Set(["--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--count", "--parallel", "--by"]);
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (!arg.startsWith("--")) positional.push(arg);
@@ -234,9 +270,27 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, write: flags.has("--write") };
     case "migrate":
+    case "backup":
+    case "restore":
       allow();
       positionals(0);
       return { command };
+    case "priority": {
+      allow("--by");
+      if (positional.length !== 2) throw new Error("`priority` takes a story id or an epic file, and a priority: priority <id|epic file> <n|none>");
+      const who = flags.get("--by");
+      if (typeof who === "string" && !WHOS.includes(who as Who)) throw new Error(`\`--by\` must be one of ${WHOS.join(", ")}, not \`${who}\``);
+      const value = positional[1] === "none" ? null : priorityArg("priority", positional[1]!);
+      return { command, subject: subjectArg(positional[0]!), value, by: typeof who === "string" ? (who as Who) : null };
+    }
+    case "skip-retro":
+      allow();
+      if (positional.length !== 2 || !["on", "off"].includes(positional[1]!)) throw new Error("`skip-retro` takes a story id and `on` or `off`: skip-retro <id> on|off");
+      return { command, id: positional[0]!, on: positional[1] === "on" };
+    case "state-log":
+      allow();
+      if (positional.length > 1) throw new Error("`state-log` takes at most one story id or epic file: state-log [<id>]");
+      return { command, of: positional.length ? subjectArg(positional[0]!) : null };
     default:
       throw new Error(command ? `no command \`${command}\`` : "no command");
   }
@@ -650,6 +704,86 @@ function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[
   return out;
 }
 
+/** Whether story `id` has a file in the checkout at `root`, open or done. */
+const hasStory = (root: string, id: string): boolean => PLAN_ID.test(id) && existsSync(storyFile(root, id));
+
+/**
+ * Sets the priority of a story or an epic that has a file, as `--by` names or as `writerOf` says. In a Claude Code
+ * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's.
+ */
+function setPriority(root: string, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv): string[] {
+  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);
+  const by = args.by ?? writerOf(env);
+  const { kind, id } = args.subject;
+  if (kind === "epic") {
+    if (epicFile(root, id) === null) throw new Error(`no epic \`${id}\` in an epic folder`);
+    send(root, { kind: "priority-set", subject: args.subject, value: args.value }, by);
+    return [`set epic ${id} to ${p(args.value)}, by ${by}`];
+  }
+  if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
+  const command = storyPriority(root, id, args.value);
+  send(root, command, by);
+  if (command.kind !== "priority-staged") return [`set story ${id} to ${p(args.value)}, by ${by}`];
+  return [`staged story ${id}'s ${p(args.value)} on ${command.id}, by ${by}: it is set when ${command.id} is done`];
+}
+
+/** Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice is then made. */
+function setSkipRetro(root: string, id: string, on: boolean, by: Who): string[] {
+  if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
+  if ((stateOf(root, id).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
+  send(root, { kind: "skip-retro-set", id, on }, by);
+  return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
+}
+
+/** How many events `state-log` prints; past that it prints the newest and writes them all to `STATE_LOG_FILE`. */
+const STATE_LOG_LIMIT = 40;
+const STATE_LOG_FILE = "backlog-state-log.txt";
+
+/** One event as a line: its sequence number, time, writer, the story or epic, and the command with the values the subject does not already say. */
+function eventLine(e: { seq: number; at: string; by: string; subject: Subject; command: Command }): string {
+  const { kind, subject: _subject, id: _id, ...rest } = e.command as Command & { subject?: Subject; id?: string };
+  const values = Object.keys(rest).length ? ` ${JSON.stringify(rest)}` : "";
+  return `${e.seq}  ${e.at}  ${e.by}  ${e.subject.kind} ${e.subject.id}  ${kind}${values}`;
+}
+
+/** The store's events, or those about `of`, oldest first and each line clipped. A long log is cut to its newest lines, with every line whole in a file under `root`'s `tmp/logs/`. */
+function stateLog(root: string, of: Subject | null): string[] {
+  const lines = storeFor(root).events(of ?? undefined).map(eventLine);
+  const about = of ? ` about ${of.kind} ${of.id}` : "";
+  if (!lines.length) return [`no events${about}`];
+  if (lines.length <= STATE_LOG_LIMIT) return lines.map(clip);
+  const file = join(root, relative(REPO_ROOT, tmpPath("logs", STATE_LOG_FILE)));
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${lines.join("\n")}\n`);
+  return [`${lines.length} events${about}; the last ${STATE_LOG_LIMIT} follow, and all of them are in ${tmpRel("logs", STATE_LOG_FILE)}`, ...lines.slice(-STATE_LOG_LIMIT).map(clip)];
+}
+
+const PUSH_WORDS: Record<BackupOutcome["push"], string> = {
+  pushed: "pushed to origin",
+  "not-fast-forward": "not pushed: origin holds a snapshot this clone's is not built on",
+  failed: "not pushed: the push failed",
+  skipped: "not pushed",
+};
+
+/**
+ * Backs the store of the checkout at `root` up and says what happened; exits 1 when `origin` does not hold the
+ * snapshot afterwards. The store over the backlog's own files is refused: its records are those files, which git
+ * already keeps, and a snapshot of them would stand where the real store's first one belongs.
+ */
+function backup(root: string): { lines: string[]; code: number } {
+  if (storeIsLegacy(root)) throw new Error("this clone has no store yet, so there is nothing to back up");
+  const r = backupStore(root, storeFor(root));
+  const head = `snapshot ${r.snapshot}${r.commit ? ` (${r.commit.slice(0, 12)})` : ""}, ${PUSH_WORDS[r.push]}`;
+  return { lines: [r.ok ? head : `backlog: ${head}`, ...(r.out ? [r.out] : [])], code: r.ok ? 0 : 1 };
+}
+
+/** Builds the clone's store from its snapshot and says what it holds; exits 1 with the reason when none was built. */
+function restore(root: string): { lines: string[]; code: number } {
+  const r = restoreStore(root, storePath(root));
+  if (!r.ok) return { lines: [`backlog: ${r.message}`], code: 1 };
+  return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
+}
+
 /** The `--help` text: this file's header comment. */
 const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
 
@@ -681,7 +815,13 @@ export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = p
       store.close();
       return { lines, code };
     }
-    if (args.command === "next" || args.command === "ready" || args.command === "show") checkRecords(root);
+    // These five read no story file but to see that one is there, so a backlog that does not load stops none of them.
+    if (args.command === "backup") return backup(root);
+    if (args.command === "restore") return restore(root);
+    if (args.command === "priority") return { lines: setPriority(root, args, env), code: 0 };
+    if (args.command === "skip-retro") return { lines: setSkipRetro(root, args.id, args.on, by), code: 0 };
+    if (args.command === "state-log") return { lines: stateLog(root, args.of), code: 0 };
+    if (args.command === "next"|| args.command === "ready" || args.command === "show") checkRecords(root);
     const backlog = loadBacklog(root);
     switch (args.command) {
       case "next":

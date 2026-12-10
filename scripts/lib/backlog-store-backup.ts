@@ -12,6 +12,9 @@ import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, 
 import { createStore, type Store } from "./backlog-store.ts";
 import { gitInput, gitRaw } from "./run-queue-procs.ts";
 
+// Where a restore builds the clone's database, for a caller that names no path of its own.
+export { storePath } from "./backlog-store.ts";
+
 /**
  * The ref, in the clone only, that names the snapshot commit `origin` held at this clone's last push or fetch of the
  * snapshot. It is never pushed and never fetched into.

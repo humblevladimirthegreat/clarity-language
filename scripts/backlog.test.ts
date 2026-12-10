@@ -13,6 +13,7 @@ import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts"
 import { legacyStore } from "./lib/backlog-store-legacy.ts";
 import { SEED_AT, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { git } from "./lib/run-queue-procs.ts";
 import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
@@ -148,10 +149,10 @@ describe("backlog: parseArgs", () => {
       assert.equal(code, 0);
       const help = lines.join("\n");
       assert.doesNotMatch(help, /^\/\*\*|^ \*/m);
-      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write"]) {
+      for (const flag of ["--explain", "--count N", "--slots", "--parallel N", "--mermaid", "--priority N", "--kind K", "--audit auto|review", "--opportunity KEY", "--reload", "--cloud", "--global", "--skip-retro", "--reverted", "--write", "--json", "--by WHO", "priority <id|epic file> <n|none>", "skip-retro <id> on|off", "state-log [<id>]"]) {
         assert.ok(help.includes(flag), flag);
       }
-      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate"]) {
+      for (const command of ["next", "ready", "show", "graph", "new", "turn-down", "refill", "close-epic", "refine", "follow-ups-prune", "migrate", "priority", "skip-retro", "state-log", "backup", "restore"]) {
         assert.match(help, new RegExp(`^  ${command}\\b`, "m"), command);
       }
     }
@@ -744,5 +745,267 @@ describe("backlog: migrate", () => {
       "dry run: no database was written and no file changed",
     ]);
     assert.equal(out.code, 0);
+  });
+});
+
+/** Runs git in the checkout and returns what it printed; fails the test when git does. */
+function must(...args: string[]): string {
+  const r = git(root, ...args);
+  assert.ok(r.ok, `git ${args.join(" ")}: ${r.out}`);
+  return r.out;
+}
+
+/** Makes the checkout a git repository of its own, its files committed on `main`, with a local identity and no hooks. */
+function commitCheckout(): void {
+  must("init", "-q", "-b", "main");
+  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]] as const) must("config", key, value);
+  must("add", "-A");
+  must("commit", "-q", "-m", "fixture");
+}
+
+/** Every event of the checkout's store as its writer and its command. */
+const written = () => storeFor(root).events().map((e) => [e.by, e.command]);
+
+describe("backlog: priority", () => {
+  afterEach(cleanup);
+
+  it("reads its arguments, and refuses a missing one, a bad priority and a writer that is none", () => {
+    assert.deepEqual(parseArgs(["priority", "a", "1.5"]), { command: "priority", subject: { kind: "story", id: "a" }, value: 1.5, by: null });
+    assert.deepEqual(parseArgs(["priority", "e.md", "none", "--by", "auditor"]), { command: "priority", subject: { kind: "epic", id: "e.md" }, value: null, by: "auditor" });
+    assert.throws(() => parseArgs(["priority", "a"]), /`priority` takes a story id or an epic file, and a priority/);
+    assert.throws(() => parseArgs(["priority", "a", "high"]), /`priority` must be a number/);
+    assert.throws(() => parseArgs(["priority", "a", "1", "--by", "nobody"]), /`--by` must be one of user, ui, agent, runner, runner-carryover, auditor, watcher, not `nobody`/);
+    assert.throws(() => parseArgs(["priority", "a", "1", "--by"]), /`--by` needs a value/);
+  });
+
+  it("sets a story's and an epic's priority, and takes one away, one event each", () => {
+    checkout([story("a")]);
+    assert.deepEqual(cli("priority", "a", "2.5"), { lines: ["set story a to p2.5, by user"], code: 0 });
+    assert.deepEqual(storeFor(root).story("a")?.priority, { value: 2.5, by: "user", at: SEED_AT });
+    assert.deepEqual(cli("priority", "f.md", "none"), { lines: ["set epic f.md to no priority, by user"], code: 0 });
+    assert.equal(storeFor(root).epic("f.md")?.priority, null);
+    assert.deepEqual(cli("priority", "a", "none"), { lines: ["set story a to no priority, by user"], code: 0 });
+    assert.equal(storeFor(root).story("a")?.priority, null);
+    assert.deepEqual(written(), [
+      ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 2.5 }],
+      ["user", { kind: "priority-set", subject: { kind: "epic", id: "f.md" }, value: null }],
+      ["user", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: null }],
+    ]);
+  });
+
+  it("names the writer from the environment, or as `--by` says", () => {
+    checkout([story("a")]);
+    const by = () => storeFor(root).story("a")?.priority?.by;
+    assert.equal(cli("priority", "a", "2").code, 0);
+    assert.equal(by(), "user");
+    assert.deepEqual(agentCli("priority", "a", "3"), { lines: ["set story a to p3, by agent"], code: 0 });
+    assert.equal(by(), "agent");
+    assert.equal(cli("priority", "a", "4", "--by", "ui").code, 0);
+    assert.equal(by(), "ui");
+    assert.equal(cli("priority", "a", "5", "--by", "agent").code, 0);
+    assert.equal(by(), "agent");
+    assert.equal(agentCli("priority", "a", "6", "--by", "auditor").code, 0);
+    assert.equal(by(), "auditor");
+    assert.equal(agentCli("priority", "e.md", "7").code, 0);
+    assert.deepEqual(storeFor(root).epic("e.md")?.priority, { value: 7, by: "agent", at: SEED_AT });
+    assert.equal(written().length, 6);
+  });
+
+  it("refuses `--by user` and `--by ui` in a Claude Code session, and writes nothing", () => {
+    checkout([story("a")]);
+    for (const who of ["user", "ui"]) {
+      for (const subject of ["a", "e.md"]) {
+        const { lines, code } = agentCli("priority", subject, "9", "--by", who);
+        assert.equal(code, 2);
+        assert.deepEqual(lines, [`backlog: \`--by ${who}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``]);
+      }
+    }
+    assert.deepEqual(written(), []);
+    assert.equal(storeFor(root).story("a")?.priority?.value, 1);
+  });
+
+  it("refuses a story or an epic with no file, and a writer that is none, and writes nothing", () => {
+    checkout([story("a")]);
+    assert.deepEqual(cli("priority", "zz", "1"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.deepEqual(cli("priority", "../a", "1"), { lines: ["backlog: no story `../a`"], code: 2 });
+    assert.deepEqual(cli("priority", "zz.md", "1"), { lines: ["backlog: no epic `zz.md` in an epic folder"], code: 2 });
+    const bad = cli("priority", "a", "1", "--by", "nobody");
+    assert.equal(bad.code, 2);
+    assert.match(bad.lines.join("\n"), /`--by` must be one of .*\nUsage: npm run backlog -- next/);
+    assert.deepEqual(written(), []);
+    assert.equal(storeFor(root).story("zz"), null);
+    assert.equal(storeFor(root).epic("zz.md"), null);
+  });
+
+  it("stages the priority of a story `main` does not have on the story whose run branch wrote it, and makes no commit", () => {
+    checkout([story("a", { status: "running" })]);
+    commitCheckout();
+    must("checkout", "-q", "-b", "run/a");
+    assert.equal(cli("new", "c").code, 0);
+    const head = must("rev-parse", "HEAD");
+    assert.deepEqual(agentCli("priority", "c", "2"), { lines: ["staged story c's p2 on a, by agent: it is set when a is done"], code: 0 });
+    assert.equal(storeFor(root).story("c"), null, "a story main does not have gets no record");
+    assert.deepEqual(storeFor(root).story("a")?.staged, { c: { value: 2, by: "agent", at: SEED_AT } });
+    // A story `main` has is set on its own record, from a run branch too.
+    assert.deepEqual(agentCli("priority", "a", "3"), { lines: ["set story a to p3, by agent"], code: 0 });
+    assert.deepEqual(cli("new", "d", "--priority", "4").lines.slice(1), ["staged its priority on a, to be set when a is done"]);
+    assert.deepEqual(written(), [
+      ["agent", { kind: "priority-staged", id: "a", story: "c", value: 2 }],
+      ["agent", { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }],
+      ["user", { kind: "priority-staged", id: "a", story: "d", value: 4 }],
+    ]);
+    assert.equal(must("rev-parse", "HEAD"), head);
+    assert.equal(must("rev-list", "--count", "--all"), "1");
+    // Off a run branch no story holds the file, so the priority is the story's own.
+    must("checkout", "-q", "main");
+    assert.deepEqual(cli("priority", "c", "5"), { lines: ["set story c to p5, by user"], code: 0 });
+    assert.deepEqual(storeFor(root).story("c")?.priority, { value: 5, by: "user", at: SEED_AT });
+  });
+});
+
+describe("backlog: skip-retro", () => {
+  afterEach(cleanup);
+
+  it("reads a story id and `on` or `off`", () => {
+    assert.deepEqual(parseArgs(["skip-retro", "a", "on"]), { command: "skip-retro", id: "a", on: true });
+    assert.deepEqual(parseArgs(["skip-retro", "a", "off"]), { command: "skip-retro", id: "a", on: false });
+    for (const argv of [["skip-retro"], ["skip-retro", "a"], ["skip-retro", "a", "yes"], ["skip-retro", "a", "on", "b"]]) {
+      assert.throws(() => parseArgs(argv), /`skip-retro` takes a story id and `on` or `off`/);
+    }
+    assert.throws(() => parseArgs(["skip-retro", "a", "on", "--by", "ui"]), /`skip-retro` takes no `--by`/);
+  });
+
+  it("sets and clears a story's skipped retro in the store, one event each, as whoever runs it", () => {
+    checkout([story("a")]);
+    assert.deepEqual(cli("skip-retro", "a", "on"), { lines: ["story a skips its retro and optimize, by user"], code: 0 });
+    assert.equal(storeFor(root).story("a")?.skipRetro, true);
+    assert.deepEqual(agentCli("skip-retro", "a", "off"), { lines: ["story a runs its retro and optimize, by agent"], code: 0 });
+    assert.equal(storeFor(root).story("a")?.skipRetro, false);
+    assert.deepEqual(written(), [["user", { kind: "skip-retro-set", id: "a", on: true }], ["agent", { kind: "skip-retro-set", id: "a", on: false }]]);
+    assert.doesNotMatch(readFileSync(storyFile(root, "a"), "utf8"), /skipRetro/);
+  });
+
+  it("refuses a story whose retro has run, and one with no file, and writes nothing", () => {
+    checkout([story("a", { status: "running" }), story("b", { status: "running" })], {
+      a: { ...STARTED, spent: [{ step: "P1", points: 1 }, { step: "retro", points: 0.5 }] },
+      b: { ...STARTED, spent: [{ step: "P1", points: 1 }] },
+    });
+    for (const word of ["on", "off"]) {
+      assert.deepEqual(cli("skip-retro", "a", word), { lines: ["backlog: story `a`'s retro has run, so `skip-retro` no longer changes it"], code: 2 });
+    }
+    assert.deepEqual(cli("skip-retro", "zz", "on"), { lines: ["backlog: no story `zz`"], code: 2 });
+    assert.deepEqual(written(), []);
+    assert.equal(cli("skip-retro", "b", "on").code, 0, "a step that is not the retro refuses nothing");
+    assert.equal(storeFor(root).story("b")?.skipRetro, true);
+  });
+});
+
+describe("backlog: state-log", () => {
+  afterEach(cleanup);
+
+  it("reads at most one story id or epic file", () => {
+    assert.deepEqual(parseArgs(["state-log"]), { command: "state-log", of: null });
+    assert.deepEqual(parseArgs(["state-log", "a"]), { command: "state-log", of: { kind: "story", id: "a" } });
+    assert.deepEqual(parseArgs(["state-log", "e.md"]), { command: "state-log", of: { kind: "epic", id: "e.md" } });
+    assert.throws(() => parseArgs(["state-log", "a", "b"]), /`state-log` takes at most one story id or epic file/);
+  });
+
+  it("prints each event's sequence, time, writer, subject and command, all of them or one subject's", () => {
+    checkout([story("a")]);
+    assert.deepEqual(cli("state-log"), { lines: ["no events"], code: 0 });
+    assert.equal(cli("priority", "a", "2").code, 0);
+    assert.equal(agentCli("priority", "e.md", "1.5").code, 0);
+    assert.equal(cli("skip-retro", "a", "on").code, 0);
+    const [first, second, third] = storeFor(root).events().map((e) => e.seq);
+    const lines = [
+      `${first}  ${SEED_AT}  user  story a  priority-set {"value":2}`,
+      `${second}  ${SEED_AT}  agent  epic e.md  priority-set {"value":1.5}`,
+      `${third}  ${SEED_AT}  user  story a  skip-retro-set {"on":true}`,
+    ];
+    assert.deepEqual([first, second, third], [1, 2, 3]);
+    assert.deepEqual(cli("state-log"), { lines, code: 0 });
+    assert.deepEqual(cli("state-log", "a").lines, [lines[0], lines[2]]);
+    assert.deepEqual(cli("state-log", "e.md").lines, [lines[1]]);
+    assert.deepEqual(cli("state-log", "zz").lines, ["no events about story zz"]);
+    assert.equal(storeFor(root).events().length, 3, "reading the log adds nothing to it");
+    assert.equal(existsSync(join(root, "tmp")), false);
+  });
+
+  it("prints a long log's newest events and writes them all to a file under tmp/logs", () => {
+    checkout([story("a")]);
+    for (let n = 1; n <= 42; n++) assert.equal(cli("priority", "a", String(n)).code, 0);
+    const { lines, code } = cli("state-log", "a");
+    assert.equal(code, 0);
+    assert.equal(lines[0], "42 events about story a; the last 40 follow, and all of them are in tmp/logs/backlog-state-log.txt");
+    assert.equal(lines.length, 41);
+    assert.match(lines[1]!, /  story a  priority-set \{"value":3\}$/);
+    assert.match(lines[40]!, /  story a  priority-set \{"value":42\}$/);
+    const all = readFileSync(join(root, "tmp", "logs", "backlog-state-log.txt"), "utf8").trimEnd().split("\n");
+    assert.equal(all.length, 42);
+    assert.deepEqual(all.slice(2), lines.slice(1));
+  });
+});
+
+describe("backlog: backup and restore", () => {
+  afterEach(cleanup);
+
+  /** The database a restore builds: in the checkout's own git folder, which no other clone shares. */
+  const database = () => join(root, ".git", "backlog", "store.db");
+
+  it("take no flag and no argument", () => {
+    for (const command of ["backup", "restore"]) {
+      assert.deepEqual(parseArgs([command]), { command });
+      assert.throws(() => parseArgs([command, "--write"]), /takes no `--write`/);
+      assert.throws(() => parseArgs([command, "x"]), /takes no argument/);
+    }
+  });
+
+  it("backs the store up to origin, and restores it into a clone with no database", () => {
+    checkout([story("a")]);
+    commitCheckout();
+    const origin = join(root, "origin.git");
+    must("init", "-q", "--bare", "-b", "main", origin);
+    must("remote", "add", "origin", origin);
+    assert.equal(cli("priority", "a", "2").code, 0);
+    const head = must("rev-parse", "HEAD");
+    const first = cli("backup");
+    assert.match(first.lines.join("\n"), /^snapshot committed \([0-9a-f]{12}\), pushed to origin$/);
+    assert.equal(first.code, 0);
+    const snapshot = must("rev-parse", "refs/backlog/state");
+    assert.equal(git(origin, "rev-parse", "refs/backlog/state").out, snapshot);
+    assert.deepEqual(cli("backup"), { lines: [`snapshot unchanged (${snapshot.slice(0, 12)}), pushed to origin`], code: 0 });
+    assert.equal(must("rev-parse", "HEAD"), head, "a backup commits nothing on the branch");
+    assert.equal(written().length, 1, "and adds no event");
+
+    assert.equal(existsSync(database()), false);
+    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 1, epics 3, events 1"], code: 0 });
+    assert.equal(existsSync(database()), true);
+    const again = cli("restore");
+    assert.equal(again.code, 1);
+    assert.match(again.lines.join("\n"), /^backlog: there is already a store at .*store\.db; a restore never replaces one$/);
+  });
+
+  it("reports a backup origin did not take, and a restore with no snapshot, and exits 1", () => {
+    checkout([story("a")]);
+    commitCheckout();
+    const out = cli("backup");
+    assert.equal(out.code, 1);
+    assert.match(out.lines[0]!, /^backlog: snapshot committed \([0-9a-f]{12}\), not pushed: the push failed$/);
+    assert.ok(out.lines.length > 1, "git's message follows");
+    must("update-ref", "-d", "refs/backlog/state");
+    const none = cli("restore");
+    assert.equal(none.code, 1);
+    assert.match(none.lines.join("\n"), /^backlog: could not fetch the snapshot from origin: /);
+    assert.equal(existsSync(database()), false);
+  });
+
+  it("backs nothing up from a checkout with no store of its own", () => {
+    root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
+    writeFileSync(join(root, "a.txt"), "a\n");
+    commitCheckout();
+    const { lines, code } = cli("backup");
+    assert.equal(code, 2);
+    assert.match(lines.join("\n"), /^backlog: (this clone has no store yet, so there is nothing to back up|no backlog store was provided for )/);
+    assert.equal(must("for-each-ref", "refs/backlog/"), "");
   });
 });
