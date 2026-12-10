@@ -74,7 +74,7 @@ function begun(status: StoryStatus): boolean {
  * The stories under way, in one place for the launch's slot check, `next --slots` and `next --count`: those in the
  * runner's lock (`lockStories`, while it runs) and the ones its pick would carry on with (`inSlot`), the held ones
  * that wait off a slot (`waiting`), and the open ones with an id in `cloudIds` (`cloud`; a done story's record left
- * behind counts for nothing). `stateOf` reads a story's state file. Every story the runner counts for its slot checks
+ * behind counts for nothing). `stateOf` reads a story's lifecycle from its record in the store. Every story the runner counts for its slot checks
  * is in one of the three; a held cloud record still lets through a story it waits for (`exceptCloudHolders`).
  */
 export function underWayNow(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState, cloudIds: ReadonlySet<string>): UnderWay {

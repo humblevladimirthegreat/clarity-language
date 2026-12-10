@@ -9,13 +9,15 @@
  *     --parallel N        with `--slots` only: N slots (1 to 5) in place of the settings file's `parallel` (default 1)
  *   ready                 the ready stories
  *     --epic E            only those of epic E
- *   show <id>             one story: its fields, its blocks, what it unblocks, its execution state
+ *   show <id>             one story: its fields, its blocks, what it unblocks, and its record in the store
+ *     --json              its file's fields, its record and its events, as one JSON object
  *   graph                 the top level as a tree
  *     --epic E            only epic E
  *     --mermaid           its `after` links as a Mermaid block instead
- *   new <id>              writes a story file, status `todo`
+ *   new <id>              writes a story file; a story is `todo` until the runner takes it
  *     --epic E            the ready epic it is a part of; with none, a lone story
- *     --priority N        its priority; default none, so it waits until it gets one
+ *     --priority N        its priority, set in the store as `priority` sets it; default none, so it waits until it
+ *                         gets one
  *     --after A,B         the stories it waits on
  *     --part TEXT         its body; default empty
  *     --kind K            a standing epic's story field: a row of the epic's `## Kinds`
@@ -24,16 +26,18 @@
  *     --reload            sets `reload`: the runner reloads after it merges
  *     --cloud             sets `cloud`: it is safe to run in the cloud
  *     --global            sets `global`: it runs only with parallel 1, alone
- *     --skip-retro        sets `skipRetro`: it skips its retro and optimize
+ *     --skip-retro        it skips its retro and optimize, set in the store as `skip-retro on` sets it
  *   turn-down <id> "<reason>"
- *                         deletes a standing epic's story that has not started, adds the reason to its epic's
- *                         `## Turned down`, and sets its opportunity to `dismissed` (`backlog.md#turning-down`)
+ *                         deletes a standing epic's story that has not started, with its record, adds the reason to
+ *                         its epic's `## Turned down`, and sets its opportunity to `dismissed`
+ *                         (`backlog.md#turning-down`)
  *     --reverted          for a done `auto` story whose merge was reverted: keeps the file, adds the line, and sets its
  *                         kind's tier to `review`
  *   refill <epic>         writes a standing epic's refill story, a lone story with no priority, and commits it alone
  *                         (`scripts/lib/backlog-refill.ts`, `standing-epics.md#refill`)
  *   close-epic <name>     closes a finished epic: moves its Decided by agent entries to the audit log
- *                         (`docs/backlog/agent-decisions.md`) and deletes its file (`backlog.md#finished-epics`)
+ *                         (`docs/backlog/agent-decisions.md`) and deletes its file and its record
+ *                         (`backlog.md#finished-epics`)
  *   refine                the refinement report (`scripts/lib/backlog-refine.ts`)
  *   follow-ups-prune      the items of the `follow-ups.md` epic's **Source:** file that a story already quotes, each
  *                         with its story (`backlog.md#follow-ups`)
@@ -58,21 +62,24 @@ import {
   loadBacklog,
   next,
   readiness,
-  readStoryState,
   STORY_AUDITS,
   type Story,
   type StoryAudit,
-  storyFront,
   unblocks,
-  writeStory,
 } from "./lib/backlog.ts";
+import type { Command } from "./lib/backlog-commands.ts";
+import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { migrateDryRun } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
+import type { Who } from "./lib/backlog-record.ts";
 import { refineReport } from "./lib/backlog-refine.ts";
+import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND } from "./lib/backlog-standing.ts";
-import { EPICS_READY_DIR, epicFile, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { stateOf, storeFor, storeIsLegacy } from "./lib/backlog-store-for.ts";
+import { EPICS_READY_DIR, epicFile, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
+import { git } from "./lib/run-queue-procs.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, standingOf, type Parallel } from "./lib/run-queue-settings.ts";
 import { isRunning, readLock } from "./lib/runner-lock.ts";
@@ -80,7 +87,7 @@ import { cloudHeldBy, cloudRecords, inCloud } from "./lib/run-story-record.ts";
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
        npm run backlog -- ready [--epic E]
-       npm run backlog -- show <id>
+       npm run backlog -- show <id> [--json]
        npm run backlog -- graph [--epic E] [--mermaid]
        npm run backlog -- new <id> [--epic E] [--priority N] [--after A,B] [--part TEXT] [--kind K] [--audit auto|review] [--opportunity KEY] [--reload] [--cloud] [--global] [--skip-retro]
        npm run backlog -- turn-down <id> "<reason>" [--reverted]
@@ -93,7 +100,7 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
 export type BacklogArgs =
   | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
   | { command: "ready"; epic: string | null }
-  | { command: "show"; id: string }
+  | { command: "show"; id: string; json: boolean }
   | { command: "graph"; epic: string | null; mermaid: boolean }
   | {
       command: "new";
@@ -121,6 +128,13 @@ const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`
 
 /** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
 const FOLLOW_UPS_EPIC = "follow-ups.md";
+
+/** `text` as the priority `what` takes: a plain decimal number. Throws an Error naming `what` for any other text. */
+function priorityArg(what: string, text: string): number {
+  const value = Number(text);
+  if (!text.trim() || priorityProblem(value) !== null) throw new Error(`\`${what}\` must be a number such as 2 or 1.5, not \`${text}\``);
+  return value;
+}
 
 /** Parses the command line; throws an Error whose message names the problem. */
 export function parseArgs(argv: string[]): BacklogArgs {
@@ -165,9 +179,9 @@ export function parseArgs(argv: string[]): BacklogArgs {
       positionals(0);
       return { command, epic: epic() };
     case "show":
-      allow();
+      allow("--json");
       positionals(1);
-      return { command, id: positional[0]! };
+      return { command, id: positional[0]!, json: flags.has("--json") };
     case "graph":
       allow("--epic", "--mermaid");
       positionals(0);
@@ -176,8 +190,7 @@ export function parseArgs(argv: string[]): BacklogArgs {
       allow("--epic", "--priority", "--after", "--part", "--kind", "--audit", "--opportunity", "--reload", "--cloud", "--global", "--skip-retro");
       positionals(1);
       const p = flags.get("--priority");
-      const priority = typeof p === "string" ? Number(p) : null;
-      if (priority !== null && (!p || !Number.isFinite(priority))) throw new Error(`\`--priority\` must be a number, not \`${String(p)}\``);
+      const priority = typeof p === "string" ? priorityArg("--priority", p) : null;
       const after = flags.get("--after");
       const part = flags.get("--part");
       const kind = flags.get("--kind");
@@ -260,7 +273,7 @@ const explainLines = (pick: SlotPick): string[] => ("result" in pick && pick.res
 function underWayAt(backlog: Backlog): UnderWay {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
   const cloud = new Set(cloudRecords(backlog.root).map((r) => r.id));
-  return underWayNow(backlog, lock, (s) => readStoryState(backlog.root, s.id), cloud);
+  return underWayNow(backlog, lock, (s) => stateOf(backlog.root, s.id), cloud);
 }
 
 /**
@@ -320,6 +333,13 @@ function readyLines(backlog: Backlog, epic: string | null): string[] {
   return ready.map((s) => `${s.id.padEnd(32)} ${p(s.priority).padEnd(5)} ${where(s)}`.trimEnd());
 }
 
+/** Who set `priority` and when, as `show` prints it. */
+const setBy = (priority: { by: string; at: string }): string => `${priority.by}, ${priority.at}`;
+
+/**
+ * One story for a reader: its file's fields, what blocks it and what it unblocks, then its record in the store. A
+ * record that does not parse throws the store's error.
+ */
 function showLines(backlog: Backlog, id: string): string[] {
   const s = backlog.stories.find((x) => x.id === id);
   if (!s) throw new Error(backlog.unparsed.includes(id) ? backlog.problems.find((m) => m.startsWith(`story \`${id}\``)) ?? `story \`${id}\` does not parse` : `no story \`${id}\``);
@@ -338,16 +358,29 @@ function showLines(backlog: Backlog, id: string): string[] {
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
-  let state;
-  try {
-    state = readStoryState(backlog.root, s.id);
-  } catch (e) {
-    out.push(`  state    does not parse (${(e as Error).message})`);
-  }
-  if (state?.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
-  if (state?.costs?.length) out.push(`  spent    ${new Set(state.costs.map((c) => c.phase)).size} phases`);
-  if (state?.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
+  const record = storeFor(backlog.root).story(s.id);
+  if (!record) return [...out, "  record   none: a story with no record is todo, with no priority"];
+  const state = stateOf(backlog.root, s.id);
+  if (record.priority) out.push(`  set by   ${setBy(record.priority)}`);
+  if (record.created) out.push(`  created  ${record.created}`);
+  if (record.skipRetro) out.push("  retro    skipped");
+  for (const [story, staged] of Object.entries(record.staged)) out.push(`  staged   ${story} ${p(staged.value)}, set by ${setBy(staged)}`);
+  if (state.takenUp) out.push(`  taken up ${state.takenUp}`);
+  if (state.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
+  if (state.costs?.length) out.push(`  spent    ${new Set(state.costs.map((c) => c.phase)).size} phases`);
+  if (state.merge) out.push(`  merge    ${state.merge}`);
+  if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
+  if (state.stop) out.push(`  ${state.stop.parked ? "parked " : "stopped"}  ${state.stop.reason} (${state.stop.at})`);
   return out;
+}
+
+/** `show --json`: story `id`'s file fields (`file`), its record (`record`, null when it has none) and its events (`events`), as one JSON object. */
+function showJson(root: string, id: string): string[] {
+  const files = loadFiles(root);
+  const file = files.stories.find((s) => s.id === id);
+  if (!file) throw new Error(files.unparsed.includes(id) ? files.problems.find((m) => m.startsWith(`story \`${id}\``)) ?? `story \`${id}\` does not parse` : `no story \`${id}\``);
+  const store = storeFor(root);
+  return [JSON.stringify({ file, record: store.story(id), events: store.events({ kind: "story", id }) }, null, 2)];
 }
 
 /** The top-level items: each epic a story names, and each lone story, by priority, then name. */
@@ -436,10 +469,35 @@ function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]
   if (args.audit === "auto" && row?.tier !== "auto") throw new Error(`\`--audit auto\` needs a kind whose tier is \`auto\`${row ? `; \`${row.kind}\` is \`${row.tier}\`` : ""}`);
 }
 
-function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>): string[] {
+/** Who a write from this command line is by when no flag names one: an agent inside a Claude Code session, else the user. */
+const writerOf = (env: NodeJS.ProcessEnv): Who => (env.CLAUDECODE ? "agent" : "user");
+
+/** Sends `command` to the store of the checkout at `root` as `by`. A refusal changes nothing and throws its line. */
+function send(root: string, command: Command, by: Who): void {
+  const result = storeFor(root).apply(command, by);
+  if (!result.ok) throw new Error(result.refusal);
+}
+
+const removed = (kind: "story" | "epic", id: string): Command => ({ kind: "removed", subject: { kind, id } });
+
+/**
+ * The command that gives story `id` priority `value` (null takes it away). A story whose file `main` does not
+ * have yet, set from the run branch `run/<parent>` that wrote it, gets no record of its own: the priority is staged
+ * on `<parent>`'s record and becomes the story's when `<parent>` is done. Every other story's is set on its record.
+ */
+function storyPriority(root: string, id: string, value: number | null): Command {
+  const set: Command = { kind: "priority-set", subject: { kind: "story", id }, value };
+  const path = relative(root, storyFile(root, id)).replace(/\\/g, "/");
+  if (git(root, "cat-file", "-e", `main:${path}`).ok) return set;
+  const branch = git(root, "branch", "--show-current");
+  const parent = branch.ok && branch.out.startsWith("run/") ? branch.out.slice("run/".length) : "";
+  return parent && parent !== id ? { kind: "priority-staged", id: parent, story: id, value } : set;
+}
+
+/** Writes story `args.id`'s file, then its priority and its skipped retro, when asked for, as commands by `by`. */
+function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "new" }>, by: Who): string[] {
   if (!PLAN_ID.test(args.id)) throw new Error(`\`${args.id}\` is not a story id (lowercase letters, digits, \`-\` and \`_\`)`);
-  const file = storyFile(root, args.id);
-  if (existsSync(file) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
+  if (existsSync(storyFile(root, args.id)) || backlog.stories.some((s) => s.id.toLowerCase() === args.id.toLowerCase())) throw new Error(`story \`${args.id}\` exists`);
   if (args.epic !== null) {
     const found = epicFile(root, args.epic);
     if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
@@ -449,16 +507,36 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const missing = args.after.filter((id) => !known.has(id));
   if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
-  const front = { status: "todo", epic: args.epic, priority: args.priority, after: args.after, related: [], size: null, defer_until: null };
-  const extra = { ...(args.kind ? { kind: args.kind } : {}), ...(args.audit ? { audit: args.audit } : {}), ...(args.opportunity ? { opportunity: args.opportunity } : {}),
+  const story: StoryFile = {
+    id: args.id,
+    body: args.part,
+    done: false,
+    epic: args.epic,
+    after: args.after,
+    related: [],
+    size: null,
+    defer_until: null,
+    ...(args.kind ? { kind: args.kind } : {}),
+    ...(args.audit ? { audit: args.audit } : {}),
+    ...(args.opportunity ? { opportunity: args.opportunity } : {}),
     ...(args.reload ? { reload: true } : {}),
     ...(args.cloud ? { cloud: true } : {}),
     ...(args.global ? { global: true } : {}),
-    ...(args.skipRetro ? { skipRetro: true } : {}),
   };
-  const story: Story = { ...storyFront({ ...front, ...extra }), id: args.id, body: args.part };
-  writeStory(root, story);
+  const file = writeStoryFile(root, story);
   const out = [`wrote ${relative(root, file).replace(/\\/g, "/")} (${args.epic ?? "lone"}, ${p(args.priority)})`];
+  try {
+    if (args.priority !== null) {
+      const command = storyPriority(root, args.id, args.priority);
+      send(root, command, by);
+      if (command.kind === "priority-staged") out.push(`staged its priority on ${command.id}, to be set when ${command.id} is done`);
+    }
+    if (args.skipRetro) send(root, { kind: "skip-retro-set", id: args.id, on: true }, by);
+  } catch (e) {
+    // The story was not made as asked for, so its file does not stay.
+    rmSync(file);
+    throw e;
+  }
   return out;
 }
 
@@ -494,29 +572,29 @@ const setReviewTier = (kind: string, what: string) => (body: string[]): string[]
 };
 
 /**
- * Turns down refill story `s`: deletes it and its state file when it is todo and its state has no `takenUp`, and writes no
+ * Turns down refill story `s`: deletes it and its record when it is todo and its record has no `takenUp`, and writes no
  * `## Turned down` line, since a refill is only the epic asking for more stories. Refuses one that has started, and one named
  * in another story's `after`.
  */
-function turnDownRefill(root: string, backlog: Backlog, s: Story): string[] {
-  if (s.status !== "todo" || readStoryState(root, s.id).takenUp !== undefined) throw new Error(`refill ${s.id} has started`);
+function turnDownRefill(root: string, backlog: Backlog, s: Story, by: Who): string[] {
+  if (s.status !== "todo" || stateOf(root, s.id).takenUp !== undefined) throw new Error(`refill ${s.id} has started`);
   const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
   if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
+  send(root, removed("story", s.id), by);
   rmSync(storyFile(root, s.id));
-  rmSync(storyStateFile(root, s.id), { force: true });
   return [`deleted refill ${s.id}`];
 }
 
 /**
- * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, adds its line to its
- * epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
+ * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, and its record, adds its
+ * line to its epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
  * A refill story takes `turnDownRefill`. Checks everything before it writes; `ledger` is the ledger page.
  */
-function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string): string[] {
+function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
-  if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s);
+  if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by);
   if (args.reverted) {
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
     if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);
@@ -538,18 +616,20 @@ function turnDown(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   const out = [`added to ${epic}'s Turned down: ${line.slice(2)}`];
   if (args.reverted) out.push(`set kind \`${s.kind}\`'s tier to review in ${epic}'s Kinds`);
   else {
-    rmSync(storyFile(root, s.id));
-    rmSync(storyStateFile(root, s.id), { force: true });
-    out.push(`deleted ${relative(root, storyFile(root, s.id)).replace(/\\/g, "/")}`);
+    const file = storyFile(root, s.id);
+    send(root, removed("story", s.id), by);
+    rmSync(file);
+    out.push(`deleted ${relative(root, file).replace(/\\/g, "/")}`);
   }
   if (s.opportunity) out.push(`set opportunity ${s.opportunity} to dismissed`);
   return out;
 }
 
-/** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`); refuses one that is not finished. */
-function closeEpic(root: string, backlog: Backlog, epic: string): string[] {
+/** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
+function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): string[] {
   if (epicFile(root, epic) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
   if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not in \`${EPICS_READY_DIR}/\`, is standing, has no story, or has a story not done`);
+  send(root, removed("epic", epic), by);
   const { files, moved } = closeFinishedEpic(root, epic, backlog.today);
   return [moved ? `moved ${epic}'s Decided by agent entries to ${files[0]}` : `${epic} held no Decided by agent entries`, `deleted ${files.at(-1)}`];
 }
@@ -573,8 +653,19 @@ function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[
 /** The `--help` text: this file's header comment. */
 const HELP = readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd();
 
-/** Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits 2. */
-export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: number } {
+/**
+ * Stops a command whose answer every record bears on: throws the store's error, naming the record, when one does not
+ * parse. The store over the backlog's own files is passed by, since whoever reads those files reports them.
+ */
+function checkRecords(root: string): void {
+  if (!storeIsLegacy(root)) storeFor(root).all();
+}
+
+/**
+ * Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits
+ * 2, and so does a store that cannot be opened or refuses a write. `env` says who is writing (`writerOf`).
+ */
+export function run(argv: string[], root = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): { lines: string[]; code: number } {
   if (argv.includes("--help") || argv.includes("-h")) return { lines: [HELP], code: 0 };
   let args: BacklogArgs;
   try {
@@ -582,8 +673,16 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`, USAGE], code: 2 };
   }
-  const backlog = loadBacklog(root);
+  const by = writerOf(env);
   try {
+    if (args.command === "migrate") {
+      // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
+      const { store, lines, code } = migrateDryRun(root);
+      store.close();
+      return { lines, code };
+    }
+    if (args.command === "next" || args.command === "ready" || args.command === "show") checkRecords(root);
+    const backlog = loadBacklog(root);
     switch (args.command) {
       case "next":
         if (args.slots || args.count !== null) return { lines: queueLines(backlog, args), code: 0 };
@@ -591,29 +690,23 @@ export function run(argv: string[], root = REPO_ROOT): { lines: string[]; code: 
       case "ready":
         return { lines: readyLines(backlog, args.epic), code: 0 };
       case "show":
-        return { lines: showLines(backlog, args.id), code: 0 };
+        return { lines: args.json ? showJson(root, args.id) : showLines(backlog, args.id), code: 0 };
       case "graph":
         return { lines: graphLines(backlog, args.epic, args.mermaid), code: 0 };
       case "new":
-        return { lines: newStory(root, backlog, args), code: 0 };
+        return { lines: newStory(root, backlog, args, by), code: 0 };
       case "turn-down":
-        return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH))), code: 0 };
+        return { lines: turnDown(root, backlog, args, join(root, relative(REPO_ROOT, LEDGER_PATH)), by), code: 0 };
       case "refill": {
         const r = writeRefill(root, args.epic);
         return r.ok ? { lines: [`wrote ${r.id} for ${args.epic} (no priority)`], code: 0 } : { lines: [`backlog: ${r.reason}`], code: 1 };
       }
       case "close-epic":
-        return { lines: closeEpic(root, backlog, args.epic), code: 0 };
+        return { lines: closeEpic(root, backlog, args.epic, by), code: 0 };
       case "refine":
         return { lines: refineReport(backlog), code: 0 };
       case "follow-ups-prune":
         return { lines: followUpsPrune(root, backlog, args.write), code: 0 };
-      case "migrate": {
-        // The store the dry run fills is in memory, and the report is all this command shows of it.
-        const { store, lines, code } = migrateDryRun(root);
-        store.close();
-        return { lines, code };
-      }
     }
   } catch (e) {
     return { lines: [`backlog: ${(e as Error).message}`], code: 2 };
