@@ -7,7 +7,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { loadBacklog, type Story, validate } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
-import { writeRefill } from "./backlog-refill.ts";
+import { gitCommitRefill, writeRefill } from "./backlog-refill.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
@@ -132,5 +132,35 @@ describe("backlog-refill: writeRefill", () => {
     assert.equal(r.ok, false);
     assert.match((r as { reason: string }).reason, /git refused/);
     assert.equal(existsSync(join(root, `docs/backlog/stories/opt-refill-${TODAY}.md`)), false);
+  });
+
+  /** Makes every commit in `root` fail, with a pre-commit hook that exits 1. */
+  const refuseCommits = (root: string): void => {
+    const hooks = join(root, ".git", "refusing-hooks");
+    mkdirSync(hooks, { recursive: true });
+    writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\necho refused >&2\nexit 1\n", { mode: 0o755 });
+    git(root, "config", "core.hooksPath", hooks);
+  };
+
+  it("leaves no file and no staged path when git refuses the commit", () => {
+    const root = repo();
+    refuseCommits(root);
+    const r = writeRefill(root, "opt", { today: TODAY });
+    assert.equal(r.ok, false);
+    assert.match((r as { reason: string }).reason, /^the commit of docs\/backlog\/stories\/opt-refill-2026-12-08\.md failed: git commit failed/);
+    assert.equal(existsSync(join(root, `docs/backlog/stories/opt-refill-${TODAY}.md`)), false);
+    assert.equal(git(root, "status", "--porcelain"), "");
+    assert.equal(subject(root), "fixture");
+  });
+
+  it("gitCommitRefill passed as the commit leaves no file and no staged path when git refuses", () => {
+    const root = repo();
+    refuseCommits(root);
+    const r = writeRefill(root, "opt", { today: TODAY, commit: gitCommitRefill });
+    assert.equal(r.ok, false);
+    assert.match((r as { reason: string }).reason, /git commit failed/);
+    assert.equal(existsSync(join(root, `docs/backlog/stories/opt-refill-${TODAY}.md`)), false);
+    assert.equal(git(root, "status", "--porcelain"), "");
+    assert.equal(subject(root), "fixture");
   });
 });

@@ -17,8 +17,9 @@ import { createStore, type Store, type StoreDump, memoryStore, STORE_VERSION, st
 import { retryLocked } from "./backlog-store-clone.ts";
 import { forgetStore, provideStore } from "./backlog-store-for.ts";
 import { clip } from "./build-output.ts";
+import { mainCheckout } from "./checkouts.ts";
+import { commitFiles } from "./main-commit.ts";
 import { EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
-import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { git } from "./run-queue-procs.ts";
 import { isRunning } from "./runner-lock.ts";
 
@@ -371,14 +372,18 @@ function move(root: string, file: string, dry: Survey, paths: { stories: string[
     step = "making the database";
     made = retryLocked(createStore(file, backlogRules, dry.store.dump()));
     step = "cutting the moved values from the files";
-    const changes: BranchChange[] = [
-      ...paths.stories.map((path): BranchChange => ({ kind: "write", path, content: stripStory(readFileSync(join(root, path), "utf8")) })),
-      ...paths.epics.map((path): BranchChange => ({ kind: "write", path, content: readFileSync(join(root, path), "utf8").replace(PRIORITY_LINE, "") })),
-      ...paths.states.map((path): BranchChange => ({ kind: "delete", path })),
+    const writes = [
+      ...paths.stories.map((path) => ({ path, text: stripStory(readFileSync(join(root, path), "utf8")) })),
+      ...paths.epics.map((path) => ({ path, text: readFileSync(join(root, path), "utf8").replace(PRIORITY_LINE, "") })),
     ];
+    // A state file git never held is only deleted on disk: git refuses to stage a path it neither has nor sees.
+    const held = paths.states.length ? git(root, "ls-files", "-z", "--", ...paths.states) : ({ ok: true, out: "" } as const);
+    if (!held.ok) throw new Error(`git ls-files failed (${held.reason}): ${held.out}`);
+    const tracked = new Set(held.out.split("\0").map((p) => p.trim()).filter((p) => p !== ""));
+    for (const path of paths.states) if (!tracked.has(path)) rmSync(join(root, path), { force: true });
     step = "committing the files";
-    const refusal = commitChanges(git, root, changes, COMMIT_MESSAGE);
-    if (refusal !== null) throw new Error(refusal);
+    const committed = commitFiles(git, mainCheckout(root), { writes, deletes: paths.states.filter((path) => tracked.has(path)), message: COMMIT_MESSAGE });
+    if (!committed.ok) throw new Error(committed.reason);
     const commit = git(root, "rev-parse", "--verify", "-q", "HEAD");
     if (!commit.ok || (head.ok && commit.out === head.out)) throw new Error("git made no commit of the files");
     step = "reading the views after the move";
