@@ -4,18 +4,68 @@
     "2",
     "3"
   ],
-  "phase": "1",
+  "phase": "3",
   "rest": false,
-  "finished": [],
+  "costs": [
+    {
+      "phase": "1",
+      "units": 4,
+      "delta": 0,
+      "model": "opus"
+    },
+    {
+      "phase": "2",
+      "units": 2,
+      "delta": 0,
+      "model": "opus"
+    },
+    {
+      "phase": "3",
+      "units": 4,
+      "delta": 1,
+      "model": "opus"
+    }
+  ],
+  "finished": [
+    "1",
+    "2",
+    "3"
+  ],
   "spent": [
     {
       "step": "planning",
       "points": 1,
       "usd": 12.49
+    },
+    {
+      "step": "rebase before phase 1",
+      "points": 0,
+      "usd": 0
+    },
+    {
+      "step": "phase 1",
+      "points": 0,
+      "usd": 4.16,
+      "model": "opus"
+    },
+    {
+      "step": "phase 2",
+      "points": 0,
+      "usd": 2.75,
+      "model": "opus"
+    },
+    {
+      "step": "phase 3",
+      "points": 1,
+      "usd": 5.69,
+      "model": "opus"
     }
   ],
   "sessions": [
-    "844eb65b-4ec5-48c6-ae95-f83da47841b3"
+    "844eb65b-4ec5-48c6-ae95-f83da47841b3",
+    "f2fb5b40-20b8-4e88-8e31-f720a41a9343",
+    "4a6cd869-61ea-496a-834f-9fb4c7482f31",
+    "67d27e45-7360-4d7b-b0a5-793fd339cd6d"
   ],
   "takenUp": "2026-12-10T00:24:55.368Z"
 }
