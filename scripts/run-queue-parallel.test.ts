@@ -35,6 +35,26 @@ function parallelWorld(ids: string[], opts: WorldOptions = {}): World {
   return w;
 }
 
+/**
+ * Asserts that story `id` merged with none of `others` writing on `main` meanwhile: from its merge to its branch's
+ * removal no git call there names another. The merge is the one commit `main` gets: the story file's move is committed
+ * on the run branch before it, and the store takes the merge's steps and then *done*.
+ */
+function mergedAlone(w: World, id: string, others: string[]): void {
+  const calls = w.mainGit.map((a) => a.join(" "));
+  const merge = `merge --no-ff --no-edit -m ${id}: merge run/${id} run/${id}`;
+  const [from, to] = [calls.indexOf(merge), calls.indexOf(`branch -d run/${id}`)];
+  assert.ok(from >= 0 && to > from, `${id}'s merge and its branch's removal:\n${calls.join("\n")}`);
+  const mention = new RegExp(`\\b(${others.join("|")})\\b`);
+  assert.deepEqual(calls.slice(from, to + 1).filter((call) => mention.test(call)), [], `another story wrote on main inside ${id}'s merge`);
+  assert.deepEqual(calls.filter((call) => call.startsWith("commit ")), [], "no commit of a story's state on main");
+  const moved = w.commits.indexOf(`${id}: done, its story file moved to docs/backlog/done/`);
+  assert.ok(moved >= 0 && moved < w.commits.indexOf(merge), `${id}'s file moves on its run branch before the merge: ${JSON.stringify(w.commits)}`);
+  const own = w.store.events().flatMap((e) => (e.subject.id === id ? [e.command] : []));
+  const steps = own.slice(own.findIndex((c) => c.kind === "merge-step")).map((c) => (c.kind === "merge-step" ? c.step : c.kind));
+  assert.deepEqual(steps, ["rebased", "merged", "folded", "cleaned", "done"]);
+}
+
 /** A plan of `phases` phases, each a wave of `units` units. */
 function planOf(phases: number, units: number): string {
   const letters = "abcdefgh".slice(0, units).split("");
@@ -185,16 +205,8 @@ describe("run-queue parallel slots", () => {
     for (const release of releases) release();
     assert.equal(await run, 0);
     assert.deepEqual([...w.merges].sort(), ["one", "two"]);
-    for (const [id, other] of [
-      ["one", "two"],
-      ["two", "one"],
-    ] as const) {
-      const from = w.mainGit.findIndex((a) => a[0] === "merge" && a.some((x) => x.startsWith(`${id}: merge`)));
-      const to = w.mainGit.findIndex((a, i) => i > from && a[0] === "commit" && a.some((x) => x.startsWith(`${id}: merged`)));
-      assert.ok(from >= 0 && to > from, `${id}'s merge and its merged commit:\n${w.mainGit.map((a) => a.join(" ")).join("\n")}`);
-      const mention = new RegExp(`\\b${other}\\b`);
-      assert.deepEqual(w.mainGit.slice(from, to + 1).filter((a) => a.some((x) => mention.test(x))), [], `${other} wrote on main inside ${id}'s merge`);
-    }
+    mergedAlone(w, "one", ["two"]);
+    mergedAlone(w, "two", ["one"]);
     for (const id of ["one", "two"]) {
       assert.ok(w.lines.includes(`run-queue: [${id}] ${id} phase P1 DONE`), w.lines.join("\n"));
       assert.ok(!w.lines.some((l) => l.startsWith(`run-queue: ${id} `)), `a line of ${id}'s slot has no prefix`);
@@ -213,13 +225,11 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
     for (const id of ids) {
-      const from = w.mainGit.findIndex((a) => a[0] === "merge" && a.some((x) => x.startsWith(`${id}: merge`)));
-      const to = w.mainGit.findIndex((a, i) => i > from && a[0] === "commit" && a.some((x) => x.startsWith(`${id}: merged`)));
-      assert.ok(from >= 0 && to > from, `${id}'s merge and its merged commit:\n${w.mainGit.map((a) => a.join(" ")).join("\n")}`);
-      for (const other of ids.filter((o) => o !== id)) {
-        const mention = new RegExp(`\\b${other}\\b`);
-        assert.deepEqual(w.mainGit.slice(from, to + 1).filter((a) => a.some((x) => mention.test(x))), [], `${other} wrote on main inside ${id}'s merge`);
-      }
+      mergedAlone(
+        w,
+        id,
+        ids.filter((o) => o !== id),
+      );
       assert.ok(w.lines.includes(`run-queue: [${id}] ${id} phase P1 DONE`), w.lines.join("\n"));
     }
   });
@@ -834,14 +844,5 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(taken.sort(), ["alpha", "x"], w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
     assert.ok(w.lines.some((l) => /delta +blocked same epic as gamma/.test(l)), w.lines.join("\n"));
-  });
-
-  it("ends a story's commit with git's message when ls-files fails, never reading the error as paths", async () => {
-    const w = world(["alpha"]);
-    const git = w.deps.git;
-    const deps = { ...w.deps, git: (cwd: string, ...args: string[]) => (args[0] === "ls-files" ? { ok: false, out: "fatal: index file corrupt\n", reason: "other" as const } : git(cwd, ...args)) };
-    const q = new QueueRun(deps, { resume: false });
-    // The story has no state file yet, so its commit asks git whether that path is tracked.
-    await assert.rejects(q.commitStory("alpha", "planned"), /alpha commit "planned": git ls-files in the main checkout failed: fatal: index file corrupt/);
   });
 });

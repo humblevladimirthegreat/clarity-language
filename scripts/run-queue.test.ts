@@ -6,8 +6,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next, readStory, writeStory, type Story } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { loadBacklog, next, type Story } from "./lib/backlog.ts";
+import { parseStoryFile, writeStoryFile, type StoryFile } from "./lib/backlog-files.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, newPlanFile, planFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { plannerPrompt } from "./lib/run-queue-prompts.ts";
 import {
@@ -32,16 +33,37 @@ import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, RELOAD_EXIT, statusLines } from "./run-queue.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
-import { forgetStore } from "./lib/backlog-store-for.ts";
+import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
-import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
+import { planWith, storyOf, backlogRoot, world, limitsOf, settingsOf, addLone, smallRun, type World, type WorldOptions, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
+
+/** Story `id`'s file in the checkout at `root`, which holds none of its record. */
+function fileOf(root: string, id: string): StoryFile {
+  const path = storyFile(root, id);
+  return parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
+}
+
+/** As the user does in an editor: rewrites the body of story `id`'s file in the checkout at `root`. */
+function editBody(root: string, id: string, edit: (body: string) => string): void {
+  writeStoryFile(root, { ...fileOf(root, id), body: edit(fileOf(root, id).body) });
+}
+
+/** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
+function branchCommits(w: World): { message: string; paths: string[] }[] {
+  const commits: { message: string; paths: string[] }[] = [];
+  w.gitHook = (cwd, args) => {
+    if (cwd !== w.root && args[0] === "commit") commits.push({ message: args[2]!, paths: args.slice(args.indexOf("--") + 1) });
+    return null;
+  };
+  return commits;
+}
 
 /** As the user does once each decision is settled: deletes story `id`'s `parked` flag on main. */
 function unpark(root: string, id: string): void {
-  const { parked: _parked, ...story } = readStory(root, id);
-  writeStory(root, story);
+  const { parked: _parked, ...file } = fileOf(root, id);
+  writeStoryFile(root, file);
 }
 
 describe("run-queue state", () => {
@@ -132,14 +154,13 @@ describe("run-queue state", () => {
   it("writes a carryover story after its parent, in the parent's epic and priority, with a fresh id", () => {
     const parent = storyOf("a", { epic: "e.md", priority: 2 });
     const root = backlogRoot([parent, storyOf("b")]);
-    const { story, files } = writeCarryover(root, parent, { id: "b", part: "the rest" });
-    assert.equal(story.id, "b-2");
-    assert.deepEqual(files, [`${STORIES_DIR}/b-2.md`], "a carryover writes its story file alone");
-    const written = readStory(root, "b-2");
-    assert.deepEqual(
-      [written.status, written.epic, written.priority, written.after, written.from, written.body],
-      ["todo", "e.md", 2, ["a"], "a", "the rest\n"],
-    );
+    const { story, change } = writeCarryover(root, parent, { id: "b", part: "the rest" });
+    assert.deepEqual([story.id, story.status, story.priority], ["b-2", "todo", 2], "the parent's priority is the story's, and no file's");
+    const path = `${STORIES_DIR}/b-2.md`;
+    assert.deepEqual(change, { kind: "write", path, content: readFileSync(join(root, path), "utf8") }, "a carryover writes its story file alone");
+    const written = fileOf(root, "b-2");
+    assert.deepEqual([written.epic, written.after, written.from, written.body], ["e.md", ["a"], "a", "the rest\n"]);
+    assert.equal(storeFor(root).story("b-2"), null, "no record for a file main does not have");
   });
 
   it("carries the parent's reload and global marks to its carryover, and adds neither to a parent without them", () => {
@@ -148,7 +169,7 @@ describe("run-queue state", () => {
     const root = backlogRoot([marked, plain]);
     writeCarryover(root, marked, { id: "a-rest", part: "the switch" });
     writeCarryover(root, plain, { id: "c-rest", part: "the rest" });
-    const [fromMarked, fromPlain] = [readStory(root, "a-rest"), readStory(root, "c-rest")];
+    const [fromMarked, fromPlain] = [fileOf(root, "a-rest"), fileOf(root, "c-rest")];
     assert.deepEqual([fromMarked.reload, fromMarked.global], [true, true]);
     assert.deepEqual(["reload" in fromPlain, "global" in fromPlain], [false, false]);
   });
@@ -158,7 +179,7 @@ describe("run-queue state", () => {
     const root = backlogRoot([parent]);
     const { story } = writeCarryover(root, parent, { id: "solo-rest", part: "the second half" });
     assert.deepEqual([story.epic, story.priority], [null, 1.5]);
-    assert.equal(readStory(root, "solo-rest").body, "the second half\n\n**Design authority:** `brief.ts`\n");
+    assert.equal(fileOf(root, "solo-rest").body, "the second half\n\n**Design authority:** `brief.ts`\n");
   });
 });
 
@@ -384,6 +405,7 @@ describe("run-queue loop", () => {
     const w = world(["alpha", "beta"], { carryover: true });
     w.usage = [10];
     w.limits = limitsOf({ stories: 2 });
+    const branch = branchCommits(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
       w.stories().map((e) => `${e.id}:${e.status}`),
@@ -392,9 +414,14 @@ describe("run-queue loop", () => {
     );
     const rest = w.story("alpha-rest");
     assert.deepEqual([rest.epic, rest.priority, rest.after, rest.from, rest.body], ["alpha-epic.md", 1, ["alpha"], "alpha", "the rest\n"]);
-    // The carryover story's file rides in its parent's `planned` commit.
-    const planned = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: planned: 2 phase(s), carryover story written as alpha-rest")!;
-    assert.deepEqual(planned.slice(planned.indexOf("--") + 1), [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha-rest.md`]);
+    // The carryover's file is committed on its parent's run branch and its priority staged there: main gets the merges alone.
+    assert.deepEqual(branch[0], { message: "alpha: carryover story alpha-rest", paths: [`${STORIES_DIR}/alpha-rest.md`] });
+    assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit"), []);
+    const sent = w.store.events().flatMap((e) => (e.command.kind === "planned" || e.command.kind === "priority-staged" ? [[e.by, e.command]] : []));
+    assert.deepEqual(sent.slice(0, 2), [
+      ["runner", { kind: "planned", id: "alpha", phases: ["P1", "P2"], small: false, carryover: "alpha-rest" }],
+      ["runner-carryover", { kind: "priority-staged", id: "alpha", story: "alpha-rest", value: 1 }],
+    ]);
     const restPrompt = w.agents.find((a) => a.role === "planner" && a.id === "alpha-rest")!.prompt;
     assert.match(restPrompt, /Story `[^`]*stories\/alpha-rest\.md`, of the epic `[^`]*ready\/alpha-epic\.md`/);
   });
@@ -737,9 +764,8 @@ describe("run-queue loop", () => {
     assert.ok(lines.some((l) => /^run-queue: alpha is parked \(running\): phase P1 BLOCKED/.test(l)));
     // With a decision still open and the flag set, a launch leaves it parked, --resume or not.
     const decide = (after: RegExp) => {
-      const story = readStory(w.root, "alpha");
-      assert.match(story.body, after);
-      writeStory(w.root, { ...story, body: story.body.replace(after, "$&\n   **User decision (2026-12-05):** settled.") });
+      assert.match(fileOf(w.root, "alpha").body, after);
+      editBody(w.root, "alpha", (body) => body.replace(after, "$&\n   **User decision (2026-12-05):** settled."));
     };
     decide(/^2\. \*\*Which page\.\*\*$/m);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 3);
@@ -804,8 +830,7 @@ describe("run-queue loop", () => {
       if (count === 1) w.reportBody = "";
       // While beta runs, the user settles alpha on main.
       if (count === 2) {
-        const story = readStory(w.root, "alpha");
-        writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+        editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
         unpark(w.root, "alpha");
       }
     };
@@ -823,8 +848,7 @@ describe("run-queue loop", () => {
       if (count === 1) w.reportBody = "";
       // Decision lines alone, flag left: the story keeps waiting.
       if (count === 2) {
-        const story = readStory(w.root, "alpha");
-        writeStory(w.root, { ...story, body: story.body.replace(/Which spelling\.\*\*$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+        editBody(w.root, "alpha", (body) => body.replace(/Which spelling\.\*\*$/m, "$&\n   **User decision (2026-12-05):** settled."));
       }
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -841,8 +865,7 @@ describe("run-queue loop", () => {
       if (count === 1) w.reportBody = "";
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const story = readStory(w.root, "alpha");
-    writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
     unpark(w.root, "alpha");
     const wt = w.deps.worktree("alpha");
     let refuse = true;
@@ -895,8 +918,7 @@ describe("run-queue loop", () => {
       if (count === 1) writeFileSync(file, readFileSync(file, "utf8").replace(/^- \*\*P1,.*\n/m, ""));
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    const story = readStory(w.root, "alpha");
-    writeStory(w.root, { ...story, body: story.body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled.") });
+    editBody(w.root, "alpha", (body) => body.replace(/\(a\)\.$/m, "$&\n   **User decision (2026-12-05):** settled."));
     unpark(w.root, "alpha");
     let status = "";
     w.gitHook = (cwd, args) => {
@@ -981,22 +1003,18 @@ describe("run-queue loop", () => {
     assert.equal(w.story("later").status, "todo");
   });
 
-  it("commits each status change as the story file and its state file alone", async () => {
+  it("commits no status change on main: the store takes each, and the run branch carries the story file's move and its finished epic's deletion into the merge", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
+    const branch = branchCommits(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    const own = [`${STORIES_DIR}/alpha.md`, `${STORIES_DIR}/alpha.state.json`];
-    // The store holds the state, so no state file is left behind in stories/ when the story's file moves to done/.
-    const moved = [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`];
-    const commits = w.mainGit.filter((a) => a[0] === "commit" && /^alpha: (planned|running|finishing|merged)\b/.test(a[2]!));
-    assert.deepEqual(
-      commits.map((a) => a[2]),
-      ["alpha: planned: 2 phase(s)", "alpha: running", "alpha: finishing", "alpha: merged"],
-    );
-    const done = [...moved, `${EPICS_READY_DIR}/alpha-epic.md`];
-    for (const a of commits) assert.deepEqual(a.slice(a.indexOf("--") + 1), a[2]!.startsWith("alpha: merged") ? done : own, a[2]!);
-    for (const a of w.mainGit.filter((g) => g[0] === "add")) assert.ok(a.slice(2).every((p) => done.includes(p) || own.includes(p)), a.join(" "));
-    assert.ok(!existsSync(storyStateFile(w.root, "alpha")), "the store holds the state, in no file");
+    assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit" || a[0] === "add"), [], "main gets the merge alone");
+    const statuses = ["planned", "run-started", "finishing", "done"];
+    assert.deepEqual(w.store.events().flatMap((e) => (statuses.includes(e.command.kind) ? [`${e.by} ${e.command.kind}`] : [])), statuses.map((kind) => `runner ${kind}`));
+    const done = "alpha: done, its story file moved to docs/backlog/done/";
+    assert.deepEqual(branch, [{ message: done, paths: [`${STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.md`, `${EPICS_READY_DIR}/alpha-epic.md`] }]);
+    assert.deepEqual(w.commits.slice(-2), [done, "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"], "committed before the merge");
+    assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.state.json")), "the store holds the state, in no file");
     assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));
     assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.md")));
     assert.equal(w.story("alpha").status, "done");
@@ -1123,7 +1141,7 @@ describe("run-queue loop", () => {
     const agent = w.deps.agent;
     w.deps.agent = async (launch) => {
       if (launch.role !== "planner") return agent(launch);
-      writeStory(launch.cwd, { ...readStory(w.root, "solo"), body: `${readStory(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` });
+      writeStoryFile(launch.cwd, { ...fileOf(w.root, "solo"), body: `${fileOf(w.root, "solo").body}\n## Open decisions\n\nwhich spelling\n` });
       return { session: "s", exit: 0, result: { outcome: "blocked", blocking: "which spelling" }, log: "log" };
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -1250,7 +1268,7 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
     return made;
   };
   w.deps.phase = async (cwd, id, name, rest, model, fableOverride) => {
-    for (const s of added) writeStory(cwd, s);
+    for (const s of added) writeStoryFileOf(cwd, s);
     return phase(cwd, id, name, rest, model, fableOverride);
   };
   w.gitHook = (cwd, args) => {
@@ -1287,10 +1305,10 @@ describe("run-queue standing epics", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.ok(!w.mainGit.some((a) => a[0] === "commit" && a[2]?.startsWith(`refill ${id}: written`)), "the runner writes no refill story");
-    assert.equal(readStory(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
+    assert.equal(fileOf(existsSync(storyFile(w.root, id)) ? w.root : w.deps.worktree(id), id).body, REFILL_STORY.body, "the story file is not rewritten");
     assert.ok(w.commits.includes(`${id}: plan written from the Refill section of opt.md`));
     assert.match(plans[0] ?? "", /^\*\*Epic:\*\* `opt\.md` \(refill\)$/m, "the plan names the standing epic");
-    assert.ok(w.commits.includes(`${id}: planned: 1 phase(s), refill plan from the epic`), w.commits.join("\n"));
+    assert.ok(w.store.events().some((e) => e.command.kind === "planned" && e.command.id === id && e.command.phases.length === 1), "planned in the store, with no commit");
     assert.deepEqual(w.phases, [`${id}:P1`]);
     assert.deepEqual(
       w.agents.map((a) => a.role),
@@ -1317,7 +1335,7 @@ describe("run-queue standing epics", () => {
     const w = standingWorld([written("opt-a", "auto")]);
     // A checkout's files: the done story's, the epic's and the source's, on main and in the run worktree.
     const seed = (root: string): void => {
-      writeStory(root, quoting);
+      writeStoryFileOf(root, quoting);
       writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epic);
       writeFileSync(join(root, source), items(quoted, open));
     };
@@ -1352,7 +1370,7 @@ describe("run-queue standing epics", () => {
       w.agents.map((a) => a.role),
       ["auditor", "retro"],
     );
-    assert.equal(readStory(w.deps.worktree(id), "opt-a").priority, null);
+    assert.equal(storeFor(w.root).story("opt-a")?.priority?.value ?? null, null);
     assert.deepEqual([w.story(id).status, w.story(id).refill], ["done", { at: "2026-12-05", written: 1, auto: 1 }]);
     assert.ok(w.lines.some((l) => l.startsWith(`run-queue: auditor for ${id} FAILED (exit 1`)), w.lines.join("\n"));
   });
@@ -1386,15 +1404,16 @@ describe("run-queue standing epics", () => {
       [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", "- **Status:** open", ""].join("\n");
     mkdirSync(dirname(ledger), { recursive: true });
     writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads"), opportunity("other"), "## Entries", ""].join("\n"));
+    const branch = branchCommits(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const statuses = [...readFileSync(ledger, "utf8").matchAll(/^### (\S+)[\s\S]*?- \*\*Status:\*\* (\S+)/gm)].map((m) => [m[1], m[2]]);
     assert.deepEqual(statuses, [
       ["slow-reads", "done"],
       ["other", "open"],
     ]);
-    const done = w.mainGit.find((a) => a[0] === "commit" && a[2] === "alpha: merged, opportunity slow-reads done");
+    const done = branch.find((c) => c.message === "alpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done");
     assert.ok(done, w.commits.join("\n"));
-    assert.ok(done.includes(relative(w.root, ledger)), "the ledger rides in the done commit");
+    assert.ok(done.paths.includes(relative(w.root, ledger)), "the ledger rides in the run branch's done commit");
   });
 
   it("a ledger that refuses the change is logged and the story is still done", async () => {
@@ -1766,19 +1785,6 @@ describe("run-queue commands", () => {
     } finally {
       forgetStore(w.root);
     }
-  });
-
-  it("setStatus takes a command, moves a done story's file itself, and commits the story's file where it is and where it was", async () => {
-    const w = world(["alpha"]);
-    seedState(w.root, "alpha", { phases: ["P1"] }, "finishing");
-    await new QueueRun(w.deps, { resume: false }).setStatus("alpha", { kind: "done", id: "alpha" }, "done", ["extra.md"]);
-    assert.equal(w.story("alpha").status, "done");
-    // The world's store moves no file: the story's file is in done/ because setStatus moved it.
-    assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));
-    const add = w.mainGit.find((a) => a[0] === "add")!;
-    assert.deepEqual(add.slice(2).sort(), [`${DONE_STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.state.json`, `${STORIES_DIR}/alpha.md`, "extra.md"].sort());
-    assert.deepEqual(w.commits, ["alpha: done"]);
-    assert.deepEqual(w.store.events().map((e) => [e.by, e.command.kind]), [["runner", "done"]]);
   });
 
   it("spend hands its entry back without writing it, for a later command to carry", () => {
