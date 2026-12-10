@@ -67,7 +67,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "4fad203b35a1",
+    "hash": "40596c26a9bb",
     "reads": []
   },
   "scripts/brief.test.ts": {
@@ -363,7 +363,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-cli.test.ts": {
-    "hash": "ed225f121a6a",
+    "hash": "4ef0ab68191c",
     "reads": []
   },
   "scripts/lib/backlog-store-clone.test.ts": {
@@ -399,10 +399,8 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "77392cdfa1d8",
-    "reads": [
-      "docs/meta/optimization-ledger.md"
-    ]
+    "hash": "2523003057cd",
+    "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
     "hash": "b687647efc6d",
@@ -413,7 +411,7 @@
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "4c4777ed03fa",
+    "hash": "4c7e40418c81",
     "reads": []
   },
   "scripts/lib/brief-procedure.test.ts": {
@@ -1114,7 +1112,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "6bea542ae973",
+    "hash": "8f3f15533bcd",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1162,15 +1160,15 @@
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "5b37ad428e98",
+    "hash": "bf8942ccd538",
     "reads": []
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
-    "hash": "4ce310fcbdd3",
+    "hash": "ed1a80929a4f",
     "reads": []
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "cb06325dca30",
+    "hash": "60f7bedbd426",
     "reads": []
   },
   "scripts/lib/run-story-record.test.ts": {
@@ -1178,7 +1176,7 @@
     "reads": []
   },
   "scripts/lib/run-story-watch.test.ts": {
-    "hash": "f550d4475f2b",
+    "hash": "95e8927aed0f",
     "reads": []
   },
   "scripts/lib/runner-launch.test.ts": {
@@ -1190,7 +1188,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "f1c09dc0ccab",
+    "hash": "596debaa73d5",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1488,7 +1486,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "15051497863c",
+    "hash": "6025fec97959",
     "reads": []
   },
   "scripts/run-queue.test.ts": {
@@ -1500,7 +1498,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "08ddab334579",
+    "hash": "c1b0e974a222",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
