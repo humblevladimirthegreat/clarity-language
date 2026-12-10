@@ -26,24 +26,18 @@ npm run runner-ui
 -reconsider changing -m from unstated 
 -look into grammar exceptions
 -migrate to effect v4
--should state files live in git if it's local?
 -run experiment to downgrade retro to opus/sonnet medium
 -testing prune according to new policy, replace with property testing?
 -stop at has strict option where it "stops now" when hitting time
--accept recommendations to unpark button
 -epic auditor
--audit memory
--run retro on backlog-store.md
+-remove start/resume from runner UI
 -model selection and effort for planning
 -create story UI
--optimize runner ui (api/backlog takes several seconds)
 -investigate botched small-stories-skip-retro
 -reduce decisions made by agents
 -consider encouraging more sonnet use
 -clearer view on what optimize is doing
--check whether code has function docs
 -view recently finished stories, have button to start retro
--do naive run experiment for an already finished 2 phase story - the goal is to find out how much does it cost (in money and time) to implement a story directly instead of conducting planning and waved phases
 
 epic order (used later by):
 0. shared-interpretation

@@ -3,7 +3,7 @@
  * how long its files must last; nothing sits at the top of `tmp/` itself.
  *
  * - `scratch/`: one-off probes, edit scripts, dry runs, subagent briefs, checkpoint packs. Every
- *   top-level entry whose newest file is older than a week is deleted when `npm run build` or
+ *   top-level entry whose newest file is older than {@link SCRATCH_MAX_AGE_DAYS} days is deleted when `npm run build` or
  *   `npm test` starts ({@link sweepScratch}).
  * - `logs/`: the last run's full log (build, test, verify). Overwritten by each run.
  * - `out/`: reports a script rebuilds. Overwritten when it reruns.
@@ -27,7 +27,8 @@ export const TMP_TIERS = ["scratch", "logs", "out", "cache", "state", "prototype
 export type TmpTier = (typeof TMP_TIERS)[number];
 
 /** How long a top-level entry in `tmp/scratch/` lasts after its newest file was written. */
-export const SCRATCH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+export const SCRATCH_MAX_AGE_DAYS = 30;
+export const SCRATCH_MAX_AGE_MS = SCRATCH_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 
 /** The nearest directory above this module with a package.json: the repo, whether run from src/ or a dist/ bundle. */
 function findRepoRoot(): string {

@@ -22,7 +22,7 @@ describe("tmp paths", () => {
     assert.equal(tmpRel("worktrees", "u2"), "tmp/worktrees/u2");
   });
 
-  it("sweeps scratch entries whose newest file is older than a week", () => {
+  it("sweeps scratch entries whose newest file is older than the max age", () => {
     const now = Date.now();
     const dir = join(root, "scratch");
     mkdirSync(join(dir, "old-dir"), { recursive: true });
