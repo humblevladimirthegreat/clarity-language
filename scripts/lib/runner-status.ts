@@ -16,7 +16,8 @@ import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
-import { cloudLines, cloudLogPath, cloudViews, type CloudView } from "./run-story-record.ts";
+import { cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
+import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, storyStage, type EndStep, type StageInput } from "./story-stage.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts";
@@ -60,10 +61,10 @@ export type RunnerSlot = {
  * the parser's message). `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings file's `parallel` (1 when unset or unreadable); `workers` is the unit cap's line for it.
- * `cloud` holds each story with a cloud record, sorted by id, with whether its watcher is alive. `load` is the machine
+ * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `usage` is the newest usage reading already on disk (`latestUsage`; no probe), null with none. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
- * slot, a reload): its file says `running` or `finishing`, yet no slot, hold or cloud record has it, so it goes on only
+ * slot, a reload): its file says `running` or `finishing`, yet no slot or hold has it and it is not in the cloud, so it goes on only
  * when a runner takes it up again, and its stage says where (`goes on at retro`, or its phase); it is listed whether or
  * not the runner runs. `staleCode` is the lock's stale-code
  * note while the runner runs (the first merge that changed the runner's code with no reload, the files changed so far,

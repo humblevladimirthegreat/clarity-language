@@ -8,14 +8,14 @@ import { mainCheckout } from "./checkouts.ts";
 import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
 import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lock.ts";
-import { cloudLogPath, writeCloudRecord } from "./run-story-record.ts";
+import { cloudLogPath, writeWatcherPid } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 
 let root = mainCheckout("");
@@ -118,10 +118,14 @@ describe("runner-status", () => {
     });
 
     it("lists a story in the cloud, with its watcher, after the lock line", () => {
-      writeCloudRecord(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z", watcher: process.pid });
-      writeCloudRecord(root, "s-lost", { session: "s2", url: "https://example.invalid/t", fired: "2026-12-06T09:30:00Z", watcher: null, seen: { tip: "abc", status: "running", phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" } });
+      seedCloud(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z" });
+      writeWatcherPid(root, "s-cloud", process.pid);
+      seedCloud(root, "s-lost", { session: "s2", url: "https://example.invalid/t", fired: "2026-12-06T09:30:00Z", tip: "abc", copied: "2026-12-06T09:40:00Z" });
+      // The copy of the branch left the lifecycle; the record keeps its `cloud`.
+      seedState(root, "s-lost", PLAN, "running");
       const s = runnerStatus(root, {}, 0);
-      assert.deepEqual(s.cloud.map((v) => [v.id, v.watching]), [["s-cloud", true], ["s-lost", false]]);
+      assert.deepEqual(s.cloud.map((v) => [v.id, v.watcher, v.watching]), [["s-cloud", process.pid, true], ["s-lost", null, false]]);
+      assert.deepEqual(s.cloud[1]!.seen, { tip: "abc", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" });
       const lines = runnerLine(s).split("\n");
       assert.equal(lines.length, 3);
       assert.match(lines[0]!, /^running, pid /);
@@ -148,7 +152,8 @@ describe("runner-status", () => {
       put(story("s-run", "finishing", "e.md"), RUN);
       writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
       put(story("s-idle", "finishing", null), { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }] });
-      writeCloudRecord(root, "s-cloud", { session: "s3", url: "https://example.invalid/c", fired: "2026-12-06T09:00:00Z", watcher: null, seen: { tip: "abc", status: "finishing", phase: "P3", stop: null, step: "optimize", at: "2026-12-06T09:40:00Z" } });
+      seedCloud(root, "s-cloud", { session: "s3", url: "https://example.invalid/c", fired: "2026-12-06T09:00:00Z", tip: "abc", copied: "2026-12-06T09:40:00Z" });
+      seedState(root, "s-cloud", { phases: ["P1", "P2", "P3"], phase: "P3", spent: [{ step: "retro", points: 0 }] }, "finishing");
       const s = runnerStatus(root, {}, 0);
       const off = { ...s.stories[0]!, id: "s-off", status: "planned" as const, step: null, phase: null, held: { by: "s-run", paths: ["src/"] } };
       const line = runnerLine({ ...s, held: [off] });

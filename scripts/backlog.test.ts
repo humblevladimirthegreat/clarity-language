@@ -10,10 +10,9 @@ import { parseArgs, run } from "./backlog.ts";
 import type { Story, StoryState } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts";
-import { SEED_AT, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
-import { writeCloudRecord } from "./lib/run-story-record.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
 let root = mainCheckout("");
@@ -230,7 +229,7 @@ describe("backlog: next, ready, show", () => {
 
   it("bug O: passes over a story under way in the cloud in --slots and --count, as plain next does", () => {
     checkout([story("a"), story("g", { epic: "f.md" }), lone("c", { priority: 5 })]);
-    writeCloudRecord(root, "a", { session: "s", url: null, fired: "2026-12-07T00:00:00Z", watcher: null });
+    seedCloud(root, "a");
     assert.deepEqual(cli("next").lines, ["g (f.md, p1)"]);
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: g (f.md, p1) next", "slot 2: c (lone, p5) next"]);
     assert.deepEqual(cli("next", "--count", "3").lines, ["1. g (f.md, p1)", "2. c (lone, p5)", "then no story is ready"]);
@@ -244,10 +243,10 @@ describe("backlog: next, ready, show", () => {
 
   it("bug P: counts a story in the cloud for the slot checks, but not a held one against the story it waits for", () => {
     checkout([story("a"), story("b"), lone("c", { priority: 5 })]);
-    writeCloudRecord(root, "a", { session: "s", url: null, fired: "2026-12-07T00:00:00Z", watcher: null });
+    seedCloud(root, "a");
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: c (lone, p5) next", "slot 2: free: no story passes the slot checks"]);
     const held = { by: ["b"], why: "same epic as b", since: "2026-12-07T00:00:00Z", ceiling: null };
-    writeCloudRecord(root, "a", { session: null, url: null, fired: null, watcher: null, held });
+    seedCloud(root, "a", { held });
     assert.deepEqual(cli("next", "--slots", "--parallel", "2").lines.slice(1), ["slot 1: b (e.md, p1) next", "slot 2: c (lone, p5) next"]);
   });
 

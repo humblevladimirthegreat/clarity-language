@@ -8,10 +8,11 @@ import type { Deps } from "../run-queue.ts";
 import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
 import { type Story, type StoryState, loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
+import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import type { PlanCheck } from "./plan-check.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, STORIES_DIR } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
@@ -97,7 +98,7 @@ function writeEpic(root: string, name: string, priority: number | null, dir = EP
 export type World = {
   deps: Deps;
   root: MainCheckout;
-  /** The backlog's store of the world's root, a memory store on the world's clock: a test reads its `events()`. */
+  /** The backlog's store of the world's root, on the world's clock: a memory store, or a branch-file store (`WorldOptions.branchStore`). A test reads its `events()`. */
   store: BacklogStore;
   usage: number[];
   /** Each story's session costs in dollars, by session, as `deps.costs` reads them; a test sets them as a step runs. */
@@ -109,6 +110,8 @@ export type World = {
   conductors: { phase: string; model: string; fableOverride: boolean }[];
   agents: AgentLaunch[];
   commits: string[];
+  /** Every git call the fake git answered, in order: the checkout it ran in, and its arguments. */
+  git: { cwd: string; args: string[] }[];
   /** Every git call in the main checkout, as its arguments. */
   mainGit: string[][];
   /**
@@ -181,7 +184,19 @@ export function limitsOf(limits: Partial<RunLimits>, standing: Partial<StandingK
   return formatSettings({ ...settingsOf(), ...standing, ...NO_RUN_KEYS, ...limits });
 }
 
-export type WorldOptions = { planPhases?: number; carryover?: boolean; unitCap?: number; small?: boolean; settings?: Partial<StandingKeys> };
+export type WorldOptions = {
+  planPhases?: number;
+  carryover?: boolean;
+  unitCap?: number;
+  small?: boolean;
+  settings?: Partial<StandingKeys>;
+  /**
+   * The story whose record file in its run tree (`runRecordFile(deps.worktree(id), id)`) holds the world's store, as a
+   * cloud session's does: a branch-file store made there with that story's seeded record alone, no epic's and no
+   * event. The seeding helpers (`putStory`, `seedState`) no longer reach the store of such a world.
+   */
+  branchStore?: string;
+};
 
 /**
  * A fake world: a temp main checkout whose backlog holds story `ids[i]` in epic `<id>-epic.md` (in ready/, priority
@@ -205,6 +220,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     conductors: [],
     agents: [],
     commits: [],
+    git: [],
     mainGit: [],
     signalAfterPhase: null,
     outcomes: [],
@@ -273,11 +289,18 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     }
   };
   const worktree = (id: string) => runCheckout(join(root, "wt", id));
+  if (opts.branchStore !== undefined) {
+    const id = opts.branchStore;
+    const { version, stories } = w.store.dump();
+    w.store = createBranchStore(runRecordFile(worktree(id), id), { version, stories: { [id]: stories[id] }, epics: {}, events: [] }, { now: worldNow });
+    provideStore(root, w.store);
+  }
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
   /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
   const gitRaw = (cwd: string, ...args: string[]): GitResult => {
     const hooked = w.gitHook?.(cwd, args);
     if (hooked) return hooked;
+    w.git.push({ cwd, args });
     if (cwd === root) w.mainGit.push(args);
     if (args[0] === "commit") w.commits.push(args[2]!);
     // The staged paths that differ from the branch's last commit, as `commitChanges` asks before it commits them.

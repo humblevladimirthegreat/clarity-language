@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 
-import { newPlanFile } from "./lib/plan-paths.ts";
+import { cloudReadiness, loadBacklog } from "./lib/backlog.ts";
+import { openBranchStore, recordOfBranchFile } from "./lib/backlog-store-branch.ts";
+import { provideStore } from "./lib/backlog-store-for.ts";
+import { newPlanFile, runLogFile, runRecordFile } from "./lib/plan-paths.ts";
+import { stopOf } from "./lib/run-queue-life.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES, QueueRun } from "./run-queue.ts";
-import { planWith, smallRun, storyOf, world, type World, putStory } from "./lib/run-queue-world.ts";
-import { seedState } from "./lib/backlog-store-seed.ts";
+import { planWith, smallRun, storyOf, world, type World, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
 
 describe("run-queue single story", () => {
   /** The main checkout's commits, by message, and its pushes, as `push <branch>`, in order: a cloud run commits no state there. */
   const trail = (w: World): string[] => w.mainGit.filter((a) => a[0] === "commit" || a[0] === "push").map((a) => (a[0] === "push" ? `push ${a[2]}` : a[2]!));
-  /** The commands the store took, by kind, but the log lines a cloud run copies into its story. */
-  const kinds = (w: World): string[] => w.store.events().flatMap((e) => (e.command.kind === "cloud-log-added" ? [] : [e.command.kind]));
-  /** The step of the last cost the store took. */
+  /** The commands the store took, by kind: a cloud run's log lines are none of them. */
+  const kinds = (w: World): string[] => w.store.events().map((e) => e.command.kind);
+  /** The last cost the store took, as its command sent it: with no id, which the record gives it. */
   const lastSpent = (w: World): unknown => w.store.events().flatMap((e) => (e.command.kind === "spend-recorded" ? [e.command.spent] : [])).at(-1);
   const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");
 
@@ -35,7 +38,6 @@ describe("run-queue single story", () => {
     assert.deepEqual(trail(w), ["push run/alpha", "push run/alpha", "push run/alpha", "push run/alpha"], "no commit of its state, and a push at each");
     const steps = ["taken-up", "session-added", "spend-recorded", "planned", "run-started", "phase-started", "phase-ended", "phase-started", "phase-ended"];
     assert.deepEqual(kinds(w), [...steps, "finishing", "spend-recorded", "spend-recorded"]);
-    assert.deepEqual(w.store.events().at(-1)!.command.kind, "cloud-log-added", "the log is flushed before the last push");
     assert.ok(w.agents.some((a) => a.role === "retro"));
     assert.ok(w.detached.some((d) => d.includes("optimize -- --model opus --in-place alpha")));
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
@@ -51,10 +53,11 @@ describe("run-queue single story", () => {
     assert.equal(alpha.status, "finishing");
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" });
+    const skip = { step: "retro", points: 0, usd: 0, skipped: "small story, no incident" };
+    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-3" });
     assert.ok(!alpha.spent!.some((e) => e.step === "optimize"));
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (small story, no incident)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", alpha.spent!.at(-1), "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 
@@ -67,9 +70,10 @@ describe("run-queue single story", () => {
     assert.equal(alpha.status, "finishing");
     assert.ok(!w.agents.some((a) => a.role === "retro"));
     assert.deepEqual(w.detached, [], "no optimize");
-    assert.deepEqual(alpha.spent!.at(-1), { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" });
+    const skip = { step: "retro", points: 0, usd: 0, skipped: "skipRetro on the story" };
+    assert.deepEqual(alpha.spent!.at(-1), { ...skip, id: "runner-4" });
     assert.ok(w.lines.includes("run-queue: retro and optimize for alpha skipped (skipRetro on the story; the gate would have run it: not a small story)"), w.lines.join("\n"));
-    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", alpha.spent!.at(-1), "push"], "the skip is recorded, then pushed");
+    assert.deepEqual([kinds(w).at(-1), lastSpent(w), w.mainGit.at(-1)![0]], ["spend-recorded", skip, "push"], "the skip is recorded, then pushed");
     assert.ok(trail(w).every((line) => line === "push run/alpha"), "and nothing is committed");
   });
 
@@ -126,23 +130,6 @@ describe("run-queue single story", () => {
     assert.ok(pushes(w).every((a) => a[2] === "run/beta"));
   });
 
-  it("copies the story's log lines into its cloudLog, keeping only the last 200", async () => {
-    const w = world(["alpha"]);
-    const old = Array.from({ length: 300 }, (_, i) => `old ${i}`);
-    runningAtP2(w, "alpha", { cloudLog: old });
-    await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
-    const log = w.story("alpha").cloudLog!;
-    assert.equal(log.length, CLOUD_LOG_LINES);
-    assert.equal(log.at(-1), "run-queue: alpha reached finishing in the cloud; the landing merges it");
-    assert.ok(log.includes("run-queue: alpha phase P2 DONE"));
-    // The settings line came before the story was taken up.
-    assert.ok(w.lines[0]!.startsWith("run-queue: limits:"));
-    assert.ok(!log.includes(w.lines[0]!));
-    const kept = log.filter((l) => l.startsWith("old "));
-    assert.equal(kept.at(-1), "old 299");
-    assert.ok(!log.includes("old 0"));
-  });
-
   it("retries a failed push at the end and exits 1 when it still fails", async () => {
     const w = world(["alpha"]);
     w.gitHook = (_cwd, args) => (args[0] === "push" ? { ok: false, out: "fatal: unable to access origin\nmore", reason: "other" } : null);
@@ -151,5 +138,109 @@ describe("run-queue single story", () => {
     assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
     assert.ok(w.lines.includes("run-queue: push failed: fatal: unable to access origin"));
+  });
+});
+
+describe("run-queue single story on its branch file", () => {
+  /** A world whose store is story `id`'s record file in its run tree, as a cloud session's is. */
+  const branchWorld = (ids: string[], id = "alpha"): World => world(ids, { branchStore: id });
+  const recordPath = (w: World, id: string): string => relative(w.deps.worktree(id), runRecordFile(w.deps.worktree(id), id));
+  const logPath = (w: World, id: string): string => relative(w.deps.worktree(id), runLogFile(w.deps.worktree(id), id));
+  /** The commits in story `id`'s run tree that hold its record file, as `commit`, and every push, as `push <its arguments>`, in order. */
+  const steps = (w: World, id: string): string[] =>
+    w.git.flatMap(({ cwd, args }) => (args[0] === "push" ? [args.join(" ")] : args[0] === "commit" && cwd === w.deps.worktree(id) && args.includes(recordPath(w, id)) ? ["commit"] : []));
+  /** The paths each commit of the two branch files names, after its `--`. */
+  const committed = (w: World, id: string): string[][] =>
+    w.git.filter(({ args }) => args[0] === "commit" && args[2] === `${id}: the run's record`).map(({ args }) => args.slice(args.indexOf("--") + 1));
+  /** The record the branch file holds on disk now. */
+  const onFile = (w: World, id: string) => {
+    const read = recordOfBranchFile(readFileSync(runRecordFile(w.deps.worktree(id), id), "utf8"), id);
+    assert.ok(read.ok, read.ok ? "" : read.problem);
+    return read.record;
+  };
+  const PAIR = ["commit", "push origin run/alpha"];
+
+  it("runs a todo story to finishing, committing the record file and then pushing run/<id> after the plan, each phase and the end", async () => {
+    const w = branchWorld(["alpha"]);
+    assert.equal(w.store.story("alpha")!.life.status, "todo");
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    assert.equal(w.story("alpha").status, "finishing");
+    assert.equal(onFile(w, "alpha").life.status, "finishing");
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.deepEqual(steps(w, "alpha"), [...PAIR, ...PAIR, ...PAIR, ...PAIR], "after the plan, after each of the two phases, and at the end");
+    // Each of those commits holds the two branch files alone, and no call pushes another ref.
+    const own = [recordPath(w, "alpha"), logPath(w, "alpha")];
+    assert.deepEqual(committed(w, "alpha"), [own, own, own, own]);
+    assert.ok(w.git.filter(({ args }) => args[0] === "push").every(({ args }) => args.join(" ") === "push origin run/alpha"));
+    assert.ok(!w.store.events().some((e) => (e.command.kind as string) === "cloud-log-added"));
+  });
+
+  it("commits and pushes the record file at a stop, and exits 3", async () => {
+    const w = branchWorld(["alpha"]);
+    w.checkHook = () => ({ issues: ["the plan names no unit"] });
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    const stop = stopOf(onFile(w, "alpha").life);
+    assert.ok(stop && !stop.parked, "the file holds the stop");
+    assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
+    assert.deepEqual(w.phases, []);
+  });
+
+  it("a second run on the same file resumes at its phase", async () => {
+    const w = branchWorld(["alpha"]);
+    w.signalAfterPhase = 1;
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    assert.deepEqual([onFile(w, "alpha").life.status, w.story("alpha").phase], ["running", "P2"]);
+    // A new session: it opens the file the first one left.
+    w.signalAfterPhase = null;
+    w.store = openBranchStore(runRecordFile(w.deps.worktree("alpha"), "alpha"), { now: w.deps.now });
+    provideStore(w.root, w.store);
+    provideStore(w.deps.worktree("alpha"), w.store);
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+    assert.equal(w.agents.filter((a) => a.role === "planner").length, 1, "no second plan");
+    assert.equal(onFile(w, "alpha").life.status, "finishing");
+    assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
+  });
+
+  it("runs a story that waits on a story whose file is among the done ones, which its store has no record of", async () => {
+    const w = branchWorld(["alpha", "beta"]);
+    writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
+    writeStoryFileOf(w.root, storyOf("beta", { status: "done" }));
+    const backlog = loadBacklog(w.root);
+    assert.deepEqual(cloudReadiness(backlog, backlog.stories.find((s) => s.id === "alpha")!), { ready: false, blocks: ["after beta (todo)"] });
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    assert.equal(w.story("alpha").status, "finishing");
+    assert.deepEqual(w.phases, ["alpha:P1", "alpha:P2"]);
+  });
+
+  it("still parks a story that waits on a story whose file is among the open ones", async () => {
+    const w = branchWorld(["alpha", "beta"]);
+    writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    assert.equal(stopOf(onFile(w, "alpha").life)!.parked, true);
+    assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
+  });
+
+  it("writes the run's log lines to the log file on the branch, keeping only the last 200, and commits it with the record", async () => {
+    const w = branchWorld(["alpha"]);
+    w.signalAfterPhase = 1;
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    // The file as an earlier session left it, longer than it may be.
+    const file = runLogFile(w.deps.worktree("alpha"), "alpha");
+    writeFileSync(file, Array.from({ length: 300 }, (_, i) => `old ${i}\n`).join(""));
+    w.signalAfterPhase = null;
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    const log = readFileSync(file, "utf8").split("\n").slice(0, -1);
+    assert.equal(log.length, CLOUD_LOG_LINES);
+    assert.equal(log.at(-1), "run-queue: alpha reached finishing in the cloud; the landing merges it");
+    assert.ok(log.includes("run-queue: alpha phase P2 DONE"), log.slice(-20).join("\n"));
+    // The settings line came before the story was taken up.
+    assert.ok(w.lines[0]!.startsWith("run-queue: limits:"));
+    assert.ok(!log.some((line) => line.startsWith("run-queue: limits:")));
+    const kept = log.filter((l) => l.startsWith("old "));
+    assert.equal(kept.at(-1), "old 299");
+    assert.ok(!log.includes("old 0"));
+    assert.ok(committed(w, "alpha").at(-1)!.includes(logPath(w, "alpha")), "the last commit holds the log");
+    assert.ok(!Object.hasOwn(w.story("alpha"), "cloudLog"), "and the record holds none of it");
   });
 });

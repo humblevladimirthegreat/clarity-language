@@ -1,0 +1,175 @@
+/**
+ * The stories in the cloud, as the checkout's backlog store says: a story is in the cloud while its record has a
+ * `cloud` part (`backlog-record.ts`), which the launch writes and the landing removes. This module only reads. Each
+ * reader has a form for one story of a root, which reads that story's record, and one for a caller that holds the
+ * backlog and asks about many stories, which reads the store once. `cloudViews` joins a record's `cloud`, its lifecycle
+ * as the story's watcher last copied it from `run/<id>`, and the watcher's pid file into the view `--status` and the
+ * runner UI show.
+ */
+import { readFileSync } from "node:fs";
+
+import { cloudStep, effectiveStop } from "../runner-ui/cloud-view.ts";
+import { type Backlog, parseStoryText, type Story } from "./backlog.ts";
+import type { Cloud, CloudHeld, LandingStep, StoryRecord } from "./backlog-record.ts";
+import { REFILL_KIND } from "./backlog-standing.ts";
+import { recordsOf, storeFor } from "./backlog-store-for.ts";
+import { storyFile } from "./plan-paths.ts";
+import { phaseOf, stopOf } from "./run-queue-life.ts";
+import { liveWatchers, watcherPid } from "./run-story-record.ts";
+import { type EndStep, nextEndStep } from "./story-stage.ts";
+
+/**
+ * A story in the cloud as the views show it: its session's id and URL and when it was fired (each null for a launch
+ * that has not fired), the pid its watcher's pid file names (`watcher`, null when there is no file) and whether that
+ * watcher is alive (`watching`). `held` is set while the launch waits on the slot checks. `seen` is the story's run as
+ * its watcher last copied it from the branch: the tip copied, the status, the phase and the stop of the lifecycle, the
+ * end step a `finishing` story goes on at (`step`, null for any other status), and when it was copied; a story no
+ * watcher has copied yet has none. `stop` is a stop the watcher met, and `landing` the landing's last step done.
+ */
+export type CloudView = {
+  id: string;
+  session: string | null;
+  url: string | null;
+  fired: string | null;
+  watcher: number | null;
+  watching: boolean;
+  held?: CloudHeld | undefined;
+  seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
+  stop?: string | undefined;
+  landing?: LandingStep | undefined;
+};
+
+/** A record of a story in the cloud. */
+type CloudRecord = StoryRecord & { cloud: Cloud };
+
+/**
+ * The story records of `root`'s store, by id. A record that does not parse is left out, so one bad record hides no
+ * other story; an error that is not a record's is thrown.
+ */
+function storyRecords(root: string): Record<string, StoryRecord> {
+  const store = storeFor(root);
+  try {
+    return store.all().stories;
+  } catch {
+    // A record does not parse, or the store itself failed. The read below takes the records one by one: it skips a
+    // record that does not parse, and throws the store's own failure again.
+  }
+  return recordsOf(root, Object.keys(store.dump().stories), []).records.stories;
+}
+
+/** The stories in the cloud under `root`, sorted by id, each with its record. */
+function cloudRecords(root: string): { id: string; record: CloudRecord }[] {
+  const records = storyRecords(root);
+  return Object.keys(records)
+    .sort()
+    .flatMap((id) => {
+      const record = records[id]!;
+      return record.cloud ? [{ id, record: { ...record, cloud: record.cloud } }] : [];
+    });
+}
+
+/**
+ * The `cloud` part of story `id`'s record in the store of `root`; null for a story that is not in the cloud. A record
+ * that does not parse throws the store's `StoreRecordError`.
+ */
+export function cloudOf(root: string, id: string): Cloud | null {
+  return storeFor(root).story(id)?.cloud ?? null;
+}
+
+/**
+ * Whether `cloud` is held and has not stopped: the launch waits on the slot checks and its watcher will fire it. This
+ * is the launch's hold, not the lifecycle's `held` (a story waiting on another's footprints).
+ */
+export function isHeld(cloud: Pick<Cloud, "held" | "stop">): boolean {
+  return cloud.held !== undefined && cloud.stop === undefined;
+}
+
+/** Whether story `id` is in the cloud, from its record in the store of `root`. */
+export function inCloud(root: string, id: string): boolean;
+/** An exclusion for `next`, from one read of `backlog`'s store: `in cloud` for a story in the cloud, else null. */
+export function inCloud(backlog: Backlog): (story: Story) => string | null;
+export function inCloud(from: string | Backlog, id?: string): boolean | ((story: Story) => string | null) {
+  if (typeof from === "string") return id !== undefined && cloudOf(from, id) !== null;
+  const ids = new Set(cloudIds(from));
+  return (story) => (ids.has(story.id) ? "in cloud" : null);
+}
+
+/**
+ * The ids story `id`'s held launch waits for (its `held.by`), from its record in the store of `root`; null for a story
+ * that is not in the cloud or whose launch is not held.
+ */
+export function cloudHeldBy(root: string, id: string): string[] | null;
+/** Each story in the cloud whose launch is held, mapped to the ids it waits for, from one read of `backlog`'s store. */
+export function cloudHeldBy(backlog: Backlog): Map<string, string[]>;
+export function cloudHeldBy(from: string | Backlog, id?: string): string[] | null | Map<string, string[]> {
+  if (typeof from === "string") return (id === undefined ? null : cloudOf(from, id))?.held?.by ?? null;
+  return new Map(cloudRecords(from.root).flatMap(({ id, record }) => (record.cloud.held ? [[id, record.cloud.held.by] as [string, string[]]] : [])));
+}
+
+/**
+ * The ids of the stories in the cloud, sorted, from one read of the store of a root or of a backlog's root: every
+ * record with a `cloud` part, a done story's and a story's with no file too.
+ */
+export function cloudIds(from: string | Backlog): string[] {
+  return cloudRecords(typeof from === "string" ? from : from.root).map((c) => c.id);
+}
+
+/** Whether story `id`'s file under `root` says it is a refill story; false when the file is missing or does not parse. */
+function refillFile(root: string, id: string): boolean {
+  try {
+    return parseStoryText(readFileSync(storyFile(root, id), "utf8")).front["kind"] === REFILL_KIND;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What a view shows of the run copied from the branch; none until a watcher has copied a tip. A stop older than the
+ * fire is the lost session's, which `--again` resumes: it does not show. The end step counts the retro as owed
+ * whatever the local `skipRetro` says, since a cloud run lands only with its retro recorded.
+ */
+function seenOf({ cloud, life }: CloudRecord, refill: () => boolean): CloudView["seen"] {
+  if (cloud.tip === undefined || cloud.copied === undefined) return undefined;
+  const recorded = stopOf(life) ?? null;
+  const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
+  const step = life.status === "finishing" ? nextEndStep(refill(), life.spent ?? [], false) : null;
+  return { tip: cloud.tip, status: life.status, step, phase: phaseOf(life) ?? null, stop: stop?.reason ?? null, at: cloud.copied };
+}
+
+/**
+ * The stories in the cloud as views, sorted by id, from one read of the store and of the watchers' pid files. Given a
+ * backlog, a story's kind (a refill's end steps start at its audit) is the backlog's; given a root, it is read from
+ * the story's file, and only for a `finishing` story.
+ */
+export function cloudViews(from: string | Backlog): CloudView[] {
+  const root = typeof from === "string" ? from : from.root;
+  const live = new Set(liveWatchers(root).map((w) => w.id));
+  const refill = (id: string): boolean => (typeof from === "string" ? refillFile(root, id) : from.stories.find((s) => s.id === id)?.kind === REFILL_KIND);
+  return cloudRecords(root).map(({ id, record }) => {
+    const { cloud } = record;
+    const view: CloudView = { id, session: cloud.session, url: cloud.url, fired: cloud.fired, watcher: watcherPid(root, id), watching: live.has(id) };
+    const seen = seenOf(record, () => refill(id));
+    if (cloud.held) view.held = cloud.held;
+    if (seen) view.seen = seen;
+    if (cloud.stop !== undefined) view.stop = cloud.stop;
+    if (cloud.landing !== undefined) view.landing = cloud.landing;
+    return view;
+  });
+}
+
+/**
+ * One line per view (`--status`), or `cloud: none`. A fired story's line gives the branch's stage as its watcher last
+ * copied it (`branch retro`, `branch stopped at P2`, `branch parked at P2`), the word the runner UI's cloud card shows
+ * (`cloudStep`), or `branch not seen` before the watcher has copied it.
+ */
+export function cloudLines(views: CloudView[]): string[] {
+  if (!views.length) return ["cloud: none"];
+  return views.map((v) => {
+    const watcher = v.watching ? `watcher ${v.watcher}` : "watcher not watched";
+    const reason = effectiveStop(v);
+    const branch = v.seen ? `branch ${cloudStep(v).word}` : "branch not seen";
+    const stop = reason ? `, stop: ${reason}` : "";
+    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
+    return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
+  });
+}

@@ -1,13 +1,13 @@
 /**
  * Test support: a backlog store in memory for a temp folder. `seedRoot` builds the records a test's stories and
  * epics stand for, and provides the store for that folder, so that `storeFor(root)` (`backlog-store-for.ts`) gives
- * it to the code under test. `seedState`, `seedPriority` and `seedDump` put a record in a state no test wants to
- * reach command by command. The clock is fixed at `SEED_AT`, so every time a seeded store writes is that one, unless
+ * it to the code under test. `seedState`, `seedCloud`, `seedPriority` and `seedDump` put a record in a state no test
+ * wants to reach command by command. The clock is fixed at `SEED_AT`, so every time a seeded store writes is that one, unless
  * the seed names its own clock (`opts.now`), which the store keeps through every later seed.
  */
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { applyCommand, type Command } from "./backlog-commands.ts";
-import { type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
+import { type Cloud, type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
 import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
@@ -147,6 +147,23 @@ export function seedState(root: string, id: string, state: StoryState, status?: 
   const record = store.story(id) ?? newStoryRecord(SEED_AT);
   const life = checkedLife(root, id, { ...state, status: status ?? record.life.status });
   store.refill({ stories: { ...dump.stories, [id]: parseStory(id, { ...record, life }) }, epics: dump.epics, events: dump.events });
+}
+
+/**
+ * Puts story `id` in the cloud in the store seeded for `root`, with no event, or takes it out (`null`): its record's
+ * `cloud` becomes `cloud`'s fields over a default, and the rest of the record stays. The default is a launch that
+ * fired at `SEED_AT` (`session` is `session_<id>`, `url` is `https://claude.ai/code/session_<id>`), or, when `cloud` has `held`, a
+ * launch that has not fired (the three are null). A story with no record gets one. Its lifecycle is `seedState`'s to
+ * set, as the copy of a branch would leave it. Throws for a `cloud` the record's schema refuses, and for a root with
+ * no seeded store.
+ */
+export function seedCloud(root: string, id: string, cloud: Partial<Cloud> | null = {}): void {
+  const store = seeded(root, "seedCloud");
+  const dump = store.dump();
+  const { cloud: _had, ...record } = store.story(id) ?? newStoryRecord(SEED_AT);
+  const fired: Cloud = cloud?.held ? { session: null, url: null, fired: null } : { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: SEED_AT };
+  const next = cloud === null ? record : { ...record, cloud: { ...fired, ...cloud } };
+  store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });
 }
 
 /**

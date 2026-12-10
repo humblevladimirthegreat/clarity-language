@@ -7,7 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
-import { isHeld, readCloudRecordChecked } from "./run-story-record.ts";
+import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { costTotal } from "./run-queue-state.ts";
 import { storyStates } from "./runner-status.ts";
@@ -127,14 +127,15 @@ export type BacklogStoryView = {
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
   cloudReady: boolean;
   /**
-   * Its cloud record: `held` while the launch waits on the slot checks (the cloud record's `held`, not the state
-   * file's), `running` while it has none of its own stops, `stopped` once it has, held or not; `unusable` when its
-   * file does not parse or fails its schema (`cloudError` says why); null with no record.
+   * The `cloud` part of its record in the store: `held` while the launch waits on the slot checks (that part's `held`,
+   * not the lifecycle's), `running` while it has no stop of its watcher's, `stopped` once it has, held or not; null
+   * for a story that is not in the cloud. `backlogView` never gives `unusable`: a record that does not parse is the
+   * store's refusal, which it throws.
    */
   cloud: "running" | "held" | "stopped" | "unusable" | null;
-  /** Why its cloud record is not usable (`readCloudRecordChecked`'s `why`) when `cloud` is `unusable`; else null. */
+  /** Always null from `backlogView`; a reason only beside `unusable`. */
   cloudError: string | null;
-  /** For a cloud-safe story with no record, the slot checks' reason a launch would hold on now; else null. */
+  /** For a cloud-safe story that is not in the cloud, the slot checks' reason a launch would hold on now; else null. */
   cloudBlock: string | null;
 };
 
@@ -163,8 +164,7 @@ function holdWhy(backlog: Backlog, id: string): string | null {
 function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogStoryView {
   const r = readiness(backlog, story);
   const stop = shownStop(backlog, story, state);
-  const read = readCloudRecordChecked(backlog.root, story.id);
-  const record = read.ok ? read.record : null;
+  const cloud = cloudOf(backlog.root, story.id);
   return {
     id: story.id,
     status: story.status,
@@ -181,9 +181,9 @@ function storyView(backlog: Backlog, story: Story, state: StoryState): BacklogSt
     reload: story.reload === true,
     skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
-    cloud: !read.ok ? "unusable" : record === null ? null : record.stop ? "stopped" : isHeld(record) ? "held" : "running",
-    cloudError: read.ok ? null : read.why,
-    cloudBlock: story.cloud === true && record === null ? holdWhy(backlog, story.id) : null,
+    cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",
+    cloudError: null,
+    cloudBlock: story.cloud === true && cloud === null ? holdWhy(backlog, story.id) : null,
   };
 }
 
@@ -239,12 +239,11 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
 /**
  * One open story's line, then `ready` or its blocks: a story under way by its stage (`storyStage`, with the end step
  * `step`) and any stop's reason; any other by its status, phase and any stop. A story not done that carries
- * `skipRetro` ends with ` (no retro)`. A story whose cloud record is not usable ends with `; cloud record unusable: <why>`.
+ * `skipRetro` ends with ` (no retro)`.
  */
 function storyLine(s: BacklogStoryView, step: EndStep | null): string {
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
-  const unusable = s.cloud === "unusable" ? `; cloud record unusable: ${s.cloudError}` : "";
-  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}${unusable}`;
+  const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
   if (underWay(s.status)) {
     // A settled park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
     const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });

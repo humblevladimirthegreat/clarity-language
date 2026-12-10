@@ -1,16 +1,20 @@
 /**
  * The runner's door to the backlog's store. A story's run is read with `runOf`: its story file, with its record. A
  * write is a command (`sendCommand`, `sendWithLog`), which a refusal leaves unchanged and reports as a `RunError`.
+ * A cloud run's store is a file on its branch: `commitRunFiles` commits it there, with the run's log (`addLogLines`).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import type { Readiness } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
 import { parseStoryFile } from "./backlog-files.ts";
 import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile } from "./plan-paths.ts";
 import { RunError, type StoryRun } from "./run-queue-life.ts";
+import type { GitRun } from "./run-queue-procs.ts";
+import { writeAtomic } from "./run-queue-settings.ts";
 
 /**
  * Sends `command` to the backlog's store of the checkout at `root` as `by`. Returns the record, after it, of the story
@@ -25,19 +29,46 @@ export function sendCommand(root: string, command: Command, by: Who): StoryRecor
   throw new RunError({ file: subject.kind === "story" ? relative(root, storyFile(root, subject.id)) : subject.id, issues: [result.refusal] });
 }
 
-/** A cloud run's log lines not yet written: the story they are logged to (null while none is), the lines, and the most the story keeps. */
-export type WaitingLog = { story: string | null; lines: string[]; max: number };
+/** `sendCommand`, as a run sends its commands: a cloud run's log lines go to a file on its branch (`addLogLines`), never into the store. */
+export function sendWithLog(root: string, command: Command, by: Who): StoryRecord | null {
+  return sendCommand(root, command, by);
+}
+
+/** Adds `lines` to the end of the log file `file`, which then keeps its last `max` lines; makes the file, and its folder, when there is none. */
+export function addLogLines(file: string, lines: readonly string[], max: number): void {
+  const had = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((line) => line !== "") : [];
+  writeAtomic(file, [...had, ...lines].slice(-max).map((line) => `${line}\n`).join(""));
+}
 
 /**
- * `sendCommand`, after the lines of `log` as a *cloud-log-added* command of their own when `command` names the story
- * they are logged to. The lines sent are taken out of `log.lines`; they stay there when their command is refused.
+ * Commits a cloud run's two branch files, story `id`'s record and its log (`runRecordFile`, `runLogFile`), in the run
+ * tree `cwd`: those of the two that are there are staged, and the ones that differ from the branch's last commit are
+ * committed, those paths alone, so nothing else in the tree rides along. Null when it committed or neither changed;
+ * else the message of the git step that failed.
  */
-export function sendWithLog(root: string, command: Command, by: Who, log: WaitingLog): StoryRecord | null {
-  if (log.lines.length && log.story !== null && "id" in command && command.id === log.story) {
-    sendCommand(root, { kind: "cloud-log-added", id: log.story, lines: [...log.lines], max: log.max }, by);
-    log.lines.length = 0;
-  }
-  return sendCommand(root, command, by);
+export function commitRunFiles(git: GitRun, cwd: string, id: string): string | null {
+  const paths = [runRecordFile(cwd, id), runLogFile(cwd, id)].filter((file) => existsSync(file)).map((file) => relative(cwd, file));
+  if (!paths.length) return null;
+  const add = git(cwd, "add", "--", ...paths);
+  if (!add.ok) return add.out.trim();
+  const staged = git(cwd, "diff", "--cached", "--name-only", "-z", "HEAD", "--", ...paths);
+  if (!staged.ok) return staged.out.trim();
+  const changed = staged.out.split("\0").map((path) => path.trim()).filter((path) => path !== "");
+  if (!changed.length) return null;
+  const commit = git(cwd, "commit", "-m", `${id}: the run's record`, "--", ...changed);
+  return commit.ok ? null : commit.out.trim();
+}
+
+/**
+ * Readiness `r` of `story` without each `after <id> (…)` block whose story has its file among the done stories of
+ * `root`. A cloud session's store holds its own story's record alone, so a done story it waits on reads as `todo`
+ * there; its file, which the clone holds as main had it, says it is done.
+ */
+export function asideDoneAfter(root: string, story: { after: readonly string[] }, r: Readiness): Readiness {
+  if (r.ready) return r;
+  const done = story.after.filter((id) => existsSync(join(root, DONE_STORIES_DIR, `${id}.md`)));
+  const blocks = r.blocks.filter((block) => !done.some((id) => block.startsWith(`after ${id} (`)));
+  return blocks.length ? { ready: false, blocks } : { ready: true };
 }
 
 /** The versions a store call's error names when the store is at another version than this code: the store's, and the code's. */

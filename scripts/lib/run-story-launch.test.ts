@@ -10,12 +10,13 @@ import { mainCheckout } from "./checkouts.ts";
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./run-queue-procs.ts";
+import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";
-import { cloudLogPath, type CloudRecord, landingLockPath, readCloudRecord, removeCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { cloudLogPath, landingLockPath, watcherPid, writeWatcherPid } from "./run-story-record.ts";
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
@@ -53,8 +54,9 @@ function put(root: string, known: Known, list: Story[], states: Record<string, S
 type World = { deps: LaunchDeps; fires: string[]; gitCalls: string[][]; spawns: string[][]; lines: string[] };
 
 /**
- * Fakes for the launch: `main` even with `origin/main`, a fire that succeeds, a spawn with pid 4242, and `status`, the
- * story file's `git status` (clean by default, recording nothing in `gitCalls`).
+ * Fakes for the launch: `main` even with `origin/main`, an `origin` with no run branch, whose push succeeds, a fire
+ * that succeeds, a spawn with pid 4242, and `status`, the story file's `git status` (clean by default, recording
+ * nothing in `gitCalls`).
  */
 function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): World {
   const fires: string[] = [];
@@ -63,6 +65,9 @@ function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): Wo
   const lines: string[] = [];
   const git = (_cwd: string, ...args: string[]): GitResult => {
     gitCalls.push(args);
+    if (args[0] === "fetch" && args[2] !== "main") return { ok: false, out: `fatal: couldn't find remote ref ${args[2]}`, reason: "no-such-ref" };
+    // The folder the branch's commit was built in goes with its worktree, as git removes it.
+    if (args[0] === "worktree" && args[1] === "remove") rmSync(args.at(-1)!, { recursive: true, force: true });
     return { ok: true, out: args[0] === "rev-list" ? "0" : "" };
   };
   const fakeSpawn = (_command: string, args: string[]) => {
@@ -86,8 +91,6 @@ function fakes(status: LaunchDeps["status"] = () => ({ ok: true, out: "" })): Wo
 }
 
 const launchArgs = (id: string) => ({ mode: "launch", id, again: false, ceiling: null }) as const;
-
-const record = (over: Partial<CloudRecord> = {}): CloudRecord => ({ session: "session_old", url: "https://claude.ai/code/session_old", fired: "2026-12-06T09:00:00.000Z", watcher: null, ...over });
 
 describe("run-story launch checks", () => {
   let root = mainCheckout("");
@@ -127,16 +130,16 @@ describe("run-story launch checks", () => {
       const file = `docs/backlog/stories/${id}.md`;
       assert.match(w.lines.join("\n"), new RegExp(`${id} not launched: ${file} has uncommitted changes, .*commit it`));
       assert.deepEqual([w.fires, w.gitCalls, w.spawns], [[], [], []], id);
-      assert.equal(readCloudRecord(root, id), null, id);
+      assert.deepEqual([cloudOf(root, id), watcherPid(root, id)], [null, null], id);
     }
     const w = fakes(realGit);
     assert.equal(await launch(root, launchArgs("clean"), w.deps), 0, "a committed story launches");
     assert.deepEqual(w.fires, ["clean"]);
   });
 
-  it("bug L: does not count a done story with a cloud record left behind as under way", async () => {
+  it("bug L: does not count a done story still marked as in the cloud as under way", async () => {
     stories(inEpic("a"), inEpic("b", { status: "done" }));
-    writeCloudRecord(root, "b", record());
+    seedCloud(root, "b");
     assert.equal(launchBlock(root, loadBacklog(root), "a"), null);
     const w = fakes();
     assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
@@ -147,6 +150,14 @@ describe("run-story launch checks", () => {
     stories(lone("safe", { kind: "refill" }), lone("unsafe", { kind: "refill", cloud: false }));
     const backlog = loadBacklog(root);
     for (const id of ["safe", "unsafe"]) assert.deepEqual(launchBlock(root, backlog, id), { refuse: `${id}: a refill never runs in the cloud` }, id);
+  });
+
+  it("lets --again launch a story the watcher's copy left past todo, and refuses it without --again", () => {
+    stories(lone("r", { status: "running" }));
+    seedCloud(root, "r", { stop: "the session was lost" });
+    const backlog = loadBacklog(root);
+    assert.equal(launchBlock(root, backlog, "r", { again: true }), null);
+    assert.deepEqual(launchBlock(root, backlog, "r"), { refuse: "r is already in the cloud" });
   });
 
   it("bug P: counts the stories the runner counts as under way: one held off its slot, at todo or past it, and one --resume carries", () => {
@@ -170,13 +181,14 @@ describe("run-story launch checks", () => {
 
   it("bug O: logs a failed spawn of the watcher to its log, without an unhandled error", () => {
     stories(lone("a"));
-    writeCloudRecord(root, "a", record());
+    seedCloud(root, "a");
+    writeWatcherPid(root, "a", process.pid);
     const child = Object.assign(new EventEmitter(), { pid: undefined, unref: () => undefined });
     const failing = (() => child) as unknown as typeof spawn;
     assert.equal(startWatcher(root, "a", failing), null);
     assert.doesNotThrow(() => child.emit("error", Object.assign(new Error("spawn tsx ENOENT"), { code: "ENOENT" })));
     assert.match(readFileSync(cloudLogPath(root, "a"), "utf8"), /watcher of a not started: spawn tsx ENOENT/);
-    assert.equal(readCloudRecord(root, "a")!.watcher, null);
+    assert.equal(watcherPid(root, "a"), null, "no pid file names a watcher that never started");
   });
 
   /** Writes a landing lock for story `id` held by this live process, as `takeLandingLock` writes one. */
@@ -188,38 +200,41 @@ describe("run-story launch checks", () => {
 
   it("bug H: starts no watcher for a story whose landing is under way", () => {
     stories(lone("a"));
-    writeCloudRecord(root, "a", record());
+    seedCloud(root, "a");
+    writeWatcherPid(root, "a", 4141);
     landing("a");
     const w = fakes();
     assert.equal(startWatcher(root, "a", w.deps.spawn), null);
     assert.deepEqual(w.spawns, []);
-    assert.equal(readCloudRecord(root, "a")!.watcher, null, "the record is left as it was");
+    assert.equal(watcherPid(root, "a"), 4141, "the pid file is left as it was");
   });
 
-  it("bug H: writes the record with the launch's own pid until the watcher's is known: held, again, or fired", async () => {
+  it("bug H: the pid file names the launch's own pid until the watcher's is known: held, again, or fired", async () => {
     stories(inEpic("a"), inEpic("s"), lone("g"));
     const dead = spawnSync(process.execPath, ["-e", ""]).pid;
-    writeCloudRecord(root, "s", record({ watcher: process.pid }));
-    writeCloudRecord(root, "g", record({ watcher: dead, stop: "the session was lost" }));
-    /** Launches `id`, giving the record's watcher at the spawn of the watcher. */
-    const watcherAtSpawn = async (id: string, again: boolean): Promise<(number | null)[]> => {
+    seedCloud(root, "s");
+    writeWatcherPid(root, "s", process.pid);
+    seedCloud(root, "g", { stop: "the session was lost" });
+    writeWatcherPid(root, "g", dead);
+    /** Launches `id`, giving whether it was in the cloud and the pid its pid file named at the spawn of the watcher. */
+    const watcherAtSpawn = async (id: string, again: boolean): Promise<[boolean, number | null][]> => {
       const w = fakes();
-      const seen: (number | null)[] = [];
+      const seen: [boolean, number | null][] = [];
       const fakeSpawn = w.deps.spawn as unknown as (command: string, args: string[]) => unknown;
       w.deps.spawn = ((command: string, args: string[]) => {
-        seen.push(readCloudRecord(root, id)?.watcher ?? null);
+        seen.push([cloudOf(root, id) !== null, watcherPid(root, id)]);
         return fakeSpawn(command, args);
       }) as unknown as typeof spawn;
       assert.equal(await launch(root, { ...launchArgs(id), again }, w.deps), 0, id);
-      assert.equal(readCloudRecord(root, id)!.watcher, 4242, id);
+      assert.equal(watcherPid(root, id), 4242, id);
       return seen;
     };
-    assert.deepEqual(await watcherAtSpawn("a", false), [process.pid], "held");
-    assert.ok(readCloudRecord(root, "a")!.held, "a is held beside s");
-    assert.deepEqual(await watcherAtSpawn("g", true), [process.pid], "again, over a dead watcher");
-    removeCloudRecord(root, "s");
-    removeCloudRecord(root, "a");
-    assert.deepEqual(await watcherAtSpawn("a", false), [process.pid], "fired");
-    assert.equal(readCloudRecord(root, "a")!.held, undefined);
+    assert.deepEqual(await watcherAtSpawn("a", false), [[true, process.pid]], "held");
+    assert.ok(cloudOf(root, "a")!.held, "a is held beside s");
+    assert.deepEqual(await watcherAtSpawn("g", true), [[true, process.pid]], "again, over a dead watcher");
+    seedCloud(root, "s", null);
+    seedCloud(root, "a", null);
+    assert.deepEqual(await watcherAtSpawn("a", false), [[true, process.pid]], "fired");
+    assert.equal(cloudOf(root, "a")!.held, undefined);
   });
 });

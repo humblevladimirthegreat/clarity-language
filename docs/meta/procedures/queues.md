@@ -59,7 +59,7 @@ Every checkout the runner builds in must have `node_modules` that match its own 
 ## A story in the cloud
 <!-- when: task=run-cloud-story -->
 
-One story can run in a cloud session while the runner works on others beside it; it counts as under way, under the same checks as another [slot](#slots). Launching, holding, watching and landing it: [cloud runs](cloud-runs.md). Until the story `backlog-store-cloud` lands, `npm run run-story -- <id> --cloud` is refused and launches nothing, and a story marked cloud runs locally.
+One story can run in a cloud session while the runner works on others beside it; it counts as under way, under the same checks as another [slot](#slots). Launching, holding, watching and landing it: [cloud runs](cloud-runs.md).
 
 ## The settings file
 <!-- when: task=edit-settings; edits=scripts/lib/run-queue-settings.ts -->
@@ -160,7 +160,7 @@ Once the story is `done`, outside the merge lock, it pushes `main` when `main` i
 
 Each step that ends (`unverified`, a rebase whose verify is still owed; `rebased`, `merged`, `folded`, `cleaned`) is recorded under `merge` in the story's record, and a resumed merge goes on after the last one recorded, so one held at `unverified` runs the owed verify without rebasing again unless `main` moved: past the merge commit it skips the retro and optimize, which are on `main` already, and a worktree already removed leaves only the branch to delete. A branch `main` already holds (`git merge-base --is-ancestor`), as after a crash between the merge commit and its record, counts as merged, and the merge goes on from the fold. A failed `fold-run-state` stops the merge before the worktree is removed, so the worktree and its run state are kept, and `--resume` folds again.
 
-From the rebase to the cleanup it holds the [merge lock](cloud-runs.md#a-story-in-the-cloud), so it waits while a cloud story lands. With one [slot](#slots), the next story starts only after the merge. The runner's own git writes in the main checkout (its commits, the merge) retry a few times while git reports another process's `index.lock`, since a hand-run launcher may be landing at that moment, and the merge retries the same way while git refuses it for changes staged in the main checkout, since the runner beside a landing may be between its `git add` and its commit.
+From the rebase to the cleanup it holds the [merge lock](cloud-runs.md#the-merge-lock), so it waits while a cloud story lands. With one [slot](#slots), the next story starts only after the merge. The runner's own git writes in the main checkout (its commits, the merge) retry a few times while git reports another process's `index.lock`, since a hand-run launcher may be landing at that moment, and the merge retries the same way while git refuses it for changes staged in the main checkout, since the runner beside a landing may be between its `git add` and its commit.
 
 ### Slots
 <!-- when: task=change-runner, set-parallel -->

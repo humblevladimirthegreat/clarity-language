@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
+import { type Cloud, LANDING_STEPS, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
 import type { Life } from "./run-queue-life.ts";
 
 const AT = "2026-12-07T10:00:00.000Z";
@@ -81,6 +81,43 @@ describe("a story's record", () => {
 
   it("refuses a staged priority on a done story", () => {
     assert.equal(refusal(() => parseStory("s", record({ status: "done" }, { staged: { other: priority } }))), "story s: staged: a done story stages no priority, and this one stages other");
+  });
+
+  it("parses a record's `cloud` part: a held launch, a session running, a landing under way", () => {
+    const held = { by: ["a", "b"], why: "footprint", since: AT, ceiling: null };
+    const session = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: AT };
+    const clouds: Cloud[] = [
+      { session: null, url: null, fired: null },
+      { session: null, url: null, fired: null, held },
+      { session: null, url: null, fired: null, held: { ...held, ceiling: 40 }, tip: "abc123", copied: AT },
+      { ...session, tip: "abc123", copied: AT, stop: "verify failed" },
+      ...LANDING_STEPS.map((landing) => ({ ...session, tip: "abc123", copied: AT, landing })),
+    ];
+    for (const cloud of clouds) assert.deepEqual(parseStory("s", record({ status: "running", phases: ["1"], phase: "1", rest: false, finished: [] }, { cloud })).cloud, cloud);
+    assert.equal(Object.hasOwn(parseStory("s", record({ status: "todo" })), "cloud"), false, "a story not in the cloud has no `cloud` key");
+  });
+
+  it("refuses a `cloud` part with an unknown key, a missing session, a landing step that is none", () => {
+    const session = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: AT };
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: { ...session, watcher: 12 } }))), /^story s: cloud: Unrecognized key: "watcher"/);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: { ...session, seen: { tip: "abc123" } } }))), /^story s: cloud: Unrecognized key: "seen"/);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: { url: null, fired: null } }))), /^story s: cloud\.session: /);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: { ...session, landing: "rebased" } }))), /^story s: cloud\.landing: /);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: { ...session, held: { by: "a", why: "footprint", since: AT, ceiling: null } } }))), /^story s: cloud\.held\.by: /);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo" }, { cloud: null }))), /^story s: cloud: /);
+  });
+
+  it("parses a record whose spent entries carry ids and whose life has no cloud log, as an upgraded store holds it", () => {
+    const spent = [
+      { id: "runner-1", step: "plan", points: 2, usd: 1.5 },
+      { id: "runner-2", step: "phase 1", points: null, shared: true, model: "opus" },
+      { id: "runner-3", step: "retro", points: 0, usd: 0, skipped: "skipRetro", exit: 0 },
+    ];
+    const life = { status: "done", phases: ["1"], finished: ["1"], sessions: ["s1"], takenUp: AT, spent };
+    const parsed = parseStory("s", record(life, { priority }));
+    assert.deepEqual(parsed, { life, priority, skipRetro: false, created: AT, staged: {} });
+    assert.equal(Object.hasOwn(parsed.life, "cloudLog"), false);
+    assert.match(refusal(() => parseStory("s", record({ status: "todo", spent: [{ id: 1, step: "plan", points: 2 }] }))), /^story s: life\.spent\.0\.id: /);
   });
 
   it("reads a story with no record as todo, with no priority, created at its first write", () => {

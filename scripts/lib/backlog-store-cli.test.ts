@@ -1,7 +1,7 @@
 /**
  * The backlog command line over a clone's own store file, with no store provided: what it prints in a clone that has
- * no database, that a database rebuilt from its backup answers as the lost one did, and that a database newer than
- * the code stops every command before it writes. Each test runs in a temp folder that is a git repository of its own,
+ * no database, that a database rebuilt from its backup answers as the lost one did, which commands it takes on a story
+ * in the cloud, and that a database newer than the code stops every command before it writes. Each test runs in a temp folder that is a git repository of its own,
  * so the database is in that folder's git folder and in no other clone's.
  */
 import assert from "node:assert/strict";
@@ -16,7 +16,7 @@ import { backlogRules } from "./backlog-commands.ts";
 import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.ts";
 import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_READY_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 
@@ -91,11 +91,12 @@ function database(): string {
 
 /**
  * Makes the temp checkout's database at `version`, with a record for each of `stories` (its status, priority and
- * state in `states`) and each epic's priority, and leaves it closed: the command line opens it as any process would.
- * Returns what it holds.
+ * state in `states`) and each epic's priority, each story of `cloud` in the cloud with its launch fired, and leaves it
+ * closed: the command line opens it as any process would. Returns what it holds.
  */
-function makeStore(stories: Story[], states: Record<string, StoryState> = {}, version = STORE_VERSION): StoreDump {
+function makeStore(stories: Story[], states: Record<string, StoryState> = {}, version = STORE_VERSION, cloud: string[] = []): StoreDump {
   const seeded = seedRoot(root, stories, states, EPICS);
+  for (const id of cloud) seedCloud(root, id);
   const dump = { ...seeded.dump(), version };
   seeded.close();
   forgetStore(root);
@@ -214,6 +215,49 @@ describe("the backlog command line after a restore", () => {
     must("update-ref", "-d", SNAPSHOT_REF);
     assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot, fetched from origin: stories 5, epics 2, events 2"], code: 0 });
     assert.deepEqual(views(), before);
+  });
+});
+
+describe("the backlog command line on a story in the cloud", () => {
+  beforeEach(setUp);
+  afterEach(tearDown);
+
+  /** What the temp checkout's database holds, read through a connection of its own. */
+  function held(): StoreDump {
+    const store = openStore(database(), backlogRules);
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  }
+
+  it("refuses turn-down with the ownership line and changes no record, and takes priority and skip-retro with one event each", () => {
+    const stories = [story("a"), story("b", { priority: 2 })];
+    checkout(stories);
+    const dump = makeStore(stories, {}, STORE_VERSION, ["a"]);
+    const cloudOf = (d: StoreDump): unknown => (d.stories["a"] as { cloud?: unknown }).cloud;
+    const kindOf = (d: StoreDump): unknown => (d.events.at(-1)!.command as { kind: unknown }).kind;
+    assert.ok(cloudOf(dump), "the story is in the cloud");
+
+    assert.deepEqual(cli("turn-down", "a", "not worth it"), {
+      lines: ["backlog: story a: removed refused: the story is in the cloud, and its session owns its run"],
+      code: 2,
+    });
+    assert.deepEqual(held(), dump, "no record changed and no event was logged");
+    assert.equal(must("status", "--porcelain"), "", "and neither the story's file nor its epic's was touched");
+
+    assert.equal(cli("priority", "a", "3").code, 0);
+    const ranked = held();
+    assert.equal(ranked.events.length, dump.events.length + 1, "priority adds one event");
+    assert.equal(kindOf(ranked), "priority-set");
+
+    assert.equal(cli("skip-retro", "a", "on").code, 0);
+    const skipped = held();
+    assert.equal(skipped.events.length, dump.events.length + 2, "skip-retro adds one event");
+    assert.equal(kindOf(skipped), "skip-retro-set");
+    assert.deepEqual(cloudOf(skipped), cloudOf(dump), "and the story is in the cloud as before");
+    assert.deepEqual(cli("next").lines, ["b (e.md, p2)"], "next passes over it");
   });
 });
 

@@ -212,6 +212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no rows unit read engine code: Z2 (31 calls) and E1 (35 calls) read only their pages and row files
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-004 Wait-loop hook catches for loops
 
@@ -388,6 +389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no Bash call ran to its timeout in the 3 conductors, and their 2 `$f` commands guarded the empty case with `[ -n "$f" ]`
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -498,6 +500,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no continuation: S1, Z1 and V2 ran `engine-diff --save --reuse` once each in their first worker
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-017 Check move targets and anchors where the plan states them
 
@@ -548,6 +551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no unit spent 5 or more calls correcting a move target or anchor; E1 used about 4 calls on the `hash-redirect.ts` rows its item asked for
+  - backlog-store-cloud 2026-12-10: not exercised, trigger not met: S1's 5 `move-decl` calls (P2) were about a target file that did not exist yet, not a target its plan gave wrong
 
 ### OPT-018 Planners try moves with dry runs, and give a trial's count as about N
 
@@ -597,6 +601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-019 Workers read again after a Bash edit, and read ranges with Read
 
@@ -724,6 +729,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the planner's 2 `brief --phase` loops and the conductors' briefs never printed *no units to brief*
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-024 Workers run the tests of a changed data file
 
@@ -764,6 +770,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -804,6 +811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, the matched verify-log greps (U1, U3, U6) looked for the 16 `lint ageben` keys, not for a `no verdict` sentence
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the workers' log searches (E1, S2, K1, Z2) were for old `lint ageben` keys, not a `no verdict` sentence
+  - backlog-store-cloud 2026-12-10: not exercised, trigger not met: the 7 matched `verify-last.log` lookups (R1, S1, C1) were after test failures and job lists, none after a `no verdict` sentence
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -841,6 +849,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, no runner session in this run-queue run; the planner and conductors read procedure pages in slices
   - browser-checks 2026-12-09: not exercised, a queue run with no runner session (planner and conductor only)
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, a queue run with no runner session
+  - backlog-store-cloud 2026-12-10: not exercised, a queue run has no runner session; the 5 conductors and the planner read procedure pages by `npm run procedure` slices
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -879,6 +888,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -953,6 +963,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, trigger not met: all 15 worker and research reads of `scripts/run-queue.ts` (1,498 lines) and `scripts/run-queue.test.ts` (1,811) were ranges (N2's largest 390 lines), none whole
 
 ### OPT-031 The conductor saves the start record on a clean tree
 
@@ -1060,6 +1071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-035 brief says what a large tag asks for
 
@@ -1086,6 +1098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no brief line was `large` and no advice line printed
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-036 The conductor runs plan-check on the consolidated plan
 
@@ -1137,6 +1150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, the conductor's post-merge fixes (P1 `roles.ts` quote, P2 `word.test.ts`, P3 U3's line) reconciled no shared mapping that two units built
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-038 Workers cap a flake reproduction at 3 runs
 
@@ -1160,6 +1174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1181,6 +1196,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1200,6 +1216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1217,6 +1234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - realizer-gaps-stances-joins 2026-12-09: not exercised, probe matched nothing
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1248,6 +1266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - browser-checks 2026-12-09: not exercised, probe matched nothing
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, no `checks` warning printed; the probe matched only plan text inside P2's consolidation script
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-044 The conductor settles a rule, not an unmeasured value
 
@@ -1262,6 +1281,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-045 Read cheat-sheet print heights from one saved report
 
@@ -1276,6 +1296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-numbers-magnitude-and-spelling 2026-12-09: not exercised, probe matched nothing
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1289,6 +1310,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /verify-last\.log/` or `report /lint ageben.*(baseline|new)/i`
 - **Status:** trial
 - **Runs:**
+  - backlog-store-cloud 2026-12-10: not exercised, the 4 matched lookups (R1, S1, C1) followed the worker's own `grep` or `tail` of a scoped verify; none was about unbaselined keys
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1315,6 +1337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `planner: bash /brief .*--phase/`
 - **Status:** trial
 - **Runs:**
+  - backlog-store-cloud 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-049 Deny heredocs; diagnose a call moved to the background
 
@@ -1341,6 +1364,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `conductor: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
 - **Status:** trial
 - **Runs:**
+  - backlog-store-cloud 2026-12-10: helped, 37 `npm test | tail` calls; sampled G1 and B1 reran tests only after edits, and the P1 conductor took the footer's "15 failing tests in 6 files" and read the names from the log in 1 call (13k), no rerun
 
 ### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
 
@@ -1352,5 +1376,32 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** `deny-stdin-read` and `diagnose-background` lines in `tmp/state/hook-fires.jsonl`; a Bash call holding a heredoc that runs to its timeout, and what the agent does after the diagnosis
 - **Harm:** a `deny-stdin-read` fire on a command that would not have blocked (a reader the guard misjudged as unfed)
 - **Probe:** `hook deny-stdin-read` or `hook diagnose-background` or `worker: bash /<</` or `conductor: bash /<</`
+- **Status:** regressed
+- **Runs:**
+  - backlog-store-cloud 2026-12-10: harm, 1 `deny-stdin-read` fire (X1 call 13) blocked `{ sed -n 1,7p $f; …` although the same command set `f=` to a literal path just before, so it could not read stdin; 1 retry (about 15k); `diagnose-background` fired 4 times, once per conductor at its start, with normal calls after
+
+### OPT-052 Plan lists the tests that compare a changed value whole
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `4d197ff19`, `tips-from_backlog-store-cloud.md` #1
+- **Cause:** R1 gave every spent entry an `id`, which broke 15 `deepStrictEqual` assertions in six test files none of which its edit list held; it stopped at its cap and needed a continuation (about 170k weighted tokens, about 5 critical-path minutes); *The edit list* had a grep for the files a new value must reach, none for the tests that assert it whole
+- **Change:** `docs/meta/procedures/planning.md`: *The edit list*: a unit that adds or renames a field of a value that tests compare whole also lists the test files that build that value, found with one grep for the value's type or writer in the test files
+- **Expected:** about 110k weighted tokens and about 5 critical-path minutes per run whose unit adds a field to a value tests compare whole
+- **Watch:** units that add or rename a field of a record, entry or event: whether their edit list holds the tests that compare it whole, and whether a unit stopped or needed a continuation over assertions in test files outside its list
+- **Harm:** edit lists padded with test files that only build the value and never compare it, so units read files they never edit
+- **Probe:** `report /continuation/i`
 - **Status:** trial
+- **Runs:**
+
+### OPT-053 Research checks an epic's claims about today's code
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `a998f262c`, `tips-from_backlog-store-cloud.md` #2
+- **Cause:** W2's brief quoted an epic sentence (`backlog-store.md#part-2-cloud-runs`, *The landing*) saying the run-state folder "is deleted before the merge, as run state is now", which the code contradicts; W2 spent calls 15 to 19 (about 115k weighted tokens) tracing `runStateDir`, `landLeftoverPlan`, `fold-run-state.ts` and the `cloud-runs` procedure to prove it false, and the planner's research had not checked the sentence
+- **Change:** `docs/meta/procedures/planning.md`: at the research round (*The plan section*), an epic sentence about what the code does today that a unit builds on is a research question; when the code says otherwise, the unit's item says what the code does and that the unit changes it
+- **Expected:** about 115k weighted tokens per run whose unit builds on an epic's false claim about today's code
+- **Watch:** units that spend 5 or more calls tracing a claim about today's code that their brief's epic or linked sections stated and the code contradicts
+- **Harm:** research rounds that spend calls confirming epic sentences no unit builds on
+- **Probe:** `report /premise/i`
+- **Status:** deferred: a later retro finds another unit that spent 5 or more calls tracing a claim about today's code that its brief's epic or linked sections stated and the code contradicts
 - **Runs:**

@@ -21,7 +21,6 @@ import {
   type Story,
   type StoryState,
   PARKED_BLOCK,
-  storyFront,
   storyParked,
   storyText,
   unblocks,
@@ -29,9 +28,9 @@ import {
 } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { SEED_AT, seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
-import { inCloud, writeCloudRecord } from "./run-story-record.ts";
+import { inCloud } from "./run-story-cloud.ts";
 
 let root = mainCheckout("");
 
@@ -92,10 +91,10 @@ function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "*
   return backlog;
 }
 
-/** Story `id` read from `text`, a file that holds its state in the frontmatter: the checks a cloud run branch's story file gets. */
+/** Story `id` read back from `text`, a file `storyText` wrote, unchecked: the file schema's checks are `backlog-files.test.ts`'s. */
 function fromText(id: string, text: string): Story {
   const { front, body } = parseStoryText(text);
-  return { ...storyFront(front), id, body };
+  return { ...front, id, body } as Story;
 }
 
 const blocksOf = (b: Backlog, id: string): string[] => {
@@ -114,11 +113,10 @@ function cleanup(): void {
 describe("backlog: story files", () => {
   afterEach(cleanup);
 
-  it("round-trips the canonical shape and keeps unknown keys", () => {
-    const text = storyText(story("a", { after: ["b"], from: "b", note: "kept" }));
+  it("round-trips the canonical shape", () => {
+    const text = storyText(story("a", { after: ["b"], from: "b" }));
     assert.ok(text.startsWith('---\n{\n  "status": "todo",\n  "epic": "e.md",\n  "priority": 1,\n  "after": [\n    "b"\n  ],'));
     assert.equal(storyText(fromText("a", text)), text);
-    assert.equal(fromText("a", text).note, "kept");
     assert.ok(!storyText(story("c")).includes("supersedes"));
   });
 
@@ -138,8 +136,8 @@ describe("backlog: story files", () => {
   });
 
   it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
-    const text = storyText(story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }));
-    assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end",\n {2}"note": "kept"\n/);
+    const text = storyText(story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end" }));
+    assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end"\n/);
     const a = fromText("a", text);
     assert.deepEqual([a.kind, a.audit, a.opportunity], ["dead-code", "auto", "tests-run-twice-at-phase-end"]);
     assert.equal(storyText(a), text);
@@ -162,23 +160,8 @@ describe("backlog: story files", () => {
     assert.equal(storyText(a), text);
   });
 
-  it("rejects a bad kind, audit or opportunity", () => {
-    const bad: [string, RegExp][] = [
-      ['"kind": ""', /`kind` must be a kind's name/],
-      ['"kind": 3', /`kind` must be a kind's name/],
-      ['"audit": "later"', /`audit` must be one of auto, review/],
-      ['"opportunity": "Not A Key"', /`opportunity` must be a ledger cause key/],
-      ['"reload": "yes"', /`reload` must be true or false/],
-      ['"skipRetro": "yes"', /`skipRetro` must be true or false, or left out/],
-    ];
-    for (const [field, re] of bad) assert.throws(() => fromText("x", `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`), re);
-  });
-
-  it("keeps a refill story's standing epic, written after kind, and rejects one that is not an epic file name", () => {
-    const front = { status: "todo", epic: null, priority: null, kind: "refill", standing: "opt.md" };
-    assert.equal(storyFront(front).standing, "opt.md");
+  it("writes a refill story's standing epic after kind", () => {
     assert.match(storyText(story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })), /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/);
-    for (const standing of ["opt", 3, ""]) assert.throws(() => storyFront({ ...front, standing }), /standing must be an epic file name/);
   });
 
   it("reads an epic's header lines", () => {
@@ -330,9 +313,6 @@ describe("backlog: readiness", () => {
     assert.ok(blocksOf(b, "l").includes(PARKED_BLOCK));
   });
 
-  it("refuses a `parked` value other than true", () => {
-    assert.throws(() => storyFront({ status: "todo", epic: null, priority: 1, parked: false }), /`parked` must be true, or left out/);
-  });
 
   it("counts the open stories a story unblocks, directly or through others", () => {
     const b = checkout([story("a"), story("b", { after: ["a"] }), story("c", { after: ["b"] }), story("d", { after: ["a"], status: "done" }), story("e")]);
@@ -498,19 +478,19 @@ describe("backlog: next", () => {
     assert.equal(next(b, { exclude: (s) => (s.id === "aa" ? "after aa-parent under way" : null) }).story?.id, "bb");
   });
 
-  it("passes over a story with a cloud record and names it in cloud", () => {
+  it("passes over a story in the cloud and names it in cloud", () => {
     const b = checkout([story("aa"), story("bb")]);
-    writeCloudRecord(b.root, "aa", { session: "s", url: "https://example.test/s", fired: "2026-12-05T00:00:00Z", watcher: null });
-    const held = next(b, { exclude: inCloud(b.root) });
+    seedCloud(b.root, "aa");
+    const held = next(b, { exclude: inCloud(b) });
     assert.equal(held.story?.id, "bb");
     assert.match(explainNext(held), /^ {2}aa +blocked in cloud$/m);
   });
 
-  it("names a story with a held cloud record in cloud", () => {
+  it("names a story whose cloud launch is held in cloud", () => {
     const b = checkout([story("aa"), story("bb")]);
     const held = { by: ["bb"], why: "epic e.md under way", since: "2026-12-05T00:00:00Z", ceiling: null };
-    writeCloudRecord(b.root, "aa", { session: null, url: null, fired: null, watcher: null, held });
-    const n = next(b, { exclude: inCloud(b.root) });
+    seedCloud(b.root, "aa", { held });
+    const n = next(b, { exclude: inCloud(b) });
     assert.equal(n.story?.id, "bb");
     assert.match(explainNext(n), /^ {2}aa +blocked in cloud$/m);
   });
