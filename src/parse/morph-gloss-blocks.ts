@@ -5,6 +5,7 @@ import { WordParseError } from "./word.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { type CompareMorphGlossResult, type ExampleBlockPair, type TeachBlock } from "./morph-gloss-tables.js";
 
+/** A morph line in compare form: NFC, trimmed, one space each side of every ` | ` separator, runs of spaces collapsed. */
 export function normalizeMorphLine(line: string): string {
   return line
     .normalize("NFC")
@@ -13,12 +14,14 @@ export function normalizeMorphLine(line: string): string {
     .replace(/[ \t]+/g, " ");
 }
 
+/** An Ageben line in parse form: NFC and trimmed, with one final `.`, `?` or `!` dropped. */
 export function normalizeAgeben(text: string): string {
   let t = text.normalize("NFC").trim();
   if (/[.?!]$/.test(t)) t = t.slice(0, -1).trimEnd();
   return t;
 }
 
+/** Checks a documented morph line against the one the parser makes for the Ageben, in strict mode; a parse failure comes back as `parseError`, not a throw. */
 export function compareMorphGloss(
   ageben: string,
   documented: string,
@@ -85,6 +88,7 @@ export function morphRedundantWithLoose(
 const MORPH_TOKEN_RE =
   /^(?:(?:th|[zdbvgwhxy])l?-)?(?:[A-Z][A-Za-z.]*-(?=←)|[a-z][A-Za-z.-]*-th-(?=←))?←*[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]*(?:-x-[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]+)*(?:-x)?$|^[<>^]$|^\^-start$|^\^-end$/;
 
+/** True when every piece of a blockquote line looks like a morph gloss token, so the line is read as the block's morph line. */
 export function looksLikeMorphLine(line: string): boolean {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith("`") || trimmed.startsWith('"')) return false;

@@ -4,6 +4,7 @@ import { type HookJob } from "./hook-jobs.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 
+/** House-cast root → the given name it glosses as (glosses.md § House-cast given names). */
 export const houseCast = closedDerived(
   (): Record<string, string> =>
     Object.fromEntries([CLOSED.swan, CLOSED.lion, CLOSED.hibiscus].map((root) => [root, namedEnglish(root)])),
@@ -22,12 +23,14 @@ export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
   _: { ask: "what-code", some: "some-code" },
 };
 
+/** The form suffix (`.about`, `.named`, `.again`) a number word's writing mark or spelled ending adds to its gloss; empty for a word that is not a number. */
 export function numberMarkSuffix(word: LexWord, ctx: MorphGlossContext): string {
   if (word.family.kind !== "number") return "";
   // Spelled words carry the ending letter instead of a second-slot mark (`gram` = `g~+`).
   return NUMBER_MARK_SUFFIX[word.family.writingEndingMark ?? SPELLED_ENDING_MARK[word.ending ?? ""] ?? ""] ?? "";
 }
 
+/** Special pronoun root → its gloss (`speaker`, `listener`, `interlocutors`; [pronouns.md § Special pronouns](../../docs/grammar/beginner/pronouns.md#special-pronouns)). */
 export const specialPronoun = closedDerived(
   (): Record<string, string> => ({
     [CLOSED.microphone]: "speaker",
@@ -68,6 +71,7 @@ export const STANCE_FILL_ASK: Record<string, string> = {
   ue: "ruled-out-what",
 };
 
+/** List verb gloss by join series ([list-verbs.md](../../docs/grammar/intermediate/list-verbs.md#list-verbs)). */
 export const LIST_VERB: Record<string, string> = {
   a: "includes",
   e: "choose",
@@ -81,6 +85,7 @@ export const LIST_VERB: Record<string, string> = {
   uo: "deprioritizes",
 };
 
+/** Join-relation gloss by join series ([join-relations.md](../../docs/grammar/intermediate/join-relations.md#join-relations)). */
 export const JOIN_RELATION: Record<string, string> = {
   a: "including",
   e: "exclusive-for",
@@ -94,6 +99,7 @@ export const JOIN_RELATION: Record<string, string> = {
   uo: "deprioritizing",
 };
 
+/** Hook gloss by form when it glues the sentence to prior talk ([hooks.md § Glue this sentence to prior talk](../../docs/grammar/beginner/hooks.md#discourse-hooks)). */
 export const HOOK_JOB: Record<string, string> = {
   al: "additionally",
   am: "additionally.open",
@@ -114,6 +120,7 @@ export const HOOK_JOB: Record<string, string> = {
   ur: "never.mind.that",
 };
 
+/** Hook gloss by form when it sits between phrases in the clause, tried before `HOOK_JOB` ([in-clause-hooks.md](../../docs/grammar/intermediate/in-clause-hooks.md#in-clause)). */
 export const HOOK_IN_CLAUSE: Record<string, string> = {
   al: "including",
   am: "including.open",
@@ -129,6 +136,7 @@ export const HOOK_IN_CLAUSE: Record<string, string> = {
   un: "except.named",
 };
 
+/** Hook gloss by form for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
 export const HOOK_EXTRA_NOUN: Record<string, string> = {
   ar: "in.there",
   er: "there",
@@ -169,6 +177,7 @@ export const HOOK_EXTRA_NOUN: Record<string, string> = {
   uon: "against.named",
 };
 
+/** Act word gloss by series: the firm act on **-l**, and the fallback for the other endings ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
 export const FORCE_JOB: Record<string, string> = {
   a: "statement",
   o: "command",
@@ -176,6 +185,7 @@ export const FORCE_JOB: Record<string, string> = {
   u: "prohibition",
 };
 
+/** Act word gloss by series on **-m**, the soft act ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
 export const FORCE_JOB_SOFT: Record<string, string> = {
   a: "soft-statement",
   o: "request",
@@ -191,6 +201,7 @@ export const FORCE_JOB_FOR_NOW: Record<string, string> = {
   u: "hold-off",
 };
 
+/** Polar word gloss by series ([polar-inventory.md](../../docs/grammar/intermediate/polar-inventory.md#the-six-polar-words)). */
 export const POLAR_JOB: Record<string, string> = {
   ae: "sure",
   ue: "refuse-option",
@@ -203,6 +214,7 @@ export const POLAR_JOB: Record<string, string> = {
 /** The mark on the hostless ability word's **-m** (`w-ABIL-able.abstract`, can-and-cant.md#ability-fallback). */
 export const ABIL_ABSTRACT = ".abstract";
 
+/** Ability stance vowel → gloss: able, or unable for now, changeably, or for good ([can-and-cant.md](../../docs/grammar/beginner/can-and-cant.md#ability)). */
 export const ABILITY_STANCE: Record<string, string> = {
   a: "able",
   o: "unable-temporary",
@@ -226,9 +238,12 @@ export const REACH_VOWEL: Record<string, string> = {
 
 /** Say word parts, answers, and endings (permission-consent.md#say-words). */
 export const SAY_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient", v: "event" };
+/** Say word answer vowel → gloss (permission-consent.md#say-words). */
 export const SAY_ANSWER: Record<string, string> = { a: "ALLOW", u: "FORBID", o: "REQUIRE", e: "CHOICE" };
+/** Say word ending → gloss: a rule, something said, or tacit (permission-consent.md#say-words). */
 export const SAY_ENDING: Record<string, string> = { l: "rule", m: "said", r: "tacit" };
 
+/** Sake word stance vowel → gloss ([sakes.md](../../docs/grammar/beginner/sakes.md#sakes)). */
 export const SAKE_STANCE: Record<string, string> = {
   a: "met",
   e: "ought",
@@ -257,8 +272,10 @@ export const EMOTION_URGE: Record<string, string> = {
   ua: "RELEASING",
   ao: "PLACATING",
 };
+/** Feeling word duration ending → gloss (how-you-feel.md#feeling-word). */
 export const EMOTION_DURATION: Record<string, string> = { r: "FLEETING", m: "LINGERING", l: "SETTLED" };
 
+/** Greeting word stance vowel → gloss ([word-endings.md § Greeting](../../docs/grammar/beginner/word-endings.md#greeting)). */
 export const GREETING_STANCE: Record<string, string> = {
   a: "presence",
   o: "minutes",
@@ -285,14 +302,15 @@ export function roleFront(reach: string | undefined, part: string | undefined): 
   return `${REACH_VOWEL[reach ?? ""] ?? "reach"}-${ROLE_PART[part ?? ""] ?? "role"}`;
 }
 
+/** A role pointer's front: its label reach, then its part, spelled as `roleFront` spells a role word's (pronouns.md#role-pointers). */
 export function pointerFront(reach: string | undefined, part: string | undefined): string {
   return `${REACH_VOWEL[reach ?? ""] ?? "reach"}-${ROLE_PART[part ?? ""] ?? "role"}`;
 }
 
-/** Role pointer vowel: which event the pointer reads (pronouns.md#role-pointers). */
 /** Role pointer ending suffix: **-l** a new one, **-m** a share; **-r** is the participant itself. */
 export const POINTER_ENDING: Record<string, string> = { l: ".new", m: ".part" };
 
+/** Role pointer vowel: which event the pointer reads (pronouns.md#role-pointers). */
 export const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
 
 const CARDINALS = [
@@ -319,11 +337,15 @@ export class UnknownWordError extends Error {
   }
 }
 
+/** What the line around a word tells its gloss: bound antecedent, question, hook job, and position flags. */
 export type MorphGlossContext = {
+  /** The word an anaphor binds to; a content word with an antecedent glosses even when its own root is unknown. */
   antecedent?: LexWord | undefined;
+  /** The word is a fill-ask blank under a question, so it glosses as what is asked (`how-many`, `why`). */
   fillAsk?: boolean;
   /** The job the parser gave this hook (hooks.md); absent when the line does not parse. */
   hookJob?: HookJob | undefined;
+  /** A restrictor right after an `/h/`, `/th/` or `/w/` word, so it reads as one of a listed set. */
   restrictorListed?: boolean;
   /** `/v/` join-shaped form used as the head of a following dependent sentence. */
   dependentVerb?: boolean;
@@ -338,19 +360,23 @@ export type MorphGlossContext = {
   shorthandRun?: boolean;
 };
 
+/** The result of checking a documented morph line against the one the parser makes. */
 export type CompareMorphGlossResult = {
   ok: boolean;
   expected: string;
   actual: string;
+  /** The parser's message when the Ageben did not parse; `actual` is then empty. */
   parseError?: string;
 };
 
+/** An example blockquote's Ageben line and its documented morph line. */
 export type ExampleBlockPair = {
   ageben: string;
   morph: string;
   agebenIndex: number;
 };
 
+/** A teach blockquote: backticked Ageben, then its morph line and loose English when present. */
 export type TeachBlock = {
   ageben: string;
   morph: string | null;
@@ -358,6 +384,7 @@ export type TeachBlock = {
   agebenIndex: number;
 };
 
+/** One digit group of a number word as gloss text: digits or code, exponent (`e`, `e-`), then a percent mark. */
 export function formatNumberGroup(g: NumberGroup): string {
   let s = g.code ?? g.mantissa ?? "";
   if (g.exponentDigits) {
@@ -370,6 +397,7 @@ export function formatNumberGroup(g: NumberGroup): string {
   return s;
 }
 
+/** The English word for zero to twelve (`three`); any other number as its digits. */
 export function cardinalEnglish(n: number): string {
   if (Number.isInteger(n) && n >= 0 && n < CARDINALS.length) return CARDINALS[n]!;
   return String(n);

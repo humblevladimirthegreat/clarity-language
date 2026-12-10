@@ -45,6 +45,7 @@ export function numberCandidates(core: string): string[] {
   return [`${pos}r${vowel}${syllables}${ending}`, `${pos}${mark}${number.marker}${number.digits}`];
 }
 
+/** The forms a `-x-` sense chain leaf can be (`d-dog-x-walk`): each stem the chain names, on **-l** and **-m**, behind the leaf's role letter. */
 export function compoundCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z][a-z.-]*-x-[a-z.-]*[a-z])$/);
   if (!leaf) return [];

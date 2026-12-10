@@ -1,3 +1,5 @@
+/** Reads a morph gloss line into a syntax tree, the first step of turning a gloss back into Ageben (`gloss-inverse.ts`). */
+
 /** The morph gloss syntax tree ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): leaves, labeled brackets, sentence marks and tones, read by `GlossReader`. */
 export type Node =
   | { t: "leaf"; text: string }
@@ -8,6 +10,7 @@ export type Node =
 const LABEL_RE =
   /^((?:th|gl|[zdbvgwhxy])-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[/;
 
+/** A one-pass reader over a morph gloss line: `seq(false)` returns the line's top-level nodes, and a malformed bracket throws. */
 export class GlossReader {
   pos = 0;
   constructor(private src: string) {}
@@ -77,6 +80,7 @@ export class GlossReader {
   }
 }
 
+/** The text inside a `"…"` quoted gloss leaf with doubled quotes undone, or undefined when the leaf is not quoted. */
 export function unquote(text: string): string | undefined {
   const m = text.match(/^"((?:[^"]|"")*)"$/);
   return m ? m[1]!.replace(/""/g, '"') : undefined;

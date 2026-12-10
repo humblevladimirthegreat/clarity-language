@@ -14,6 +14,7 @@ const WRITTEN_BRACKET: Record<string, [string, string]> = {
 
 type Piece = { alts: string[] } | { mark: string } | { tone: string };
 
+/** Turns gloss tree nodes into pieces: each word's candidate forms in order, with sentence marks and tones; a leaf no form glosses as throws. */
 export function assemble(nodes: Node[], index: GlossIndex, tables: ClassifyTables, named = false): Piece[] {
   const out: Piece[] = [];
   for (const node of nodes) {
