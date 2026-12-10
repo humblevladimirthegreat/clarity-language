@@ -9,7 +9,8 @@ import { openBranchStore, recordOfBranchFile } from "./lib/backlog-store-branch.
 import { provideStore } from "./lib/backlog-store-for.ts";
 import { newPlanFile, runLogFile, runRecordFile } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
-import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES, QueueRun } from "./run-queue.ts";
+import { QueueRun } from "./run-queue.ts";
+import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES } from "./lib/run-queue-modes.ts";
 import { planWith, smallRun, storyOf, world, type World, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
 
 describe("run-queue single story", () => {
