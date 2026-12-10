@@ -8,7 +8,7 @@ import type { Story, StoryState } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import { memoryStore, StoreRecordError } from "./backlog-store.ts";
 import { forgetStore, provideStore, stateOf, storeFor } from "./backlog-store-for.ts";
-import { SEED_AT, seedDump, seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { RunError } from "./run-queue-life.ts";
 
 let root = "";
@@ -155,6 +155,72 @@ describe("seedState", () => {
     provideStore(root, plain);
     assert.throws(() => seedState(root, "alpha", {}), /no seeded store/);
     assert.throws(() => seedPriority(root, { kind: "story", id: "alpha" }, 1, "ui"), /no seeded store/);
+    plain.close();
+  });
+});
+
+describe("seedCloud", () => {
+  beforeEach(makeRoot);
+  afterEach(removeRoot);
+
+  const held = { by: ["beta"], why: "same epic as beta", since: "2026-12-07T09:00:00.000Z", ceiling: 3 };
+
+  it("puts a story in the cloud as a launch that fired, and keeps the rest of its record", () => {
+    const store = seedRoot(root, [story("alpha", { status: "running", priority: 2 }), story("beta")], { alpha: RUNNING });
+    seedCloud(root, "alpha");
+    assert.equal(storeFor(root), store);
+    assert.deepEqual(store.story("alpha"), {
+      life: { status: "running", ...RUNNING },
+      priority: { value: 2, by: "user", at: SEED_AT },
+      skipRetro: false,
+      created: SEED_AT,
+      staged: {},
+      cloud: { session: "session_alpha", url: "https://claude.ai/code/session_alpha", fired: SEED_AT },
+    });
+    assert.equal(store.story("beta")?.cloud, undefined);
+    assert.deepEqual(store.events(), []);
+  });
+
+  it("takes the fields a test names over the default, and a held launch has not fired", () => {
+    const store = seedRoot(root, [story("alpha"), story("beta")]);
+    seedCloud(root, "alpha", { fired: "2026-12-07T10:00:00.000Z", tip: "abc", copied: "2026-12-07T10:05:00.000Z", stop: "rebase stopped", landing: "merged" });
+    assert.deepEqual(store.story("alpha")?.cloud, {
+      session: "session_alpha",
+      url: "https://claude.ai/code/session_alpha",
+      fired: "2026-12-07T10:00:00.000Z",
+      tip: "abc",
+      copied: "2026-12-07T10:05:00.000Z",
+      stop: "rebase stopped",
+      landing: "merged",
+    });
+    seedCloud(root, "alpha", { held });
+    assert.deepEqual(store.story("alpha")?.cloud, { session: null, url: null, fired: null, held }, "a second seed replaces the first, whole");
+    seedCloud(root, "new", { session: null, url: null });
+    assert.deepEqual(store.story("new"), { life: { status: "todo" }, priority: null, skipRetro: false, created: SEED_AT, staged: {}, cloud: { session: null, url: null, fired: SEED_AT } });
+  });
+
+  it("leaves a story the store's rules treat as in the cloud, until it is taken out", () => {
+    const store = seedRoot(root, [story("alpha")]);
+    seedCloud(root, "alpha");
+    const local = store.apply({ kind: "planned", id: "alpha", phases: ["1"], small: false }, "runner");
+    assert.deepEqual(local, { ok: false, refusal: "story alpha: planned refused: the story is in the cloud, and its session owns its run" });
+    seedState(root, "alpha", RUNNING, "running");
+    assert.equal(store.story("alpha")?.cloud?.session, "session_alpha", "seeding its state keeps it in the cloud");
+    seedCloud(root, "alpha", null);
+    assert.deepEqual(store.story("alpha"), { life: { status: "running", ...RUNNING }, priority: null, skipRetro: false, created: SEED_AT, staged: {} });
+    seedCloud(root, "alpha", null);
+    assert.equal(store.story("alpha")?.cloud, undefined);
+    assert.deepEqual(store.events(), []);
+  });
+
+  it("refuses a cloud part the record's schema refuses, and a root with no seeded store", () => {
+    const store = seedRoot(root, [story("alpha")]);
+    assert.throws(() => seedCloud(root, "alpha", { landing: "landed" as "merged" }), /landing/);
+    assert.throws(() => seedCloud(root, "alpha", { watcher: 7 } as object), /watcher/);
+    assert.equal(store.story("alpha")?.cloud, undefined);
+    const plain = memoryStore(backlogRules, null);
+    provideStore(root, plain);
+    assert.throws(() => seedCloud(root, "alpha"), /seedCloud: .* no seeded store/);
     plain.close();
   });
 });

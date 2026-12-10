@@ -200,6 +200,62 @@ export function takeLandingLock(root: string, id: string, pid: number, since: st
   }
 }
 
+/** The ending of a watcher's pid file's name. */
+const WATCHER_EXT = ".watcher";
+
+/** Story `id`'s watcher's pid file, beside its landing lock: tmp/state/queues/cloud/<id>.watcher. */
+export function watcherPidPath(root: string, id: string): string {
+  return join(root, tmpRel("state", "queues", "cloud", `${id}${WATCHER_EXT}`));
+}
+
+/**
+ * The pid story `id`'s pid file names, alive or not; null when there is no file or its first line is no pid. Whether
+ * that watcher is alive is `liveWatchers`'s to say.
+ */
+export function watcherPid(root: string, id: string): number | null {
+  let text: string;
+  try {
+    text = readFileSync(watcherPidPath(root, id), "utf8");
+  } catch {
+    return null;
+  }
+  const line = (text.split("\n")[0] ?? "").trim();
+  return /^[1-9]\d*$/.test(line) ? Number(line) : null;
+}
+
+/** Writes `pid` as story `id`'s watcher, making the folder and replacing any pid there; a reader never sees half a file. */
+export function writeWatcherPid(root: string, id: string, pid: number): void {
+  if (!Number.isInteger(pid) || pid <= 0) throw new Error(`refused to write ${watcherPidPath(root, id)}: ${pid} is no pid`);
+  writeAtomic(watcherPidPath(root, id), `${pid}\n`);
+}
+
+/**
+ * Removes story `id`'s pid file, if it has one. With `pid`, only while the file names that pid, so that a watcher
+ * that ends leaves the file of the one started after it.
+ */
+export function removeWatcherPid(root: string, id: string, pid?: number): void {
+  if (pid !== undefined && watcherPid(root, id) !== pid) return;
+  rmSync(watcherPidPath(root, id), { force: true });
+}
+
+/**
+ * The watchers alive under `root`, sorted by story id: each pid file whose pid is alive and not reused since the
+ * file's last write (`alive`'s `since`). A file that names a dead pid, or none, is not listed and is left where it is.
+ */
+export function liveWatchers(root: string): { id: string; pid: number }[] {
+  const dir = cloudDir(root);
+  if (!existsSync(dir)) return [];
+  const out: { id: string; pid: number }[] = [];
+  for (const name of readdirSync(dir).sort()) {
+    if (!name.endsWith(WATCHER_EXT)) continue;
+    const id = name.slice(0, -WATCHER_EXT.length);
+    const pid = watcherPid(root, id);
+    const mtime = statSync(join(dir, name), { throwIfNoEntry: false })?.mtimeMs;
+    if (pid !== null && mtime !== undefined && alive(pid, mtime)) out.push({ id, pid });
+  }
+  return out;
+}
+
 /** Every cloud record under `root`, sorted by id; a file that does not parse is skipped. */
 export function cloudRecords(root: string): { id: string; record: CloudRecord }[] {
   const dir = cloudDir(root);
