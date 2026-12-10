@@ -1,3 +1,9 @@
+/**
+ * The sentence parser's token types and how a word gets one. No token has a pattern: each classified word or surface
+ * atom becomes a token by its class ({@link classifyTokenBranch}), and `markContext` later retypes some words by their
+ * neighbors into the leaf types declared here.
+ */
+
 import { createToken, type IToken, Lexer } from "chevrotain";
 
 import type { LexWord, PunctKind } from "./types.js";
@@ -10,8 +16,10 @@ export type SurfaceAtom =
   | { kind: "tone"; mark: string; attached: boolean }
   | { kind: "punct"; punct: PunctKind };
 
+/** What a token carries: the classified word, or the surface atom it stands for. */
 export type TokenPayload = LexWord | SurfaceAtom;
 
+/** A Chevrotain token type; every Ageben token type is matched by its class, never by a pattern. */
 export type AgebenTokenType = ReturnType<typeof createToken>;
 
 function wordToken(name: string, categories: AgebenTokenType[] = []): AgebenTokenType {
@@ -20,30 +28,49 @@ function wordToken(name: string, categories: AgebenTokenType[] = []): AgebenToke
 
 /** Either edge of a scope island (`{` or `}`). */
 export const IslandEdge = wordToken("IslandEdge");
+/** The `{` that opens a scope island. */
 export const IslandOpen = wordToken("IslandOpen", [IslandEdge]);
+/** The `}` that closes a scope island. */
 export const IslandClose = wordToken("IslandClose", [IslandEdge]);
+/** The `.` that ends a sentence. */
 export const Period = wordToken("Period");
+/** The `?` that ends a sentence. */
 export const QMark = wordToken("QMark");
+/** The `!` that ends a sentence. */
 export const Bang = wordToken("Bang");
 /** Tone mark (prosody only); checked and removed before the sentence grammar runs. */
 export const Tone = wordToken("Tone");
 
+/** A `/z/` join word, which closes a list of `/z/` nouns. */
 export const JoinZ = wordToken("JoinZ");
+/** A `/d/` join word, which closes a list of `/d/` nouns. */
 export const JoinD = wordToken("JoinD");
+/** A `/b/` join word, which closes a list of `/b/` nouns. */
 export const JoinB = wordToken("JoinB");
+/** A `/ɡ/` join word, which closes a list of adjectives. */
 export const JoinG = wordToken("JoinG");
+/** A `/w/` join word. */
 export const JoinW = wordToken("JoinW");
 /** An `/h/` or `/th/` join word. Only a stance `/th/` join stands alone (`thul`); a bare `/h/` join only closes a list. */
 export const JoinH = wordToken("JoinH");
+/** An `/h/` join word, which only closes a list of adverbs. */
 export const JoinHPlain = wordToken("JoinHPlain", [JoinH]);
+/** A `/th/` stance join word, which may stand alone. */
 export const JoinTh = wordToken("JoinTh", [JoinH]);
+/** A `/v/` join word; `markContext` gives each one a leaf type, {@link JoinVEnd} or {@link JoinVMore}. */
 export const JoinV = wordToken("JoinV");
+/** An `/x/` join word, which goes between clauses (joins.md § clause joins). */
 export const JoinX = wordToken("JoinX");
 
+/** A `/z/` content word (the doer slot). */
 export const Z = wordToken("Z");
+/** A `/d/` content word (the undergoer slot). */
 export const D = wordToken("D");
+/** A `/b/` content word (the extra-party slot); `markContext` retypes one that completes the word before it. */
 export const B = wordToken("B");
+/** Any verb. */
 export const V = wordToken("V");
+/** A plain verb; `markContext` gives each one a leaf type, {@link VPlainEnd} or {@link VPlainMore}. */
 export const VPlain = wordToken("VPlain", [V]);
 /**
  * A verb or a `/v/` join word by what comes after it, past the item words of a verb list's item: another verb (`…More`:
@@ -53,11 +80,15 @@ export const VPlain = wordToken("VPlain", [V]);
  * (verb-and-stance-joins.md#vp-clause-forms).
  */
 export const VPlainEnd = wordToken("VPlainEnd", [VPlain]);
+/** A verb whose next verb, past its item words, goes on the same verb list (see {@link VPlainEnd}). */
 export const VPlainMore = wordToken("VPlainMore", [VPlain]);
+/** A `/v/` join word with no verb after it past its item words (see {@link VPlainEnd}). */
 export const JoinVEnd = wordToken("JoinVEnd", [JoinV]);
+/** A `/v/` join word with another verb after it past its item words (see {@link VPlainEnd}). */
 export const JoinVMore = wordToken("JoinVMore", [JoinV]);
 /** A `/ɡ/` word: a plain adjective describes what is before it; a `gl-` adjective leans on the noun or call after it (left-bound-adjectives.md#left-bound-adjectives). */
 export const G = wordToken("G");
+/** A plain adjective, which describes what is before it. */
 export const GPlain = wordToken("GPlain", [G]);
 /** A plain adjective a noun list's join may share (list-structure.md#a-word-for-the-whole-list): not one that starts a respectively list. */
 export const GShareable = wordToken("GShareable");
@@ -67,23 +98,31 @@ export const GShareable = wordToken("GShareable");
  * describes the word before it, it does so whatever its run.
  */
 export const GAdj = wordToken("GAdj", [GPlain, GShareable]);
+/** A plain adjective that a `/ɡ/` join closes (see {@link GAdj}). */
 export const GInList = wordToken("GInList", [GPlain, GShareable]);
+/** A plain adjective that `wazem` and a `/ɡ/` join close (see {@link GAdj}). */
 export const GInRespList = wordToken("GInRespList", [GPlain]);
+/** A `gl-` adjective, which leans on the noun or call after it; `markContext` retypes it by that target ({@link GGlBefore}). */
 export const GGl = wordToken("GGl", [G]);
 /**
  * A `gl-` adjective by what it leans on: the noun (by slot), call or reaction, citation, or topic word after it, past its
  * own hosted `/b/` and what describes that `/b/`. Set by `markContext`.
  */
 export const GL_TARGETS = ["Z", "D", "B", "Turn", "Citation", "Linker", "Other"] as const;
+/** One target a `gl-` adjective leans on, from {@link GL_TARGETS}. */
 export type GlTarget = (typeof GL_TARGETS)[number];
+/** The `gl-` adjective token for each target in {@link GL_TARGETS}, all of category {@link GGl}. */
 export const GGlBefore = Object.fromEntries(GL_TARGETS.map((target) => [target, wordToken(`GGl${target}`, [GGl])])) as Record<GlTarget, AgebenTokenType>;
 /**
  * A `/w/` word. An as-of `/w/` (as-of.md#as-of) or a likeness `/w/` (relations.md#likeness) opens a pair with the `/b/`
  * after it; every other `/w/` grades what follows.
  */
 export const W = wordToken("W");
+/** A plain `/w/` word, which grades what follows. */
 export const WPlain = wordToken("WPlain", [W]);
+/** An as-of `/w/` word, which pairs with the `/b/` after it (as-of.md#as-of). */
 export const WAsOf = wordToken("WAsOf", [W]);
+/** A likeness `/w/` word, which pairs with the `/b/` after it (relations.md#likeness). */
 export const WLikeness = wordToken("WLikeness", [W]);
 /** Respectively `wazem`: right before a join word, it pairs the list item by item with an earlier one (list-structure.md#respectively). */
 export const WPairing = wordToken("WPairing", [W]);
@@ -116,6 +155,7 @@ export const W_TARGETS = [
   "GlCitation",
   "Other",
 ] as const;
+/** One word a `/w/` word grades, from {@link W_TARGETS}. */
 export type WTarget = (typeof W_TARGETS)[number];
 /** Targets a rule takes together: any plain adjective, one a noun join may share, or any hook. */
 export const W_GROUPS = {
@@ -123,10 +163,13 @@ export const W_GROUPS = {
   Shareable: ["GAdj", "GInList"],
   Hook: ["HookPlain", "HookHosting"],
 } as const satisfies Record<string, readonly WTarget[]>;
+/** The name of a target group in {@link W_GROUPS}. */
 export type WGroupName = keyof typeof W_GROUPS;
 const W_KINDS = { Plain: WPlain, AsOf: WAsOf, Likeness: WLikeness, Pairing: WPairing } as const;
+/** A kind of `/w/` word: plain, as-of, likeness or pairing. */
 export type WKind = keyof typeof W_KINDS;
 const wGroupsOf = (target: WTarget) => (Object.keys(W_GROUPS) as WGroupName[]).filter((group) => (W_GROUPS[group] as readonly WTarget[]).includes(target));
+/** Each target's and each group's category of `/w/` words before it (`WBefore.H`, `WBefore.G`), of any kind. */
 export const WBefore = {
   ...Object.fromEntries((Object.keys(W_GROUPS) as WGroupName[]).map((group) => [group, wordToken(`WBefore${group}`)])),
   ...Object.fromEntries(W_TARGETS.map((target) => [target, wordToken(`WBefore${target}`)])),
@@ -139,6 +182,7 @@ export const WGroup = Object.fromEntries(
     Object.fromEntries((Object.keys(W_GROUPS) as WGroupName[]).map((group) => [group, wordToken(`W${kind}${group}`)])),
   ]),
 ) as Record<WKind, Record<WGroupName, AgebenTokenType>>;
+/** The leaf type of a `/w/` word by kind and target (`WLeaf.Plain.H`); each is in its kind's, its target's and its groups' categories. */
 export const WLeaf = Object.fromEntries(
   (Object.entries(W_KINDS) as [WKind, AgebenTokenType][]).map(([kind, category]) => [
     kind,
@@ -152,7 +196,9 @@ export const WLeaf = Object.fromEntries(
 ) as Record<WKind, Record<WTarget, AgebenTokenType>>;
 /** An `/h/` adverb or a `/th/` stance word. A plain adjective after either host's `/b/` describes that noun (longer-chains.md#complex-chaining). */
 export const H = wordToken("H");
+/** An `/h/` adverb. */
 export const HPlain = wordToken("HPlain", [H]);
+/** A `/th/` stance word, or an intention adverb, which covers the whole clause like one (can-and-cant.md#intention-adverbs). */
 export const HTh = wordToken("HTh", [H]);
 /**
  * An `/h/` or `/th/` word by its run (set by `markContext`): one that an `/h/` join closes, past the adverbs after it
@@ -160,10 +206,15 @@ export const HTh = wordToken("HTh", [H]);
  * its join (joins.md#right-close).
  */
 export const HList = wordToken("HList");
+/** An `/h/` or `/th/` word that is a unit of its own (see {@link HList}). */
 export const HLone = wordToken("HLone");
+/** An `/h/` adverb that is an item of an `/h/` list (see {@link HList}). */
 export const HPlainList = wordToken("HPlainList", [HPlain, HList]);
+/** An `/h/` adverb that is a unit of its own (see {@link HList}). */
 export const HPlainLone = wordToken("HPlainLone", [HPlain, HLone]);
+/** A `/th/` word that is an item of an `/h/` list (see {@link HList}). */
 export const HThList = wordToken("HThList", [HTh, HList]);
+/** A `/th/` word that is a unit of its own (see {@link HList}). */
 export const HThLone = wordToken("HThLone", [HTh, HLone]);
 /**
  * A `/b/` right after an `/h/`, `/th/` or `/ɡ/` word: it completes that word (clause.md § extra nouns), so it is never a
@@ -172,12 +223,14 @@ export const HThLone = wordToken("HThLone", [HTh, HLone]);
 export const HostedB = wordToken("HostedB");
 /** A hosted `/b/` number: an offset or amount, which no adjective describes. */
 export const HostedBNumber = wordToken("HostedBNumber", [HostedB]);
+/** A hosted `/b/` noun (not a number), which adjectives may describe. */
 export const HostedBNoun = wordToken("HostedBNoun", [HostedB]);
 /**
  * A hosted `/b/` that a list's second `bl-` word follows, or `/b/` words and then a `/b/` join: the list fills the hosted
  * slot (joins.md#right-close).
  */
 export const HostedBJoined = wordToken("HostedBJoined", [HostedB]);
+/** A stand-in right after an `/h/` or `/th/` word (or a factor, scale or zone): it fills that word's `/b/` slot. Set by `markContext`. */
 export const HostedOdo = wordToken("HostedOdo");
 /**
  * `barl` that fills a `/th/` host from further right, so it is never a `/b/` stand-in of its own: after a stance join
@@ -199,15 +252,19 @@ export const HScale = wordToken("HScale");
 export const HZone = wordToken("HZone");
 /** WANT, PLAN or DECISION right after a holder zone: whose wish, plan or choice the event goes against, with how you know it (want-and-decide.md#whose-intention). Set by `markContext`. */
 export const HZoneHeld = wordToken("HZoneHeld");
+/** A digitless `/b/` number right after a rank noun join: the scale the join shares (see {@link HScale}). Set by `markContext`. */
 export const BScale = wordToken("BScale");
 /** A `/th/` stance word that is a rank fence's bar: it runs up to the list's rank join (bars.md#bars). Set by `markContext`. */
 export const Bar = wordToken("Bar");
+/** A bar that is not the first bar after a closed `ua` fence (see {@link FenceBar}). */
 export const BarPlain = wordToken("BarPlain", [Bar]);
 /** The first bar right after a closed `ua` fence: the whole fence is its ranked item (comparatives.md § every bar). Set by `markContext`. */
 export const FenceBar = wordToken("FenceBar", [Bar]);
 /** A bare tag **-l** (`zwal`) or single **-n** (`zwan`): it names the phrase right before it, or a new referent (tag-pronouns.md#naming-with-a-tag). */
 export const TagZ = wordToken("TagZ");
+/** A `/d/` tag that names the phrase before it or a new referent (see {@link TagZ}). */
 export const TagD = wordToken("TagD");
+/** A `/b/` tag that names the phrase before it or a new referent (see {@link TagZ}). */
 export const TagB = wordToken("TagB");
 /** A word with no role letter (a citation form): it names, filling no slot, so it stands only as a sentence of its own (word-endings.md#citation-forms). */
 export const Citation = wordToken("Citation");
@@ -216,8 +273,11 @@ export const Citation = wordToken("Citation");
  * one keeps its type as a phrase of its own; `markContext` retypes it when it is a list item ({@link OdoZList}).
  */
 export const Odo = wordToken("Odo");
+/** A `/z/` stand-in (`zarl`) that is a phrase of its own (see {@link OdoZList}). */
 export const OdoZ = wordToken("OdoZ", [Odo]);
+/** A `/d/` stand-in (`darl`) that is a phrase of its own (see {@link OdoZList}). */
 export const OdoD = wordToken("OdoD", [Odo]);
+/** A `/b/` stand-in (`barl`) that is a phrase of its own (see {@link OdoZList}). */
 export const OdoB = wordToken("OdoB", [Odo]);
 /**
  * A noun-phrase stand-in that is an item of a list (set by `markContext`): the items after it reach that list's join
@@ -225,14 +285,23 @@ export const OdoB = wordToken("OdoB", [Odo]);
  * main clause (`zarl vowogal.`).
  */
 export const OdoZList = wordToken("OdoZList", [Odo]);
+/** A `/d/` stand-in that is an item of a list (see {@link OdoZList}). */
 export const OdoDList = wordToken("OdoDList", [Odo]);
+/** A `/b/` stand-in that is an item of a list (see {@link OdoZList}). */
 export const OdoBList = wordToken("OdoBList", [Odo]);
+/** A stand-in for a slot other than a noun-phrase head. */
 export const OdoOther = wordToken("OdoOther", [Odo]);
+/** A speech-act word: a one-vowel `/y/` join-marker word not ending in **-n**, such as ask `yel` (questions.md#question). */
 export const Force = wordToken("Force");
+/** A polar word (*yes*, *no*, *sure*): a `/y/` join-marker word of more than one vowel not ending in **-n** (questions.md#polar-particle). */
 export const Polar = wordToken("Polar");
+/** A call: a `/y/` word ending in **-n** or **-r**, a named `/y/` span, or a greeting. */
 export const Vocative = wordToken("Vocative");
+/** A reaction itself: a `/y/` word ending in **-l** or **-m**, or a `/y/` span with no name. */
 export const Interjection = wordToken("Interjection");
+/** An `/x/` linker word (see {@link isLinkerWord}) or `/x/` span. */
 export const Linker = wordToken("Linker");
+/** Any hook word; `markContext` gives each one a leaf type, {@link HookPlain}, {@link HookHosting} or {@link ItemHook}. */
 export const Hook = wordToken("Hook");
 /** A hook with no `/b/` word (or zone) right after it: at the front of a sentence, glue (hooks.md#discourse-hooks). */
 export const HookPlain = wordToken("HookPlain", [Hook]);
@@ -250,10 +319,14 @@ export const ItemHook = wordToken("ItemHook", [Hook]);
 export const SameRolePair = wordToken("SameRolePair");
 /** A written span as a noun-phrase head, by slot. A span with no slot letter keeps the bare category, which no rule takes. */
 export const WritingSpan = wordToken("WritingSpan");
+/** A written span as a `/z/` noun-phrase head (`z[…]`). */
 export const WritingSpanZ = wordToken("WritingSpanZ", [WritingSpan]);
+/** A written span as a `/d/` noun-phrase head (`d[…]`). */
 export const WritingSpanD = wordToken("WritingSpanD", [WritingSpan]);
+/** A written span as a `/b/` noun-phrase head (`b[…]`). */
 export const WritingSpanB = wordToken("WritingSpanB", [WritingSpan]);
 
+/** Every token type, in the order the parser takes them. */
 export const allTokens = [
   IslandEdge,
   IslandOpen,
@@ -414,6 +487,10 @@ export type TokenBranch =
   | "sameRole"
   | "citationFallback";
 
+/**
+ * The token type a word takes on its own, before `markContext` looks at its neighbors, and the rule that chose it.
+ * A word no rule takes (no role letter) is a {@link Citation}.
+ */
 export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; branch: TokenBranch } {
   const { family, pos, reading } = word;
 
@@ -477,10 +554,12 @@ export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; bra
   return { type: Citation, branch: "citationFallback" };
 }
 
+/** The token type a word takes on its own (see {@link classifyTokenBranch}). */
 export function classifyToTokenType(word: LexWord): AgebenTokenType {
   return classifyTokenBranch(word).type;
 }
 
+/** The token for a scope-island edge, tone mark or end mark at word position `index`. */
 export function surfaceAtomToToken(atom: SurfaceAtom, index: number): IToken {
   if (atom.kind === "islandEdge") {
     const type = atom.open ? IslandOpen : IslandClose;
@@ -529,6 +608,7 @@ export function surfaceAtomToToken(atom: SurfaceAtom, index: number): IToken {
   };
 }
 
+/** The token for a classified word at word position `index`, carrying the word as its payload. */
 export function lexWordToToken(word: LexWord, index: number): IToken {
   const tokenType = classifyToTokenType(word);
   return {
@@ -545,10 +625,12 @@ export function lexWordToToken(word: LexWord, index: number): IToken {
   };
 }
 
+/** Whether a token's payload is a classified word rather than a surface atom. */
 export function isLexWordPayload(payload: TokenPayload): payload is LexWord {
   return "raw" in payload && "reading" in payload;
 }
 
+/** The classified word a token carries; throws on a surface-atom token. */
 export function lexWordFromToken(token: IToken): LexWord {
   const payload = token.payload as TokenPayload;
   if (!isLexWordPayload(payload)) {

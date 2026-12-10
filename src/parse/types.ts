@@ -1,3 +1,8 @@
+/**
+ * The parser's data types, stage by stage: the word as spelled (stage 1), the word as the lexicon reads it (stage 2),
+ * the sentence tree (stage 3), and the discourse layer that resolve adds (stage 4), with the parse options and result.
+ */
+
 import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
@@ -28,6 +33,7 @@ export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "_-";
 /** Speech-style number marker (r + V, including digraphs). */
 export type SpeechMarker = "ra" | "ru" | "re" | "rue" | "ro" | "roe" | "rua" | "ruo";
 
+/** A number's marker, in its written or its spoken form. */
 export type NumberMarker = WritingMarker | SpeechMarker;
 
 /** One digit group inside a number stem (mantissa ± exponent, percent closers). */
@@ -53,6 +59,7 @@ export type NumberGroup = {
  * Writing and speech surface forms normalize to this structure.
  */
 export type NumberStem = {
+  /** The marker that opens the stem, written or spoken. */
   marker: NumberMarker;
   /** Digit groups after the marker (empty = digitless). */
   groups: NumberGroup[];
@@ -69,15 +76,21 @@ export type NumberStem = {
   digitlessExp?: string;
 };
 
+/** Which construction an `x` word's mid-word seam builds: a role compound or pointer, a hook prefix, a sake, scope, lateral, holder, ability or numeric seam, or a plain compound. */
 export type XFamily = "role" | "pointer" | "hookPrefix" | "sake" | "scope" | "lateral" | "holder" | "ability" | "numeric" | "compound";
 
+/** The bracket that opens a written span: `[`, `(` or `<`. */
 export type WritingBracket = "[" | "(" | "<";
 
+/** What a word is built from, by kind: content roots, a number, an `x` seam word, a hook, a hook compound, a join word, a written span, a foreign word, a tag pronoun or a say word. */
 export type MorphWordFamily =
+  /** Content word: its root or roots. */
   | { kind: "content"; roots: string[] }
+  /** Number word: its stem, and `writingEndingMark`, a written mark that stands for an ending (`~` for **-m**, `@` for **-n**, `=` for **-r**). */
   | { kind: "number"; stem: NumberStem; writingEndingMark?: "~" | "@" | "=" }
   | {
       kind: "x";
+      /** Which construction the mid-word seam builds. */
       xFamily: XFamily;
       /** Host root(s) left of the first mid-word `x`. */
       leftRoots: string[];
@@ -108,7 +121,9 @@ export type MorphWordFamily =
       /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
       grade?: "l" | "m" | "r";
     }
+  /** Hook word, by its `form` as spelled (`oer`). */
   | { kind: "hook"; form: string }
+  /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's free form. */
   | {
       kind: "hookCompound";
       leftRoot: string;
@@ -120,12 +135,14 @@ export type MorphWordFamily =
    * join's set, and its landmark is the `bl-` word right after (`zexual blawahal`, hooked-joins.md#hooked-joins).
    */
   | { kind: "joinMarker"; series: string; hook?: string }
+  /** Written span: its bracket, the text inside it, and its marks (`@` a name, `^@` one bearer of a name). */
   | {
       kind: "writingSpan";
       bracket: WritingBracket;
       payload: string;
       marks: ("^@" | "@" | "~")[];
     }
+  /** Foreign word: its payload as written. */
   | { kind: "foreign"; payload: string }
   /**
    * Tag pronoun: role letter + `w` + tag vowel (A, E, O, U) + ending (`zwal`, `zwar`, `zwam`; tag-pronouns.md#naming-with-a-tag).
@@ -151,6 +168,7 @@ export type TagVowel = "a" | "e" | "o" | "u";
  * No lexicon classification — that is Stage 2.
  */
 export type MorphWord = {
+  /** The word as written. */
   raw: string;
   pos?: Pos;
   /** Left-bound `/ɡ/` only (`gl-`). */
@@ -161,6 +179,7 @@ export type MorphWord = {
   /** A content resume pinned to one sense of the stem: **-rl** concrete, **-rm** abstract (`ending` is then `r`; resume-sense.md#resume-sense). */
   resumeSense?: "l" | "m";
   plural?: boolean;
+  /** What the word is built from. */
   family: MorphWordFamily;
 };
 
@@ -186,12 +205,15 @@ export type LexReading =
   | "number"
   | "unknown";
 
+/** The closed overlay row a word reads as: its form, part of speech, kind, gloss, and the section that teaches it. */
 export type LexOverlay = {
+  /** The row's listed form (its `sense_form`). */
   senseForm: string;
   pos: string;
   kind: OverlayKind;
   gloss: string;
   definition: string;
+  /** The row's memory aid. */
   mnemonic: string;
   /** Home section (`page.md#heading-id`) that teaches this overlay. */
   anchor: string;
@@ -199,6 +221,7 @@ export type LexOverlay = {
   grade?: StanceGrade;
 };
 
+/** A content root's glosses: its concrete sense and its abstract sense. */
 export type RootGloss = {
   concrete?: string;
   abstract?: string;
@@ -210,10 +233,13 @@ export type RootGloss = {
 export type LexWord = MorphWord & {
   /** Position among the words of the parsed text (surface order). Set by `classifyAll`. */
   at?: number;
+  /** The closed overlay row this word reads as, when it is one. */
   overlay?: LexOverlay;
   /** Sake / hostless-ability row whose host this `x` sake or ability word spells (`thonogothem`). */
   hostOverlay?: LexOverlay;
+  /** The glosses of its content root, when the lexicon lists it. */
   rootGloss?: RootGloss;
+  /** What kind of reading the lexicon gave the word. */
   reading: LexReading;
   /** Lexicon-only x-less compound lemma from lexicon-compounds.csv. */
   dictionaryCompound?: boolean;
@@ -229,6 +255,7 @@ export type LexWord = MorphWord & {
     leftRoot: string;
     leftEnding: "l" | "m";
     hook: string;
+    /** The whole compound as spelled, left word and hook together (`owurolul`). */
     stem: string;
   };
 };
@@ -238,8 +265,10 @@ export type LexWord = MorphWord & {
 import type { HookJob } from "./hook-jobs.js";
 import type { OpeningPosition } from "./enforce-rows.js";
 
+/** The act a sentence with no act word reads as: `yal`, or `yam` when its last polar word ends in **-m**. */
 export type ImpliedForce = "yal" | "yam";
 
+/** The mark that ends a sentence: `.` (`period`), `?` (`qmark`) or `!` (`bang`). */
 export type PunctKind = "period" | "qmark" | "bang";
 
 /** Left-edge cluster before a clause body. */
@@ -252,6 +281,7 @@ export type LeftEdge = {
   interjections: LexWord[];
   /** `gl-`, `/w/`, and `/ɡ/` words on each reaction, parallel to `interjections` (`yezul gelavam`, more-turn-words.md#describe-turn-word); absent when none. */
   interjectionMods?: TurnWordMods[];
+  /** Polar words (*yes*, *no*, *sure*; questions.md#polar-particle). */
   polars: LexWord[];
   /** The first opening discourse hook, before or right after the act word (`al yal …`, `yal al …`). */
   hook?: LexWord | undefined;
@@ -261,7 +291,9 @@ export type LeftEdge = {
   hookModifiers?: LexWord[] | undefined;
   /** Outer of two stacked act words: the real act, with `force` how the turn sounds, or a repeat for emphasis ([stackKind](./enforce-act.ts)). */
   leadForce?: LexWord;
+  /** The act word, when one is written. */
   force?: LexWord;
+  /** The act read when no act word is written. */
   impliedForce?: ImpliedForce | undefined;
 };
 
@@ -274,6 +306,7 @@ export type BoundJoin = { members: LexWord[]; join: LexWord };
  * the landmark (clause.md § Complex chaining).
  */
 export type Hosted = {
+  /** The hosted `/b/` word, or a list's first member when a join fills the slot. */
   bound: LexWord;
   boundJoin?: BoundJoin;
   /** Number word right after the hosted `/b/` (measure amount, e.g. a signed time offset). */
@@ -286,9 +319,11 @@ export type Hosted = {
   afterJoin?: true;
 };
 
+/** An adjective with what attaches to it: its hosted `/b/`, the `/w/` words that grade it, and an as-of or likeness pair. */
 export type GPackage = {
   word: LexWord;
   hosted?: Hosted;
+  /** The `/w/` words that grade it. */
   modifiers: LexWord[];
   /** `/w/` *as-of* pair immediately before this `/ɡ/` adjective. */
   asOf?: { word: LexWord; bound?: LexWord | undefined } | undefined;
@@ -299,9 +334,12 @@ export type GPackage = {
 /** What describes one call or reaction: a `gl-` adjective before it, `/w/` words right before it, and the plain adjectives after it. */
 export type TurnWordMods = { glAdj?: GPackage; w?: LexWord[]; adjs: GPackage[] };
 
+/** The head word of a noun phrase. */
 export type NpHead = LexWord;
 
+/** A noun phrase: its head, the adjectives on it, and a tag that names it. */
 export type NpPackage = {
+  /** A `gl-` adjective before the head, which leans on it. */
   glAdj?: GPackage | undefined;
   head: NpHead;
   /** Every adjective on the head, flat (including those inside `adjCoord` islands). */
@@ -312,6 +350,7 @@ export type NpPackage = {
   tag?: LexWord;
 };
 
+/** One item of an adjective list: an adjective or a scope island. */
 export type GItem = { kind: "adj"; adj: GPackage } | { kind: "island"; island: IslandUnit };
 
 /** A `/ɡ/` list with right-close fences, attributive (on a noun package) or predicate (its own unit). */
@@ -319,8 +358,10 @@ export type GCoord = {
   parts: { items: GItem[]; join?: LexWord; shared: CoordShared[]; joinModifiers?: LexWord[] }[];
 };
 
+/** An `/h/` or `/th/` word as a unit: the word, the `/w/` words that grade it, and its hosted `/b/`. */
 export type HUnit = {
   word: LexWord;
+  /** The `/w/` words that grade it. */
   modifiers: LexWord[];
   hosted?: Hosted;
   /**
@@ -339,8 +380,10 @@ export type HUnit = {
  */
 export type ScaleShared = (GPackage | HUnit) & { kind: "scale" };
 
+/** A word right after a list's join that the whole list shares: an adjective, an `/h/` or `/th/` word, or a scale. */
 export type CoordShared = GPackage | HUnit | ScaleShared;
 
+/** One item of a noun list: a noun phrase, a scope island, or a bar. */
 export type NpItem =
   | { kind: "package"; package: NpPackage }
   | { kind: "island"; island: IslandUnit }
@@ -350,8 +393,11 @@ export type NpItem =
    */
   | { kind: "bar"; bar: HUnit; holder?: HUnit };
 
+/** A noun list in one slot, in parts that each end at a join word; a lone phrase is one part with no join. */
 export type NpCoord = {
+  /** The slot the list fills. */
   level: "z" | "d" | "b";
+  /** `items`, `join`, `shared`: each part's items, the join word that closes them, and the words after it that the list shares. */
   /** `joinModifiers`: `/w/` words right before the join word (respectively `wazem`). */
   /** `factor`: digit `/h/` number after an equative's shared scale (*twice as … as*). */
   /** `tag`: a tag **-l** right after the fence closed by this part's join names the whole group (tag-pronouns.md#naming-with-a-tag). */
@@ -359,11 +405,16 @@ export type NpCoord = {
   parts: { items: NpItem[]; join?: LexWord; landmark?: LexWord; shared: CoordShared[]; joinModifiers?: LexWord[]; factor?: LexWord; tag?: LexWord }[];
 };
 
+/** A verb list, in parts that each end at a `/v/` join word; a lone verb is one part with no join. */
 export type VpCoord = {
   parts: {
+    /** The verbs of this part. */
     items: LexWord[];
+    /** The `/v/` join word that closes the part. */
     join?: LexWord;
+    /** Words right after the join that the verbs share. */
     shared: CoordShared[];
+    /** `/w/` words right before the join word. */
     joinModifiers?: LexWord[];
     /** Hosted `/b/` right after a label-reach `tho` verb (label-seams.md#reach-vowels). */
     hostedVerbs?: { verb: LexWord; hosted: Hosted }[];
@@ -390,15 +441,18 @@ export type ClauseCoord = {
   links: { join: LexWord; clause?: Clause | undefined }[];
 };
 
+/** A scope island (`{…}`): the units inside it. */
 export type IslandUnit = {
   units: Unit[];
 };
 
+/** The sentence that fills a stand-in (`orodo`), split off after the clause the stand-in sits in (nested-dependents.md#nested-dependents). */
 export type OdoDependent = {
   orodo: LexWord;
   clause: Clause;
 };
 
+/** One unit of a clause: a noun list, verb list, predicate adjective, `/h/` or `/th/` word, linker, hook, written span, scope island, clause chain or adjective list. */
 export type Unit =
   | { kind: "np"; coord: NpCoord }
   | { kind: "vp"; coord: VpCoord }
@@ -408,7 +462,9 @@ export type Unit =
   | {
       kind: "hook";
       word: LexWord;
+      /** The `/w/` words that grade the hook. */
       modifiers: LexWord[];
+      /** What the hook does here (hook-jobs.ts). */
       job?: HookJob;
       /** It opens a later clause, at this position (hook-jobs.ts, from the row `sentence.hookUnit.Hook`); enforce-structure.ts runs the rows there on it. */
       opening?: OpeningPosition;
@@ -426,8 +482,10 @@ export type Unit =
   | { kind: "clauseCoord"; coord: ClauseCoord }
   | { kind: "gCoord"; coord: GCoord };
 
+/** A clause: its units in spoken order, and the sentence that fills its stand-in. */
 export type Clause = {
   units: Unit[];
+  /** The sentence that fills this clause's stand-in, split off after it. */
   dependent?: OdoDependent | undefined;
   /**
    * A verbless clause whose first unit is a noun with one `/ɡ/` and whose other units are all `/h/` words (a hinge, a
@@ -438,9 +496,11 @@ export type Clause = {
   predicateAdj?: GPackage;
 };
 
+/** One sentence body: its clause, the linker or topic marker before it, and the mark that ends it. */
 export type BodyClause = {
   /** The mention marker before a topic span (`glelel x[udozo]`, spans-as-words.md#mention). */
   topicMarker?: LexWord;
+  /** The `/x/` linker word that opens the body. */
   linker?: LexWord | undefined;
   clause: Clause;
   /**
@@ -453,9 +513,11 @@ export type BodyClause = {
    * its host (very-and-slightly.md). The clause is empty.
    */
   wReply?: LexWord[];
+  /** The mark that ends the body; absent when none is written. */
   punct?: PunctKind | undefined;
 };
 
+/** One utterance: its left edge (calls, reactions, act word, opening hooks) and the sentence bodies after it. */
 export type Utterance = {
   left: LeftEdge;
   bodies: BodyClause[];
@@ -469,6 +531,7 @@ export type AmbiguityConflict = {
   detail: string;
 };
 
+/** What a parse does beyond the sentence trees: ambiguity and construction reports, speakers, and an aside's or a cite's context. */
 export type ParseOptions = {
   /** When set, collect first-match collisions that the grammar does not resolve. */
   checkAmbiguity?: boolean;
@@ -492,6 +555,7 @@ export type ParseOptions = {
   cite?: boolean;
 };
 
+/** What `parse()` returns: the sentence trees and, when asked, the discourse layer and the ambiguity and construction reports. */
 export type ParseResult = {
   utterances: Utterance[];
   /** Stage 4 discourse annotations. Present after `parse()` / `resolve()`. */
@@ -504,9 +568,12 @@ export type ParseResult = {
 
 // ── Stage 4 resolve ─────────────────────────────────────────────────────────
 
+/** The kind of word that points back, which sets how its antecedent is found. */
 export type AnaphorKind = "content" | "number" | "role" | "pointer" | "tag" | "topic" | "landmark";
 
+/** A word that points back, and what it binds to or why it cannot. */
 export type AnaphorBind = {
+  /** The word that points back. */
   pronoun: LexWord;
   kind: AnaphorKind;
   /** Role compound or role pointer part (roles.md#role-compounds). */
@@ -531,9 +598,12 @@ export type AnaphorBind = {
   antecedents?: LexWord[];
 };
 
+/** What kind of ask an utterance is: a yes-no ask, a fill-ask, a rhetorical ask, or none. */
 export type AskKind = "yesNo" | "fillAsk" | "rhetorical" | "none";
 
+/** The ask of one utterance, and its blanks. */
 export type AskRecord = {
+  /** Its index in `ParseResult.utterances`. */
   utteranceIndex: number;
   kind: AskKind;
   /** Join `-r` gaps in spoken order (fill-all). */
@@ -552,12 +622,14 @@ export type AskRecord = {
  */
 export type AnswerRecord = {
   utteranceIndex: number;
+  /** The index of the ask it fills in `ResolveInfo.asks`. */
   askIndex: number;
   form: "citation" | "sameRole";
   /** The blanks it fills, in the question's order. */
   blanks: LexWord[];
 };
 
+/** How a word shared after a list's join applies to the list, from the join's series: to each item (`distribute`), to the items together (`collective`), as a scale, an equative, a kind, or none of these (`ordinary`). */
 export type SharedRole =
   | "distribute"
   | "collective"
@@ -566,6 +638,7 @@ export type SharedRole =
   | "kind"
   | "ordinary";
 
+/** A word a list shares after its join, and how it applies to the list. */
 export type SharedRecord = {
   join: LexWord;
   role: SharedRole;
@@ -598,6 +671,7 @@ export type ToneRecord = {
   mark: string;
   /** Each mark's name, doubled ones with a `2` (`unsure`, `strong2`), in the stack's written order. */
   names: string[];
+  /** What the mark colors. */
   scope: ToneScope;
   /** Where the mark sits: the `at` of the first word after it. */
   at: number;
@@ -613,11 +687,15 @@ export type ToneRecord = {
   initial?: true;
 };
 
+/** The discourse layer of a parse: what each word that points back binds, the asks and their answers, shared words, scope order, tone marks and carried frames. */
 export type ResolveInfo = {
+  /** Every word that points back, with what it binds. */
   anaphors: AnaphorBind[];
+  /** The ask of each utterance. */
   asks: AskRecord[];
   /** Present when a reply fills the fill-ask before it. */
   answers?: AnswerRecord[];
+  /** Every word a list shares after its join, with how it applies. */
   shared: SharedRecord[];
   /** Each *respectively* list's partner list. Present when some clause has one. */
   pairings?: PairingRecord[];
