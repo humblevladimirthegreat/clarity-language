@@ -12,7 +12,6 @@ Sections named by data:
 - #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 2 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 1 grammar row cite (src/grammar/)
-- #zero-exponent-referential: 1 grammar row cite (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
 - #hyperbole: 1 construction home, 2 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
