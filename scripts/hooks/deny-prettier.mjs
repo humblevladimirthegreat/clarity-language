@@ -4,7 +4,7 @@
  * prettier config, so prettier rewrites whole files in its default style and
  * buries the real edit; agents that ran it had to restore the files and redo
  * their work. Wired in .claude/settings.json; the rule is in AGENTS.md
- * (Tooling notes).
+ * (Tools and commands).
  *
  * Denied: `prettier` in command position (start of a command segment, after a
  * runner such as `npx`, `npm exec`, `pnpm dlx`, `yarn`, `bunx`, or as a path

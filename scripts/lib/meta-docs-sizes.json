@@ -45,7 +45,6 @@
   },
   "sections": {
     "AGENTS.md": {
-      "## Tooling notes": 1926,
       "### Grammar (learner-facing, `docs/grammar/`)": 2218
     },
     "docs/meta/procedures/drill-generation.md": {
