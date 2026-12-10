@@ -9,15 +9,15 @@
  * are in the store; a missing story folder reads as holding no story.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import { z } from "zod";
+import type { z } from "zod";
 
-import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, validateFiles } from "./backlog-files.ts";
 import { recordsOf } from "./backlog-store-for.ts";
-import { stateFileSchema } from "./backlog-schemas.ts";
+import type { heldSchema, HOLD_WHYS, MERGE_STEPS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -72,10 +72,49 @@ export type StoryFront = StoryLinks & {
 export type Story = StoryFront & { id: string; body: string; created?: string | null };
 
 // ---------------------------------------------------------------------------
-// The state file
+// A story's execution state
 
-/** A story's execution state, `<id>.state.json`, as `stateFileSchema` reads and writes it. */
-export type StoryState = z.infer<typeof stateFileSchema>;
+/**
+ * A story's execution state, every field optional: what any status may hold. `lifeSchema` (`run-queue-life.ts`) says
+ * which status holds which.
+ */
+export type StoryState = {
+  /** Phase names as the plan gives them, set when the plan passes the plan check. */
+  phases?: string[] | undefined;
+  /** The next phase to run, and whether it was started before (`--rest`). */
+  phase?: string | undefined;
+  rest?: boolean | undefined;
+  /** Set when the plan was trimmed once to fit the window, so a second miss stops instead. */
+  trimmed?: boolean | undefined;
+  /** Set when the planner called the story small and its plan is one phase with no carryover: it runs with no plan budget check. */
+  small?: boolean | undefined;
+  costs?: z.infer<typeof phaseCostSchema>[] | undefined;
+  /**
+   * The phases this story has finished, by the names the plan gives them, so a phase the conductor did not fold away
+   * is never run again: each phase whose report said `DONE`, and a phase the plan no longer lists once the runner
+   * moves past it.
+   */
+  finished?: string[] | undefined;
+  merge?: (typeof MERGE_STEPS)[number] | undefined;
+  /** Every step's usage, in the order the steps ran. */
+  spent?: z.infer<typeof stepCostSchema>[] | undefined;
+  /** Every claude session the story started. */
+  sessions?: string[] | undefined;
+  stop?: z.infer<typeof stopSchema> | undefined;
+  /** How many stops the runner recorded for the story, a cleared one too: a stop is an incident the retro gate reads. */
+  stops?: number | undefined;
+  /** The id of the carryover story the planner handed back, when it handed one back. */
+  carryover?: string | undefined;
+  refill?: z.infer<typeof refillSchema> | undefined;
+  held?: z.infer<ReturnType<typeof heldSchema<typeof HOLD_WHYS>>> | undefined;
+  /**
+   * When the runner first took the story up (an ISO time, unique among the stories under way): the order of the
+   * stories under way, kept across a reload and `--resume`, so a hold points to a story taken up earlier.
+   */
+  takenUp?: string | undefined;
+  /** The story's own runner log lines from a cloud run, the last 200, so the landing can show them. */
+  cloudLog?: string[] | undefined;
+};
 
 /**
  * An epic a story names, or a standing epic: its folder (`null` when no epic folder has it), its **Priority:**, its
@@ -123,7 +162,11 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
   return { front: front as Record<string, unknown>, body: src.slice(close + 5) };
 }
 
-/** Checks a frontmatter object against the story model, filling a left-out link list with `[]`; throws an Error naming the first problem. */
+/**
+ * Checks a frontmatter object against the story model, filling a left-out link list with `[]`; throws an Error naming
+ * the first problem. These hand checks, and `StoryFront`'s index signature, stay beside `parseStoryFile` because the
+ * watcher of a cloud run reads the run branch's story file with them, and that file still holds its status and priority.
+ */
 export function storyFront(raw: Record<string, unknown>): StoryFront {
   const fail = (what: string): never => {
     throw new Error(what);
@@ -177,69 +220,6 @@ export function storyText(story: Story): string {
   for (const [key, value] of Object.entries(rest)) if (!(FRONT_KEYS as readonly string[]).includes(key)) front[key] = value;
   const text = body.endsWith("\n") || body === "" ? body : `${body}\n`;
   return `---\n${JSON.stringify(front, null, 2)}\n---\n${text}`;
-}
-
-/** Reads story `id`; throws an Error naming the file and the problem. */
-export function readStory(root: string, id: string): Story {
-  try {
-    return storyFromText(id, readFileSync(storyFile(root, id), "utf8"));
-  } catch (e) {
-    throw new Error(`story \`${id}\`: ${(e as Error).message}`);
-  }
-}
-
-/**
- * Writes a story file in the canonical shape, in the folder its status belongs in (`storyDir`), moving an existing
- * file and its state file there first; returns the paths they left, or none.
- */
-export function writeStory(root: string, story: Story): string[] {
-  const left = rehome(root, story.id, story.status);
-  writeFileSync(join(root, storyDir(story.status === "done"), `${story.id}.md`), storyText(story));
-  return left;
-}
-
-/**
- * Moves story `id`'s file and state file, where they exist, into the folder `status` belongs in, creating it; returns
- * the paths they left. A story with no file yet only gets its folder.
- */
-function rehome(root: string, id: string, status: StoryStatus): string[] {
-  const home = join(root, storyDir(status === "done"));
-  mkdirSync(home, { recursive: true });
-  const file = storyFile(root, id);
-  if (dirname(file) === home) return [];
-  const left: string[] = [];
-  for (const from of [file, storyStateFile(root, id)]) {
-    if (!existsSync(from)) continue;
-    renameSync(from, join(home, basename(from)));
-    left.push(from);
-  }
-  return left;
-}
-
-function storyFromText(id: string, text: string): Story {
-  const { front, body } = parseStoryText(text);
-  return { ...storyFront(front), id, body };
-}
-
-/** Story `id`'s state `value` checked against `stateFileSchema`: the parsed state, or an Error naming the file (relative to `root`) and zod's issues as `path: message`. */
-function checkedState(root: string, id: string, value: unknown): StoryState {
-  const parsed = stateFileSchema.safeParse(value);
-  if (parsed.success) return parsed.data;
-  const issues = parsed.error.issues.map((i) => `${i.path.map(String).join(".") || "(root)"}: ${i.message}`);
-  throw new Error(`${relative(root, storyStateFile(root, id))}: ${issues.join("; ")}`);
-}
-
-/** Story `id`'s execution state; `{}` when it has no state file yet. A file that is not JSON or that `stateFileSchema` refuses throws, naming it. */
-export function readStoryState(root: string, id: string): StoryState {
-  const file = storyStateFile(root, id);
-  if (!existsSync(file)) return {};
-  let data: unknown;
-  try {
-    data = JSON.parse(readFileSync(file, "utf8"));
-  } catch (e) {
-    throw new Error(`${relative(root, file)}: not JSON: ${(e as Error).message}`);
-  }
-  return checkedState(root, id, data);
 }
 
 // ---------------------------------------------------------------------------

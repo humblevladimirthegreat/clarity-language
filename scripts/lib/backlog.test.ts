@@ -16,9 +16,8 @@ import {
   landed,
   loadBacklog,
   next,
+  parseStoryText,
   readiness,
-  readStory,
-  readStoryState,
   type Story,
   type StoryState,
   PARKED_BLOCK,
@@ -27,7 +26,6 @@ import {
   storyText,
   unblocks,
   validate,
-  writeStory,
 } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
@@ -94,11 +92,10 @@ function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "*
   return backlog;
 }
 
-/** A checkout whose story files hold their state in the frontmatter, for the reader and the writer of that shape. */
-function withState(stories: Story[]): Backlog {
-  const backlog = checkout([]);
-  for (const s of stories) writeStory(root, s);
-  return backlog;
+/** Story `id` read from `text`, a file that holds its state in the frontmatter: the checks a cloud run branch's story file gets. */
+function fromText(id: string, text: string): Story {
+  const { front, body } = parseStoryText(text);
+  return { ...storyFront(front), id, body };
 }
 
 const blocksOf = (b: Backlog, id: string): string[] => {
@@ -118,12 +115,10 @@ describe("backlog: story files", () => {
   afterEach(cleanup);
 
   it("round-trips the canonical shape and keeps unknown keys", () => {
-    const s = story("a", { after: ["b"], from: "b", note: "kept" });
-    const b = withState([s, story("b", { status: "done" })]);
-    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    const text = storyText(story("a", { after: ["b"], from: "b", note: "kept" }));
     assert.ok(text.startsWith('---\n{\n  "status": "todo",\n  "epic": "e.md",\n  "priority": 1,\n  "after": [\n    "b"\n  ],'));
-    assert.equal(storyText(readStory(b.root, "a")), text);
-    assert.equal(readStory(b.root, "a").note, "kept");
+    assert.equal(storyText(fromText("a", text)), text);
+    assert.equal(fromText("a", text).note, "kept");
     assert.ok(!storyText(story("c")).includes("supersedes"));
   });
 
@@ -133,81 +128,41 @@ describe("backlog: story files", () => {
   });
 
   it("reads a compact frontmatter and writes it canonically", () => {
-    const b = checkout([]);
-    mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
     const compact = '---\n{ "status": "todo", "epic": "e.md", "priority": 2,\n  "after": [], "related": [], "size": 4, "defer_until": null }\n---\nThe body.\n';
-    writeFileSync(storyFile(b.root, "c"), compact);
-    const s = readStory(b.root, "c");
+    const s = fromText("c", compact);
     assert.equal(s.priority, 2);
     assert.equal(s.body, "The body.\n");
-    writeStory(b.root, s);
-    const text = readFileSync(storyFile(b.root, "c"), "utf8");
-    assert.equal(storyText(readStory(b.root, "c")), text);
+    const text = storyText(s);
+    assert.equal(storyText(fromText("c", text)), text);
     assert.notEqual(text, compact);
   });
 
-  it("writeStory writes a done story in done/", () => {
-    const b = withState([story("a", { status: "done" }), story("b")]);
-    assert.equal(storyFile(b.root, "a"), join(b.root, DONE_STORIES_DIR, "a.md"));
-    assert.equal(storyFile(b.root, "b"), join(b.root, STORIES_DIR, "b.md"));
-  });
-
-  it("reads a state file with a stop count, a carryover and a skipped retro, and one written before them", () => {
-    const b = checkout([story("a")]);
-    const file = join(b.root, STORIES_DIR, "a.state.json");
-    const spent = [{ step: "planning", points: 1, usd: 1.2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $1.20, no incident" }];
-    const state = { spent, stops: 2, carryover: "a-rest" };
-    writeFileSync(file, JSON.stringify(state));
-    assert.deepEqual(readStoryState(b.root, "a"), state);
-    const before = { spent: [{ step: "planning", points: 1 }], stop: { reason: "window", at: "x" } };
-    writeFileSync(file, JSON.stringify(before));
-    assert.deepEqual(readStoryState(b.root, "a"), before);
-  });
-
-  it("refuses a state file the schema does not take, naming the file and the issue paths", () => {
-    const b = checkout([story("a")]);
-    const file = join(STORIES_DIR, "a.state.json");
-    writeFileSync(join(b.root, file), JSON.stringify({ phase: 3, stop: { reason: "x" }, extra: true }));
-    assert.throws(() => readStoryState(b.root, "a"), (e: Error) => {
-      assert.ok(e.message.startsWith(`${file}: `), e.message);
-      for (const path of ["phase:", "stop.at:", "(root):"]) assert.ok(e.message.includes(path), `${path} in ${e.message}`);
-      return true;
-    });
-    writeFileSync(join(b.root, file), "{ not json");
-    assert.throws(() => readStoryState(b.root, "a"), new RegExp(`${file.replace(/\./g, "\\.")}: not JSON`));
-  });
-
   it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
-    const b = withState([story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }), story("b")]);
-    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    const text = storyText(story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }));
     assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end",\n {2}"note": "kept"\n/);
-    const a = readStory(b.root, "a");
+    const a = fromText("a", text);
     assert.deepEqual([a.kind, a.audit, a.opportunity], ["dead-code", "auto", "tests-run-twice-at-phase-end"]);
     assert.equal(storyText(a), text);
-    assert.doesNotMatch(readFileSync(storyFile(b.root, "b"), "utf8"), /kind|audit|opportunity/);
+    assert.doesNotMatch(storyText(story("b")), /kind|audit|opportunity/);
   });
 
   it("writes a reload flag back in place, after defer_until", () => {
-    const b = withState([story("a", { reload: true, kind: "move" })]);
-    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    const text = storyText(story("a", { reload: true, kind: "move" }));
     assert.match(text, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/);
-    const a = readStory(b.root, "a");
+    const a = fromText("a", text);
     assert.equal(a.reload, true);
     assert.equal(storyText(a), text);
   });
 
   it("writes a skipRetro flag back in place, after global", () => {
-    const b = withState([story("a", { global: true, skipRetro: true, kind: "move" })]);
-    const text = readFileSync(storyFile(b.root, "a"), "utf8");
+    const text = storyText(story("a", { global: true, skipRetro: true, kind: "move" }));
     assert.match(text, /"global": true,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
-    const a = readStory(b.root, "a");
+    const a = fromText("a", text);
     assert.equal(a.skipRetro, true);
     assert.equal(storyText(a), text);
   });
 
   it("rejects a bad kind, audit or opportunity", () => {
-    const b = checkout([]);
-    mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
     const bad: [string, RegExp][] = [
       ['"kind": ""', /`kind` must be a kind's name/],
       ['"kind": 3', /`kind` must be a kind's name/],
@@ -216,17 +171,13 @@ describe("backlog: story files", () => {
       ['"reload": "yes"', /`reload` must be true or false/],
       ['"skipRetro": "yes"', /`skipRetro` must be true or false, or left out/],
     ];
-    for (const [field, re] of bad) {
-      writeFileSync(storyFile(b.root, "x"), `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`);
-      assert.throws(() => readStory(b.root, "x"), re);
-    }
+    for (const [field, re] of bad) assert.throws(() => fromText("x", `---\n{ "status": "todo", "epic": null, "priority": 1, ${field} }\n---\n`), re);
   });
 
   it("keeps a refill story's standing epic, written after kind, and rejects one that is not an epic file name", () => {
     const front = { status: "todo", epic: null, priority: null, kind: "refill", standing: "opt.md" };
     assert.equal(storyFront(front).standing, "opt.md");
-    const b = withState([story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })]);
-    assert.match(readFileSync(storyFile(b.root, "a"), "utf8"), /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/);
+    assert.match(storyText(story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })), /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/);
     for (const standing of ["opt", 3, ""]) assert.throws(() => storyFront({ ...front, standing }), /standing must be an epic file name/);
   });
 
@@ -718,7 +669,8 @@ describe("backlog: loadBacklog over a store", () => {
   });
 
   it("reads past the state a file still holds, and lists the file as a problem", () => {
-    writeStory(root, story("a", { status: "finishing", priority: 9, skipRetro: true }));
+    mkdirSync(join(root, STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, STORIES_DIR, "a.md"), storyText(story("a", { status: "finishing", priority: 9, skipRetro: true })));
     putFile(story("b"));
     putEpic("e.md", "**Priority:** 5\n");
     putEpic("f.md");

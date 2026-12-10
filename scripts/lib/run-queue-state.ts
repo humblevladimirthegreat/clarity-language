@@ -42,7 +42,7 @@ export type StepCost = {
    * `small story, no incident` or `skipRetro`. It stands for the retro and the optimize both done.
    */
   skipped?: string | undefined;
-  /** The conductor's resolved model for a phase step (`setSpentModel`); missing on other steps and older entries. */
+  /** The conductor's resolved model for a phase step; missing on other steps and older entries. */
   model?: string | undefined;
 };
 
