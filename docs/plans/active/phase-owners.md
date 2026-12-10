@@ -1,6 +1,6 @@
 # Phase owners: handoff
 
-**Status:** IN PROGRESS. Phase 3 handed off 2026-12-10 at the context threshold (C5 done; C4 split into C4a briefs, C4b refill, C4d hooks, all done, and C4c agents and docs, left). Phase 4 takes C4c.
+**Status:** DONE (not yet landed). Phase 4 finished C4c on 2026-12-10, and every Definition of Done item holds. The file stays in place for the user; a landing phase `git rm`s it.
 
 **Story:** `phase-owners.md` (lone story). This file is the story's handoff (story part 3): the only thing passed from one phase to the next. Done item ids follow the story's top-level `## Definition of Done` bullets: D1 `npm test` with its tests, D2 `planner.md` and `conductor.md` gone, D3 the procedure pages and `AGENTS.md`.
 
@@ -19,11 +19,11 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 | D1g | test: the plan and phase budget checks from `size` and the phase price | C3 | held |
 | D1h | test: a settings file with `planner` loads | C3 | held |
 | D1i | test: old plans and lines still read in `run-stats` | C5 | held |
-| D1 | `npm test` passes | every phase | holds after phase 3 |
-| D2 | `planner.md` and `conductor.md` gone; nothing in `scripts/`, `.claude/`, `docs/meta/` names them as live roles | C4c | open |
+| D1 | `npm test` passes | every phase | held |
+| D2 | `planner.md` and `conductor.md` gone; nothing in `scripts/`, `.claude/`, `docs/meta/` names them as live roles | C4c | held |
 | D3a | `queues.md`, `runs.md`, `cloud-runs.md`, `backlog.md` (`size`) describe phase owners and the handoff | C3 | held |
-| D3b | `planning.md`, `conducting.md`, `AGENTS.md` (plans, procedures, unit worktrees rows) describe phase owners and the handoff | C4c | open |
-| P5 | *(part 5)* per-unit briefs go; the tag matching and the brief rules move to the edit-time hook | C2, C4a | held (two rules left for `agent-rules.json`, see *Clusters left*) |
+| D3b | `planning.md`, `conducting.md`, `AGENTS.md` (plans, procedures, unit worktrees rows) describe phase owners and the handoff | C4c | held |
+| P5 | *(part 5)* per-unit briefs go; the tag matching and the brief rules move to the edit-time hook | C2, C4a, C4c | held |
 | P6 | *(part 6)* footprints from the map; cloud runs follow the loop; no carryovers | C3 | held |
 | P10 | *(part 10)* retro and `token-report` group by phase owner; file-closure measure in the retro pack and a ledger watch; ledger entries re-pointed | C5 | held |
 
@@ -32,7 +32,9 @@ Each Definition of Done item, with its cluster. Items marked *(part N)* are stor
 - D1a, D1b, D1c (phase 1); D1d to D1h (phase 2); D1i (phase 3: `run-stats.test.ts`, *reads an old run … beside a phase owner's run*).
 - D3a (phase 2).
 - P6 (phase 2); P10 (phase 3); P5 (phases 1 and 3).
-- `npm test` passes after phase 3 for every test file this branch touched (`verify --changed` ran 74 test files with no failure). `verify --changed` still fails `lint:meta-docs` only, on C4c's files (see *Facts*).
+- D1, D2, D3, D3b (phase 4): the full `npm test` passed (4 shards, 7705 tests), and `npm run verify -- --since origin/main` passed (every job, 128 test files). `lint:meta-docs`, `lint:anchors` and `agent-rules` are clean.
+- P5 (phase 4): the `flaky` and `split-code` rules are in `agent-rules.json` for `worker`.
+- **Every Done item holds** (D1, D1a to D1i, D2, D3, D3a, D3b). D3 is D3a with D3b.
 
 ## Closed files
 
@@ -50,29 +52,22 @@ Phase 3:
 - C4b: `docs/backlog/epics/ready/follow-ups.md`, `docs/backlog/epics/ready/optimization.md`, `docs/meta/procedures/standing-epics.md`, `scripts/lib/run-queue-phases.ts`, `scripts/run-queue-standing.test.ts`
 - C4d: `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/guard-long-output.test.ts`, `scripts/hooks/guard-long-read.mjs`, `scripts/hooks/guard-long-read.test.ts`, `scripts/hooks/guard-wait-loop.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/hooks/guard-worktree-cd.test.ts`, `scripts/hooks/fable-override.mjs`, `scripts/hooks/fable-override.test.ts`, `scripts/hooks/count-calls.mjs`, `scripts/hooks/count-calls.test.ts`, `scripts/lib/heavy-lock.mjs`
 
+Phase 4:
+
+- C4c: `.claude/agents/phase-owner.md`, `.claude/agents/worker.md`, `.claude/agents/checkpoint-writer.md`, `.claude/agents/style-editor.md`, `.claude/agents/run-merger.md`, `.claude/agents/researcher.md`, `scripts/agent-rules.json`, `scripts/lib/meta-docs-agent-caps.json`, `scripts/lib/meta-docs-sizes.json`, `scripts/lib/meta-docs-task-sizes.json`, `docs/meta/procedures/conducting.md`, `docs/meta/procedures/planning.md`, `docs/meta/procedures/backlog.md`, `docs/meta/procedures/queues.md`, `docs/meta/procedures/lexicon.md`, `docs/meta/agents-md.md`, `AGENTS.md`, `scripts/hooks/deny-generic-agent.mjs`, `scripts/lib/run-queue-status.ts`, `scripts/lib/plan-paths.ts`, `scripts/lib/run-line.ts`
+- Reopened for one line each (stale wording phase 3 missed): `docs/meta/meta-docs.md` (the brief → the edit-time hook), `scripts/page-readers.ts` (the edit-time hook on `WHOLE_SITE`), `docs/meta/grammar-docs.md` (its regenerated site block), `docs/meta/procedures/cloud-runs.md` (*the leaf cap*), `scripts/hooks/guard-long-read.mjs` (a comment's anchor)
 
 ## Clusters left
 
-1. **C4c Agents and docs** (D2, D3b). In this order:
-   - `.claude/agents/phase-owner.md` (new; `conduct.ts` already launches `--agent phase-owner`, so a queue run fails until it exists). It runs with AGENTS.md (no `omitClaudeMd`), holds the story's part 1 wording verbatim (*Choosing your work*, *Close each file you open*, *Hand off at a cluster boundary*, *Hand off leaves*), the *Rules that hold throughout*, preflight and parking (part 2), the handoff's sections (part 3: `## Work map`, `## Done items that hold`, `## Closed files`, `## Clusters left`, `## Open files`, `## Facts`, `## Decisions settled`, plus `## Decisions for the user` when parked) and `npm run -s handoff-check -- HANDOFF STORY`, commits by AI, decision classes (`conducting.md#decision-classes`), and the report shape in *Facts*. Give it a `<!-- generated: agent-rules -->` block if `agent-rules.json` names it.
-   - Delete `.claude/agents/planner.md` and `.claude/agents/conductor.md` (`git rm`). No Markdown link to either is left anywhere (phase 3 turned the idea files' links into backticked names); `scripts/hooks/guard-wait-loop.mjs` names `phase-owner.md` in a comment.
-   - `scripts/agent-rules.json` (load and save, then `npm run format-json`): in every rule's `agents`, `conductor` → `phase-owner`, drop `planner`; drop the rule `brief-names-procedure`; reword `worktree-paths` (*When the brief names a worktree* → your prompt); add two rules for `worker` that left `brief-rules.ts` (texts in *Facts*). Then `npm run agent-rules -- --write` (commit before and after), and check `scripts/agent-rules.ts` + its test and `scripts/lib/meta-docs-agent-caps.json` for `conductor` / `planner`.
-   - `.claude/agents/worker.md`, `checkpoint-writer.md`, `style-editor.md`, `run-merger.md`, `optimization-applier.md`, `auditor.md`: conductor, brief, unit and wave wording → phase owner, prompt, leaf (grep each).
-   - `docs/meta/procedures/conducting.md` (story part 9: the phase owner's procedure for an interactive session: the same work map, file closure, handoff and parking, the user there to settle decisions). Its `lint:meta-docs` errors: `npm run brief` (lines 20, 234, 240, 257), `TURN_CAP`, `LARGE_MAX_FILES`, `DEFAULT_RESERVED`, `scripts/brief.ts`, `scripts/lib/brief-rules.ts`. Keep the ids other pages cite (`#decision-classes`, `#open-decisions`, `#settling-a-decision`, `#audited-runs`, `#fence-automated-rewrites`, `#folder-and-links`, `#running-with-subagents`, `#running-with-workers`): check each with `npm run page-refs -- docs/meta/procedures/conducting.md --id ID` before dropping it.
-   - `docs/meta/procedures/planning.md`: the plan format (units, waves, agent lines, **May edit**, *When a unit splits*, `#the-unit-cap`) goes; a plan is now the handoff. `#the-unit-cap` is cited by `cloud-runs.md:93` and by `scripts/lib/unit-cap.ts`'s header: keep the id on a short *leaf cap* section (`MAX_WORKERS` caps the leaves a phase owner runs at once; `npm run -s unit-cap` prints it), or rename it and fix both.
-   - `AGENTS.md`: the *A plan is not an epic* paragraph, the procedures rows for `planning.md`, `conducting.md`, `runs.md`, and the *Unit worktrees* tooling note (a leaf runs in a unit worktree; no brief).
-   - `docs/meta/procedures/backlog.md` *Stories* (`#stories`): one sentence that a story's Definition of Done is a top-level `## Definition of Done` section of bullets, which the handoff check reads (the refill specs now tell the synthesizer to write it so).
-   - `docs/meta/procedures/queues.md` *The edit-time hook*: one sentence that the hook also carries the path- and script-keyed rules that were in briefs (`WARNINGS`).
-   - `docs/meta/design-decisions.md`, `docs/meta/procedures/lexicon.md`: one mention each per the phase 2 map (grep `planner\|conductor\|plan-check\|brief\|unit cap`).
-   - D2 sweep last: `grep -rlic "conductor\|planner" scripts .claude docs/meta AGENTS.md`. Mentions that read old lines, old plans or old events are historical and stay (see *Facts*); any live role goes.
+None. C4c (D2, D3b) was phase 4's and is done.
 
 ## Open files
 
-- `docs/meta/procedures/backlog.md`, `docs/meta/procedures/queues.md`: closed in phase 2, but each owes the one sentence named under C4c; nothing else. The new phase owner agent file, still to create, is C4c's first item.
+None.
 
 ## Facts
 
-- **Worker context threshold** (commit `b2f539a23`, made by the user's call between phases 3 and 4, not by an owner): the 40-call cap and its 100k stop line are gone, and so is `agent-rules.json`'s 25-call check (`checkpoint-writer`, `style-editor`). `scripts/hooks/count-calls.mjs` warns a `worker`, `checkpoint-writer`, `style-editor` or `researcher` once when its context passes `PHASE_OWNER_CONTEXT` (else 300k); it owns `THRESHOLD_ENV` and `DEFAULT_THRESHOLD`, which `context-threshold.mjs` re-exports. Already done there: `agent-rules.json` rules `context-hook` and `context-hook-report` (blocks regenerated), the stop sections of `worker.md`, `researcher.md` and `checkpoint-writer.md`, the meta-docs allowlist (`300k tokens`), the ledger watch, story part 4. Left for C4c: `conducting.md`'s brief text (*At 40 tool calls the call hook reports your context. Under 100k…*) goes with the rewrite; nothing names a call cap.
+- **Worker context threshold** (commit `b2f539a23`, made by the user's call between phases 3 and 4, not by an owner): the 40-call cap and its 100k stop line are gone, and so is `agent-rules.json`'s 25-call check (`checkpoint-writer`, `style-editor`). `scripts/hooks/count-calls.mjs` warns a `worker`, `checkpoint-writer`, `style-editor` or `researcher` once when its context passes `PHASE_OWNER_CONTEXT` (else 300k); it owns `THRESHOLD_ENV` and `DEFAULT_THRESHOLD`, which `context-threshold.mjs` re-exports. Already done there: `agent-rules.json` rules `context-hook` and `context-hook-report` (blocks regenerated), the stop sections of `worker.md`, `researcher.md` and `checkpoint-writer.md`, the meta-docs allowlist (`300k tokens`), the ledger watch, story part 4. Phase 4's rewrite of `conducting.md` dropped its brief text; nothing names a call cap.
 - **Deleted by the story:** `scripts/lib/plan-check.ts` (phase 2), `scripts/lib/brief-plan.ts` (renamed `page-section.ts` after its plan parser moved out), `scripts/lib/token-report-unit-shape.ts`, `scripts/lib/token-report-unit-sizes.ts` (+ tests), `scripts/brief.ts`, `scripts/brief.test.ts`, `scripts/lib/brief-procedure.ts` (+ test), `scripts/lib/brief-rules.ts`.
 - **The phase-owner report** (what `reportOutcome`, the retro gate and `blocked` read; `phase-owner.md` must state it): first line `DONE`, `HANDOFF` or `PARKED` (bold or backticked is fine); a `- Incidents:` line (`none` when quiet: a missing line makes the retro run); `- Checks:` with the verify result; `- Inefficient:`; and, when `PARKED`, a `## Open decisions` section (else `blocked` builds one decision from a `- Blocked:` field). Old `PARTIAL` reads as `HANDOFF`, `BLOCKED` as `PARKED`.
 - **`conduct.ts`** launches `claude --agent phase-owner` in the run worktree, with `--model`, `--effort`, `PHASE_OWNER_CONTEXT` set to the `contextThreshold` setting (default 300000), and `--rest` / `--fix-handoff` (issues in the prompt); `FABLE_OVERRIDE=1` when `fableOverride` is on. Hook inputs from the owner's session carry `agent_type: "phase-owner"`; the hooks' exemption sets now name it.
@@ -82,9 +77,13 @@ Phase 3:
 - **Roles in reports:** every phase line's session has role `phase-owner` (`PHASE_OWNER`, `sessionRole` in `scripts/lib/full-runs-line.ts`), an old conductor's too; ledger probes limit a phase session as `phase-owner:`, and phase-report lines count as its. `RunLine` has `owner_model` and `handoff_fix`.
 - **Historical mentions that stay** (they read old lines, plans or events): `old-plans.ts` (`kind: "conductor"`, `PlanUnit.conductor`), `run-stats.ts` / `run-stats-backfill.ts` (`planner` lines, `conductor_usd`, "old runs" figures), `session-agents.ts` (`conductorUsd`), `token-report-story.ts` (`planner` → `planning` step), `token-report-parse.ts` (`AGENT_RENAMES`), `full-runs-line.ts` (old fields), `backlog.ts` / `run-queue-state.ts` / `run-queue-life.ts` (`small`, `carryover`, `PARK_BYS` `planner`), and test fixtures of old events; `optimization-ledger.md` entries that are `kept`, `superseded` or `reverted`.
 - **Ledger opportunities** `unit-engine-diff-queue` and `runner-test-folded-plan-fixture` name units and the plan fixture, whose causes are gone; their status is the user's or the backlog's to set (`optimizations.md#ledger-opportunities`), so they were left open. Mention them in the final report.
-- **`lint:meta-docs`** errors left, all C4c's: `planner.md`, `conductor.md` (deleted by C4c) and `conducting.md` (see C4c). `lint:anchors` is clean.
+- **`lint:meta-docs`** and `lint:anchors` are clean after phase 4.
 - **move-decl** crashes (TypeScript *Changes overlap*) when the target file already imports from the source; drop that import line first.
 - **`test-doc-reads.json`** has many stale entries (`npm run test-doc-reads` lists them); recording them is not part of the story.
+- **Deleted in phase 4:** `.claude/agents/planner.md`, `.claude/agents/conductor.md`. `agent-rules.json` lost the rules `brief-names-procedure`, `parser-with-grammar`, `commit-around-write` and `explore-delegation` (each named only the old roles, and each is in `AGENTS.md`).
+- **`conducting.md` tasks:** `own-phase`, `run-leaf`, `settle-decision`, `apply-user-decision`, `log-decision`, `audited-epic`, `commit`, `rebase`, `hand-off`, `land-story`, `resume`, `in-session`. Kept ids: `#folder-and-links`, `#phases` (*Owning a phase*), `#quiet-verification`, `#script-bulk-work`, `#running-with-subagents` (*Leaves and specialists*), `#open-decisions`, `#decision-classes`, `#settling-a-decision`, `#audited-runs`, `#stop-and-alert`, `#commits`, `#rebasing-onto-main`, `#fence-automated-rewrites`, `#consolidate` (*The handoff*), `#a-plan-that-lands` (*A story that lands*), `#resuming`; new `#in-session`.
+- **`planning.md` tasks:** `write-epic`, `write-story`, `size-story`, `check-ready`. `#what-a-plan-holds` is *How a story is built*, `#phases` is *Sizing a story*, `#the-unit-cap` is *The leaf cap*.
+- **Ledger opportunities** `unit-engine-diff-queue` and `runner-test-folded-plan-fixture` are still open (see above); their status is the user's or the backlog's to set.
 
 ## Decisions settled
 
@@ -105,3 +104,10 @@ Phase 3:
 - **S27 Stories' Done section.** A story written by a refill carries a top-level `## Definition of Done` section, since the handoff check reads only that; `backlog.md#stories` gets the sentence (C4c).
 - **S28 `conductorUsd`** stays for the backfill of old phase lines; its test moved to `session-agents.test.ts`. `run-stats` adds per-owner-model phase dollars (`owners`) and labels the unit and conductor figures *old runs*.
 - **S29 C4 split.** C4 was split by files into C4a (briefs), C4b (refill, a leaf), C4c (agents and docs) and C4d (hooks, a leaf), so the phase could hand off at a boundary when the context hook fired during C4a.
+
+Phase 4:
+
+- **S30 Phase-owner repo rules.** `phase-owner.md`'s generated block holds only the rules `AGENTS.md` lacks (`verify-quiet`, `no-cd-worktree`, `zsh-quote-globs`, `no-git-stash`), not every rule the conductor had. Why: the owner runs with `AGENTS.md` (story part 1), so restating its rules would cost every call; *code shape*.
+- **S31 Read-only searches.** `phase-owner.md` lets the owner send a read-only search to `Explore` or `researcher`, beside leaves and specialists. Why: *stated by an owner*, `AGENTS.md`'s *Delegated searches*, which the owner loads; a search splits no cluster.
+- **S32 Decided by agent entries** sit on the handoff's **Status:** line, as on a plan's. Why: `landLeftoverPlan` (`run-queue-phases.ts`) reads them there through `decidedByAgent` when a last phase leaves the handoff behind; *code shape*, no format change.
+- **S33 Stale backlog links.** Links in `recall-check-in-runs.md`, `tips-from_backlog-store-parks.md` and `tips-from_realizer-gaps-stances-joins.md` to the removed `planning.md` ids now point at `#what-a-plan-holds`, so `lint:anchors` passes. Why: *pages and tools in line*.
