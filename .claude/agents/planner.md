@@ -33,6 +33,7 @@ You plan one story of the product backlog. `npm run run-queue` started you in th
 
 <!-- generated: agent-rules -->
 - List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
+- Write scripts with the Write tool and run them; never a heredoc or here-string (`<<`, `<<<`: a hook denies them), `node -e` or `python -c`. A commit message takes `-m "subject" -m "body"`.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - A search that would read more than about 15k tokens, when you need only its conclusion, goes to an `Explore` subagent.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).

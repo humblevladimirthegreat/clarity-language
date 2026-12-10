@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { type ChildProcess, execFileSync, spawn, spawnSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, rmSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { SYSCALLS, diagnose } from "./diagnose-background.mjs";
+
+// Hook runs here must not land in the real hook-fire log.
+process.env.HOOK_FIRE_LOG = devNull;
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const hook = join(root, "scripts", "hooks", "diagnose-background.mjs");
+const dir = mkdtempSync(join(tmpdir(), "diagnose-bg-"));
+const started: ChildProcess[] = [];
+const hasFlock = spawnSync("flock", ["--version"], { stdio: "ignore" }).status === 0;
+const skip = process.platform !== "linux" || !(process.arch in SYSCALLS) ? "needs /proc and a known architecture" : false;
+
+after(() => {
+  for (const child of started) {
+    try {
+      process.kill(-child.pid!, "SIGKILL");
+    } catch {
+      // Already gone.
+    }
+  }
+  rmSync(dir, { recursive: true, force: true });
+});
+
+/** Starts `script` under sh in its own process group, its stdout and stderr on a new output file; returns that file. */
+function startShell(name: string, script: string, stdin: "pipe" | "ignore" = "ignore"): string {
+  const output = join(dir, `${name}.output`);
+  const fd = openSync(output, "w");
+  started.push(spawn("sh", ["-c", script], { stdio: [stdin, fd, fd], detached: true }));
+  closeSync(fd);
+  return output;
+}
+
+/** Diagnoses `output` until the text matches `pattern`, for up to five seconds; returns the last text. */
+async function diagnoseUntil(output: string, pattern: RegExp): Promise<string | null> {
+  let text: string | null = null;
+  for (let i = 0; i < 50 && !(text && pattern.test(text)); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    text = diagnose("t1", output, 3000);
+  }
+  return text;
+}
+
+describe("diagnose-background", { skip }, () => {
+  it("names a process blocked on a stdin nothing in the command writes, and says to stop the task", async () => {
+    const output = startShell("stdin", "cat; echo done", "pipe");
+    const text = await diagnoseUntil(output, /blocked reading stdin/);
+    assert.match(text ?? "", /^Background task t1, moved to the background after its 3s timeout/);
+    assert.match(text ?? "", /`cat`: blocked reading stdin \((?:pipe|socket):\[\d+\]\)/);
+    assert.match(text ?? "", /TaskStop t1/);
+  });
+
+  it("reads a pipeline as one process feeding another, and a sleep as sleeping", async () => {
+    const output = startShell("pipe", "sleep 30 | cat; echo done");
+    const text = await diagnoseUntil(output, /reading the output of pid \d+ `sleep 30`/);
+    assert.match(text ?? "", /`cat`: reading the output of pid \d+ `sleep 30`\./);
+    assert.match(text ?? "", /`sleep 30`: sleeping\./);
+    assert.doesNotMatch(text ?? "", /TaskStop/);
+  });
+
+  it("names the holder of a lock a process waits for", { skip: !hasFlock && "needs flock" }, async () => {
+    const lock = join(dir, "heavy.lock");
+    started.push(spawn("flock", [lock, "sleep", "30"], { stdio: "ignore", detached: true }));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const output = startShell("lock", `flock ${lock} true; echo done`);
+    const text = await diagnoseUntil(output, /waiting for the lock/);
+    assert.match(text ?? "", new RegExp(`waiting for the lock on ${lock}, held by pid \\d+ \`flock ${lock} sleep 30\``));
+  });
+
+  it("says nothing for a finished call or one whose processes are gone", () => {
+    assert.equal(diagnose("t1", join(dir, "none.output"), 3000), null);
+    const quiet = execFileSync("node", [hook], { input: JSON.stringify({ tool_response: { stdout: "ok" } }), encoding: "utf8" });
+    assert.equal(quiet, "");
+  });
+});
