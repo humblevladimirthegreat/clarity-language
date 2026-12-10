@@ -36,7 +36,8 @@ export type StoryHeld = { by: string; paths: string[] };
  * null when its story file does not parse; `phase` is null before the first phase; `phases` is the plan's phases, empty
  * before its plan passes the plan check; `held` is null unless its state holds it; `step` is the end-of-story step the
  * lock says it is in (audit, retro, optimize, merge), null before its phases are done; `reload` is whether its front
- * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`. For an idle story
+ * matter sets `"reload": true`, and `skipRetro` whether it sets `"skipRetro": true`; `since` is when it entered its
+ * current stage (`stageSince`), null when nothing records it. For an idle story
  * (`RunnerStatus.idle`) `step` is the end step it goes on at (`nextEndStep` over its `spent`), null while it still has
  * phases. `--status` and the page show each slot by its stage (`storyStage`), built from these fields.
  */
@@ -52,6 +53,7 @@ export type RunnerSlot = {
   held: StoryHeld | null;
   reload: boolean;
   skipRetro: boolean;
+  since: string | null;
 };
 
 /**
@@ -102,13 +104,48 @@ export type RunnerStatus = {
 /** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
 export type StaleCode = { by: string; files: string[]; line: string };
 
-/** The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped. */
-export type RunnerLoad = { at: string; line: string; overloaded: string[] };
+/**
+ * The machine load in the runner's status: the last sample's ISO time, its status line and the signals it tripped;
+ * `units`, the unit worktrees with a process running in them and those processes' memory in kB, null on a sample
+ * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts).
+ */
+export type RunnerLoad = { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null };
 
 /** The last load sample of the main checkout's load log (`root` itself outside git), or null with none. */
 function loadOf(root: string): RunnerLoad | null {
   const sample = latestSample(machineLoadLog(mainCheckoutRoot(root) ?? root));
-  return sample ? { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])] } : null;
+  if (!sample) return null;
+  const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
+  const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
+  return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units };
+}
+
+/**
+ * The store commands that leave a story's stage as it was: a step's cost or session noted, a refill's count, a
+ * priority, the skip-retro mark. Every other command on a story moves it on (planned, a phase started or ended, held,
+ * stopped, finishing, a merge step, a cloud run's progress).
+ */
+const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-added", "refill-recorded", "priority-set", "priority-staged", "skip-retro-set"]);
+
+/**
+ * When each story entered its current stage, from the store of `root`: the later of its last command that moves it on
+ * (`SAME_STAGE`'s complement) and `stepAt`, when the lock's end step began; null when neither records a time.
+ */
+export function stageSince(root: string): (id: string, stepAt?: string) => string | null {
+  const store = storeFor(root);
+  return (id, stepAt) => {
+    const events = store.events({ kind: "story", id });
+    let last: string | null = null;
+    for (let i = events.length - 1; i >= 0; i--) {
+      const command = events[i]!.command as { kind?: string };
+      if (!SAME_STAGE.has(command.kind ?? "")) {
+        last = events[i]!.at;
+        break;
+      }
+    }
+    if (stepAt === undefined) return last;
+    return last === null || Date.parse(stepAt) > Date.parse(last) ? stepAt : last;
+  };
 }
 
 function stopOf(state: StoryState): StoryStop | null {
@@ -148,12 +185,13 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
   const lock = running && checked.ok ? checked.lock : null;
   const backlog = opts.backlog ?? loadBacklog(root);
   const stateOf = storyStates(root);
+  const sinceOf = stageSince(root);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = stateOf(id);
     const held = state.held ? { by: state.held.by, paths: [...state.held.paths] } : null;
     const phases = [...(state.phases ?? [])];
-    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true };
+    return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, phases, rest: !!state.rest, stop: stopOf(state), held, reload: spec?.reload === true, skipRetro: spec?.skipRetro === true, since: sinceOf(id, lock?.stepAt?.[id]) };
   });
   // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
@@ -163,7 +201,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
     .map((spec) => {
       const state = stateOf(spec.id);
       const held = { by: state.held!.by, paths: [...state.held!.paths] };
-      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true, skipRetro: spec.skipRetro === true };
+      return { id: spec.id, epic: spec.epic ?? null, status: spec.status, step: null, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held, reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) };
     });
   const stops: RunnerStatus["stops"] = [];
   for (const s of backlog.stories) {
@@ -185,7 +223,7 @@ export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env,
       if (shownStop(backlog, spec, state)) return [];
       // A `finishing` story goes on at the first end step its `spent` does not record; a `running` one at its phase.
       const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, state.spent ?? [], skipRetro) : null;
-      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true }];
+      return [{ id: spec.id, epic: spec.epic ?? null, status: spec.status, step, phase: state.phase || null, phases: [...(state.phases ?? [])], rest: !!state.rest, stop: null, held: null, reload: spec.reload === true, skipRetro: spec.skipRetro === true, since: sinceOf(spec.id) }];
     });
   return {
     running,

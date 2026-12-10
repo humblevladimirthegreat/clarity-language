@@ -1687,7 +1687,7 @@ describe("run-queue lock and launch checks", () => {
     assert.deepEqual(readLock(w.root)!.stories, ["gamma", "delta"]);
     held.step("gamma", "retro");
     held.step("delta", "optimize");
-    assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\nstep gamma retro\nstep delta optimize\n$/);
+    assert.match(readFileSync(lockPath(w.root), "utf8"), /\nstory gamma delta\nstep gamma retro \S+Z\nstep delta optimize \S+Z\n$/);
     assert.deepEqual(readLock(w.root)!.steps, { gamma: "retro", delta: "optimize" });
     held.step("delta", null);
     held.stories(["delta"]);

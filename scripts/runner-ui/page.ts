@@ -25,7 +25,7 @@ import {
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, itemReadiness, shownBlocks, type CardText, statusCell, type Stop, stopText, storyCardView } from "./stage-view.ts";
+import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, type Stop, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { EndStep, Stage } from "../lib/story-stage.ts";
 
@@ -45,6 +45,8 @@ type RunnerSlot = {
   reload: boolean;
   /** Whether its front matter sets `"skipRetro": true`. */
   skipRetro: boolean;
+  /** When it entered its current stage, an ISO time; null when nothing records it. */
+  since: string | null;
 };
 
 type RunnerStatus = {
@@ -65,7 +67,8 @@ type RunnerStatus = {
   stops: ({ id: string } & Stop)[];
   canResume: boolean;
   cloud: CloudView[];
-  load: { at: string; line: string; overloaded: string[] } | null;
+  /** The last load sample; `units` the unit worktrees with a process running and their memory in kB, null on an older sample. */
+  load: { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null } | null;
   /** The newest usage reading the server found on disk (it takes no probe), each window's used percentage; null with none. */
   usage: { at: string; fiveHour: number | null; sevenDay: number | null } | null;
   /** The stale-code note while the runner runs: a merge changed its code with no reload; null otherwise. */
@@ -306,8 +309,8 @@ const statusBox = byId<HTMLDivElement>("status");
 let lastStatus: RunnerStatus | null = null;
 
 /**
- * The **Runner** panel: the runner's own rows, `status` (running or not) first, with a `code` row in amber after the
- * load while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
+ * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
+ * last load sample, with a `code` row in amber after them while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the cards (local
  * slots, then each story in the cloud), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows.
  */
@@ -317,6 +320,7 @@ function renderStatus(status: RunnerStatus): void {
     ["pid", status.pid === null ? "none" : String(status.pid)],
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
+    ["units", unitsEntry(status.load)],
     ["usage", usageEntry(status.usage, status.settings)],
   ];
   if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
@@ -356,6 +360,12 @@ function clock(iso: string): string {
 function loadEntry(load: RunnerStatus["load"]): HTMLElement {
   if (load === null) return el("span", "muted", "no sample");
   return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${clock(load.at)}: ${load.line}`);
+}
+
+/** The units row: how many unit worktrees have a process running, and their memory, as of the last load sample; muted with none. */
+function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
+  if (load?.units == null) return el("span", "muted", "not sampled");
+  return el("span", undefined, unitsText(load.units));
 }
 
 /**
@@ -435,8 +445,9 @@ function slotCards(status: RunnerStatus): HTMLElement {
 
 /**
  * A card for a story under way: `label` and its id, which opens it, on one line; under them its **Skip retro** and
- * **Stop after** buttons and its `reload` mark; then its epic, its stage badge as the `status` row (`storyCardView`; an
- * `idle` one has no slot, and `running` says whether a runner runs), its stop and hold.
+ * **Stop after** buttons and its `reload` mark; then its epic, its stage badge as the `status` row with how long it has
+ * been at that stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner runs), its stop
+ * and hold.
  */
 function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running: boolean): HTMLElement {
   const { stage, rows } = storyCardView(slot, idle, running);
@@ -446,9 +457,18 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   card.append(
     el("div", "slot-head", label, storyOpen(slot.id)),
     ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), reload && markBadge(reload)),
-    fields([...(epic ? [epic] : []), ["status", stageBadge(stage)], ...rest]),
+    fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(slot.since)]], ...rest]),
   );
   return card;
+}
+
+/** How long a card's story has been at its stage, muted after the badge, with the time it entered it on hover; none with no time. */
+function stageAgeText(since: string | null): HTMLElement | null {
+  const age = stageAge(since, new Date());
+  if (age === null || since === null) return null;
+  const span = el("span", "muted stage-age", ` ${age}`);
+  span.title = `at this stage since ${clock(since)}`;
+  return span;
 }
 
 /**
