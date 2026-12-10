@@ -30,7 +30,7 @@ const PLAN = { phases: ["P1"], phase: "P1" };
 const SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2 };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
-  return { id, status, epic, priority: 1, size: 1, defer_until: null, after: [], related: [], body: "" };
+  return { id, status, epic, priority: 1, size: 3, defer_until: null, after: [], related: [], body: "" };
 }
 
 function write(file: string, text: string): void {
@@ -142,10 +142,10 @@ describe("runner-status", () => {
       assert.equal(s.started, "2026-12-06T10:00:00.000Z");
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", phases: ["P1", "P2", "P3"], rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", phases: ["P1"], rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, skipRetro: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", size: 3, cap: 6, rest: true, stop: null, held: null, park: null, reload: false, skipRetro: false, since: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", size: 3, cap: 6, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, skipRetro: false, since: null },
       ]);
-      assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 \\(rest\\)\\), at s-stop \\(stopped at starting\\), 2 stories merged in this run$`));
+      assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
       assert.equal(s.settingsError, null);
       assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a failed check" }]);
@@ -167,7 +167,7 @@ describe("runner-status", () => {
       assert.equal(lines.length, 3);
       assert.match(lines[0]!, /^running, pid /);
       assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
-      assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1");
+      assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1 mapping");
     });
 
     it("throws the store's error, naming the record, when a record does not parse", () => {
@@ -258,7 +258,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.stories[0]!.park, { on: "story", park: TWO });
       assert.deepEqual(s.idle, []);
       assert.deepEqual(s.parked.map((p) => [p.id, p.on, p.park]), [["s-idle", "story", TWO], ["s-run", "story", TWO]]);
-      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(phase, phase P2\), at s-stop \(stopped at starting\), parked: s-idle \(phase, phase P2\), s-run \(phase, phase P2\), 2 stories merged/);
+      assert.match(runnerLine(s), /, at s-run \(P2 of ~3 \(rest\)\), parked \(phase, phase P2\), at s-stop \(stopped at taking up\), parked: s-idle \(phase, phase P2\), s-run \(phase, phase P2\), 2 stories merged/);
     });
 
     it("shows a parked epic in the parked list, and on its story's slot as its epic's", () => {
@@ -266,7 +266,7 @@ describe("runner-status", () => {
       const s = runnerStatus(root, {}, 0);
       assert.deepEqual(s.stories[0]!.park, { on: "epic", park: PLANNER });
       assert.deepEqual(s.parked, [{ id: "e.md", on: "epic", park: PLANNER }]);
-      assert.match(runnerLine(s), /, at s-run \(P2 \(rest\)\), parked \(planner\) on its epic, .*, parked: epic e\.md \(planner\), 2 stories merged/);
+      assert.match(runnerLine(s), /, at s-run \(P2 of ~3 \(rest\)\), parked \(planner\) on its epic, .*, parked: epic e\.md \(planner\), 2 stories merged/);
     });
 
     it("shows a story both parked and stopped in the stops and in the parked list", () => {
@@ -276,7 +276,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.stories[1]!.park, { on: "story", park: PLANNER });
       assert.deepEqual(s.stops, [{ id: "s-stop", reason: "a failed check" }]);
       assert.deepEqual(s.parked, [{ id: "s-stop", on: "story", park: PLANNER }]);
-      assert.match(runnerLine(s), /, at s-stop \(stopped at starting\), parked \(planner\), parked: s-stop \(planner\), /);
+      assert.match(runnerLine(s), /, at s-stop \(stopped at taking up\), parked \(planner\), parked: s-stop \(planner\), /);
     });
 
     it("shows a held slot, and the workers line when parallel is 2", () => {

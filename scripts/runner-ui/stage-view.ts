@@ -19,7 +19,8 @@ export type CardSlot = {
   status: string | null;
   step: EndStep | null;
   phase: string | null;
-  phases: readonly string[];
+  size: number | null;
+  cap: number | null;
   rest: boolean;
   stop: Stop | null;
   park?: CardPark | null | undefined;
@@ -68,10 +69,10 @@ export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
 
 /**
  * A slot's stage: an `idle` story is under way with no slot (a `no slot` card), and `running` says whether a local
- * runner runs. A running phase reads as its place in the plan, `2 / 4`.
+ * runner runs. A running phase reads against the story's size and the phase cap, `P2 of ~3` (`storyStage`).
  */
 export function slotStage(slot: CardSlot, idle: boolean, running: boolean): Stage {
-  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, phases: slot.phases, rest: slot.rest, stop: slot.stop, park: slot.park, held: slot.held, idle, running, cloud: false });
+  return storyStage({ status: slot.status, step: slot.step, phase: slot.phase, size: slot.size, cap: slot.cap, rest: slot.rest, stop: slot.stop, park: slot.park, held: slot.held, idle, running, cloud: false });
 }
 
 /**
@@ -115,7 +116,7 @@ export function unitsText(units: { running: number; kb: number }): string {
  * park, stop and hold read as on its card (`slotStage`), and a cloud story's park as on its cloud card.
  */
 export function liveStage(live: LiveStory): Stage {
-  return storyStage({ status: live.status, step: live.step, phase: live.phase, phases: live.phases, rest: live.rest, stop: live.stop, park: live.park, held: live.held, idle: false, running: true, cloud: live.cloud });
+  return storyStage({ status: live.status, step: live.step, phase: live.phase, size: live.size, cap: live.cap, rest: live.rest, stop: live.stop, park: live.park, held: live.held, idle: false, running: true, cloud: live.cloud });
 }
 
 /**

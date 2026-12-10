@@ -47,7 +47,8 @@ type RunnerSlot = {
   status: string | null;
   step: EndStep | null;
   phase: string | null;
-  phases: string[];
+  size: number | null;
+  cap: number;
   rest: boolean;
   stop: Stop | null;
   held: { by: string; paths: string[] } | null;
@@ -958,7 +959,7 @@ function renderBacklog(view: BacklogView): void {
     table.append(el("tr", undefined, ...heads.map((h) => el("th", undefined, h))));
     for (const story of item.stories) {
       // A story under way takes its status from the runner's status, polled more often than the backlog; a cloud
-      // story's is its branch's as the watcher last read it. Its stage word gives its phase, `2 / 4`.
+      // story's is its branch's as the watcher last read it. Its stage word gives its phase, `P2 of ~3`.
       const live = slots.find((slot) => slot.id === story.id) ?? null;
       // A story under way shows its stage word, titled with its file's status; any other its file's status. A held
       // cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.

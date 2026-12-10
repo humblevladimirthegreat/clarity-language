@@ -325,6 +325,11 @@ export function writeAtomic(file: string, text: string): void {
   renameSync(temp, file);
 }
 
+/** The phase cap a settings file read (`readSettings`) gives: its `phaseCap`, else the default for no file, a refused file or no key. */
+export function phaseCapOf(read: RunnerSettings | string | null): number {
+  return typeof read === "string" ? DEFAULT_PHASE_CAP : (read?.phaseCap ?? DEFAULT_PHASE_CAP);
+}
+
 /** The settings file's text at `file`, parsed; null when there is no file. */
 export function readSettings(file: string): RunnerSettings | string | null {
   return existsSync(file) ? parseSettings(readFileSync(file, "utf8")) : null;

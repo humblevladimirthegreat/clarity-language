@@ -391,11 +391,11 @@ describe("run-queue status", () => {
     checkout();
     put(lone("f", { status: "finishing", priority: 3 }), { phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] });
     put(lone("r", { status: "running", priority: 4 }), { phases: ["P1", "P2"], phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    put(lone("q", { status: "running", priority: 5 }), { phases: ["P1", "P2", "P3"], phase: "P3", rest: true });
+    put(lone("q", { status: "running", priority: 5, size: 4 }), { phases: ["P1", "P2", "P3"], phase: "P3", rest: true });
     const lines = statusLines(load(), noLedger());
     assert.deepEqual(
       lines.filter((l) => /^ {2}[frq]:/.test(l)),
-      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 (rest); blocked status running"],
+      ["  f: retro; blocked status finishing", "  r: stopped at P2: the verify failed; blocked status running", "  q: P3 of ~4 (rest); blocked status running"],
     );
   });
 

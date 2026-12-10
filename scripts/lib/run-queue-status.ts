@@ -8,7 +8,7 @@ import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type St
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
-import { readSettings, settingsPath } from "./run-queue-settings.ts";
+import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -276,13 +276,13 @@ function endStep(story: Story, state: StoryState, skipRetro: boolean): EndStep |
  * `step`) and any stop's reason; any other by its status, phase and any stop. A park on the story follows the stop as
  * `, parked (<by>[, phase <p>])`. A story not done that carries `skipRetro` ends with ` (no retro)`.
  */
-function storyLine(s: BacklogStoryView, step: EndStep | null): string {
+function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): string {
   const parked = s.park ? `, ${parkHead(s.park)}` : "";
   const noRetro = s.skipRetro && s.status !== "done" ? " (no retro)" : "";
   const ready = `; ${s.ready ? "ready" : `blocked ${s.blocks.join("; ")}`}${noRetro}`;
   if (underWay(s.status)) {
     // A lifted park reads `goes on at <phase>`: the runner's next pick, in this launch or the next, takes it up.
-    const stage = storyStage({ status: s.status, step, phase: s.phase, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
+    const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
   }
   const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
@@ -302,6 +302,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   const out: string[] = [];
   const read = readSettings(settingsPath(backlog.root));
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
+  const cap = phaseCapOf(read);
   const stories = new Map(backlog.stories.map((s) => [s.id, s]));
   const step = (id: string): EndStep | null => {
     const story = stories.get(id);
@@ -318,7 +319,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
     out.push(item.kind === "epic" ? epicHead : `story ${item.name} (${p(item.priority)})${notReady ? `:${notReady.slice(1)}` : ""}`);
     if (item.park) out.push(...decisionLines(item.park, "    "));
     for (const s of item.stories) {
-      out.push(storyLine(s, step(s.id)));
+      out.push(storyLine(s, step(s.id), cap));
       if (s.park) out.push(...decisionLines(s.park, "    "));
     }
   }

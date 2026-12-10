@@ -45,7 +45,8 @@ export type LiveSource = {
     status: string | null;
     step: EndStep | null;
     phase: string | null;
-    phases?: readonly string[] | undefined;
+    size?: number | null | undefined;
+    cap?: number | null | undefined;
     rest: boolean;
     stop: LiveStop | null;
     held: LiveHold | null;
@@ -149,7 +150,7 @@ export type LiveHold = { by: string; paths: readonly string[] };
 /**
  * A story under way as the backlog shows it: in a local slot, with its slot's stop and hold, or in the cloud with
  * `status`, `step` and `phase` as its branch last read (and no `stop` or `held`: a cloud story under way has neither).
- * `step` is the end step a `finishing` story goes on at, and `phases` a local story's plan phases, when known. `park` is
+ * `step` is the end step a `finishing` story goes on at, and `size` and `cap` a local story's forecast in phases and the phase cap, when known. `park` is
  * the park it waits on: a slot's (its own or its epic's), or a cloud record's.
  */
 export type LiveStory = {
@@ -157,7 +158,8 @@ export type LiveStory = {
   status: string | null;
   step: EndStep | null;
   phase: string | null;
-  phases?: readonly string[] | undefined;
+  size?: number | null | undefined;
+  cap?: number | null | undefined;
   rest: boolean;
   stop: LiveStop | null;
   held: LiveHold | null;
@@ -172,7 +174,7 @@ export type LiveStory = {
  */
 export function liveStories(status: LiveSource | null): LiveStory[] {
   const slots = status?.running ? status.stories : [];
-  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, phases: s.phases, rest: s.rest, stop: s.stop, held: s.held, park: s.park ?? null, cloud: false }));
+  const local = slots.map((s) => ({ id: s.id, status: s.status, step: s.step, phase: s.phase, size: s.size, cap: s.cap, rest: s.rest, stop: s.stop, held: s.held, park: s.park ?? null, cloud: false }));
   const cloud = (status?.cloud ?? [])
     .filter((r) => effectiveStop(r) === null && !r.held)
     .map((r) => ({

@@ -10,26 +10,36 @@ function input(over: Partial<StageInput>): StageInput {
 
 describe("storyStage", () => {
   const cases: [string, Partial<StageInput>, Stage][] = [
-    ["a todo story being planned", { status: "todo" }, { word: "planning", tone: null, title: "status: todo" }],
-    ["a planned story before its first phase", { status: "planned" }, { word: "starting", tone: null, title: "status: planned" }],
+    ["a todo story being taken up", { status: "todo" }, { word: "taking up", tone: "ok", title: "status: todo" }],
+    ["a planned story before its first phase", { status: "planned" }, { word: "taking up", tone: "ok", title: "status: planned" }],
     [
       "a planned story held for another",
       { status: "planned", held: { by: "s-other", paths: ["a.ts", "b.ts"] } },
       { word: "held", tone: "warn", title: "status: planned; held for s-other: a.ts, b.ts" },
     ],
-    ["a running story at its phase", { status: "running", phase: "P2" }, { word: "P2", tone: "ok", title: "status: running" }],
+    ["a running story at its phase, with no size", { status: "running", phase: "P2" }, { word: "P2", tone: "ok", title: "status: running" }],
+    ["a running story at its first phase, which maps it", { status: "running", phase: "1", size: 3 }, { word: "P1 mapping", tone: "ok", title: "status: running" }],
+    ["a running story within its size", { status: "running", phase: "2", size: 3 }, { word: "P2 of ~3", tone: "ok", title: "status: running" }],
+    ["a running story at its size", { status: "running", phase: "3", size: 3, cap: 6 }, { word: "P3 of ~3", tone: "ok", title: "status: running" }],
+    ["a running story past its size", { status: "running", phase: "4", size: 3, cap: 6 }, { word: "P4, sized 3", tone: "warn", title: "status: running" }],
+    ["a running story at the phase cap", { status: "running", phase: "6", size: 3, cap: 6 }, { word: "P6, cap 6", tone: "warn", title: "status: running" }],
+    ["a running story within its size at the phase cap", { status: "running", phase: "2", size: 4, cap: 2 }, { word: "P2, cap 2", tone: "warn", title: "status: running" }],
+    ["a running story with no phase yet", { status: "running", phase: null }, { word: "taking up", tone: "ok", title: "status: running" }],
     ["a running story at a phase stored as a bare number", { status: "running", phase: "2" }, { word: "P2", tone: "ok", title: "status: running" }],
     [
       "an idle running story at a phase stored as a bare number",
       { status: "running", phase: "2", idle: true },
       { word: "goes on at P2", tone: "warn", title: "status: running" },
     ],
+    ["an idle planned story before its first phase", { status: "planned", idle: true }, { word: "goes on at P1", tone: "warn", title: "status: planned" }],
     ["a running story resting after its phase", { status: "running", phase: "P2", rest: true }, { word: "P2 (rest)", tone: "ok", title: "status: running" }],
+    ["a sized story resting after its phase", { status: "running", phase: "2", size: 3, rest: true }, { word: "P2 of ~3 (rest)", tone: "ok", title: "status: running" }],
     ["a finishing story at its audit", { status: "finishing", step: "audit" }, { word: "auditing", tone: "ok", title: "status: finishing" }],
     ["a finishing story at its retro", { status: "finishing", step: "retro" }, { word: "retro", tone: "ok", title: "status: finishing" }],
     ["a finishing story at its optimize", { status: "finishing", step: "optimize" }, { word: "optimizing", tone: "ok", title: "status: finishing" }],
     ["a finishing story at its merge", { status: "finishing", step: "merge" }, { word: "merging", tone: "ok", title: "status: finishing" }],
     ["a running story stopped", { status: "running", phase: "P2", stop: { reason: "phase P2 failed" } }, { word: "stopped at P2", tone: "warn", title: "status: running" }],
+    ["a sized story stopped at its first phase", { status: "running", phase: "1", size: 3, stop: { reason: "phase 1 failed" } }, { word: "stopped at P1", tone: "warn", title: "status: running" }],
     [
       "a finishing story stopped",
       { status: "finishing", step: "retro", stop: { reason: "phase P2 failed" } },
@@ -45,7 +55,7 @@ describe("storyStage", () => {
       { status: "running", phase: "P2", rest: true, park: { decisions: [{}] } },
       { word: "parked at P2", tone: "warn", title: "status: running" },
     ],
-    ["a story parked by its planner", { status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at planning", tone: "warn", title: "status: todo" }],
+    ["a story parked at its take-up", { status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at taking up", tone: "warn", title: "status: todo" }],
     [
       "a story both parked and stopped",
       { status: "running", phase: "P2", park: { decisions: [{}] }, stop: { reason: "phase P2 failed" } },
@@ -54,7 +64,7 @@ describe("storyStage", () => {
     [
       "a parked story held for another",
       { status: "planned", park: { decisions: [{}] }, held: { by: "s-other", paths: ["a.ts"] } },
-      { word: "parked at starting", tone: "warn", title: "status: planned; held for s-other: a.ts" },
+      { word: "parked at taking up", tone: "warn", title: "status: planned; held for s-other: a.ts" },
     ],
     [
       "an idle story while the runner runs",

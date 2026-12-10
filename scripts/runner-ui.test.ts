@@ -1042,7 +1042,7 @@ describe("runner-ui page", () => {
   });
 
   it("marks a slot's story flagged to reload the runner while it is under way", () => {
-    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, reload: true };
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, reload: true };
     assert.deepEqual(reloadMark(slot), { text: "reload", title: "Reloads the runner after it merges" });
     assert.deepEqual(reloadMark({ ...slot, status: "finishing" }), { text: "reload", title: "Reloads the runner after it merges" });
     assert.equal(reloadMark({ ...slot, reload: false }), null);
@@ -1086,7 +1086,8 @@ describe("runner-ui page", () => {
       status: "finishing",
       step: "retro",
       phase: "P2",
-      phases: ["P1", "P2"],
+      size: 2,
+      cap: 6,
       rest: false,
       stop: null,
       held: null,
@@ -1095,9 +1096,10 @@ describe("runner-ui page", () => {
     assert.deepEqual(card.stage, { word: "retro", tone: "ok", title: "status: finishing" });
     assert.deepEqual(card.rows.map(([name]) => name), ["epic"]);
     const running = storyCardView({ ...slot, status: "running" }, false, true).stage.word;
-    assert.equal(running, "2 / 2");
-    assert.equal(storyCardView({ ...slot, status: "running", rest: true, phases: ["P1", "P2", "P3"] }, false, true).stage.word, "2 / 3 (rest)");
-    assert.equal(storyCardView({ ...slot, status: "running", phases: [] }, false, true).stage.word, "P2");
+    assert.equal(running, "P2 of ~2");
+    assert.equal(storyCardView({ ...slot, status: "running", rest: true, size: 3 }, false, true).stage.word, "P2 of ~3 (rest)");
+    assert.equal(storyCardView({ ...slot, status: "running", size: null }, false, true).stage.word, "P2");
+    assert.deepEqual(storyCardView({ ...slot, status: "running", size: 1 }, false, true).stage.tone, "warn");
     assert.ok(card.rows.every(([, parts]) => parts.every((p) => !p.text.includes("finishing"))), "no row holds the file's status");
     const idle = storyCardView(slot, true, false).stage;
     assert.deepEqual([idle.word, idle.tone], ["goes on at retro on the next launch", "warn"]);
@@ -1129,23 +1131,23 @@ describe("runner-ui page", () => {
     assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^stopped/, "with no park, a stop like any other");
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
     assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
-    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", phases: ["P1"], rest: false, stop: null, held: null, park };
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park };
     const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
     assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^parked/);
   });
 
   it("shows a park in a row of its own with its decision count, apart from the stop", () => {
-    const slot: CardSlot = { epic: "e", status: "running", step: null, phase: "P2", phases: ["P1", "P2"], rest: false, stop: null, held: null };
+    const slot: CardSlot = { epic: "e", status: "running", step: null, phase: "P2", size: 2, cap: 6, rest: false, stop: null, held: null };
     const answer = { text: "yes", accepted: true, at: "2026-12-10T10:00:00Z" };
     const parked = storyCardView({ ...slot, park: { decisions: [{}, { answer }] } }, false, true);
-    assert.equal(parked.stage.word, "parked at 2 / 2");
+    assert.equal(parked.stage.word, "parked at P2");
     assert.deepEqual(parked.rows, [
       ["epic", [{ text: "e" }]],
       ["park", [{ text: "2 decisions, 1 answered", tone: "warn" }]],
     ]);
     const stop = { reason: "verify failed" };
     const both = storyCardView({ ...slot, park: { decisions: [{}] }, stop }, false, true);
-    assert.equal(both.stage.word, "parked and stopped at 2 / 2");
+    assert.equal(both.stage.word, "parked and stopped at P2");
     assert.deepEqual(both.rows.slice(1), [
       ["park", [{ text: "1 decision", tone: "warn" }]],
       ["stop", [{ text: "verify failed", tone: "warn" }]],
@@ -1160,7 +1162,8 @@ describe("runner-ui page", () => {
       status: "running",
       step: null,
       phase: "P2",
-      phases: ["P1", "P2"],
+      size: 2,
+      cap: 6,
       rest: false,
       stop: null,
       held: null,
@@ -1169,7 +1172,7 @@ describe("runner-ui page", () => {
     const stopped = { ...slot, stop: { reason: "verify failed" } };
     const held = { ...slot, held: { by: "sib", paths: ["src/a.ts"] } };
     for (const [one, word] of [
-      [stopped, "stopped at 2 / 2"],
+      [stopped, "stopped at P2"],
       [held, "held"],
     ] as const) {
       const card = storyCardView(one, false, true).stage;
