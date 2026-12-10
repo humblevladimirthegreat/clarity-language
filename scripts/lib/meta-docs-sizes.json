@@ -20,7 +20,7 @@
     "docs/meta/parser-pipeline.md": 1650,
     "docs/meta/procedures/backlog.md": 8100,
     "docs/meta/procedures/cheat-sheets.md": 2200,
-    "docs/meta/procedures/cloud-runs.md": 4200,
+    "docs/meta/procedures/cloud-runs.md": 4850,
     "docs/meta/procedures/conducting.md": 18600,
     "docs/meta/procedures/drill-generation.md": 20900,
     "docs/meta/procedures/english-helper-eval.md": 850,
@@ -29,7 +29,7 @@
     "docs/meta/procedures/lexicon.md": 8400,
     "docs/meta/procedures/optimizations.md": 6450,
     "docs/meta/procedures/planning.md": 8450,
-    "docs/meta/procedures/queues.md": 18350,
+    "docs/meta/procedures/queues.md": 19100,
     "docs/meta/procedures/read-ageben.md": 2300,
     "docs/meta/procedures/restructure-sittings.md": 1450,
     "docs/meta/procedures/retie.md": 2900,
@@ -44,7 +44,7 @@
   },
   "sections": {
     "AGENTS.md": {
-      "## Tooling notes": 1928,
+      "## Tooling notes": 1926,
       "### Grammar (learner-facing, `docs/grammar/`)": 2218
     },
     "docs/meta/procedures/drill-generation.md": {
