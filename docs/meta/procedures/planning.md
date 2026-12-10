@@ -171,17 +171,12 @@ A phase's wave holds at most the machine's **unit cap**: the `MAX_WORKERS` envir
 
 A runner with `parallel` above `1` ([the settings file](queues.md#the-settings-file)) runs up to 5 stories at once and gives each the whole cap, so the machine may run that many phases' scoped checks at once, but still no more than `HEAVY_SLOTS` full verifies. It logs that worst case; lowering `MAX_WORKERS` in `.env` is the lever when memory is short, and the `HEAVY_SLOTS` environment variable caps the full verifies.
 
-| Machine | Cap | Why |
-|---------|-----|-----|
-| Cloud | 4 | One full verify and four scoped checks at once fit its memory. |
-| Desktop | 8 | One full verify, since `HEAVY_SLOTS` 1 allows one across the machine, plus a scoped check per unit of each phase under way; an estimate, not measured. |
-
-Set it in the main checkout's `.env` (`.env.example` shows the line), or in the environment, which wins. The tools read the main checkout's `.env` from a run or unit worktree too, since a worktree has none of its own. A plan is sized to the cap where it is planned and checked against the cap where it runs:
+The default is 4: one full verify and four scoped checks at once fit the cloud's memory. A machine with more memory raises it. Set it in the main checkout's `.env` (`.env.example` shows the line), or in the environment, which wins. The tools read the main checkout's `.env` from a run or unit worktree too, since a worktree has none of its own. A plan is sized to the cap where it is planned and checked against the cap where it runs:
 
 - `npm run run-queue` tells its planner the cap, and its plan check sends a plan with a phase over it back to the planner.
 - `run-queue` before each phase, `npm run conduct`, and `npm run brief -- PLAN --phase ID` each refuse a phase over the cap and name it.
 
-So a plan with a phase of eight, made on the desktop, stops in the cloud: run it where the cap allows it, or replan the phase.
+So a plan sized on a machine with a higher cap stops on one with a lower cap, such as the cloud at the default: run it where the cap allows it, or replan the phase.
 
 ## Where the tokens go
 <!-- when: task=size-phases -->
