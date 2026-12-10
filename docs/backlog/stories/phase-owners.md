@@ -81,15 +81,15 @@ A `PostToolUse` hook reads the session's context size (input plus cache read plu
 - **Carryovers.** The planner's carryover story goes away; a story too big for the cap parks instead.
 - **Cloud runs.** `npm run run-story` follows the same loop.
 
-## 7. Prices and forecasts
+## 7. The ceiling
 
-- **Phase price:** the calculated points of one phase owner's session, its subagents included, learned per model from the phase lines of `full-runs.jsonl` (the last 20 phases of that model), as `calculated-points` learns its prices now. With no history, $10 a phase. The per-unit and per-conductor prices retire; the per-phase price replaces both, and older lines still read.
+- **No phase price.** The runner forecasts no phase cost: the per-unit and per-conductor prices retire, and no per-phase price replaces them. Older lines still read.
 - **`size`** is the forecast in phases, as every story's already is; `backlog.md`'s wording (*the forecast in units*, from `calculated-points`) goes back to phases, and refinement compares it with the phases run.
-- **Plan budget check:** the story's `size` × the phase price, in place of the plan's phases. **Phase budget check:** one phase price before each phase.
+- **The ceiling is the only budget check:** before each phase, a story's first included, the runner reads the window and starts the phase only while the reading is below the ceiling; at or past it, the story stops with the window's message, as the window stop does now. It predicts nothing, neither a story's `size` × a price nor one phase's price, and counts no other slot's forecast; a phase already running finishes, so a run can pass the ceiling by what its running phases spend. `size` stays the forecast refinement compares with the phases run, and no check reads it.
 
 ## 8. What goes
 
-`planner.md`, `conductor.md`, the plan format of `planning.md` (units, waves, agent lines, **May edit**), `scripts/lib/plan-check.ts`, `scripts/lib/brief-plan.ts`, per-unit briefs in `scripts/brief.ts` (its tag matching moves to the hook of part 5), the unit cap in planning and the plan check (`scripts/lib/unit-cap.ts` keeps only the leaf cap), the runner's over-cap stop, the small-story path, and the unit and conductor prices. Old plans, phase reports and `full-runs.jsonl` lines stay readable by `run-stats`, `token-report` and the retro.
+`planner.md`, `conductor.md`, the plan format of `planning.md` (units, waves, agent lines, **May edit**), `scripts/lib/plan-check.ts`, `scripts/lib/brief-plan.ts`, per-unit briefs in `scripts/brief.ts` (its tag matching moves to the hook of part 5), the unit cap in planning and the plan check (`scripts/lib/unit-cap.ts` keeps only the leaf cap), the runner's over-cap stop, the small-story path, the unit and conductor prices, and the phase price with the plan and phase budget checks' forecasts. Old plans, phase reports and `full-runs.jsonl` lines stay readable by `run-stats`, `token-report` and the retro.
 
 ## 9. Interactive work
 
@@ -103,9 +103,10 @@ A `PostToolUse` hook reads the session's context size (input plus cache read plu
 
 ## Definition of Done
 
-- `npm test` passes, with tests for: the handoff check (each section, every Done item held or left, closed and open paths); the context hook firing once at the threshold and not for leaves; the edit-time hook delivering a tagged section once per session and the store warning on a schema edit; the runner running phases until Done, resuming once on a failed handoff, and parking at the phase cap; a story done in one phase skipping its retro; the phase price learned per model with its default; the plan and phase budget checks from `size` and the phase price; a settings file with `planner` loading; and old plans and lines still reading in `run-stats`.
+- `npm test` passes, with tests for: the handoff check (each section, every Done item held or left, closed and open paths); the context hook firing once at the threshold and not for leaves; the edit-time hook delivering a tagged section once per session and the store warning on a schema edit; the runner running phases until Done, resuming once on a failed handoff, and parking at the phase cap; a story done in one phase skipping its retro; a settings file with `planner` loading; and old plans and lines still reading in `run-stats`.
 - `planner.md` and `conductor.md` are gone, and nothing in `scripts/`, `.claude/` or `docs/meta/` names them as live roles.
 - `planning.md`, `conducting.md`, `runs.md`, `queues.md`, `cloud-runs.md`, `backlog.md` (the `size` field) and `AGENTS.md`'s rows for plans, procedures and unit worktrees describe phase owners and the handoff, and no longer describe planners, conductors, waves or the unit cap.
 - `npm test` also has tests for: the runner failing a handed-off phase on a failing `npm test` or on a new verify error in a closed file, resuming it once, then stopping the story; and the context threshold's default of 200k, shared by `contextThreshold` and `count-calls.mjs`. `phase-owner.md` carries part 1's wording as revised here (cluster sizes, and handing off rather than starting a cluster that would pass the threshold).
+- `npm test` has tests for the ceiling check: a phase, a story's first included, starts while the window reading is below the ceiling and stops the story at or past it, with no forecast of its cost. No phase price is left in `scripts/` (`phasePrice`, `PHASE_WINDOW`, `DEFAULT_PHASE_USD`, the plan and phase budget checks' forecasts, other slots' forecasts), and `queues.md`, `runs.md` and `planning.md` describe the ceiling check in their place.
 
 **After it lands:** the story is `reload`, so the next story the runner takes is the first under the new loop. Its retro reports the file-closure measure and the cost against this story's figures.
