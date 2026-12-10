@@ -396,7 +396,7 @@ On `/h/`, `-l` measures the margin (`hrawul` a tiny amount over, `hruwul` a tiny
 
 ### Zero and hyperbole {#zero-hyperbole}
 
-Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, it is zero measured to that place, or with `ru` a residue too small for that place to show. A nonzero mantissa with a digitless exponent is a joke size.
+Mantissa `0` with a digitless exponent is a strong zero. With exponent digits, it is zero measured to the exponent's place, or with `ru` a residue too small for that place to show. A nonzero mantissa with a digitless exponent is a joke size.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |

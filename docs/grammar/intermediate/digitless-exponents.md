@@ -267,7 +267,7 @@ A number with no exponent is always the ones place: `gragel` is 3. `Ne0` is the 
 >
 > "There are three cats."
 
-When you do write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
+When you write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
 
 ### *Hundreds*, *thousands*: a size without a count {#bare-oom}
 <a id="bare-oom-bands"></a>

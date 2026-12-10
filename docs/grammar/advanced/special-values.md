@@ -418,7 +418,7 @@ The second is the stronger statement: an absolute zero, a total null. The marker
 
 The exponent says at what scale, with `wa` at the far end and `wu` at the near end, as [on the special values](#special-values). Digitless `wa` is total. Digitless `wu` is at the scale of the seed or grain, so `gramowul` is a sterile amount, empty at the seed, and `grumowul` is a micro-residue. Soft, named, and resume endings (`~` / `@` / `=`) work as on the other special values.
 
-An exponent with digits is a place, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10^K place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
+An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10^K place: `grawubayamol` (`g+0e-1`) is zero to the tenths, and `g+0e-2` zero to the hundredths. With `ru`, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 
@@ -465,7 +465,7 @@ In shorthand, the zeros as acts and as times are these:
 - `h+0e` *zero times, totally*: it annihilates the repetition. `h-0e` is *with an irreducible residual repetition*.
 - `h+0e-` frames the repetition as sterile, null at the grain.
 
-The ones band, and `Ne0`, a number with its ones place written out, work as verb, adverb, interjection, and discourse in the ordinary way (`vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost sterilize*, …).
+The ones band works as verb, adverb, interjection, and discourse in the ordinary way, and so does `Ne0`, a number with its ones place written out (`vrawamol`, `h+3e0`, …): [A size without a count](/digitless-exponents#bare-oom-bands). Soft `-m` hedges the zero forms (*almost annihilate*, *almost sterilize*, …).
 
 #### Number as interjection {#zero-exponent-number-as-interjection}
 
