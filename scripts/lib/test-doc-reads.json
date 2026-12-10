@@ -233,7 +233,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "683483d3daa4",
+    "hash": "a4675e3bc0c9",
     "reads": []
   },
   "scripts/hooks/fable-override.test.ts": {
@@ -360,7 +360,7 @@
     "reads": []
   },
   "scripts/lib/backlog-refine.test.ts": {
-    "hash": "df4a4098f7dc",
+    "hash": "7bb4ed88ea29",
     "reads": []
   },
   "scripts/lib/backlog-snapshot.test.ts": {
@@ -1058,7 +1058,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "046e5d348322",
+    "hash": "9bf52ee6e101",
     "reads": []
   },
   "scripts/lib/run-queue-blocked.test.ts": {
@@ -1133,7 +1133,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "336fcf552d48",
+    "hash": "5c82a6e9cee6",
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
@@ -1145,7 +1145,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-state.test.ts": {
-    "hash": "3a9694239ece",
+    "hash": "b8e9419e9687",
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
@@ -1244,6 +1244,10 @@
     "hash": "46baa9af32af",
     "reads": []
   },
+  "scripts/lib/step-readings.test.ts": {
+    "hash": "d49b27c294f0",
+    "reads": []
+  },
   "scripts/lib/story-stage.test.ts": {
     "hash": "b630a6dd37fc",
     "reads": []
@@ -1281,7 +1285,7 @@
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "89e9597a44cd",
+    "hash": "708741973212",
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
@@ -1531,7 +1535,7 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "f38a18c3ec36",
+    "hash": "bbc2d1abdbcd",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
@@ -1559,7 +1563,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "44ef6cb1cbc0",
+    "hash": "1e231bc725e2",
     "reads": []
   },
   "scripts/run-story.test.ts": {
