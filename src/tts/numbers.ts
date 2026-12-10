@@ -18,7 +18,7 @@ export function markerToSpeech(marker: NumberMarker): string {
   if (marker === "-" || marker === "ru") return "ru";
   if (marker === "#" || marker === "ro") return "ro";
   if (marker === "#-" || marker === "ruo") return "ruo";
-  if (marker === "#_" || marker === "rue") return "rue";
+  if (marker === "_-" || marker === "rue") return "rue";
   if (marker === "+-" || marker === "rua") return "rua";
   return "re";
 }

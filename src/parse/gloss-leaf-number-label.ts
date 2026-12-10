@@ -12,7 +12,7 @@ const MARKER_SPEECH: Record<string, string> = {
   "-": "ru",
   "#": "ro",
   "#-": "ruo",
-  "#_": "rue",
+  "_-": "rue",
   "+-": "rua",
   _: "re",
   "_#": "roe",
@@ -43,10 +43,10 @@ const NAMED_NUMBER: Record<string, string> = {
   "some-rank": "#",
   "some-rank-from-end": "#-",
   "some-label": "_",
-  "negative-label": "#_",
+  "negative-label": "_-",
   "plus-minus-bound": "+-",
   // A bare `rue` / `rua` glosses as its marker (no page gives it a reading).
-  "#_": "#_",
+  "_-": "_-",
   "+-": "+-",
   "start-place": "#e-",
   "starting-with": "#e-",
@@ -78,7 +78,7 @@ function hyperboleNumber(label: string): Written | undefined {
 const bodyOf = (label: string): string => label.replace(/yo$/, "%").replace(/yu$/, "%*");
 
 const markerOf = (text: string): Written => {
-  const marker = ["#-", "#_", "+-", "_#", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
+  const marker = ["#-", "_-", "+-", "_#", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
   return { marker, body: text.slice(marker.length) };
 };
 
@@ -102,17 +102,18 @@ function writtenNumbers(label: string, pos: string): Written[] {
   if (fromEnd) return [{ marker: "#-", body: fromEnd[1]! }];
   const prefixed = label.match(/^(negative-label|plus-minus|minus|divided-by)-(.+)$/);
   if (prefixed) {
-    const marker = { "negative-label": "#_", "plus-minus": "+-", minus: "-", "divided-by": "-" }[prefixed[1]!]!;
+    const marker = { "negative-label": "_-", "plus-minus": "+-", minus: "-", "divided-by": "-" }[prefixed[1]!]!;
     return [{ marker, body: bodyOf(prefixed[2]!) }];
   }
-  // A calendar date (digit-strings.md#time: `_#22,7`, *22 July*; `_#` alone with no digits), then a code.
+  // A calendar date (digit-strings.md#time: `_#22,7`, *22 July*; `_#` alone with no digits), then a code; a code never
+  // starts with `-`, so `_--e-` is the negative label's fallback below.
   const date = label.match(/^_#(.*)$/);
   if (date) return [{ marker: "_#", body: date[1]! }];
-  const code = label.match(/^_(.+)$/);
+  const code = label.match(/^_(?!-)(.+)$/);
   if (code) return [{ marker: "_", body: code[1]! }];
   // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `#--1e0`, `+--e-`); a
   // two-letter marker first, so `+--e-` is `rua` with `e-`.
-  const joined = label.match(/^(#_|\+-|#-|[#+-])-(.+)$/);
+  const joined = label.match(/^(_-|\+-|#-|[#+-])-(.+)$/);
   if (joined) return [{ marker: joined[1]!, body: bodyOf(joined[2]!) }];
   if (/^\d[\d.,e%-]*(?:yo|yu)?$/.test(label)) return [{ marker: "+", body: bodyOf(label) }];
   return [];

@@ -31,7 +31,7 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
       ["a label, code unnamed", "_"],
       ["a label", "_1"],
       ["a label, groups", "_12,3"],
-      ["a negative label", "#_1"],
+      ["a negative label", "_-1"],
       ["hyperbole", "+1e"],
       ["hyperbole, tiny", "+1e-"],
       ["hyperbole, a rank", "#1e"],

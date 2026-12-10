@@ -10,7 +10,7 @@
  * - `#` (`ro`): a **rank** from the start; more groups are ranks within ranks (`g#2,3`, digitless-exponents.md#group-separator).
  * - `#-` (`ruo`): a rank from the end (stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo).
  * - `_` (`re`): a **code**, read digit by digit; unsigned. A calendar ordinal is a code too (digit-strings.md#time).
- * A digitless word, a digitless exponent, a negative label (`#_`) or an error bound (`+-`, stacked-markers.md#stacked-markers)
+ * A digitless word, a digitless exponent, a negative label (`_-`) or an error bound (`+-`, stacked-markers.md#stacked-markers)
  * has no value here: such words compare by their stem only.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";

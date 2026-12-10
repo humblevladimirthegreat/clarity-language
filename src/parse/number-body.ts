@@ -9,7 +9,7 @@ import type { LexWord, NumberStem } from "./types.js";
 export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** A number marker as a body's `markers` spell it: a written marker by its spoken syllable (`#` is `ro`, `#-` is `ruo`). */
-const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "#_": "rue", "+-": "rua" };
+const SPOKEN_MARKER: Partial<Record<string, string>> = { "+": "ra", "-": "ru", "#": "ro", "_": "re", "#-": "ruo", "_-": "rue", "+-": "rua" };
 
 /** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
 export function bodyStem(word: LexWord): NumberStem | undefined {

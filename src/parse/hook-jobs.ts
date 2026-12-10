@@ -35,7 +35,7 @@ export const SPAN_ENDPOINT_KIND: Record<string, string> = {
   _: "label",
   re: "label",
   roe: "label",
-  "#_": "label",
+  "_-": "label",
   rue: "label",
 };
 

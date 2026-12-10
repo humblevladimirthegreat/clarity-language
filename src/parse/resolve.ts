@@ -146,7 +146,7 @@ export function numberMarkerIdentity(marker: NumberMarker): string {
   if (marker === "-" || marker === "ru") return "scalarNeg";
   if (marker === "#" || marker === "ro") return "ordinalFwd";
   if (marker === "#-" || marker === "ruo") return "ordinalEnd";
-  if (marker === "#_" || marker === "rue") return "negativeLabel";
+  if (marker === "_-" || marker === "rue") return "negativeLabel";
   if (marker === "+-" || marker === "rua") return "errorBound";
   return "label";
 }

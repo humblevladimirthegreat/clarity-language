@@ -37,12 +37,12 @@ const KEEPS: readonly (readonly [string, RegExp])[] = [
   ["multi-", /^\+$/],
   ["thousands of", /^\+e\d+$/],
   // A mantissa, then `e` with no digits after it, under any sign.
-  ["hyperbole", /^(?:\+|-|#|#-|_|#_)[1-9]\d*e-?$/],
+  ["hyperbole", /^(?:\+|-|#|#-|_-|_)[1-9]\d*e-?$/],
   ["a part count", new RegExp(String.raw`^\+${DIGITS}(?:e-?\d+)?$`)],
   ["a rank", /^#\d+$/],
   ["a rank from the end", /^#-\d+$/],
   ["a label", /^_(?!#)/],
-  ["a negative label", /^#_/],
+  ["a negative label", /^_-/],
   ["the privative", new RegExp(String.raw`^-(?!0(?:e|$))${DIGITS}(?:e-?\d+)?$`)],
   ["a residue", /^-0(?:e-?\d*)?$/],
 ];

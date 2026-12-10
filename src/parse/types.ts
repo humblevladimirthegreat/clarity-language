@@ -23,7 +23,7 @@ export type Pos = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "x" | "y";
 export type Ending = "l" | "m" | "n" | "ln" | "r" | "rl" | "rm" | "rn" | "rth";
 
 /** Writing-style number marker symbols. */
-export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "#_";
+export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "_-";
 
 /** Speech-style number marker (r + V, including digraphs). */
 export type SpeechMarker = "ra" | "ru" | "re" | "rue" | "ro" | "roe" | "rua" | "ruo";

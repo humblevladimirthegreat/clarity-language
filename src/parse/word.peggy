@@ -77,7 +77,7 @@
   function writingMarkerFromSpeechV(v) {
     if (v === "oe") return "_";
     if (v === "uo") return "#-";
-    if (v === "ue") return "#_";
+    if (v === "ue") return "_-";
     if (v === "ua") return "+-";
     if (v === "a") return "+";
     if (v === "u") return "-";
@@ -399,7 +399,13 @@ WritingEndingMark
 
 // Writing-style number stem (mantissa, then exponent — opposite of speech)
 WritingNumberStem
-  = "_" "#" body:WritingNumberBody? {
+  // The marker branch comes first, so the negative label `_-` is not read as a code `_`.
+  = marker:WritingMarker body:WritingNumberBody? {
+      const stem = { marker, groups: body && body.groups ? body.groups : [] };
+      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
+      return stem;
+    }
+  / "_" "#" body:WritingNumberBody? {
       // Calendar-ordinal date (numbers.md § Time): fields read day, month, year.
       const stem = { marker: "_", calendarOrdinal: true, groups: body && body.groups ? body.groups : [] };
       if (body && body.digitlessExp) stem.digitlessExp = body.digitlessExp;
@@ -408,14 +414,9 @@ WritingNumberStem
   / "_" body:WritingCodeBody? {
       return { marker: "_", groups: body || [] };
     }
-  / marker:WritingMarker body:WritingNumberBody? {
-      const stem = { marker, groups: body && body.groups ? body.groups : [] };
-      if (body && body.digitlessExp) foldDigitlessTail(stem, body.digitlessExp);
-      return stem;
-    }
 
 WritingMarker
-  = "#_" / "+-" / "#-" / "#" / "+" / "-"
+  = "_-" / "+-" / "#-" / "#" / "+" / "-"
 
 // A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
 // always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
