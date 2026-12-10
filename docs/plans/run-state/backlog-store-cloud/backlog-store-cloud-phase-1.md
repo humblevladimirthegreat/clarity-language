@@ -1,0 +1,8 @@
+- **Outcome:** DONE
+- **Phase:** 1 of `backlog-store-cloud.md` (R1, V1, B1, G1), merged, verified, plan consolidated; next is phase 2.
+- **Commits:** 63e98046b, beb3b3155, 5cc8872cf (decision), 06600f5d5 R1, f9bc2f12f V1, 5cd851050 B1, 4f6892df3 G1, 239af1bc2, 1478f2e93 (fix), 5e24f30bb (plan)
+- **Decided by agent:** a spent entry's id is `<writer>-<n>` (medium, not flagged). Autonomous, as recommended: the branch file is a whole dump. New autonomous open decision for N1: two processes on one branch file (no lock).
+- **Checks:** `verify: PASS, 0 new, 0 resolved, 16 baseline still open (baseline only: lint ageben)`; `plan-check` ok; `lint:meta-docs` OK.
+- **Units:** 4, plus 2 extra workers.
+- **Incidents:** R1 stopped at its context cap with its scoped verify red (spent ids broke 15 exact expectations in six test files off its list); one continuation briefed. The full verify then failed on 2 tests (a store import in `backlog-commands.test.ts`; a literal version in `backlog-migrate.test.ts`); one fix worker, then green.
+- **Inefficient:** the plan missed every test that pins `spent` literally, and that only `backlog-store-*` may import the store module; scoped checks skip importers of `backlog-commands.ts`, so both surfaced late. The baseline ran before the plan-move commits (harmless warning).
