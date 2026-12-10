@@ -1062,7 +1062,7 @@ for (const field of SETTINGS_FIELDS) {
 
 form.addEventListener("submit", (event) => event.preventDefault());
 
-// Both stop buttons are toggles: pressed (the file's `stories` is 0 for Stop now, the stories under way for Stop after
+// Both stop buttons are toggles: pressed (the file's `stories` is 0 for Stop after step, the stories under way for Stop after
 // story), a press clears the cap.
 for (const button of stopButtons) {
   button.addEventListener("click", () => {

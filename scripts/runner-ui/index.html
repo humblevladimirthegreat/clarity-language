@@ -21,12 +21,12 @@
               <label>parallel <select id="parallel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
             </div>
             <div class="control-row">
-              <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop now</button>
-              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
+              <button type="button" data-stop="now" aria-pressed="false" title="Stop at the next step boundary; press again to clear">Stop after step</button>
+              <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
             </div>
             <div class="control-row">
               <button type="button" id="reload" aria-pressed="false">Reload</button>
-              <button type="button" data-stop="after-story" aria-pressed="false" title="Stop once the stories under way are done; press again to clear">Stop after story</button>
+              <label title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop">stop at <input id="stop-at" type="time" /> <span id="stop-at-label" class="muted"></span></label>
               <button type="button" id="stop-after-mark" class="stop-after-mark" aria-pressed="true" hidden></button>
               <button type="button" id="start" hidden>Start</button>
               <button type="button" id="resume" hidden>Resume</button>

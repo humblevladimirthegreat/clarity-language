@@ -101,9 +101,9 @@ export type StopButton = "now" | "after-story";
 
 /**
  * Whether a stop button shows as pressed, while a running runner's settings hold the `stories` it stands for, whatever
- * set it (a stop, the UI, a hand edit, the runner's own countdown): **Stop now** at 0, **Stop after story** at
+ * set it (a stop, the UI, a hand edit, the runner's own countdown): **Stop after step** at 0, **Stop after story** at
  * `underWay`, the stories under way (the lock's, as `--stop after-story` counts them), when that is at least 1; with
- * none under way, a 0 is **Stop now**'s alone.
+ * none under way, a 0 is **Stop after step**'s alone.
  */
 export function stopPressed(button: StopButton, running: boolean, settings: Record<string, unknown> | null, underWay: number): boolean {
   if (!running) return false;

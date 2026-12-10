@@ -1074,7 +1074,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(stopAfterBody("one", true), { name: "one", on: false });
   });
 
-  it("shows Stop now pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {
+  it("shows Stop after step pressed while a running runner's stories is 0 and Stop after story while it is the stories under way, whatever set it", () => {
     assert.equal(stopPressed("now", true, { stories: 0 }, 1), true);
     assert.equal(stopPressed("now", true, { stories: 0, ceiling: 80 }, 0), true, "a stories the countdown brought to 0 too");
     for (const settings of [{ stories: 1 }, { stories: null }, {}, null]) assert.equal(stopPressed("now", true, settings, 1), false);
@@ -1082,7 +1082,7 @@ describe("runner-ui page", () => {
     assert.equal(stopPressed("after-story", true, { stories: 1 }, 1), true, "a stories of 1 with one under way, typed or counted down, not only a press");
     assert.equal(stopPressed("after-story", true, { stories: 2 }, 2), true, "two under way in two slots");
     for (const settings of [{ stories: 0 }, { stories: 1 }, { stories: 3 }, { stories: null }, {}, null]) assert.equal(stopPressed("after-story", true, settings, 2), false);
-    assert.equal(stopPressed("after-story", true, { stories: 0 }, 0), false, "none under way: a 0 is Stop now's alone");
+    assert.equal(stopPressed("after-story", true, { stories: 0 }, 0), false, "none under way: a 0 is Stop after step's alone");
     assert.equal(stopPressed("after-story", false, { stories: 1 }, 1), false, "no runner, nothing to stop");
   });
 
