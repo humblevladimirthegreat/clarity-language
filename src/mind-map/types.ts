@@ -1,3 +1,5 @@
+/** The mind map's shapes (docs/meta/mind-map.md): the tree of nodes build.ts makes from a passage's readings, with its badges, brackets and cross-links. */
+
 import type { Link, LinkKind, Reading, ReadingId, Term } from "../interpret/types.js";
 
 /** What the builder takes per topic stretch; `TopicStretch` in src/interpret/topic-stretches.ts has this shape. */
@@ -15,20 +17,25 @@ export type CrossLink = {
   path: string[]; // node ids root → target
   bracket?: number; // index into the target node's `brackets` when the target is a list
 };
+/** One node of the map tree: its word, gloss and frame badges, its children, and the lists and cross-links drawn on it. */
 export type MapNode = {
   id: string;
   kind: "root" | "topic" | "clause" | "role" | "detail" | "unparsed";
   label: string; // the Ageben word or phrase; the raw text on an unparsed leaf
+  /** The label's English gloss, shown beside it. */
   gloss: string;
   role?: string; // role letter on the link from the parent
   emoji?: string; // topic nodes only
+  /** The frames on this node, by their labels. */
   badges: Badge[];
   unordered: [number, number][]; // index pairs into badges
   children: MapNode[];
+  /** Lists among the children: each a run of children joined by one join word. */
   brackets: Bracket[];
   foldedByDefault: boolean; // at the default depth of 2
   depth: number; // root is 0
   count: number; // nodes under this one
+  /** Links from this node to nodes elsewhere in the tree (links.ts's link layer). */
   crossLinks: CrossLink[];
   pairMarker?: number; // 1 is ①
 };

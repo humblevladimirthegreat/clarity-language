@@ -188,6 +188,7 @@ export function marksFor(cues: readonly Cue[], lessonOrder: readonly string[]): 
   });
 }
 
+/** The writer's settings a scan applies: which lessons mark text, and which marks stay quiet. */
 export type ScanOptions = {
   /** Lessons whose cues mark text. */
   enabled: ReadonlySet<string>;

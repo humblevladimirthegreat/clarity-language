@@ -28,8 +28,11 @@ export type SectionInfo = { title: string; band?: Band };
 /** A section's agent summary, and the `form` and `family` lines of its row blocks (src/lint/section-rules.ts). */
 export type SectionSummary = { summary: string; forms: readonly string[] };
 
+/** Everything the analyzer reads: the lexicon, the grammar cues and doc data that load.ts gathers, so the analyzer reads no files. */
 export type HelperData = {
+  /** English lemma → lexicon suggestions (the `root`, `alias`, `compound` and `overlay` tiers). */
   lexicon: LexiconIndex;
+  /** English cue → the grammar jobs the doc tables give it. */
   cues: CueIndex;
   /** Grammar-page English entries, for one-word gloss and table matches (`grammar` tier). */
   entries: readonly EnglishEntry[];
@@ -51,6 +54,7 @@ export type HelperData = {
   summaries?: ReadonlyMap<string, SectionSummary>;
 };
 
+/** A lexicon suggestion for one English word, with the role letter and word the tagged word class implies. */
 export type RootSuggestion = LexiconSuggestion & {
   kind: "lexicon";
   /** Role letter the tagged word class implies (`v` for a verb, `z` / `d` / `b` for a noun by position). */
@@ -88,16 +92,19 @@ export type RoleSuggestion = {
   tier: "route";
   /** The spelled role compound. */
   form: string;
+  /** True for the practiced role (`wo` after the role letter); false for the one-time role (`wu`). */
   practiced: boolean;
   /** The doer noun, singular (*teacher*). */
   noun: string;
   /** The English verb under the doer noun, and the event root it maps to. */
   verb: string;
   root: string;
+  /** The event root's emoji and lexicon sense. */
   emoji: string;
   sense: string;
   /** The noun before the doer that specifies the event (*dog* in *dog walker*), and its root. */
   modifier?: { english: string; root: string };
+  /** The roles.md section that teaches this kind of role (practiced or one-time). */
   link: string;
 };
 /**
@@ -108,6 +115,7 @@ export type ClassSuggestion = {
   kind: "class";
   tier: "route";
   class: RouteClass;
+  /** The sections that teach this class (`ROUTE_LINKS` in detectors.ts). */
   links: string[];
   /** Young and sexed animals: the animal's root, and the root for *young* / *female* / *male*. */
   animal?: RootSuggestion;
@@ -124,19 +132,25 @@ export type LiveSuggestion = {
   tier: "live";
   /** Role letter + stem + ending, accepted by the word parser. */
   form: string;
+  /** Modifier root + `x` + head root. */
   stem: string;
+  /** The role letter the head noun's position implies. */
   role: string;
+  /** The modifier, then the head: each English word with its root's form, emoji and sense. */
   parts: { english: string; form: string; emoji: string; sense: string }[];
+  /** The section that teaches live compounds. */
   link: string;
 };
 export type Suggestion = RootSuggestion | JobSuggestion | DetectorSuggestion | EntrySuggestion | RoleSuggestion | ClassSuggestion | LiveSuggestion;
 
+/** One English word or cue run of a clause, with its root and grammar suggestions. */
 export type Slot = {
   /** Someone else owns a stance or feeling here (*Azozon wants to*, *Alazun is upset*): it needs a holder. */
   otherStance?: true;
   /** The English word or cue run, as written. */
   text: string;
   lemma: string;
+  /** The word class the tagger gave the word in context. */
   cls: WordClass;
   /** How the tagger read the word, when it matters: `saw read as verb *see*`. */
   reading?: string;

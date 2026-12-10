@@ -22,24 +22,34 @@ type Side = "concrete" | "abstract";
  * that spells it differently (`spelled`, the row's word), or not at all.
  */
 export type WordSense = {
+  /** The word as the draft spells it. */
   raw: string;
   root: string;
+  /** The side its ending picks, and that side's sense. */
   side: Side;
   sense: string;
+  /** The other side's sense, when the root has one. */
   other?: string;
+  /** The English word that suggested the root. */
   english?: string;
   check?: "alias" | "other-side" | "spelled" | "unmatched";
+  /** With `spelled`: the word the grammar row spells. */
   spelled?: string;
   /** Matched by a grammar row that spells this word, not by a root suggestion. */
   row?: true;
 };
 
+/** The checks on one Ageben draft beside its English (verifyDraft's result). */
 export type Verified = {
   english: string;
   ageben: string;
+  /** The morph gloss line, when the draft parses. */
   gloss?: string;
+  /** The parse error message, when the draft does not parse. */
   error?: string;
+  /** Words the lexicon check does not know. */
   unknown: UnknownWord[];
+  /** Each content word's senses; only when helper data was given. */
   words?: WordSense[];
   /** The English gives someone else's stance or feeling, and a draft sentence says it with no holder. */
   missingHolder?: string[];

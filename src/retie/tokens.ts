@@ -1,3 +1,8 @@
+/**
+ * The token walks a retie runs on: plain text split into word chunks, Markdown split into code and
+ * prose (with link targets and comments left alone), and the per-word rewrite each chunk gets.
+ */
+
 import { peelWordChunk } from "../parse/peel.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
 import { classifiedShape, type ClassifyTables } from "../parse/classify.js";

@@ -12,6 +12,7 @@ import type { Source } from "./types.js";
 /** What a link names: a reading id, a term or a word (`LexWord`). */
 export type { Source } from "./types.js";
 
+/** What a passage's readings link beyond the tree: cross-links, shared items, and *respectively* pairs. */
 export type LinkLayer = {
   /**
    * Cross-links, in text order: each from the word or reading the link starts at to the one it names. `orTo` is where

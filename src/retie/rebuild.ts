@@ -1,3 +1,9 @@
+/**
+ * Respell one Ageben word under a root map (old root → new root): each moved root is swapped in
+ * place, in content words, `x` compounds, hook compounds and writing-span payloads, so the rest of
+ * the word stays as written.
+ */
+
 import { hookCompoundFromMorph, parseHookCompoundCite } from "../parse/hook-compounds.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { parseWord } from "../parse/word.js";
@@ -61,6 +67,7 @@ function rootsChanged(before: string[], after: string[]): boolean {
   return before.length !== after.length || before.some((root, i) => root !== after[i]);
 }
 
+/** Rewrite a parsed word with each root the map moves, or null when no root of it moves. */
 export function rewriteParsedWord(
   word: MorphWord,
   map: ReadonlyMap<string, string>,

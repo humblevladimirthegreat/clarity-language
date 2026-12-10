@@ -11,6 +11,7 @@ import { fillSelf, hasSelfSlot } from "../learner-name.js";
 import { classifyAgebenSpan, isAgebenLintCandidate, peelLintChunk, walkAgebenSpans } from "../lint/ageben-docs.js";
 import { flattenWords, type FoundWord } from "./query.js";
 
+/** One Ageben span on a page, parsed: its words, constructions and readings. */
 export type Example = {
   /** Filled span text used for display and parse (`SELF` → the default learner root). */
   text: string;
@@ -18,8 +19,11 @@ export type Example = {
   source: string;
   /** Offset of the span in the original page. */
   index: number;
+  /** What the doc lint classes the span as (`classifyAgebenSpan`). */
   cls: "sentence" | "phrase" | "word";
+  /** The parse's words, flattened in order. */
   words: FoundWord[];
+  /** Construction IDs the parse reports. */
   constructions: string[];
   /** Resume words bound to an antecedent in the same example. */
   boundResumes: Set<LexWord>;

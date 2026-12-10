@@ -80,9 +80,13 @@ export type SourceRetieResult = {
   reviews: RetieReview[];
 };
 
+/** What retieing a source file needs: the root map, the tables, and the follow pairs from every page. */
 export type SourceRetieContext = {
+  /** Old root → new root. */
   map: ReadonlyMap<string, string>;
+  /** Tables that read the old spellings (they must know the old roots). */
   tables: ClassifyTables;
+  /** Names and quoted payloads to follow, gathered from every page's code changes. */
   follow: FollowPairs;
   /** Common English words: a one-word literal that is one of these is reported, not retied. */
   english: ReadonlySet<string>;

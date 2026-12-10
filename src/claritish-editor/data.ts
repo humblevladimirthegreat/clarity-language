@@ -70,11 +70,15 @@ type FlowSpec = {
   }[];
 };
 
+/** The raw text the editor's data is built from, as readSources reads it; formats in docs/meta/claritish-editor-data.md. */
 export type EditorSources = {
+  /** data/claritish-triggers.csv: the cues (claritish-editor-data.md#cues). */
   triggersCsv: string;
+  /** data/claritish-flows.json: the flows (claritish-editor-data.md#flows). */
   flowsJson: string;
   /** Word lists the cues name as `@list`. */
   wordsCsv: string;
+  /** The Claritish cheat sheet page, whose cells the flow choices name. */
   sheet: string;
   /** Intro page: the lesson list gives track order. */
   index: string;
