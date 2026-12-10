@@ -15,7 +15,7 @@ import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } f
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { addCost, addFinished, addSpent, asOpen, finishedOf, heldOf, liftHold, markStarted, mergeProgress, narrow, phaseOf, setRefill, setSpentExit, setSpentModel, storyOf, toDone, toFinishing, toMergeStep, toPhase, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
+import { finishedOf, heldOf, mergeProgress, narrow, phaseOf, storyOf, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
 import { changedFiles, resultPath, statusEntries, type GitRun } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
@@ -41,7 +41,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   for (;;) {
     const text = planText(cwd, id);
     if (text === null) {
-      await tr.setStatus(id, (r) => toFinishing(narrow(r, "running")), "finishing");
+      await tr.setStatus(id, { kind: "finishing", id }, "finishing");
       return;
     }
     const phases = planPhases(text);
@@ -79,40 +79,55 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.begin(id, cwd, `phase ${phase.name}`, before, undefined, forecast);
     tr.running.set(id, forecast);
     const run = await tr.deps.phase(cwd, id, phase.name, story.life.rest, model, fableOverride).finally(() => tr.running.delete(id));
-    queueRunSession(tr, id, run.session);
-    tr.update(id, (r) => markStarted(narrow(r, "running")));
-    const { after } = tr.spend(id);
-    tr.update(id, (r) => setSpentModel(r, model));
-    if (!run.ok || run.report === null) return tr.stop(id, `phase ${phase.name} failed: ${run.line}`);
-    if (after && after.resetsAt === before.resetsAt) {
-      const cost = { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, model };
-      tr.update(id, (r) => addCost(narrow(r, "running"), cost));
+    // A phase is two writes, both once its conductor has returned: that it started, with its session, and how it ended.
+    tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
+    const { after, entry } = tr.spend(id, false);
+    // `begin` opened the step above, so `spend` has its entry to hand back.
+    if (!entry) throw new Error(`${id} phase ${phase.name}: its usage entry is missing`);
+    const spent = { ...entry, model };
+    if (!run.ok || run.report === null) {
+      tr.apply({ kind: "spend-recorded", id, spent });
+      return tr.stop(id, `phase ${phase.name} failed: ${run.line}`);
     }
+    const cost = after && after.resetsAt === before.resetsAt ? { phase: phase.name, units: reportUnits(run.report), delta: after.used - before.used, model } : null;
     const outcome = reportOutcome(run.report);
-    // Recorded before any stop below, so a `--resume` after one never runs the finished phase again.
-    if (outcome === "DONE") tr.update(id, (r) => addFinished(narrow(r, "running"), phase.name));
+    const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}), ...(outcome === "DONE" ? { finished: phase.name } : {}) } as const;
+    // A stop after the phase records how it ended first, leaving the phase as it is, so a `--resume` after one never
+    // runs the finished phase again.
+    const stopEnded = (reason: string): Promise<never> => {
+      tr.apply({ ...ended, next: null });
+      return tr.stop(id, reason);
+    };
     let entries: { code: string; path: string }[] = [];
     try {
       entries = statusEntries(cwd, tr.deps.gitRaw);
     } catch (e) {
-      await tr.stop(id, `the run worktree's status could not be read after phase ${phase.name}: ${(e as Error).message}`);
+      await stopEnded(`the run worktree's status could not be read after phase ${phase.name}: ${(e as Error).message}`);
     }
     const dirty = blockingDirtyPaths(entries, id, planText(cwd, id) ?? text, cwd);
-    if (dirty.length) await tr.stop(id, `the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
-    if (outcome === null) await tr.stop(id, `the report of phase ${phase.name} has no Outcome`);
-    if (outcome === "BLOCKED") await tr.blocked(id, cwd, phase.name);
+    if (dirty.length) await stopEnded(`the run worktree is dirty after phase ${phase.name}: ${dirty.join(", ")}`);
+    if (outcome === null) await stopEnded(`the report of phase ${phase.name} has no Outcome`);
+    if (outcome === "BLOCKED") {
+      tr.apply({ ...ended, next: null });
+      await tr.blocked(id, cwd, phase.name);
+    }
+    const now = planText(cwd, id);
+    const next = now === null ? [] : planPhases(now);
+    // The phases the story has finished once the write below is made.
+    const finished = [...new Set([...finishedOf(tr.get(id).life), ...(outcome === "DONE" ? [phase.name] : [])])];
+    // A PARTIAL phase goes on where it is. A phase that ended is followed by the next one, or by itself when the plan
+    // is gone or lists none, as a fresh phase.
+    const following = outcome === "PARTIAL" || now === null ? null : nextPhase(next, finished, phase.name);
+    tr.apply({ ...ended, next: outcome === "PARTIAL" ? null : (following?.name ?? phase.name) });
     tr.deps.log(`run-queue: ${id} phase ${phase.name} ${outcome}`);
     driftCheck(tr, id);
     // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
     // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
     const pushPhase = (): Promise<void> => tr.mode.phaseEnded(tr, id, `phase ${phase.name} ${outcome}`);
-    const now = planText(cwd, id);
-    const next = now === null ? [] : planPhases(now);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
     // `Done` line reads as a `folded` phase: neither counts, nor does a phase this story finished. A `conductor` phase
     // (it says `no units`: the conductor works alone) counts. A PARTIAL phase runs again, so it
     // counts as left.
-    const finished = finishedOf(tr.get(id).life);
     const left = next.filter((p) => runnable(p) && !finished.includes(p.name)).length;
     tr.deps.log(`run-queue: ${remainingLine(tr.after(id).map((r) => ({ phases: r.life.status === "todo" ? undefined : r.life.phases, phase: phaseOf(r.life) })), id, left, storiesLimitNote(tr, id))}`);
     if (outcome === "PARTIAL") {
@@ -120,12 +135,6 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       await pushPhase();
       continue;
     }
-    // The phase ended: the next one, or the same one when the plan is gone, runs fresh.
-    const following = now === null ? null : nextPhase(next, finished, phase.name);
-    tr.update(id, (r) => {
-      const s = narrow(r, "running");
-      return toPhase(s, following?.name ?? s.life.phase);
-    });
     // A plan the last phase left in the tree is removed here, so the loop's top finds it gone and merges.
     if (now !== null && !following) await landLeftoverPlan(tr, id, phase.name);
     await pushPhase();
@@ -217,7 +226,7 @@ function phasesDone(tr: QueueRun, s: StoryRun): boolean {
 function liftDriftHold(tr: QueueRun, id: string): void {
   const held = heldOf(tr.get(id).life);
   if (held?.why !== "drift") return;
-  tr.update(id, (r) => liftHold(asOpen(r)));
+  tr.apply({ kind: "hold-lifted", id });
   tr.deps.log(`run-queue: ${id} no longer held for ${held.by}: its phases are done, so it does not wait to merge`);
 }
 
@@ -234,14 +243,14 @@ export async function skipGonePhase(tr: QueueRun, id: string, phases: RunPhase[]
   const old = story.life.phase;
   const done = story.life.finished.includes(old);
   if (!done && phases.some((p) => p.name === old && runnable(p))) return null;
-  const finished = finishedOf(tr.update(id, (r) => addFinished(narrow(r, "running"), old)).run.life);
-  const next = nextPhase(phases, finished);
+  const next = nextPhase(phases, done ? story.life.finished : [...story.life.finished, old]);
+  // One write: the phase counted finished, and the story moved to the next one when there is one.
+  tr.apply({ kind: "phase-skipped", id, finished: old, next: next?.name ?? null });
   if (!next) {
     // No phase is left to run: the plan is one its last phase left behind.
     await landLeftoverPlan(tr, id, old);
     return null;
   }
-  tr.update(id, (r) => toPhase(narrow(r, "running"), next.name));
   tr.deps.log(`run-queue: ${id} phase ${old} ${done ? "is finished" : "is no longer in the plan"}; next is ${next.name}, as a fresh phase`);
   return next.name;
 }
@@ -411,7 +420,7 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
     const epic = closeEpic(root, story, (at, ...args) => tr.deps.git(at, ...args));
     if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
     // `toDone` drops the phase, the merge step, the stop and the hold.
-    await tr.setStatus(id, (r) => toDone(narrow(r, "finishing")), ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
+    await tr.setStatus(id, { kind: "done", id }, ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
@@ -459,7 +468,7 @@ function mergeReached(tr: QueueRun, id: string, step: MergeStep): boolean {
 
 /** Records that the merge of story `id` has ended `step`, in its state file. */
 function mergeStep(tr: QueueRun, id: string, step: MergeStep): void {
-  tr.update(id, (r) => toMergeStep(narrow(r, "finishing"), step));
+  tr.apply({ kind: "merge-step", id, step });
 }
 
 /**
@@ -675,7 +684,7 @@ async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     tr.spend(id);
   } else tr.deps.log(`run-queue: the refill ${id} added no story; no audit`);
-  tr.update(id, (r) => setRefill(narrow(r, "running", "finishing"), outcome));
+  tr.apply({ kind: "refill-recorded", id, written: outcome.written, auto: outcome.auto });
   tr.deps.log(`run-queue: refill ${id}: ${outcome.written} story(ies) written, ${outcome.auto} auto`);
 }
 
@@ -706,12 +715,12 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
     { skipRetro: limits.skipRetro },
   );
   if (spec.skipRetro === true) {
-    tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: STORY_SKIP }));
+    tr.apply({ kind: "spend-recorded", id, spent: { step: "retro", points: 0, usd: 0, skipped: STORY_SKIP } });
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${STORY_SKIP}${verdict.kind === "run" ? `; the gate would have run it: ${verdict.why}` : ""})`);
     return { kind: "skipped" };
   }
   if (verdict.kind === "skip") {
-    tr.update(id, (r) => addSpent(r, { step: "retro", points: 0, usd: 0, skipped: verdict.reason }));
+    tr.apply({ kind: "spend-recorded", id, spent: { step: "retro", points: 0, usd: 0, skipped: verdict.reason } });
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
     return { kind: "skipped" };
   }
@@ -725,9 +734,9 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, spentLine(tr, id), pack, s.fableOverride);
   const run = await tr.deps.agent({ role: "retro", id, model: s.checker.model, effort: s.checker.effort, cwd, prompt });
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
-  tr.spend(id);
-  // `spend` wrote the retro's entry last; its exit tells a later pass (a resume, the landing) whether to optimize.
-  tr.update(id, (r) => setSpentExit(r, "retro", run.exit));
+  // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
+  const { entry } = tr.spend(id, false);
+  if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, exit: run.exit } });
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
   return { kind: "ran", exit: run.exit };
 }
