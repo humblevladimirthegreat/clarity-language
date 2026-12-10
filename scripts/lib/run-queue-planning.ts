@@ -17,7 +17,7 @@ import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
 import { footprint, mergeSafePatterns, overlapPaths, withoutMergeSafe } from "./run-queue-slots.ts";
 import { writeRefillPlan } from "./run-queue-standing.ts";
-import { addSession, asOpen, finishedOf, heldOf, holdFor, liftHold, markTrimmed, narrow, RunError, storyOf, toPlanned, toRunning, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
+import { finishedOf, heldOf, narrow, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
 import { planPhases, phaseWave, plannerBudget, writeCarryover, planBudgetCheck, points } from "./run-queue-state.ts";
 import { unusable } from "./runner-lock.ts";
 import { overCap } from "./unit-cap.ts";
@@ -68,7 +68,7 @@ function capIssues(tr: QueueRun, cwd: string, id: string): string[] {
 
 /** Records a session the story started, once: a resumed planner's session is already on record. */
 export function queueRunSession(tr: QueueRun, id: string, session: string | null): void {
-  if (session) tr.update(id, (r) => addSession(r, session));
+  if (session) tr.apply({ kind: "session-added", id, session });
 }
 
 /**
@@ -197,7 +197,7 @@ function holdChain(tr: QueueRun, id: string, by: string): string[] | null {
  */
 export function hold(tr: QueueRun, id: string, by: string, paths: string[], why: HoldWhy<Open>): boolean {
   try {
-    tr.update(id, (r) => holdFor(asOpen(r), by, paths, why, tr.deps.now()));
+    tr.apply({ kind: "held", id, for: by, paths, why });
   } catch (e) {
     if (!(e instanceof RunError)) throw e;
     const loop = holdChain(tr, id, by);
@@ -229,7 +229,7 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
     if (!passed.has(by) && tr.waitsFor(id, by)) await tr.yieldSlot(id, by, next);
     passed.add(by);
     await tr.checkStop(id, next);
-    tr.update(id, (r) => liftHold(asOpen(r)));
+    tr.apply({ kind: "hold-lifted", id });
     // Another story under way may overlap the plan too: the hold moves to the first of those still in a slot.
     const mine = [...planFootprint(tr, id), ...(held.why === "overlaps" ? held.paths : [])];
     const again = firstOverlap(tr, id, mine, passed);
@@ -438,7 +438,7 @@ async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResu
       also = added.files;
       carryover = added.story.id;
     }
-    await tr.setStatus(id, (r) => toPlanned(narrow(r, "todo", "planned"), { phases: phases.map((p) => p.name), small, carryover }), `planned: ${note}`, also);
+    await tr.setStatus(id, { kind: "planned", id, phases: phases.map((p) => p.name), small, ...(carryover === undefined ? {} : { carryover }) }, `planned: ${note}`, also);
   });
   tr.deps.log(`run-queue: planned ${id}: ${note}`);
   // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.
@@ -495,7 +495,7 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     }
     const why = `${phases.length} phase(s) forecast at ${g.forecast} points; the 7-day window is at ${reading.used}%${also}, ceiling ${tr.limits.ceiling}%`;
     if (g.room < 1 || mine.life.trimmed) await tr.stop(id, `window: ${why}. The plan is kept; resume after the window frees up`);
-    tr.update(id, (r) => markTrimmed(narrow(r, "planned")));
+    tr.apply({ kind: "plan-trimmed", id });
     tr.deps.log(`run-queue: ${id} plan over budget (${why}); trimming to ${g.room} phase(s)`);
     tr.begin(id, cwd, "trim");
     const run = await planner(tr, id, { mode: "trim", maxPhases: g.room, fresh: false, issues: [why] }, tr.settings.planner.model, cwd, "trim");
@@ -506,7 +506,7 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     tr.spend(id);
     await accept(tr, id, cwd, checked);
   }
-  await tr.setStatus(id, (r) => toRunning(narrow(r, "planned")), "running");
+  await tr.setStatus(id, { kind: "run-started", id }, "running");
 }
 
 /** The plan check again, after main moved under a planned story. */
