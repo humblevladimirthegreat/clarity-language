@@ -1,25 +1,34 @@
-// The watcher of a story run in the cloud (run-story-in-cloud.md, section 4): `npm run run-story -- --watch <id>` polls
-// `run/<id>` on `origin` and lands the story once the branch says `finishing` with the retro recorded. The landing is
-// `landStory` of `run-story-land.ts`, the code `npm run run-story -- <id> --land` lands once with: it adds the run
-// worktree from `origin/run/<id>`, rewrites the branch there so that none of its commits touches the story's file or
-// its state file (the cloud commits them on the branch, a local run never does), and calls the runner's own `merge`
-// on the story as the branch holds it: its retro and optimize are recorded, so `merge` skips them, rebases, verifies,
-// merges under the merge lock and sets the story `done` on `main`. Then it pushes `main` and deletes the branch on
-// `origin`. A stop on the branch or a failed landing is written into the story's cloud record and exits 3. Neither
-// ever pulls or rebases `main`. The watcher of a held record (cloud-launch-hold.md#spec, point 2) first checks once a
-// minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`. Everything outside
-// this file comes in through `WatchDeps`, so tests need no network. A watcher whose store call finds the store at
-// another version than its code has nothing in flight, so it starts itself again as a fresh process, once
-// (`restartDecision` of `run-story-restart.ts`), which the runner UI's server does too.
+// The watcher of a story run in the cloud: `npm run run-story -- --watch <id>` polls `run/<id>` on `origin`, copies
+// each new tip's record file into the backlog's store, and lands the story once the copied lifecycle says `finishing`
+// with the retro recorded. The cloud session keeps the story's record in a file on its branch and commits it with each
+// push, so the store's copy is as fresh as the last push: the watcher reads that file at the tip (`readBranchFile`,
+// `recordOfBranchFile`) and sends it as one `cloud-copied` command, which takes the lifecycle whole and remembers the
+// tip. A tip the store holds already is not read again, so a watcher started a second time copies nothing twice. The
+// session's log lines that are new at a tip go to the watcher's own log. The landing is `landStory` of
+// `run-story-land.ts`, the code `npm run run-story -- <id> --land` lands once with; then it pushes `main` and deletes
+// the branch on `origin`. A stop on the branch, a tip whose record file cannot be read, or a failed landing is written
+// into the story's `cloud` part and exits 3. Neither ever pulls or rebases `main`. The watcher of a held launch first
+// checks once a minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`.
+// While it runs, its pid is in the story's pid file (`writeWatcherPid`). Everything outside this file comes in
+// through `WatchDeps`, so tests need no network. A watcher whose store call finds the store at another version than
+// its code has nothing in flight, so it starts itself again as a fresh process, once (`restartDecision` of
+// `run-story-restart.ts`), which the runner UI's server does too.
 import { spawn } from "node:child_process";
-import { loadBacklog, type StoryState, type StoryStatus } from "./backlog.ts";
-import { REFILL_KIND } from "./backlog-standing.ts";
+import { relative, sep } from "node:path";
+import { loadBacklog } from "./backlog.ts";
+import type { Command } from "./backlog-commands.ts";
+import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
+import { recordOfBranchFile } from "./backlog-store-branch.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import { runLogFile, runRecordFile } from "./plan-paths.ts";
+import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
-import { type Branch, landStory, readBranch, recordStop, type WatchDeps } from "./run-story-land.ts";
+import { readBranchFile } from "./run-story-branch.ts";
+import { cloudOf, isHeld } from "./run-story-cloud.ts";
+import { landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
 import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
-import { type CloudRecord, isHeld, readCloudRecord, writeCloudRecord } from "./run-story-record.ts";
+import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./run-story-restart.ts";
-import { nextEndStep } from "./story-stage.ts";
 
 /** How often the watcher looks at `run/<id>` on `origin`: every 5 minutes. */
 export const WATCH_POLL_MS = 5 * 60 * 1000;
@@ -36,50 +45,63 @@ function restartWatcher(root: string, id: string, mark: string): number | null {
     spawn(command, args, { ...options, env: { ...process.env, [STORE_RESTART_ENV]: mark } })) as typeof spawn);
 }
 
-/** Whether the branch is ready to land: `finishing`, with the retro recorded in `spent`. */
-function landable(b: Branch): boolean {
-  return b.spec.status === "finishing" && (b.state.spent ?? []).some((e) => e.step === "retro");
+/** Sends `command` to the store of `root` as the watcher: null once applied, else the refusal. Throws what the store throws. */
+function send(root: string, command: Command): string | null {
+  const result = storeFor(root).apply(command, "watcher");
+  return result.ok ? null : result.refusal;
 }
 
-/** The branch's status, phase and counted stop (null for none, or one older than the fire), for the log. */
-function seenLine(id: string, b: Branch, counted: StoryState["stop"] | null): string {
+/** The stop a lifecycle holds, or null: a `done` one holds none. */
+function stopOf(life: Life): { reason: string; at: string; parked?: boolean | undefined } | null {
+  return ("stop" in life ? life.stop : undefined) ?? null;
+}
+
+/** Whether a copied lifecycle is ready to land: `finishing`, with the retro recorded in `spent`. */
+function landable(life: Life): boolean {
+  return life.status === "finishing" && (life.spent ?? []).some((e) => e.step === "retro");
+}
+
+/** The copied lifecycle's status, phase and counted stop (null for none, or one older than the fire), for the log. */
+function seenLine(id: string, tip: string, life: Life, counted: ReturnType<typeof stopOf>): string {
   const stop = counted ? `, ${counted.parked ? "parked" : "stop"}: ${counted.reason}` : "";
-  return `watch: ${id} run/${id} at ${b.tip.slice(0, 12)}: status ${b.spec.status}, phase ${b.state.phase ?? "-"}${stop}`;
+  const phase = ("phase" in life ? life.phase : undefined) ?? "-";
+  return `watch: ${id} run/${id} at ${tip.slice(0, 12)}: status ${life.status}, phase ${phase}${stop}`;
 }
 
-/** Whether the held record's `by` or `why` differ from the slot checks' answer now. */
-function heldChanged(held: NonNullable<CloudRecord["held"]>, now: { why: string; by: string[] }): boolean {
+/** Whether the held launch's `by` or `why` differ from the slot checks' answer now. */
+function heldChanged(held: CloudHeld, now: { why: string; by: string[] }): boolean {
   return held.why !== now.why || held.by.join("\n") !== now.by.join("\n");
 }
 
 /**
- * The held part of the watcher (`cloud-launch-hold.md#spec`, point 2): every `heldPollMs`, while story `id`'s cloud
- * record is held (the cloud record's `held`, not the state file's), checks locally, with no fetch, whether the launch
- * may fire now (`launchBlock`, the story's own held record not counted as already in the cloud). Still held back by
- * the slot checks, it rewrites `by` and `why` when they changed and logs the change. Refused for another reason, it
- * writes the reason into the record's `stop`: exit 3. Clear, it fires once with the stored ceiling (`fireStory`, which
- * fills the record and drops `held`); a failed fire is written into `stop`, never retried: exit 3. A record gone (a
+ * The held part of the watcher: every `heldPollMs`, while story `id`'s launch is held (its record's `cloud.held`, not
+ * the lifecycle's hold), checks locally, with no fetch, whether the launch may fire now (`launchBlock`, the story's
+ * own held launch not counted as already in the cloud). Still held back by the slot checks, it rewrites `by` and `why`
+ * when they changed (`cloud-launched`) and logs the change. Refused for another reason, it writes the reason into
+ * `cloud.stop`: exit 3. Clear, it fires once with the stored ceiling (`fireStory`, which fills the session and drops
+ * `held`); a failed fire is written into `cloud.stop`, never retried: exit 3. A story no longer in the cloud (a
  * `--cancel`) ends it with 0. Returns the exit code, or null once the story fired and the branch watch goes on.
  */
 async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise<number | null> {
   deps.log(`watch: ${id} held; checking every ${Math.round(deps.heldPollMs / 1000)}s whether it may fire`);
   for (;; await deps.pause(deps.heldPollMs)) {
-    const record = readCloudRecord(root, id);
-    if (!record) {
+    const cloud = cloudOf(root, id);
+    if (!cloud) {
       deps.log(`watch: ${id} has no cloud record any more (cancelled); the watcher ends`);
       return 0;
     }
-    const held = record.held;
+    const held = cloud.held;
     if (held === undefined) return null;
-    if (!isHeld(record)) {
-      deps.log(`watch: ${id} held record STOPPED: ${record.stop}; npm run run-story -- ${id} --cloud --again launches it afresh`);
+    if (!isHeld(cloud)) {
+      deps.log(`watch: ${id} held record STOPPED: ${cloud.stop}; npm run run-story -- ${id} --cloud --again launches it afresh`);
       return 3;
     }
     const block = launchBlock(root, loadBacklog(root), id, { ownHeld: true });
     if (block !== null && "hold" in block) {
       if (heldChanged(held, block.hold)) {
-        writeCloudRecord(root, id, { ...record, held: { ...held, by: block.hold.by, why: block.hold.why } });
-        deps.log(`watch: ${id} still held, now for ${block.hold.by.join(", ")} (${block.hold.why})`);
+        const refusal = send(root, { kind: "cloud-launched", id, held: { ...held, by: block.hold.by, why: block.hold.why } });
+        if (refusal === null) deps.log(`watch: ${id} still held, now for ${block.hold.by.join(", ")} (${block.hold.why})`);
+        else deps.log(`watch: ${id} still held; what it waits for was not rewritten: ${refusal}`);
       }
       continue;
     }
@@ -101,15 +123,66 @@ async function fireWhenClear(root: string, id: string, deps: WatchDeps): Promise
 }
 
 /**
- * The watcher of story `id` (`run-story-in-cloud.md#4-land-automatically-the-watcher`): sets the cloud record's
- * `watcher` to its pid. A held record it fires first (`fireWhenClear`, which may end the watcher). Then every `pollMs`
- * it runs `git ls-remote origin refs/heads/run/<id>`. With no branch yet it waits, up to `FIRST_PUSH_MS` after the fire:
- * past that with no branch ever seen, the session refused the story without pushing, which it writes into the record's
- * `stop`: exit 3. On a new tip it fetches the branch,
- * writes what it read into the record's `seen` and logs it. A stop or a park recorded after the session was fired (an
- * older one is the lost session's, which `--again` resumes) is written into the record and logged with the session
- * URL: exit 3. `finishing` with the retro recorded lands the story (`landStory`). With no cloud record it exits 2, and
- * once its record is gone (a landing by hand), 0.
+ * What copying a branch's tip came to: the tip and the story's record after it, with `fresh` false when the store held
+ * that tip already; `retry`, when git failed in a way a later poll may mend; or `stop`, when the tip is one no watcher
+ * can copy, with the problem.
+ */
+type TipCopy = { tip: string; record: StoryRecord; fresh: boolean } | { retry: string } | { stop: string };
+
+/**
+ * Copies the tip of `run/<id>` on `origin` into the store of `root`: fetches the branch, reads the story's record
+ * file there and sends its lifecycle as `cloud-copied`, which also remembers the tip. A tip that holds no record
+ * file, a file that is no record of the story, and a copy the store refuses are each a `stop`: every tip a session
+ * pushes holds a readable file, so such a tip is not one to wait on. A tip the store holds already changes nothing.
+ */
+function copyTip(root: string, id: string, git: WatchDeps["git"]): TipCopy {
+  const file = runRecordFile(root, id);
+  const read = readBranchFile(git, root, id, file);
+  if (!read.ok) return read.missing === "file" ? { stop: read.why } : { retry: read.why };
+  const at = `origin/run/${id} at ${read.tip.slice(0, 12)}`;
+  const parsed = recordOfBranchFile(read.text, id);
+  if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
+  const refusal = send(root, { kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life });
+  const record = storeFor(root).story(id);
+  if (!record?.cloud) return { retry: `${id} is no longer in the cloud` };
+  if (refusal === null) return { tip: read.tip, record, fresh: true };
+  // Another process (a landing by hand) copied this tip between the poll's read and the command.
+  if (record.cloud.tip === read.tip) return { tip: read.tip, record, fresh: false };
+  return { stop: `${at}: the store refused its record: ${refusal}` };
+}
+
+/**
+ * The lines of the session's log on `run/<id>` at `tip` that came after the log at `before`, the tip copied before
+ * it. The session appends to that file and keeps its last lines, so the log at `tip` starts with the end of the one
+ * before: the new lines are those after that shared part, and all of them when nothing of the earlier log is left,
+ * when there was no tip before, or when that tip's log cannot be read. No lines when `tip` holds no log. Nothing is
+ * fetched: `tip` was, by the copy.
+ */
+function newLogLines(root: string, id: string, deps: WatchDeps, tip: string, before: string | undefined): string[] {
+  const path = relative(root, runLogFile(root, id)).split(sep).join("/");
+  const linesAt = (commit: string): string[] => {
+    const shown = deps.gitRaw(root, "show", `${commit}:${path}`);
+    return shown.ok ? shown.out.split("\n").filter((line) => line !== "") : [];
+  };
+  const now = linesAt(tip);
+  const had = before === undefined ? [] : linesAt(before);
+  for (let dropped = 0; dropped < had.length; dropped++) {
+    const kept = had.length - dropped;
+    if (kept <= now.length && had.slice(dropped).every((line, i) => now[i] === line)) return now.slice(kept);
+  }
+  return now;
+}
+
+/**
+ * The watcher of story `id`: writes its pid into the story's pid file, and removes it when it ends. A held launch it
+ * fires first (`fireWhenClear`, which may end the watcher). Then every `pollMs` it runs
+ * `git ls-remote origin refs/heads/run/<id>`. With no branch yet it waits, up to `FIRST_PUSH_MS` after the fire: past
+ * that with no branch ever seen, the session refused the story without pushing, which it writes into `cloud.stop`:
+ * exit 3. A tip the store does not hold yet it copies (`copyTip`), and logs the session's new log lines and what the
+ * copied lifecycle says. A stop or a park recorded after the session was fired (an older one is the lost session's,
+ * which `--again` resumes) is written into `cloud.stop` and logged with the session URL: exit 3. So is a tip that
+ * cannot be copied. `finishing` with the retro recorded lands the story (`landStory`). For a story that is not in the
+ * cloud it exits 2, and once the story is no longer there (a landing by hand), 0.
  *
  * A store call that finds the store at another version than this code ends it too (`restartDecision`): it starts
  * itself again as a fresh process and exits 0, or, when it is itself the fresh process of that error, logs both
@@ -132,23 +205,34 @@ export async function watchStory(root: string, id: string, deps: WatchDeps): Pro
 
 /** The watcher's own work, which {@link watchStory} describes; throws what a store call throws. */
 async function watch(root: string, id: string, deps: WatchDeps): Promise<number> {
-  const start = readCloudRecord(root, id);
+  const start = cloudOf(root, id);
   if (!start) {
     deps.log(`watch: ${id} has no cloud record`);
     return 2;
   }
-  writeCloudRecord(root, id, { ...start, watcher: deps.pid });
-  if (start.held !== undefined) {
-    const code = await fireWhenClear(root, id, deps);
-    if (code !== null) return code;
+  writeWatcherPid(root, id, deps.pid);
+  try {
+    if (start.held !== undefined) {
+      const code = await fireWhenClear(root, id, deps);
+      if (code !== null) return code;
+    }
+    return await watchBranch(root, id, deps);
+  } finally {
+    removeWatcherPid(root, id, deps.pid);
   }
-  const url = readCloudRecord(root, id)?.url ?? start.url;
+}
+
+/** The branch part of the watcher: the polls of `run/<id>`, each new tip's copy, and what the copied lifecycle asks for. */
+async function watchBranch(root: string, id: string, deps: WatchDeps): Promise<number> {
+  const url = cloudOf(root, id)?.url ?? null;
   deps.log(`watch: ${id} watching run/${id} on origin every ${Math.round(deps.pollMs / 1000)}s, session ${url}`);
-  let last: string | null = null;
+  // The tip this watcher last looked into: its lifecycle is weighed once, however often the polls see it.
+  let weighed: string | null = null;
+  let pushed = false;
   let waiting = false;
   for (;; await deps.pause(deps.pollMs)) {
-    const record = readCloudRecord(root, id);
-    if (!record) {
+    const cloud: Cloud | null = cloudOf(root, id);
+    if (!cloud) {
       deps.log(`watch: ${id} has no cloud record any more; the watcher ends`);
       return 0;
     }
@@ -160,44 +244,50 @@ async function watch(root: string, id: string, deps: WatchDeps): Promise<number>
       continue;
     }
     if (tip === null) {
-      if (last === null && record.fired !== null && deps.now().getTime() - Date.parse(record.fired) > FIRST_PUSH_MS) {
-        const reason = `no run/${id} on origin ${FIRST_PUSH_MS / 60_000} minutes after the fire at ${record.fired}: the session pushed nothing`;
+      if (!pushed && cloud.fired !== null && deps.now().getTime() - Date.parse(cloud.fired) > FIRST_PUSH_MS) {
+        const reason = `no run/${id} on origin ${FIRST_PUSH_MS / 60_000} minutes after the fire at ${cloud.fired}: the session pushed nothing`;
         recordStop(root, id, reason);
-        deps.log(`watch: ${id} STOPPED: ${reason}; session ${record.url}`);
+        deps.log(`watch: ${id} STOPPED: ${reason}; session ${cloud.url}`);
         return 3;
       }
       if (!waiting) deps.log(`watch: ${id} no run/${id} on origin yet; waiting`);
       waiting = true;
       continue;
     }
-    if (tip === last) continue;
-    const branch = readBranch(root, id, deps);
-    if (typeof branch === "string") {
-      deps.log(`watch: ${id} ${branch}`);
-      continue;
+    pushed = true;
+    if (tip === weighed) continue;
+    let record: StoryRecord | null;
+    if (tip === cloud.tip) record = storeFor(root).story(id);
+    else {
+      // The store does not hold this tip: copy it. A watcher started again meets the tip it copied last, and reads nothing.
+      const copy = copyTip(root, id, deps.git);
+      if ("retry" in copy) {
+        deps.log(`watch: ${id} ${copy.retry}`);
+        continue;
+      }
+      if ("stop" in copy) {
+        recordStop(root, id, copy.stop);
+        deps.log(`watch: ${id} STOPPED: ${copy.stop}; session ${cloud.url}`);
+        return 3;
+      }
+      if (copy.fresh) for (const line of newLogLines(root, id, deps, copy.tip, cloud.tip)) deps.log(`watch: ${id} cloud: ${line}`);
+      tip = copy.tip;
+      record = copy.record;
     }
-    if ("stop" in branch) {
-      recordStop(root, id, branch.stop);
-      deps.log(`watch: ${id} STOPPED: ${branch.stop}; session ${record.url}`);
-      return 3;
-    }
-    last = tip;
-    const status: StoryStatus = branch.spec.status;
-    // A stop older than the fire is the lost session's, which `--again` resumes: it does not count, nor show in `seen`.
-    const recorded = branch.state.stop ?? null;
-    const stop = recorded && !(record.fired !== null && recorded.at < record.fired) ? recorded : null;
-    // The end step a `finishing` branch is at; the local `skipRetro` says nothing about a cloud run, which lands only
-    // with its retro recorded.
-    const step = status === "finishing" ? nextEndStep(branch.spec.kind === REFILL_KIND, branch.state.spent ?? [], false) : null;
-    const seen = { tip: branch.tip, status, step, phase: branch.state.phase ?? null, stop: stop?.reason ?? null, at: deps.now().toISOString() };
-    writeCloudRecord(root, id, { ...record, seen });
-    deps.log(seenLine(id, branch, stop));
+    if (!record) continue;
+    weighed = tip;
+    const life = record.life;
+    // A stop older than the fire is the lost session's, which `--again` resumes: it does not count.
+    const recorded = stopOf(life);
+    const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
+    deps.log(seenLine(id, tip, life, stop));
     if (stop) {
       const reason = `${stop.parked ? "parked" : "stopped"} on run/${id}: ${stop.reason}`;
       recordStop(root, id, reason);
-      deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${record.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
+      deps.log(`watch: ${id} ${stop.parked ? "PARKED" : "STOPPED"}: ${stop.reason}; session ${cloud.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
       return 3;
     }
-    if (!recorded && landable(branch)) return landStory(root, id, deps);
+    // A cloud run lands only with its retro recorded, whatever the local `skipRetro` says.
+    if (!recorded && landable(life)) return landStory(root, id, deps);
   }
 }

@@ -1,11 +1,16 @@
 // What the tests of a story run in the cloud share: the stories a test puts under its root with their seeded store
 // (`lone`, `inEpic`, `putEpic`, `put`), and the fakes of the watcher and the landing (`watchFakes`), which answer git,
-// the merge, the fire and the clock, so no test needs a network.
+// the merge, the fire and the clock, so no test needs a network. The fake `origin` serves a branch's story file and
+// state file, and the two files a cloud session keeps on its branch: the story's record file and the run's log.
 
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
-import { seedRoot } from "./backlog-store-seed.ts";
+import { type Cloud, newStoryRecord, type StoryRecord } from "./backlog-record.ts";
+import { branchFileText } from "./backlog-store-branch.ts";
+import { storeFor } from "./backlog-store-for.ts";
+import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { runCheckout } from "./checkouts.ts";
 import { EPICS_READY_DIR, STORIES_DIR, DONE_STORIES_DIR } from "./plan-paths.ts";
@@ -34,10 +39,15 @@ export function putEpic(root: string): void {
 /** The stories a test put under its root so far, each with the state its record was seeded with. */
 export type Known = Map<string, { story: Story; state: StoryState }>;
 
+/** The lists `put` has seeded a store for: a later `put` of one reads that store before it seeds the next. */
+const seededFor = new WeakSet<Known>();
+
 /**
  * Puts `list` among the stories of `root` that a test put before (`known`): each one's file, with no state in it, in
  * the folder its status belongs in, and the store of `root` seeded with a record per story so far, in its state of
  * `states`, else a plan of one phase for a story planned or running, and with epic `e.md` at priority 1 once it has a file.
+ * A story that was in the cloud in the store seeded before stays there, with the same `cloud` part; the store's events
+ * start over.
  */
 export function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
   for (const story of list) {
@@ -51,13 +61,42 @@ export function put(root: string, known: Known, list: Story[], states: Record<st
   }
   const all = [...known.values()];
   const epics = existsSync(join(root, EPICS_READY_DIR, "e.md")) ? { "e.md": 1 } : {};
+  const clouds: [string, Cloud][] = [];
+  if (seededFor.has(known)) {
+    for (const [id, record] of Object.entries(storeFor(root).dump().stories)) {
+      const cloud = (record as Partial<StoryRecord> | null)?.cloud;
+      if (cloud) clouds.push([id, cloud]);
+    }
+  }
   seedRoot(root, all.map((k) => k.story), Object.fromEntries(all.map((k) => [k.story.id, k.state])), epics);
+  seededFor.add(known);
+  for (const [id, cloud] of clouds) seedCloud(root, id, cloud);
 }
 
 export const ROUTINE: Routine = { id: "trig_1", token: "sk-secret" };
 
 /** The branch `run/<id>` on a fake `origin`: its tip, story status and state file. */
 type FakeBranch = { tip: string; status: Story["status"]; state: StoryState };
+
+/**
+ * The two files a cloud session keeps on its branch, as one tip holds them. `record` is the record file's whole text,
+ * or null for a tip that holds none; left out, the file is the one a session would write for the tip's entry in
+ * `branches` (`recordFileText`), and missing when the tip has no such entry. `log` is the log file's whole text; left
+ * out, the tip holds no log.
+ */
+export type FakeFiles = { record?: string | null; log?: string };
+
+/**
+ * The text of story `id`'s record file on its run branch for a lifecycle of `status` and `state`: the story's record
+ * with nothing else set, as a branch file. Nothing is checked, so a state no story can be in gives a file whose record
+ * is not valid.
+ */
+export function recordFileText(id: string, status: Story["status"], state: StoryState): string {
+  return branchFileText(id, { ...newStoryRecord(SEED_AT), life: { ...state, status } } as StoryRecord);
+}
+
+/** The commit a fake `git commit-tree` makes: what `watchFakes` answers a branch commit with. */
+export const FAKE_COMMIT = "c0ffee0000000000000000000000000000000001";
 
 export type WatchWorld = {
   deps: WatchDeps;
@@ -75,10 +114,20 @@ export type WatchWorld = {
  * new session), each pause first runs `onPause` with its count, and the `ends`-th pause ends the loop by throwing `end`.
  * The landing's pid is `pid` (777 by default).
  * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
+ *
+ * The record file and the log of a branch (`docs/plans/run-state/<id>/record.json` and `cloud.log`) are served by
+ * tip: `show <commit>:<path>` of either reads `files` at that commit, or at the tip fetched last when the commit is
+ * named `origin/run/<id>`. A tip with no entry in `files` holds the record file of its `branches` entry and no log
+ * (`FakeFiles`). A file the tip does not hold fails as git's `show` does, naming the path. A `fetch` of `run/<id>` with
+ * no tip to fetch fails as git does for a branch `origin` lacks.
+ *
+ * A branch commit goes through too: `rev-parse --verify` of a commit that is not `origin/run/<id>` answers with its
+ * name, `commit-tree` with `FAKE_COMMIT`, and `worktree remove` deletes the throwaway folder the commit was built in.
  */
 export function watchFakes(o: {
   tips: (string | null)[];
   branches: Record<string, FakeBranch>;
+  files?: Record<string, FakeFiles>;
   pushFails?: boolean;
   mergeFn?: (s: StoryRun) => Promise<string | null | void>;
   ends?: number;
@@ -98,6 +147,15 @@ export function watchFakes(o: {
   let pauses = 0;
   let fetched: string | null = null;
   const current = () => o.tips[Math.min(polls - 1, o.tips.length - 1)] ?? null;
+  /** The text of the branch file `path` at `tip`, or null when the tip does not hold it. */
+  const branchFile = (tip: string | null, path: string): string | null => {
+    if (tip === null) return null;
+    const files = o.files?.[tip] ?? {};
+    if (basename(path) === "cloud.log") return files.log ?? null;
+    if (files.record !== undefined) return files.record;
+    const b = o.branches[tip];
+    return b ? recordFileText(basename(dirname(path)), b.status, b.state) : null;
+  };
   const git = (_cwd: string, ...args: string[]): GitResult => {
     gitCalls.push(args);
     const [cmd] = args;
@@ -109,10 +167,20 @@ export function watchFakes(o: {
     }
     if (cmd === "fetch") {
       fetched = current() ?? o.tips.find((t) => t !== null) ?? null;
-      return { ok: true, out: "" };
+      const lacks = fetched === null && args[2]?.startsWith("run/") === true;
+      return lacks ? { ok: false, out: `fatal: couldn't find remote ref ${args[2]}`, reason: "no-such-ref" } : { ok: true, out: "" };
     }
-    if (cmd === "rev-parse") return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision", reason: "no-such-ref" };
+    if (cmd === "rev-parse") {
+      const name = args.at(-1)!;
+      if (name.endsWith("^{commit}") && !name.startsWith("origin/run/")) return { ok: true, out: name.slice(0, -"^{commit}".length) };
+      return fetched ? { ok: true, out: fetched } : { ok: false, out: "unknown revision", reason: "no-such-ref" };
+    }
     if (cmd === "show") {
+      const [commit, path] = [args[1]!.slice(0, args[1]!.indexOf(":")), args[1]!.slice(args[1]!.indexOf(":") + 1)];
+      if (/\/run-state\/[^/]+\/(record\.json|cloud\.log)$/.test(path)) {
+        const text = branchFile(commit.startsWith("origin/run/") ? fetched : commit, path);
+        return text === null ? { ok: false, out: `fatal: path '${path}' does not exist in '${commit}'`, reason: "other" } : { ok: true, out: text };
+      }
       const b = fetched ? o.branches[fetched] : undefined;
       if (!b) return { ok: false, out: "no such path", reason: "other" };
       if (args[1]!.endsWith(".state.json")) return { ok: true, out: JSON.stringify(b.state) };
@@ -120,6 +188,12 @@ export function watchFakes(o: {
     }
     if (cmd === "rev-list") return { ok: true, out: String(o.ahead ?? 0) };
     if (cmd === "push" && args[2] === "main" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)", reason: "other" };
+    if (cmd === "commit-tree") return { ok: true, out: FAKE_COMMIT };
+    // The folder a branch commit was built in is real, under the OS temp folder: gone with its worktree.
+    if (cmd === "worktree" && args[1] === "remove") {
+      const dir = args.at(-1)!;
+      if (dirname(dir) === tmpdir() && basename(dir).startsWith("run-branch-")) rmSync(dir, { recursive: true, force: true });
+    }
     return { ok: true, out: "" };
   };
   const deps: WatchDeps = {
