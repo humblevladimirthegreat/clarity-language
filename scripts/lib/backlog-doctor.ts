@@ -26,10 +26,11 @@ export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "pla
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
- * what is wrong, the command line that settles it (`fix`), and a store command the runner may apply itself (`settle`).
+ * what is wrong, the command line that settles it (`fix`), a store command the runner may apply itself (`settle`), and,
+ * on the backup's line when the backup only trails the store, how many events it lacks (`behind`).
  * The runner applies a line's `settle`, stops on any other `stop` line, and goes on past a `note`.
  */
-export type DoctorLine = { check: DoctorCheck; subject: string; problem: string; fix: string; settle?: Command; severity: "stop" | "note" };
+export type DoctorLine = { check: DoctorCheck; subject: string; problem: string; fix: string; settle?: Command; severity: "stop" | "note"; behind?: number };
 
 /**
  * What the doctor reads: git (trimmed stdout), whether a path exists, a file's text (null when it cannot be read), the
@@ -252,7 +253,7 @@ function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<stri
 
 /** The store's last event against the backup's: a note when the backup is missing, behind or ahead. */
 function backupDistance(ctx: Ctx): DoctorLine[] {
-  const line = (problem: string, fix: string): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note" }];
+  const line = (problem: string, fix: string, behind?: number): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note", ...(behind === undefined ? {} : { behind }) }];
   const last = ctx.deps.lastEvent();
   let backed: number;
   try {
@@ -262,7 +263,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
   } catch (e) {
     return line(`the backup could not be read: ${messageOf(e)}`, "npm run backlog -- backup");
   }
-  if (backed < last) return line(`the store's last event is ${last}, and the backup's ${backed}: ${last - backed} events are not backed up`, "npm run backlog -- backup");
+  if (backed < last) return line(`the store's last event is ${last}, and the backup's ${backed}: ${last - backed} events are not backed up`, "npm run backlog -- backup", last - backed);
   if (backed > last) return line(`the backup's last event is ${backed}, past the store's ${last}: the store lacks events the backup holds`, "npm run backlog -- state-log");
   return [];
 }

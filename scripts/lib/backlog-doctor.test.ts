@@ -209,9 +209,10 @@ describe("backlog doctor", () => {
       doctor(ROOT, depsOf(behind)).map((l) => [l.check, l.subject, l.severity, l.fix, l.problem]),
       [["backup", "store", "note", "npm run backlog -- backup", "the store's last event is 4, and the backup's 1: 3 events are not backed up"]],
     );
+    assert.equal(doctor(ROOT, depsOf(behind))[0]!.behind, 3);
     const none = clean();
     none.backed = null;
-    assert.deepEqual(doctor(ROOT, depsOf(none)).map((l) => [l.check, l.fix]), [["backup", "npm run backlog -- backup"]]);
+    assert.deepEqual(doctor(ROOT, depsOf(none)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- backup", undefined]]);
   });
 
   it("gives one line for each mismatch, naming its check and its fix", () => {

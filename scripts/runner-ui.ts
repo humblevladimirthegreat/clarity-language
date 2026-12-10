@@ -29,7 +29,8 @@
 // launch waits for); `cancel` (`{ id }`) runs `run-story <id> --cancel`, which takes a story whose launch never fired out of the cloud,
 // and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
-// (scripts/lib/backlog-doctor.ts), run at most once a minute and cached between. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
+// run at most once a minute and cached between. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 //
 // The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
@@ -371,13 +372,14 @@ async function cancelCloud(root: string, body: Record<string, unknown>, cloudCan
 
 /**
  * The doctor's lines for the checkout at `root`, run with `git` at most once each `DOCTOR_MS` of `now` and answered
- * from the last run between.
+ * from the last run between. The backup's line for a backup that only trails the store (`behind`) is left out: the
+ * runner backs up after each push of `main`, so it trails through every run.
  */
 function cachedDoctor(root: string, git: GitRun, now: () => Date): () => DoctorLine[] {
   let last: { at: number; lines: DoctorLine[] } | null = null;
   return () => {
     const at = now().getTime();
-    if (last === null || at - last.at >= DOCTOR_MS || at < last.at) last = { at, lines: doctor(root, { git }) };
+    if (last === null || at - last.at >= DOCTOR_MS || at < last.at) last = { at, lines: doctor(root, { git }).filter((l) => l.behind === undefined) };
     return last.lines;
   };
 }
