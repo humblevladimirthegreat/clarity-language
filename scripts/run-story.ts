@@ -17,13 +17,15 @@
 //      npm run run-story -- --watch <id>   the story's watcher, local, which the launch starts: poll `run/<id>` on
 //        `origin` every 5 minutes and log its status, phase and any stop; land the story when it says `finishing` with
 //        the retro recorded (the existing `merge` under the merge lock, then push `main`, delete `origin/run/<id>`,
-//        remove the cloud record, exit 0); a stop on the branch or a failed landing keeps the record and exits 3
-//      npm run run-story -- <id> --land   land once with the watcher's code, without polling; refuses unless the branch
-//        says `finishing`
+//        take the story out of the cloud, exit 0); a stop on the branch or a failed landing is recorded, keeps the
+//        story in the cloud and exits 3
+//      npm run run-story -- <id> --land   land once with the watcher's code, without polling: copy the branch's tip
+//        into the story's record, then land from the record; refuses unless it says `finishing` with no stop
 //      npm run run-story -- <id> --cancel   remove a cloud record that never fired (a held launch) and end its
 //        watcher's process group; refuses a record that fired, since a session is running
-//      npm run run-story -- --status [<id>]   each story with a cloud record (one story's with an id): its session URL,
-//        when it was fired, whether its watcher is alive, and the branch's status, phase and any stop
+//      npm run run-story -- --status [<id>]   each story in the cloud, from the backlog's store (one story's with an
+//        id): its session URL, when it was fired, whether its watcher is alive, and the branch's status, phase and any
+//        stop as its watcher last copied them
 //      npm run run-story -- --help (-h)   print this and exit
 // A story in the cloud counts as under way: `next` and the runner's `pick` pass it over, and the launch's slot checks
 // count it as the runner's do.
@@ -37,7 +39,6 @@ import { pathToFileURL } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
-import { storeFor } from "./lib/backlog-store-for.ts";
 import { headerHelp, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
@@ -47,9 +48,9 @@ import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./lib/run-queue-settin
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, parseStoryArgs, type StoryArgs } from "./lib/run-story-launch.ts";
-import { cloudLines, cloudViews } from "./lib/run-story-record.ts";
+import { cloudLines, cloudViews } from "./lib/run-story-cloud.ts";
 import { HELD_POLL_MS, WATCH_POLL_MS, watchStory } from "./lib/run-story-watch.ts";
-import { landByHand, landingCommands, type WatchDeps } from "./lib/run-story-land.ts";
+import { landByHand, type WatchDeps } from "./lib/run-story-land.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -71,9 +72,9 @@ export function launchRefusal(id: string): string {
 /**
  * The watcher's and the landing's real deps for the main checkout `root`. Its `merge` is the runner's, on a
  * `QueueRun` over the runner's deps (`queueDeps`) with no lock of the runner's told of it, and settings of its own
- * (`LANDING_SETTINGS`) that neither stop nor reload: the runner's settings file is the runner's. It writes to the
- * backlog's store as `watcher`: first the commands that bring the story's record to the run its branch holds
- * (`landingCommands`), then the merge's own.
+ * (`LANDING_SETTINGS`) that neither stop nor reload: the runner's settings file is the runner's. The merge reads the
+ * story's run from the backlog's store, where the watcher's copy of the branch put it, and writes its own steps there
+ * as `watcher`, the one writer a cloud story's run takes outside its session.
  */
 function watchDeps(root: MainCheckout): WatchDeps {
   const settings = LANDING_SETTINGS;
@@ -85,8 +86,6 @@ function watchDeps(root: MainCheckout): WatchDeps {
     worktree: (id) => runCheckout(worktreePath(id, root)),
     merge: async (run) => {
       const tr = new QueueRun({ ...base, limits: () => settings, writeLimits: () => {}, runnerCode: () => [] }, { resume: false, writer: "watcher" });
-      // The run as the branch holds it goes into the store first: the merge reads it there and records its steps and stop there.
-      for (const command of landingCommands(storeFor(root).story(run.id)?.life ?? null, run)) tr.apply(command);
       try {
         await merge(tr, run.id);
         return null;
@@ -181,7 +180,7 @@ async function main(): Promise<number> {
       if (args.id === null) for (const line of cloudLines(views)) console.log(line);
       else {
         const own = views.filter((v) => v.id === args.id);
-        console.log(own.length ? cloudLines(own)[0] : `cloud: ${args.id} has no cloud record`);
+        console.log(own.length ? cloudLines(own)[0] : `cloud: ${args.id} is not in the cloud`);
       }
       return 0;
     }
