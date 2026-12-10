@@ -24,10 +24,10 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
-const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
+const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
 
 /** What of `s` its file holds: every field but the record's. */
 function fileOf(s: Story): StoryFile {
@@ -394,6 +394,9 @@ describe("backlog: new", () => {
     assert.doesNotMatch(readFileSync(storyFile(root, "b"), "utf8"), /status|priority/);
     assert.deepEqual(storeFor(root).story("b"), { life: { status: "todo" }, priority: { value: 1.5, by: "user", at: SEED_AT }, skipRetro: false, created: SEED_AT, staged: {} });
     assert.deepEqual(storeFor(root).events().map((e) => [e.by, e.command]), [["user", { kind: "priority-set", subject: { kind: "story", id: "b" }, value: 1.5 }]]);
+    // `new` writes no Done list, and a story without one is not ready (`hasDone`) until it has one.
+    assert.deepEqual(cli("next", "--count", "2").lines, ["1. a (e.md, p1)", "then no story is ready"]);
+    writeFileSync(storyFile(root, "b"), `${readFileSync(storyFile(root, "b"), "utf8")}\n## Definition of Done\n\n- The second part holds.\n`);
     assert.deepEqual(cli("next", "--count", "2").lines, ["1. a (e.md, p1)", "2. b (e.md, p1.5)"]);
   });
 
@@ -760,7 +763,7 @@ describe("backlog: migrate", () => {
     }
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     const old = (id: string, front: Record<string, unknown>): void =>
-      writeFileSync(join(root, STORIES_DIR, `${id}.md`), `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nThe part.\n`);
+      writeFileSync(join(root, STORIES_DIR, `${id}.md`), `---\n${JSON.stringify({ epic: "e.md", after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n`);
     old("a", { status: "todo", priority: 2 });
     old("b", { status: "todo", priority: null, skipRetro: true });
     old("c", { status: "planned", epic: null, priority: 1.5 });

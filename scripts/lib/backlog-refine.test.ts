@@ -19,7 +19,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 function write(rel: string, text: string): void {
@@ -175,6 +175,15 @@ describe("backlog-refine: the report", () => {
     put(story("a"));
     put(story("b", { epic: null }));
     assert.deepEqual(sectionOf(report(), "no retro (skipRetro):"), ["none"]);
+  });
+
+  it("lists each todo story with no Definition of Done, with its epic or lone", () => {
+    repo();
+    write(`${EPICS_READY_DIR}/e.md`, "# e\n");
+    priorities({ "e.md": 1 });
+    for (const s of [story("a", { body: "The part.\n\n**Definition of Done:** it holds.\n" }), story("b", { epic: null, body: "The spec.\n" }), story("c"), story("d", { status: "done", body: "The part.\n" })]) put(s);
+    commit("2026-11-10");
+    assert.deepEqual(sectionOf(report(), "no Definition of Done, not ready until they get one:"), ["a (e.md)", "b (lone)"]);
   });
 
   it("lists items with no priority, ready epics with no story, and old ideas with no epic", () => {

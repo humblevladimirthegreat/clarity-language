@@ -55,7 +55,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">>;
 
 /** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...spec, id, body: "The part.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...spec, id, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 /** What of `s` its file holds: every field but the record's. */

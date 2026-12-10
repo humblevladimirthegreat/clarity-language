@@ -80,7 +80,7 @@ A **story** is ready to run when all of these hold:
 - No park in the store, on the story or on its epic, waits on an answer ([a parked story](queues.md#a-parked-story)).
 - For a story in an epic: the epic is in `ready/` and has a priority, and every epic on the epic's **Depends on:** line has landed.
 - For a [lone story](#a-plan-for-a-lone-story): its body has a **Design authority:** line and no open decision the user must settle.
-- Its body has a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)).
+- Its body has a top-level `## Definition of Done` section of bullets ([how a story is built](#what-a-plan-holds)); a refill story's list is its standing epic's `### Definition of Done` under `## Refill` ([ready and next](backlog.md#ready-and-next)).
 
 
 The runner takes its stories from the product backlog, the one queue ([the backlog](backlog.md)). A story's priority there is the user's word that it is to be built. The runner writes no plan for it: each phase of the story is one [phase owner](queues.md#the-phase-owner) session, and phase 1's owner maps the story in its handoff; a standing epic's refill story takes its work from the epic's `## Refill` section ([standing epics](standing-epics.md)). A story that reaches the [phase cap](queues.md#the-loop) parks.

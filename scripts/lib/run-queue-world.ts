@@ -431,7 +431,7 @@ export function quietRun(w: World): void {
   };
 }
 
-/** Adds lone story `id` to the world's backlog, with a Design authority line. */
+/** Adds lone story `id` to the world's backlog, with a Design authority line and a Definition of Done. */
 export function addLone(w: World, id: string, priority: number | null): void {
-  putStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n` }));
+  putStory(w.root, storyOf(id, { epic: null, priority, body: `Do ${id}.\n\n**Design authority:** \`docs/meta/${id}.md\`\n\n## Definition of Done\n\n- ${id} is done.\n` }));
 }

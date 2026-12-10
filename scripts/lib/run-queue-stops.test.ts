@@ -90,6 +90,10 @@ const STANDING_EPIC = [
   "**R2 Writer.** Agent `worker`, `model: opus`, effort `high`.",
   "(1) Write the stories the scout found.",
   "",
+  "### Definition of Done",
+  "",
+  "- The stories are written.",
+  "",
 ].join("\n");
 
 /**

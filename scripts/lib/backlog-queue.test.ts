@@ -30,7 +30,7 @@ const every = (state: StoryState): Record<string, StoryState> => Object.fromEntr
 
 /** A ready lone story at `priority`, a refill story of `opt.md` when `refill`; a running one with `running`. */
 function ready(id: string, priority: number, refill = false, running = false): Story {
-  const body = "The spec.\n\n**Design authority:** *none*.\n";
+  const body = "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n";
   return { ...story(id, running ? "running" : "todo"), priority, body, ...(refill ? { kind: "refill", standing: "opt.md" } : {}) };
 }
 

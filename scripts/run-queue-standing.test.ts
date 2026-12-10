@@ -31,8 +31,8 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
   return commits;
 }
 
-/** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section. */
-const STANDING_EPIC = [
+/** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section and no Done list. */
+const STANDING_EPIC_BASE = [
   "# opt.md",
   "",
   "**Status:** READY, 2026-12-01.",
@@ -58,6 +58,9 @@ const STANDING_EPIC = [
   "(1) Write the stories the scout found.",
   "",
 ].join("\n");
+
+/** `STANDING_EPIC_BASE` with a one-item `### Definition of Done`, which makes its refill story ready. */
+const STANDING_EPIC = `${STANDING_EPIC_BASE}\n### Definition of Done\n\n- The stories are written.\n`;
 
 type StandingWorld = World & { refill: string; lines: string[]; auditorExit: number };
 
@@ -202,7 +205,7 @@ describe("run-queue standing epics", () => {
   });
 
   it("checks a refill phase's handoff against the Definition of Done under the epic's `## Refill`, so a handoff naming its items goes on", async () => {
-    const done = `${STANDING_EPIC}\n### Definition of Done\n\n- The scout's file for \`{story}\` is written.\n- The stories are written.\n`;
+    const done = `${STANDING_EPIC_BASE}\n### Definition of Done\n\n- The scout's file for \`{story}\` is written.\n- The stories are written.\n`;
     // Every handoff names both of the epic's Done items, D1 and D2, as left.
     const run = async (epic: string): Promise<{ w: StandingWorld; exit: number }> => {
       const w = standingWorld([], { phases: 2 });
@@ -220,8 +223,9 @@ describe("run-queue standing epics", () => {
     assert.equal(withDone.exit, 0);
     assert.deepEqual(withDone.w.phases, [`${id}:1`, `${id}:2`]);
     assert.equal(withDone.w.story(id).status, "done");
-    // The same refill against an epic with no such list: the story has no Done item, and its handoff fails the check.
-    const without = await run(STANDING_EPIC);
+    // The same refill against an epic with no such list in the run worktree: the story has no Done item there, and its
+    // handoff fails the check.
+    const without = await run(STANDING_EPIC_BASE);
     assert.equal(without.exit, 3);
     assert.deepEqual(without.w.phases, [`${id}:1`, `${id}:1:rest:fix`]);
     assert.match(without.w.story(id).stop!.reason, /no `## Definition of Done` bullets/);

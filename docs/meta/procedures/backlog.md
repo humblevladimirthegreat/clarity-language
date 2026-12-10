@@ -18,7 +18,7 @@ How to write and keep the **product backlog**, the one queue of work the runner 
 <a id="stories"></a>
 <!-- when: task=write-story, plan-story, audit-story, refine; edits=docs/backlog/stories/**, docs/backlog/done/*.md -->
 
-A **story** is one part of an epic, or a **lone story** outside any epic, run on one branch in phases, one [phase owner](queues.md#the-phase-owner) a phase. Each is a file, `docs/backlog/stories/<id>.md` until it is done and `docs/backlog/done/<id>.md` after ([Definition of Done](#definition-of-done)): a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added. The prose holds a top-level `## Definition of Done` section, one bullet per item, since the [handoff check](queues.md#the-handoff-check) reads only that.
+A **story** is one part of an epic, or a **lone story** outside any epic, run on one branch in phases, one [phase owner](queues.md#the-phase-owner) a phase. Each is a file, `docs/backlog/stories/<id>.md` until it is done and `docs/backlog/done/<id>.md` after ([Definition of Done](#definition-of-done)): a JSON frontmatter block between `---` lines, then the part as prose, then any notes refinement added. The prose holds a top-level `## Definition of Done`, one bullet per item, which the [handoff check](queues.md#the-handoff-check) reads; without one a story is not [ready](#ready-and-next).
 
 ```
 ---
@@ -54,7 +54,7 @@ Four things are the story's **record**'s, in [the store](#story-state-files), an
 - **`skipRetro`** is set for a story whose run needs no retro and no optimize ([the loop](queues.md#the-loop), step 7): the runner skips both, whatever the retro gate or the settings file says. `npm run backlog -- skip-retro <id> on|off` and the runner UI's **Skip retro** button set and clear it ([the runner UI](queues.md#the-runner-ui)); both are refused once the story's retro has run.
 - **Its park** is there while the story waits on decisions the user must settle that the runner met (a phase's `PARKED`, or the [phase cap](queues.md#the-loop)): who raised it and when, each decision with its recommendation, and each answer. The runner sets it; `npm run backlog -- decide` records each answer, and the last one lifts it ([lifting a park](queues.md#lifting-a-park)). It is apart from a stop and a hold: setting one never changes another. While a decision is open the story is not ready, and the runner takes a story parked mid-run up again once its park is lifted, at its next launch.
 
-A lone story has no epic to work from, so its body holds the whole spec, in words a phase owner with no other context can work from, with a **Design authority:** line as an epic has. Its handoff cites it by its file name. A decision the user must settle when the story is written goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. One the runner meets parks the story in the store, and `decide` writes the user's answer into the body.
+A lone story has no epic to work from, so its body holds the whole spec, in words a phase owner with no other context can work from, with a **Design authority:** line as an epic has. A decision the user must settle when the story is written goes into the body under **Open decisions**, as in an epic, and keeps the story from being ready until the user settles it. One the runner meets parks the story in the store, and `decide` writes the user's answer into the body.
 
 ### Links
 <a id="links"></a>
@@ -129,6 +129,7 @@ Every other story an agent writes, with `backlog new` in a split or as a refinem
 A story is **ready** when all of these hold ([Definition of Ready](planning.md#definition-of-ready) has the epic's and the plan's lists beside it):
 
 - its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, and neither it nor its epic has a park in [the store](#story-state-files) with a decision still open;
+- it has a Done list ([stories](#stories)): at least one bullet under its top-level `## Definition of Done` (an inline `**Definition of Done:**` paragraph or a `###` section does not count), or, for a [refill](standing-epics.md#refill) story, under its standing epic's `### Definition of Done` in `## Refill`. Without one, `next --explain`, the refinement report and the runner UI name the block *no Definition of Done*. It is a readiness block, as a missing priority is, not a test failure;
 - in an epic: the epic is in `docs/backlog/epics/ready/` and has a priority, and every epic on its **Depends on:** line has landed;
 - a lone story: it meets a lone story's [Definition of Ready](planning.md#definition-of-ready).
 
@@ -240,6 +241,7 @@ The entries are copied word for word, with their confidence, flag and commit has
 
 - stories whose epic changed after the story's last edit (by git dates, passing over the commit of `migrate --write`), or whose epic is in `refining/` or `rejected/`;
 - epics and lone stories with no priority, which wait until they get one;
+- **no Definition of Done**: each `todo` story with no Done list ([ready and next](#ready-and-next)), with its epic's file name or `lone`, which waits until it gets one;
 - ready epics with no story, and ideas past an age (`IDEA_AGE_DAYS`, `scripts/lib/backlog-refine.ts`) with no epic;
 - **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
 - **agent decisions to review**: each section of the [agent decisions](#agent-decisions) log;

@@ -711,7 +711,7 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n" });
+    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
     put([part("a", true), part("b", false), part("sib", true)], {}, { "e.md": 1 });
     seedCloud(root, "sib");
     writeWatcherPid(root, "sib", process.pid);

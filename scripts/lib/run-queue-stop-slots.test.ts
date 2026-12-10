@@ -154,14 +154,14 @@ describe("a failure stop", () => {
     const usage = w.deps.usage;
     w.deps.usage = () => null;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before the run");
+    assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before phase 1");
     const sent = w.store.events({ kind: "story", id: "alpha" }).map((e) => [e.by, e.command]);
-    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before the run" }], "the stop is the last command sent");
+    assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before phase 1" }], "the stop is the last command sent");
     assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
     w.deps.usage = usage;
     // A plain launch leaves the stopped story as it is.
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
-    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before the run); answer it, then run again with --resume")), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.includes("alpha is stopped (the usage reading failed before phase 1); answer it, then run again with --resume")), w.lines.join("\n"));
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
     assert.equal(w.story("alpha").status, "done");

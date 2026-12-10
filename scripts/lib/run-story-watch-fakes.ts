@@ -24,10 +24,10 @@ export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A lone story, ready and cloud-safe by default (todo, priority 1, `cloud: true`, a design authority line). */
 export function lone(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n" };
+  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n" };
 }
 
-export const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n", ...spec });
+export const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec });
 
 /** The ready epic `e.md`'s file, with no priority in it: the store holds that. */
 export function putEpic(root: string): void {

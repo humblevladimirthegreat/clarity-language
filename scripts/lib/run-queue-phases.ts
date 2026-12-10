@@ -30,7 +30,7 @@ import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
-import { h2Sections, handoffIssues } from "./handoff-check.ts";
+import { handoffIssues, refillDone } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
@@ -214,12 +214,7 @@ function withRefillDone(cwd: string, id: string, text: string): string {
   }
   const file = typeof standing === "string" ? epicFile(cwd, standing) : null;
   if (file === null) return text;
-  const refill = h2Sections(readFileSync(file, "utf8")).get("Refill") ?? [];
-  const at = refill.findIndex((l) => /^###\s+Definition of Done\s*$/.test(l));
-  if (at < 0) return text;
-  const rest = refill.slice(at + 1);
-  const end = rest.findIndex((l) => /^#{3,}\s/.test(l));
-  const items = (end < 0 ? rest : rest.slice(0, end)).filter((l) => /^[-*] \S/.test(l)).map((l) => l.replaceAll("{story}", id));
+  const items = refillDone(readFileSync(file, "utf8"), id);
   return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;
 }
 

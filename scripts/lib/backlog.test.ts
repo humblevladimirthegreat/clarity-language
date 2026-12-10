@@ -16,6 +16,7 @@ import {
   landed,
   loadBacklog,
   next,
+  NO_DONE,
   parseStoryText,
   readiness,
   type Story,
@@ -31,6 +32,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
+import { refillFront } from "./backlog-standing.ts";
 
 let root = mainCheckout("");
 
@@ -39,10 +41,10 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
-const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
+const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
 
 function epic(name: string, header: string): [string, string] {
   return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
@@ -258,8 +260,8 @@ describe("backlog: readiness", () => {
         story("lifted", { epic: "x.md" }),
         story("missing", { epic: "m.md" }),
         lone("noauth", { body: "The spec.\n" }),
-        lone("decision", { body: "**Design authority:** *none*.\n\n## Open decisions\n\n1. Which one?\n" }),
-        lone("settled", { body: "**Design authority:** *none*.\n\n## Open decisions\n\n*None.*\n" }),
+        lone("decision", { body: "**Design authority:** *none*.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n1. Which one?\n" }),
+        lone("settled", { body: "**Design authority:** *none*.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n*None.*\n" }),
       ],
       [
         epic("e.md", "**Priority:** 1\n"),
@@ -279,17 +281,42 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "waits"), ["epic depends on e.md (not landed)"]);
     assert.deepEqual(blocksOf(b, "lifted"), []);
     assert.deepEqual(blocksOf(b, "missing"), ["epic m.md not found"]);
-    assert.deepEqual(blocksOf(b, "noauth"), ["no **Design authority:** line"]);
+    assert.deepEqual(blocksOf(b, "noauth"), [NO_DONE, "no **Design authority:** line"]);
     assert.deepEqual(blocksOf(b, "decision"), ["user decision open"]);
     assert.deepEqual(blocksOf(b, "settled"), []);
   });
 
   it("settles numbered decisions by an indented **User decision** line under each", () => {
-    const decided = "**Design authority:** *none*.\n\n## Open decisions\n\n1. **First?** (part 1)\n   - **(a)** this.\n\n   **User decision (2026-12-06):** (a).\n\n   **Recommendation (medium):** (a).\n\n2. **Second?**\n   **User decision (2026-12-06):** (b).\n";
+    const decided = "**Design authority:** *none*.\n\n## Definition of Done\n\n- Decided.\n\n## Open decisions\n\n1. **First?** (part 1)\n   - **(a)** this.\n\n   **User decision (2026-12-06):** (a).\n\n   **Recommendation (medium):** (a).\n\n2. **Second?**\n   **User decision (2026-12-06):** (b).\n";
     const half = decided.replace("   **User decision (2026-12-06):** (b).\n", "   **Recommendation (high):** (b).\n");
     const b = checkout([lone("decided", { body: decided }), lone("half", { body: half })]);
     assert.deepEqual(blocksOf(b, "decided"), []);
     assert.deepEqual(blocksOf(b, "half"), ["user decision open"]);
+  });
+
+  it("blocks a story with no top-level Definition of Done bullet, and next --explain names the block", () => {
+    const b = checkout([
+      story("listed"),
+      story("inline", { priority: 0.5, body: "The part.\n\n**Definition of Done:** the part holds.\n" }),
+      story("h3", { body: "The part.\n\n### Definition of Done\n\n- The part holds.\n" }),
+      story("empty", { body: "The part.\n\n## Definition of Done\n\nNothing listed yet.\n" }),
+      story("fenced", { body: "The part.\n\n```\n## Definition of Done\n\n- In a fence.\n```\n" }),
+    ]);
+    assert.deepEqual(blocksOf(b, "listed"), []);
+    for (const id of ["inline", "h3", "empty", "fenced"]) assert.deepEqual(blocksOf(b, id), [NO_DONE], id);
+    const n = next(b);
+    assert.equal(n.story?.id, "listed");
+    assert.match(explainNext(n), /^ {2}inline +blocked no Definition of Done$/m);
+  });
+
+  it("counts a refill story's standing epic's `### Definition of Done` under `## Refill` as its Done list", () => {
+    const standing = (done: string): [string, string] => epic("opt.md", `**Priority:** 1\n**Standing:** stories 5\n\n## Refill\n\nWrite stories.\n${done}`);
+    const refill = (id: string): Story => ({ ...refillFront("opt.md"), id, priority: 1, body: "Refill opt.md.\n\n**Design authority:** none\n" });
+    let b = checkout([refill("opt-refill-2026-12-05")], [standing("\n### Definition of Done\n\n- The stories for `{story}` are written.\n")]);
+    assert.deepEqual(blocksOf(b, "opt-refill-2026-12-05"), []);
+    cleanup();
+    b = checkout([refill("opt-refill-2026-12-05")], [standing("")]);
+    assert.deepEqual(blocksOf(b, "opt-refill-2026-12-05"), [NO_DONE]);
   });
 
   /** `b`'s backlog read again once `change` has edited the records of its store. */

@@ -47,6 +47,20 @@ export function doneItems(storyText: string): { id: string; text: string }[] {
   return lines.filter((l) => /^[-*] \S/.test(l)).map((l, i) => ({ id: `D${i + 1}`, text: l.replace(/^[-*] /, "").trim() }));
 }
 
+/**
+ * A standing epic's Done list for its refill stories: the bullets of the `### Definition of Done` under its `## Refill`
+ * (up to the next heading), with `{story}` read as the story's `id`; none when the epic has no such list. The handoff
+ * check reads them as a refill story's `## Definition of Done`, and readiness counts them as its Done section.
+ */
+export function refillDone(epicText: string, id: string): string[] {
+  const refill = h2Sections(epicText).get("Refill") ?? [];
+  const at = refill.findIndex((l) => /^###\s+Definition of Done\s*$/.test(l));
+  if (at < 0) return [];
+  const rest = refill.slice(at + 1);
+  const end = rest.findIndex((l) => /^#{3,}\s/.test(l));
+  return (end < 0 ? rest : rest.slice(0, end)).filter((l) => /^[-*] \S/.test(l)).map((l) => l.replaceAll("{story}", id));
+}
+
 /** The item ids a section names: `D1`, and `D1` for a part `D1a`. */
 function namedIds(lines: readonly string[]): Set<string> {
   const ids = new Set<string>();

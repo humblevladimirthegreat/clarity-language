@@ -9,7 +9,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { opportunitySummary } from "../run-queue.ts";
-import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, readiness, type Story } from "./backlog.ts";
+import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, hasDone, NO_DONE, readiness, type Story } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { MIGRATION_SUBJECT } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
@@ -248,6 +248,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   return [
     ...section("stories to recheck against their epic:", recheck),
     ...section("no priority, not ready until they get one:", noPriority),
+    ...section(`${NO_DONE}, not ready until they get one:`, open.filter((s) => s.status === "todo" && !hasDone(root, s)).map((s) => `${s.id} (${s.epic === null ? "lone" : md(s.epic)})`)),
     ...section("ready epics with no story:", emptyEpics),
     ...section("finished epics, every story done (`npm run backlog -- close-epic NAME` moves its Decided by agent entries to the audit log and deletes it):", finished),
     ...section(`agent decisions to review, in ${AGENT_DECISIONS_FILE}:`, agentDecisionSections(root)),

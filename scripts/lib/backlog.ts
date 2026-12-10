@@ -16,6 +16,7 @@ import type { z } from "zod";
 import { AGENT_DECISIONS_FILE, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
 import { awaitingReview, epicStanding, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, validateFiles } from "./backlog-files.ts";
+import { doneItems, refillDone } from "./handoff-check.ts";
 import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
@@ -329,6 +330,21 @@ export const NO_PRIORITY = "no priority";
 export const EPIC_NO_PRIORITY = "epic has no priority";
 export const PRIORITY_BLOCKS: readonly string[] = [NO_PRIORITY, EPIC_NO_PRIORITY];
 
+/** The block of a story with no Done list for the handoff check to read (`hasDone`). */
+export const NO_DONE = "no Definition of Done";
+
+/**
+ * Whether `story` has a Done list: a bullet of its top-level `## Definition of Done`, or, for a refill story (a
+ * `standing` front field), one of its standing epic's `### Definition of Done` under `## Refill`, the list the handoff
+ * check reads in its place (`refillDone`). An inline `**Definition of Done:**` paragraph or a `###` section is none.
+ */
+export function hasDone(root: string, story: Story): boolean {
+  if (doneItems(story.body).length > 0) return true;
+  if (typeof story.standing !== "string") return false;
+  const file = epicFile(root, story.standing);
+  return file !== null && refillDone(readFileSync(file, "utf8"), story.id).length > 0;
+}
+
 /**
  * `readiness` with the priority blocks set aside: what a cloud launch asks, and the cloud run's planning, since a
  * priority orders the runner's picks and a launch by hand picks its own story.
@@ -397,6 +413,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   const byId = new Map(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(`status ${story.status}`);
   if (story.priority === null) blocks.push(NO_PRIORITY);
+  if (!hasDone(backlog.root, story)) blocks.push(NO_DONE);
   for (const id of story.after) {
     const other = byId.get(id);
     if (!other) blocks.push(`after ${id} (no such story)`);

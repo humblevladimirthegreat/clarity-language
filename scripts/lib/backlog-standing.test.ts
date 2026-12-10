@@ -64,6 +64,10 @@ const REFILL = [
   "",
   "One commit per unit.",
   "",
+  "### Definition of Done",
+  "",
+  "- The stories are written.",
+  "",
 ].join("\n");
 
 /** The text of standing epic `name`, with `header` lines after its **Status:** line. */
@@ -95,7 +99,7 @@ function epicText(name: string, header: string): string {
 }
 
 function story(id: string, spec: Partial<Story> = {}): Story {
-  return { status: "todo", epic: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n", ...spec };
+  return { status: "todo", epic: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec };
 }
 
 /** What the store of `root` is seeded from: the stories put so far, the refills' states, and `opt.md`'s priority. */
