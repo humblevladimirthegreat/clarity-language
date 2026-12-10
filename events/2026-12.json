@@ -1471,5 +1471,19 @@
       "id": "done-sections",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T22:45:18.933Z",
+    "by": "agent",
+    "command": {
+      "id": "phase-owners",
+      "kind": "marked-done",
+      "reason": "built in a hand-run phase-owner trial (6 phases) and merged to main in 83492db38"
+    },
+    "seq": 87,
+    "subject": {
+      "id": "phase-owners",
+      "kind": "story"
+    }
   }
 ]
