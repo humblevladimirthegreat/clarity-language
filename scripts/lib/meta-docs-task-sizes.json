@@ -23,14 +23,14 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 600,
-      "ask-next": 1800,
-      "audit-story": 2150,
-      "close-epic": 900,
-      "plan-story": 2350,
-      "refine": 4850,
-      "set-priority": 1000,
+      "ask-next": 2000,
+      "audit-story": 2250,
+      "close-epic": 950,
+      "plan-story": 2500,
+      "refine": 5150,
+      "set-priority": 1100,
       "turn-down": 500,
-      "write-story": 2650
+      "write-story": 2750
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
@@ -39,12 +39,12 @@
       "set-print-breaks": 750
     },
     "docs/meta/procedures/cloud-runs.md": {
-      "(core)": 250,
-      "change-run-story": 750,
-      "handle-held-launch": 1400,
-      "launch-story": 1100,
-      "run-in-cloud": 500,
-      "watch-and-land": 1550
+      "(core)": 350,
+      "change-run-story": 850,
+      "handle-held-launch": 1550,
+      "launch-story": 1250,
+      "run-in-cloud": 650,
+      "watch-and-land": 1650
     },
     "docs/meta/procedures/conducting.md": {
       "(core)": 700,
