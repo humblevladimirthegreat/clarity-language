@@ -702,7 +702,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra"] } }],
       status: "open",
-      note: "The prefix rule gives no reading yet: the free `…0e0` has none in front of a root, since zero at any magnitude is zero",
+      note: "The prefix rule gives no reading yet: the free `±0e0` is zero measured to the ones place, and before a root it stays a gap with the other prefix `e0` bodies",
       noWord: true,
       wordShape: {
         scope: "word",
@@ -724,7 +724,7 @@ export const grammar = {
       shape: "word",
       slots: [{ body: { markers: ["ra", "ru"] } }],
       status: "open",
-      note: "The prefix rule gives no reading yet: the free scale-assert `Ne0` has none in front of a root, since a numeric prefix has no ambient magnitude to break out of",
+      note: "The prefix rule gives no reading yet: the free `Ne0` is the ones place written out, which adds nothing to the bare `N` in front of a root",
       noWord: true,
       wordShape: {
         scope: "word",

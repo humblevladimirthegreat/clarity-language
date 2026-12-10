@@ -514,8 +514,7 @@ A free percent after a noun takes a share of the things instead. `zazozon dunuge
 ### A kind wiped out, or left as a residue
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
-<a id="engineering-null-morph"></a>
-<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end, `e-1` tenths band: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `+0e-1xROOT` engineering null (`zrawubayamoxobevam`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`), `-0e-1xROOT` engineering residue (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0e-1xROOT` null at 10⁻¹. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with a digit is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
+<!-- Agent summary: Zero × exponent body + `x` + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e` total, `e-` tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10^K place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10^K place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10^K place. Spelling: digitless `wa` / `wu` closes the body after the zero (`ra` `mo` `wa`); an exponent with digits is said first (`wu` `ba`, `ya`, then `mo`). Free `grawamol` (`mo` = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
@@ -543,16 +542,21 @@ With the marker `ru` in place of `ra`, the same body is a residue that will not 
 >
 > "Azozon sees debt as absolute residue."
 
-There are six such bodies: two markers, each at three scales. The marker is `+0` for a wipe or `-0` for a residue. The scale is `e` for total or absolute, `e-` for the tiny end, where a seed or a grain would be, and `e-1` for the tenths band, 10⁻¹:
+There are four digitless bodies: two markers, each at two scales. The marker is `+0` for a wipe or `-0` for a residue. The scale is `e` for total or absolute, and `e-` for the tiny end, where a seed or a grain would be:
 
 - `+0exROOT`, total null, an absolute wipe of the kind: `vramowaxodoram` is *annihilate the score* (as a kind), and `zramowaxaram` is *a totally wiped debt-kind*.
 - `+0e-xROOT`, sterile, a null grain of the kind: `zramowuxeguyom` is *sterile hope*, and `zramowuxarunul` is *a seedless registration*.
-- `+0e-1xROOT`, engineering null, the kind wiped at scale 10⁻¹: `zrawubayamoxobevam` is *a deci-null problem*, and `vrawubayamoxodoram` is *null the score at deci scale*.
 - `-0exROOT`, absolute residue of the kind: `zrumowaxaram` is *debt as absolute residue*, and `vrumowaxuzubam` is *leave effort as absolute residue*.
 - `-0e-xROOT`, micro-residue of the kind: `zrumowuxevum` is *memory as micro-residue*.
-- `-0e-1xROOT`, engineering residue at order of magnitude −1: `zruwubayamoxaram` is *debt as deci-scale residue*.
 
-The `e-1` bodies are spelled in another order, because their exponent has a digit. A digitless `wa` or `wu` closes the body, after the zero: `ra` `mo` `wa`. An exponent with a digit is said first, as on [any exponent](/digitless-exponents#exponents): `wu` `ba`, then `ya`, then the zero. So `zrawubayamoxobevam` is `z` + `ra` + `wu` `ba` + `ya` + `mo` + `x` + `obevam`.
+An exponent with digits, any exponent but `0`, names a place instead of a scale. `+0eKxROOT` is the kind measured as zero at the 10^K place, and `-0eKxROOT` is a residue of the kind, too small for the 10^K place to show:
+
+- `+0e-1xROOT`: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*, and `vrawubayamoxodoram` is *bring the score to zero, to the tenths*.
+- `+0e2xROOT`: `zrawadoyamoxaram` is *debt measured as zero to the hundreds*.
+- `-0e-1xROOT`: `zruwubayamoxaram` is *debt as a residue below the tenths*.
+- `-0e-2xROOT`: `zruwudoyamoxaram` is *debt as a residue below the hundredths*.
+
+These bodies are spelled in another order, because their exponent has digits. A digitless `wa` or `wu` closes the body, after the zero: `ra` `mo` `wa`. An exponent with digits is said first, as on [any exponent](/digitless-exponents#exponents): `wu` `ba`, then `ya`, then the zero. So `zrawubayamoxobevam` is `z` + `ra` + `wu` `ba` + `ya` + `mo` + `x` + `obevam`, and `zrawadoyamoxaram` is `z` + `ra` + `wa` `do` + `ya` + `mo` + `x` + `aram`.
 
 The ending on the whole word works as on any numeric prefix: `-m` for the root's abstract sense, `-n` for a name, `-r` for a resume.
 
@@ -562,11 +566,11 @@ The ending on the whole word works as on any numeric prefix: `-m` for the root's
 - `+0xROOT`, resettable null: `dramoxaram`, *a wiped debt*
 - `+0exROOT`, total null: `zramowaxaram`, *a totally wiped debt-kind*
 - `+0e-xROOT`, sterile grain: `zramowuxeguyom`, *sterile hope*
-- `+0e-1xROOT`, engineering null at 10⁻¹: `zrawubayamoxobevam`, *a deci-null problem*
+- `+0eKxROOT`, zero at the 10^K place: `zrawubayamoxobevam`, *a problem measured as zero to the tenths*
 
 Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo` is the exponent's own digit, right after `wa`, and there is no mantissa. Bare `grawamol` / `Ne0` instead [asserts order of magnitude 0](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
-On a free number, `±0e-1` is an amount. Before a root, the same bodies wipe the kind, or leave a residue of it, at that scale.
+On a free number, `+0e-1` is zero measured to the tenths. Before a root, the same bodies measure the kind as zero, or leave a residue of it, at that place.
 
 #### Wiped out entirely, by role letter {#zero-exp-prefix-by-pos}
 
@@ -579,7 +583,7 @@ The role letter says what the total wipe applies to, as it does for `+0`:
 - `wramowaxaram garam`: the host graded toward total null
 - `yramowaxodoram`: *Annihilate that kind!*
 
-`-0e` / `-0e-` / `±0e-1` take the role letters the same way, for the absolute residue, the micro-residue, and the engineering null or residue at order of magnitude −1. With no root, the same bodies are free numbers ([Zero × exponent](special-values.md#zero-exponent)): `vramowal` is *annihilate*, `gramowal` is the absolute-zero amount, and `g+0e-1` / `g-0e-1` are the engineering null and the engineering residue.
+`-0e` / `-0e-` / `±0eK` take the role letters the same way, for the absolute residue, the micro-residue, and the kind measured as zero, or left as a residue, at the 10^K place. With no root, the same bodies are free numbers ([Zero × exponent](special-values.md#zero-exponent)): `vramowal` is *annihilate*, `gramowal` is the absolute-zero amount, and `g+0e-1` / `g-0e-1` are zero measured to the tenths and a residue below the tenths.
 
 #### A wiped rank: a disqualified kind (`#0e`) {#rank-annihilated-morph-0e}
 <a id="rank-annihilated-morph"></a>
@@ -783,7 +787,7 @@ The free label after the noun gives a room and then its number:
 Choose between the two as you do for a plain label. Use the prefix when the code is part of what the thing is, as in `zruebaxubewal`, *sample −1*. When the number is only an argument of an ordinary noun, prefer the free label after the noun.
 
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
-<!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa` / `wu` = a part count (`+3e3`); `+0e-1` = the engineering null (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
+<!-- Agent summary: Mantissa + digitless exponent before `x` + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa` / `wu` = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
@@ -831,7 +835,7 @@ The mantissa of a hyperbole body may have several digits or a decimal point, on 
 
 A way to remember them: each is a [limit body](#limit-polarity-stage) with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
 
-**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa` or `wu`. A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, is the [engineering null](#zero-exponent-derivation), which wipes the kind at the scale of tenths: `zrawubayamoxobevam` is *a deci-null problem*.
+**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa` or `wu`. A digit before a bare `wa` or `wu`, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, [measures the kind as zero](#zero-exponent-derivation) to the tenths: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*.
 
 With no root, the same bodies are free numbers: `hrobawal` is the clause adverb *for the gazillionth time*. As a prefix, `zrobawaxayam` is a noun kind, *an umpteenth co-participation*.
 
