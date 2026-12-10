@@ -196,7 +196,7 @@ describe("run-story-cloud", () => {
       { id: "runner-1", step: "retro", points: 1 },
       { id: "runner-2", step: "optimize", points: 1 },
     ];
-    seedState(root, "a", { ...ENDING, spent, merge: "rebased" }, "finishing");
+    seedState(root, "a", { ...ENDING, spent }, "finishing");
     seedCloud(root, "a", { ...copied, landing: "merged" });
     const view = viewOf(backlog, "a");
     assert.deepEqual(view, {
@@ -348,7 +348,7 @@ describe("run-story-cloud", () => {
       "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher not watched, branch stopped at P2, stop: rebase stopped",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", stop: "park", step: "retro" }, stop: "parked on run/a: park" }]), [
-      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch parked at retro, stop: parked on run/a: park",
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch stopped at retro, stop: parked on run/a: park",
     ]);
     assert.deepEqual(cloudLines([{ ...base, seen: { ...seen, status: "finishing", step: "optimize" } }, { ...base, seen: { ...seen, status: "todo", phase: null } }]), [
       "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch optimizing",

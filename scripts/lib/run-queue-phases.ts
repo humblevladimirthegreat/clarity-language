@@ -534,8 +534,8 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = `run/${id}`;
-  const { end, merge: unjournaled } = narrow(tr.get(id), "finishing").life;
-  let owed = unjournaled === "unverified" || end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
+  const { end } = narrow(tr.get(id), "finishing").life;
+  let owed = end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
   // rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
   for (let rebases = 0; ; ) {
