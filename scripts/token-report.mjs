@@ -155,6 +155,10 @@
 //     47 re-runs with no edit, 15 log reads, 20 source greps after a failure; ~2% of spend
 //   skill listing ~19.5k characters per context, ~1.8% of spend for the synced part; 0 skills invoked
 //   subagents after the 2026-11-05 proposals.md rewrite: median peak ~64k, median cost ~137k
+// Since 2026-12-10 a Bash call is exploration when every part of it reads and it writes no file (a leading
+// `( cd …`, `VAR=…`, `timeout` or `git -C` no longer hides a lookup, and the repo's query tools count), where
+// before only its first word was tested: about twice as many Bash calls read as exploration as under the
+// baseline's rule, so its exploration shares are low next to a report run now.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

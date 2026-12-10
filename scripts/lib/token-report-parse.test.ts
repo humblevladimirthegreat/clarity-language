@@ -39,6 +39,33 @@ describe("token-report-parse", () => {
     assert.equal(kindOf("Bash", { command: "npx --no-install tsx tmp/scratch/b4b-sweep.ts" }), "one-off tool");
   });
 
+  it("reads a lookup behind a subshell, cd, assignment, timeout or git -C, and the query tools, as exploration", () => {
+    const kind = (command: string) => kindOf("Bash", { command });
+    assert.equal(kind("( cd /repo/tmp/worktrees/U1 && sed -n 1,58p docs/meta/a.md )"), "exploration");
+    assert.equal(kind("P=docs/plans/a.md && sed -n '3,5p' $P"), "exploration");
+    assert.equal(kind("f=$(ls -t docs/ideas | head -1); grep -n x \"$f\""), "exploration");
+    assert.equal(kind("cd /repo; timeout 60 grep -rn x src"), "exploration");
+    assert.equal(kind("git -C tmp/worktrees/U1 log --oneline -3"), "exploration");
+    assert.equal(kind("for f in a b; do grep -c x $f; done"), "exploration");
+    assert.equal(kind("npm run -s grammar-rows -- --family joins"), "exploration");
+    assert.equal(kind("npm run -s backlog -- show s1"), "exploration");
+    assert.equal(kind("node scripts/reading.mjs --help | head -20"), "exploration");
+    assert.equal(kind("cd /repo; nproc; grep -n 'a|b' scripts/x.ts 2>/dev/null | head"), "exploration");
+    assert.equal(kind("for f in a.ts b.ts; do c=$(git log --format=%h -- $f | tail -1); echo \"== $f $c\"; done"), "exploration");
+    assert.equal(kind("node scripts/reading.mjs 'yalazun.' 2>&1 | grep -n link"), "exploration");
+    assert.equal(kind("cd /repo; git worktree list; git branch; command grep -rn x scripts | command grep -v test"), "exploration");
+    assert.equal(kind("git branch -D old && git log -1"), "git");
+    // A part that writes or changes state makes the whole command something else.
+    assert.equal(kind("grep -n x a.md > tmp/scratch/hits.txt"), "bash other");
+    assert.equal(kind("mkdir -p tmp/scratch && ls tmp/scratch"), "bash other");
+    assert.equal(kind("ls tmp && rm -f tmp/a"), "bash other");
+    // A write form, a backlog write, a git write and a state-changing script stay what they were.
+    assert.equal(kind("npm run -s grammar-rows -- --write joins"), "edit");
+    assert.equal(kind("npm run -s backlog -- new s2 --epic e"), "bash other");
+    assert.equal(kind("git -C tmp/worktrees/U1 commit -m x"), "git");
+    assert.equal(kind("npm run fold-run-state .claude/worktrees/a && git diff --stat"), "bash other");
+  });
+
   it("analyses a three-call transcript: its call rows and longest gap", () => {
     const a = analyse(threeCalls());
     assert.equal(a.n, 3);

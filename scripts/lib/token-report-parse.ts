@@ -199,7 +199,44 @@ export const SCRATCH_EDIT = new RegExp(String.raw`cat >+ \S*${SCRATCH}|tee \S*${
 /** A Bash command that runs a scratch script under tsx. */
 export const ONE_OFF = new RegExp(String.raw`\b(npx( --no-install)? )?tsx \S*${SCRATCH}`);
 /** A Bash command that runs a reading probe or solve. */
-export const PROBE = /scripts\/reading\.mjs (probe|solve)\b/;
+export const PROBE = /scripts\/reading\.mjs (probe|solve)\b|npm run( -s| --silent)? reading -- (probe|solve)\b/;
+/**
+ * A Bash command without what leads into its work: a `(`, then `cd …`, `VAR=…` (a `$(…)` or quoted value
+ * included) and `timeout N`, each `cd` or assignment ending in `&&` or `;`; and `git -C <dir>` read as `git`.
+ */
+export const commandBody = (command: string): string =>
+  command
+    .replace(/^\s*\(?\s*((cd\s+[^;&()]+|[A-Za-z_]\w*=(\$\([^)]*\)|"[^"]*"|'[^']*'|[^\s;&]*))\s*(&&|;)\s*)*/, "")
+    .replace(/^timeout \d+[smh]? /, "")
+    .replace(/\bgit -C \S+ /g, "git ");
+/** This repo's read-only query tools (their `--write` forms are edits, found first), and the backlog's read commands. */
+const QUERY_TOOL = String.raw`^npm run( -s| --silent)? ((grammar-rows|realize|reading|outline|procedure|page-refs|token-report|class-row|solve-rows|unassigned-rows|rejection-of|deps)(?![\w:-])|backlog -- (next|ready|show|graph)\b)`;
+/** The commands that only read or print: files, listings, text filters, shell plumbing. */
+const READ_WORDS = new Set(["cat", "sed", "head", "tail", "awk", "grep", "rg", "find", "ls", "wc", "diff", "echo", "printf", "date", "nproc", "cut", "sort", "uniq", "tr", "jq", "column", "nl", "comm", "basename", "dirname", "realpath", "stat", "du", "pwd", "which", "test", "[", "[[", "true", "read", "cd", "uptime", "ps"]);
+/** One part of a command that reads: a read word, a git read, a doc query script, a query tool, a `--help`. */
+const READ_PART = new RegExp(String.raw`^git (diff|show|log|grep|status|ls-files|rev-parse|merge-base|blame|cat-file|worktree list|stash list|branch( --show-current| -[av]+| --list)?$)\b|^node scripts\/(find|find-english|parse|pegs|reading)\.mjs\b|page-lines|${QUERY_TOOL}|\s--help\b`);
+/**
+ * Whether a Bash command only looks something up: with its quoted text set aside, it writes no file (no `>` but to
+ * /dev/null or a descriptor) and each of its parts (split at `&&`, `||`, `;`, `|`, `$(…)`, and a loop's or an if's
+ * keywords; a `VAR=` or `timeout N` before it dropped) is a read word or a read part.
+ */
+export function readsOnly(command: string): boolean {
+  const bare = command.replace(/'[^']*'|"(\\.|[^"\\])*"/g, "Q");
+  if (/(^|[^0-9&>])>>?(?!&)(?!\s*\/dev\/null)/.test(bare.replace(/\d?>>?\s*\/dev\/null|\d?>&\d/g, ""))) return false;
+  const parts = bare
+    .replace(/\$\(|`|[(){}]/g, ";")
+    .split(/&&|\|\||[;|\n]|\b(?:do|then|else)\b/)
+    .map((p) =>
+      p
+        .trim()
+        .replace(/^((if|while|until|elif|command|!)\s+)+/, "")
+        .replace(/^([A-Za-z_]\w*=\S*\s*)+/, "")
+        .replace(/^timeout \d+[smh]?\s+/, "")
+        .replace(/^git -C \S+ /, "git "),
+    )
+    .filter((p) => p && !/^(done|fi|esac)$/.test(p));
+  return parts.length > 0 && parts.every((p) => /^for \w+ in\b/.test(p) || READ_WORDS.has(p.split(/\s+/)[0]!) || READ_PART.test(p));
+}
 // The carry table keeps the older, coarser kinds so earlier reports stay comparable.
 /** A kind under the carry table's coarser name. */
 export const coarse = (kind: string): string => ({ "scripted edit": "edit", probe: "bash other", "one-off tool": "bash other" } as Record<string, string>)[kind] ?? kind;
@@ -227,7 +264,7 @@ export function kindOf(name: string, input: ToolInput = {}): string {
   if (name === "Agent" || name === "SendMessage") return "subagent";
   if (name === "Skill") return "skill";
   if (name !== "Bash") return "other tool";
-  const c = (input.command ?? "").replace(/^cd [^;&]+(;|&&)\s*/, "");
+  const c = commandBody(input.command ?? "");
   if (CHECK.test(c)) return "check";
   if (SCRATCH_EDIT.test(c)) return "scripted edit";
   if (EDIT_BASH.test(c)) return "edit";
@@ -238,9 +275,7 @@ export function kindOf(name: string, input: ToolInput = {}): string {
     const note = noteRead(c, "\\S+\\.md");
     if (note) return note;
   }
-  if (/^\s*(cat|sed -n|head|tail|awk|grep|rg|find|ls|wc|diff)\b|git (diff|show|log|grep)|scripts\/(find|find-english|parse|pegs)\.mjs|page-lines/.test(c)) {
-    return "exploration";
-  }
+  if (readsOnly(c)) return "exploration";
   if (/^\s*git /.test(c)) return "git";
   return "bash other";
 }
