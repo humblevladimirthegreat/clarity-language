@@ -42,6 +42,13 @@ describe("numberValue", () => {
     assert.equal(numberValue({ marker: "+", groups: [] }), undefined);
   });
 
+  it("special-values.md#zero-exponent: `-0eK` is a residue with no value; `+0eK` is zero", () => {
+    assert.equal(count("g-0e-3"), undefined);
+    assert.equal(count("g-0e2"), undefined);
+    assert.deepEqual(count("g+0e-3"), { kind: "scalar", value: 0 });
+    assert.deepEqual(count("g+0e2"), { kind: "scalar", value: 0 });
+  });
+
   it("compareValues orders scalars and ranks, never codes or mixed kinds", () => {
     assert.equal(compareValues(count("gragel")!, count("g+20")!), -1);
     assert.equal(compareValues(count("g#2")!, count("g#2")!), 0);

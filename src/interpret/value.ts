@@ -11,7 +11,9 @@
  * - `#-` (`ruo`): a rank from the end (stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo).
  * - `_` (`re`): a **code**, read digit by digit; unsigned. A calendar ordinal is a code too (digit-strings.md#time).
  * A digitless word, a digitless exponent, a negative label (`_-`) or an error bound (`+-`, stacked-markers.md#stacked-markers)
- * has no value here: such words compare by their stem only.
+ * has no value here: such words compare by their stem only. Nor has a `-` / `ru` residue at a stated precision (`g-0e-3`,
+ * `g-0e2`: mantissa `0` with exponent digits): it is not zero but too small for the 10^K place to show
+ * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
@@ -50,6 +52,14 @@ function groupAmount(group: NumberGroup): number | undefined {
   return mantissa * 10 ** exponent;
 }
 
+/** `-0eK`: one group, mantissa zero, exponent digits; a residue at the 10^K place, not zero. */
+function isResidueAtPrecision(groups: readonly NumberGroup[]): boolean {
+  if (groups.length !== 1) return false;
+  const [group] = groups;
+  const hasExponent = group!.exponentDigits !== undefined && group!.exponentDigits !== "";
+  return hasExponent && group!.mantissa !== undefined && group!.mantissa !== "" && Number(group!.mantissa) === 0;
+}
+
 /** The value of a number stem; undefined when the stem has none (digitless, or a marker not listed above). */
 export function numberValue(stem: NumberStem): NumberValue | undefined {
   if (stem.digitlessExp !== undefined || stem.groups.length === 0) return undefined;
@@ -58,6 +68,7 @@ export function numberValue(stem: NumberStem): NumberValue | undefined {
   if (kind === "code") {
     return { kind: "code", fields: stem.groups.map((g) => g.code ?? `${g.exponentDigits ?? ""}${g.mantissa ?? ""}`) };
   }
+  if (kind === "scalar-" && isResidueAtPrecision(stem.groups)) return undefined;
   const amounts = stem.groups.map(groupAmount);
   if (amounts.some((a) => a === undefined)) return undefined;
   if (kind === "rank" || kind === "rankFromEnd") {
