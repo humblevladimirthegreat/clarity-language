@@ -1036,7 +1036,7 @@ describe("backlog: backup and restore", () => {
     commitCheckout();
     const { lines, code } = cli("backup");
     assert.equal(code, 2);
-    assert.match(lines.join("\n"), /^backlog: (this clone has no store yet, so there is nothing to back up|no backlog store was provided for )/);
+    assert.match(lines.join("\n"), /^backlog: (there is no backlog store at |no backlog store was provided for )/);
     assert.equal(must("for-each-ref", "refs/backlog/"), "");
   });
 });

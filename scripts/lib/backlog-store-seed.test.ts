@@ -5,10 +5,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Story, StoryState } from "./backlog.ts";
-import type { Command } from "./backlog-commands.ts";
-import { StoreRecordError } from "./backlog-store.ts";
+import { backlogRules, type Command } from "./backlog-commands.ts";
+import { memoryStore, StoreRecordError } from "./backlog-store.ts";
 import { forgetStore, provideStore, stateOf, storeFor } from "./backlog-store-for.ts";
-import { legacyStore } from "./backlog-store-legacy.ts";
 import { SEED_AT, seedDump, seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { RunError } from "./run-queue-life.ts";
 
@@ -151,9 +150,12 @@ describe("seedState", () => {
     const store = seedRoot(root, [story("alpha")]);
     assert.throws(() => seedState(root, "alpha", RUNNING), RunError);
     assert.deepEqual(store.story("alpha")?.life, { status: "todo" });
-    provideStore(root, legacyStore(root));
+    // A store that no seed made, provided in the seeded one's place.
+    const plain = memoryStore(backlogRules, null);
+    provideStore(root, plain);
     assert.throws(() => seedState(root, "alpha", {}), /no seeded store/);
     assert.throws(() => seedPriority(root, { kind: "story", id: "alpha" }, 1, "ui"), /no seeded store/);
+    plain.close();
   });
 });
 

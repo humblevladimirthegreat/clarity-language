@@ -1,7 +1,7 @@
 /**
  * The one way to a checkout's backlog store. `storeFor(root)` gives every caller in the process the same store for a
- * root: the one `provideStore` handed in (a test, the test world), else one the default provider builds and this
- * module keeps. `stateOf` reads one story's lifecycle from it in the flat shape of `StoryState`.
+ * root: the one `provideStore` handed in (a test, the test world), else the clone's own store, which this module opens
+ * and keeps. `stateOf` reads one story's lifecycle from it in the flat shape of `StoryState`.
  */
 import { resolve } from "node:path";
 
@@ -9,23 +9,20 @@ import type { StoryState } from "./backlog.ts";
 import type { BacklogRecords, Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { type Store, StoreRecordError, type Subject } from "./backlog-store.ts";
-import { legacyStore } from "./backlog-store-legacy.ts";
+import { openClone } from "./backlog-store-clone.ts";
 import { saveParts, type StorySpec } from "./run-queue-life.ts";
 
 /** The backlog's store: a story's record by its id, an epic's by its file name, changed by the backlog's commands. */
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
-/** Builds the store of a root nothing was provided for. */
-const defaultProvider: (root: string) => BacklogStore = legacyStore;
+/** Builds the store of a root nothing was provided for: the store of the clone the root is a checkout of. */
+const defaultProvider: (root: string) => BacklogStore = (root) => openClone(root);
 
 /** The environment variable that, set to `none`, has `storeFor` throw where it would build a store by default. */
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
 
-/**
- * A root's store, whether this module built it (and so closes it) or a caller provided it, and whether it is the
- * fallback that reads the folder's own files instead of a store.
- */
-type Kept = { store: BacklogStore; built: boolean; legacy: boolean };
+/** A root's store, and whether this module built it (and so closes it) or a caller provided it. */
+type Kept = { store: BacklogStore; built: boolean };
 
 /** The stores of this process, by the root's absolute path. */
 const kept = new Map<string, Kept>();
@@ -38,9 +35,10 @@ function drop(key: string): void {
 }
 
 /**
- * The store of the checkout at `root`, one per process and root: the store provided for it, else one the default
- * provider builds on the first call and every later call gets. Throws when none was provided and
- * `BACKLOG_STORE_DEFAULT` is `none`, which is how a test run finds a test that seeded no store.
+ * The store of the checkout at `root`, one per process and root: the store provided for it, else the clone's own,
+ * opened on the first call and handed to every later one. Throws when none was provided and `BACKLOG_STORE_DEFAULT` is
+ * `none`, which is how a test run finds a test that seeded no store, and throws the one line of a `CloneStoreError`
+ * when the clone's store is missing or at another version than this code.
  */
 export function storeFor(root: string): BacklogStore {
   const key = resolve(root);
@@ -50,25 +48,24 @@ export function storeFor(root: string): BacklogStore {
     throw new Error(`no backlog store was provided for ${key}, and ${DEFAULT_ENV}=none forbids the default one: seed the folder with seedRoot or provideStore`);
   }
   const store = defaultProvider(key);
-  kept.set(key, { store, built: true, legacy: defaultProvider === legacyStore });
+  kept.set(key, { store, built: true });
   return store;
 }
 
 /**
- * Whether the store of `root` is the fallback over the folder's own files (each story's frontmatter and state file),
- * which holds nothing the files do not: true only for a store the default provider built while that provider is the
- * fallback, false for a provided store and for any other default. Throws what `storeFor` throws.
+ * Whether the store of `root` is a fallback over the folder's own files. No store is one, so this is false for every
+ * root that has a store. It still asks for the store, and throws what `storeFor` throws.
  */
 export function storeIsLegacy(root: string): boolean {
   storeFor(root);
-  return kept.get(resolve(root))!.legacy;
+  return false;
 }
 
 /** Makes `store` the store of `root` for this process, in place of any it had. The caller closes `store`. */
 export function provideStore(root: string, store: BacklogStore): void {
   const key = resolve(root);
   if (kept.get(key)?.store !== store) drop(key);
-  kept.set(key, { store, built: false, legacy: false });
+  kept.set(key, { store, built: false });
 }
 
 /** Forgets the store of `root`, or of every root: the next `storeFor` starts over. Closes only a store built here. */

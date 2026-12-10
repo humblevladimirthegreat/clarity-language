@@ -7,14 +7,22 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
-import { epicPriority, firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from "./backlog.ts";
+import { firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from "./backlog.ts";
 import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPIC_DIRS, epicFile, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git } from "./run-queue-procs.ts";
 import { cloudRecords } from "./run-story-record.ts";
+
+/** The number on epic `epic`'s **Priority:** line, where its file still has one; null when it has none, or no file. */
+function epicPriority(root: string, epic: string): number | null {
+  const file = epicFile(root, epic);
+  const line = file ? readFileSync(file, "utf8").match(/^\*\*Priority:\*\*(.*)$/m) : null;
+  const m = line?.[1]!.match(/^\s*(-?\d+(?:\.\d+)?)\b/);
+  return m ? Number(m[1]) : null;
+}
 
 /** Who set a priority, as the commit that last changed it tells. */
 export type LegacyBy = "user" | "ui" | "agent" | "runner-carryover" | "auditor";

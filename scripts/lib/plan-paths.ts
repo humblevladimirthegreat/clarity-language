@@ -81,9 +81,9 @@ export function epicFile(root: string, name: string): string | null {
   return null;
 }
 
-/** The folder a story belongs in: `done/` once its status is `done`, else `stories/`. */
-export function storyDir(status: string): string {
-  return status === "done" ? DONE_STORIES_DIR : STORIES_DIR;
+/** The folder a story's file is in: `done/` for a done story, else `stories/`. */
+export function storyDir(done: boolean): string {
+  return done ? DONE_STORIES_DIR : STORIES_DIR;
 }
 
 /** The story file of `id`: open first, then done; where a new story is written when neither has it. */

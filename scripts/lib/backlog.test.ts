@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout } from "./checkouts.ts";
 
@@ -11,7 +11,6 @@ import {
   agentDecisionSections,
   closeFinishedEpic,
   epicDependencies,
-  epicPriority,
   explainNext,
   finishedEpic,
   landed,
@@ -20,9 +19,8 @@ import {
   readiness,
   readStory,
   readStoryState,
-  setStorySkipRetro,
-  setStoryStatus,
   type Story,
+  type StoryState,
   PARKED_BLOCK,
   storyFront,
   storyParked,
@@ -30,9 +28,8 @@ import {
   unblocks,
   validate,
   writeStory,
-  writeStoryState,
 } from "./backlog.ts";
-import { type StoryFile, storyFileText } from "./backlog-files.ts";
+import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { SEED_AT, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
@@ -54,16 +51,53 @@ function epic(name: string, header: string): [string, string] {
   return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
 }
 
-/** A checkout with `files` and `stories`. */
+/** `s` as the file it is written as: none of its state, and `done` for a story that is done. */
+function fileOf(s: Story): StoryFile {
+  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = s;
+  // A story's optional keys may be undefined, which a file's may not; the writer leaves those out.
+  return { ...front, done: status === "done" } as StoryFile;
+}
+
+/** Writes `s`'s file with no state in it, in `done/` for a done story. */
+function putStory(s: Story): void {
+  const file = fileOf(s);
+  if (!file.done) {
+    writeStoryFile(root, file);
+    return;
+  }
+  mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+  writeFileSync(join(root, DONE_STORIES_DIR, `${s.id}.md`), storyFileText(file));
+}
+
+/** The run a seeded story that is planned, running or finishing has. */
+const UNDER_WAY: StoryState = { phases: ["1"], phase: "1", rest: false };
+const PRIORITY_LINE = /^\*\*Priority:\*\* (\S+)\n/m;
+
+/**
+ * A checkout with `files` and `stories`, and a store seeded with each story's status, priority and `skipRetro`. An
+ * epic's priority is its record's: the **Priority:** line of a file here seeds the store and is left out of the file.
+ */
 function checkout(stories: Story[], files: [string, string][] = [epic("e.md", "**Priority:** 1\n")]): Backlog {
   root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-")));
+  const epics: Record<string, number | null> = {};
   for (const [rel, text] of files) {
     mkdirSync(join(root, rel, ".."), { recursive: true });
-    writeFileSync(join(root, rel), text);
+    const priority = text.match(PRIORITY_LINE);
+    if (priority) epics[basename(rel)] = Number(priority[1]);
+    writeFileSync(join(root, rel), text.replace(PRIORITY_LINE, ""));
   }
-  for (const s of stories) writeStory(root, s);
+  for (const s of stories) putStory(s);
+  const states = Object.fromEntries(stories.filter((s) => s.status !== "todo" && s.status !== "done").map((s) => [s.id, UNDER_WAY]));
+  seedRoot(root, stories, states, epics);
   const backlog = loadBacklog(root);
   backlog.today = "2026-12-05";
+  return backlog;
+}
+
+/** A checkout whose story files hold their state in the frontmatter, for the reader and the writer of that shape. */
+function withState(stories: Story[]): Backlog {
+  const backlog = checkout([]);
+  for (const s of stories) writeStory(root, s);
   return backlog;
 }
 
@@ -73,7 +107,10 @@ const blocksOf = (b: Backlog, id: string): string[] => {
 };
 
 function cleanup(): void {
-  if (root) rmSync(root, { recursive: true, force: true });
+  if (root) {
+    forgetStore(root);
+    rmSync(root, { recursive: true, force: true });
+  }
   root = mainCheckout("");
 }
 
@@ -82,7 +119,7 @@ describe("backlog: story files", () => {
 
   it("round-trips the canonical shape and keeps unknown keys", () => {
     const s = story("a", { after: ["b"], from: "b", note: "kept" });
-    const b = checkout([s, story("b", { status: "done" })]);
+    const b = withState([s, story("b", { status: "done" })]);
     const text = readFileSync(storyFile(b.root, "a"), "utf8");
     assert.ok(text.startsWith('---\n{\n  "status": "todo",\n  "epic": "e.md",\n  "priority": 1,\n  "after": [\n    "b"\n  ],'));
     assert.equal(storyText(readStory(b.root, "a")), text);
@@ -109,44 +146,10 @@ describe("backlog: story files", () => {
     assert.notEqual(text, compact);
   });
 
-  it("setStoryStatus rewrites only the status", () => {
-    const b = checkout([]);
-    mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
-    const compact = '---\n{ "status": "todo", "epic": null, "priority": 2, "after": [] }\n---\nBody "status": "todo".\n';
-    writeFileSync(storyFile(b.root, "c"), compact);
-    setStoryStatus(root, "c", "running");
-    assert.equal(readFileSync(storyFile(b.root, "c"), "utf8"), compact.replace('"status": "todo", "epic"', '"status": "running", "epic"'));
-    assert.throws(() => setStoryStatus(root, "c", "bogus" as never), /bogus/);
-  });
-
-  it("setStoryStatus moves a story and its state file to done/ and back, naming the paths they left", () => {
-    const b = checkout([story("a")]);
-    writeStoryState(root, "a", { phases: ["P1"] });
-    assert.deepEqual(setStoryStatus(root, "a", "finishing"), []);
-    const open = [join(b.root, STORIES_DIR, "a.md"), join(b.root, STORIES_DIR, "a.state.json")];
-    assert.deepEqual(setStoryStatus(root, "a", "done"), open);
-    assert.ok(open.every((f) => !existsSync(f)));
-    assert.equal(storyFile(b.root, "a"), join(b.root, DONE_STORIES_DIR, "a.md"));
-    assert.deepEqual(readStoryState(b.root, "a"), { phases: ["P1"] });
-    assert.equal(readStory(b.root, "a").status, "done");
-    assert.deepEqual(setStoryStatus(root, "a", "todo"), [join(b.root, DONE_STORIES_DIR, "a.md"), join(b.root, DONE_STORIES_DIR, "a.state.json")]);
-    assert.ok(open.every((f) => existsSync(f)));
-  });
-
   it("writeStory writes a done story in done/", () => {
-    const b = checkout([story("a", { status: "done" }), story("b")]);
+    const b = withState([story("a", { status: "done" }), story("b")]);
     assert.equal(storyFile(b.root, "a"), join(b.root, DONE_STORIES_DIR, "a.md"));
     assert.equal(storyFile(b.root, "b"), join(b.root, STORIES_DIR, "b.md"));
-    assert.deepEqual(b.stories.map((s) => s.id), ["a", "b"]);
-    assert.deepEqual(validate(b), []);
-  });
-
-  it("reads and writes a state file, empty when missing", () => {
-    const b = checkout([story("a")]);
-    assert.deepEqual(readStoryState(b.root, "a"), {});
-    const state = { phases: ["P1", "P2"], phase: "P2", rest: true, spent: [{ step: "plan", points: 1.5 }], stop: { reason: "window", at: "x" } };
-    writeStoryState(root, "a", state);
-    assert.deepEqual(readStoryState(b.root, "a"), state);
   });
 
   it("reads a state file with a stop count, a carryover and a skipped retro, and one written before them", () => {
@@ -172,12 +175,10 @@ describe("backlog: story files", () => {
     });
     writeFileSync(join(b.root, file), "{ not json");
     assert.throws(() => readStoryState(b.root, "a"), new RegExp(`${file.replace(/\./g, "\\.")}: not JSON`));
-    assert.throws(() => writeStoryState(root, "a", { held: { by: "b", paths: [], why: "later", at: "2026-12-05" } } as never), new RegExp(`${file.replace(/\./g, "\\.")}: held\\.why: `));
-    assert.equal(readFileSync(join(b.root, file), "utf8"), "{ not json", "a refused write leaves the file alone");
   });
 
   it("writes kind, audit and opportunity after the model's other keys, only when set", () => {
-    const b = checkout([story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }), story("b")]);
+    const b = withState([story("a", { kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end", note: "kept" }), story("b")]);
     const text = readFileSync(storyFile(b.root, "a"), "utf8");
     assert.match(text, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end",\n {2}"note": "kept"\n/);
     const a = readStory(b.root, "a");
@@ -187,7 +188,7 @@ describe("backlog: story files", () => {
   });
 
   it("writes a reload flag back in place, after defer_until", () => {
-    const b = checkout([story("a", { reload: true, kind: "move" })]);
+    const b = withState([story("a", { reload: true, kind: "move" })]);
     const text = readFileSync(storyFile(b.root, "a"), "utf8");
     assert.match(text, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/);
     const a = readStory(b.root, "a");
@@ -196,25 +197,12 @@ describe("backlog: story files", () => {
   });
 
   it("writes a skipRetro flag back in place, after global", () => {
-    const b = checkout([story("a", { global: true, skipRetro: true, kind: "move" })]);
+    const b = withState([story("a", { global: true, skipRetro: true, kind: "move" })]);
     const text = readFileSync(storyFile(b.root, "a"), "utf8");
     assert.match(text, /"global": true,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
     const a = readStory(b.root, "a");
     assert.equal(a.skipRetro, true);
     assert.equal(storyText(a), text);
-  });
-
-  it("sets and clears skipRetro, returning the old value", () => {
-    const b = checkout([story("a", { kind: "move" })]);
-    const before = readFileSync(storyFile(b.root, "a"), "utf8");
-    assert.equal(setStorySkipRetro(b.root, "a", true), false);
-    assert.match(readFileSync(storyFile(b.root, "a"), "utf8"), /"defer_until": null,\n {2}"skipRetro": true,\n {2}"kind": "move"\n/);
-    assert.equal(readStory(b.root, "a").skipRetro, true);
-    assert.equal(setStorySkipRetro(b.root, "a", true), true);
-    assert.equal(setStorySkipRetro(b.root, "a", false), true);
-    assert.equal(readFileSync(storyFile(b.root, "a"), "utf8"), before);
-    assert.equal(setStorySkipRetro(b.root, "a", false), false);
-    assert.equal(readFileSync(storyFile(b.root, "a"), "utf8"), before);
   });
 
   it("rejects a bad kind, audit or opportunity", () => {
@@ -237,23 +225,14 @@ describe("backlog: story files", () => {
   it("keeps a refill story's standing epic, written after kind, and rejects one that is not an epic file name", () => {
     const front = { status: "todo", epic: null, priority: null, kind: "refill", standing: "opt.md" };
     assert.equal(storyFront(front).standing, "opt.md");
-    const b = checkout([story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })]);
+    const b = withState([story("a", { epic: null, kind: "refill", standing: "opt.md", audit: "auto" })]);
     assert.match(readFileSync(storyFile(b.root, "a"), "utf8"), /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/);
     for (const standing of ["opt", 3, ""]) assert.throws(() => storyFront({ ...front, standing }), /standing must be an epic file name/);
   });
 
-  it("reads and writes a refill's state", () => {
-    const b = checkout([story("a")]);
-    const state = { refill: { at: "2026-12-05", written: 3, auto: 1 } };
-    writeStoryState(root, "a", state);
-    assert.deepEqual(readStoryState(b.root, "a"), state);
-  });
-
   it("reads an epic's header lines", () => {
-    const b = checkout([], [epic("e.md", "**Priority:** 2.5\n**Depends on:** `d.md` and `f.md`; not `x`\n"), epic("g.md", "")]);
-    assert.equal(epicPriority(b.root, "e"), 2.5);
+    const b = checkout([], [epic("e.md", "**Depends on:** `d.md` and `f.md`; not `x`\n"), epic("g.md", "")]);
     assert.deepEqual(epicDependencies(b.root, "e.md"), ["d.md", "f.md"]);
-    assert.equal(epicPriority(b.root, "g.md"), null);
     assert.deepEqual(epicDependencies(b.root, "g.md"), []);
     assert.equal(landed(b.root, "e.md"), false);
     assert.equal(landed(b.root, "d.md"), true);
@@ -305,6 +284,7 @@ describe("backlog: story files", () => {
 
   it("reads a missing stories folder as an empty backlog", () => {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-")));
+    seedRoot(root, []);
     const b = loadBacklog(root);
     assert.deepEqual(b.stories, []);
     assert.deepEqual(validate(b), []);
@@ -386,10 +366,10 @@ describe("backlog: readiness", () => {
     assert.equal(storyParked(b.root, "gone"), false);
     assert.match(readFileSync(storyFile(b.root, "p"), "utf8"), /\n  "parked": true\n/);
     // A settled body does not clear the flag: only deleting it does.
-    writeStory(b.root, { ...p, body: "## Open decisions\n\n1. **Which?**\n   **User decision (2026-12-06):** (a).\n" });
+    writeStoryFile(b.root, fileOf({ ...p, body: "## Open decisions\n\n1. **Which?**\n   **User decision (2026-12-06):** (a).\n" }));
     assert.equal(storyParked(b.root, "p"), true);
     const { parked: _parked, ...cleared } = p;
-    writeStory(b.root, cleared);
+    writeStoryFile(b.root, fileOf(cleared));
     assert.equal(storyParked(b.root, "p"), false);
   });
 
@@ -492,14 +472,16 @@ describe("backlog: next", () => {
     git("2026-02-01T00:00:00Z", "commit", "-q", "-m", "a");
     const again = loadBacklog(b.root);
     again.today = "2026-12-05";
+    // An epic whose record has no time is ordered by its file's first commit.
+    for (const e of again.epics.values()) e.created = null;
     assert.equal(next(again).story?.id, "z1");
   });
 
-  it("breaks a tie by `created` where it is set, and by the first commit where it is not", () => {
+  it("breaks a tie by `created` where it is set, and a top-level one by the first commit where it is not", () => {
     const of = (b: Backlog, id: string): Story => b.stories.find((s) => s.id === id)!;
     const d = checkout([story("bb"), story("aa"), story("cc")]);
     assert.equal(next(d).story?.id, "aa");
-    // A story git has no commit of counts as newest, so one with a time is older.
+    // A story with no time counts as newest, so one with a time is older.
     of(d, "cc").created = "2026-01-01T00:00:00.000Z";
     assert.equal(next(d).story?.id, "cc");
     of(d, "bb").created = "2025-06-01T00:00:00.000Z";
@@ -525,6 +507,7 @@ describe("backlog: next", () => {
     assert.equal(git("commit", "-q", "-m", "all").status, 0);
     const again = loadBacklog(b.root);
     again.today = "2026-12-05";
+    for (const e of again.epics.values()) e.created = null;
     assert.equal(next(again).story?.id, "a1");
     // A time and a first commit are compared as one clock: z.md's time is before a.md's commit, then a.md's own is before it.
     again.epics.get("z.md")!.created = "2026-01-15T00:00:00.000Z";
@@ -614,15 +597,15 @@ describe("backlog: validate", () => {
     mkdirSync(join(b.root, STORIES_DIR), { recursive: true });
     writeFileSync(storyFile(b.root, "bad"), "---\n{ not json }\n---\n");
     writeFileSync(storyFile(b.root, "nofront"), "Just a body.\n");
-    writeFileSync(storyFile(b.root, "status"), '---\n{ "status": "doing", "epic": null, "priority": 1 }\n---\n');
-    writeFileSync(storyFile(b.root, "Upper"), storyText(story("Upper")));
-    writeFileSync(storyFile(b.root, "f"), readFileSync(storyFile(b.root, "f"), "utf8").replace('"status"', '"id": "g",\n  "status"'));
+    writeFileSync(storyFile(b.root, "extra"), '---\n{ "epic": null, "colour": "red" }\n---\n');
+    writeFileSync(storyFile(b.root, "Upper"), storyFileText(fileOf(story("Upper"))));
+    writeFileSync(storyFile(b.root, "f"), readFileSync(storyFile(b.root, "f"), "utf8").replace('"epic"', '"id": "g",\n  "epic"'));
     const again = loadBacklog(b.root);
     const messages = validate(again);
     const expect = [
       /^story `bad`: frontmatter is not JSON/,
       /^story `nofront`: does not open with a `---` line$/,
-      /^story `status`: status `doing` is not one of/,
+      /^story `extra`: `colour` is not a key of a story file$/,
       /^story `Upper`: the id is not a plan file name/,
       /^story `f`: frontmatter `id` `g` does not match the file name$/,
       /^story `c`: `related` names `nope`, no story$/,
@@ -637,23 +620,18 @@ describe("backlog: validate", () => {
 
   it("reports a duplicate id", () => {
     const b = checkout([story("ab")]);
-    writeFileSync(storyFile(b.root, "AB"), storyText(story("AB")));
+    writeFileSync(storyFile(b.root, "AB"), storyFileText(fileOf(story("AB"))));
     const messages = validate(loadBacklog(b.root));
     assert.ok(messages.some((m) => /^story `ab`: the id is not unique \(`AB`\)$/.test(m)), messages.join("\n"));
   });
 
-  it("reports a story in the wrong folder for its status, and one in both", () => {
+  it("reports a story with a file in both folders, and none whose folder is not its status's", () => {
     const b = checkout([story("a", { status: "done" }), story("b"), story("c")]);
     renameSync(storyFile(b.root, "a"), join(b.root, STORIES_DIR, "a.md"));
-    mkdirSync(join(b.root, DONE_STORIES_DIR), { recursive: true });
     renameSync(storyFile(b.root, "b"), join(b.root, DONE_STORIES_DIR, "b.md"));
-    writeFileSync(join(b.root, DONE_STORIES_DIR, "c.md"), storyText(story("c", { status: "done" })));
+    writeFileSync(join(b.root, DONE_STORIES_DIR, "c.md"), storyFileText(fileOf(story("c", { status: "done" }))));
     const messages = validate(loadBacklog(b.root));
-    assert.deepEqual(messages, [
-      "story `a`: status `done` belongs in `docs/backlog/done/`, not `docs/backlog/stories/` (move it and its state file with `git mv`)",
-      "story `b`: status `todo` belongs in `docs/backlog/stories/`, not `docs/backlog/done/` (move it and its state file with `git mv`)",
-      "story `c`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`",
-    ]);
+    assert.deepEqual(messages, ["story `c`: a file in both `docs/backlog/stories/` and `docs/backlog/done/`"]);
   });
 
   const opt = epic("opt.md", "**Priority:** 1\n**Standing:** stories 5\n");
@@ -739,27 +717,17 @@ describe("backlog: loadBacklog over a store", () => {
     assert.equal(next(backlog).story?.id, "a");
   });
 
-  it("reads past the state a file still holds", () => {
+  it("reads past the state a file still holds, and lists the file as a problem", () => {
     writeStory(root, story("a", { status: "finishing", priority: 9, skipRetro: true }));
+    putFile(story("b"));
     putEpic("e.md", "**Priority:** 5\n");
+    putEpic("f.md");
     seedRoot(root, [story("a", { priority: 2 })]);
     const backlog = loadBacklog(root);
-    assert.deepEqual(backlog.problems, []);
-    assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null]), [["a", "todo", 2, null]]);
+    assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null]), [["a", "todo", 2, null], ["b", "todo", null, null]]);
     assert.equal(backlog.epics.get("e.md")?.priority, null);
-  });
-
-  it("reads the folder's files while its store is the fallback, and the store once one is provided", () => {
-    delete process.env[DEFAULT_ENV];
-    writeStory(root, story("a", { status: "planned", priority: 4 }));
-    putEpic("e.md", "**Priority:** 5\n");
-    const fromFiles = loadBacklog(root);
-    assert.deepEqual(fromFiles.stories.map((s) => [s.id, s.status, s.priority]), [["a", "planned", 4]]);
-    assert.equal(fromFiles.epics.get("e.md")?.priority, 5);
-    seedRoot(root, [story("a", { priority: 1 })], {}, { "e.md": 3 });
-    const joined = loadBacklog(root);
-    assert.deepEqual(joined.stories.map((s) => [s.id, s.status, s.priority]), [["a", "todo", 1]]);
-    assert.equal(joined.epics.get("e.md")?.priority, 3);
+    assert.deepEqual(backlog.problems.map((p) => p.replace(/: holds state .*$/, "")), ["`docs/backlog/stories/a.md`", "`docs/backlog/epics/ready/e.md`"]);
+    assert.deepEqual(validate(backlog), backlog.problems);
   });
 
   it("reports a record that does not parse, and leaves its story out", () => {
@@ -780,7 +748,7 @@ describe("backlog: loadBacklog over a store", () => {
 
   it("throws when no store was provided and the default is set to none", () => {
     process.env[DEFAULT_ENV] = "none";
-    writeStory(root, story("a"));
+    putFile(story("a"));
     assert.throws(() => loadBacklog(root), /BACKLOG_STORE_DEFAULT=none/);
     seedRoot(root, [story("a")]);
     assert.deepEqual(loadBacklog(root).stories.map((s) => s.id), ["a"]);

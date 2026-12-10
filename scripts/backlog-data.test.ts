@@ -1,16 +1,17 @@
 /**
- * The repo's own product backlog passes `validate` (`docs/meta/procedures/backlog.md#commands-and-checks`): every story file
- * parses, ids are unique and match file names, every link names a story, no `after` cycle, every story not
- * done names an epic in an epic folder or none. A missing priority is not a problem.
+ * The repo's own product backlog passes the checks its files alone answer (`docs/meta/procedures/backlog.md#commands-and-checks`):
+ * every story file parses, ids are unique and match file names, every link names a story, no `after` cycle, every story
+ * not done names an epic in an epic folder or none. A missing priority is not a problem. The check reads no store, so
+ * it passes in a clone that has none.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { loadBacklog, validate } from "./lib/backlog.ts";
+import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
 
 describe("backlog data", () => {
   it("the repo's backlog has no problem", () => {
-    assert.deepEqual(validate(loadBacklog(REPO_ROOT)), []);
+    assert.deepEqual(validateFiles(loadFiles(REPO_ROOT)), []);
   });
 });

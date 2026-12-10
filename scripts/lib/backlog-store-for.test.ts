@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
-import { memoryStore, StoreRecordError } from "./backlog-store.ts";
+import { createStore, memoryStore, storePath, StoreRecordError } from "./backlog-store.ts";
+import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor, storeIsLegacy } from "./backlog-store-for.ts";
+import { seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { STORIES_DIR } from "./plan-paths.ts";
 
 const NOW = new Date("2026-03-04T05:06:07.000Z");
@@ -34,11 +37,28 @@ function story(id: string, front: Partial<Story> = {}): Story {
   return { id, status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: `# ${id}\n`, ...front };
 }
 
-/** Writes a story file, and its state file when `state` is given, the way a test that seeds files does. */
-function put(s: Story, state?: StoryState | string): void {
+/** Writes a story file with its state in its frontmatter, as a clone that was never migrated holds it. */
+function put(s: Story): void {
   mkdirSync(join(root, STORIES_DIR), { recursive: true });
   writeFileSync(join(root, STORIES_DIR, `${s.id}.md`), storyText(s));
-  if (state !== undefined) writeFileSync(join(root, STORIES_DIR, `${s.id}.state.json`), typeof state === "string" ? state : JSON.stringify(state));
+}
+
+/** Makes the temp folder `at` a git checkout with no store. */
+function gitInit(at: string): void {
+  const init = spawnSync("git", ["init", "-q", at], { encoding: "utf8" });
+  assert.equal(init.status, 0, init.stderr);
+}
+
+/** Makes the temp folder `at` a git checkout whose clone has a store, with a record for each of `stories`. */
+function makeClone(at: string, stories: Story[] = [], states: Record<string, StoryState> = {}): void {
+  gitInit(at);
+  const seeded = seedRoot(at, stories, states);
+  const dump = seeded.dump();
+  seeded.close();
+  forgetStore(at);
+  const file = storePath(at);
+  mkdirSync(dirname(file), { recursive: true });
+  createStore(file, backlogRules, dump).close();
 }
 
 const RUNNING: StoryState = { phases: ["1", "2"], phase: "2", rest: true, finished: ["1"] };
@@ -57,8 +77,8 @@ describe("storeFor", () => {
     store.close();
   });
 
-  it("has a provided store win over the files, and over a store built before it", () => {
-    put(story("alpha", { priority: 2 }));
+  it("has a provided store win over the clone's own, and over a store opened before it", () => {
+    makeClone(root, [story("alpha", { priority: 2 })]);
     const built = storeFor(root);
     assert.equal(built.story("alpha")?.priority?.value, 2);
     const store = memory();
@@ -72,9 +92,8 @@ describe("storeFor", () => {
     other.close();
   });
 
-  it("builds a store over the folder's files when none was provided, once", () => {
-    put(story("alpha", { priority: 2 }));
-    put(story("beta", { status: "running" }), RUNNING);
+  it("opens the clone's store when none was provided, once", () => {
+    makeClone(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
     const store = storeFor(root);
     assert.equal(storeFor(root), store);
     const { stories } = store.all();
@@ -88,10 +107,34 @@ describe("storeFor", () => {
     assert.deepEqual(stories.beta?.life, { status: "running", ...RUNNING });
   });
 
+  it("throws the clone's one line where it has no store, and keeps nothing for the root", () => {
+    gitInit(root);
+    const problemOf = (): string => {
+      try {
+        storeFor(root);
+      } catch (e) {
+        assert.ok(e instanceof CloneStoreError, String(e));
+        assert.ok(!e.message.includes("\n"), e.message);
+        return e.problem;
+      }
+      return "opened";
+    };
+    assert.equal(problemOf(), "empty");
+    // A story file that still holds its status makes the folder a clone to migrate.
+    put(story("alpha", { priority: 2 }));
+    assert.equal(problemOf(), "unmigrated");
+    assert.throws(() => storeIsLegacy(root), CloneStoreError);
+    const store = memory();
+    provideStore(root, store);
+    assert.equal(storeFor(root), store);
+    store.close();
+  });
+
   it("keeps one store per root", () => {
     const other = mkdtempSync(join(tmpdir(), "backlog-store-for-other-"));
     try {
-      put(story("alpha"));
+      makeClone(root, [story("alpha")]);
+      makeClone(other);
       assert.notEqual(storeFor(root), storeFor(other));
       assert.equal(storeFor(root).story("alpha")?.life.status, "todo");
       assert.equal(storeFor(other).story("alpha"), null);
@@ -114,6 +157,8 @@ describe("storeFor", () => {
   it("forgets one root's store, or every root's", () => {
     const other = mkdtempSync(join(tmpdir(), "backlog-store-for-other-"));
     try {
+      makeClone(root);
+      makeClone(other);
       const [a, b] = [memory(), memory()];
       provideStore(root, a);
       provideStore(other, b);
@@ -139,15 +184,13 @@ describe("storeIsLegacy", () => {
   beforeEach(setUp);
   afterEach(restore);
 
-  it("is true for the store built over a folder's files, and false once one is provided", () => {
-    put(story("alpha", { priority: 2 }));
-    assert.equal(storeIsLegacy(root), true);
-    assert.equal(storeIsLegacy(`${root}/`), true);
+  it("is false for the clone's own store, and for a provided one", () => {
+    makeClone(root, [story("alpha", { priority: 2 })]);
+    assert.equal(storeIsLegacy(root), false);
+    assert.equal(storeIsLegacy(`${root}/`), false);
     const store = memory();
     provideStore(root, store);
     assert.equal(storeIsLegacy(root), false);
-    forgetStore(root);
-    assert.equal(storeIsLegacy(root), true);
     store.close();
   });
 
@@ -166,8 +209,7 @@ describe("recordsOf", () => {
   afterEach(restore);
 
   it("is every record of the store when all of them parse", () => {
-    put(story("alpha", { priority: 2 }));
-    put(story("beta", { status: "running" }), RUNNING);
+    seedRoot(root, [story("alpha", { priority: 2 }), story("beta", { status: "running" })], { beta: RUNNING });
     const { records, bad } = recordsOf(root, ["alpha"], []);
     assert.deepEqual(bad, []);
     assert.deepEqual(records, storeFor(root).all());
@@ -175,9 +217,8 @@ describe("recordsOf", () => {
   });
 
   it("reads the records asked for one by one when one does not parse, and lists that one", () => {
-    put(story("alpha", { priority: 2 }));
-    put(story("beta"));
-    put(story("mixed"), { phases: ["1"], phase: "1" });
+    const good = seedRoot(root, [story("alpha", { priority: 2 }), story("beta")]).dump();
+    seedDump(root, { stories: { ...good.stories, mixed: { ...(good.stories.beta as object), life: { status: "todo", phases: ["1"], phase: "1" } } } });
     const { records, bad } = recordsOf(root, ["alpha", "mixed", "missing"], ["e.md"]);
     assert.deepEqual(Object.keys(records.stories), ["alpha"]);
     assert.equal(records.stories.alpha?.priority?.value, 2);
@@ -213,14 +254,14 @@ describe("stateOf", () => {
     store.close();
   });
 
-  it("reads the files of a folder with no store provided", () => {
-    put(story("beta", { status: "running" }), RUNNING);
+  it("reads the clone's store for a folder with no store provided", () => {
+    makeClone(root, [story("beta", { status: "running" })], { beta: RUNNING });
     assert.deepEqual(stateOf(root, "beta"), RUNNING);
     assert.deepEqual(stateOf(root, "missing"), {});
   });
 
   it("throws StoreRecordError for a record that does not parse", () => {
-    put(story("mixed"), { phases: ["1"], phase: "1" });
+    seedDump(root, { stories: { mixed: { life: { status: "todo", phases: ["1"], phase: "1" } } } });
     assert.throws(() => stateOf(root, "mixed"), (e: unknown) => e instanceof StoreRecordError && e.subject.id === "mixed");
   });
 });
