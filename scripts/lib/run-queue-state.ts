@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 
 import { assertNever } from "./assert-never.ts";
-import { type Story } from "./backlog.ts";
+import { explainNext, type NextResult, type Story } from "./backlog.ts";
 import { writeStoryFile } from "./backlog-files.ts";
 import { parsePlan } from "./brief-plan.ts";
 import { isEditorNote, storyFile, storyStateFile } from "./plan-paths.ts";
@@ -310,4 +310,15 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
 /** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
 export function buildReads(paths: string[]): boolean {
   return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
+}
+
+/** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
+export function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
+  const passedOver = result.passedOver.flatMap((i) => {
+    const stories = i.stories.filter((s) => !inSlot.has(s.id));
+    return stories.length || !i.stories.length ? [{ ...i, stories }] : [];
+  });
+  if (!passedOver.length) return [];
+  // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
+  return explainNext({ story: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
 }

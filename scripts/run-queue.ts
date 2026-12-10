@@ -99,8 +99,8 @@ import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
-import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
+import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
+import { planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
@@ -127,6 +127,7 @@ import {
   stepCost,
   type StepCost,
   validCeiling,
+  passedOverLines,
 } from "./lib/run-queue-state.ts";
 import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
 import { endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
@@ -272,17 +273,6 @@ export const PUSH_RETRIES = 3;
 export const PUSH_PAUSE_MS = 5000;
 /** The most runner log lines a cloud run keeps in its story's state file (`cloudLog`). */
 export const CLOUD_LOG_LINES = 200;
-
-/** The `next --explain` lines of each item `next` passed over, but a story under way (`inSlot`) and an epic of only such. */
-function passedOverLines(result: NextResult, inSlot: ReadonlySet<string>): string[] {
-  const passedOver = result.passedOver.flatMap((i) => {
-    const stories = i.stories.filter((s) => !inSlot.has(s.id));
-    return stories.length || !i.stories.length ? [{ ...i, stories }] : [];
-  });
-  if (!passedOver.length) return [];
-  // With no item chosen, the log ends in its "no story is ready" line, which the caller says its own way.
-  return explainNext({ story: null, item: null, passedOver, noPriority: [] }).split("\n").slice(0, -1);
-}
 
 /**
  * Each step the local runner and a cloud session's single-story run take differently, decided in one place for each

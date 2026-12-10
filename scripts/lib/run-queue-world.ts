@@ -265,7 +265,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     }
     for (const [path, was] of head) {
       if (moved.has(path)) continue;
-      if (was === null) rmSync(join(root, path), { force: true });
+      if (was === null) rmSync(join(root, path), { recursive: true, force: true });
       else {
         mkdirSync(dirname(join(root, path)), { recursive: true });
         writeFileSync(join(root, path), was);
