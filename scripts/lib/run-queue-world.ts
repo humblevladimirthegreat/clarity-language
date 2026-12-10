@@ -1,14 +1,17 @@
 // The fake world for the runner's tests: a temp main checkout, fake agents, phases and git.
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
+import { REPO_ROOT } from "../../src/repo-paths.js";
+import { LEDGER_PATH } from "../optimization-ledger.ts";
 import type { Deps } from "../run-queue.ts";
 import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
-import { type Story, writeStory, type StoryState, loadBacklog } from "./backlog.ts";
+import { type Story, type StoryState, loadBacklog } from "./backlog.ts";
+import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
 import type { PlanCheck } from "./plan-check.ts";
-import { EPICS_READY_DIR, newPlanFile } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_READY_DIR, newPlanFile, STORIES_DIR } from "./plan-paths.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { planPhases } from "./run-queue-state.ts";
@@ -43,14 +46,30 @@ export function storyOf(id: string, front: Partial<Story> = {}): Story {
 const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
 
 /**
+ * Writes `story` as its file in the checkout at `root`, in the done stories' folder when it is done and among the
+ * open ones when not, and nowhere else: the file holds none of what the story's record does (its status, its
+ * priority, `skipRetro`).
+ */
+export function writeStoryFileOf(root: string, story: Story): void {
+  const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = story;
+  // The file's schema checks the values, so a story no file can hold throws.
+  const file = { ...front, done: status === "done" } as StoryFile;
+  for (const dir of [STORIES_DIR, DONE_STORIES_DIR]) rmSync(join(root, dir, `${story.id}.md`), { force: true });
+  if (!file.done) writeStoryFile(root, file);
+  else {
+    mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
+    writeFileSync(join(root, DONE_STORIES_DIR, `${story.id}.md`), storyFileText(file));
+  }
+}
+
+/**
  * A temp checkout holding the given stories: each one's file, and its record (its status, priority and `skipRetro`,
- * with its lifecycle in `states`) in a memory store seeded for the checkout, which runs on the world's clock. The file
- * is written with the keys the record now holds too, since the runner's steps that rewrite a story's body on main
- * still read the whole file; the store alone says what state a story is in.
+ * with its lifecycle in `states`) in a memory store seeded for the checkout, which runs on the world's clock. The
+ * store alone says what state a story is in.
  */
 export function backlogRoot(stories: Story[], states: Record<string, StoryState> = {}): MainCheckout {
   const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-")));
-  for (const s of stories) writeStory(root, s);
+  for (const s of stories) writeStoryFileOf(root, s);
   seedRoot(root, stories, states, {}, { now: worldNow });
   return root;
 }
@@ -61,7 +80,7 @@ export function backlogRoot(stories: Story[], states: Record<string, StoryState>
  * its record's keeps the lifecycle it has. Throws for a lifecycle no story can be in.
  */
 export function putStory(root: string, story: Story, state?: StoryState): void {
-  writeStory(root, story);
+  writeStoryFileOf(root, story);
   const record = storeFor(root).story(story.id);
   if (state !== undefined || !record || record.life.status !== story.status) seedState(root, story.id, state ?? {}, story.status);
   if ((record?.priority?.value ?? null) !== (story.priority ?? null)) seedPriority(root, { kind: "story", id: story.id }, story.priority ?? null, "user");
@@ -225,6 +244,34 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   };
   let stop = false;
   const mergedBranches = new Set<string>();
+  const text = (cwd: string, path: string): string | null => (existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), "utf8") : null);
+  /**
+   * What the fake git keeps of a run worktree's branch: each file a commit of listed paths left (its text, null for a
+   * file gone), and each `git mv`. A path no commit listed is as main has it, since the branch forked there.
+   */
+  const branches = new Map<string, { head: Map<string, string | null>; moves: [string, string][] }>();
+  const branchOf = (cwd: string) => branches.get(cwd) ?? branches.set(cwd, { head: new Map(), moves: [] }).get(cwd)!;
+  const headText = (cwd: string, path: string): string | null => (branchOf(cwd).head.has(path) ? branchOf(cwd).head.get(path)! : cwd === root ? null : text(root, path));
+  const after = (args: string[]): string[] => (args.includes("--") ? args.slice(args.indexOf("--") + 1) : []);
+  /** A merge of a run branch brings its commits' files to main: a moved file moves with main's text, as a rebase leaves it. */
+  const bringToMain = (cwd: string): void => {
+    const { head, moves } = branchOf(cwd);
+    const moved = new Set<string>();
+    for (const [from, to] of moves) {
+      if (!existsSync(join(root, from))) continue;
+      mkdirSync(dirname(join(root, to)), { recursive: true });
+      renameSync(join(root, from), join(root, to));
+      moved.add(from).add(to);
+    }
+    for (const [path, was] of head) {
+      if (moved.has(path)) continue;
+      if (was === null) rmSync(join(root, path), { force: true });
+      else {
+        mkdirSync(dirname(join(root, path)), { recursive: true });
+        writeFileSync(join(root, path), was);
+      }
+    }
+  };
   const worktree = (id: string) => runCheckout(join(root, "wt", id));
   const plan = (cwd: string, id: string) => newPlanFile(cwd, id);
   /** The fake git, its stdout as the hook gives it: the deps' `gitRaw`, and `git` once trimmed. */
@@ -233,11 +280,23 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     if (hooked) return hooked;
     if (cwd === root) w.mainGit.push(args);
     if (args[0] === "commit") w.commits.push(args[2]!);
+    // The staged paths that differ from the branch's last commit, as `commitChanges` asks before it commits them.
+    if (args[0] === "diff" && args.includes("--cached") && args.includes("-z")) return { ok: true, out: after(args).filter((p) => text(cwd, p) !== headText(cwd, p)).join("\0") };
+    if (args[0] === "commit" && cwd !== root) for (const p of after(args)) branchOf(cwd).head.set(p, text(cwd, p));
+    if (args[0] === "mv") {
+      const [from, to] = after(args) as [string, string];
+      renameSync(join(cwd, from), join(cwd, to));
+      branchOf(cwd).moves.push([from, to]);
+    }
     if (args[0] === "merge") w.commits.push(args.join(" "));
     // `git rm` removes its paths, so a test sees them gone.
     if (args[0] === "rm") for (const p of args.includes("--") ? args.slice(args.indexOf("--") + 1) : args.slice(1).filter((a) => !a.startsWith("-"))) rmSync(join(cwd, p), { recursive: true, force: true });
     // Main holds a run branch once it is merged; every other ancestry check says yes.
-    if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") mergedBranches.add(args[args.length - 1]!);
+    if (cwd === root && args[0] === "merge" && args[1] === "--no-ff") {
+      const branch = args[args.length - 1]!;
+      mergedBranches.add(branch);
+      bringToMain(worktree(branch.slice("run/".length)));
+    }
     if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2]?.startsWith("run/") && args[3] === "main") return mergedBranches.has(args[2]) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
     // Every path asked about is tracked, as a local story's files are.
     if (args[0] === "ls-files") return { ok: true, out: args.slice(args.indexOf("--") + 1).join("\n") };
@@ -258,6 +317,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     worktree,
     makeWorktree: (id) => {
       mkdirSync(worktree(id), { recursive: true });
+      // The branch forks from main: the run worktree holds main's backlog, and the ledger when main has one.
+      for (const path of [BACKLOG_ROOT, relative(REPO_ROOT, LEDGER_PATH)]) if (existsSync(join(root, path))) cpSync(join(root, path), join(worktree(id), path), { recursive: true });
       // Every checkout of a clone has the one store, so a read in the run worktree gets the world's.
       provideStore(worktree(id), w.store);
       return { ok: true, out: "" };

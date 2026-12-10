@@ -10,16 +10,17 @@ import type { QueueRun } from "../run-queue.ts";
 import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, EPIC_DIRS, epicFile, planFile, runStateDir } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, earlierCosts, queueRunSession, awaitHold, hold, mergeSafe } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { finishedOf, heldOf, mergeProgress, narrow, phaseOf, storyOf, type MergeStep, type Running, type StoryRun } from "./run-queue-life.ts";
-import { changedFiles, resultPath, statusEntries, type GitRun } from "./run-queue-procs.ts";
+import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
 import { type RunnerSettings, countedMerge, parseSettings, formatSettings, resolveModel } from "./run-queue-settings.ts";
-import { closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
+import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type RunPhase, planPhases, phaseUnits, phaseWave, phaseForecast, reportUnits, blockingDirtyPaths, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, storySpentLine } from "./run-queue-state.ts";
 import { nextPhase, runnable } from "./run-queue-life.ts";
 import { retroGate } from "./retro-gate.ts";
@@ -41,7 +42,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   for (;;) {
     const text = planText(cwd, id);
     if (text === null) {
-      await tr.setStatus(id, { kind: "finishing", id }, "finishing");
+      tr.apply({ kind: "finishing", id });
       return;
     }
     const phases = planPhases(text);
@@ -123,7 +124,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     driftCheck(tr, id);
     // A cloud run pushes at the end of each pass, once the state names the phase to run next, so a lost session
     // loses at most one phase and its successor resumes where this one left off: `flush` commits nothing.
-    const pushPhase = (): Promise<void> => tr.mode.phaseEnded(tr, id, `phase ${phase.name} ${outcome}`);
+    const pushPhase = (): Promise<void> => tr.mode.phaseEnded(tr, id);
     // Consolidation drops a finished phase from the list (conducting.md#consolidate), and a bullet it folds into a
     // `Done` line reads as a `folded` phase: neither counts, nor does a phase this story finished. A `conductor` phase
     // (it says `no units`: the conductor works alone) counts. A PARTIAL phase runs again, so it
@@ -364,15 +365,14 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
 
 /**
  * The end of a cloud run at `finishing` (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
- * `mergePrep`, whose transcripts are only in the cloud, then the state file committed and the branch pushed, retried.
- * The rebase, the verify and the merge are the landing's.
+ * `mergePrep`, whose transcripts are only in the cloud, then the log's last lines written and the branch pushed,
+ * retried. The rebase, the verify and the merge are the landing's.
  */
 export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   await mergePrep(tr, id);
-  // Logged before the flush, so the state file's `cloudLog` ends with it.
+  // Logged before the flush, so the story's `cloudLog` ends with it.
   tr.deps.log(`run-queue: ${id} reached finishing in the cloud; the landing merges it`);
   tr.flush(id);
-  await tr.commitStory(id, "finishing: the retro and the optimize are recorded");
   tr.mode.push(tr, id, true);
 }
 
@@ -388,15 +388,18 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
   // A merge resumed past its merge commit has its retro and optimize on main already, and may have no worktree left.
   if (!mergeReached(tr, id, "merged")) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
-  // One held section from the rebase to the status commit: no other slot writes anything on main in between, and a
-  // write made inside it (a stop, the status) runs as part of it (`onMain`).
+  // One held section from the rebase to the story's end: no other slot writes anything on main in between, and a
+  // write made inside it (a stop) runs as part of it (`onMain`).
   await withMergeLock(root, () => tr.onMain(async () => {
     // A crash between the merge commit and its record leaves a branch main already holds: it counts as merged.
     if (!mergeReached(tr, id, "merged") && tr.deps.git(root, "merge-base", "--is-ancestor", branch, "main").ok) {
       tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
       mergeStep(tr, id, "merged");
     }
-    if (!mergeReached(tr, id, "merged")) await mergeCommit(tr, id, cwd);
+    if (!mergeReached(tr, id, "merged")) {
+      await closeOnBranch(tr, id, cwd);
+      await mergeCommit(tr, id, cwd);
+    }
     if (!mergeReached(tr, id, "folded")) {
       const at = relative(root, cwd);
       // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
@@ -414,51 +417,55 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
     }
     tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
     tr.previous = id;
-    const story = storyOf(tr.get(id));
-    const ledger = closeOpportunity(root, story);
-    if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
-    const epic = closeEpic(root, story, (at, ...args) => tr.deps.git(at, ...args));
-    if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
-    // `toDone` drops the phase, the merge step, the stop and the hold.
-    await tr.setStatus(id, { kind: "done", id }, ledger.files.length ? `merged, opportunity ${story.opportunity} done` : "merged", [...ledger.files, ...epic.files]);
+    // The story's end drops the phase, the merge step, the stop and the hold.
+    tr.apply({ kind: "done", id });
   }), { log: (line) => tr.deps.log(line) });
   tr.deps.log(`run-queue: ${id} merged into main`);
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
-  const refused = pushMain(tr.deps.root, tr.deps.git);
+  const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });
   tr.deps.log(refused === null ? `run-queue: ${id} main pushed` : `run-queue: ${id} main not pushed (${refused}); the next merge pushes it`);
 }
 
 /**
- * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
- * epics*): its *Decided by agent* entries, if any, move to the audit log and its file is deleted
- * (`closeFinishedEpic`), and the changed paths are returned for the done commit to carry. An epic a stopped merge
- * already deleted, which git (`git`) still tracks, is passed for the done commit too (`carriedEpicDeletion`).
+ * The files story `id`'s end changes, in one commit on its run branch, made in the run worktree `cwd` before the
+ * rebase, so they reach `main` with the merge and in no commit of their own: the story's file moved to the done
+ * stories' folder, its ledger opportunity closed (`closeOpportunity`), and the epic it finishes deleted
+ * (`closeEpic`). A merge resumed before its merge commit finds them made and commits nothing. A commit git refuses
+ * leaves the worktree as it was and stops the story.
  */
-function closeEpic(root: string, story: Story, git: GitRun): { files: string[]; line: string | null } {
-  if (story.epic === null) return { files: [], line: null };
-  const carried = carriedEpicDeletion(root, story.epic, git);
-  if (carried !== null) {
-    const files = existsSync(join(root, AGENT_DECISIONS_FILE)) ? [carried, AGENT_DECISIONS_FILE] : [carried];
-    return { files, line: `${basename(carried)} has no file but is tracked: its deletion, carried over from a stopped merge, goes in ${story.id}'s done commit` };
-  }
-  const backlog = loadBacklog(root);
-  const file = epicFile(root, story.epic);
-  if (!finishedEpic(backlog, story.epic, story.id) || file === null) return { files: [], line: null };
-  const { files, moved } = closeFinishedEpic(root, story.epic, backlog.today);
-  const entries = moved ? `, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE}` : "";
-  return { files, line: `${basename(file)} is finished: its file is deleted${entries} in ${story.id}'s done commit` };
+async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<void> {
+  const story = storyOf(tr.get(id));
+  const ledger = closeOpportunity(cwd, story);
+  if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
+  const epic = closeEpic(cwd, tr.deps.root, story);
+  if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
+  const moved: BranchChange = { kind: "move", from: `${STORIES_DIR}/${id}.md`, to: `${DONE_STORIES_DIR}/${id}.md` };
+  const message = `${id}: done, its story file moved to ${DONE_STORIES_DIR}/${ledger.changes.length ? `, opportunity ${story.opportunity} done` : ""}`;
+  const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [moved, ...ledger.changes, ...epic.changes], message);
+  if (failed !== null) await tr.stop(id, `committing ${id}'s last files on run/${id} failed, so nothing is merged: ${failed}`);
 }
 
 /**
- * The path of epic `epic` when the checkout at `root` holds no file of it but git still tracks one in `ready/` or
- * `refining/`: a merge stopped between deleting the epic (`closeEpic`) and its done commit, so the deletion is left to
- * stage; else null.
+ * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/backlog.md, *Finished
+ * epics*), as the changes the story's last commit on its run branch carries: its file deleted and its *Decided by
+ * agent* entries, if any, added to the audit log (`closeFinishedEpic`), with a line for the runner's log. The epic is
+ * read in the run worktree `cwd`, which holds the stories the run wrote (a carryover), and must be finished in the
+ * main checkout `main` too, which holds the stories merged since the worktree last took `main` in; `story` counts
+ * as done in both. The worktree's files are left as they were.
  */
-function carriedEpicDeletion(root: string, epic: string, git: GitRun): string | null {
-  if (epicFile(root, epic) !== null) return null;
-  const name = epic.endsWith(".md") ? epic : `${epic}.md`;
-  return EPIC_DIRS.map((dir) => `${dir}/${name}`).find((path) => git(root, "ls-files", "--error-unmatch", "--", path).ok) ?? null;
+function closeEpic(cwd: string, main: string, story: Story): { changes: BranchChange[]; line: string | null } {
+  const name = story.epic;
+  if (name === null) return { changes: [], line: null };
+  const backlog = loadBacklog(cwd);
+  const file = epicFile(cwd, name);
+  if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main), name, story.id)) return { changes: [], line: null };
+  let moved = false;
+  const changes = changesBy(cwd, [relative(cwd, file), AGENT_DECISIONS_FILE], () => {
+    moved = closeFinishedEpic(cwd, name, backlog.today).moved;
+  });
+  const entries = moved ? `, its Decided by agent entries moved to ${AGENT_DECISIONS_FILE}` : "";
+  return { changes, line: `${basename(file)} is finished: its file is deleted${entries} in ${story.id}'s last commit on its run branch` };
 }
 
 /** Whether the merge of story `id`, at `finishing`, has ended `step` (in this pass or an earlier, stopped one). */

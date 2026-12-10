@@ -100,7 +100,7 @@ import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { cloudReadiness, explainNext, loadBacklog, next, readiness, storyParked, type Backlog, type NextResult, type Readiness, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR, storyFile, storyStateFile } from "./lib/plan-paths.ts";
+import { epicFile, planFile, RUN_STATE_DIR, runStateDir, STORIES_DIR } from "./lib/plan-paths.ts";
 import { blockerOnMain, settledStatusLine } from "./lib/run-queue-blocked.ts";
 import { type PlanCheck } from "./lib/plan-check.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
@@ -129,7 +129,7 @@ import {
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { heldOf, phaseOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import { endOnVersionClash, moveToDone, pathsLeft, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
+import { endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import {
@@ -306,7 +306,7 @@ export interface RunMode {
   /** The rebase onto main before phase `phase` starts. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
-  phaseEnded(tr: QueueRun, id: string, message: string): Promise<void>;
+  phaseEnded(tr: QueueRun, id: string): Promise<void>;
   /** Pushes `run/<id>`; a `final` push is the push at the end or a stop's. True when it went through. */
   push(tr: QueueRun, id: string, final?: boolean): boolean;
   /** The step at `finishing`. */
@@ -426,10 +426,9 @@ export class CloudMode implements RunMode {
 
   async rebaseBeforePhase(): Promise<void> {}
 
-  /** Flushes the log, commits the state and pushes, so a lost session loses at most one phase. */
-  async phaseEnded(tr: QueueRun, id: string, message: string): Promise<void> {
+  /** Flushes the log and pushes, so a lost session loses at most one phase. */
+  async phaseEnded(tr: QueueRun, id: string): Promise<void> {
     tr.flush(id);
-    await tr.commitStory(id, message);
     this.push(tr, id);
   }
 
@@ -1013,21 +1012,6 @@ export class QueueRun {
   }
 
   /**
-   * Moves story `id` on to another status by `command`, sent as `apply` sends it, and commits its story file and state
-   * file, where they are and were; `also` adds paths. A story done has its file moved to the done stories' folder
-   * here, for a store that moves no file.
-   */
-  setStatus(id: string, command: Command, message: string, also: string[] = []): Promise<void> {
-    return this.onMain(async () => {
-      const left = pathsLeft(this.deps.root, id, () => {
-        this.apply(command);
-        if (command.kind === "done") moveToDone(this.deps.root, id);
-      });
-      await this.commitStory(id, message, [...left, ...also]);
-    });
-  }
-
-  /**
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too. A phase
    * passes its forecast as `budget`, which `spend` writes onto its lines.
@@ -1159,31 +1143,6 @@ export class QueueRun {
   }
 
   /**
-   * Commits the story's file and its state file alone in the main checkout, with `also` when given. A path neither on
-   * disk nor tracked is left out: a pathspec matching nothing makes `git add` and `git commit` refuse every path, so
-   * the move to `done` of a cloud story, whose state file in `stories/` was never tracked, would commit nothing. A
-   * refusal other than an empty commit is logged. A failed `ls-files` throws with git's message, which ends the run:
-   * its output is git's error, not paths.
-   */
-  commitStory(id: string, message: string, also: string[] = []): Promise<void> {
-    const { root } = this.deps;
-    const listed = [relative(root, storyFile(root, id)), relative(root, storyStateFile(root, id)), ...also];
-    return this.onMain(() => {
-      const missing = listed.filter((p) => !existsSync(join(root, p)));
-      const files = missing.length ? this.gitMain("ls-files", "--", ...missing) : null;
-      if (files && !files.ok) throw new Error(`${id} commit "${message}": git ls-files in the main checkout failed: ${files.out.trim()}`);
-      const tracked = new Set(files ? files.out.split("\n").map((l) => l.trim()) : []);
-      const paths = listed.filter((p) => !missing.includes(p) || tracked.has(p));
-      if (!paths.length) return;
-      const add = this.gitMain("add", "--", ...paths);
-      const commit = add.ok ? this.gitMain("commit", "-m", `${id}: ${message}`, "--", ...paths) : add;
-      if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) {
-        this.deps.log(`run-queue: ${id} commit "${message}" failed, its files are left uncommitted: ${commit.out.trim()}`);
-      }
-    });
-  }
-
-  /**
    * A git command that writes in the main checkout, retried while another process holds its index.lock: the
    * `npm run optimize` a retro started may be landing on main at the same moment. A merge refused for changes in the
    * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
@@ -1198,11 +1157,12 @@ export class QueueRun {
   }
 
   /**
-   * Records a stop, moves a started run's state into git, commits the story's state file and ends the loop; a
-   * `parked` stop (a blocking decision) ends only this story, and the loop goes on with the next.
+   * Records a stop, moves a started run's state into git and ends the loop; a `parked` stop (a blocking decision)
+   * ends only this story, and the loop goes on with the next. Nothing is committed on main for it: a park's story
+   * file is committed where its decision is written.
    */
   async stop(id: string, reason: string, parked = false): Promise<never> {
-    // The step the stop ends still used the window: record it, so the commit below carries it.
+    // The step the stop ends still used the window: record it.
     if (this.open.has(id)) this.spend(id);
     // A finishing story is already consolidated, so its run state would land on main: only a running one moves.
     const unmoved = this.get(id).life.status === "running" ? this.moveRunState(id) : null;
@@ -1212,9 +1172,8 @@ export class QueueRun {
       parked = false;
     }
     const { status } = this.apply({ kind: "stopped", id, reason, ...(parked ? { parked } : {}) })!.life;
-    // Set before the commit, so every other slot ends at its next boundary even while it waits on the main checkout.
+    // Every other slot ends at its next boundary.
     if (!parked) this.stopping = true;
-    await this.commitStory(id, `${parked ? "parked" : "stopped"}: ${reason}`);
     // A cloud run's stop lives on its branch: the landing reads it there.
     this.mode.push(this, id, true);
     if (!parked) {

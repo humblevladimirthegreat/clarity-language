@@ -1,16 +1,15 @@
 /**
  * The runner's door to the backlog's store. A story's run is read with `runOf`: its story file, with its record. A
- * write is a command (`sendCommand`, `sendWithLog`), which a refusal leaves unchanged and reports as a `RunError`;
- * `pathsLeft` finds what a command moved, for the caller's commit, and `moveToDone` moves a done story's file.
+ * write is a command (`sendCommand`, `sendWithLog`), which a refusal leaves unchanged and reports as a `RunError`.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import type { Command } from "./backlog-commands.ts";
 import { parseStoryFile } from "./backlog-files.ts";
 import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, STORIES_DIR, storyFile, storyStateFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { RunError, type StoryRun } from "./run-queue-life.ts";
 
 /**
@@ -39,29 +38,6 @@ export function sendWithLog(root: string, command: Command, by: Who, log: Waitin
     log.lines.length = 0;
   }
   return sendCommand(root, command, by);
-}
-
-/**
- * Runs `act`, and returns the paths, relative to `root`, where story `id`'s file and its state file were before it and
- * are not after it: what a change of status that crosses `done` moved them from, for the caller's commit.
- */
-export function pathsLeft(root: string, id: string, act: () => void): string[] {
-  const at = (): string[] => [storyFile(root, id), storyStateFile(root, id)];
-  const before = at().filter((file) => existsSync(file));
-  act();
-  const after = at();
-  return before.filter((file) => !after.includes(file)).map((file) => relative(root, file));
-}
-
-/**
- * Moves story `id`'s file from the open stories' folder to the done ones' in the checkout at `root`, when it is still
- * among the open: a store that keeps its records apart from the files moves no file as a story is done.
- */
-export function moveToDone(root: string, id: string): void {
-  const from = join(root, STORIES_DIR, `${id}.md`);
-  if (!existsSync(from)) return;
-  mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
-  renameSync(from, join(root, DONE_STORIES_DIR, `${id}.md`));
 }
 
 /** The versions a store call's error names when the store is at another version than this code: the store's, and the code's. */

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { refillFront } from "./backlog-standing.ts";
 import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
-import { auditLogLine, closeOpportunity, ledgerFile, refillAdded, writeRefillPlan } from "./run-queue-standing.ts";
+import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded, writeRefillPlan } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {
   let root = "";
@@ -58,16 +58,47 @@ describe("run-queue standing", () => {
   it("closes a story's opportunity in the checkout's ledger, and says why when the ledger refuses", () => {
     root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
     const story = { ...refillFront("opt.md"), id: "s", body: "A story.\n", kind: undefined, opportunity: "slow-reads" };
-    assert.deepEqual(closeOpportunity(root, { ...story, opportunity: undefined }), { files: [], line: null });
+    assert.deepEqual(closeOpportunity(root, { ...story, opportunity: undefined }), { changes: [], line: null });
     const refused = closeOpportunity(root, story);
-    assert.deepEqual(refused.files, []);
+    assert.deepEqual(refused.changes, []);
     assert.match(refused.line!, /^s: could not set ledger opportunity slow-reads to done: /);
     const ledger = ledgerFile(root);
     mkdirSync(dirname(ledger), { recursive: true });
-    writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", "### slow-reads", "", "- **Cause:** c", "- **Status:** open", "", "## Entries", ""].join("\n"));
+    const open = ["# Optimization ledger", "", "## Opportunities", "", "### slow-reads", "", "- **Cause:** c", "- **Status:** open", "", "## Entries", ""].join("\n");
+    writeFileSync(ledger, open);
     const closed = closeOpportunity(root, story);
     assert.equal(closed.line, "s: ledger opportunity slow-reads set to done");
-    assert.equal(closed.files.length, 1);
-    assert.match(readFileSync(ledger, "utf8"), /- \*\*Status:\*\* done/);
+    // The change is the ledger written whole with the opportunity done; the file itself waits for the commit.
+    assert.equal(closed.changes.length, 1);
+    const [change] = closed.changes;
+    assert.ok(change?.kind === "write" && change.path === relative(root, ledger));
+    assert.match(change.content, /- \*\*Status:\*\* done/);
+    assert.equal(readFileSync(ledger, "utf8"), open);
+    writeFileSync(ledger, change.content);
+    assert.deepEqual(closeOpportunity(root, story), { changes: [], line: null }, "an opportunity done already gives no change");
+  });
+
+  it("changesBy returns what an act wrote and removed among its paths, and puts the files back, also when the act throws", () => {
+    root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
+    for (const name of ["kept", "edited", "removed"]) writeFileSync(join(root, name), `${name}\n`);
+    const files = () => ["kept", "edited", "removed", "sub/added"].map((name) => (existsSync(join(root, name)) ? readFileSync(join(root, name), "utf8") : null));
+    const was = files();
+    const act = () => {
+      writeFileSync(join(root, "edited"), "new\n");
+      rmSync(join(root, "removed"));
+      mkdirSync(join(root, "sub"));
+      writeFileSync(join(root, "sub/added"), "added\n");
+    };
+    assert.deepEqual(changesBy(root, ["kept", "edited", "removed", "sub/added"], act), [
+      { kind: "write", path: "edited", content: "new\n" },
+      { kind: "delete", path: "removed" },
+      { kind: "write", path: "sub/added", content: "added\n" },
+    ]);
+    assert.deepEqual(files(), was);
+    assert.throws(() => changesBy(root, ["edited", "removed"], () => {
+      rmSync(join(root, "removed"));
+      throw new Error("the act failed");
+    }), /the act failed/);
+    assert.deepEqual(files(), was);
   });
 });

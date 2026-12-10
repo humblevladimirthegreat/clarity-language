@@ -6,7 +6,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { readStory, writeStory } from "./backlog.ts";
+import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import { runStateDir, storyFile } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 
@@ -105,9 +105,11 @@ export function blockerOnMain(o: { git: (...args: string[]) => GitResult; root: 
     paths.push(relative(o.root, join(to, file)));
   }
   const report = readFileSync(join(to, `${o.id}-phase-${o.phase}.md`), "utf8");
-  const story = readStory(o.root, o.id);
-  writeStory(o.root, { ...story, parked: true, body: withDecisions(story.body, reportDecisions(report)) });
-  paths.push(relative(o.root, storyFile(o.root, o.id)));
+  // The file alone is rewritten: the story's state is its record's.
+  const at = storyFile(o.root, o.id);
+  const story = parseStoryFile(o.id, readFileSync(at, "utf8"), false).file;
+  writeStoryFile(o.root, { ...story, parked: true, body: withDecisions(story.body, reportDecisions(report)) });
+  paths.push(relative(o.root, at));
   for (const args of [
     ["add", "--", ...paths],
     ["commit", "-m", `${o.id}: phase ${o.phase} BLOCKED, its open decisions and run state`, "--", ...paths],

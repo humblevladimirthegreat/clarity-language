@@ -9,9 +9,11 @@ import { z } from "zod";
 
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
-import { parseStoryText, writeStory, readStory, loadBacklog } from "./backlog.ts";
+import { parseStoryText, loadBacklog } from "./backlog.ts";
+import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import type { PlanCheck } from "./plan-check.ts";
 import { planFile, EPICS_READY_DIR, EPICS_REFINING_DIR, epicFile, storyFile } from "./plan-paths.ts";
+import { commitChanges } from "./run-queue-branch-files.ts";
 import { type AgentRun, resultPath } from "./run-queue-procs.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { type PlanAsk, type PlannerPromptArgs, plannerPrompt } from "./run-queue-prompts.ts";
@@ -305,12 +307,14 @@ async function decisionOnMain(tr: QueueRun, id: string, cwd: string): Promise<st
     body = null;
   }
   if (body === null || body === tr.get(id).spec.body) return tr.stop(id, `the planner reported a blocking decision but did not write it into \`${rel}\` in the run worktree; read the planner's log`);
+  const decided = body;
   const refused = await tr.onMain(() => {
     const was = readFileSync(join(root, rel), "utf8");
-    writeStory(root, { ...readStory(root, id), parked: true, body });
+    // The file alone is rewritten: the story's state is its record's, which a park leaves to the stop.
+    writeStoryFile(root, { ...parseStoryFile(id, was, false).file, parked: true, body: decided });
     const failed = commitOnMain(tr, `${id}: waits on a user decision, in its body`, [rel]);
     if (failed === null) return null;
-    // A refused commit leaves the story file on main as it was, so the stop's own commit does not carry the decision.
+    // A refused commit leaves the story file on main as it was.
     writeFileSync(join(root, rel), was);
     return failed + unstage(tr, [rel]);
   });
@@ -421,32 +425,34 @@ function isSmall(run: StoryRun): boolean {
 }
 
 /**
- * Takes a checked plan: its phases, and its carryover story, written beside the story and committed with it. A
- * plan the planner calls small counts as small only when it is one phase with nothing handed back.
+ * Takes a checked plan: its phases, and its carryover story, written in the run worktree and committed on the run
+ * branch, so its file reaches `main` with the run's merge. A plan the planner calls small counts as small only when
+ * it is one phase with nothing handed back.
  */
 async function accept(tr: QueueRun, id: string, cwd: string, result: PlannerResult, what = ""): Promise<void> {
   const phases = planPhases(planText(cwd, id) ?? "");
   if (!phases.length) await tr.stop(id, "the plan has no phase list `npm run brief` can read");
   const small = !!result.small && phases.length === 1 && !result.carryover;
   let note = `${phases.length} phase(s)${what}${small ? ", a small story" : ""}`;
-  // The carryover story is written on main and lands in the status commit, so both take the lock as one.
-  await tr.onMain(async () => {
-    let also: string[] = [];
-    let carryover: string | undefined;
-    let priority: number | null = null;
-    if (result.carryover?.id && result.carryover.part) {
-      const added = writeCarryover(tr.deps.root, storyOf(tr.get(id)), result.carryover);
-      note += `, carryover story written as ${added.story.id}`;
-      also = added.files;
-      carryover = added.story.id;
-      priority = added.story.priority;
+  let carryover: string | undefined;
+  let priority: number | null = null;
+  if (result.carryover?.id && result.carryover.part) {
+    const added = writeCarryover(cwd, storyOf(tr.get(id)), result.carryover, tr.deps.root);
+    const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [added.change], `${id}: carryover story ${added.story.id}`);
+    if (failed !== null) {
+      // The file is taken back, so a plan made again finds the id free.
+      rmSync(join(cwd, added.change.path), { force: true });
+      await tr.stop(id, `committing the carryover story \`${added.change.path}\` on run/${id} failed: ${failed}`);
     }
-    await tr.setStatus(id, { kind: "planned", id, phases: phases.map((p) => p.name), small, ...(carryover === undefined ? {} : { carryover }) }, `planned: ${note}`, also);
-    // The carryover has no record until its parent is done: its priority waits on the parent's record until then.
-    if (carryover !== undefined && priority !== null) sendCommand(tr.deps.root, { kind: "priority-staged", id, story: carryover, value: priority }, "runner-carryover");
-  });
+    note += `, carryover story written as ${added.story.id}`;
+    carryover = added.story.id;
+    priority = added.story.priority;
+  }
+  tr.apply({ kind: "planned", id, phases: phases.map((p) => p.name), small, ...(carryover === undefined ? {} : { carryover }) });
+  // The carryover has no record until its parent is done: its priority waits on the parent's record until then.
+  if (carryover !== undefined && priority !== null) sendCommand(tr.deps.root, { kind: "priority-staged", id, story: carryover, value: priority }, "runner-carryover");
   tr.deps.log(`run-queue: planned ${id}: ${note}`);
-  // A cloud run pushes the plan and its `planned` commit (a refill's plan too) before the first phase.
+  // A cloud run pushes the plan and its carryover story (a refill's plan too) before the first phase.
   tr.mode.push(tr, id);
 }
 
@@ -511,7 +517,7 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     tr.spend(id);
     await accept(tr, id, cwd, checked);
   }
-  await tr.setStatus(id, { kind: "run-started", id }, "running");
+  tr.apply({ kind: "run-started", id });
 }
 
 /** The plan check again, after main moved under a planned story. */
