@@ -3,15 +3,28 @@
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  */
 import type { Story } from "./backlog.ts";
-import type { QueueSettings } from "./run-queue-settings.ts";
+import { formatPoints, type ModelFamily } from "./calculated-points.ts";
 import { EPICS_READY_DIR, PLANS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { UNIT_CAP_ENV } from "./unit-cap.ts";
 
+/**
+ * `room`: the calculated points the plan's forecast may take, under the ceiling with the planning price taken off.
+ * `fresh`: the window had less than one phase of room, so `room` is a fresh window's.
+ */
 export type PlanAsk =
-  | { mode: "plan"; maxPhases: number; fresh: boolean }
+  | { mode: "plan"; room: number; fresh: boolean }
   /** `resumed`: the launch goes on with the session that wrote the plan, which already holds the story and its rules. */
-  | { mode: "revise"; maxPhases: number; fresh: boolean; issues: string[]; resumed?: boolean }
-  | { mode: "trim"; maxPhases: number; fresh: false; issues: string[] };
+  | { mode: "revise"; room: number; fresh: boolean; issues: string[]; resumed?: boolean }
+  | { mode: "trim"; room: number; fresh: false; issues: string[] };
+
+/**
+ * The prices the runner forecasts a plan with now, in calculated points: one unit by the model its agent line names
+ * (`runsOn` the model it runs on, `fable` for `opus` while `fableOverride` is on), and one phase's conductor.
+ */
+export type PlanPrices = {
+  units: { model: ModelFamily; runsOn: ModelFamily; points: number }[];
+  conductor: { model: ModelFamily; points: number };
+};
 
 /** What a prompt needs of a story: its id and its epic (null for a lone story). */
 export type PromptStory = Pick<Story, "id" | "epic">;
@@ -20,7 +33,8 @@ export type PlannerPromptArgs = {
   story: PromptStory;
   /** The story run before this one, whose reports and costs the planner learns from. */
   previous: string | null;
-  settings: Pick<QueueSettings, "phasePrice"> & { ceiling: number };
+  settings: { ceiling: number };
+  prices: PlanPrices;
   /** This machine's unit cap (scripts/lib/unit-cap.ts). */
   unitCap: number;
   ask: PlanAsk;
@@ -67,6 +81,12 @@ function otherSlotLine(others: NonNullable<PlannerPromptArgs["others"]>): string
   return `${plans.join(" ")} Keep this plan's **May edit** lines off those paths and off the hub list (in \`scripts/lib/run-queue-slots.ts\`) where the story allows it. When the story cannot be done without them, add \`"overlaps": true, "paths": [<the paths it needs>]\` to the result: the runner then holds the plan until ${until}.`;
 }
 
+/** The prices in one line, for the planner: each model's unit price, the conductor's, and how a phase is forecast. */
+function priceLine(p: PlanPrices): string {
+  const units = p.units.map((u) => `${u.model} ${formatPoints(u.points)}${u.runsOn === u.model ? "" : ` (runs on ${u.runsOn})`}`).join(", ");
+  return `The runner prices one unit by the model its agent line names: ${units}; one phase's conductor, on ${p.conductor.model}, at ${formatPoints(p.conductor.points)}. A phase forecasts at its conductor plus its units, plus a quarter, and the plan's phases together must fit the room.`;
+}
+
 /** The plan check's issues as a list, one per line. */
 function issueList(issues: string[]): string {
   return issues.map((i) => `- ${i}`).join("\n");
@@ -81,8 +101,8 @@ export function plannerPrompt(a: PlannerPromptArgs): string {
       `Write your result to \`${a.result}\` as your last act, a new file: \`{ "outcome": "planned", "carryover": …, "small": … }\` (both as they now stand) or the \`blocked\` result with its \`decisions\`, editing no epic and no story.`,
     ].join("\n\n");
   const budget = a.ask.fresh
-    ? `The window has less than one phase of room now, so plan for a fresh window: at most ${a.ask.maxPhases} phases. The runner will stop before running it.`
-    : `Budget: at most ${a.ask.maxPhases} phases (each forecast at ${a.settings.phasePrice} points of the 7-day window, filling it to the ${a.settings.ceiling}% ceiling).`;
+    ? `The window has less than one phase of room now, so plan for a fresh window: a room of ${formatPoints(a.ask.room)}, the ${a.settings.ceiling}% ceiling of the 7-day window less the planning price. The runner will stop before running it. ${priceLine(a.prices)}`
+    : `Budget: a room of ${formatPoints(a.ask.room)} in calculated points, what is left under the ${a.settings.ceiling}% ceiling of the 7-day window once the current reading, what the other stories under way still forecast and the planning price are taken off. ${priceLine(a.prices)}`;
   const task =
     a.ask.mode === "plan"
       ? `Plan story \`${a.story.id}\` as the runner's planner: read the story and its spec below, write \`${plan}\` and commit it alone.`
