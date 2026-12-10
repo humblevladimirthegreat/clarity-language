@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import type { Story } from "./backlog.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
 import {
   phaseLines,
   repoProjectDirs,
@@ -38,6 +41,19 @@ function transcript(from: string, to: string, input = 1000, model = "claude-opus
 
 const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
 
+/** A story for `seedRoot`, which reads its id, its status and its priority. */
+function story(id: string, front: Partial<Story> = {}): Story {
+  return { id, status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
+}
+
+/** Writes story `id`'s file in `folder` (`stories` or `done`) of `at`'s backlog, with `epic`, and returns the folder's path. */
+function storyFileIn(at: string, folder: "stories" | "done", id: string, epic: string | null): string {
+  const dir = join(at, "docs", "backlog", folder);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${id}.md`), `---\n${JSON.stringify({ epic }, null, 2)}\n---\n\nBody.\n`);
+  return dir;
+}
+
 let root: string;
 let projects: string;
 let run: StoryRun;
@@ -51,11 +67,9 @@ before(() => {
   const otherDir = join(projects, "-elsewhere-repo");
   for (const d of [mainDir, runDir, otherDir]) mkdirSync(d, { recursive: true });
 
-  const done = join(root, "docs", "backlog", "done");
-  mkdirSync(done, { recursive: true });
-  writeFileSync(join(done, `${ID}.md`), `---\n${JSON.stringify({ status: "done", epic: "big.md", priority: 1 }, null, 2)}\n---\n\nBody.\n`);
+  storyFileIn(root, "done", ID, "big.md");
   const spent = ["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"].map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
-  writeFileSync(join(done, `${ID}.state.json`), JSON.stringify({ phases: ["1"], spent, sessions: [S.plan, S.trim, S.crashed, S.c1] }, null, 2));
+  seedRoot(root, [story(ID, { status: "done", epic: "big.md", priority: 1 })], { [ID]: { phases: ["1"], spent, sessions: [S.plan, S.trim, S.crashed, S.c1] } });
 
   const state = join(root, "tmp", "state");
   mkdirSync(join(state, "full-runs"), { recursive: true });
@@ -93,6 +107,7 @@ before(() => {
 
 after(() => {
   delete process.env.TOKEN_REPORT_PROJECTS;
+  forgetStore(root);
   rmSync(root, { recursive: true, force: true });
   rmSync(projects, { recursive: true, force: true });
 });
@@ -110,7 +125,7 @@ describe("resolveStory", () => {
     assert.match(file(S.c1)!, /--claude-worktrees-demo\/c1000000-1\.jsonl$/);
   });
 
-  it("reads a done story's state and epic from done/", () => {
+  it("reads a done story's file and epic from done/, and its state from the store", () => {
     assert.equal(run.epic, "big.md");
     assert.match(run.storyFile, /docs\/backlog\/done\/demo\.md$/);
     assert.deepEqual(run.state.phases, ["1"]);
@@ -134,9 +149,8 @@ describe("resolveStory", () => {
   it("shows a schema 2 phase line as the conductor, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
     const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
     try {
-      const stories = join(root2, "docs", "backlog", "stories");
-      mkdirSync(stories, { recursive: true });
-      writeFileSync(join(stories, "two.md"), `---\n${JSON.stringify({ status: "ready", epic: null, priority: 1 }, null, 2)}\n---\n\nBody.\n`);
+      storyFileIn(root2, "stories", "two", null);
+      seedRoot(root2, [story("two", { priority: 1 })]);
       const state = join(root2, "tmp", "state");
       mkdirSync(state, { recursive: true });
       writeFileSync(
@@ -161,7 +175,82 @@ describe("resolveStory", () => {
       assert.match(phases[0]!, /^phase 1: 30 min · 3 launches · /);
       assert.match(phases[1]!, /^phase P2: 10 min · /);
     } finally {
+      forgetStore(root2);
       rmSync(root2, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("resolveStory's state", () => {
+  /** What a state file left in the folder says, which no store here agrees with. */
+  const FILED = { phases: ["1", "2"], spent: [{ step: "phase 1", points: 3 }], sessions: ["f0000000-3"] };
+  let root3: string;
+
+  /** A folder with the story `three`, in `stories/`, and no store. */
+  const makeRoot = (): string => {
+    root3 = mkdtempSync(join(tmpdir(), "story-root-"));
+    return storyFileIn(root3, "stories", "three", null);
+  };
+  const removeRoot = (): void => {
+    forgetStore(root3);
+    rmSync(root3, { recursive: true, force: true });
+  };
+  /** Runs `act` with `BACKLOG_STORE_DEFAULT=none`, under which a folder nothing was seeded for has no store at all. */
+  const withNoStore = <T>(act: () => T): T => {
+    const had = process.env.BACKLOG_STORE_DEFAULT;
+    process.env.BACKLOG_STORE_DEFAULT = "none";
+    try {
+      return act();
+    } finally {
+      if (had === undefined) delete process.env.BACKLOG_STORE_DEFAULT;
+      else process.env.BACKLOG_STORE_DEFAULT = had;
+    }
+  };
+
+  it("takes the sessions and the spent steps from the store, over a state file left in the folder", () => {
+    const dir = makeRoot();
+    try {
+      writeFileSync(join(dir, "three.state.json"), JSON.stringify(FILED));
+      seedRoot(root3, [story("three", { status: "running" })], { three: { phases: ["1"], phase: "1", spent: [{ step: "planning", points: 1 }], sessions: ["s0000000-3"] } });
+      const three = resolveStory(root3, "three", projects);
+      assert.deepEqual(three.state.sessions, ["s0000000-3"]);
+      assert.deepEqual(three.state.spent, [{ step: "planning", points: 1 }]);
+      assert.deepEqual(three.sessions.map((s) => s.id), ["s0000000-3"]);
+    } finally {
+      removeRoot();
+    }
+  });
+
+  it("gives a story the store has no record of an empty state, and reads no state file for it", () => {
+    const dir = makeRoot();
+    try {
+      writeFileSync(join(dir, "three.state.json"), JSON.stringify(FILED));
+      seedRoot(root3, []);
+      assert.deepEqual(resolveStory(root3, "three", projects).state, {});
+    } finally {
+      removeRoot();
+    }
+  });
+
+  it("falls back to the story's state file in a folder with no store", () => {
+    const dir = makeRoot();
+    try {
+      writeFileSync(join(dir, "three.state.json"), JSON.stringify(FILED));
+      for (const three of [resolveStory(root3, "three", projects), withNoStore(() => (forgetStore(root3), resolveStory(root3, "three", projects)))]) {
+        assert.deepEqual(three.state, FILED);
+        assert.deepEqual(three.sessions.map((s) => s.id), ["f0000000-3"]);
+      }
+    } finally {
+      removeRoot();
+    }
+  });
+
+  it("throws the store's own line with neither a store nor a state file", () => {
+    makeRoot();
+    try {
+      assert.throws(() => withNoStore(() => resolveStory(root3, "three", projects)), /^Error: no backlog store was provided for .*story-root-/);
+    } finally {
+      removeRoot();
     }
   });
 });
