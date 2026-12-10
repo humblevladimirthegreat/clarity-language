@@ -23,7 +23,13 @@
 //                      their matching subagents, or with --agent main their main transcripts only. Without
 //                      --dir it searches every folder of this repo under ~/.claude/projects (the main
 //                      checkout's, and each run or unit worktree's, where a conductor's transcript lies), and
-//                      it prints "warning: no transcript for session <id>" on stderr for an id it finds nowhere
+//                      it prints "warning: no transcript for session <id>" on stderr for an id it finds nowhere.
+//                      After the header it prints Dollars and commits: per session (its subagents included,
+//                      whatever --agent narrows) its dollars, the cost_usd its run lines recorded, else each API
+//                      call priced at its model's rates (INPUT_USD_PER_TOKEN; cache reads and 1 h and 5 min cache
+//                      writes at their own rates), and the commits it and its subagents landed on main (author
+//                      date inside a git commit call, subject named in its command), each with its lines changed
+//                      (scripts/lib/token-report-session-cost.ts)
 //   --calls            one line per tool call of the selected transcripts: number, kind, result tokens,
 //                      context at that call, cost, carry cost (weighted, and its share of that transcript),
 //                      label. Cost is the weighted cost of the API call that issued the tool call; when one
@@ -291,7 +297,7 @@ function sessionDirs() {
 }
 
 // --story reads its run from the main checkout of the checkout it is run in, and its transcripts from every folder of the repo.
-let mainRoot, run, inWindow;
+let mainRoot, run, inWindow, sessionTranscripts;
 let readDirs = [opts.dir];
 try {
   if (opts.story) {
@@ -314,6 +320,7 @@ try {
       for (const p of prefixes) {
         if (!listed.some((x) => x.session.startsWith(p))) console.error(`warning: no transcript for session ${p}`);
       }
+      sessionTranscripts = listed.filter((x) => prefixes.some((p) => x.session.startsWith(p)));
     }
     inWindow = listed.map(analyse).filter((x) => x.n > 0);
   }
@@ -378,6 +385,15 @@ console.log(
 console.log(
   `${mains.length} sessions, ${subs.length} subagents, ${sum(all, (x) => x.n).toLocaleString("en")} API calls, ${(total / 1e6).toFixed(1)}M weighted tokens`,
 );
+
+// --session: each session's dollars and the commits it landed on main. Loaded here, not at the top: no other view needs it.
+if (sessionTranscripts?.length) {
+  const { allRunLines, mainCommits, sessionCostLines, sessionCosts } = await import("./lib/token-report-session-cost.ts");
+  const checkout = mainCheckoutRoot();
+  const since = new Date(sessionTranscripts.map((t) => t.start).sort()[0]);
+  const commits = mainCommits(checkout, since);
+  print(sessionCostLines(sessionCosts(sessionTranscripts, allRunLines(checkout), commits ?? []), commits === null));
+}
 
 // --meta-reads prints only its own view. A subagent's type is its agent type; a main session's is its role in the
 // story's run, else in the main checkout's run lines, else `session`: a session no run line names is one a user ran.
