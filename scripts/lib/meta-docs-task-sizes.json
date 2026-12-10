@@ -119,19 +119,19 @@
     "docs/meta/procedures/queues.md": {
       "(core)": 150,
       "change-runner": 2700,
-      "edit-settings": 3150,
+      "edit-settings": 3100,
       "handle-stop": 1400,
       "merge-run": 2100,
       "plan-beside-slot": 1400,
-      "plan-story": 2200,
-      "read-costs": 900,
-      "read-window": 800,
+      "plan-story": 2250,
+      "read-costs": 1450,
+      "read-window": 1350,
       "run-cloud-story": 250,
       "run-retro": 1150,
-      "set-parallel": 1300,
+      "set-parallel": 1400,
       "settle-park": 1400,
-      "start-runner": 2450,
-      "use-runner-ui": 800
+      "start-runner": 2500,
+      "use-runner-ui": 850
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,
