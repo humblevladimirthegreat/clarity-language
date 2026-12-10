@@ -6,7 +6,7 @@
  * Denied: `general-purpose`, `claude`, or no `subagent_type` (which starts
  * general-purpose). These carry every tool the session has and pay for them
  * on every turn; `worker` or a more specific agent usually fits
- * (docs/meta/procedures/conducting.md, step 6 of running with subagents).
+ * (docs/meta/procedures/conducting.md#running-with-subagents).
  * Every other type, `fork` included, runs without a prompt.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the

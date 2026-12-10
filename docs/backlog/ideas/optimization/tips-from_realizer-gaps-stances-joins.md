@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-09
 
-**Related:** [brief.ts](../../../../scripts/brief.ts), [planning.md](../../../meta/procedures/planning.md#the-plan-section), [conducting.md](../../../meta/procedures/conducting.md#commits)
+**Related:** [brief.ts](../../../../scripts/brief.ts), [planning.md](../../../meta/procedures/planning.md#what-a-plan-holds), [conducting.md](../../../meta/procedures/conducting.md#commits)
 
 This was a queue run, $12.62 and 3.9M weighted tokens in all. Planning took 7 min and $4.27, and P1, P2 and P3 took 14, 14 and 15 min ($2.08, $3.22, $3.05). Planning was clean: its seven research units ran in one message, and the plan check passed on the first commit. The three phases were the fewest the file overlaps allowed (U2, U5 and U7 all edit `claim.ts`). Workers ran about 4 min per phase, scoped verifies included. The longest gaps were waits on running workers. One cause reaches the token threshold, at about 5 critical-path minutes as well.
 
@@ -23,7 +23,7 @@ This was a queue run, $12.62 and 3.9M weighted tokens in all. Planning took 7 mi
 
 ## Sketch
 
-1. **Planning wording.** Add one sentence to the checks bullet of [planning.md, the plan section](../../../meta/procedures/planning.md#the-plan-section): *the after-merge checks are conducting.md's commit order and add no step to it: no `round-trip -- --check` after `--lower`, the tail before the phase's one verify, and, when the plan already knows the build dies, only the substitute check, not the full verify first.* Confidence **medium**. This is procedure wording about which checks a plan names, which none of the unattended kinds covers. It also drops a step a plan would otherwise run, which reads close to *skips a check*.
+1. **Planning wording.** Add one sentence to the checks bullet of [planning.md, the plan section](../../../meta/procedures/planning.md#what-a-plan-holds): *the after-merge checks are conducting.md's commit order and add no step to it: no `round-trip -- --check` after `--lower`, the tail before the phase's one verify, and, when the plan already knows the build dies, only the substitute check, not the full verify first.* Confidence **medium**. This is procedure wording about which checks a plan names, which none of the unattended kinds covers. It also drops a step a plan would otherwise run, which reads close to *skips a check*.
    **Tier:** needs-user: procedure wording on which checks a plan names, outside the unattended kinds · **Probe:** `report /verify --since.*before and after/i`
 
 ## Open questions

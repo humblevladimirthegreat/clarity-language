@@ -4,8 +4,7 @@
  * Wired in .claude/settings.json. The Read tool's counterpart of the long-Markdown rule in
  * guard-long-output.mjs, with the same pages (under docs/, or AGENTS.md / TODO.md, of the checkout
  * the file is in) and the same LIMIT. Workers have read whole procedure pages they used two
- * sections of, and carried them for the rest of their task (docs/meta/procedures/conducting.md,
- * step 2 of running with subagents).
+ * sections of, and carried them for the rest of their task (docs/meta/meta-docs.md#sections-by-task).
  *
  * A Read that passes `limit` goes through, so a whole read stays possible on purpose. The main
  * session (no `agent_type` in the hook input) and the types in EXEMPT go through: `style-editor`

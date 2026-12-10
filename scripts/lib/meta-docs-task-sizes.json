@@ -49,19 +49,17 @@
     "docs/meta/procedures/conducting.md": {
       "(core)": 750,
       "apply-user-decision": 2300,
-      "audited-epic": 3600,
-      "brief-units": 3200,
-      "commit": 2050,
-      "conduct-in-session": 3450,
-      "end-phase": 2350,
-      "land-plan": 2000,
-      "log-decision": 1950,
-      "merge-wave": 3150,
-      "rebase": 1550,
-      "resume": 1600,
-      "run-wave": 4600,
-      "settle-decision": 4150,
-      "size-units": 1350
+      "audited-epic": 3650,
+      "commit": 1750,
+      "hand-off": 2050,
+      "in-session": 1650,
+      "land-story": 1750,
+      "log-decision": 2000,
+      "own-phase": 4550,
+      "rebase": 1500,
+      "resume": 2250,
+      "run-leaf": 4450,
+      "settle-decision": 4100
     },
     "docs/meta/procedures/drill-generation.md": {
       "(core)": 350,
@@ -110,11 +108,11 @@
       "write-fixes": 2300
     },
     "docs/meta/procedures/planning.md": {
-      "(core)": 250,
-      "check-ready": 1350,
-      "size-phases": 2950,
-      "write-epic": 1600,
-      "write-plan": 4500
+      "(core)": 200,
+      "check-ready": 1050,
+      "size-story": 2300,
+      "write-epic": 1550,
+      "write-story": 850
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 150,
