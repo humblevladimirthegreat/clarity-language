@@ -180,7 +180,7 @@ export function epicSummary(stories: readonly SummaryStory[], live: readonly Liv
   const usd = spent?.usd ?? stories.reduce((sum, story) => sum + story.spent.usd, 0);
   const unpriced = spent?.unpriced ?? stories.reduce((sum, story) => sum + story.spent.unpriced, 0);
   const count = `${stories.length} stor${stories.length === 1 ? "y" : "ies"}`;
-  // Each story's size is its forecast in units; a story with none is counted apart, not as zero.
+  // Each story's size is its forecast in phases; a story with none is counted apart, not as zero.
   const sized = stories.filter((story) => story.size !== null);
   const total = sized.reduce((sum, story) => sum + (story.size ?? 0), 0);
   const unsized = stories.length - sized.length;

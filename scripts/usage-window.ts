@@ -1,6 +1,6 @@
 /**
  * Reads the account's 5-hour and 7-day usage windows with one minimal haiku call (under $0.001),
- * for the phase budget check of a run (docs/meta/procedures/runs.md#phase-budget-check).
+ * for the ceiling check before each phase of a run (docs/meta/procedures/runs.md#phase-budget-check).
  *
  *   npm run usage-window                        print `5h 6% (resets …) · 7d 44% (resets …)`
  *   npm run usage-window -- --label "before phase 2"   tag the reading, for --deltas

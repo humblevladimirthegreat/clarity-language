@@ -12,7 +12,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phaseNote, phasesLeft, pricing } from "./run-queue-planning.ts";
+import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
@@ -30,8 +30,6 @@ import { optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-slots.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
-import { formatPoints, modelFamily } from "./calculated-points.ts";
-import { phasePrice } from "./learned-prices.ts";
 import { h2Sections, handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 
@@ -63,23 +61,19 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     await tr.mode.rebaseBeforePhase(tr, id, cwd, phase);
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
     if (!before) return tr.stop(id, `the usage reading failed before phase ${phase}`);
-    // Resolved once, so the forecast, the launch and the phase's records agree on the owner's model.
+    // The ceiling check (queues.md#the-window), before each phase, the story's first included: the phase starts only
+    // while the reading is below the ceiling. It forecasts nothing; a phase running in another slot finishes, so a run
+    // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings file
+    // stops a running story at its next phase.
+    const { ceiling } = tr.limits;
+    if (before.used >= ceiling) await tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`);
+    tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
+    // Resolved once, so the launch and the phase's records agree on the owner's model.
     const s = tr.settings;
     const model = resolveModel(s.owner.model, s);
-    const p = { ...pricing(tr), owner: modelFamily(model) ?? "opus" };
-    const forecast = phasePrice(p.book, p.owner).points;
-    // The ceiling binds each phase too, so lowering it in the settings file stops a running story at its next phase.
-    const { ceiling } = tr.limits;
-    // A phase running in any other slot spends from the same window.
-    const elsewhere = [...tr.running].filter(([other]) => other !== id);
-    const used = before.used + elsewhere.reduce((sum, [, f]) => sum + f, 0);
-    const also = elsewhere.map(([other, f]) => `, plus ${formatPoints(f)} forecast for ${other}'s running phase`).join("");
-    if (used + forecast > ceiling) await tr.stop(id, `phase budget check: the 7-day window is at ${before.used}%${also}, and phase ${phase} is forecast at ${formatPoints(forecast)} (${phaseNote(p)}); ceiling ${ceiling}%`);
-    tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: forecast ${formatPoints(forecast)} (${phaseNote(p)}), 7d ${before.used}%${also} (ceiling ${ceiling}%)`);
-    tr.begin(id, cwd, `phase ${phase}`, before, undefined, forecast);
-    tr.running.set(id, forecast);
+    tr.begin(id, cwd, `phase ${phase}`, before);
     const launch: PhaseLaunch = { rest, model, effort: s.owner.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
-    const run = await tr.deps.phase(cwd, id, phase, launch).finally(() => tr.running.delete(id));
+    const run = await tr.deps.phase(cwd, id, phase, launch);
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
     const { entry } = tr.spend(id, false);
@@ -132,9 +126,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (first?.issues.length) {
       tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
       tr.begin(id, cwd, `phase ${phase} fix`);
-      tr.running.set(id, forecast);
       const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
-      const fix = await tr.deps.phase(cwd, id, phase, fixLaunch).finally(() => tr.running.delete(id));
+      const fix = await tr.deps.phase(cwd, id, phase, fixLaunch);
       queueRunSession(tr, id, fix.session);
       const fixed = tr.spend(id, false).entry;
       if (fixed) fixes.push({ ...fixed, model });

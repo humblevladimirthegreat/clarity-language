@@ -682,51 +682,30 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual(w.merges, ["two", "one"]);
   });
 
-  it("adds another slot's remaining phases to the plan budget check, and stops the story the window cannot hold", async () => {
-    const w = parallelWorld(["one", "two"]);
-    w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
-    // One's reading is lower, so its check passes with two's forecast added, and two's, with one's added, does not.
-    w.usageAt = (label) => (label === "before one.md run" ? { used: 9, resetsAt: 1 } : null);
-    const release = w.gate("one", "1");
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.story("two").stop !== undefined);
-    release();
-    assert.equal(await run, 3, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [one] one plan budget ok: 1 phase(s) forecast at 0.81 pts (phase price 0.81 pts on opus (default)); 7d 9% plus 0.81 pts left in two (1 phase(s)), ceiling 11%"), w.lines.join("\n"));
-    assert.equal(w.story("two").stop!.reason, "window: 1 phase(s) forecast at 0.81 pts (phase price 0.81 pts on opus (default)); the 7-day window is at 10% plus 0.81 pts left in one (1 phase(s)), ceiling 11%. Resume after the window frees up");
-    assert.deepEqual(w.started, ["one:1"], "two never starts, and its stop ends the run at one's next phase");
-  });
-
-  it("adds both other slots' remaining phases to the third story's plan budget check", async () => {
-    const w = parallelWorld(["one", "two", "three"], { settings: { parallel: 3 } });
-    w.limits = limitsOf({ ceiling: 12 }, { parallel: 3 });
-    // One's and two's readings are lower, so their checks pass with the other slots' forecasts added, and three's does not.
-    w.usageAt = (label) => (label === "before one.md run" || label === "before two.md run" ? { used: 9, resetsAt: 1 } : null);
-    const releases = [w.gate("one", "1"), w.gate("two", "1")];
-    const run = new QueueRun(w.deps, { resume: false }).run();
-    await until(() => w.story("three").stop !== undefined);
-    for (const release of releases) release();
-    assert.equal(await run, 3, w.lines.join("\n"));
-    assert.ok(w.lines.includes("run-queue: [two] two plan budget ok: 1 phase(s) forecast at 0.81 pts (phase price 0.81 pts on opus (default)); 7d 9% plus 0.81 pts left in one (1 phase(s)) plus 0.81 pts left in three (1 phase(s)), ceiling 12%"), w.lines.join("\n"));
-    assert.equal(
-      w.story("three").stop!.reason,
-      "window: 1 phase(s) forecast at 0.81 pts (phase price 0.81 pts on opus (default)); the 7-day window is at 10% plus 0.81 pts left in one (1 phase(s)) plus 0.81 pts left in two (1 phase(s)), ceiling 12%. Resume after the window frees up",
-    );
-    assert.equal(w.story("two").stop, undefined);
-  });
-
-  it("adds a phase running in another slot to the phase budget check", async () => {
+  it("starts a story's phase while the reading is below the ceiling, counting nothing for another slot's running phase", async () => {
     const w = parallelWorld(["one", "two"], { phases: 1 });
     w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
-    // The plan budget checks read a lower window, so each story passes its own and two meets the phase budget check.
-    w.usageAt = (label) => (label.endsWith(".md run") ? { used: 9, resetsAt: 1 } : null);
+    w.usage = [10.9];
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("two:1"));
+    release();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    assert.deepEqual([...w.started].sort(), ["one:1", "two:1"]);
+  });
+
+  it("stops the story whose reading is at the ceiling, and lets the phase running in another slot finish", async () => {
+    const w = parallelWorld(["one", "two"], { phases: 1 });
+    w.limits = limitsOf({ ceiling: 11 }, { parallel: 2 });
+    w.usageAt = (label) => (label === "before two.md phase 1" ? { used: 11, resetsAt: 1 } : null);
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => w.story("two").stop !== undefined);
     release();
-    assert.equal(await run, 3);
-    assert.equal(w.story("two").stop!.reason, "phase budget check: the 7-day window is at 10%, plus 0.81 pts forecast for one's running phase, and phase 1 is forecast at 0.81 pts (phase price 0.81 pts on opus (default)); ceiling 11%");
+    assert.equal(await run, 3, w.lines.join("\n"));
+    assert.equal(w.story("two").stop!.reason, "window: the 7-day window is at 11%, ceiling 11%. Resume after the window frees up");
     assert.deepEqual(w.started, ["one:1"]);
+    assert.deepEqual(w.phases, ["one:1"], "one's running phase finishes");
   });
 
   it("records a step taken while both slots are busy as shared, and none with one slot", async () => {

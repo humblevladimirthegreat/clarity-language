@@ -1,6 +1,6 @@
 // The runner's step facts on a story's session lines: once a step's `after` reading is taken, `annotateStep` writes
-// the step's name, the run id, the step's usage, how many other sessions ran beside each line and, on a phase, the
-// forecast it was launched on, onto each line the story's sessions wrote in the step's checkout during the step.
+// the step's name, the run id, the step's usage and how many other sessions ran beside each line, onto each line the
+// story's sessions wrote in the step's checkout during the step.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -32,8 +32,6 @@ export type AnnotateStep = {
   after: Reading | null;
   /** `<id>@<takenUp>`. */
   runId: string;
-  /** The phase's forecast, in calculated points; only a phase step has one. */
-  budget?: number | undefined;
   /** The checkouts of the other stories under way, whose sessions may run beside this step's. */
   otherCwds: string[];
   /** The main checkout, whose session records and usage history are read too. */
@@ -46,9 +44,8 @@ export type AnnotateStep = {
  * Merges the step's fields into each of the story's lines in `cwd`'s session records that started at or after
  * `since`: `step`, `run_id`, `stepUsage`'s `usage` and `points_5h`, the `before` reading's windows as `usage_start`
  * (in `usage`'s shape), `concurrent` (the other sessions of every checkout's records and of the main checkout's
- * statusline readings that ran during the line, the story's own sessions aside) with `exclusive`, and
- * `forecast_calculated_points` when `budget` is given. Each line keeps its other fields; a line that is not JSON
- * stays as it is. Returns the number of lines annotated; the file is not written when none is.
+ * statusline readings that ran during the line, the story's own sessions aside) with `exclusive`. Each line keeps
+ * its other fields; a line that is not JSON stays as it is. Returns the number of lines annotated; the file is not written when none is.
  */
 export function annotateStep(o: AnnotateStep): number {
   const file = runsFile(o.cwd);
@@ -74,8 +71,7 @@ export function annotateStep(o: AnnotateStep): number {
         const span = { session: line.session, start: line.start!, end: line.end ?? new Date(now).toISOString() };
         const n = concurrent(span, others, readings, runSessions, now);
         count++;
-        const forecast = o.budget !== undefined ? { forecast_calculated_points: o.budget } : {};
-        return JSON.stringify({ ...line, step: o.step, run_id: o.runId, usage, usage_start, points_5h, concurrent: n, exclusive: n === 0, ...forecast });
+        return JSON.stringify({ ...line, step: o.step, run_id: o.runId, usage, usage_start, points_5h, concurrent: n, exclusive: n === 0 });
       } catch {
         return l;
       }

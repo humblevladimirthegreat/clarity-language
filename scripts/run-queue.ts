@@ -15,12 +15,12 @@
 //   --resume   clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then
 //              take up each parked story whose decisions are all answered, before asking `next` again (a story parked
 //              mid-run is taken up without it too, when no stop is beside its park)
-//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: a story whose forecast (its
-//              `size` × the phase price) would pass it does not start, and a phase whose forecast would pass it does not start.
+//   --ceiling PERCENT  the share of the 7-day window the runner may fill, for this run: no phase, a story's first
+//              included, starts once the window's reading is at or past it. A phase already running finishes.
 //              The only ceiling: no tracked file holds one. Default with only a stories limit: the 7-day use at launch
 //              plus 20, at most 98.
 //   --stories N  merge at most N stories in this run, then exit 0 before taking up the next story; no stop is recorded.
-//              No cap when absent (needs --ceiling). The budget checks still stop the runner sooner when they would.
+//              No cap when absent (needs --ceiling). The ceiling check still stops the runner sooner when it would.
 //              The runner lowers the file's `stories` by one at each merge, so it always says how many more may merge;
 //              at 0 each slot ends at its next step boundary (Graceful stop).
 //              `--ceiling` or `--stories` replaces the file's run keys `ceiling`, `stories` and `skipRetro` (a limit not
@@ -51,9 +51,8 @@
 //
 // Before each story the runner carries on a story already under way (a stopped one only with --resume), then a story parked mid-run whose decisions are settled, else asks
 // `next`, logging each item passed over with its blocks; with open stories and none ready it prints them and exits 3,
-// with none open it exits 0. For each story: make the run worktree, run the plan budget check on the 7-day window (its
-// `size` × the phase price), run each phase through `conduct` (a phase owner, `--agent phase-owner`) with the runner's
-// phase budget check and checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
+// with none open it exits 0. For each story: make the run worktree, run each phase through `conduct` (a phase owner,
+// `--agent phase-owner`) once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
 // retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
@@ -79,7 +78,7 @@
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
-// budget check), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
+// start), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
 // far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
 // A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log `run-queue: <id> changed
@@ -168,7 +167,7 @@ import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
-import { plan, checkPlanBudget } from "./lib/run-queue-planning.ts";
+import { plan, startRun } from "./lib/run-queue-planning.ts";
 import { countMerge, type PhaseLaunch, runPhases } from "./lib/run-queue-phases.ts";
 import { type QueueArgs, headerHelp, parseArgs, logStamp, wantsHelp } from "./lib/run-queue-args.ts";
 import { carryDecision, clearParkedStops, openPark, parkLine, settled, moveRunState } from "./lib/run-queue-park.ts";
@@ -266,9 +265,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean; budget?: number | undefined }>();
-  /** The forecast, in points, of each story's phase while it runs, by story id: each other slot's phase budget check adds it. */
-  readonly running = new Map<string, number>();
+  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
   readonly slot = new AsyncLocalStorage<string>();
   /** The one lock every write in the main checkout takes (`onMain`), so no two slots write there at once. */
@@ -485,7 +482,7 @@ export class QueueRun {
     return standingOf(this.refreshLimits());
   }
 
-  /** The ceiling the plan budget check and the phase budget check use. */
+  /** The ceiling the ceiling check reads before each phase. */
   get limits(): { ceiling: number } {
     const s = this.refreshLimits();
     return { ceiling: s.ceiling ?? this.defaultCeiling };
@@ -763,7 +760,7 @@ export class QueueRun {
     return backlogSpentLine(loadBacklog(this.deps.root).stories.map((s) => saveParts(this.get(s.id)).state));
   }
 
-  /** The other stories' runs, for the phase forecast and the `left:` line. */
+  /** The other stories' runs, for the `left:` line. */
   others(id: string): StoryRun[] {
     return loadBacklog(this.deps.root)
       .stories.filter((s) => s.id !== id)
@@ -778,11 +775,10 @@ export class QueueRun {
 
   /**
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
-   * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too. A phase
-   * passes its forecast as `budget`, which `spend` writes onto its lines.
+   * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
-  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now(), budget?: number): void {
-    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0, budget });
+  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
+    this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0 });
   }
 
   /** Every slot busy with a story other than story `id`, in the order they started; empty when none is. */
@@ -1060,7 +1056,7 @@ export class QueueRun {
           await plan(this, id);
           break;
         case "planned":
-          await checkPlanBudget(this, id, resumed);
+          await startRun(this, id, resumed);
           break;
         case "running":
           await runPhases(this, id);

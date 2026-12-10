@@ -208,26 +208,10 @@ describe("run-queue stories 0 at each step boundary", () => {
     w.usageAt = (label) => (labels.push(label), null);
     await stoppedAt(w, "alpha", "the run");
     assert.equal(w.story("alpha").status, "planned");
-    assert.ok(!labels.includes("before alpha.md run"), "the run's budget check did not run");
+    assert.ok(!labels.includes("before alpha.md phase 1"), "phase 1's ceiling check did not run");
     assert.deepEqual(w.phases, []);
     await carriedOn(w, "alpha");
     assert.equal(planned(w, "alpha"), 1, "the take-up does not run again");
-    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-  });
-
-  it("before the first phase: stories 0 written during the run's budget check, which does not run again", async () => {
-    const w = world(["alpha"]);
-    w.usage = [10];
-    const labels: string[] = [];
-    w.usageAt = (label) => {
-      labels.push(label);
-      if (label === "before alpha.md run") stopNow(w);
-      return null;
-    };
-    await stoppedAt(w, "alpha", "phase 1");
-    assert.deepEqual(w.phases, []);
-    await carriedOn(w, "alpha");
-    assert.equal(labels.filter((l) => l === "before alpha.md run").length, 1, "the run's budget check does not run again");
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
   });
 

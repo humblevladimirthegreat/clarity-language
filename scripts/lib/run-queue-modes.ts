@@ -60,7 +60,7 @@ export interface RunMode {
   mayWriteState(id: string): boolean;
   /** The story whose log file on the branch takes each log line (`QueueRun.copyLine`); null while none does. */
   logStory(): string | null;
-  /** Whether a resumed story's run branch is rebased onto main (`checkPlanBudget`, `carryDecision`). */
+  /** Whether a resumed story's run branch is rebased onto main (`startRun`, `carryDecision`). */
   readonly rebasesOnResume: boolean;
   /** The rebase onto main before phase `phase` starts. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void>;

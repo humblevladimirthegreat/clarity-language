@@ -21,33 +21,3 @@ export function calculatedPoints(usd: number, rate = POINTS_PER_USD): number {
 export function formatPoints(points: number): string {
   return `${points.toFixed(2)} pts`;
 }
-
-/** The model families in price order, dearest first. */
-export const MODEL_FAMILIES = ["fable", "opus", "sonnet", "haiku"] as const;
-
-export type ModelFamily = (typeof MODEL_FAMILIES)[number];
-
-/** The family a model name belongs to (`claude-opus-5-5`, `opus`, `fable-5-2`), or null when it names none. */
-export function modelFamily(name: string | null | undefined): ModelFamily | null {
-  if (!name) return null;
-  const m = /fable|opus|sonnet|haiku/.exec(name.toLowerCase());
-  return m ? (m[0] as ModelFamily) : null;
-}
-
-/**
- * The value of the family nearest to `family` in price order that has one (the family itself first),
- * a tie going to the dearer family; null when no family has a value.
- */
-export function nearestPriced<T>(family: ModelFamily, learned: Partial<Record<ModelFamily, T>>): { family: ModelFamily; value: T } | null {
-  const at = MODEL_FAMILIES.indexOf(family);
-  for (let distance = 0; distance < MODEL_FAMILIES.length; distance++) {
-    for (const i of [at - distance, at + distance]) {
-      const near = MODEL_FAMILIES[i];
-      if (near !== undefined && learned[near] !== undefined) return { family: near, value: learned[near] as T };
-    }
-  }
-  return null;
-}
-
-/** The no-history price of one phase owner's session, subagents included, in USD so a new rate reprices it. */
-export const DEFAULT_PHASE_USD = 10;

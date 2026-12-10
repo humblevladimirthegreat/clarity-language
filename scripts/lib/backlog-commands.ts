@@ -80,7 +80,7 @@ const next = z.string().nullable();
 export const commandSchema = z.discriminatedUnion("kind", [
   /** A todo story planned, or a planned one planned again: its phases, whether the plan is small, the carryover story handed back. */
   z.strictObject({ kind: z.literal("planned"), id, phases: z.array(z.string()), small: z.boolean(), carryover: z.string().optional() }),
-  /** A planned story's plan cut by the plan budget check. */
+  /** A planned story's plan cut by an older runner's plan budget check. */
   z.strictObject({ kind: z.literal("plan-trimmed"), id }),
   /** A planned story started. */
   z.strictObject({ kind: z.literal("run-started"), id }),

@@ -52,11 +52,11 @@ describe("annotateStep", () => {
 
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  const step = (before: Reading | null, after: Reading | null, budget?: number): number =>
-    annotateStep({ cwd, id: "s", step: "planning", since: new Date(at(8)), before, after, runId: `s@${at(0)}`, budget, otherCwds: [other], mainRoot: main, now: new Date(at(50)) });
+  const step = (before: Reading | null, after: Reading | null): number =>
+    annotateStep({ cwd, id: "s", step: "planning", since: new Date(at(8)), before, after, runId: `s@${at(0)}`, otherCwds: [other], mainRoot: main, now: new Date(at(50)) });
 
   it("writes the step's fields onto the story's lines in the step alone", () => {
-    assert.equal(step(reading(10, 1000, 3), reading(12.5, 1000, 7), 4.5), 2);
+    assert.equal(step(reading(10, 1000, 3), reading(12.5, 1000, 7)), 2);
     const [early, plan, theirs, check] = readRuns(cwd);
     assert.equal(early!.step, undefined);
     assert.equal(theirs!.step, undefined);
@@ -69,8 +69,7 @@ describe("annotateStep", () => {
       assert.deepEqual(line.usage, { five_hour: { used_percentage: 7, resets_at: 500 }, seven_day: { used_percentage: 12.5, resets_at: 1000 } });
       assert.equal(line.concurrent, 1);
       assert.equal(line.exclusive, false);
-      assert.equal(line.forecast_calculated_points, 4.5);
-      assert.equal("budget_points" in line, false);
+      assert.equal("forecast_calculated_points" in line, false);
     }
     assert.equal(plan!.cost_usd, 2);
     assert.equal(check!.role, "plan-checker");
@@ -89,6 +88,5 @@ describe("annotateStep", () => {
     assert.equal(plan.points_5h, null);
     assert.deepEqual(plan.usage_start, { five_hour: null, seven_day: { used_percentage: 80, resets_at: 1000 } });
     assert.deepEqual(plan.usage, { five_hour: null, seven_day: { used_percentage: 2, resets_at: 2000 } });
-    assert.equal(plan.forecast_calculated_points, undefined);
   });
 });

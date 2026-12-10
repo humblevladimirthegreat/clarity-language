@@ -1,6 +1,6 @@
 /**
  * What `npm run run-queue` keeps per story and the pure decisions the loop makes: the cost records of a story's run
- * (its run is `run-queue-life.ts`), the ceiling the plan and phase budget checks weigh, a phase report's outcome,
+ * (its run is `run-queue-life.ts`), the ceiling the ceiling check reads, a phase report's outcome,
  * and which dirty paths a run may keep going past (docs/meta/procedures/queues.md). An old plan's phases are
  * `old-plans.ts`'s.
  */
@@ -73,7 +73,7 @@ export function validCeiling(n: number): boolean {
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** The ceiling the plan budget check and the phase budget check weigh, in 7-day points. */
+/** The ceiling the ceiling check reads before each phase, in 7-day points. */
 export type Limits = { ceiling: number };
 
 /** A number of 7-day window points to one decimal place. */

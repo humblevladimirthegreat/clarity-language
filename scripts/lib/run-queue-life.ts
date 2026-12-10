@@ -372,7 +372,7 @@ export function markStarted(run: StoryRun<Running>): StoryRun<Running> {
   return withLife(run, { ...run.life, rest: true });
 }
 
-/** A finished phase's cost added to `run`'s, for the per-phase forecast. */
+/** A finished phase's cost added to `run`'s. */
 export function addCost(run: StoryRun<Running>, cost: PhaseCost): StoryRun<Running> {
   return withLife(run, { ...run.life, costs: [...(run.life.costs ?? []), { ...cost }] });
 }

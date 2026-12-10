@@ -121,7 +121,7 @@ describe("run-queue arguments", () => {
 });
 
 describe("run-queue loop", () => {
-  it("takes the story up, checks the plan budget, runs each phase and merges, then starts the retro", async () => {
+  it("takes the story up, checks the ceiling, runs each phase and merges, then starts the retro", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -273,8 +273,8 @@ describe("run-queue loop", () => {
       record(id, `phase ${name}`, 2);
       return run;
     };
-    // Readings: run, phase 1 before/after, phase 2 before/after, retro before/after, optimize before/after.
-    w.usage = [12, 12, 15, 15, 20, 20, 21, 21, 21];
+    // Readings: phase 1 before/after, phase 2 before/after, retro before/after, optimize before/after.
+    w.usage = [12, 15, 15, 20, 20, 21, 21, 21];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
@@ -301,7 +301,7 @@ describe("run-queue loop", () => {
         : w.phases.length === 2 && args[0] === "rebase"
           ? { ok: false, out: "CONFLICT (content): Merge conflict in X", reason: "conflict" }
           : null;
-    w.usage = [12, 12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
+    w.usage = [12, 15, 15, 20, 20, 21, 21, 21, 21, 23];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
@@ -444,11 +444,11 @@ describe("run-queue loop", () => {
 
   it("stops at the window after the take-up, and runs the story on --resume", async () => {
     const w = world(["alpha"]);
-    w.usage = [97.5];
+    w.usage = [98];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     let story = w.story("alpha");
-    assert.equal(story.status, "planned");
-    assert.match(story.stop!.reason, /^window: 1 phase\(s\) forecast at \S+ pts \(phase price \S+ pts on opus.*\); the 7-day window is at 97\.5%, ceiling 98%/);
+    assert.equal(story.status, "running");
+    assert.equal(story.stop!.reason, "window: the 7-day window is at 98%, ceiling 98%. Resume after the window frees up");
     assert.deepEqual(w.phases, []);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, "a stopped story waits for --resume");
     w.usage = [5];
@@ -494,7 +494,7 @@ describe("run-queue loop", () => {
 
   it("the settings file's ceiling is the run's ceiling", async () => {
     const w = world(["alpha"]);
-    w.usage = [49.5];
+    w.usage = [50];
     w.limits = limitsOf({ ceiling: 50 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.story("alpha").stop!.reason, /ceiling 50%/);
@@ -519,9 +519,9 @@ describe("run-queue loop", () => {
     assert.equal(beta!.status, "done");
   });
 
-  it("the plan budget check wins over stories", async () => {
+  it("the ceiling check wins over stories", async () => {
     const w = world(["alpha", "beta"]);
-    w.usage = [97.5];
+    w.usage = [98];
     w.limits = limitsOf({ stories: 2 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.story("alpha").stop!.reason, /^window:/);
@@ -782,7 +782,7 @@ describe("run-queue loop", () => {
   });
   it("with no ceiling the run's ceiling is its default: 98 when not given", async () => {
     const w = world(["alpha"]);
-    w.usage = [97.5];
+    w.usage = [98];
     w.limits = limitsOf({ stories: 1 });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.match(w.story("alpha").stop!.reason, /ceiling 98%/);
@@ -804,12 +804,12 @@ describe("run-queue loop", () => {
 
   it("a ceiling lowered mid-story stops the run at its next phase", async () => {
     const w = world(["alpha"]);
-    // Readings: run, phase 1 before/after, phase 2 before.
-    w.usage = [10, 10, 20, 20];
+    // Readings: phase 1 before/after, phase 2 before.
+    w.usage = [10, 10, 20];
     w.afterPhase = () => (w.limits = limitsOf({ ceiling: 20 }));
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:1"]);
-    assert.match(w.story("alpha").stop!.reason, /^phase budget check: .*phase 2.*; ceiling 20%$/);
+    assert.equal(w.story("alpha").stop!.reason, "window: the 7-day window is at 20%, ceiling 20%. Resume after the window frees up");
   });
 
   it("stories 0 ends the run before the next phase after a rest, with no stop; the next launch goes on there", async () => {
@@ -1004,10 +1004,10 @@ describe("run-queue and the optimize launcher", () => {
 
   it("runs the retro of a one-phase story that had a stop recorded and resumed", async () => {
     const w = world(["alpha"], { phases: 1 });
-    w.usage = [97.5];
+    w.usage = [98];
     quietRun(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
-    assert.ok(w.story("alpha").stop, "the plan budget check stopped it");
+    assert.ok(w.story("alpha").stop, "the ceiling check stopped it");
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0);
     assert.equal(w.story("alpha").status, "done");

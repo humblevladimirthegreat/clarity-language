@@ -1,8 +1,8 @@
 /**
  * The runner's take-up of a story, before its first phase (docs/meta/procedures/queues.md#the-loop): the run worktree,
- * a refill's source pruned, the story recorded with phase 1 to run, and the plan budget check from its `size` and the
- * phase price. No planner and no plan: the first phase owner maps the story into its handoff. Also the holds the
- * footprints make (`hold`, `awaitHold`), shared with the phase loop.
+ * a refill's source pruned, the story recorded with phase 1 to run, and its run started (`startRun`). No planner and no
+ * plan: the first phase owner maps the story into its handoff. Also the holds the footprints make (`hold`,
+ * `awaitHold`), shared with the phase loop.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -10,11 +10,8 @@ import { join, relative } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { loadBacklog } from "./backlog.ts";
-import { formatPoints, type ModelFamily, modelFamily } from "./calculated-points.ts";
-import { forecastStory, phasePrice, priceBook, type PriceBook, priceNote, readPhaseLines } from "./learned-prices.ts";
 import { epicFile, planFile } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
-import { resolveModel } from "./run-queue-settings.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
 
@@ -204,15 +201,14 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
   return true;
 }
 
-// ── The plan budget check ──
+// ── The run's start ──
 
 /**
- * The plan budget check (`queues.md#the-window`), once before the first phase: the story's `size` (one phase when it
- * has none) × the phase price must fit under the ceiling with the other slots' forecasts. Over it, the story stops
- * with the window message; there is no trim. A resumed story whose branch main has moved under rebases first, and a
- * held one waits for its hold, then takes main in.
+ * Starts the story's run, once before its first phase: a resumed story whose branch main has moved under rebases
+ * first, and a held one waits for its hold, then takes main in. No budget check here: the ceiling check before each
+ * phase, the first included, is the only one (`queues.md#the-window`).
  */
-export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
+export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
   if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok) {
@@ -223,40 +219,12 @@ export async function checkPlanBudget(tr: QueueRun, id: string, resumed: boolean
     }
   }
   // A held story waits for the story it overlaps to merge, then takes main's changes in.
-  if (await awaitHold(tr, id, "the plan budget check")) {
+  if (await awaitHold(tr, id, "the run")) {
     await rebaseOntoMain(tr, id, cwd, "rebase after the hold");
     tr.spend(id);
   }
   await tr.checkStop(id, "the run", true);
-  const reading = tr.deps.usage(cwd, `before ${id}.md run`);
-  if (!reading) return tr.stop(id, "the usage reading failed before the run");
-  const p = pricing(tr);
-  const left = phasesLeft(tr.get(id));
-  const forecast = forecastStory(p.book, p.owner, left);
-  const others = othersLeft(tr, p, id);
-  const { ceiling } = tr.limits;
-  const told = `${forecast.phases} phase(s) forecast at ${formatPoints(forecast.points)} (${phaseNote(p, forecast.phases)})`;
-  if (reading.used + others.points + forecast.points > ceiling) await tr.stop(id, `window: ${told}; the 7-day window is at ${reading.used}%${others.also}, ceiling ${ceiling}%. Resume after the window frees up`);
-  tr.deps.log(`run-queue: ${id} plan budget ok: ${told}; 7d ${reading.used}%${others.also}, ceiling ${ceiling}%`);
   tr.apply({ kind: "run-started", id });
-}
-
-/** What the runner prices with now: the learned phase price, and the family the phase owner runs on. */
-export type Pricing = { book: PriceBook; owner: ModelFamily };
-
-/**
- * The phase price as it stands now, learned from the main checkout's phase lines, with the owner's model resolved
- * from the settings at this read, so turning `fableOverride` on or off changes the next forecast.
- */
-export function pricing(tr: QueueRun): Pricing {
-  const s = tr.settings;
-  return { book: priceBook(readPhaseLines(tr.deps.root)), owner: modelFamily(resolveModel(s.owner.model, s)) ?? "opus" };
-}
-
-/** One phase's price in words: `phase price 0.81 pts on opus (default)`. */
-export function phaseNote(p: Pricing, phases = 1): string {
-  const price = phasePrice(p.book, p.owner);
-  return `${phases === 1 ? "" : `${phases} × `}phase price ${formatPoints(price.points)} on ${p.owner}${priceNote(price)}`;
 }
 
 /**
@@ -266,13 +234,4 @@ export function phaseNote(p: Pricing, phases = 1): string {
 export function phasesLeft(run: StoryRun): number {
   const size = run.spec.size ?? 1;
   return Math.max(1, size - finishedOf(run.life).length);
-}
-
-/** The other slots' remaining forecasts summed, and the log text naming each one. */
-function othersLeft(tr: QueueRun, p: Pricing, id: string): { points: number; also: string } {
-  const lefts = tr.otherSlots(id).map((slot) => {
-    const left = phasesLeft(tr.get(slot.id));
-    return { id: slot.id, left, points: forecastStory(p.book, p.owner, left).points };
-  });
-  return { points: lefts.reduce((sum, o) => sum + o.points, 0), also: lefts.map((o) => ` plus ${formatPoints(o.points)} left in ${o.id} (${o.left} phase(s))`).join("") };
 }

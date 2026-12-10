@@ -432,7 +432,7 @@
     "reads": []
   },
   "scripts/lib/calculated-points.test.ts": {
-    "hash": "43676604fb73",
+    "hash": "8a8bbadb3a8d",
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
@@ -473,10 +473,6 @@
       "docs/grammar",
       "docs/grammar/"
     ]
-  },
-  "scripts/lib/learned-prices.test.ts": {
-    "hash": "621e7f848e3c",
-    "reads": []
   },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "63d6434517c8",
@@ -1085,7 +1081,7 @@
     ]
   },
   "scripts/lib/run-queue-lines.test.ts": {
-    "hash": "196b32964c08",
+    "hash": "08e946b21a2c",
     "reads": []
   },
   "scripts/lib/run-queue-merge.test.ts": {
@@ -1149,7 +1145,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-stops.test.ts": {
-    "hash": "bc72f2a7f343",
+    "hash": "9fe322226b31",
     "reads": []
   },
   "scripts/lib/run-queue-store.test.ts": {
@@ -1514,6 +1510,10 @@
     "hash": "72b1c6adbde4",
     "reads": []
   },
+  "scripts/run-queue-ceiling.test.ts": {
+    "hash": "c16c20f01718",
+    "reads": []
+  },
   "scripts/run-queue-cloud.test.ts": {
     "hash": "c2f2d1cf1204",
     "reads": []
@@ -1523,19 +1523,11 @@
     "reads": []
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "bbc2d1abdbcd",
+    "hash": "db915c51caf1",
     "reads": []
   },
   "scripts/run-queue-park.test.ts": {
     "hash": "ae08243e81db",
-    "reads": []
-  },
-  "scripts/run-queue-phase-budget.test.ts": {
-    "hash": "b390a1215a6d",
-    "reads": []
-  },
-  "scripts/run-queue-plan-budget.test.ts": {
-    "hash": "60a80d8e4f01",
     "reads": []
   },
   "scripts/run-queue-standing.test.ts": {
@@ -1547,7 +1539,7 @@
     "reads": []
   },
   "scripts/run-queue.test.ts": {
-    "hash": "c75204af102d",
+    "hash": "ee173b5d4d32",
     "reads": []
   },
   "scripts/run-story.test.ts": {
