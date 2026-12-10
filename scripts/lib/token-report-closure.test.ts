@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { callReadPaths, closedAt, closureLines, closureRows, type ClosurePhase } from "./token-report-closure.ts";
+import { callReadPaths, closedAt, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
 const ROOT = "/repo";
@@ -73,5 +73,30 @@ describe("file closure", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("counts a subagent's reads of a file its owner read before starting it, or an earlier subagent read", () => {
+    const n = (c: ToolCallRow, i: number, carry = 0) => ({ ...c, n: i, carry }) as ToolCallRow;
+    const owner = { session: "s1", sub: false, id: "", desc: "", start: "t0", toolCalls: [
+      n(read("scripts/a.ts"), 1),
+      n(call("Agent", { description: "first leaf" }), 2),
+      n(read("scripts/late.ts"), 3),
+      n(call("Agent", { description: "second leaf" }), 4),
+    ] } as unknown as Analysis;
+    const leaf = (id: string, desc: string, start: string, ...calls: ToolCallRow[]) => ({ session: "s1", sub: true, id, desc, start, toolCalls: calls }) as unknown as Analysis;
+    const first = leaf("aaaaaaaa1", "first leaf", "t1", n(read("scripts/a.ts", 4000), 1, 8000), n(read("scripts/late.ts"), 2), n(read("scripts/b.ts"), 3), n(read("/tmp/brief.md"), 4), n(read("tmp/logs/test-last.log"), 5));
+    const second = leaf("bbbbbbbb2", "second leaf", "t2", n(call("Bash", { command: "cat scripts/b.ts scripts/late.ts" }, 2000), 1, 600), n(read("/tmp/brief.md"), 2), n(read("tmp/logs/test-last.log"), 3));
+    // late.ts: the first leaf started before the owner read it, so its read is not counted; the second leaf's is
+    const rows = sharedReadRows([owner, second, first], ROOT);
+    assert.deepEqual(rows, [
+      { session: "s1", path: "scripts/a.ts", first: "owner", readers: ["aaaaaaaa1"], calls: 1, tok: 4000, carry: 8000 },
+      { session: "s1", path: "scripts/b.ts", first: "aaaaaaaa1", readers: ["bbbbbbbb2"], calls: 1, tok: 1000, carry: 300 },
+      { session: "s1", path: "scripts/late.ts", first: "owner", readers: ["bbbbbbbb2"], calls: 1, tok: 1000, carry: 300 },
+    ]);
+    const lines = sharedReadLines([owner, first, second], ROOT);
+    assert.match(lines[0]!, /^\n## Shared reads: /);
+    assert.equal(lines[1], "  scripts/a.ts: first owner · again aaaaaaaa · 1 calls · 4k · carry 8k");
+    assert.equal(lines.at(-1), "  total: 3 calls · 6k · carry 9k over 3 files; of them first read by the owner: 2 files · carry 8k");
+    assert.deepEqual(sharedReadLines([owner], ROOT), [], "no section without a subagent");
   });
 });

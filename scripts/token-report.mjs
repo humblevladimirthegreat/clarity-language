@@ -84,7 +84,7 @@
 //                      it out, or one line saying there is none;
 //                      File closure: each read (a Read, sed -n, cat, head or tail) by a later phase of a
 //                      file an earlier phase's handoff listed as closed, with its phase, calls and result
-//                      tokens (scripts/lib/token-report-closure.ts);
+//                      tokens (scripts/lib/token-report-closure.ts); Shared reads (below);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
@@ -110,6 +110,11 @@
 //   --agent / --session / --story without --since search all dates. The Recurring shapes section counts,
 //   over every subagent in the window, the scratch scripts written or run and the greps repeated in 3 or
 //   more of them (under --agent / --session only the shapes the selected transcripts used).
+//   With --session or --story, a Shared reads section follows the Subagents table: each file a subagent read that
+//   its session already had, read by the owner before the Agent call that started the subagent or by an
+//   earlier-started subagent of the session, with who read it first, the subagents that read it again, their
+//   calls, result tokens and carry (weighted), the 20 with the most carry and a total (the retro pack prints it
+//   after File closure). An owner's read after a subagent is not counted: an owner checks what a leaf did.
 //   With --session or --story, the Hook fires section follows it: from tmp/state/hook-fires.jsonl (one line
 //   per hook deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted
 //   per hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
@@ -162,6 +167,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
+import { sharedReadLines } from "./lib/token-report-closure.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 
@@ -431,6 +437,7 @@ print(carryLines(all));
 print(largestLines(all));
 print(flagLines(all));
 print(subagentLines(all, { mainOnly }));
+if (opts.session || opts.story) print(sharedReadLines(all, mainRoot ?? mainCheckoutRoot()));
 print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
 if (opts.session) {
   print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));

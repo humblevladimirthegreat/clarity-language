@@ -89,3 +89,71 @@ export function closureLines(phases: readonly ClosurePhase[], mainRoot: string):
   out.push(`  total: ${rows.reduce((n, r) => n + r.calls, 0)} calls · ${k(rows.reduce((n, r) => n + r.tok, 0))} over ${new Set(rows.map((r) => r.path)).size} files`);
   return out;
 }
+
+/** Whether a read path is a repo file whose content a second reader gets again: not outside the repo, not under `tmp/`. */
+const shareable = (path: string): boolean => !path.startsWith("/") && !path.startsWith("tmp/") && !path.startsWith("../");
+
+/**
+ * One file a subagent read that its phase already had: the session, the path, who read it first (`owner`, or the id
+ * of an earlier subagent of the session), the subagents that read it again, their calls, result tokens and carry.
+ */
+export type SharedReadRow = { session: string; path: string; first: string; readers: string[]; calls: number; tok: number; carry: number };
+
+/**
+ * The reads by a session's subagents of a file the session already had: one its owner (the main transcript) read
+ * before the Agent call that started the subagent (matched by description; any owner read when none matches), or one
+ * an earlier-started subagent of the session read. A read by the owner after a subagent is not counted: an owner checks
+ * what a leaf did. A call that reads several paths splits its tokens and carry among them. Paths outside the repo (a
+ * brief the owner wrote for its leaves) and under `tmp/` (a log each run rewrites) are not counted.
+ */
+export function sharedReadRows(analyses: readonly Analysis[], mainRoot: string): SharedReadRow[] {
+  const rows = new Map<string, SharedReadRow>();
+  const sessions = [...new Set(analyses.map((a) => a.session))];
+  for (const session of sessions) {
+    const owner = analyses.find((a) => a.session === session && !a.sub);
+    const subs = analyses.filter((a) => a.session === session && a.sub).sort((a, b) => a.start.localeCompare(b.start));
+    if (!subs.length) continue;
+    const ownerReads = (owner?.toolCalls ?? []).map((c) => ({ n: c.n, paths: callReadPaths(c, mainRoot) }));
+    const launches = (owner?.toolCalls ?? []).filter((c) => c.name === "Agent" || c.name === "Task");
+    const seenBy = new Map<string, string>();
+    for (const sub of subs) {
+      const launch = launches.find((c) => c.input.description === sub.desc);
+      const had = new Map(seenBy);
+      for (const r of ownerReads) if (!launch || r.n < launch.n) for (const p of r.paths) had.set(p, "owner");
+      for (const call of sub.toolCalls) {
+        const paths = callReadPaths(call, mainRoot);
+        for (const path of paths.filter(shareable)) {
+          const first = had.get(path);
+          if (first !== undefined) {
+            const key = `${session}|${path}`;
+            const row = rows.get(key) ?? { session, path, first, readers: [], calls: 0, tok: 0, carry: 0 };
+            if (!row.readers.includes(sub.id)) row.readers.push(sub.id);
+            row.calls++;
+            row.tok += call.tok / paths.length;
+            row.carry += call.carry / paths.length;
+            rows.set(key, row);
+          }
+          if (!seenBy.has(path)) seenBy.set(path, sub.id);
+        }
+      }
+    }
+  }
+  return [...rows.values()].sort((a, b) => b.carry - a.carry || b.tok - a.tok || a.path.localeCompare(b.path));
+}
+
+/** The *Shared reads* section: the `top` rows with the most carry, then a total; nothing when no transcript is a subagent. */
+export function sharedReadLines(analyses: readonly Analysis[], mainRoot: string, top = 20): string[] {
+  if (!analyses.some((a) => a.sub)) return [];
+  const out = ["\n## Shared reads: subagent reads of a file the owner read before starting it, or an earlier subagent read (file, first by, read again by, calls, result tokens, carry weighted)"];
+  const rows = sharedReadRows(analyses, mainRoot);
+  if (!rows.length) return [...out, "  none"];
+  const short = (id: string) => (id === "owner" ? id : id.slice(0, 8));
+  for (const r of rows.slice(0, top)) out.push(`  ${r.path}: first ${short(r.first)} · again ${r.readers.map(short).join(" ")} · ${r.calls} calls · ${k(r.tok)} · carry ${k(r.carry)}`);
+  if (rows.length > top) out.push(`  … ${rows.length - top} more left out`);
+  const fromOwner = rows.filter((r) => r.first === "owner");
+  out.push(
+    `  total: ${rows.reduce((n, r) => n + r.calls, 0)} calls · ${k(rows.reduce((n, r) => n + r.tok, 0))} · carry ${k(rows.reduce((n, r) => n + r.carry, 0))} over ${rows.length} files; ` +
+      `of them first read by the owner: ${fromOwner.length} files · carry ${k(fromOwner.reduce((n, r) => n + r.carry, 0))}`,
+  );
+  return out;
+}
