@@ -131,7 +131,7 @@ export const grammar = {
       status: "allowed",
       cite: {
         anchor: "stacked-markers.md#stacked-markers",
-        quote: "So you spell and say **`rue`** for a negative digit-string label (`#_`) and **`rua`** for a symmetric error bound (`+-`).",
+        quote: "So you spell and say **`rue`** for a negative digit-string label (`_-`) and **`rua`** for a symmetric error bound (`+-`).",
       },
       accept: ["zazozon al burahal gruebal vehohel."],
       reject: [],
