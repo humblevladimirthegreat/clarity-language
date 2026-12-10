@@ -12,6 +12,7 @@ npm run run-queue -- --resume
 npm run runner-ui
 
 # TODO
+-cool features mind map
 -contact form / about me
 -cheat sheet for reading a word?
 -should any other cheat sheets be added?
@@ -38,6 +39,9 @@ npm run runner-ui
 -consider encouraging more sonnet use
 -clearer view on what optimize is doing
 -view recently finished stories, have button to start retro
+-consider subagent forking
+-consider haiku for large single file summarizing
+-use a tool for code health refactoring
 
 epic order (used later by):
 0. shared-interpretation
