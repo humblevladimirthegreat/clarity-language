@@ -206,6 +206,18 @@ function bundledEntries(source: string): string[] {
   return out;
 }
 
+/** `files` and the entries each `runBundled("X")` wrapper among them runs. */
+function withBundled(files: readonly string[], read: ReadSource): string[] {
+  const out = new Set(files);
+  for (const file of files) for (const entry of bundledEntries(read(file) ?? "")) out.add(entry);
+  return [...out];
+}
+
+/** The entry files a `package.json` script value runs: each `scripts/…` and `src/…` file it names, and the `src/X/cli.ts` of a `runBundled("X")` wrapper among them. */
+export function scriptEntries(value: string, read: ReadSource): string[] {
+  return withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read);
+}
+
 /** The files a source imports by a relative path, each resolved to a file `read` knows. */
 function relativeImports(file: string, source: string, read: ReadSource): string[] {
   const out: string[] = [];
@@ -231,18 +243,16 @@ export function commandSources(
   read: ReadSource,
 ): string[] | undefined {
   const texts: string[] = [];
-  let files: string[];
+  let base: string[];
   if (kind === "script") {
     if (!Object.hasOwn(scripts, target)) return undefined;
     const value = scripts[target]!;
     texts.push(value);
-    files = [...value.matchAll(SOURCE_PATH)].map((m) => m[0]);
+    base = scriptEntries(value, read);
   } else {
     if (read(target) === undefined) return undefined;
-    files = [target];
+    base = withBundled([target], read);
   }
-  const base = new Set(files);
-  for (const file of files) for (const entry of bundledEntries(read(file) ?? "")) base.add(entry);
   const all = new Set(base);
   for (const file of base) for (const dep of relativeImports(file, read(file) ?? "", read)) all.add(dep);
   for (const file of all) {
@@ -252,10 +262,15 @@ export function commandSources(
   return texts;
 }
 
-/** Whether `flag` occurs in `source` as a whole flag: `--check` is not found in `--check-lexicon`. */
+/**
+ * Whether `flag` occurs in `source` as a whole flag (`--check` is not found in `--check-lexicon`), or, in a
+ * source that reads its arguments with `defineCli`, as a key of the spec (`since: {`, `"tsv-only": {`).
+ */
 export function hasFlag(source: string, flag: string): boolean {
   const escaped = flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`).test(source);
+  if (new RegExp(`(?<![\\w-])${escaped}(?![\\w-])`).test(source)) return true;
+  const key = escaped.replace(/^--/, "");
+  return source.includes("defineCli(") && new RegExp(`(?<![\\w-])(["']?)${key}\\1\\s*:\\s*\\{`).test(source);
 }
 
 /** The `flags` rule: a `--flag` after a command that occurs nowhere in the command's sources. */

@@ -2,13 +2,12 @@
  * The leaf cap: how many leaves (subagents in unit worktrees) a phase owner runs at once on this machine
  * (docs/meta/procedures/planning.md#the-unit-cap).
  * `MAX_WORKERS` sets it, from the environment or else the main checkout's `.env`; unset or empty in both, it is 4,
- * which fits the cloud machine's memory.
- *
- * Usage: npm run -s unit-cap   (prints this machine's leaf cap, the default applied)
+ * which fits the cloud machine's memory. Run as a script, it prints this machine's cap.
  */
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../../src/define-cli.mjs";
 import { readEnvFile } from "./load-env.ts";
 import { mainRoot } from "../unit-worktree.ts";
 
@@ -38,4 +37,10 @@ export function unitCap(env: NodeJS.ProcessEnv = process.env, dotenv: Record<str
   return Number(raw);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(unitCap());
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  defineCli({
+    summary: `This machine's leaf cap: how many leaves a phase owner runs at once. ${UNIT_CAP_ENV} sets it, from the\nenvironment or else the main checkout's .env; unset, it is ${DEFAULT_UNIT_CAP}.`,
+    exits: { 0: "the cap printed", 1: `${UNIT_CAP_ENV} is not a whole number of at least 1` },
+  }).parse(process.argv.slice(2));
+  console.log(unitCap());
+}

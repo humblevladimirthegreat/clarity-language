@@ -151,6 +151,14 @@ describe("flags", () => {
     assert.equal(hasFlag(`"--check=<n>"`, "--check"), true);
   });
 
+  it("finds a flag as a key of a defineCli spec, and only there", () => {
+    const spec = `const cli = defineCli({ summary: "x", flags: { since: { type: "string" }, "tsv-only": { type: "boolean" } } });`;
+    assert.equal(hasFlag(spec, "--since"), true);
+    assert.equal(hasFlag(spec, "--tsv-only"), true);
+    assert.equal(hasFlag(spec, "--only"), false);
+    assert.equal(hasFlag(spec.replace("defineCli(", "other("), "--since"), false);
+  });
+
   it("reads a flag up to its = value", () => {
     assert.deepEqual(flags("`npm run verify -- --changed=src --gone=1`"), [[1, "--gone"]]);
   });
