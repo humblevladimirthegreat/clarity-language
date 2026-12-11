@@ -7,7 +7,7 @@ model: opus
 effort: high
 ---
 
-A phase owner launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<name>.md`. You edit only the named pages, their allowlist rows in `docs/meta/procedures/drill-generation.md` (status and **Setting** cell), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
+A phase owner launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<name>.md`. You edit only the named pages, their allowlist entries in each page's own `checkpoint` front matter (`status` and `setting`), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
 
 ## Read first
 
@@ -60,7 +60,7 @@ Report at most 10 lines, these fields only:
 
 - Written: per page, setting, item counts by direction and decision type, New words
 - Files touched: a count
-- Registry edits: allowlist rows, `core` cells, any bank move on a later page
+- Registry edits: `core` cells, any bank move on a later page
 - Verify: the PASS/FAIL line
 - Skipped: item, reason, and the open decision it needs (problem, options, and your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early
