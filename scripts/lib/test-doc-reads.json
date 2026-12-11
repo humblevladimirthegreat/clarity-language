@@ -1531,7 +1531,7 @@
     ]
   },
   "scripts/lint-unused-results.test.ts": {
-    "hash": "5b191d3ec9c2",
+    "hash": "6a50b2885dc9",
     "reads": []
   },
   "scripts/move-decl.test.ts": {
