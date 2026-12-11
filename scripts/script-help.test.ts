@@ -113,6 +113,9 @@ const MOVED = [
 /** How long one `--help` may take, start-up included, on a machine busy with the rest of the test run. */
 const LIMIT_MS = 8000;
 
+/** How many of one script's `<command> --help` runs go side by side. */
+const COMMANDS_AT_ONCE = 4;
+
 interface SpecJson {
   flags?: Record<string, unknown>;
   commands?: Record<string, SpecJson>;
@@ -195,7 +198,11 @@ describe("every script that reads its arguments with defineCli answers --help", 
       checkFlags(`npm run ${name} -- --help`, help.stdout, spec);
       const commands = Object.entries(spec.commands ?? {});
       for (const [command] of commands) assert.match(help.stdout, new RegExp(`^ +${command} `, "m"), `npm run ${name} -- --help does not list ${command}`);
-      const runs = await Promise.all(commands.map(([command]) => runScript(name, value, [command, "--help"])));
+      // A few commands at a time: a script with many (backlog has 21) started all at once loads its imports 21 times side by side and runs past the limit on a busy machine.
+      const runs: Ran[] = [];
+      for (let i = 0; i < commands.length; i += COMMANDS_AT_ONCE) {
+        runs.push(...(await Promise.all(commands.slice(i, i + COMMANDS_AT_ONCE).map(([command]) => runScript(name, value, [command, "--help"])))));
+      }
       commands.forEach(([command, sub], i) => {
         checkHelp(`npm run ${name} -- ${command} --help`, runs[i]!);
         checkFlags(`npm run ${name} -- ${command} --help`, runs[i]!.stdout, sub);

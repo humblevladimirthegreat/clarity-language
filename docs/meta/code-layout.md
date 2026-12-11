@@ -35,7 +35,7 @@ Every script reads its arguments with `defineCli` from `src/define-cli.mjs`. One
 - **Bundled CLIs.** A CLI that `scripts/lib/run-bundled.mjs` runs keeps its spec in `src/<name>/cli-args.ts`, exported as `cli`, importing only `src/define-cli.mjs` and leaf modules by their `.ts` name. On `--help` or `-h` the launcher loads that file with Node's type stripping and prints its help, never checking or building the bundle.
 - **Paths.** A flag or argument marked `path` resolves against `INIT_CWD`, the folder npm was run from, or else the working directory.
 - **The header comment** says what the script is for and nothing about its flags, which the spec and `--help` hold.
-- **The help test** (`scripts/script-help.test.ts`) runs each `package.json` script whose entry calls `defineCli` with `--help` and with `--help=json`, side by side. It fails on an exit other than 0, a flag of the spec that the help does not name, a run over its time limit, or a file written under the repo, which `scripts/lib/no-write-guard.mjs` refuses and logs outside the repo.
+- **The help test** (`scripts/script-help.test.ts`) runs each `package.json` script whose entry calls `defineCli` with `--help` and with `--help=json`, side by side, and each of its commands with `--help`, a few at a time. It fails on an exit other than 0, a flag of the spec that the help does not name, a run over its time limit, or a file written under the repo, which `scripts/lib/no-write-guard.mjs` refuses and logs outside the repo.
 
 ## Script output
 <!-- when: task=write-script -->

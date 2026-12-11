@@ -1,5 +1,5 @@
-// The launch of a story's cloud run, `npm run run-story -- <id> --cloud [--again] [--ceiling N]`, its cancel,
-// `<id> --cancel`, and the parsing of every `run-story` mode. The launch is quick and runs in the main checkout: it
+// The launch of a story's cloud run and its cancel, and the `StoryArgs` each `run-story` mode reads into (its spec
+// is in scripts/run-story.ts). The launch is quick and runs in the main checkout: it
 // checks the story is ready (else it refuses, exit 2) and may run beside every story under way, local or in the cloud.
 // A story is in the cloud while its record in the backlog's store has a `cloud` part, which only the cloud commands
 // write; this module reads it through run-story-cloud.ts and sends those commands. When only the slot checks keep the
@@ -31,7 +31,7 @@ import type { GitResult, GitRun } from "./git-run.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
 import { claimIds, claimOf } from "./run-story-claim.ts";
-import type { HereAction, HereArgs } from "./run-story-here.ts";
+import type { HereArgs } from "./run-story-here.ts";
 import { cloudHeldBy, cloudIds, cloudOf, isHeld } from "./run-story-cloud.ts";
 import { git as gitRun } from "./git-run.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
@@ -39,11 +39,6 @@ import { cloudLogPath, landingLive, liveWatchers, removeWatcherPid, writeWatcher
 import { isRunning, readLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import type { Checkout } from "./checkouts.ts";
-
-export const STORY_USAGE =
-  "Usage: npm run run-story -- <id> --cloud [--again] [--ceiling N] | --in-cloud <id> [--ceiling N] | --watch <id> | <id> --land | <id> --cancel" +
-  ' | <id> --here [--force "<reason>" | --again [--force "<reason>"] | --footprint <path…> | --stop | --release] | --status [<id>] | --help' +
-  " (N an integer from 1 to 99)";
 
 /** One `run-story` command line, by mode. */
 export type StoryArgs =
@@ -54,74 +49,6 @@ export type StoryArgs =
   | { mode: "cancel"; id: string }
   | { mode: "status"; id: string | null }
   | HereArgs;
-
-const MODE_FLAGS = { "--cloud": "launch", "--in-cloud": "in-cloud", "--watch": "watch", "--land": "land", "--cancel": "cancel", "--status": "status", "--here": "here" } as const;
-
-/** The flags that pick what `--here` does, besides a plain claim. */
-const HERE_ACTIONS = { "--footprint": "footprint", "--stop": "stop", "--release": "release" } as const;
-
-/** A story id, as the routine's payload accepts one. */
-const STORY_ID = /^[a-z0-9-]+$/;
-
-/** Reads `run-story`'s arguments into one mode; anything else throws with the usage. */
-export function parseStoryArgs(argv: readonly string[]): StoryArgs {
-  const fail = (why: string): never => {
-    throw new Error(`run-story: ${why}\n${STORY_USAGE}`);
-  };
-  let mode: StoryArgs["mode"] | null = null;
-  let again = false;
-  let ceiling: number | null = null;
-  let force: string | null = null;
-  let action: HereAction | null = null;
-  const paths: string[] = [];
-  const ids: string[] = [];
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg in MODE_FLAGS) {
-      if (mode !== null) fail(`one mode at a time, not ${arg} as well`);
-      mode = MODE_FLAGS[arg as keyof typeof MODE_FLAGS];
-    } else if (arg === "--again") {
-      if (again) fail("--again given twice");
-      again = true;
-    } else if (arg === "--ceiling") {
-      if (ceiling !== null) fail("--ceiling given twice");
-      const value = argv[++i] ?? "";
-      const n = Number(value);
-      if (!/^[0-9]+$/.test(value) || n < 1 || n > 99) fail(`--ceiling takes an integer from 1 to 99, not ${value || "nothing"}`);
-      ceiling = n;
-    } else if (arg === "--force") {
-      if (force !== null) fail("--force given twice");
-      const reason = argv[++i]?.trim() ?? "";
-      if (!reason || reason.startsWith("--")) fail('--force takes the user\'s reason: --force "<reason>"');
-      force = reason;
-    } else if (arg in HERE_ACTIONS) {
-      if (action !== null) fail(`one of --footprint, --stop and --release, not ${arg} as well`);
-      action = HERE_ACTIONS[arg as keyof typeof HERE_ACTIONS];
-      // The footprint's paths are every word after it.
-      if (action === "footprint") {
-        paths.push(...argv.slice(i + 1));
-        if (!paths.length) fail("--footprint takes the paths the work map plans to change");
-        break;
-      }
-    } else if (arg.startsWith("-")) fail(`unknown flag ${arg}`);
-    else if (!STORY_ID.test(arg)) fail(`not a story id: ${arg}`);
-    else ids.push(arg);
-  }
-  if (mode === null) return fail("no mode given");
-  if (ids.length > 1) fail(`one story id, not ${ids.join(" ")}`);
-  const id = ids[0] ?? null;
-  if (again && mode !== "launch" && mode !== "here") fail("--again goes with --cloud or --here only");
-  if (action !== null && mode !== "here") fail(`${action === "footprint" ? "--footprint" : `--${action}`} goes with --here only`);
-  if (force !== null && (mode !== "here" || action !== null)) fail("--force goes with a --here claim or --again only");
-  if (again && action !== null) fail(`--again and --${action} go apart`);
-  if (ceiling !== null && mode !== "launch" && mode !== "in-cloud") fail("--ceiling goes with --cloud or --in-cloud only");
-  if (mode === "status") return { mode, id };
-  if (id === null) return fail(`a story id is needed`);
-  if (mode === "launch") return { mode, id, again, ceiling };
-  if (mode === "in-cloud") return { mode, id, ceiling };
-  if (mode === "here") return { mode, id, action: action ?? (again ? "again" : "claim"), force, paths };
-  return { mode, id };
-}
 
 /** Who the launch's and the cancel's writes are by, as the `backlog` command line names its writer: an agent inside a Claude Code session, else the user. */
 const writer = (): Who => (process.env["CLAUDECODE"] ? "agent" : "user");

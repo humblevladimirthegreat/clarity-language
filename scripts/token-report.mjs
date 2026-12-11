@@ -168,12 +168,13 @@ export const cli = defineCli({
     },
     show: {
       type: "string",
-      value: "AGENT|main[:SESSION]:FROM-TO",
+      value: "SECTION",
       help:
-        "only this section: tool calls FROM to TO of one transcript (a subagent id prefix, or main for the\n" +
-        "session --session gives), each with its number, cost, the assistant text before it and its tool input\n" +
-        "(each trimmed to about 300 characters), and its result's size; never the result's body. With --story,\n" +
-        "which has several sessions, main:<session id prefix>:FROM-TO names one of them",
+        "only this section, AGENT:FROM-TO or main[:SESSION]:FROM-TO: tool calls FROM to TO of one transcript\n" +
+        "(AGENT a subagent id prefix, or main for the session --session gives), each with its number, cost, the\n" +
+        "assistant text before it and its tool input (each trimmed to about 300 characters), and its result's size;\n" +
+        "never the result's body. With --story, which has several sessions, main:<session id prefix>:FROM-TO names\n" +
+        "one of them",
       check: (value) => showParts(value) !== null || "<agent id prefix | main[:<session id prefix>]>:<from>-<to>, such as a1b2c3:12-18",
     },
     story: {
