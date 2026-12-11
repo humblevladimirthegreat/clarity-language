@@ -6,7 +6,7 @@
 // runner's pick; the area preference (`areaFirst`) is part of it. Pure functions over a loaded backlog and its store.
 // The stories under way (`underWayNow`) are counted here for them and for a cloud launch's and an interactive claim's
 // slot checks.
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { type Backlog, type NextResult, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { slotAreas } from "./backlog-areas.ts";
 import type { Area } from "./story-areas.ts";

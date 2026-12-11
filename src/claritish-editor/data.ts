@@ -160,7 +160,7 @@ function readWords(csv: string, problems: string[]): { lists: Map<string, string
   const lists = new Map<string, string[]>();
   const presets = new Map<string, string>();
   const listOf = new Map<string, string>();
-  for (const row of parseCsv(csv).rows) {
+  for (const row of parseCsv(csv, "data/claritish-words.csv").rows) {
     const list = row["list"] ?? "";
     const word = row["word"] ?? "";
     const where = `claritish-words.csv ${list} ${word}`;
@@ -375,7 +375,7 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
 
   const triggers: EditorTrigger[] = [];
   const exempt: { lesson: string; cues: string[] }[] = [];
-  for (const row of parseCsv(sources.triggersCsv).rows) {
+  for (const row of parseCsv(sources.triggersCsv, "data/claritish-triggers.csv").rows) {
     const where = `claritish-triggers.csv ${row["id"]}`;
     const lesson = row["lesson"] ?? "";
     const markdown = sources.lessons.get(lesson);

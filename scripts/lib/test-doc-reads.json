@@ -192,7 +192,7 @@
     ]
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "b63e312bd443",
+    "hash": "2bd750b28180",
     "reads": []
   },
   "scripts/hooks/context-threshold.test.ts": {
@@ -502,6 +502,10 @@
       "docs/grammar",
       "docs/grammar/"
     ]
+  },
+  "scripts/lib/jsonl.test.ts": {
+    "hash": "a4cdc277442b",
+    "reads": []
   },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "b047bbf7ea2d",
@@ -1635,12 +1639,16 @@
     "hash": "1a9888473c56",
     "reads": []
   },
+  "src/assert.test.ts": {
+    "hash": "ee9ed6a2c387",
+    "reads": []
+  },
   "src/browser-entries.test.ts": {
     "hash": "4c4462f1ddb9",
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {
-    "hash": "bc3b8d1b518f",
+    "hash": "30377c6eb1bc",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
@@ -1839,6 +1847,10 @@
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md"
     ]
+  },
+  "src/csv.test.ts": {
+    "hash": "36b72974823a",
+    "reads": []
   },
   "src/define-cli.test.ts": {
     "hash": "bf7c1ee53fd8",
@@ -2137,6 +2149,10 @@
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md"
     ]
+  },
+  "src/fs-required.test.ts": {
+    "hash": "5138d9519d02",
+    "reads": []
   },
   "src/game/build.test.ts": {
     "hash": "91e8901faf83",
@@ -2494,7 +2510,7 @@
     "reads": []
   },
   "src/interpret/classes.test.ts": {
-    "hash": "73a3dc8d1839",
+    "hash": "e24f27b68235",
     "reads": []
   },
   "src/interpret/cli.test.ts": {
@@ -3067,6 +3083,10 @@
   },
   "src/parse/tokens.test.ts": {
     "hash": "95f2b0c0490c",
+    "reads": []
+  },
+  "src/parse/try-parse.test.ts": {
+    "hash": "0b3f65fe1e3c",
     "reads": []
   },
   "src/parse/word-shape-rows.test.ts": {

@@ -850,7 +850,7 @@ for (const set of sets) {
 /** NGSL rank by lemma, when the list is on disk (scripts/frequency-coverage.ts downloads it). */
 const ngsl = new Map<string, number>();
 if (existsSync(NGSL_STATS)) {
-  for (const r of parseCsv(readFileSync(NGSL_STATS, "utf8").replace(/^﻿/, "").replace(/\r/g, "")).rows) ngsl.set(r["Lemma"]!.trim().toLowerCase(), Number(r["SFI Rank"]));
+  for (const r of parseCsv(readFileSync(NGSL_STATS, "utf8").replace(/^﻿/, "").replace(/\r/g, ""), NGSL_STATS).rows) ngsl.set(r["Lemma"]!.trim().toLowerCase(), Number(r["SFI Rank"]));
 }
 /** Unranked lemmas sort after every ranked one, in sentence order. */
 const rankOf = (frequency: number | "") => (frequency === "" ? ngsl.size + 1 : frequency);

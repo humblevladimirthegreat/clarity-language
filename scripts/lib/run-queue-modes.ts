@@ -3,7 +3,7 @@
  * cloud run's push and log limits, and how a slot ends early (`SlotEnd`) or the child asks for a reload (`RELOAD_EXIT`).
  */
 import type { QueueRun } from "../run-queue.ts";
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
 import { rebaseBeforePhase, merge, cloudFinish } from "./run-queue-phases.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";

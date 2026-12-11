@@ -52,7 +52,7 @@ A contraction is one word, so write `I'm sorry | I am sorry`, not `I'm/I am sorr
 ## Word lists
 <a id="word-lists"></a>
 
-`data/claritish-words.csv` has one `list,word` row per word. The lists hold the open sets a cue cannot spell out.
+`data/claritish-words.csv` has one `list,word,preset` row per word, every row with all three fields. The lists hold the open sets a cue cannot spell out.
 
 | List | Holds | Examples |
 |------|-------|----------|
@@ -63,7 +63,7 @@ A contraction is one word, so write `I'm sorry | I am sorry`, not `I'm/I am sorr
 
 Each word is one lowercase word and sits in one list; the build checks both. Which words belong in a list: [what counts as a cue](claritish-style.md#what-counts-as-a-cue).
 
-An optional third column, `preset`, on an emotion word names the feelings composer's starting answer (`sake=understanding` for *confused*). It names a choice of the feeling flow, never a spelling, and only where the need is clear.
+The third column, `preset`, is empty on most rows; on an emotion word it may name the feelings composer's starting answer (`sake=understanding` for *confused*). It names a choice of the feeling flow, never a spelling, and only where the need is clear.
 
 ## Flows
 <a id="flows"></a>

@@ -259,6 +259,12 @@ export function renderSets(sets: readonly GrammarSet[]): string {
     out.push("  },");
   }
   out.push("} as const satisfies Record<SetName, { members: readonly string[]; jobs?: readonly string[] }>;");
+  out.push("");
+  out.push("/** A set's members; throws on a name that is no set, so a typo or a renamed set never reads as empty. */");
+  out.push("export function membersOf(set: string): readonly string[] {");
+  out.push("  if (!Object.hasOwn(GRAMMAR_SETS, set)) throw new Error(`no grammar set ${set}`);");
+  out.push("  return GRAMMAR_SETS[set as SetName].members;");
+  out.push("}");
   return `${out.join("\n")}\n`;
 }
 

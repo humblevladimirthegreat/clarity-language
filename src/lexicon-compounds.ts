@@ -165,7 +165,7 @@ export function potentialCompoundSplits(
 }
 
 export function parseCompoundCsv(text: string): CompoundRow[] {
-  const { headers, rows } = parseCsv(text);
+  const { headers, rows } = parseCsv(text, "data/lexicon-compounds.csv");
   if (headers.join(",") !== COMPOUND_HEADERS.join(",")) {
     throw new Error(`Unexpected compound CSV header: ${headers.join(",")}`);
   }

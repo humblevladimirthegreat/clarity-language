@@ -150,7 +150,7 @@ function minScore(rows: TriageRow[]): number {
 
 export function readTriage(path = triagePath()): TriageRow[] {
   if (!existsSync(path)) return [];
-  return parseCsv(readFileSync(path, "utf8")).rows as TriageRow[];
+  return parseCsv(readFileSync(path, "utf8"), path).rows as TriageRow[];
 }
 
 export function serializeTriage(rows: TriageRow[]): string {

@@ -1100,3 +1100,9 @@ export const GRAMMAR_SETS = {
     ],
   },
 } as const satisfies Record<SetName, { members: readonly string[]; jobs?: readonly string[] }>;
+
+/** A set's members; throws on a name that is no set, so a typo or a renamed set never reads as empty. */
+export function membersOf(set: string): readonly string[] {
+  if (!Object.hasOwn(GRAMMAR_SETS, set)) throw new Error(`no grammar set ${set}`);
+  return GRAMMAR_SETS[set as SetName].members;
+}

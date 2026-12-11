@@ -51,7 +51,7 @@ async function loadNgsl(): Promise<Lemma[]> {
     const [head, ...rest] = line.split(",").map((w) => w.trim().toLowerCase());
     if (head) forms.set(head, rest.filter(Boolean));
   }
-  return parseCsv(await ensure(STATS)).rows.map((r) => {
+  return parseCsv(await ensure(STATS), STATS).rows.map((r) => {
     const lemma = r["Lemma"]!.trim().toLowerCase();
     return { rank: Number(r["SFI Rank"]), lemma, perMillion: Number(r["Adjusted Frequency per Million (U)"]), forms: forms.get(lemma) ?? [] };
   });

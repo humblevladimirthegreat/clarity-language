@@ -5,6 +5,7 @@
 
 import { createClassifyTables, type ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
+import { unlessRejected } from "./try-parse.js";
 import type { ParseOptions, ParseResult } from "./types.js";
 import { readData } from "../repo-paths.js";
 
@@ -25,6 +26,7 @@ export { numberMarkerIdentity, resolve, wholeStem } from "./resolve.js";
 export { classifyToTokenType } from "./tokens.js";
 export { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
 export { parseWord, parseWords, parseWordStream, probeMorphWord, WordParseError } from "./word.js";
+export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
 export { collectAmbiguity } from "./ambiguity.js";
 export { parseWithTables } from "./parse-core.js";
 export { inspectText, glossFor, chipsFor, morphDetails, endingSense } from "./inspect.js";
@@ -58,4 +60,9 @@ export function loadDefaultTables(): ClassifyTables {
 /** End-to-end parse: surface text → sentence AST. */
 export function parse(text: string, tables?: ClassifyTables, options?: ParseOptions): ParseResult {
   return parseWithTables(text, tables ?? loadDefaultTables(), options);
+}
+
+/** {@link parse}, or `undefined` when the sentence is rejected; any other throw is rethrown. */
+export function tryParse(text: string, tables?: ClassifyTables, options?: ParseOptions): ParseResult | undefined {
+  return unlessRejected(() => parse(text, tables, options));
 }

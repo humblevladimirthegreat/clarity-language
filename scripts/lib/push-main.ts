@@ -3,7 +3,7 @@
  * (docs/meta/procedures/queues.md). A push of `main` deploys nothing: the site deploys only from a release tag.
  * Each push is followed by a backup of the backlog's store, whose failure is logged and stops nothing.
  */
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { backupStore, type BackupOutcome } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";

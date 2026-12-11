@@ -7,7 +7,7 @@ import { constructionRegistry } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { FRAME_KEYS, pairRow, type FrameFamily } from "../parse/scope.js";
 import { frameKeyRows } from "../parse/scope-rows.js";
-import { CLASSES, constructionKey } from "./classes.js";
+import { CLASSES, classOf, constructionKey, rowOf } from "./classes.js";
 import { MEMBER_JOBS, rowClasses, rowIdKeys } from "./read-rows.js";
 
 const overlays = [...loadDefaultTables().overlays.values()];
@@ -94,5 +94,16 @@ describe("pair table coverage (interpreter.md#pair-table)", () => {
     // Same-family pairs: stance has a row; binder and intention are the scope statements' rows.
     for (const family of ["stance", "binder", "intention"] as const) if (!pairRow(family, family)) missing.push(`${family} × ${family}`);
     assert.deepEqual(missing, []);
+  });
+});
+
+describe("rowOf", () => {
+  it("returns the row for a key the table has", () => {
+    assert.equal(rowOf("unit:h"), CLASSES["unit:h"]);
+  });
+
+  it("throws naming a key the table lacks, where classOf gives undefined", () => {
+    assert.equal(classOf("unit:nosuch"), undefined);
+    assert.throws(() => rowOf("unit:nosuch"), /^Error: no classification row for unit:nosuch$/);
   });
 });
