@@ -332,7 +332,7 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseNam
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
   if (!rm.ok) return tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`, "story");
   if (moved) writeFileSync(moved.target, moved.text);
-  const logged = !moved && entries !== null ? logAgentDecisions(cwd, `plan \`${plan}\` (${where})`, tr.deps.now().toISOString().slice(0, 10), `*Decided by agent* (\`${plan}\`): ${entries}`) : null;
+  const logged = !moved && entries !== null ? logAgentDecisions(cwd, `plan \`${plan}\` (${where})`, tr.deps.now().toISOString().slice(0, 10), `*Decided by agent* (\`${plan}\`): ${entries}`, relative(cwd, file)) : null;
   if (logged !== null) {
     const add = tr.deps.git(cwd, "add", "--", logged);
     if (!add.ok) return tr.stop(id, `git add of ${logged} refused: ${add.out.trim()}`, "story");

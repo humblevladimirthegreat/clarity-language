@@ -10,6 +10,7 @@ import {
   type Backlog,
   agentDecisionSections,
   closeFinishedEpic,
+  movedLinks,
   epicDependencies,
   explainNext,
   finishedEpic,
@@ -216,6 +217,19 @@ describe("backlog: story files", () => {
     assert.ok(log.endsWith("## epic `d.md`, 2026-12-03\n\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n"), log);
     assert.deepEqual(agentDecisionSections(b.root), ["epic `d.md`, 2026-12-03"]);
     assert.deepEqual(closeFinishedEpic(b.root, "gone.md", "2026-12-03"), { files: [], moved: false });
+  });
+
+  it("keeps the links of moved entries working: an in-page link becomes a cite, a relative one is rebased", () => {
+    const from = `${EPICS_DIR}/d.md`;
+    const text = "as [versions](#versions-and-reloads) says, per [stops](../../meta/procedures/queues.md#stops), [the clause](/clause) and [a site](https://example.com/a#b)";
+    assert.equal(
+      movedLinks(text, from, AGENT_DECISIONS_FILE),
+      "as versions (`d.md#versions-and-reloads`) says, per [stops](../meta/procedures/queues.md#stops), [the clause](/clause) and [a site](https://example.com/a#b)",
+    );
+    const status = "**Status:** READY, 2026-12-01. *Decided by agent* (`d.md`): 2026-12-02, see [reloads](#reloads).";
+    const b = checkout([], [[from, `# d.md\n\n${status}\n\n## Reloads\n`]]);
+    closeFinishedEpic(b.root, "d.md", "2026-12-03");
+    assert.ok(readFileSync(join(b.root, AGENT_DECISIONS_FILE), "utf8").endsWith("see reloads (`d.md#reloads`).\n"));
   });
 
   it("reads a missing stories folder as an empty backlog", () => {
