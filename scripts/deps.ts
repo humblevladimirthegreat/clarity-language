@@ -1,37 +1,10 @@
 /**
  * Dependencies inside and between source files, for splitting large files. Logic in scripts/lib/deps.ts.
- *
- *   deps FILE [--groups "name:a-b,c-d,other:e-f"]
- *       Edges between groups of one file: which top-level names and class members (`Class.member`)
- *       each group uses from each other group. Groups default to the file's `// ── Title ──` banners,
- *       with the lines before the first banner as `head`; a class member belongs to the group its line
- *       falls in.
- *   deps --uses NAME [FILE]
- *       Every reference to a top-level NAME (`Class.member` for a member), in its own file and others,
- *       from the language service over tsconfig.json: a local that shadows the name is not counted.
- *   deps --importers FILE
- *       Each export of FILE and the files (src/, scripts/, the site's .vitepress) that import it.
- *   deps --split FILE "new-a.ts:a-b,c-d;new-b.ts:e-f"
- *       The import graph the split would give (unlisted lines stay in FILE): imports between the
- *       resulting files, each cycle, and each load-time read (a top-level initializer, static field or
- *       top-level call that reads another resulting file's const, let, class or enum while loading,
- *       through any functions it calls). Function-only cycles are allowed; a load-time read across a
- *       cycle fails (exit 1).
- *   deps --check-move REV:FILE FILE…
- *       Lines found on only one side between the old file at REV and the union of the new files,
- *       ignoring imports, export lists, blank lines, indentation, a leading `export ` and new files'
- *       header comments. A pure move prints nothing; any line fails (exit 1).
- *   deps --over N [PATH…]
- *       Hand-written .ts / .mjs files over N lines (default under src/ and scripts/), largest first.
- *
- * Run: npm run -s deps -- src/interpret/read.ts
- *      npm run -s deps -- --uses Ctx src/interpret/read.ts
- *      npm run -s deps -- --split src/interpret/read.ts "src/interpret/read-units.ts:747-1123"
- *      npm run -s deps -- --check-move HEAD:src/interpret/read.ts src/interpret/read.ts src/interpret/read-units.ts
  */
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import {
   bannerGroups,
   checkMove,
@@ -49,12 +22,65 @@ import {
   type Group,
 } from "./lib/deps.ts";
 
-const USAGE = `Usage: npm run -s deps -- FILE [--groups SPEC]
-       npm run -s deps -- --uses NAME [FILE]
-       npm run -s deps -- --importers FILE
-       npm run -s deps -- --split FILE "new-a.ts:a-b,c-d;new-b.ts:e-f"
-       npm run -s deps -- --check-move REV:FILE FILE…
-       npm run -s deps -- --over N [PATH…]`;
+const cli = defineCli({
+  summary:
+    "Dependencies inside and between source files, for splitting large files (docs/meta/code-layout.md#splitting-a-file).\n" +
+    "Alone with one FILE: the edges between groups of the file, which top-level names and class members\n" +
+    "(`Class.member`) each group uses from each other group. Groups default to the file's `// ── Title ──` banners,\n" +
+    "with the lines before the first banner as `head`; a class member belongs to the group its line falls in.\n" +
+    "Each other mode is one of --uses, --importers, --split, --check-move and --over.",
+  flags: {
+    groups: { type: "string", value: "SPEC", help: 'with FILE alone: these groups and not the banners, as "name:a-b,c-d,other:e-f"' },
+    uses: {
+      type: "string",
+      value: "NAME",
+      help:
+        "every reference to a top-level NAME (`Class.member` for a member), in its own file and others, from the language\n" +
+        "service over tsconfig.json: a local that shadows the name is not counted. A FILE says which file declares it",
+    },
+    importers: { type: "string", value: "FILE", path: true, help: "each export of FILE and the files (src/, scripts/, the site's .vitepress) that import it" },
+    split: {
+      type: "string",
+      value: "FILE",
+      path: true,
+      more: (word) => word.includes(":"),
+      help:
+        'with the split as the next word, "new-a.ts:a-b,c-d;new-b.ts:e-f": the import graph splitting FILE would give\n' +
+        "(unlisted lines stay in FILE): imports between the resulting files, each cycle, and each load-time read (a\n" +
+        "top-level initializer, static field or top-level call that reads another resulting file's const, let, class\n" +
+        "or enum while loading, through any functions it calls). Function-only cycles are allowed",
+    },
+    "check-move": {
+      type: "string",
+      value: "REV:FILE",
+      check: (value) => value.indexOf(":") >= 1 || "REV:FILE, such as HEAD:src/interpret/read.ts",
+      help:
+        "the lines found on only one side between the old file at REV and the union of the new files, the FILE arguments,\n" +
+        "ignoring imports, export lists, blank lines, indentation, a leading `export ` and new files' header comments.\n" +
+        "A pure move prints nothing",
+    },
+    over: {
+      type: "string",
+      value: "N",
+      check: (value) => /^\d+$/.test(value) || "a whole number of lines",
+      help: "hand-written .ts / .mjs files over N lines, largest first, under the PATH arguments (default src/ and scripts/)",
+    },
+  },
+  args: [
+    {
+      name: "FILE",
+      optional: true,
+      variadic: true,
+      path: true,
+      help: "the file (alone, or with --uses the file that declares NAME), the new files (with --check-move), or the paths (with --over)",
+    },
+  ],
+  exits: {
+    0: "the report printed",
+    1: ["--split found a load-time read across a cycle", "--check-move found a line on only one side"],
+    2: ["a bad argument", "--uses found no declaration of NAME, or more than one and no FILE to choose"],
+  },
+});
 
 const rel = (p: string): string => relative(process.cwd(), p) || p;
 const ranges = (g: Group): string => g.ranges.map((r) => `${r.start}-${r.end}`).join(",");
@@ -176,36 +202,32 @@ function overMode(n: number, paths: string[]): void {
 }
 
 function main(): void {
-  const args = process.argv.slice(2);
-  const flag = (name: string): number => args.indexOf(name);
-  if (args.length === 0 || flag("--help") >= 0) fail(USAGE);
-  if (flag("--uses") >= 0) {
-    const i = flag("--uses");
-    const name = args[i + 1] ?? fail(USAGE);
-    return usesMode(name, args.filter((_, k) => k !== i && k !== i + 1)[0]);
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  // Paths come resolved from where npm ran; the modes and their reports take them relative to the working directory.
+  const words = args.FILE.map(rel);
+  const modes = ["uses", "importers", "split", "check-move", "over"].filter((name) => flags[name as keyof typeof flags] !== undefined);
+  if (modes.length > 1) cli.refuse(`give one of --${modes.join(", --")}`);
+  if (modes.length && flags.groups !== undefined) cli.refuse("--groups goes with FILE alone");
+  if (flags.uses !== undefined) {
+    if (words.length > 1) cli.refuse("--uses takes at most one FILE");
+    return usesMode(flags.uses, words[0]);
   }
-  if (flag("--importers") >= 0) return importersMode(args[flag("--importers") + 1] ?? fail(USAGE));
-  if (flag("--split") >= 0) {
-    const i = flag("--split");
-    return splitMode(args[i + 1] ?? fail(USAGE), args[i + 2] ?? fail(USAGE));
+  if (flags.importers !== undefined) {
+    if (words.length) cli.refuse("--importers takes no FILE argument");
+    return importersMode(rel(flags.importers));
   }
-  if (flag("--check-move") >= 0) {
-    const i = flag("--check-move");
-    const files = args.slice(i + 2);
-    if (files.length === 0) fail(USAGE);
-    return checkMoveMode(args[i + 1] ?? fail(USAGE), files);
+  if (flags.split !== undefined) {
+    const [file, split, ...rest] = flags.split;
+    if (split === undefined || rest.length || words.length) cli.refuse('--split wants FILE and the split, "new-a.ts:a-b,c-d;new-b.ts:e-f"');
+    return splitMode(rel(file!), split!);
   }
-  if (flag("--over") >= 0) {
-    const i = flag("--over");
-    const n = Number(args[i + 1]);
-    if (!Number.isInteger(n) || n < 0) fail(USAGE);
-    return overMode(n, args.slice(i + 2));
+  if (flags["check-move"] !== undefined) {
+    if (words.length === 0) cli.refuse("--check-move wants the new files as arguments");
+    return checkMoveMode(flags["check-move"], words);
   }
-  const g = flag("--groups");
-  const spec = g >= 0 ? (args[g + 1] ?? fail(USAGE)) : undefined;
-  const files = args.filter((_, k) => g < 0 || (k !== g && k !== g + 1));
-  if (files.length !== 1) fail(USAGE);
-  edgesMode(files[0]!, spec);
+  if (flags.over !== undefined) return overMode(Number(flags.over), words);
+  if (words.length !== 1) cli.refuse("give one FILE, or one of --uses, --importers, --split, --check-move and --over");
+  edgesMode(words[0]!, flags.groups);
 }
 
 main();

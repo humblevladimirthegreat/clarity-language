@@ -3,8 +3,6 @@
  * another, new or existing, and fix the imports on both sides and in every importer. TypeScript's
  * *Move to file* refactor writes the imports; the moved text itself is copied verbatim from FROM.
  *
- *   move-decl FROM NAME[,NAME…] TO
- *
  * It refuses, writing nothing, when a name is not a top-level declaration of FROM, is declared twice
  * (function overloads count once), shares its statement or its line with code that stays, is already
  * declared in TO, or is imported by a file the language service does not see (a .vue or .mjs file);
@@ -12,27 +10,14 @@
  * add a type error to a file it edits; and when `deps --check-move` finds a line on only one side.
  * A pure move prints nothing. Moved code that uses a name TO declares gets no import of it in TO.
  *
- *   move-decl FROM [NAME[,NAME…]] --method Class.name[,…] TO
- *
- * `--method` also moves methods of a top-level class in FROM (docs/meta/code-layout.md#methods-to-functions):
- * each becomes `function name(tr: Class, …)`, `this` becomes `tr` inside it, and each `this.name(…)` call
- * becomes `name(this, …)`. The parameter is `tr` unless a moved body already uses that name, then `tr2`,
- * `tr3`, … A name taken in TO renames the function to `classMethod`; a name taken only in FROM aliases
- * FROM's import of it; each prints a line. Each function is exported and imported in FROM when code there still
- * calls it. It refuses a method that reads a private or protected member of its class (`this.name`, named in the
- * refusal), a generic class, a static, abstract, overloaded or decorated method, a body using `super` or
- * `arguments`, and any use of the method other than a `this.name(…)` call in FROM.
- *
- * `--dry-run` writes nothing and prints the files it would write; with `--method`, also the lines that
- * differ from FROM as `deps --check-move` sees them (the signatures, call sites and `this` lines).
- *
- * Run: npm run -s move-decl -- src/interpret/read.ts readUnit,UnitKind src/interpret/read-units.ts
+ * Methods of a top-level class can move as functions (docs/meta/code-layout.md#methods-to-functions).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { BANNER, bindingNames, checkMove, headerLines, importsOf, projectSourceFiles, readProject, splitReport, type MoveLine } from "./lib/deps.ts";
 
 /** `methods` are `Class.name` specs for --method. */
@@ -749,24 +734,46 @@ export function planMove(opts: MoveOptions): MoveResult {
   return { ok: true, files: [...next].map(([file, text]) => ({ file, text })), notes: method?.notes ?? [], changed };
 }
 
+const cli = defineCli({
+  summary:
+    "Move top-level declarations (functions, types, interfaces, consts, classes) from FROM to TO, new or existing, and\n" +
+    "fix the imports on both sides and in every importer (docs/meta/code-layout.md#splitting-a-file). The moved text is\n" +
+    "copied verbatim. It refuses, writing nothing, a move it cannot make safely, and runs `deps --check-move` itself;\n" +
+    "a pure move prints nothing.",
+  flags: {
+    method: {
+      type: "string",
+      value: "Class.name[,…]",
+      multiple: true,
+      help:
+        "also move these methods of a top-level class in FROM, each as `function name(tr: Class, …)`: `this` becomes `tr`,\n" +
+        "and each `this.name(…)` call becomes `name(this, …)`. A name taken in TO renames the function to `classMethod`;\n" +
+        "a name taken only in FROM aliases FROM's import of it. It refuses a method that reads a private or protected\n" +
+        "member, a generic class, a static, abstract, overloaded or decorated method, a body using `super` or\n" +
+        "`arguments`, and any use of the method other than a `this.name(…)` call in FROM. With it, NAMES may be left out",
+    },
+    "dry-run": {
+      type: "boolean",
+      help: "write nothing and print the files it would write; with --method, also the lines that differ from FROM\nas `deps --check-move` sees them (the signatures, call sites and `this` lines)",
+    },
+  },
+  args: [
+    { name: "FROM", help: "the file the declarations are in, from the repo root" },
+    { name: "NAMES", help: "the top-level names to move, comma-separated: NAME[,NAME…]" },
+    { name: "TO", optional: true, help: "the file to move them to, from the repo root; with --method and no NAMES, the second argument is TO" },
+  ],
+  exits: {
+    0: "the move written, or with --dry-run what it would write printed",
+    1: "the move refused, with each reason (nothing written)",
+  },
+});
+
 function main(): void {
-  const args = process.argv.slice(2);
-  const methods: string[] = [];
-  const positional: string[] = [];
-  let dryRun = false;
-  let bad = false;
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i]!;
-    if (a === "--dry-run") dryRun = true;
-    else if (a === "--method" && args[i + 1]) methods.push(...args[++i]!.split(",").filter(Boolean));
-    else if (a.startsWith("-")) bad = true;
-    else positional.push(a);
-  }
-  if (bad || !(positional.length === 3 || (positional.length === 2 && methods.length))) {
-    console.error("Usage: npm run -s move-decl -- [--dry-run] FROM [NAME[,NAME…]] [--method Class.name[,…]] TO");
-    process.exit(2);
-  }
-  const [from, names, to] = (positional.length === 3 ? positional : [positional[0], "", positional[1]]) as [string, string, string];
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const methods = flags.method.flatMap((spec) => spec.split(",").filter(Boolean));
+  const dryRun = flags["dry-run"];
+  if (args.TO === undefined && !methods.length) cli.refuse("missing <TO> (only --method lets NAMES be left out)");
+  const [from, names, to] = args.TO === undefined ? [args.FROM, "", args.NAMES] : [args.FROM, args.NAMES, args.TO];
   const result = planMove({ from, names: names.split(",").filter(Boolean), to, methods });
   if (!result.ok) {
     for (const r of result.refused) console.error(`move-decl: refused: ${r}`);

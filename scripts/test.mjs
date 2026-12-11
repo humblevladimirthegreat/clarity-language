@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Test runner: splits the test files across a few shards that run in parallel. Each
-// shard runs its files in one process (--test-isolation=none), so the sentence parser,
-// whose construction takes seconds, is built once per shard instead of once per file.
+// shard runs its files in one process, so the sentence parser, whose construction takes
+// seconds, is built once per shard instead of once per file.
 // The files are packed by their recorded times (scripts/lib/test-times.tsv), so the shards
 // finish together; a full run leaves each file's seconds in tmp/logs/test-times-N.json for
 // `npm run test-times` (scripts/lib/test-shards.ts).
@@ -12,14 +12,13 @@
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
-// Arguments pass through to the test runner; file arguments replace the default set, and a
-// directory argument stands for the test files under it (expandTestArgs, scripts/lib/test-files.ts).
-// A full run (no file arguments) takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); `npm test -- FILE` never waits.
+// A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); a run of named files never waits.
 import { spawn, spawnSync } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
@@ -28,23 +27,49 @@ import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
-const HELP = `Usage: npm test [-- [FLAG …] [FILE|DIR …]]
-  npm test                      every test file, in shards run in parallel (TEST_SHARDS=N, default 4); takes this
-                                checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides)
-  npm test -- FILE …            only these files (a DIR stands for the test files under it); never waits for the lock
-  --test-name-pattern=NAME      one test: add it to a file run; every other flag passes through to node's test runner,
-                                and env vars (UPDATE_GOLDEN=1) pass through too
-  -h, --help                    print this and exit
-On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's
-docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.
-Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.
-A bare \`tsx --test\` or \`node --test\` is refused by a hook when its output reaches the transcript (a failed
-assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run \`npx vitest\`.
-Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.`;
-if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
-  console.log(HELP);
-  process.exit(0);
-}
+
+const cli = defineCli({
+  summary:
+    "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4). With no FILE, every test\n" +
+    "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
+    "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
+    "Each flag below passes through to node's test runner. Any other node flag goes after a second separator:\n" +
+    "npm test -- FILE -- --test-force-exit.\n\n" +
+    "On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's\n" +
+    "docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.\n" +
+    "Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
+    "A bare `tsx --test` or `node --test` is refused by a hook when its output reaches the transcript (a failed\n" +
+    "assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run `npx vitest`.\n" +
+    "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.",
+  flags: {
+    "test-name-pattern": { type: "string", value: "NAME", multiple: true, help: "run only the tests whose name matches NAME (a regular expression): one test of a file" },
+    "test-skip-pattern": { type: "string", value: "NAME", multiple: true, help: "skip the tests whose name matches NAME" },
+    "test-only": { type: "boolean", help: "run only the tests marked `only`" },
+    "test-concurrency": { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number of files", help: "how many test files node runs at once in a shard" },
+    "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
+    "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
+    "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
+  },
+  args: [
+    {
+      name: "FILE",
+      optional: true,
+      variadic: true,
+      help: "only these test files, as paths from the repo root (a directory stands for the test files under it); never waits for the lock",
+    },
+  ],
+  exits: {
+    0: "every test passed",
+    1: ["a test failed", "a full run asked for in a unit worktree"],
+    2: ["a bad argument", "a named directory holds no test file"],
+  },
+});
+
+// The words after a second `--` go to node's test runner as they are.
+const argv = process.argv.slice(2);
+const separator = argv.indexOf("--");
+const { args: parsed, given } = cli.parse(separator < 0 ? argv : argv.slice(0, separator));
+const nodeArgs = separator < 0 ? [] : argv.slice(separator + 1);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tsx = join(root, "node_modules", ".bin", "tsx");
@@ -55,9 +80,8 @@ const raw = process.env.TEST_REPORT === "raw";
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
-const args = process.argv.slice(2);
-const flags = args.filter((arg) => arg.startsWith("-"));
-const named = args.filter((arg) => !arg.startsWith("-"));
+const flags = [...given.map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
+const named = parsed.FILE;
 // The build's own test job runs under the build's lock, in a checkout the build already accepted.
 const refusal = named.length || process.env.HEAVY_LOCK_HELD ? null : fullRunRefusal(root, "A full test run");
 if (refusal) {

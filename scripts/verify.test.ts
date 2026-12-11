@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CliRefusal } from "../src/define-cli.mjs";
+import { readOptions } from "./verify.ts";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
 
@@ -42,6 +45,31 @@ function watch(child: ChildProcess) {
   return { child, exited: () => exited, printed, done };
 }
 
+describe("verify's command line", () => {
+  const refused = (argv: string[], pattern: RegExp, env: NodeJS.ProcessEnv = {}) =>
+    assert.throws(() => readOptions(argv, env), (error: unknown) => error instanceof CliRefusal && pattern.test(error.message));
+
+  it("reads each run the flags ask for", () => {
+    assert.deepEqual(readOptions(["--since", "origin/main", "--allow-generate"], {}), {
+      last: false, wait: false, baseline: false, reuse: false, snapshot: false, harness: false, allowGenerate: true, fast: false, changed: true, since: "origin/main",
+    });
+    const start = readOptions(["--baseline", "--reuse", "--snapshot", "--harness"], {});
+    assert.deepEqual([start.baseline, start.reuse, start.snapshot, start.harness, start.changed], [true, true, true, true, false]);
+  });
+
+  it("refuses flags that do not combine, an unknown flag, and one npm took", () => {
+    refused(["--wait", "--changed"], /--wait takes no other flag/);
+    refused(["--last", "--since", "main"], /--last takes no other flag/);
+    refused(["--reuse"], /--reuse needs --baseline/);
+    refused(["--baseline", "--snapshot", "--fast"], /--snapshot cannot take --fast/);
+    refused(["--baseline", "--harness"], /--harness needs --snapshot/);
+    refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
+    refused(["--since"], /--since needs a value/);
+    refused(["--quiet"], /unknown flag --quiet/);
+    refused([], /npm took --changed/, { npm_config_changed: "true" });
+  });
+});
+
 describe("verify --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }, () => {
   let dir = "";
   const lock = () => join(dir, "heavy.lock");
@@ -52,12 +80,6 @@ describe("verify --wait", { skip: HAS_FLOCK ? false : "no flock on this system" 
     dir = mkdtempSync(join(tmpdir(), "verify-wait-"));
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
-
-  it("refuses another flag beside it", () => {
-    const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "verify.ts"), "--wait", "--changed"], { cwd: dirname(HERE), env: env(), encoding: "utf8" });
-    assert.equal(run.status, 1);
-    assert.match(run.stderr, /--wait takes no other flag/);
-  });
 
   // The timeout only fails a run that never prints the line it waits for; no step waits on a set time.
   it("blocks while a baseline holds the lock, and prints the baseline's line once it ends", { timeout: 120_000 }, async () => {

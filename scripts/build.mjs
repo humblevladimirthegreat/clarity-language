@@ -15,28 +15,34 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { mtime } from "./lib/run-bundled.mjs";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
-const HELP = `Usage: npm run build
-  Generates the word parser when word.peggy changed, typechecks, pads exercise spoilers, then runs the tests, doc
-  lints, eslint and the site build in parallel. Runs under this checkout's heavy lock, one build at a time, and
-  refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides): check a unit with npm run verify -- --changed.
-  -h, --help          print this and exit
-  BUILD_VERBOSE=1     also print every job's full output
-  BUILD_SKIP_TEST=1   drop the test job (npm run verify -- --fast sets it)
-  BUILD_OFFLINE=1     build the site without downloading the CMU dictionary when it is not cached
-  TEST_SHARDS=N       test shard count (default 4)
-stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each
-failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).
-Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).`;
-if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
-  console.log(HELP);
-  process.exit(0);
-}
+const cli = defineCli({
+  summary:
+    "Generate the word parser when word.peggy changed, typecheck, pad exercise spoilers, then run the tests, doc lints,\n" +
+    "eslint and the site build in parallel. Runs under this checkout's heavy lock, one build at a time, and refuses in\n" +
+    "a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides): check a unit with npm run verify -- --changed.\n\n" +
+    "Env vars:\n" +
+    "  BUILD_VERBOSE=1     also print every job's full output\n" +
+    "  BUILD_SKIP_TEST=1   drop the test job (npm run verify -- --fast sets it)\n" +
+    "  BUILD_OFFLINE=1     build the site without downloading the CMU dictionary when it is not cached\n" +
+    "  TEST_SHARDS=N       test shard count (default 4)\n\n" +
+    "stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each\n" +
+    "failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).\n" +
+    "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).",
+  exits: {
+    0: "build ok: every job passed",
+    1: ["a job failed", "asked for in a unit worktree"],
+    130: "stopped by SIGINT, its jobs stopped too",
+    143: "stopped by SIGTERM, its jobs stopped too",
+  },
+});
+cli.parse(process.argv.slice(2));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bin = (name) => join(root, "node_modules", ".bin", name);

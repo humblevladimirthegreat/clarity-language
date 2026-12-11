@@ -1,6 +1,5 @@
 /**
  * `npm run release`: deploy the site by pushing a release tag (docs/meta/releases.md).
- * What a run does and its flags: USAGE below, which `--help` prints.
  *
  * The user's to run: a hook (scripts/hooks/deny-release.mjs) denies it to AI sessions.
  */
@@ -8,19 +7,33 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const USAGE = `Deploy the site by pushing a release tag (docs/meta/releases.md).
+import { defineCli } from "../src/define-cli.mjs";
 
-Usage: npm run release -- [--dry-run] [--at REF]
-  --at REF    tag REF, a commit of origin/main, such as an older one to roll back to
-              (default: HEAD, which must be main and not behind origin/main)
-  --dry-run   print what it would do, and the tag message, and change nothing
-  --help, -h  print this help and exit
-
-A run fetches origin, pushes main when it is ahead of origin/main (not with --at), then tags the
-commit with the next free date tag, vYYYY.MM.DD or vYYYY.MM.DD.N, annotated with the commits since
-the last release, and pushes the tag. It refuses a commit not on origin/main, one whose message
-holds a skip marker such as [skip-cd] or [skip ci], and one without .github/workflows/release.yml.
-The release workflow then moves the release branch to the tag, and Amplify builds that branch.`;
+const cli = defineCli({
+  summary:
+    "Deploy the site by pushing a release tag (docs/meta/releases.md).\n\n" +
+    "A run fetches origin, pushes main when it is ahead of origin/main (not with --at), then tags the commit with the\n" +
+    "next free date tag, vYYYY.MM.DD or vYYYY.MM.DD.N, annotated with the commits since the last release, and pushes\n" +
+    "the tag. The release workflow then moves the release branch to the tag, and Amplify builds that branch.",
+  flags: {
+    at: {
+      type: "string",
+      value: "REF",
+      help: "tag REF, a commit of origin/main, such as an older one to roll back to\n(default: HEAD, which must be main and not behind origin/main)",
+    },
+    "dry-run": { type: "boolean", help: "print what it would do, and the tag message, and change nothing" },
+  },
+  exits: {
+    0: "the tag pushed, or with --dry-run what it would do printed",
+    1: [
+      "HEAD is not main (without --at), or main is behind origin/main",
+      "REF is not a commit, or not on origin/main",
+      "the commit's message holds a skip marker such as [skip-cd] or [skip ci]",
+      "the commit has no .github/workflows/release.yml",
+      "a git command failed (fetch, push, tag)",
+    ],
+  },
+});
 
 /** Commit-message markers that would keep the deploy from happening: Amplify's skip, and GitHub's skip of the workflow. */
 const SKIP_MARKERS = ["[skip-cd]", "[skip ci]", "[ci skip]", "[no ci]", "[skip actions]", "[actions skip]"];
@@ -58,16 +71,9 @@ const tryGit = (...args: string[]): string | null => {
 };
 
 function main(argv: string[]): number {
-  if (argv.some((a) => a === "--help" || a === "-h")) {
-    console.log(USAGE);
-    return 0;
-  }
-  const dryRun = argv.includes("--dry-run");
-  const atIndex = argv.indexOf("--at");
-  const at = atIndex >= 0 ? argv[atIndex + 1] : undefined;
-  if (atIndex >= 0 && !at) return fail("--at needs a commit, branch or tag.");
-  const unknown = argv.filter((a, i) => a !== "--dry-run" && i !== atIndex && !(atIndex >= 0 && i === atIndex + 1));
-  if (unknown.length) return fail(`unknown argument ${unknown[0]}; use --at REF and --dry-run.`);
+  const { flags } = cli.parse(argv);
+  const dryRun = flags["dry-run"];
+  const at = flags.at;
 
   git("fetch", "--quiet", "--tags", "origin", "main");
 
