@@ -4,6 +4,7 @@
 // changes them by editing it. The file is not in git; with none, every standing setting is its default.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { z } from "zod";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { Backlog } from "./backlog.ts";
@@ -193,14 +194,55 @@ export function parseAgentSetting(word: string): AgentSetting | null {
   return m ? { model: m[1]!, effort: m[2]! } : null;
 }
 
-const isAgentSetting = (v: unknown): v is AgentSetting =>
-  typeof v === "object" && v !== null && typeof (v as AgentSetting).model === "string" && !!(v as AgentSetting).model && typeof (v as AgentSetting).effort === "string" && !!(v as AgentSetting).effort;
+
+/** A key that may be left out or null, read as null. */
+const orNull = <T extends z.ZodType>(schema: T) => schema.nullish().transform((v) => v ?? null);
+/** A run flag that may be left out or null, read as false. */
+const flag = z.boolean().nullish().transform((v) => v ?? false);
+const agentSchema = z.object({ model: z.string().min(1), effort: z.string().min(1) });
 
 /**
- * The settings a file's text holds, or a message naming what is wrong with it. A missing key reads as null (a
- * standing key's default, an unset limit); an unknown one is ignored, so a runner on older code still reads a file a
- * newer `--stop` or `--reload` wrote (an older runner's keys, `LEFTOVER_KEYS`, among them). A file that sets neither
- * `ceiling` nor `stories` is usable too: it reads as the run's default ceiling and no `stories` cap, so `--stop clear`
+ * The settings file, every key today's file has (`formatSettings` writes them all). A missing or null key reads as null
+ * (a standing key's default, an unset limit), `reload` and `skipRetro` as false; an unknown key is dropped, so a runner
+ * on older code still reads a file a newer `--stop` or `--reload` wrote (an older runner's keys, `LEFTOVER_KEYS`,
+ * among them). `parseSettings` names a refused key with `SETTINGS_REFUSALS`.
+ */
+export const settingsFileSchema = z.object({
+  owner: orNull(agentSchema),
+  checker: orNull(agentSchema),
+  parallel: orNull(z.literal(PARALLEL_VALUES)),
+  fableOverride: orNull(z.boolean()),
+  haltOnPark: orNull(z.boolean()),
+  phaseCap: orNull(z.number().int().min(1)),
+  contextThreshold: orNull(z.number().int().positive()),
+  ceiling: orNull(z.number().refine(validCeiling)),
+  stories: orNull(z.number().int().min(0)),
+  reload: flag,
+  skipRetro: flag,
+  stopAt: orNull(z.string().refine(isIsoTimestamp)),
+  stopAfter: orNull(z.string().regex(STORY_ID)),
+});
+
+/** The message that refuses each key of the settings file, given the value the file holds. */
+const SETTINGS_REFUSALS: Record<keyof z.infer<typeof settingsFileSchema>, (value: unknown) => string> = {
+  owner: () => 'owner must be null or { "model": …, "effort": … }',
+  checker: () => 'checker must be null or { "model": …, "effort": … }',
+  parallel: parallelRefusal,
+  fableOverride: () => "fableOverride must be null, true or false",
+  haltOnPark: () => "haltOnPark must be null, true or false",
+  phaseCap: () => "phaseCap must be null or a whole number, at least 1",
+  contextThreshold: () => "contextThreshold must be null or a whole number of tokens above 0",
+  ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
+  stories: () => "stories must be null or a whole number, at least 0",
+  reload: () => "reload must be true or false",
+  skipRetro: () => "skipRetro must be true or false",
+  stopAt: () => "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z",
+  stopAfter: () => "stopAfter must be null or a story id",
+};
+
+/**
+ * The settings a file's text holds (`settingsFileSchema`), or a message naming what is wrong with it: the first
+ * refused key's, in the schema's key order. A file that sets neither `ceiling` nor `stories` is usable too: it reads as the run's default ceiling and no `stories` cap, so `--stop clear`
  * on a run launched with `--stories N` alone, or a file whose only limit was a leftover `plans`, still runs.
  */
 export function parseSettings(text: string): RunnerSettings | string {
@@ -211,34 +253,10 @@ export function parseSettings(text: string): RunnerSettings | string {
     return `not JSON (${(e as Error).message})`;
   }
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not a JSON object";
-  const o = raw as Record<string, unknown>;
-  const owner = o.owner ?? null;
-  if (owner !== null && !isAgentSetting(owner)) return "owner must be null or { \"model\": …, \"effort\": … }";
-  const checker = o.checker ?? null;
-  if (checker !== null && !isAgentSetting(checker)) return "checker must be null or { \"model\": …, \"effort\": … }";
-  const parallel = o.parallel ?? null;
-  if (parallel !== null && !isParallel(parallel)) return parallelRefusal(parallel);
-  const fableOverride = o.fableOverride ?? null;
-  if (fableOverride !== null && typeof fableOverride !== "boolean") return "fableOverride must be null, true or false";
-  const haltOnPark = o.haltOnPark ?? null;
-  if (haltOnPark !== null && typeof haltOnPark !== "boolean") return "haltOnPark must be null, true or false";
-  const phaseCap = o.phaseCap ?? null;
-  if (phaseCap !== null && !(typeof phaseCap === "number" && Number.isInteger(phaseCap) && phaseCap >= 1)) return "phaseCap must be null or a whole number, at least 1";
-  const contextThreshold = o.contextThreshold ?? null;
-  if (contextThreshold !== null && !(typeof contextThreshold === "number" && Number.isInteger(contextThreshold) && contextThreshold > 0)) return "contextThreshold must be null or a whole number of tokens above 0";
-  const ceiling = o.ceiling ?? null;
-  if (ceiling !== null && !(typeof ceiling === "number" && validCeiling(ceiling))) return "ceiling must be null or a percentage above 0 and at most 100";
-  const stories = o.stories ?? null;
-  if (stories !== null && !(typeof stories === "number" && Number.isInteger(stories) && stories >= 0)) return "stories must be null or a whole number, at least 0";
-  const reload = o.reload ?? false;
-  if (typeof reload !== "boolean") return "reload must be true or false";
-  const skipRetro = o.skipRetro ?? false;
-  if (typeof skipRetro !== "boolean") return "skipRetro must be true or false";
-  const stopAt = o.stopAt ?? null;
-  if (stopAt !== null && !(typeof stopAt === "string" && isIsoTimestamp(stopAt))) return "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z";
-  const stopAfter = o.stopAfter ?? null;
-  if (stopAfter !== null && !(typeof stopAfter === "string" && STORY_ID.test(stopAfter))) return "stopAfter must be null or a story id";
-  return { owner: owner as AgentSetting | null, checker: checker as AgentSetting | null, parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, ceiling, stories, reload, skipRetro, stopAt, stopAfter };
+  const parsed = settingsFileSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  const key = parsed.error.issues[0]!.path[0] as keyof typeof SETTINGS_REFUSALS;
+  return SETTINGS_REFUSALS[key]((raw as Record<string, unknown>)[key]);
 }
 
 /** The file's text for `settings`: every key written, null included, so the user sees what can be set. */

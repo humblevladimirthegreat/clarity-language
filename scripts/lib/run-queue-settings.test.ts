@@ -21,6 +21,7 @@ import {
   readSettings,
   resolveAgent,
   resolveModel,
+  settingsFileSchema,
   settingsPath,
   setRunKeys,
   setStandingKeys,
@@ -76,6 +77,8 @@ describe("run-queue settings file", () => {
     const all = settingsOf({ owner: { model: "opus", effort: "max" }, parallel: 2, ceiling: 90, reload: true });
     assert.deepEqual(parseSettings(formatSettings(all)), all);
     assert.deepEqual(Object.keys(JSON.parse(formatSettings(all))), ["owner", "checker", "parallel", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "ceiling", "stories", "reload", "skipRetro", "stopAt", "stopAfter"]);
+    // The schema parses every key the file holds, and only those.
+    assert.deepEqual(Object.keys(settingsFileSchema.shape), Object.keys(JSON.parse(formatSettings(all))));
   });
 
   it("ignores a retroMinUsd a settings file still holds, and drops it on the next write", () => {
