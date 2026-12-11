@@ -1762,3 +1762,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a session that batches lookups that depend on each other and redoes them, or a nudge that fires in a runner session it should not
 - **Status:** deferred: a later retro of an interactive build finds another lookup chain of 50k weighted tokens or more, or OPT-065 is `kept`
 - **Runs:**
+
+### OPT-068 Worker's wait loop matches every verify mode's line
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `7bcca1f15`, `tips-from_interactive-claims.md` #4
+- **Cause:** `worker.md` (*Working*) told a worker to wait with `until grep -qE "verify: (PASS|FAIL)"`, but a scoped run prints `verify --changed: PASS`, so each wait ran its full 270 s; in `interactive-claims` the C7 leaf, P3's critical path, lost about 8 critical-path minutes that way (calls 56 and 67), and `tips-from_verify-and-token-report-fixes.md` sketch 2a had found the same 2.4 minutes before
+- **Change:** `.claude/agents/worker.md`: the pattern is `verify[^:]*: (PASS|FAIL)`; `scripts/lib/meta-docs-content.ts`: the `tool-output` exemption for the old span is gone, since the new span is not a log prefix; `scripts/lib/meta-docs-content.test.ts` checks the new pattern against each verify mode's line
+- **Expected:** about 3 to 8 critical-path minutes per run whose leaf waits on a backgrounded scoped verify
+- **Watch:** workers that wait on a backgrounded scoped verify with the `until grep` loop: whether the loop ends within a poll of the verify's line, against running its full 270 s
+- **Harm:** a wait loop that ends before the verify line is written, or a worker that reads a partial result as the check's verdict
+- **Probe:** `worker: bash /until grep -qE? "verify/`
+- **Status:** trial
+- **Runs:**
