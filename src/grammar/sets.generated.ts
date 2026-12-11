@@ -427,6 +427,7 @@ export type ParserHookJobsMember =
   | "discourse"
   | "extraNoun"
   | "genitive"
+  | "plainLandmark"
   | "resume"
   | "span"
   | "stray"
@@ -965,7 +966,7 @@ export const GRAMMAR_SETS = {
     members: ["al", "am", "an", "el", "em", "en", "ol", "om", "on", "ul", "um", "un"],
   },
   "parser.HOOK_JOBS": {
-    members: ["clause", "discourse", "extraNoun", "genitive", "resume", "span", "stray", "zone"],
+    members: ["clause", "discourse", "extraNoun", "genitive", "plainLandmark", "resume", "span", "stray", "zone"],
   },
   "parser.JOIN_BY_POS": {
     members: ["b", "d", "g", "h", "th", "v", "w", "x", "z"],

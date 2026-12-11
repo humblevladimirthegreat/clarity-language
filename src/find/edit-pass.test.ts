@@ -18,7 +18,7 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 
 const FIXTURES = ["edits.md", "edits.ts", "edits.tsv"] as const;
 const PLAIN = "zazozon vowurol bezahol.";
-const GAP = "zazozon vowurol ul bezahol.";
+const GAP = "zazozon vowurol ul blezahol.";
 const JOIN = "zazozon zol vowurol.";
 
 let copies = 0;
@@ -64,24 +64,25 @@ function assertWritten(args: string[], sentence: string, expected: string, refus
 
 describe("edit flags through the pass", () => {
   it("--replace writes the template on each highlighted word", () => {
-    assertWritten(["--word", "raw=bezahol", "--replace", "d{root}{ending}"], PLAIN, "zazozon vowurol dezahol.", [
+    assertWritten(["--word", "raw=blezahol", "--replace", "d{root}{ending}"], GAP, GAP, [
       "zazozon vowurol ul dezahol.",
     ]);
+    assertWritten(["--word", "raw=bezahol", "--replace", "d{root}{ending}"], PLAIN, "zazozon vowurol dezahol.");
   });
 
   it("--order swaps a hit's terms and leaves a gap's words in place", () => {
     assertWritten(["--seq", "role=z", "role=v", "role=b", "--order", "2,1,3"], PLAIN, "vowurol zazozon bezahol.");
-    assertWritten(["--seq", "role=z", "role=v", "...", "raw=ul", "--order", "2,1,3"], GAP, "vowurol zazozon ul bezahol.");
+    assertWritten(["--seq", "role=z", "role=v", "...", "raw=ul", "--order", "2,1,3"], GAP, "vowurol zazozon ul blezahol.");
   });
 
   it("--insert-before and --insert-after write next to the hit's term", () => {
     const seq = ["--seq", "raw=vowurol", "raw=bezahol"];
-    assertWritten([...seq, "--insert-before", "2:el"], PLAIN, "zazozon vowurol el bezahol.");
-    assertWritten([...seq, "--insert-after", "1:ol"], PLAIN, "zazozon vowurol ol bezahol.");
+    assertWritten([...seq, "--insert-before", "2:hadurom"], PLAIN, "zazozon vowurol hadurom bezahol.");
+    assertWritten([...seq, "--insert-after", "1:hadurom"], PLAIN, "zazozon vowurol hadurom bezahol.");
   });
 
   it("--delete removes the term with one separator", () => {
-    assertWritten(["--word", "raw=ul", "--delete", "1"], GAP, PLAIN);
+    assertWritten(["--word", "raw=zol", "--delete", "1"], JOIN, "zazozon vowurol.");
   });
 
   it("--map with --order applies both to the original parse", () => {
@@ -89,8 +90,8 @@ describe("edit flags through the pass", () => {
   });
 
   it("lists each rewritten example that has a free gloss, in the dry run and after --write", () => {
-    const args = ["--seq", "raw=vowurol", "raw=bezahol", "--insert-before", "2:el"];
-    const expected = [{ line: 2, from: PLAIN, to: "zazozon vowurol el bezahol.", gloss: "Azozon walks the station." }];
+    const args = ["--seq", "raw=vowurol", "raw=bezahol", "--insert-before", "2:hadurom"];
+    const expected = [{ line: 2, from: PLAIN, to: "zazozon vowurol hadurom bezahol.", gloss: "Azozon walks the station." }];
     const dry = fixtureCopy("edits.tsv");
     const before = readFileSync(dry, "utf8");
     const record = scanFile(dry, parseFindArgs(args), tables, scratch);
@@ -111,7 +112,7 @@ describe("edit flags through the pass", () => {
       const before = readFileSync(copy, "utf8");
       const record = scanFile(copy, parseFindArgs([...args, "--write"]), tables, scratch);
       const written = readFileSync(copy, "utf8");
-      assert.ok(written.includes("~~`zazozon zol vowurol ol buwen bel.`~~"), args.join(" "));
+      assert.ok(written.includes("~~`zazozon zol vowurol ol bluwen bel.`~~"), args.join(" "));
       assert.ok(written.includes("<!-- lint: fragment --> `zazozon zol buwen`"), args.join(" "));
       assert.notEqual(written, before, "the plain example is rewritten");
       assert.ok(record.reviews.some((r) => r.line === 5 && r.message === "deliberately wrong: struck out"), args.join(" "));
@@ -164,7 +165,7 @@ const stubParse: FindParse = (text, t, options) => {
 const stub: ScopeParser = { tables, ...CURRENT_PARSER, parse: stubParse };
 
 describe("--from with the edit flags", () => {
-  const OLD = "zazozon zol vowurol ol buwen bil.";
+  const OLD = "zazozon zol vowurol ol bluwen bil.";
 
   it("reorders the old form the REV parser matched and writes what the current parser reads", () => {
     const copy = fixtureCopy("from-old.md");
@@ -172,7 +173,7 @@ describe("--from with the edit flags", () => {
     const args = ["--seq", "raw=zazozon", "raw=zol", "role=v", "...", "series=i", "--order", "3,1,2,4", "--map", "series=i:e"];
     const record = runPass([copy], parseFindArgs(["--from", "HEAD", ...args, "--write"]), tables, stub);
     assert.deepEqual(record.parseErrors, []);
-    assert.equal(readFileSync(copy, "utf8"), before.replaceAll(OLD, "vowurol zazozon zol ol buwen bel."));
+    assert.equal(readFileSync(copy, "utf8"), before.replaceAll(OLD, "vowurol zazozon zol ol bluwen bel."));
     assert.deepEqual(runPass([copy], parseFindArgs(["--from", "HEAD"]), tables, stub).results, []);
   });
 
@@ -190,7 +191,7 @@ describe("--from with the edit flags", () => {
     );
     // The examples with no old form reorder and parse; the two with bil are left as written.
     const expected = before
-      .replace("`zazozon zol vowurol ol buwen bel.`", "`vowurol zazozon zol ol buwen bel.`")
+      .replace("`zazozon zol vowurol ol bluwen bel.`", "`vowurol zazozon zol ol bluwen bel.`")
       .replace("`zazozon zol vowurol.`", "`vowurol zazozon zol.`");
     assert.equal(readFileSync(copy, "utf8"), expected);
   });

@@ -137,7 +137,7 @@ describe("construction registry", () => {
     for (const input of claims) assert.ok(!has(input, "reading.shortReply") && !has(input, "reading.existence"), input);
     // A lone feeling or sake word, a citation, a command with no command before it, a bare can't, a lone clause join.
     for (const input of ["thawetham.", "thudathumum.", "azozon.", "yol hadurom.", "zazozon hodaxol.", "hodaxol zazozon.", "xal."]) assert.ok(!has(input, "reading.shortReply"), input);
-    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om buwen.", "zazozon hodaxol.", "hodaxol zazozon."];
+    const replies = ["hal.", "dodozel.", "balazun.", "gelazem.", "zul godozel.", "zodozel om bluwen.", "zazozon hodaxol.", "hodaxol zazozon."];
     for (const reply of replies) assert.ok(has(`zazozon vowurol. ${reply}`, "reading.shortReply"), reply);
     assert.ok(has("yol vowurol. yol hadurom.", "reading.shortReply"));
     // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.

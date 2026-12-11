@@ -106,7 +106,7 @@ export function reportDrafts(gen: Generator, world: World, event: WorldEvent, vi
   const mentions = [event.agent, event.patient, event.recipient, event.place?.landmark].filter((id): id is EntityId => !!id);
   for (const fresh of [false, true]) {
     const m = (id: EntityId | undefined, pos: string) => (id ? gen.mention(world, id, pos, view, fresh) : undefined);
-    const place = event.place ? `[${gen.hookLeaf(event.place.hook)} | ${m(event.place.landmark, "b")}]` : undefined;
+    const place = event.place ? `[${gen.hookLeaf(event.place.hook)} | ${m(event.place.landmark, "bl")}]` : undefined;
     drafts.push({ gloss: join([m(event.agent, "z"), m(event.patient, "d"), gen.verbLeaf(event.verb), m(event.recipient, "b"), place]), english, mentions });
   }
   return drafts;
@@ -131,7 +131,7 @@ export function describeDrafts(gen: Generator, world: World, id: EntityId, prop:
 /** Say where a thing is: `z-book | [at | bl-←table]`. */
 export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: string, landmark: EntityId, view: View, english: string): Draft[] {
   return [false, true].map((fresh) => ({
-    gloss: `${gen.mention(world, id, "z", view, fresh)} | [${gen.hookLeaf(hook)} | ${gen.mention(world, landmark, "b", view, fresh)}]`,
+    gloss: `${gen.mention(world, id, "z", view, fresh)} | [${gen.hookLeaf(hook)} | ${gen.mention(world, landmark, "bl", view, fresh)}]`,
     english,
     mentions: [id, landmark],
   }));

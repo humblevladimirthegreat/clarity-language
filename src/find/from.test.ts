@@ -94,8 +94,8 @@ describe("--from listing", () => {
     assert.deepEqual(
       record.results.map((r) => [r.line, r.text, r.reason]),
       [
-        [3, "zazozon zol vowurol ol buwen bil.", "does not parse"],
-        [11, "zazozon zol vowurol ol buwen bil.", "does not parse"],
+        [3, "zazozon zol vowurol ol bluwen bil.", "does not parse"],
+        [11, "zazozon zol vowurol ol bluwen bil.", "does not parse"],
       ],
     );
   });
@@ -105,8 +105,8 @@ describe("--from listing", () => {
     assert.deepEqual(
       old.results.map((r) => [r.line, r.shown]),
       [
-        [3, "zazozon zol vowurol ol buwen [bil.]"],
-        [11, "zazozon zol vowurol ol buwen [bil.]"],
+        [3, "zazozon zol vowurol ol bluwen [bil.]"],
+        [11, "zazozon zol vowurol ol bluwen [bil.]"],
       ],
     );
     const none = runPass([fixture], parseFindArgs(["--from", "HEAD", "--word", "series=e"]), tables, stub);
@@ -134,7 +134,7 @@ describe("--from with --map", () => {
       ],
     );
     assert.deepEqual(record.parseErrors, []);
-    assert.equal(readFileSync(copy, "utf8"), before.replaceAll("buwen bil.", "buwen bel."));
+    assert.equal(readFileSync(copy, "utf8"), before.replaceAll("bluwen bil.", "bluwen bel."));
     const after = runPass([copy], parseFindArgs(["--from", "HEAD"]), tables, stub);
     assert.deepEqual(after.results, []);
   });

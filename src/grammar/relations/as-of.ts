@@ -290,7 +290,7 @@ export const grammar = {
       cite: { anchor: "as-of.md#as-of", quote: "To move it, write an *as-of* word and put the moment, called the **snapshot**, in `/b/` immediately after it." },
       accept: ["zazozon henam bl_#22,7 vehohel al blohahal.", "zalazun dohahal genam bl_#22,7 vudurul.", "zalazun wenam b_#22,7 gamahum vudurul.", "zalazun thenam bl_#22,7 thomam vudurul."],
       reject: [
-        { text: "zazozon henam vehohel al bohahal.", rejection: "asOfIntroduceBound" },
+        { text: "zazozon henam vehohel al blohahal.", rejection: "asOfIntroduceBound" },
         { text: "zazozon hunom vehohel.", rejection: "asOfIntroduceBound" },
         { text: "zalazun dohahal genam vudurul.", rejection: "asOfIntroduceBound" },
         { text: "zalazun wenam gamahum vudurul.", rejection: "asOfIntroduceBound" },

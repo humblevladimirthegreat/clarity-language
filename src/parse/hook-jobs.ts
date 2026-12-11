@@ -5,21 +5,23 @@
  *
  * - `discourse`: glues the sentence to prior talk (left edge, or right after a clause join or a linker, and a hook right
  *   after such a hook).
- * - `clause`: an in-clause hook with no `/b/` of its own to describe, or one right after a recipient `/b/` (same-role).
- * - `extraNoun`: a hook + `/b/` that adds a landmark to the clause or to a hosted landmark.
- * - `genitive`: `om` + `/b/` that belongs to the noun on its left (used-by).
- * - `stray`: `om` + `/b/` with no noun on its left; enforce rejects it.
+ * - `clause`: an in-clause hook between two phrases in the same role (two recipients, for a plain `/b/`).
+ * - `extraNoun`: a hook + a `bl-` landmark that adds a landmark to the clause or to the noun on its left.
+ * - `genitive`: `om` + a `bl-` landmark that belongs to the noun on its left (used-by).
+ * - `stray`: `om` + a `bl-` landmark with no noun on its left; enforce rejects it.
+ * - `plainLandmark`: an in-clause hook + a plain `/b/` with no recipient `/b/` before it; enforce rejects it, since a
+ *   landmark is spelled `bl-` and a plain `/b/` is only the recipient (hooks.md#extra-noun).
  * - `span`: a hook between two same-kind endpoints.
  * - `resume`: a resume hook (`-r`) that points back.
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
-import { type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
+import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
-export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "span", "resume", "zone"] as const;
+export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
 /** One hook job (`HOOK_JOBS`), as listed in this file's header. */
 export type HookJob = (typeof HOOK_JOBS)[number];
 
@@ -76,42 +78,28 @@ function isBNoun(unit: Unit | undefined): boolean {
   return unit?.kind === "np" && unit.coord.level === "b";
 }
 
-/** Does this unit's last `/b/` hang on a host (an `/h/` or `/ɡ/`), or on a hook that follows one? (clause.md § complex chaining) */
-function endsInLandmark(units: Unit[], index: number): boolean {
-  const unit = units[index];
-  if (!unit) return false;
-  if (unit.kind === "h") return Boolean(unit.unit.hosted);
-  if (unit.kind === "predicate") return Boolean(unit.adj.hosted);
-  if (unit.kind === "np" && unit.coord.level !== "b") {
-    const part = unit.coord.parts.at(-1);
-    const item = part && !part.join ? part.items.at(-1) : undefined;
-    return item?.kind === "package" && Boolean(item.package.adjs.at(-1)?.hosted);
-  }
-  if (!isBNoun(unit)) return false;
-  // A plain `/b/` is a landmark when a hook pairs it and the hook itself follows a landmark (or no `/b/`).
-  const hook = units[index - 1];
-  if (hook?.kind !== "hook") return false;
-  const before = unitWords(units[index - 2]).filter((w) => w.pos !== "w").at(-1);
-  return before?.pos !== "b" || endsInLandmark(units, index - 2);
+/** A `bl-` phrase: a hook's landmark. A plain `/b/` phrase is only the recipient (hooks.md#extra-noun). */
+function isLandmark(unit: Unit | undefined): boolean {
+  if (unit?.kind !== "np" || unit.coord.level !== "b") return false;
+  // A blank (`el blar`, `ul blarl`) is the part's join word.
+  return unit.coord.parts.some((part) => part.join?.bl || part.items.some((item) => item.kind === "package" && item.package.head.bl));
 }
 
-/** `em` + `/b/` belongs to the noun phrase on its left; a plain recipient `/b/` is not one (hooks.md § whose). */
-function genitiveHost(units: Unit[], index: number, afterTopic: boolean): "noun" | "recipient" | "none" {
+/** `om` + a landmark belongs to the noun phrase on its left, a recipient included (social-ties.md#genitive). */
+function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boolean {
   const prev = units[index - 1];
-  if (!prev) return afterTopic && index === 0 ? "noun" : "none";
+  if (!prev) return afterTopic && index === 0;
   switch (prev.kind) {
-    case "np":
-      if (prev.coord.level !== "b") return "noun";
-      return endsInLandmark(units, index - 1) ? "noun" : "recipient";
     case "h":
-      return prev.unit.hosted ? "noun" : "none";
+      return Boolean(prev.unit.hosted);
+    case "np":
     case "predicate":
     case "gCoord":
     case "writingSpan":
     case "island":
-      return "noun";
+      return true;
     default:
-      return "none";
+      return false;
   }
 }
 
@@ -132,14 +120,14 @@ function closesFromTo(units: Unit[], index: number): boolean {
   return hookVowels(unit.word) === "oe" && plain(unit.word) && hookVowels(from.word) === "u" && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
 }
 
-/** A unit's letter, as an opening's condition reads the unit right after a hook: a noun phrase's level. */
-function unitLetter(unit: Unit | undefined): string | undefined {
-  return unit?.kind === "np" ? unit.coord.level : undefined;
+/** A unit as a partner on the next unit reads it (`unitPartnerFound`): a noun phrase's level, and whether it is a landmark. */
+export function nextUnit(unit: Unit | undefined): NextUnit | undefined {
+  return unit && { letter: unit.kind === "np" ? unit.coord.level : undefined, bl: isLandmark(unit) };
 }
 
 /**
  * Whether the hook at `index` opens its clause at `position`, as the row `sentence.hookUnit.Hook` says (`openingAt`):
- * its `at` names the position, its condition there holds of the unit after the hook (after a linker, a hook + `/b/`
+ * its `at` names the position, its condition there holds of the unit after the hook (after a linker, a hook + landmark
  * keeps the job it has at the front of a sentence), and the hook starts the list or follows an opening hook with the
  * job `discourse`, within the run's bound.
  */
@@ -148,7 +136,7 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
   if (!opening) return false;
   const { when, max } = opening;
   if (when) {
-    const found = unitPartnerFound(when, unitLetter(units[index + 1]), units[index + 1] !== undefined);
+    const found = unitPartnerFound(when, nextUnit(units[index + 1]));
     if (when.need === "required" ? !found : found) return false;
   }
   if (max !== undefined && index >= max) return false;
@@ -156,7 +144,12 @@ function opensAt(units: Unit[], index: number, position: OpeningPosition | undef
   return index === 0 || (prev?.kind === "hook" && prev.job === "discourse");
 }
 
-/** `afterTopic`: this clause opens right after a topic word, which is the noun a first hook describes (topic.md#topic). */
+/**
+ * A hook's job, from what is on its right and on its left (hooks.md#extra-noun): a `bl-` landmark on the right makes a
+ * landmark pair, on the clause or on the noun on its left (`assignHookJobs` sets `onLeft`); a same-role phrase on each
+ * side a between-pair; an edge or a clause join on the left glue. `afterTopic`: this clause opens right after a topic
+ * word, which is the noun a first hook describes (topic.md#topic).
+ */
 export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterTopic: boolean): HookJob {
   const unit = units[index];
   if (unit?.kind !== "hook") return "clause";
@@ -164,23 +157,23 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
   const { word } = unit;
   const prevWord = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1);
   const nextWord = unitWords(units[index + 1])[0];
-  const nextIsB = isBNoun(units[index + 1]);
+  const landmark = isLandmark(units[index + 1]);
 
-  // A hook + `/b/` right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
-  let extraNoun = nextIsB && (prevWord?.pos !== "b" || endsInLandmark(units, index - 1));
-  if (nextIsB && word.family.kind === "hook" && word.family.form === "om") {
-    const host = genitiveHost(units, index, afterTopic);
-    if (host === "noun") return "genitive";
-    // A bare `em bamegun` with nothing else is a citation of the form (*my*), like a lone join word.
-    if (host === "none") return units.length === 2 && index === 0 ? "extraNoun" : "stray";
-    extraNoun = false;
+  if (landmark && word.family.kind === "hook" && word.family.form === "om") {
+    if (hasGenitiveHost(units, index, afterTopic)) return "genitive";
+    // A bare `em blamegun` with nothing else is a citation of the form (*my*), like a lone join word.
+    return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
-  if (!extraNoun && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
-  // A resume hook (-r) takes no /b/: mid-clause it points back to the landmark (hooks.md § point back). Right after a
-  // clause join, a resume hook + /b/ keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
-  if (word.ending === "r" && (!afterJoin || nextIsB)) return "resume";
-  if (extraNoun) return "extraNoun";
-  return afterJoin ? "discourse" : "clause";
+  // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
+  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
+  // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
+  // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
+  if (word.ending === "r" && (!afterJoin || landmark)) return "resume";
+  if (landmark) return "extraNoun";
+  if (afterJoin) return "discourse";
+  // A plain `/b/` after an in-clause hook is a recipient, so a recipient `/b/` must stand before the hook too.
+  const recipientBefore = isBNoun(units[index - 1]) && !isLandmark(units[index - 1]);
+  return isBNoun(units[index + 1]) && !recipientBefore ? "plainLandmark" : "clause";
 }
 
 /**

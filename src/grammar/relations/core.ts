@@ -52,7 +52,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
-          { name: "model", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "model", slot: { letters: ["b"], bl: true }, min: 1, max: 1 },
           { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
         ],
       },
@@ -98,7 +98,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
-          { name: "model", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 },
+          { name: "model", slot: { letters: ["b"], bl: true }, min: 1, max: 1 },
         ],
       },
       reads: { class: "detail:likeness", classKey: "slot:likeness" },
@@ -118,14 +118,15 @@ export const grammar = {
       shape: "partner",
       rejection: "likenessIntroduceModel",
       slots: [{ letters: ["w"], set: "overlay.likeness" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: {} },
+      partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "allowed",
-      message: "a likeness /w/ word introduces its model with a /b/ word",
+      message: "a likeness /w/ word introduces its model with a bl- word (wewem blohahal gelazem)",
       cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
       accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
         { text: "zodozel wewel gelazem vowurol.", rejection: "likenessIntroduceModel" },
+        { text: "zodozel wewem bohahal gelazem vowurol.", rejection: "likenessIntroduceModel" },
       ],
     },
     {
@@ -133,10 +134,10 @@ export const grammar = {
       shape: "partner",
       rejection: "likenessIntroduceModel",
       slots: [{ letters: ["w"], set: "overlay.likeness" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: {} },
+      partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "open",
       note: "With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.",
-      advice: "Put the model as a plain `/b/` word right after `wewem`.",
+      advice: "Put the model as a `bl-` word right after `wewem`.",
       site: "relations.md#likeness",
       accept: [],
       reject: [
@@ -249,8 +250,8 @@ export const grammar = {
     },
 
     // ---- whose (`om` + `/b/`, social-ties.md) ----
-    // The job `genitive` (hook-jobs.ts `genitiveHost`): `om` + `/b/` right after a host (a noun phrase not in `/b/`, a
-    // `/b/` ending in a landmark, a hosted `/h/`, a predicate, a `/ɡ/` list, a writing span or an island). The reader
+    // The job `genitive` (hook-jobs.ts `hasGenitiveHost`): `om` + a `bl-` landmark right after a host (a noun phrase, a
+    // recipient included, a hosted `/h/`, a predicate, a `/ɡ/` list, a writing span or an island). The reader
     // takes the key from the unit's job (read.ts).
     {
       id: "hookJob.genitive",
@@ -280,7 +281,7 @@ export const grammar = {
       slots: [{ kind: "hook", job: ["stray"] }],
       reads: { class: "structure", classKey: "hookJob:stray", classNote: "Rejected by enforce; never reaches a reading" },
       status: "allowed",
-      message: "`om` + `/b/` follows the noun B uses",
+      message: "`om` + its `bl-` word follows the noun B uses",
       cite: [
         { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
@@ -288,10 +289,10 @@ export const grammar = {
       ],
       accept: ["zodozel om blazozon veruvol."],
       reject: [
-        { text: "zodozel veruvol om bazozon.", rejection: "genitiveHost" },
-        { text: "om bazozon zodozel veruvol.", rejection: "genitiveHost" },
-        { text: "zazozon vowurol om balazun.", rejection: "genitiveHost" },
-        { text: "om bazozon veruvol.", rejection: "genitiveHost" },
+        { text: "zodozel veruvol om blazozon.", rejection: "genitiveHost" },
+        { text: "om blazozon zodozel veruvol.", rejection: "genitiveHost" },
+        { text: "zazozon vowurol om blalazun.", rejection: "genitiveHost" },
+        { text: "om blazozon veruvol.", rejection: "genitiveHost" },
       ],
     },
   ],

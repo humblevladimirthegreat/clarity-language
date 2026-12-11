@@ -130,7 +130,8 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     }
     const payload = token.payload as TokenPayload | undefined;
     if (!payload || !isLexWordPayload(payload)) return;
-    enforceWord(payload, tables);
+    const prevPayload = tokens[i - 1]?.payload as TokenPayload | undefined;
+    enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i));
     enforceLooseIdentity(payload, tokens, i, tables);
     enforceUnpicked(payload, tokens, i, tables);

@@ -196,7 +196,8 @@ function indexHookedJoinForms(index: GlossIndex, tables: ClassifyTables): void {
   const joins = SERIES.flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
   const spell = (pos: string, hook: string, join: string) => `${pos}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
   const surfaces = [
-    ...["z", "d", "b"].flatMap((pos) => hooks.flatMap((hook) => joins.map((join) => spell(pos, hook, join)))),
+    // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
+    ...["z", "d", "b", "bl"].flatMap((pos) => hooks.flatMap((hook) => joins.map((join) => spell(pos, hook, join)))),
     ...[...TIME_HOOKS].flatMap((hook) => [...TIME_JOINS].map((join) => spell("h", hook, join))),
   ];
   for (const surface of surfaces) {

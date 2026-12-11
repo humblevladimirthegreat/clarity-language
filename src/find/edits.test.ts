@@ -18,7 +18,7 @@ const dir = mkdtempSync(join(tmpdir(), "find-edits-"));
 const FIXTURES = ["edits.md", "edits.ts", "edits.tsv"] as const;
 
 const PLAIN = "zazozon vowurol bezahol.";
-const GAP = "zazozon vowurol ul bezahol.";
+const GAP = "zazozon vowurol ul blezahol.";
 const JOIN = "zazozon zol vowurol.";
 
 function spec(edits: Partial<EditSpec> = {}): EditSpec {
@@ -107,7 +107,7 @@ describe("planEdits", () => {
   });
 
   it("replaces a word's PoS prefix with {stem}", () => {
-    assertWritten(GAP, ["role=b"], spec({ replace: "bl{stem}" }), "zazozon vowurol ul blezahol.");
+    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{stem}" }), "zazozon vowurol dezahol.");
   });
 
   it("reviews an unknown template name and a part the word lacks, and writes nothing", () => {
@@ -126,20 +126,20 @@ describe("planEdits", () => {
   });
 
   it("reorders a three-term hit and leaves the gap's words in place", () => {
-    assertWritten(GAP, ["role=z", "role=v", "...", "role=b"], spec({ order: [2, 1, 3] }), "vowurol zazozon ul bezahol.");
+    assertWritten(GAP, ["role=z", "role=v", "...", "role=b"], spec({ order: [2, 1, 3] }), "vowurol zazozon ul blezahol.");
     const { example } = fixture("edits.md", GAP);
     // The two terms trade places across the gap; `vowurol ul` (the gap's words) stays.
     const moved = planEdits(example, hitsOf(example, ["role=z", "...", "role=b"]), spec({ order: [2, 1] }), {});
-    assert.equal(moved.nextSource, "bezahol vowurol ul zazozon.");
+    assert.equal(moved.nextSource, "blezahol vowurol ul zazozon.");
   });
 
   it("inserts before and after a term", () => {
-    assertWritten(PLAIN, ["role=b"], spec({ insertBefore: [{ index: 1, text: "el" }] }), "zazozon vowurol el bezahol.");
-    assertWritten(PLAIN, ["role=v"], spec({ insertAfter: [{ index: 1, text: "ol" }] }), "zazozon vowurol ol bezahol.");
+    assertWritten(PLAIN, ["role=b"], spec({ insertBefore: [{ index: 1, text: "hadurom" }] }), "zazozon vowurol hadurom bezahol.");
+    assertWritten(PLAIN, ["role=v"], spec({ insertAfter: [{ index: 1, text: "hadurom" }] }), "zazozon vowurol hadurom bezahol.");
   });
 
   it("deletes a word with one separator, keeping the span's final punctuation", () => {
-    assertWritten(GAP, ["raw=ul"], spec({ delete: [1] }), PLAIN);
+    assertWritten(GAP, ["raw=vowurol"], spec({ delete: [1] }), "zazozon ul blezahol.");
     assertWritten(PLAIN, ["role=b"], spec({ delete: [1] }), "zazozon vowurol.");
   });
 

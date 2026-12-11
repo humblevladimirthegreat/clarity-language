@@ -158,7 +158,7 @@ export const grammar = {
       message: "a resume hook (-r) points back and takes no noun on its right",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "A hook with `-r` has no noun on its right" },
       accept: ["zodozel vezuvel al blohahal. zodozer veruvol ur."],
-      reject: ["ur bazozon zalazun vezuvel.", "zazozon vowurol ar bohahal.", "zazozon ur bazozon vowurol.", "xahom ur bazozon zalazun vezuvel.", "zazozon vowurol xam ur bazozon zalazun vezuvel."],
+      reject: ["ur blazozon zalazun vezuvel.", "zazozon vowurol ar blohahal.", "zazozon ur blazozon vowurol.", "xahom ur blazozon zalazun vezuvel.", "zazozon vowurol xam ur blazozon zalazun vezuvel."],
     },
     // A stacked hook on `-r` that is not a range hook (only `ae` is left), right after a phrase, with no verb before it
     // and a verb after it. The `beforeVerb` site (enforce-structure.ts) finds the verb test, with the predicate standing
@@ -310,7 +310,7 @@ export const grammar = {
       message: "a hook + `/b/` on a list item follows the last item, right before the join word: put the item with the hook last (`zogozel zodozel om blahelan zal`)",
       messageAt: "list-structure.md#a-word-for-the-whole-list",
       accept: [],
-      reject: ["zodozel om bahelan zogozel zal vowurol.", "zodozel aol bohowel zogozel zal vowurol."],
+      reject: ["zodozel om blahelan zogozel zal vowurol.", "zodozel aol blohowel zogozel zal vowurol."],
     },
     {
       id: "reserved.zoneKind",

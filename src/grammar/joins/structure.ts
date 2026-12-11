@@ -191,7 +191,7 @@ export const grammar = {
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A hook right after the join word is SHARED, like an adjective there, and belongs to every item." },
       ],
       accept: ["zodozel zogozel om blahelan zal vowurol.", "zazozon zodozel om blazozor zal vowurol.", "zodozel om blahelan zal zogozel zol garolem."],
-      reject: [{ text: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
+      reject: [{ text: "zodozel om blahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
       differ: [["zodozel zogozel om blahelan zal vowurol.", "zodozel zogozel zal om blahelan vowurol."]],
     },
     {
@@ -211,7 +211,7 @@ export const grammar = {
       status: "allowed",
       cite: { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "The hook's `/b/` noun would end the list there, and the items after it would have nothing to join them." },
       accept: ["zodozel zogozel om blahelan zal vowurol.", "zazozon zodozel om blazozor zal vowurol."],
-      reject: [{ text: "zodozel om bahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
+      reject: [{ text: "zodozel om blahelan zogozel zal vowurol.", rejection: "listHookNotLast" }],
     },
 
     // ---- SHARED: a word right after the join, by the join's series (`classifySharedRole`, resolve.ts) ----

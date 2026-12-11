@@ -142,7 +142,7 @@ export function suggestionLine(data: HelperData, s: Suggestion): string {
 
 const GUESS_TIERS = new Set<Tier>(["alias", "synonym", "broader", "live"]);
 
-/** The suggestion's doc example, as a line under it: `e.g. \`zodogal em bamun vezebal.\` "My dog sleeps."`. */
+/** The suggestion's doc example, as a line under it: `e.g. \`zodogal em blamun vezebal.\` "My dog sleeps."`. */
 function exampleOf(s: Suggestion): SectionExample | undefined {
   return s.kind === "job" || s.kind === "entry" || s.kind === "detector" ? s.example : undefined;
 }

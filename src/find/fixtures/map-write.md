@@ -1,6 +1,6 @@
 A join pair, a hook that a series map must not touch, and number twins.
 
-`zazozon zol vowurol ol buwen bel.`
+`zazozon zol vowurol ol bluwen bel.`
 
 > `zazozon zol vowurol.`
 >

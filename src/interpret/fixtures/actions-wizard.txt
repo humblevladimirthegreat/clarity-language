@@ -52,7 +52,7 @@ zwal dwol vayebel thewom thohem blarl zwar dwor vumewel.
 = If A finds O, that makes A see O.
 
 @ find.yields
-yel el bar zwal dwol vumewel.
+yel el blar zwal dwol vumewel.
 = Where does A find O?
 
 # tell: the speech root (the talk handler). A thing told as an object is refused by the handler today.
@@ -116,15 +116,15 @@ zwal dwol vohurol thewom thohem blarl zwar dwor velobal.
 
 # go: the footprints root. The place is where the doer goes.
 @ go.call
-theyul zanozal zwal vavobol oel burahal bwel.
+theyul zanozal zwal vavobol oel blurahal bwel.
 = Suppose an animal, A, goes to a room, E.
 
 @ go.needs
-zwal vavobol oel bwel thebem blarl zohel gowobam.
+zwal vavobol oel blwel thebem blarl zohel gowobam.
 = A goes to E only if the door is open.
 
 @ go.gives
-zwal al bwel thewom thohem blarl zwar vavobol oel bwer.
+zwal al blwel thewom thohem blarl zwar vavobol oel blwer.
 = If A goes to E, that makes A be in E.
 
 @ go.yields
@@ -153,7 +153,7 @@ zwol gowobam thewom thohem blarl zwal dwor vohel.
 = If A opens O, that makes O open.
 
 @ open.yields
-yel dar zwal vayebel al bwol.
+yel dar zwal vayebel al blwol.
 = What does A see in O?
 
 # eat: the silverware root.

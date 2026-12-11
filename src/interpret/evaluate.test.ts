@@ -337,7 +337,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
 
   it("an and-list as a place detail's landmark: once per item, in text order", async () => {
     const w = world([]);
-    const r = await go(w.host, "yol vowurol el blohel bubogal bal.");
+    const r = await go(w.host, "yol vowurol el blohel blubogal bal.");
     assert.equal(r.outcome, "ok", why(r));
     assert.deepEqual(w.calls.map((c) => c.place), ["door", "box2"]);
   });

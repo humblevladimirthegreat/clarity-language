@@ -437,7 +437,8 @@ export const grammar = {
       reject: [],
     },
     {
-      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word.
+      // A hooked join on /ɡ/ /v/ /w/ /th/ /x/ /y/ or as a hosted `bl-` word. A hook's landmark may be a `bl-` hooked
+      // join (`al blaexar bledohel`): `enforceHookedJoinWord` (enforce-word.ts) skips the row right after a hook.
       id: "hookedJoinSlot",
       shape: "word",
       rejection: "hookedJoinSlot",
@@ -445,7 +446,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "An adjective, act, stance, clause, or call has no set a landmark could bound.",
-      message: "a hooked join goes on /z/, /d/, /b/, or /h/; not on /ɡ/, /v/, /w/, /th/, /x/, or /y/, and never as a hosted bl- word",
+      message: "a hooked join goes on /z/, /d/, /b/, or /h/; not on /ɡ/, /v/, /w/, /th/, /x/, or /y/, and never as a hosted bl- word other than a hook's landmark",
       cite: { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
       accept: ["zexual blohahal vezuvel."],
       reject: ["zazozon gexual vezuvel.", "zazozon blexual vezuvel.", "zazozon vexual."],

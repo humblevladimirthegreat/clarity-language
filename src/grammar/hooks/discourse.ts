@@ -161,7 +161,7 @@ export const grammar = {
       at: ["afterJoin", "afterLinker"],
       atOnly: {
         afterJoin: { run: {} },
-        afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } },
+        afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } } },
       },
       reads: {
         class: "link",

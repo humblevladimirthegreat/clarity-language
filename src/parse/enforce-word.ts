@@ -16,12 +16,13 @@ const SLOT_PARTS = new Set(["z", "d", "b"]);
 
 /**
  * A hooked join's word rows (hooked-joins.md): where it goes, its point-back hook (on an `-r` hook), and on `/h/` its
- * join part and its hook part. Each row's slots say what the word may be.
+ * join part and its hook part. Each row's slots say what the word may be. `afterHook`: the word right before is a hook,
+ * whose landmark a `bl-` hooked join is (`al blaexar bledohel`); no slot field says what stands before the word.
  */
-function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables): void {
+function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): void {
   const hook = joinHook(word);
   if (!hook) return;
-  enforceWordRow("hookedJoinSlot", word, tables);
+  if (!(word.bl && afterHook)) enforceWordRow("hookedJoinSlot", word, tables);
   if (hook.endsWith("r")) enforceWordRow("hookedJoinPointBack", word, tables);
   if (word.pos !== "h") return;
   enforceWordRow("hookedJoinRestrictor", word, tables);
@@ -150,9 +151,10 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
 }
 
 /**
- * A `bl-` word completes the `/ɡ/`, `/h/` or `/th/` word or the hooked join right before it, so it needs that host; a
- * plain `/b/` there is the recipient. In a hosted list every `/b/` item takes `bl-`, and the join word does not
- * (clause.md#extra-nouns). Only an `/h/` hooked join takes a clause (hooked-joins.md#hooked-joins-clause).
+ * A `bl-` word completes the `/ɡ/`, `/h/` or `/th/` word, the hook, the likeness `/w/` word or the hooked join right
+ * before it, so it needs that host; a plain `/b/` there is the recipient. In a hosted list, a hook's landmark list
+ * included, every `/b/` item takes `bl-`, and the join word does not (clause.md#extra-nouns). Only an `/h/` hooked join
+ * takes a clause (hooked-joins.md#hooked-joins-clause).
  */
 export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   let list = false;
@@ -177,7 +179,11 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     }
     if (list && !isAny(token, [W, GPlain])) list = false;
     if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
-    if (word.bl && before && hostsLandmark(before)) continue;
+    // A hook's landmark list: `/b/` words, then a `/b/` join, after the first `bl-` member.
+    if (word.bl && before && hostsLandmark(before)) {
+      list = before.family.kind === "hook" && hostedListCloses(tokens, i + 1);
+      continue;
+    }
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
 }
@@ -270,9 +276,10 @@ function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): vo
 /**
  * Runs the checks one word takes on its own, whatever its place: plural, holder, tag, retired roots, number, span,
  * stand-in, sake, label-reach, role and ability rows. Throws a `ConstructionError` at the first rule it breaks.
+ * `afterHook`: the word right before it is a hook.
  */
-export function enforceWord(word: LexWord, tables: ClassifyTables): void {
-  enforceHookedJoinWord(word, tables);
+export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = false): void {
+  enforceHookedJoinWord(word, tables, afterHook);
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.

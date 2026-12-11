@@ -95,7 +95,7 @@ zazozon zalazun zul dodozel dogozel dul vayebel.
 = Neither Azozon nor Alazun sees a dog or a cat.
 
 @ l9
-zodozel zogozel zal om bahelan vowurol.
+zodozel zogozel zal om blahelan vowurol.
 = Ahelan's dog and cat walk.
 
 @ l10

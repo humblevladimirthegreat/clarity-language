@@ -5,19 +5,15 @@
  */
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { EXTRA_NOUN, hookWord, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { EXTRA_NOUN, hookWord, hostedOf, landmark, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
 import { liftRanges } from "./terms-range.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
-/** A hook's landmark as a `bl-` word (hooks.md#extra-noun); a list's first member takes the `bl-`, as the parser reads it. */
-const landmarkWord = (context: DetailContext, term: MeaningTerm): string => {
-  const phrase = context.phrase(term, "b", context.endingOf(term));
-  // A hooked join as the landmark (`al baexar bledohel`, hooked-joins.md#hooked-joins) is never a `bl-` word yet.
-  return /^\[?b-[^ |\]]*-x-/.test(phrase) ? phrase : phrase.replace(/^(\[?)b-/, "$1bl-");
-};
+/** A hook's landmark as a `bl-` word (hooks.md#extra-noun): each list member, and a hooked join (`al blaexar bledohel`), too. */
+const landmarkWord = (context: DetailContext, term: MeaningTerm): string => landmark(term, context);
 
 /**
  * An extra-noun hook (extra-noun-hooks.md): its hook word and its hosted phrase as a `bl-` word, buffered in

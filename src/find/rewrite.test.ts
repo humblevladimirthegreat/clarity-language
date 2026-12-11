@@ -134,7 +134,7 @@ describe("rewrite spans", () => {
       ],
     );
     assert.equal(rewritten.nextSource.includes(" ol "), true);
-    assert.match(rewritten.nextSource, /zazozon zel vowurol ol buwen bol\./);
+    assert.match(rewritten.nextSource, /zazozon zel vowurol ol bluwen bol\./);
   });
 
   it("lists speech ordinals and not writing shorthand", () => {
@@ -163,7 +163,7 @@ describe("rewrite spans", () => {
     });
     const out = rewriteMarkdownSpans(page, patches, tables);
     assert.equal(out.parseErrors.length, 0);
-    assert.match(out.text, /zazozon zel vowurol ol buwen bol\./);
+    assert.match(out.text, /zazozon zel vowurol ol bluwen bol\./);
     assert.match(out.text, /zazozon zel vowurol\./);
     assert.equal(
       out.text.includes(morphGlossLine("zazozon zel vowurol.", tables)),
@@ -254,7 +254,7 @@ describe("deliberately wrong examples", () => {
       examples.map((e) => [e.source, e.fixed]),
       [
         ["zazozon zol vowurol.", undefined],
-        ["zazozon zol vowurol ol buwen bel.", "struck out"],
+        ["zazozon zol vowurol ol bluwen bel.", "struck out"],
       ],
     );
   });
@@ -277,12 +277,12 @@ describe("deliberately wrong examples", () => {
     // The struck-out patch is forced past rewriteExample, so the writer's own skip is what holds it.
     const patches = rewrites.map(({ example, rewritten }) => ({
       example,
-      nextSource: example.fixed ? "zazozon zel vowurol ol buwen bol." : rewritten.nextSource,
+      nextSource: example.fixed ? "zazozon zel vowurol ol bluwen bol." : rewritten.nextSource,
     }));
     const out = rewriteMarkdownSpans(page, patches, tables);
     assert.deepEqual(out.parseErrors, []);
     assert.match(out.text, /^`zazozon zel vowurol\.`$/m);
-    assert.match(out.text, /~~`zazozon zol vowurol ol buwen bel\.`~~/);
+    assert.match(out.text, /~~`zazozon zol vowurol ol bluwen bel\.`~~/);
     assert.match(out.text, /<!-- lint: fragment --> `zazozon zol buwen`/);
     assert.equal(out.text.includes("zel vowurol ol"), false);
   });

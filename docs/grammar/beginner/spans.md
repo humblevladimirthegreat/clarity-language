@@ -327,9 +327,9 @@ A `w(…)` aside narrows the comment to the one word after it. Put *so Azozon sa
 
 An `h(…)` aside adds a side detail of the action (how, where, when), as an adverb would, where `th(…)` adds a remark about the whole claim (what goes with it, why you say it). Here it says where the walking happens:
 
-> `zazozon vowurol h(al babahal).`
+> `zazozon vowurol h(al blabahal).`
 >
-> z-Azozon | v-walk | h-ASIDE[in | b-bank]
+> z-Azozon | v-walk | h-ASIDE[in | bl-bank]
 >
 > "Azozon walks (in a bank)."
 

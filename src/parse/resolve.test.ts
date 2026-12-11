@@ -727,6 +727,6 @@ describe("resolve — asides (spans.md#asides-th)", () => {
 
   it("lets nothing out of an aside", () => {
     assert.deepEqual(asideOf("zazozon vowurol th(zalazun vezuvel). zalazur vehohel.").outer, ["zalazur→-"]);
-    assert.throws(() => parseText("zazozon vowurol th(zalazun vehohel el bohahal). zerxual vezuvel."), /needs a landmark in play/);
+    assert.throws(() => parseText("zazozon vowurol th(zalazun vehohel el blohahal). zerxual vezuvel."), /needs a landmark in play/);
   });
 });

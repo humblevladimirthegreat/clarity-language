@@ -44,7 +44,7 @@ export const grammar = {
       id: "token.hookHosting",
       shape: "partner",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "With a `/b/` word right after it, even the stand-in `barl`, it is an extra-noun hook instead." },
@@ -128,16 +128,32 @@ export const grammar = {
       ],
       accept: ["zazozon vowurol ul blarl zalazun vezuvel.", "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
       reject: [
-        "zazozon vowurol al barl zalazun vezuvel.",
-        "zazozon vowurol el barl zalazun vezuvel.",
-        "zazozon vowurol uom barl zalazun vezuvel.",
-        "zazozon vowurol ul berl zalazun vezuvel.",
-        "al barl zalazun vezuvel.",
+        "zazozon vowurol al blarl zalazun vezuvel.",
+        "zazozon vowurol el blarl zalazun vezuvel.",
+        "zazozon vowurol uom blarl zalazun vezuvel.",
+        "zazozon vowurol ul blerl zalazun vezuvel.",
+        "al blarl zalazun vezuvel.",
       ],
     },
-    // The extra-noun job: a hook with a `/b/` right after it, where the unit before is not a `/b/` (or ends in a
-    // landmark, which the hook then describes). `hookJob` (hook-jobs.ts) picks the job, first match wins; the order
-    // has no field, so the predicate names the code.
+    // A hook + a plain `/b/` that is no between-pair (the job `plainLandmark`, `hookJob` in hook-jobs.ts), raised by
+    // `enforceUnitList` (enforce-structure.ts): a landmark is `bl-`, and a plain `/b/` is only the recipient.
+    {
+      id: "hookPlainLandmark",
+      shape: "placement",
+      rejection: "hookPlainLandmark",
+      slots: [{ kind: "hook", job: ["plainLandmark"] }],
+      reads: { class: "structure", classKey: "hookJob:plainLandmark", classAnchor: "hooks.md#extra-noun", classNote: "Rejected by enforce; never reaches a reading" },
+      status: "closed",
+      decision: "D-22",
+      advice: "Spell the landmark with `bl-` (`al blohahal`).",
+      message: "a hook's landmark is a bl- word (al blohahal); a plain /b/ after a hook is a recipient, which needs a recipient right before the hook",
+      messageAt: "hooks.md#extra-noun",
+      accept: [],
+      reject: ["zazozon vowurol al bohahal.", "zazozon al bohahal vowurol.", "zazozon vowurol al blohahal em buwen.", "zodozel om blazozon vezuvel ol bohahal."],
+    },
+    // The extra-noun job: a hook with a `bl-` landmark right after it, on the clause or, right after a noun, on that
+    // noun. `hookJob` (hook-jobs.ts) picks the job, first match wins; the order has no field, so the predicate names
+    // the code.
     {
       id: "sentence.hookUnit.ExtraNoun",
       shape: "placement",

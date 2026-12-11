@@ -98,19 +98,19 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 **Compare with:** ordinary `gehohel` is *chair* / *position* as a property, not *sitting*: the root's everyday sense is a chair, not an event, so it has no [in-progress](/predication#in-progress) reading. For *sitting*, use the role word `gwuzehohel`. [Restrictors](/restrictors) say when a *claim* counts (*never*, *only when it rains*), not which noun. Two hosted `/ɡ/` + `/b/` pairs on the *same* first noun still need another sentence ([complex chaining](/longer-chains#complex-chaining)).
 
 ### Stacked owners (*Azozon's dog's bone*) {#stacked-owners}
-<!-- Agent summary: Stacked possessives → one `om`, every owner in its `/b/`, closed by the route join `baol`. Nearest owner first: the first `/b/` uses the host, each later `/b/` keeps the one before it (`zobol om blodozel bazozon baol` = Azozon's dog's bone). Set join in the same slot (`bodozel bazozon bal`) = both use the bone directly. -->
+<!-- Agent summary: Stacked possessives → one `om`, every owner a `bl-` word, closed by the route join `baol`. Nearest owner first: the first `bl-` word uses the host, each later `bl-` word keeps the one before it (`zobol om blodozel blazozon baol` = Azozon's dog's bone). Set join in the same slot (`om blodozel blazozon bal`) = both use the bone directly. -->
 
 **Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`](/rank-joins#route-ao)
 
-When English stacks possessives, keep one **`om`** and list every owner in its `/b/`, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `/b/` uses the host (the noun right before `om`), and each later `/b/` keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
+When English stacks possessives, keep one **`om`** and list every owner as a `bl-` word, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `bl-` word uses the host (the noun right before `om`), and each later `bl-` word keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
 
-> `zobol om blodozel bazozon baol`
+> `zobol om blodozel blazozon baol`
 >
-> [z-bone | [used-by | [bl-dog | b-Azozon | b-in-order]]]
+> [z-bone | [used-by | [bl-dog | bl-Azozon | b-in-order]]]
 >
 > "Azozon's dog's bone"
 
-**Compare with:** a set join in the same slot (`bodozel bazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
+**Compare with:** a set join in the same slot (`om blodozel blazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
 
 ### *The day when …* {#day-when}
 <!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al blohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
