@@ -119,7 +119,7 @@ import {
   type StoryAudit,
   unblocks,
 } from "./lib/backlog.ts";
-import { CLOUD_OWNED, type Command } from "./lib/backlog-commands.ts";
+import { CLOUD_OWNED, type Command, HERE_OWNED } from "./lib/backlog-commands.ts";
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
@@ -151,6 +151,7 @@ import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, 
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { cloudIds, inCloud } from "./lib/run-story-cloud.ts";
+import { claimIds, claimOf } from "./lib/run-story-claim.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -462,11 +463,12 @@ function explainLines(pick: SlotPick): string[] {
 
 /**
  * The stories under way at `root`, as the runner counts them (`underWayNow`): the running runner's lock first, then
- * each story it would carry on, the held ones that wait off a slot, and the ones in the cloud; `all` lists every one.
+ * each story it would carry on, the held ones that wait off a slot, the ones in the cloud, and the ones claimed here;
+ * `all` lists every one.
  */
 function underWayAt(backlog: Backlog): UnderWay & { all: Story[] } {
   const lock = isRunning(backlog.root).running ? (readLock(backlog.root)?.stories ?? []) : [];
-  const now = underWayNow(backlog, lock, (s) => stateOf(backlog.root, s.id), new Set(cloudIds(backlog)));
+  const now = underWayNow(backlog, lock, (s) => stateOf(backlog.root, s.id), new Set(cloudIds(backlog)), new Set(claimIds(backlog)));
   return { ...now, all: allUnderWay(now) };
 }
 
@@ -811,13 +813,14 @@ function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who): st
  * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, and its record, adds its
  * line to its epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
- * A refill story takes `turnDownRefill`. A story in the cloud is refused whichever way, in the store's words, since its
- * session owns its run. Checks everything before it writes; `ledger` is the ledger page.
+ * A refill story takes `turnDownRefill`. A story in the cloud or claimed by an interactive session is refused whichever
+ * way, in the store's words, since its session owns its run. Checks everything before it writes; `ledger` is the ledger page.
  */
 function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
-  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: ${args.reverted && s.kind !== REFILL_KIND ? "turn-down --reverted" : "removed"} refused: ${CLOUD_OWNED}`);
+  const owned = inCloud(root, s.id) ? CLOUD_OWNED : claimOf(root, s.id) ? HERE_OWNED : null;
+  if (owned) throw new Error(`story ${s.id}: ${args.reverted && s.kind !== REFILL_KIND ? "turn-down --reverted" : "removed"} refused: ${owned}`);
   if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by);
   if (args.reverted) {
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
@@ -862,8 +865,9 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
   if (s.status === "done") throw new Error(`story \`${s.id}\` is done already`);
-  // The store refuses a story in the cloud; said here, in its words, before any file is written.
-  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: the story is in the cloud, and its session owns its run`);
+  // The store refuses a story in the cloud or claimed here; said here, in its words, before any file is written.
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: ${CLOUD_OWNED}`);
+  if (claimOf(root, s.id)) throw new Error(`story ${s.id}: marked-done refused: ${HERE_OWNED}`);
   if (isRunning(root).running && (readLock(root)?.stories ?? []).includes(s.id)) throw new Error(`story \`${s.id}\` is under way in the live runner: stop it first`);
   const from = `${STORIES_DIR}/${s.id}.md`;
   const to = `${DONE_STORIES_DIR}/${s.id}.md`;

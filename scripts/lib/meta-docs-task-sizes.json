@@ -41,9 +41,9 @@
     },
     "docs/meta/procedures/cloud-runs.md": {
       "(core)": 350,
-      "change-run-story": 1000,
+      "change-run-story": 1150,
       "handle-held-launch": 1650,
-      "launch-story": 1350,
+      "launch-story": 1450,
       "run-in-cloud": 950,
       "watch-and-land": 1850
     },

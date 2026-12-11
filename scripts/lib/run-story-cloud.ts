@@ -52,7 +52,7 @@ type CloudRecord = StoryRecord & { cloud: Cloud };
  * The story records of `root`'s store, by id. A record that does not parse is left out, so one bad record hides no
  * other story; an error that is not a record's is thrown.
  */
-function storyRecords(root: Checkout): Record<string, StoryRecord> {
+export function storyRecords(root: Checkout): Record<string, StoryRecord> {
   const store = storeFor(root);
   try {
     return store.all().stories;

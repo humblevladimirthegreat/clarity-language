@@ -72,6 +72,15 @@ describe("underWayNow", () => {
     assert.deepEqual(ids(allUnderWay(inCloud)), ["s-finishing", "s-planned", "s-running", "s-todo"]);
   });
 
+  it("counts each open story an interactive session claimed under `here`, never in a slot, and drops a done one", () => {
+    const all = STORY_STATUSES.map((s) => `s-${s}`);
+    const claimed = underWayNow(backlog(), [], stateFrom(every(stopped())), new Set(), new Set(all));
+    assert.deepEqual(ids(claimed.here), ["s-finishing", "s-planned", "s-running", "s-todo"]);
+    assert.deepEqual(ids(claimed.inSlot), []);
+    assert.deepEqual(claimed.cloud, []);
+    assert.deepEqual(ids(allUnderWay(claimed)), ["s-finishing", "s-planned", "s-running", "s-todo"]);
+  });
+
   it("holds a story of each open status off a slot while it waits for one in the lock, and never a done one", () => {
     const b = backlog();
     b.stories.push(story("s-holder", "running"));

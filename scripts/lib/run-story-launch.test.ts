@@ -10,7 +10,7 @@ import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
-import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
+import { seedCloud, seedHere, seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./git-run.ts";
 import { cloudOf } from "./run-story-cloud.ts";
@@ -145,6 +145,32 @@ describe("run-story launch checks", () => {
     const w = fakes();
     assert.equal(await launch(root, launchArgs("a"), w.deps), 0);
     assert.deepEqual(w.fires, ["a"]);
+  });
+
+  it("refuses a claimed story, and holds a same-epic sibling's launch while the claim stands", () => {
+    stories(inEpic("a", { status: "running" }), inEpic("b"));
+    seedHere(root, "a");
+    const backlog = loadBacklog(root, new Date());
+    assert.deepEqual(launchBlock(root, backlog, "a"), { refuse: "a is claimed by an interactive session already" });
+    assert.deepEqual(launchBlock(root, backlog, "b"), { hold: { why: "same epic as a", by: ["a"] } });
+  });
+
+  it("launches a released claim's story from its local run/<id>, pushing the branch with its handoff", async () => {
+    stories(lone("x", { status: "running" }));
+    assert.deepEqual(launchBlock(root, loadBacklog(root, new Date()), "x"), { refuse: "status running" });
+    // The temp checkout's `.git` is an empty folder: made a repo here, with one commit for the branch.
+    for (const args of [["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base"], ["branch", "run/x"]]) {
+      const r = realGit(root, ...args);
+      assert.equal(r.ok, true, r.out);
+    }
+    assert.equal(launchBlock(root, loadBacklog(root, new Date()), "x"), null);
+    const w = fakes();
+    const fake = w.deps.git;
+    w.deps.git = (cwd, ...args) => (args[0] === "for-each-ref" && args.at(-1) === "refs/heads/run/x" ? { ok: true, out: "abc1234\n" } : fake(cwd, ...args));
+    assert.equal(await launch(root, launchArgs("x"), w.deps), 0);
+    // The branch commit is built on the local tip: `pushBranchFiles` reads its base first.
+    assert.ok(w.gitCalls.some((c) => c[0] === "rev-parse" && c.at(-1) === "abc1234^{commit}"), JSON.stringify(w.gitCalls));
+    assert.deepEqual(w.fires, ["x"]);
   });
 
   it("refuses a refill, marked cloud-safe or not, naming the refill", () => {

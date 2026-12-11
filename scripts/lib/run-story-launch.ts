@@ -12,7 +12,9 @@
 // process watches a story is its pid file's to say (tmp/state/queues/cloud/<id>.watcher, never in git). `--again` fires
 // a new session on a story whose session was lost or whose held launch stopped: the record as the store holds it now
 // goes onto the branch first, and a watcher is started only when none is alive. The cancel takes a story that never
-// fired out of the cloud (`cloud-ended`) and ends its watcher's process group.
+// fired out of the cloud (`cloud-ended`) and ends its watcher's process group. A claimed story (`run-story <id> --here`)
+// counts as under way for the slot checks and is never launched; a released claim's story, past `todo` with its
+// handoff on the local `run/<id>`, launches from that branch, which the launch pushes.
 import { spawn } from "node:child_process";
 import { appendFileSync, closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -28,7 +30,9 @@ import { runBranch, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
 import type { GitResult, GitRun } from "./git-run.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
+import { claimIds, claimOf } from "./run-story-claim.ts";
 import { cloudHeldBy, cloudIds, cloudOf, isHeld } from "./run-story-cloud.ts";
+import { git as gitRun } from "./git-run.ts";
 import type { FireResult, Routine } from "./run-story-fire.ts";
 import { cloudLogPath, landingLive, liveWatchers, removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
@@ -106,20 +110,23 @@ function liveWatcher(root: Checkout, id: string): number | null {
   return liveWatchers(root).find((w) => w.id === id)?.pid ?? null;
 }
 
+/** The stories in the running runner's lock at `root`; none while no runner runs. */
+const lockOf = (root: Checkout): string[] => (isRunning(root).running ? (readLock(root)?.stories ?? []) : []);
+
 /**
  * The stories under way beside `candidate`, in backlog order, as the runner counts them (`underWayNow` in
  * backlog-queue.ts): the running runner's (its lock's), each other story it would carry on when it starts again, each
- * held story that waits off a slot (at `todo` or past it), and every story not done that is in the cloud, held
- * launches included; less each story whose held launch waits for `candidate` (`exceptCloudHolders`), and less
- * `candidate` itself. So a launch's hold lifts exactly when the runner would let the story start
- * (docs/meta/procedures/cloud-runs.md#a-held-launch).
+ * held story that waits off a slot (at `todo` or past it), every story not done that is in the cloud, held
+ * launches included, and every one claimed by an interactive session; less each story whose held launch waits for
+ * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
+ * would let the story start (docs/meta/procedures/cloud-runs.md#a-held-launch). An interactive claim's slot checks
+ * (`run-story --here`) read the same list.
  */
-function underWay(root: Checkout, backlog: Backlog, candidate: Story): Story[] {
-  const lock = isRunning(root).running ? (readLock(root)?.stories ?? []) : [];
-  // A done story still marked as in the cloud (a landing that never ended it) holds nothing back: `underWayNow` counts
-  // open stories only, as `pick` does.
-  const cloud = new Set(cloudIds(backlog));
-  const ids = new Set(allUnderWay(underWayNow(backlog, lock, (s) => stateOf(root, s.id), cloud)).map((s) => s.id));
+export function underWayBeside(root: Checkout, backlog: Backlog, candidate: Story): Story[] {
+  // A done story still marked as in the cloud or claimed (a landing that never ended it) holds nothing back:
+  // `underWayNow` counts open stories only, as `pick` does.
+  const u = underWayNow(backlog, lockOf(root), (s) => stateOf(root, s.id), new Set(cloudIds(backlog)), new Set(claimIds(backlog)));
+  const ids = new Set(allUnderWay(u).map((s) => s.id));
   ids.delete(candidate.id);
   const stories = backlog.stories.filter((s) => ids.has(s.id));
   return exceptCloudHolders(stories, cloudHeldBy(backlog), candidate);
@@ -131,32 +138,61 @@ function underWay(root: Checkout, backlog: Backlog, candidate: Story): Story[] {
  */
 export type LaunchBlock = { refuse: string } | { hold: { why: string; by: string[] } } | null;
 
+/** The tip of the local `run/<id>` at `root`, or null when there is no such branch. */
+function localTip(root: Checkout, id: string, git: GitRun = gitRun): string | null {
+  const r = git(root, "for-each-ref", "--format=%(objectname)", `refs/heads/${runBranch(id)}`);
+  return r.ok && /^[0-9a-f]{7,}$/.test(r.out.trim()) ? r.out.trim() : null;
+}
+
 /**
- * Why story `id` may not be launched in the cloud now. It refuses no such story, one done, a refill (its `kind` is
- * `REFILL_KIND`, even when marked cloud-safe), not marked cloud-safe
- * (`"cloud": true`), already in the cloud (or with `again`, not yet, or still held: a held launch with no stop), or not
- * ready (the `cloudReadiness` blocks: a missing priority does not hold it back, and with `again` neither does the
- * status the watcher's copy gave it); it holds one that `slotBlockers` keeps
- * back beside a story under way. With `ownHeld` (the watcher's check), the story's own held launch does not count as
- * already in the cloud. `backlog` is the backlog of `root`, whose store says which stories are in the cloud.
+ * Whether `story` carries on from its local `run/<id>`: past `todo`, with that branch, and not in the running runner's
+ * lock. A released claim leaves its story so (`run-story --here --release`), its handoff on the branch, as does a
+ * story the runner left at rest while it is not running.
  */
-export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: { again?: boolean; ownHeld?: boolean } = {}): LaunchBlock {
+function carriesOn(root: Checkout, story: Story): boolean {
+  return story.status !== "todo" && !lockOf(root).includes(story.id) && localTip(root, story.id) !== null;
+}
+
+/**
+ * What `launchBlock` checks for: a cloud launch (`again` for `--again`, `ownHeld` for the watcher's check of its own
+ * held launch), or an interactive claim (`here`, `run-story --here`).
+ */
+export type LaunchOptions = { again?: boolean; ownHeld?: boolean; here?: boolean };
+
+/**
+ * Why story `id` may not be launched in the cloud now, or, with `here`, claimed by an interactive session. It refuses
+ * no such story, one done, one claimed already, and for a launch a refill (its `kind` is `REFILL_KIND`, even when
+ * marked cloud-safe) or one not marked cloud-safe (`"cloud": true`); a claim checks neither. It refuses one already in
+ * the cloud (for a launch with `again`, one not there yet, or still held: a held launch with no stop), and one not
+ * ready (the `cloudReadiness` blocks: a missing priority does not hold it back, and neither does its status when it
+ * carries on from its local `run/<id>` (`carriesOn`) or, with `again`, the status the watcher's copy gave it). It holds
+ * one that `slotBlockers` keeps back beside a story under way; a claim reads the hold's stories as its refusal. With
+ * `ownHeld` (the watcher's check), the story's own held launch does not count as already in the cloud. `backlog` is
+ * the backlog of `root`, whose store says which stories are in the cloud and which are claimed.
+ */
+export function launchBlock(root: Checkout, backlog: Backlog, id: string, opts: LaunchOptions = {}): LaunchBlock {
   const again = opts.again ?? false;
+  const here = opts.here ?? false;
   const story = backlog.stories.find((s) => s.id === id);
   if (!story) return { refuse: `no story ${id}` };
   if (story.status === "done") return { refuse: `${id} is done` };
-  if (story.kind === REFILL_KIND) return { refuse: `${id}: a refill never runs in the cloud` };
-  if (story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
+  if (claimOf(root, id) !== null) return { refuse: `${id} is claimed by an interactive session already` };
+  if (!here && story.kind === REFILL_KIND) return { refuse: `${id}: a refill never runs in the cloud` };
+  if (!here && story.cloud !== true) return { refuse: `${id} is not marked cloud-safe ("cloud": true in its frontmatter)` };
   const cloud = cloudOf(root, id);
+  if (here && cloud) return { refuse: `${id} is in the cloud` };
   const own = cloud !== null && opts.ownHeld === true && cloud.held !== undefined;
   if (cloud && !again && !own) return { refuse: `${id} is already in the cloud` };
   if (!cloud && again) return { refuse: `${id} has no cloud entry in the store: launch without --again` };
   if (cloud && again && isHeld(cloud)) return { refuse: `${id} is still held` };
   const ready = cloudReadiness(backlog, story);
-  // The watcher's copy puts the branch's status in the store, so `--again` on a story in the cloud passes over it.
-  const blocks = ready.ready ? [] : ready.blocks.filter((b) => !(cloud && again && b.startsWith("status ")));
+  // The watcher's copy puts the branch's status in the store, so `--again` on a story in the cloud passes over it; a
+  // story that carries on from its local branch has its status from the run it carries on.
+  const passStatus = (cloud !== null && again) || (!ready.ready && carriesOn(root, story));
+  const blocks = ready.ready ? [] : ready.blocks.filter((b) => !(passStatus && b.startsWith("status ")));
   if (blocks.length) return { refuse: blocks.join("; ") };
-  const blockers = slotBlockers(backlog, story, underWay(root, backlog, story));
+  if (lockOf(root).includes(id)) return { refuse: `${id} is under way in the runner` };
+  const blockers = slotBlockers(backlog, story, underWayBeside(root, backlog, story));
   return blockers === null ? null : { hold: blockers };
 }
 
@@ -223,8 +259,9 @@ export type FireOutcome = { ok: true; url: string } | { ok: false; why: string; 
 
 /**
  * Pushes story `id`'s record, as the store of `root` holds it now, to `run/<id>` on `origin` as the branch's record
- * file (`branchFileText`): one commit on `main` when `origin` has no such branch, else on the branch's tip, read first
- * since a push onto a stale tip is refused. So the session that is fired next opens the store's own record, with any
+ * file (`branchFileText`): one commit on `main` when neither `origin` nor the checkout has such a branch, else on the
+ * branch's tip, read first since a push onto a stale tip is refused; on the local `run/<id>` when `origin` has none or
+ * its tip is behind the local one (a released claim's branch, with its handoff). So the session that is fired next opens the store's own record, with any
  * answer given since the branch was last copied. Null, or why nothing was pushed.
  */
 function seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | null {
@@ -238,6 +275,10 @@ function seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | 
   // A branch whose tip holds no record file (a session's last consolidation removed it) is built on all the same.
   else if (branch.missing === "file" && branch.tip !== null) base = branch.tip;
   else return branch.why;
+  // A local `run/<id>` that `origin` lacks, or that is ahead of it (a released claim's, with its handoff), goes out
+  // with the record on top, so the session carries on from it.
+  const local = localTip(root, id, git);
+  if (local !== null && (base === "main" || (local !== base && git(root, "merge-base", "--is-ancestor", base, local).ok))) base = local;
   const pushed = pushBranchFiles(git, root, { id, base, files: [{ path: file, text: branchFileText(id, record) }], message: `${id}: the record at the launch` });
   return pushed.ok ? null : pushed.why;
 }
