@@ -4,15 +4,15 @@
 // pushes `main` and deletes the branch on `origin`. Each step it ends, a stop it meets and its end are cloud commands,
 // sent to the store as `watcher`. Everything outside this file comes in through `WatchDeps`, so tests need no network.
 
-import { relative } from "node:path";
+import { relative, sep } from "node:path";
 
 import { blockers } from "./backlog-blockers.ts";
 import type { Command } from "./backlog-commands.ts";
-import type { LandingStep } from "./backlog-record.ts";
+import type { LandingStep, StoryRecord } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
-import { runBranch, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
+import { runBranch, runLogFile, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./git-run.ts";
 import { runOf } from "./run-queue-store.ts";
@@ -103,7 +103,7 @@ export function removeRunState(cwd: RunCheckout, id: string, git: WatchDeps["git
 /**
  * Lands story `id` from its record in the backlog's store, which its watcher's copies of `run/<id>` keep current
  * (docs/meta/procedures/cloud-runs.md#the-watcher-and-the-landing): refuses (exit 2) unless the record says `finishing` with no stop; else
- * the run worktree from `origin/run/<id>`, the branch's run-state folder removed there (`removeRunState`), the
+ * the run worktree from the tip of `run/<id>` the record copied, the branch's run-state folder removed there (`removeRunState`), the
  * runner's `merge`, `git push origin main`, the branch deleted on `origin` and the story taken out of the cloud
  * (`cloud-ended`): exit 0. A merge that stops has recorded its stop in the story's lifecycle as the runner's does;
  * it, or a refused push of `main` (the merge stays on the local `main`), is recorded as the watcher's stop
@@ -123,7 +123,7 @@ export async function landStory(root: Checkout, id: string, deps: WatchDeps): Pr
   return land(root, id, deps, false);
 }
 
-/** `landStory`; with `copy`, the branch's tip is copied into the record first (`copyTip`), inside the landing lock. */
+/** `landStory`; with `copy`, the branch's tip is copied into the record first (`copyForLanding`), inside the landing lock. */
 async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean): Promise<number> {
   const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
   if (!lock.ok) {
@@ -141,7 +141,7 @@ async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean):
     else {
       // Only a landing that still merges copies: once main holds the merge, the branch's run is over, and its
       // `finishing` must not replace the record's `done`.
-      const code = (copy ? copyTip(root, id, deps) : null) ?? (await mergeBranch(root, id, deps));
+      const code = (copy ? copyForLanding(root, id, deps) : null) ?? (await mergeBranch(root, id, deps));
       if (code !== null) return code;
       recordLanding(root, id, "merged");
     }
@@ -234,38 +234,93 @@ function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: Landin
 }
 
 /**
- * Copies the tip of `run/<id>` on `origin` into story `id`'s record, as its watcher does at each new tip: fetches the
- * branch, reads its record file there (`runRecordFile`) and sends `cloud-copied` as `watcher`; a tip the record holds
- * already is not copied again. Null once the record is at the branch's tip; else the landing's exit code: 2 for a
- * story that is not in the cloud or a branch that does not read, which a later fetch may mend, and 3, with the stop
- * recorded, for a tip that holds no record file or one no runner can read.
+ * What copying a branch's tip came to: the tip and the story's record after it, with `fresh` false when the store held
+ * that tip already, and `lines` the session's log lines new since the tip copied before (`newLogLines`; none when not
+ * fresh); `retry`, when git failed in a way a later poll may mend; or `stop`, when the tip is one no watcher can copy,
+ * with the problem.
  */
-function copyTip(root: Checkout, id: string, deps: WatchDeps): number | null {
-  const cloud = cloudOf(root, id);
-  if (cloud === null) {
+export type TipCopy = { tip: string; record: StoryRecord; fresh: boolean; lines: string[] } | { retry: string } | { stop: string };
+
+/**
+ * Copies the tip of `run/<id>` on `origin` into the store of `root`: fetches the branch, reads the story's record
+ * file there and sends its lifecycle as `cloud-copied`, which also remembers the tip. A tip that holds no record
+ * file, a file that is no record of the story, and a copy the store refuses are each a `stop`: every tip a session
+ * pushes holds a readable file, so such a tip is not one to wait on. A tip the store holds already changes nothing.
+ * The watcher copies each new tip with it, and a landing by hand (`copyForLanding`) before its merge; both log the
+ * session's new log lines it returns.
+ */
+export function copyTip(root: Checkout, id: string, deps: WatchDeps): TipCopy {
+  const file = runRecordFile(root, id);
+  const before = cloudOf(root, id)?.tip;
+  const read = readBranchFile(deps.git, root, id, file);
+  if (!read.ok) return read.missing === "file" ? { stop: read.why } : { retry: read.why };
+  if (read.tip === before) {
+    const held = storeFor(root).story(storyId(id));
+    if (held?.cloud) return { tip: read.tip, record: held, fresh: false, lines: [] };
+  }
+  const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
+  const parsed = recordOfBranchFile(read.text, id);
+  if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
+  const sent = storeFor(root).apply({ kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life }, "watcher");
+  const refusal = sent.ok ? null : sent.refusal;
+  const record = storeFor(root).story(storyId(id));
+  if (!record?.cloud) return { retry: `${id} is no longer in the cloud` };
+  if (refusal === null) return { tip: read.tip, record, fresh: true, lines: newLogLines(root, id, deps, read.tip, before) };
+  // Another process (the watcher, or a landing by hand) copied this tip between the read and the command.
+  if (record.cloud.tip === read.tip) return { tip: read.tip, record, fresh: false, lines: [] };
+  return { stop: `${at}: the store refused its record: ${refusal}` };
+}
+
+/**
+ * The lines of the session's log on `run/<id>` at `tip` that came after the log at `before`, the tip copied before
+ * it. The session appends to that file and keeps its last lines, so the log at `tip` starts with the end of the one
+ * before: the new lines are those after that shared part, and all of them when nothing of the earlier log is left,
+ * when there was no tip before, or when that tip's log cannot be read. No lines when `tip` holds no log. Nothing is
+ * fetched: `tip` was, by the copy.
+ */
+function newLogLines(root: Checkout, id: string, deps: WatchDeps, tip: string, before: string | undefined): string[] {
+  const path = relative(root, runLogFile(root, id)).split(sep).join("/");
+  const linesAt = (commit: string): string[] => {
+    const shown = deps.gitRaw(root, "show", `${commit}:${path}`);
+    return shown.ok ? shown.out.split("\n").filter((line) => line !== "") : [];
+  };
+  const now = linesAt(tip);
+  const had = before === undefined ? [] : linesAt(before);
+  for (let dropped = 0; dropped < had.length; dropped++) {
+    const kept = had.length - dropped;
+    if (kept <= now.length && had.slice(dropped).every((line, i) => now[i] === line)) return now.slice(kept);
+  }
+  return now;
+}
+
+/**
+ * Copies the tip of `run/<id>` on `origin` into story `id`'s record before a landing by hand merges it, as its watcher
+ * does at each new tip (`copyTip`), and logs the session's new log lines and the copy as the watcher does. Null once
+ * the record is at the branch's tip; else the landing's exit code: 2 for a story that is not in the cloud or a branch
+ * that does not read, which a later fetch may mend, and 3, with the stop recorded, for a tip that holds no record
+ * file, one no runner can read, or one the store refuses.
+ */
+function copyForLanding(root: Checkout, id: string, deps: WatchDeps): number | null {
+  if (cloudOf(root, id) === null) {
     deps.log(`watch: ${id} not landed: the story is not in the cloud`);
     return 2;
   }
-  const read = readBranchFile(deps.git, root, id, runRecordFile(root, id));
-  if (!read.ok) {
-    if (read.missing === "file") return failed(root, id, deps, read.why);
-    deps.log(`watch: ${id} not landed: ${read.why}`);
+  const copy = copyTip(root, id, deps);
+  if ("retry" in copy) {
+    deps.log(`watch: ${id} not landed: ${copy.retry}`);
     return 2;
   }
-  if (read.tip === cloud.tip) return null;
-  const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
-  const branch = recordOfBranchFile(read.text, id);
-  if (!branch.ok) return failed(root, id, deps, `${at}: ${branch.problem}`);
-  const copied = storeFor(root).apply({ kind: "cloud-copied", id, tip: read.tip, life: branch.record.life }, "watcher");
-  if (!copied.ok) return failed(root, id, deps, `${at} was not copied: ${copied.refusal}`);
-  deps.log(`watch: ${id} copied ${at}: ${branch.record.life.status}`);
+  if ("stop" in copy) return failed(root, id, deps, copy.stop);
+  for (const line of copy.lines) deps.log(`watch: ${id} cloud: ${line}`);
+  if (copy.fresh) deps.log(`watch: ${id} copied origin/${runBranch(id)} at ${copy.tip.slice(0, 12)}: ${copy.record.life.status}`);
   return null;
 }
 
 /**
  * The landing's merge, of story `id`'s run as its record holds it: refuses (exit 2) unless the story is in the cloud
  * and its record says `finishing` with no stop and no park among its blockers (`blockers`); else the step recorded as
- * begun (`beginStep`), the run worktree from the branch, its run-state folder removed there and the runner's `merge`,
+ * begun (`beginStep`), the run worktree from the tip the record copied (`cloud.tip`; none refuses, exit 2), its
+ * run-state folder removed there and the runner's `merge`,
  * a stop of which is recorded (exit 3). Null once merged.
  */
 async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
@@ -285,11 +340,16 @@ async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     else continue;
     return 2;
   }
-  deps.log(`watch: ${id} landing ${runBranch(id)}${cloud.tip === undefined ? "" : ` at ${cloud.tip.slice(0, 12)}`}`);
+  // The landing merges the tip the record copied, the run it checked; a push after that copy is the next landing's.
+  if (cloud.tip === undefined) {
+    deps.log(`watch: ${id} not landed: its record holds no copied tip of ${runBranch(id)}; a copy of the branch comes first`);
+    return 2;
+  }
+  deps.log(`watch: ${id} landing ${runBranch(id)} at ${cloud.tip.slice(0, 12)}`);
   const begun = beginStep(root, id, deps, "merged");
   if (begun !== null) return failed(root, id, deps, begun);
-  const made = deps.makeWorktree(id, `origin/${runBranch(id)}`);
-  if (!made.ok) return failed(root, id, deps, `the run worktree from origin/${runBranch(id)} was not added: ${made.out}`);
+  const made = deps.makeWorktree(id, cloud.tip);
+  if (!made.ok) return failed(root, id, deps, `the run worktree from ${runBranch(id)} at ${cloud.tip.slice(0, 12)} was not added: ${made.out}`);
   const cleared = removeRunState(deps.worktree(id), id, deps.gitRaw);
   if (!cleared.ok) return failed(root, id, deps, cleared.out);
   deps.log(`watch: ${id} ${cleared.out}`);

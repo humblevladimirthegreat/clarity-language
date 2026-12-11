@@ -116,6 +116,11 @@ export type WatchWorld = {
  * The landing's pid is `pid` (777 by default).
  * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
  *
+ * Git answers from what the test merged and pushed, as a real repo would: `merge-base --is-ancestor A main` holds only
+ * for a commit the fake's `merge` merged (the start its run worktree was made from) and `A B` for `A` = `B`;
+ * `ls-remote` of `origin`'s `main` names `main` once a push of `main` went through, and of `run/<id>` the run tip
+ * until a push deletes the branch. A `fetch` of `run/<id>` fetches the run tip; any other `fetch` leaves it as it was.
+ *
  * The record file and the log of a branch (`docs/plans/run-state/<id>/record.json` and `cloud.log`) are served by
  * tip: `show <commit>:<path>` of either reads `files` at that commit, or at the tip fetched last when the commit is
  * named `origin/run/<id>`. A tip with no entry in `files` holds the record file of its `branches` entry and no log
@@ -147,6 +152,11 @@ export function watchFakes(o: {
   let polls = 0;
   let pauses = 0;
   let fetched: string | null = null;
+  /** What the test merged into `main` (each merged run worktree's start), and what it pushed to `origin`. */
+  const inMain = new Set<string>();
+  const madeFrom = new Map<string, string>();
+  let mainPushed = false;
+  let runDeleted = false;
   const current = () => o.tips[Math.min(polls - 1, o.tips.length - 1)] ?? null;
   /** The text of the branch file `path` at `tip`, or null when the tip does not hold it. */
   const branchFile = (tip: string | null, path: string): string | null => {
@@ -161,15 +171,23 @@ export function watchFakes(o: {
     gitCalls.push(args);
     const [cmd] = args;
     if (cmd === "ls-remote") {
+      if (o.lsRemote) {
+        polls++;
+        return o.lsRemote(args);
+      }
+      if (args[2] === "refs/heads/main") return { ok: true, out: mainPushed ? "main\trefs/heads/main" : "" };
       polls++;
-      if (o.lsRemote) return o.lsRemote(args);
-      const tip = current();
+      const tip = runDeleted ? null : current();
       return { ok: true, out: tip ? `${tip}\trefs/heads/run/w` : "" };
     }
+    if (cmd === "merge-base" && args[1] === "--is-ancestor") {
+      const [a, b] = [args[2]!, args[3]!];
+      return a === b || (b === "main" && inMain.has(a)) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
+    }
     if (cmd === "fetch") {
+      if (args[2]?.startsWith("run/") !== true) return { ok: true, out: "" };
       fetched = current() ?? o.tips.find((t) => t !== null) ?? null;
-      const lacks = fetched === null && args[2]?.startsWith("run/") === true;
-      return lacks ? { ok: false, out: `fatal: couldn't find remote ref ${args[2]}`, reason: "no-such-ref" } : { ok: true, out: "" };
+      return fetched === null ? { ok: false, out: `fatal: couldn't find remote ref ${args[2]}`, reason: "no-such-ref" } : { ok: true, out: "" };
     }
     if (cmd === "rev-parse") {
       const name = args.at(-1)!;
@@ -188,7 +206,11 @@ export function watchFakes(o: {
       return { ok: true, out: storyText(lone("w", { status: b.status })) };
     }
     if (cmd === "rev-list") return { ok: true, out: String(o.ahead ?? 0) };
-    if (cmd === "push" && args[2] === "main" && o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)", reason: "other" };
+    if (cmd === "push" && args[2] === "main") {
+      if (o.pushFails) return { ok: false, out: "! [rejected] main -> main (fetch first)", reason: "other" };
+      mainPushed = true;
+    }
+    if (cmd === "push" && args[2] === "--delete" && args[3]?.startsWith("run/")) runDeleted = true;
     if (cmd === "commit-tree") return { ok: true, out: FAKE_COMMIT };
     // The folder a branch commit was built in is real, under the OS temp folder: gone with its worktree.
     if (cmd === "worktree" && args[1] === "remove") {
@@ -206,11 +228,14 @@ export function watchFakes(o: {
     },
     makeWorktree: (id, start) => {
       worktrees.push(`${id} ${start}`);
+      madeFrom.set(id, start);
       return { ok: true, out: "" };
     },
     worktree: (id) => runCheckout(`/wt/${id}`),
     merge: async (story) => {
       merged.push(story);
+      const start = madeFrom.get(story.id);
+      if (start !== undefined) inMain.add(start);
       return (o.mergeFn ? await o.mergeFn(story) : null) ?? null;
     },
     pause: async () => {

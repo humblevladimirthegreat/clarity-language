@@ -14,19 +14,16 @@
 // its code has nothing in flight, so it starts itself again as a fresh process, once (`restartDecision` of
 // `run-story-restart.ts`), which the runner UI's server does too.
 import { spawn } from "node:child_process";
-import { relative, sep } from "node:path";
 import { loadBacklog } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { Command } from "./backlog-commands.ts";
 import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
-import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { formatPhase, runBranch, runLogFile, runRecordFile, storyId } from "./plan-paths.ts";
+import { formatPhase, runBranch, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
-import { readBranchFile } from "./run-story-branch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
-import { landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
+import { copyTip, landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
 import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
 import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./run-story-restart.ts";
@@ -141,57 +138,6 @@ async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promi
 }
 
 /**
- * What copying a branch's tip came to: the tip and the story's record after it, with `fresh` false when the store held
- * that tip already; `retry`, when git failed in a way a later poll may mend; or `stop`, when the tip is one no watcher
- * can copy, with the problem.
- */
-type TipCopy = { tip: string; record: StoryRecord; fresh: boolean } | { retry: string } | { stop: string };
-
-/**
- * Copies the tip of `run/<id>` on `origin` into the store of `root`: fetches the branch, reads the story's record
- * file there and sends its lifecycle as `cloud-copied`, which also remembers the tip. A tip that holds no record
- * file, a file that is no record of the story, and a copy the store refuses are each a `stop`: every tip a session
- * pushes holds a readable file, so such a tip is not one to wait on. A tip the store holds already changes nothing.
- */
-function copyTip(root: Checkout, id: string, git: WatchDeps["git"]): TipCopy {
-  const file = runRecordFile(root, id);
-  const read = readBranchFile(git, root, id, file);
-  if (!read.ok) return read.missing === "file" ? { stop: read.why } : { retry: read.why };
-  const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
-  const parsed = recordOfBranchFile(read.text, id);
-  if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
-  const refusal = send(root, { kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life });
-  const record = storeFor(root).story(storyId(id));
-  if (!record?.cloud) return { retry: `${id} is no longer in the cloud` };
-  if (refusal === null) return { tip: read.tip, record, fresh: true };
-  // Another process (a landing by hand) copied this tip between the poll's read and the command.
-  if (record.cloud.tip === read.tip) return { tip: read.tip, record, fresh: false };
-  return { stop: `${at}: the store refused its record: ${refusal}` };
-}
-
-/**
- * The lines of the session's log on `run/<id>` at `tip` that came after the log at `before`, the tip copied before
- * it. The session appends to that file and keeps its last lines, so the log at `tip` starts with the end of the one
- * before: the new lines are those after that shared part, and all of them when nothing of the earlier log is left,
- * when there was no tip before, or when that tip's log cannot be read. No lines when `tip` holds no log. Nothing is
- * fetched: `tip` was, by the copy.
- */
-function newLogLines(root: Checkout, id: string, deps: WatchDeps, tip: string, before: string | undefined): string[] {
-  const path = relative(root, runLogFile(root, id)).split(sep).join("/");
-  const linesAt = (commit: string): string[] => {
-    const shown = deps.gitRaw(root, "show", `${commit}:${path}`);
-    return shown.ok ? shown.out.split("\n").filter((line) => line !== "") : [];
-  };
-  const now = linesAt(tip);
-  const had = before === undefined ? [] : linesAt(before);
-  for (let dropped = 0; dropped < had.length; dropped++) {
-    const kept = had.length - dropped;
-    if (kept <= now.length && had.slice(dropped).every((line, i) => now[i] === line)) return now.slice(kept);
-  }
-  return now;
-}
-
-/**
  * The watcher of story `id`: writes its pid into the story's pid file, and removes it when it ends. A held launch it
  * fires first (`fireWhenClear`, which may end the watcher). Then every `pollMs` it runs
  * `git ls-remote origin refs/heads/run/<id>`. With no branch yet it waits, up to `FIRST_PUSH_MS` after the fire: past
@@ -278,7 +224,7 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     if (tip === cloud.tip) record = storeFor(root).story(storyId(id));
     else {
       // The store does not hold this tip: copy it. A watcher started again meets the tip it copied last, and reads nothing.
-      const copy = copyTip(root, id, deps.git);
+      const copy = copyTip(root, id, deps);
       if ("retry" in copy) {
         deps.log(`watch: ${id} ${copy.retry}`);
         continue;
@@ -288,7 +234,7 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
         deps.log(`watch: ${id} STOPPED: ${copy.stop}; session ${cloud.url}`);
         return 3;
       }
-      if (copy.fresh) for (const line of newLogLines(root, id, deps, copy.tip, cloud.tip)) deps.log(`watch: ${id} cloud: ${line}`);
+      for (const line of copy.lines) deps.log(`watch: ${id} cloud: ${line}`);
       tip = copy.tip;
       record = copy.record;
     }
