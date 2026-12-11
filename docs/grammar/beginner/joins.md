@@ -287,7 +287,7 @@ Objects and extra nouns list the same way: two `/d/` objects close with `dal`, a
 
 Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, because that word has another role.
 
-That is the **grouping rule**, the same for every join: a join takes every item back to the last fence, and a fence that an earlier join of the same role has already closed counts as one item. So a group always sits on the left.
+That is the **grouping rule**, the same for every join: a join takes every item back to the last fence. That fence is the start of the list, which is the start of the clause or a noun or verb of another role, or an earlier join of the same role. A fence that an earlier join has already closed counts as one item. So a group always sits on the left.
 
 > `zazozon vezuyol balazun bahelan bal.`
 >
@@ -295,7 +295,9 @@ That is the **grouping rule**, the same for every join: a join takes every item 
 >
 > "Azozon tells Alazun and Ahelan."
 
-Two verbs in one clause need the join even with other words between them. The same goes for nouns: each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause, so a second noun in a role that is already filled, with a noun or verb of another role between the two, is not a sentence. An `/h/` adverb or a `/th/` stance word between two nouns doesn't end their list. It is about the act or the whole claim, as it would be anywhere in the clause, so the join still takes the nouns on both sides of it:
+Two verbs in one clause need the join even with other words between them. The same goes for nouns, because each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause. So a second noun in a role that is already filled, with a noun or verb of another role between the two, is not a sentence.
+
+An `/h/` adverb or a `/th/` stance word between two nouns doesn't end their list. Such a word is about the act or the whole claim, as it would be anywhere in the clause, so the join still takes the nouns on both sides of it:
 
 > `zazozon hadurom zalazun zal vowurol.`
 >
@@ -305,11 +307,11 @@ Two verbs in one clause need the join even with other words between them. The sa
 
 Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them. A new subject with its own verb starts a new clause, after a period or an `x` join.
 
-So the role letters come in two kinds. The **role-filling** letters `z`, `d`, `b` and `v` fill a role once per clause, so their join is required, and it tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started.
+The role letters come in two kinds. The **role-filling** letters `z`, `d`, `b` and `v` fill a role once per clause, so their join is required. The once-per-clause limit also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started.
 
-The **stacking** letters `ɡ`, `h` and `th`, for adjectives, adverbs and stance words, are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. The row has to stand together: any other word between two of them ends it. A single word you deny is a list of one, and its join comes right after it.
+The **stacking** letters are `ɡ`, `h` and `th`, for adjectives, adverbs and stance words. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. The words of a row have to be side by side: any other word between two of them ends the row. A single word you deny is a list of one, and its join comes right after it.
 
-Each item keeps its own words on its **head side**, and a noun's head side is after it. So an adjective between two nouns stays on the earlier noun: `zodozel gerulol zogozel zal` is *a red dog and a cat*.
+The words that belong to one item go on one side of it, called its **head side**. For a noun that side is after it, so an adjective between two nouns stays on the earlier noun: `zodozel gerulol zogozel zal` is *a red dog and a cat*.
 
 ### Choice (`e`) {#choice-e}
 <a id="empty-allowed-om"></a>
@@ -879,7 +881,7 @@ To join two whole clauses (*Azozon walks and Alazun runs*), use a join that star
 >
 > "Azozon walks, or Alazun runs, or Ahelan sleeps: exactly one of the three."
 
-Clauses group by the same [grouping rule](#right-close) as every other join. Repeating the same join word keeps the list flat, as in the three clauses above. A different join word closes everything before it as one group. Change the second `xel` to `xal`, and the first two clauses become one group, with the third added to it:
+Clause joins follow the same [grouping rule](#right-close) as every other join. Repeating the same join word keeps the list flat, as in the three clauses above. A different join word closes everything before it as one group. Change the second `xel` to `xal`, and the first two clauses become one group, with the third added to it:
 
 > `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.`
 >

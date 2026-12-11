@@ -435,7 +435,7 @@ export const grammar = {
   prose: {
     judged: ["list-structure.md", "rank-joins.md", "set-joins.md"],
     noise: [
-      { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After whole clauses, adverbs or stance words it is nothing, since no word follows one of them to describe it.", why: "It restates which shared words the join rows admit; no row field states the general rule." },
+      { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After whole clauses, adverbs or stance words nothing is SHARED, since no word follows one of them to describe it.", why: "It restates which shared words the join rows admit; no row field states the general rule." },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With no items, it names the range that the join covers.", why: "It gives a reading; no form is ruled out." },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "With no items it names the range, so `zul gogozel` is *no cat*.", why: "It gives a reading; no form is ruled out." },
       { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "On `ua` the items are the ones left out, so a kind after it still names the range: `zodozel zual godozel` is *every dog but this one*.", why: "It gives a reading; no form is ruled out." },

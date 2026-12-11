@@ -526,7 +526,7 @@ A named citation is a hello (`azozon.`). Add mid-word `x` plus `a` / `e` / `o` /
 
 ### Grouping rule
 
-A join takes every item back to the last fence, and a fence an earlier join already closed counts as one item, so a group sits on the left. It holds for every join; a clause join differs only in sitting between its clauses.
+A join takes every item back to the last fence: the start of its list, or an earlier join of its role. A fence an earlier join already closed counts as one item, so a group sits on the left. It holds for every join. A clause join differs only in where it sits: between its clauses.
 
 [Joins](/joins#right-close)
 
@@ -930,7 +930,7 @@ Role letter + `w` + reach vowel + part consonant + pointer vowel + ending (`zwuz
 
 ### Role-filling / stacking
 
-The two kinds of role letter in a list. **Role-filling** `/z/` `/d/` `/b/` `/v/` fill a role once per clause, so their join is required and an `/h/` or `/th/` word between two items doesn't end the list. **Stacking** `/ɡ/` `/h/` `/th/` need no join, so a row of them must stand together and any other word ends it.
+The two kinds of role letter in a list. **Role-filling** `/z/` `/d/` `/b/` `/v/` fill a role once per clause, so their join is required and an `/h/` or `/th/` word between two items doesn't end the list. **Stacking** `/ɡ/` `/h/` `/th/` need no join, so the words of a row must be side by side, and any other word between two of them ends the row.
 
 [Joins](/joins#right-close)
 

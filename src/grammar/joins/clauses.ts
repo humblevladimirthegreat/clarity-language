@@ -307,9 +307,9 @@ export const grammar = {
   prose: {
     judged: ["joins.md", "clause-sequence.md"],
     noise: [
-      { anchor: "joins.md#right-close", quote: "That is the **grouping rule**, the same for every join: a join takes every item back to the last fence, and a fence that an earlier join of the same role has already closed counts as one item.", why: "It states the grouping the right-close list rows build; no row field counts fences, and no form is ruled out." },
+      { anchor: "joins.md#right-close", quote: "That is the **grouping rule**, the same for every join: a join takes every item back to the last fence.", why: "It states the grouping the right-close list rows build; no row field counts fences, and no form is ruled out." },
       { anchor: "joins.md#right-close", quote: "So a group always sits on the left.", why: "A consequence of the grouping rule; no form is ruled out." },
-      { anchor: "joins.md#clause-joins", quote: "Clauses group by the same [grouping rule](#right-close) as every other join.", why: "It points to the grouping rule; it states no rule of its own." },
+      { anchor: "joins.md#clause-joins", quote: "Clause joins follow the same [grouping rule](#right-close) as every other join.", why: "It points to the grouping rule; it states no rule of its own." },
       { anchor: "joins.md#joins", quote: "Sometimes you only care that the items belong together, with no ranking among them (*and*, *or*, *not*): that is a **set**.", why: "It names the set joins; no form is ruled out." },
       { anchor: "joins.md#everything-ua", quote: "A kind after it, on `/ɡ/`, gives you *every* member of that kind:", why: "It gives the reading of `ua` with a kind; no form is ruled out." },
       { anchor: "joins.md#everything-ua", quote: "When it comes after *every dog*, each dog can have its own cat, and when it comes first, it's one cat for all the dogs:", why: "It reads the pair of examples; it states no rule on forms." },

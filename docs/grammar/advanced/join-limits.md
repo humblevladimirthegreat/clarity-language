@@ -50,13 +50,13 @@ A join has at most two vowels. Which endings it can take depends on its role let
 | Role | Join endings | Notes |
 |-------|----------------|-------|
 | `/z/` `/d/` `/b/` | `-l` / `-m` / `-n` / `-r` (`-r` only on `a` / `o` / `e` / `u`), `-rx` | phrase lists; `-n` is a named package; `-rx` is an [unnamed group](/joins#unspecified-member-r-phrase) |
-| `/w/` | none | not a phrase list: a `/w/` word fills another letter's [`/w/` slot](/list-structure#respectively) |
+| `/w/` | none | not a phrase list: a `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join |
 | `/ɡ/` `/h/` | same series as restrictors allow | [restrictors](/more-occasions#defined-core-full); `-n` forms are [join-relations](/join-relations#join-relations) |
 | `/v/` | `-l` / `-m` / `-r` (`-r` only on `a` / `o` / `e` / `u`), each with `-x` | `-x` is one [shared act](/collectives#verbs-v); parallel `-n` forms are [list verbs](/list-verbs#list-verbs) |
 | `/th/` | `-l` / `-m` / `-r` (`-r` only on `a` / `o` / `e` / `u`, or on two vowels in a question) | [stance joins](/verb-and-stance-joins#stance-joins) on stance words (*not because…*) |
 | `/x/` | `-l` / `-m` / `-n` / `-r` (`-r` only on `a` / `o` / `e` / `u`) | between clauses, not after them ([clause joins](/joins#clause-joins)); forms: [Joins on verbs and stances](/verb-and-stance-joins#vp-clause-forms) |
 
-`/w/` has no join of its own: its words fill another letter's [`/w/` slot](/list-structure#respectively), right before the join word.
+`/w/` has no join of its own. A `/w/` word goes in the [`/w/` slot](/list-structure#respectively) of another letter's join, right before the join word.
 
 For the other rows, check three endings.
 
@@ -71,18 +71,18 @@ For word shape, see [phonology](/phonotactics#phonotactics).
 ### Constraints
 <!-- Agent summary: limits on every join = a trait legend (table) + the exceptions no trait predicts (list). Traits: grouping (a join takes every item back to the last fence; a closed fence counts as one item; groups sit on the left; a flat list has one join, after its last item; a list inside a list closes with its own join first; to group on the right, box the group: a scope island for phrases, `zodozel gerulol { gamezem gul } gal vowurol.`, a new sentence for clauses); role-filling `/z/` `/d/` `/b/` `/v/` (one list per role, join required, every item starts with the join's letter, an `/h/` or `/th/` word between items doesn't end the list, `zazozon hadurom zalazun zal vowurol.`) vs stacking `/ɡ/` `/h/` `/th/` (no join needed, a run must be adjacent; a `bl-` word stays with the `/ɡ/`, `/h/` or `/th/` word it completes); head side (an item's words go after a noun, before a verb: a modifier for one noun stays on it; an `/h/`, `/d/` or `/b/` word between two joined verbs goes with the later); SHARED (any word that could go with one item, written once after the join); reach and order (word-reach: a join reaches its own list, a `/th/` join its stance run; a binder join to the end of the sentence, the earlier covering the later). Exceptions: the clause join goes between its clauses; `-r` on one vowel only, except a stance join in a question (`thuar`); `-n` on `/x/` = sequence (`xan`); plain `zem` = optional and standalone `zuem` = anything offered; the SHARED exceptions (scale `/h/` after rank joins only, `/ɡ/` + `/b/` only for legal ownership, nothing after an adjective row); `wubam` only on an `a` join (`-l` / `-m`), `wohevem` only on `zoem` or a hooked join on `-m`; no single-item clause join; `xen` / `xaen` never start a sentence; standalone idioms `zael` all set, `zaol` any order, `zun` No, `zan` null; one scope island per clause, none nested. Other tools: verbs with their own words → `/v/` join; whole clauses → `/x/`; changing one item (*including*, *rather*, *instead*, *except*) → a hook between two phrases (`zuvayal ul zazozon`); several manner words under `/h/` `/w/` → no join, one after the other (`hadurom halozum`). No role letter (`al`, `am`) = a hook. *Because* / *if* = `/th/` + `blarl`. -->
 
-These limits apply to every join. Most of them follow from a few traits of the join's letter, and each trait is taught where you first met it. The table gathers them, and the list after it names what no trait predicts.
+These limits apply to every join. Most of them follow from a few traits of the join's letter, and each trait is taught on the page its row links to. The table gathers them, and the list after it names what no trait predicts.
 
 | Trait | What follows from it |
 |-------|----------------------|
-| [Grouping](/joins#right-close) | A join takes every item back to the last fence, and a fence already closed counts as one item, so a group sits on the left. A flat list has one join, after its last item, and a list inside a list closes with its own join first ([fence nesting](/list-structure#fence-nesting)). To group on the right, box the group: a [scope island](/scope-islands#scope-islands) for phrases, a new sentence for clauses. |
+| [Grouping](/joins#right-close) | A join takes every item back to the last fence: the start of its list, or an earlier join of its role. A fence already closed counts as one item, so a group sits on the left. A flat list has one join, after its last item, and a list inside a list closes with its own join first ([fence nesting](/list-structure#fence-nesting)). To group on the right, put the group in a [scope island](/scope-islands#scope-islands) (phrases) or in a new sentence (clauses). |
 | [Role-filling](/joins#right-close) (`/z/` `/d/` `/b/` `/v/`) | One list per role in a clause, so the join is required and every item starts with the join's letter. An `/h/` or `/th/` word between two items doesn't end the list. |
 | [Stacking](/joins#right-close) (`/ɡ/` `/h/` `/th/`) | A row needs no join, and any other word between two of its words ends it. A `bl-` word isn't an item: it stays with the `/ɡ/`, `/h/` or `/th/` word it completes. |
 | Head side ([nouns](/joins#right-close), [verbs](/verb-and-stance-joins#vp-clause-forms)) | An item's own words go after a noun and before a verb. A modifier for one noun stays on that noun, and an `/h/`, `/d/` or `/b/` word between two joined verbs goes with the later verb. |
 | [SHARED](/list-structure#a-word-for-the-whole-list) | Any word that could go with one item is written once, after the join, for every item. |
 | [Reach](/word-reach#reach-sizes) and [order](/word-reach#earlier-covers-later) | A join reaches its own list, and a `/th/` join the stance words right before it ([stance joins](/verb-and-stance-joins#stance-join-reach)). A binder join such as `zual` reaches to the end of its sentence, and the earlier covers the later. |
 
-So `zazozon hadurom zalazun zal vowurol.` is one list of two, *Azozon and Alazun walk hastily*: the role-filling list runs past the `/h/` word. In `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, the island boxes *not small*, so `gul` applies only to *small*.
+By the role-filling row, `zazozon hadurom zalazun zal vowurol.` is one list of two, *Azozon and Alazun walk hastily*: the `/h/` word between the two names doesn't end the list. In `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, the scope island, in braces, holds *not small*, so `gul` applies only to *small*.
 
 These limits don't follow from any trait, so learn them as they are:
 
@@ -97,7 +97,7 @@ These limits don't follow from any trait, so learn them as they are:
 9. Some standalone joins are fixed phrases: `zael` *all set*, `zaol` *any order*, `zun` *No*, `zan` *null* ([set joins](/set-joins#set-joins-with-one-item-or-none), [rank](/rank-joins#rank-single-standalone)).
 10. A clause has at most one scope island, and islands do not nest ([scope islands](/scope-islands#scope-islands)).
 
-Where a phrase join is the wrong tool, use another. To join verbs that each have their own words, use a `/v/` join, where an item is a verb with its words: `zazozon vowurol dahelan vayebel val.` is *Azozon walks and sees Ahelan.* Whole clauses take an `/x/` join between them.
+For some jobs a phrase join is the wrong word. To join verbs that each have their own words, use a `/v/` join, where an item is a verb with its words: `zazozon vowurol dahelan vayebel val.` is *Azozon walks and sees Ahelan.* Whole clauses take an `/x/` join between them.
 
 To change one item where it stands, as English does with *including*, *rather*, *instead* or *except*, put a hook between two phrases: `zuvayal ul zazozon` is *the family except Azozon*. Several manner words under `/h/` or `/w/` take no join. Write them one after the other, as in `hadurom halozum` (*hastily and quietly*).
 

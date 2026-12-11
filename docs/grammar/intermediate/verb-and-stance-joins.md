@@ -200,7 +200,7 @@ A hook with its `/b/`, the pair Ageben uses where English has a preposition and 
 >
 > "Azozon walks, and sleeps in the village."
 
-Words that every verb shares go in one of two places: after the join, or before the subject. After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it: these are the words that could go with one verb ([SHARED](list-structure.md#a-word-for-the-whole-list)). Compare popcorn between the verbs, where it is the object of *eat* alone, with popcorn after the join:
+Words that every verb shares go in one of two places: after the join, or before the subject. After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it. These are the words that could go with a single verb, which is the rule for any [SHARED](list-structure.md#a-word-for-the-whole-list) word. Compare popcorn between the verbs, where it is the object of *eat* alone, with popcorn after the join:
 
 > `zazozon vugudol dabedal vozedal val.`
 >

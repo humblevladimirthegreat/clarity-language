@@ -171,10 +171,10 @@ A plain `/ɡ/` after that SHARED pair describes its `/b/`. This is the rule from
 
 **Compare with:** a [sake word](/sakes) on `/ɡ/` already says the noun is yours, with no owner word: `guwathal` is *my … serves competence*.
 
-Two rules say what can be SHARED and what it says.
+Two rules say what can be SHARED and what a SHARED word says.
 
-1. **What can be SHARED:** any word that could go with one item, written once after the join instead of on each item. After nouns that is a `/ɡ/` word, or a hook and its `/b/` as above. After verbs it is a `/d/` object, a recipient `/b/` or an `/h/` adverb. After whole clauses, adverbs or stance words it is nothing, since no word follows one of them to describe it.
-2. **What it says:** with items, a SHARED word describes them or gives the scale they are compared on. With no items, it names the range that the join covers.
+1. What can be SHARED is any word that could go with one item. You write it once after the join instead of on each item. After nouns that is a `/ɡ/` word, or a hook and its `/b/` as above. After verbs it is a `/d/` object, a recipient `/b/` or an `/h/` adverb. After whole clauses, adverbs or stance words nothing is SHARED, since no word follows one of them to describe it.
+2. What a SHARED word says depends on whether the join has items. With items, it describes them or gives the scale they are compared on. With no items, it names the range that the join covers.
 
 What a SHARED `/ɡ/` says depends on the join before it, and the rows below fall into three groups. After an `a` join it's a property, of each item or (with `-x`) of the list as one unit. After `oe`, `o`, `uo` or `ao` it's the scale that the items are matched, ranked or sorted on. After `ua` or `ue` it's a kind or domain.
 
@@ -209,7 +209,7 @@ Three cases don't follow from the two rules:
 - A `/ɡ/` that hosts a `/b/` is SHARED only for legal ownership (`gegunum`, above). Plain *X's A and B* is `om` after the join.
 - Nothing is SHARED after a row of adjectives: after a `/ɡ/` join, the next `/ɡ/` is the next item.
 
-Any other `/h/` after a join is an ordinary adverb on the verb, as `hahunom` is after `zal` here:
+After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is after `zal` here:
 
 > `zazozon zalazun zal hahunom vowurol.`
 >
@@ -306,7 +306,7 @@ Two conditions hold wherever you use it:
 
 So both lists are *and*-lists, closed or open. Before a choice join such as `del`, `wubam` is an error.
 
-The spot right before a join word is a join's one **`/w/` slot**: a `/w/` word there sets how the join pairs or resolves its items, and it keeps the limits of its own host. `wubam` pairs two lists, on an `a` join on `-l` or `-m`. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`.
+The spot right before a join word is that join's one **`/w/` slot**. A `/w/` word there sets how the join pairs or resolves its items, and each `/w/` word has its own joins that it can go before. For `wubam`, which pairs two lists, that is an `a` join on `-l` or `-m`. `wubam` goes nowhere else, and no other `/w/` word goes before a join word except the unpicked marker `wohevem`, on the tie `zoem` or a hooked join on `-m`.
 
 The lists can be of different roles. A list of adjectives or verbs pairs with the subject list the same way: put `wubam` before the join word that closes it.
 
