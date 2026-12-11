@@ -413,14 +413,19 @@ export function buildGlossTree(parsed: ParseResult, words: LexWord[]): GlossNode
 
 /**
  * A `/th/` stance word or intention adverb between two joined verbs is the clause's, not an item's
- * (verb-and-stance-joins.md#vp-clause-forms), so it stands outside the verb list in the tree while its words sit
- * inside the list's span. Put its node back into the list's bracket between the two items it sits between, never inside
- * an item: `[v-walk | th-doubt | v-run | v-and]`.
+ * (verb-and-stance-joins.md#vp-clause-forms), and so is an `/h/` or `/th/` word, with its `bl-` word, between the
+ * items of a noun list (join-limits.md#constraints): it stands outside the list in the tree while its words sit inside
+ * the list's span. Put its node back into the list's bracket between the two items it sits between, never inside an
+ * item: `[v-walk | th-doubt | v-run | v-and]`, `[z-Azozon | h-haste | z-Alazun | z-and]`.
  */
 function tuckClaimWords(nodes: GlossNode[], words: LexWord[]): void {
   const claim = (node: GlossNode): boolean => {
     const idx = leaves(node);
-    return idx.length > 0 && idx.every((i) => words[i]!.pos === "th" || isClauseAdverb(words[i]!));
+    if (idx.length === 0) return false;
+    if (idx.every((i) => words[i]!.pos === "th" || isClauseAdverb(words[i]!))) return true;
+    // A floating `/h/` unit: the `/h/` word first, then only its own `/w/`, `/h/` and `bl-` words.
+    const head = words[Math.min(...idx)]!;
+    return head.pos === "h" && idx.every((i) => words[i]!.pos !== "v" && words[i]!.pos !== "z" && words[i]!.pos !== "d");
   };
   const span = (node: GlossNode): [number, number] => {
     const idx = leaves(node);

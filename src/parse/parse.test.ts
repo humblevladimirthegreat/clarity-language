@@ -821,9 +821,10 @@ describe("parse — comparatives.md bars", () => {
       assert.deepEqual(ranked?.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind)), ["thubom"], text);
       assert.ok(!units.some((u) => u.kind === "h"), text);
     }
-    // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out.
-    // Its two `/z/` phrases then stay apart, with `thubom` between them, which is no sentence (joins.md#right-close).
-    assert.throws(() => parseText("zul gogozel thubom zol guzemel"), /zul … zol.*joins\.md#right-close/);
+    // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out. `thubom` then floats, and the list runs
+    // past it (join-limits.md#constraints), so the empty `zul` fence opens a list, as without `thubom` (joins.md#right-close).
+    assert.throws(() => parseText("zul gogozel thubom zol guzemel"), /leftFence|zul: a join word closes its conjuncts/);
+    assert.throws(() => parseText("zul gogozel zol guzemel"), /leftFence|zul: a join word closes its conjuncts/);
   });
 
   it("reads an adjective after a bar's hosted /b/ as describing that noun, inside the fence", () => {

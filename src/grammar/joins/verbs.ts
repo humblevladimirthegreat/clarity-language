@@ -30,7 +30,7 @@ export const grammar = {
       prefer: { realize: "itemOrder" },
       status: "allowed",
       cite: [
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "One rule places every word: a word before a verb belongs to that verb." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "a word before a verb belongs to that verb." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An `/h/`, `/d/`, or `/b/` word, or a hook with its `/b/`, between two joined verbs belongs to the verb after it." },
         // A stance word or intention adverb among the items leaves them for the clause (verb-items.ts `liftClaimWords`).
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit" },
@@ -107,7 +107,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Words that every verb shares go in one of two places: after the join, or before the subject." },
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it" },
       ],
       accept: ["zazozon vowurol veruvol val hahunom.", "zazozon vugudol vozedal val dabedal.", "zalazun vezuyol varal val bazozon hahunom."],
       reject: [],
@@ -478,6 +478,7 @@ export const grammar = {
   prose: {
     judged: ["verb-and-stance-joins.md"],
     noise: [
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Nothing is SHARED after a clause (`/x/`) join, since no word could go with a whole clause, and each clause carries its own words.", why: "It restates that no clause-join row admits a shared word; no row field states the general rule." },
       { anchor: "verb-and-stance-joins.md#joins-on-verbs-and-stances", quote: "A stance join denies or weighs the grounds you give for a claim, or, with no grounds before it, says how to take the claim.", why: "It introduces the page; the rows of its H3s state the rules." },
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "You can read every word in the table below in three parts.", why: "It introduces the table; no form is ruled out." },
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "So `val` means the listed acts and no others, `vam` adds *and possibly more*, and `var` stands for an act you aren't naming (`zazozon var` *Azozon does something*).", why: "It gives the readings of the endings on `/v/`; no form is ruled out." },

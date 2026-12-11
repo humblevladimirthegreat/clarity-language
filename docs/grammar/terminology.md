@@ -524,11 +524,23 @@ A named citation is a hello (`azozon.`). Add mid-word `x` plus `a` / `e` / `o` /
 
 [Word endings](/word-endings#greeting) · [Conversation length](/conversation-length#conversation-length)
 
+### Grouping rule
+
+A join takes every item back to the last fence: the start of its list, or an earlier join of its role. A fence an earlier join already closed counts as one item, so a group sits on the left. It holds for every join. A clause join differs only in where it sits: between its clauses.
+
+[Joins](/joins#right-close)
+
 ### Hangs on
 
 A series hangs on a parent series or scale when it takes its letters and its leftover-logic or cell logic from that parent. Its slogans are its own. An ending series hangs on an [ending trait](#ending-traits-pinned-open-displaced-designated) or on the [content scale](#content-scale).
 
 [Vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants#endings)
+
+### Head side
+
+Where a list item's own words go: after a noun, before a verb. So an adjective between two nouns stays on the earlier one, and an adverb between two joined verbs goes with the later one.
+
+[Joins](/joins#right-close), [Joins on verbs and stances](/verb-and-stance-joins#vp-clause-forms)
 
 ### Holder
 
@@ -916,6 +928,12 @@ Role letter + `w` + reach vowel + part consonant + pointer vowel + ending (`zwuz
 
 [Pronouns](/pronouns#role-pointers)
 
+### Role-filling / stacking
+
+The two kinds of role letter in a list. **Role-filling** `/z/` `/d/` `/b/` `/v/` fill a role once per clause, so their join is required and an `/h/` or `/th/` word between two items doesn't end the list. **Stacking** `/ɡ/` `/h/` `/th/` need no join, so the words of a row must be side by side, and any other word between two of them ends the row.
+
+[Joins](/joins#right-close)
+
 ### Root tail
 
 The last two letters of a root: a consonant for the kind of thing and a vowel for its job. A memory aid only.
@@ -1139,6 +1157,12 @@ The fixed, optional pitch of each vowel: `u` high, `e` mid-high, `o` mid-low, `a
 A four-cell English map on `a` / `o` / `e` / `u`. The leftover-list map is the [join series](#join-series); other series hang on size or order, or on join. Ending series are the parallel on `-l` / `-m` / `-r` / `-n`: they have their own slogans and take their cell logic from an [ending trait](#ending-traits-pinned-open-displaced-designated) or the [content scale](#content-scale).
 
 [Joins](/joins#join-type-vowel-series), [vowels cheat sheet](/cheat-sheets/vowels), [consonants cheat sheet](/cheat-sheets/consonants#endings)
+
+### `/w/` slot
+
+The spot right before a join word, where a `/w/` word sets how the join pairs or resolves its items: `wubam` (*respectively*) or the unpicked marker `wohevem`.
+
+[What a list word reaches](/list-structure#respectively)
 
 ### Yes/no
 

@@ -247,7 +247,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
-      cite: { anchor: "joins.md#right-close", quote: "The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end." },
+      cite: { anchor: "joins.md#right-close", quote: "The join applies to every item right before it, back to the last fence, so a flat list needs only one join, at its end." },
       accept: ["zazozon dodozel dogozel dal vayebel."],
       reject: [],
     },
@@ -616,7 +616,8 @@ export const grammar = {
     },
     // Each of `/z/`, `/d/`, `/b/` and the verb phrase once per unit list (a clause's, an island's, a verb-list item's),
     // a unit right after a hook not counted unless the hook takes none (a point-back `-r`, a discourse hook) (`enforceOnePerRole`,
-    // enforce.ts). No field holds the hook exception.
+    // enforce.ts). No field holds the hook exception. A noun list runs across floating `/h/` and `/th/` words, which the
+    // build folds into one list before this check (`mergeFloatingJoins`, sentence-build.ts).
     {
       id: "joinlessRun",
       shape: "placement",
@@ -628,16 +629,27 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#right-close", quote: "Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone." },
         { anchor: "joins.md#right-close", quote: "A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started." },
-        { anchor: "joins.md#right-close", quote: "a second noun in a role that is already filled, with other words between the two, is not a sentence" },
+        { anchor: "joins.md#right-close", quote: "a second noun in a role that is already filled, with a noun or verb of another role between the two, is not a sentence" },
+        { anchor: "joins.md#right-close", quote: "An `/h/` adverb or a `/th/` stance word between two nouns doesn't end their list." },
+        { anchor: "join-limits.md#constraints", quote: "An `/h/` or `/th/` word between two items doesn't end the list." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after a hook with `-r` is still a second verb of the clause, so it still needs its join" },
       ],
-      accept: ["zazozon zalazun zal vowurol.", "zazozon vowurol veruvol val.", "zazozon ol balazun vezuyol ol bahelan."],
+      accept: [
+        "zazozon zalazun zal vowurol.",
+        "zazozon vowurol veruvol val.",
+        "zazozon ol balazun vezuyol ol bahelan.",
+        "zazozon hadurom zalazun zal vowurol.",
+        "zazozon dodozel thomam dogozel dal vayebel.",
+        "zazozon hadurom zalazun thomam zahelan zal vowurol.",
+      ],
       reject: [
         { text: "zazozon zalazun vowurol.", rejection: "joinlessRun" },
         { text: "zazozon vowurol veruvol.", rejection: "joinlessRun" },
         { text: "zazozon dodozel vayebel dogozel.", rejection: "joinlessRun" },
         { text: "zazozon vowurol zalazun.", rejection: "joinlessRun" },
         { text: "zazozon vowurol er veruvol.", rejection: "joinlessRun" },
+        { text: "zazozon dodozel zalazun zal vayebel.", rejection: "joinlessRun" },
+        { text: "zazozon hadurom zalazun vowurol.", rejection: "joinlessRun" },
       ],
     },
   ],
