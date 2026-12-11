@@ -198,7 +198,7 @@ Source: [hooks.md](/ranges#ranges), [sakes.md](/contrary-to#contrary-to-stance)
 - **open:** A named bounded set, or a named hook inside a word, has no job yet. Spellings: `zoxuan blohahal vezuvel.`, `zonxual blohahal vezuvel.`, `zoxarl blohahal vezuvel.`; parser: no word. Row `reserved.hookedJoin.nEnding`.
 <!-- /generated -->
 
-- **open:** a range of named landmarks (`al bX oel bY` as *in everything from X through Y*). A hook and a `/b/` right after a landmark are an extra noun on it, so `al bX oel bY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al burahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul bX oel bY`. A scope island cannot help: a hook is never a binder.
+- **open:** a range of named landmarks (`al blX oel blY` as *in everything from X through Y*). A hook and its `bl-` word right after a landmark are an extra noun on it, so `al blX oel blY` is *in X toward Y*, and no English job asks for more. A range on a landmark's number is read: `al blurahal g_3 oel g_5` is *in rooms 3 through 5* ([ranges of numbers](/ranges#number-ranges)). For *from X to Y* use `ul blX oel blY`. A scope island cannot help: a hook is never a binder.
 
 ## Hook compounds
 
