@@ -205,7 +205,7 @@ Write a citation in lowercase, a name included: the root, then the ending (`azoz
 
 A citation has no first letter, and in a sentence you add one for the word’s role. A [greeting](#greeting), your own name said as a hello or a goodbye, is the named citation followed by a period (`SELFn.`).
 
-The three endings on the same root `azozo`:
+The three endings of the [content scale](#named-n-beginner) on the same root `azozo`:
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |

@@ -102,7 +102,7 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 **Related form:** *not a dog* uses [negation `u`](/joins#negation-u) (`gul`): a join with the vowel `u` after one item denies that item, and here the item is the kind.
 
 ### The same, or basically the same {#identity-endings}
-<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed. `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same; bare `gorem` with no `bl-` label is not a sentence. Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
+<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l` pinned, `-m` open). `-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m` (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`; only *basically* → `-m`. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same; bare `gorem` with no `bl-` label is not a sentence. Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 form ore
@@ -122,6 +122,8 @@ To say two names pick out the same person, Beginner used `gorel` (*is the same a
 |--------|-----|---------|
 | `-l` | stand behind the match (closed) | *is* (the same as) |
 | `-m` | leave the match open | *same for our purposes* / *basically* |
+
+The two endings keep their [ending traits](/knowing#ending-traits): pinned `-l` is fixed and exact, and open `-m` is loose, the match approximate.
 
 These two sentences use the same two names. Watch the ending of the middle word:
 
