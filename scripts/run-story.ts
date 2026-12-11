@@ -113,7 +113,7 @@ export const cli = defineCli({
         "idle story, a held cloud launch, a refill or global story under way) with its state and the step that clears\n" +
         "it. Then make or keep the run worktree on `run/<id>`, sync its packages, do a refill's take-up commit, take a\n" +
         "window reading, write the record's `interactive` part with the session's id (`RUN_STORY_SESSION`, which the\n" +
-        "run-queue hook sets, else the newest transcript under ~/.claude/projects/<slug>/), move the story to its phase,\n" +
+        "run-queue hook sets; refused when it is unset or names no transcript of this repo), move the story to its phase,\n" +
         "and print the worktree's path",
     },
     status: {

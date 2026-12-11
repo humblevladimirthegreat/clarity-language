@@ -15,7 +15,7 @@ import type { MainCheckout } from "../lib/checkouts.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { COMMAND_REASON, CONTROL_REASON, decision, denial, SESSION_ENV, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -321,16 +321,36 @@ describe("deny-run-queue: interactive claims", () => {
     }
   });
 
-  it("allows a lone interactive call with RUN_STORY_SESSION set, and leaves a multi-segment one unchanged", () => {
+  it("allows a lone interactive call with RUN_STORY_SESSION set, and leaves a multi-segment own call unchanged", () => {
     const lone = decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --here", description: "d" } }, claimOf);
     assert.equal(lone.permissionDecision, "allow");
     assert.deepEqual(lone.updatedInput, { command: `${SESSION_ENV}='session_me' npm run run-story -- foo --here`, description: "d" });
     const quoted = decision({ session_id: "it's", tool_input: { command: "npm run run-story -- foo --here" } }, claimOf);
     assert.equal(quoted.updatedInput.command, `${SESSION_ENV}='it'\\''s' npm run run-story -- foo --here`);
-    assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --here 2>&1 | tail -5" } }, claimOf), null);
-    assert.equal(decision({ session_id: "session_me", tool_input: { command: "cd /x && npm run run-story -- foo --here" } }, claimOf), null);
+    assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --land 2>&1 | tail -5" } }, () => ({ sessions: ["session_me"] })), null);
     assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- --status" } }, claimOf), null);
     assert.equal(decision({ session_id: "session_me", tool_input: { command: "npm run run-story -- foo --cloud" } }, claimOf).permissionDecision, "deny");
+  });
+
+  it("denies a first claim or --again that is not the whole command, or that sets RUN_STORY_SESSION itself", () => {
+    const deny = (command: string) => decision({ session_id: "session_me", tool_input: { command } }, claimOf);
+    for (const command of [
+      "npm run run-story -- foo --here 2>&1 | tail -5",
+      "cd /x && npm run run-story -- foo --here",
+      "npm run -s run-story -- foo --here --again; echo done",
+      "npm run run-story -- foo --here --force 'the user said so' && true",
+      "export RUN_STORY_SESSION=other; npm run run-story -- foo --here",
+      "RUN_STORY_SESSION=other npm run run-story -- foo --here",
+      "env RUN_STORY_SESSION=other npm run run-story -- foo --here --again",
+    ]) {
+      const out = deny(command);
+      assert.equal(out?.permissionDecision, "deny", command);
+      assert.equal(out?.permissionDecisionReason, LONE_CLAIM_REASON, command);
+    }
+    assert.equal(claimNotAlone("npm run run-story -- foo --here"), false);
+    assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --land"), false);
+    assert.equal(claimNotAlone("cd /x && npm run run-story -- foo --here --stop"), false);
+    assert.equal(claimNotAlone("npm run run-story -- --status | head"), false);
   });
 
   it("reads the claim from the clone's store file when run as the hook", () => {

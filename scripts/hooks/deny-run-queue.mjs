@@ -23,8 +23,9 @@
  * when the part names the session. Any other flag beside `--here` or `--land` keeps the call denied. A store, record
  * or part that cannot be read counts as no claim. When such a call is the command's lone segment, the hook allows it
  * with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
- * session; a command of several segments that passes gets no decision, and `run-story` falls back to the newest
- * transcript.
+ * session. A first claim or `--again`, which record the session, is denied unless it is the whole command (no `cd`,
+ * pipe, redirect or other command beside it) and sets no `RUN_STORY_SESSION` of its own, so the hook's value is the
+ * only one a claim from a session can get; `run-story` refuses a claim with the variable unset.
  *
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
  * `node` or a runner) is denied, and so is any command whose text holds a URL to its write routes
@@ -246,6 +247,21 @@ export function storedClaim(cwd, id) {
 }
 
 /**
+ * True when a first claim or `--again` (the calls that record the session) shares its command with another segment,
+ * or sets `RUN_STORY_SESSION` itself: either way the hook's value would not be the one it records.
+ */
+export function claimNotAlone(command) {
+  const all = segments(command).filter((words) => words.length > 0);
+  return all.some((words) => {
+    const at = scriptWordIndex(words, "run-story");
+    if (at < 0) return false;
+    const call = storyCall(words.slice(at + 1).map(unquote));
+    if (call === null || call === "none" || call.claim === "own") return false;
+    return all.length > 1 || words.slice(0, at).some((word) => word.startsWith(`${SESSION_ENV}=`));
+  });
+}
+
+/**
  * True when a shell command runs `run-story` anywhere in it in a way the session may not: a launch, `--watch`,
  * `--cancel`, `--in-cloud` outside the cloud, and an interactive call (`storyCall`) the story's claim does not let
  * through. `session` is the calling session's id and `claimOf(id)` the story's `interactive` part or null; with the
@@ -331,6 +347,11 @@ export const SETTINGS_REASON =
   "edit, or the `npm run run-queue` command (`--stop`, `--reload`, or a launch flag), from " +
   "docs/meta/procedures/queues.md#the-settings-file instead. Reading it (Read, cat, jq) is allowed.";
 
+export const LONE_CLAIM_REASON =
+  "A claim (npm run run-story -- <id> --here, with or without --force or --again) must be the whole command: no cd, pipe, " +
+  "2>&1 or other command beside it, and no RUN_STORY_SESSION of its own. Run it again on its own; the hook then sets " +
+  "RUN_STORY_SESSION to this session's id, which run-story records on the claim.";
+
 export const STORY_REASON =
   "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land, --cancel) is the user's " +
   "to do: each spends the window unattended, writes main or ends a held launch, so the user starts it from a " +
@@ -361,6 +382,7 @@ export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   if (typeof tool.command === "string") {
     if (runsQueue(tool.command)) return REASON;
     if (runsStory(tool.command, input?.session_id ?? null, claimOf)) return STORY_REASON;
+    if (claimNotAlone(tool.command)) return LONE_CLAIM_REASON;
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
     if (writesSettings(tool.command)) return SETTINGS_REASON;
@@ -380,8 +402,8 @@ const shellQuote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
 /**
  * The hook's PreToolUse decision for a tool call, or null to print nothing: a deny with `denial`'s reason, or, for an
  * interactive `run-story` call (`storyCall`) that passes and is the command's lone segment, an allow whose
- * `updatedInput` runs the same command with `RUN_STORY_SESSION` set to the calling session's id. A command of several
- * segments that passes gets no decision, and its `run-story` falls back to the newest transcript.
+ * `updatedInput` runs the same command with `RUN_STORY_SESSION` set to the calling session's id. A claim in a command
+ * of several segments never gets here (`claimNotAlone`); an `--land` or `--here --stop` there gets no decision.
  */
 export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   const reason = denial(input, claimOf);

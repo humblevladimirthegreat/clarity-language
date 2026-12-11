@@ -7,7 +7,7 @@
 // The other modes read or write that part: `--again` adds a session to a stopped claim, `--footprint` warns of overlaps
 // with the stories under way, `--stop` and `--release` record the build's cost (`recordHereCost`) and then mark the
 // claim stopped or drop it. The landing (`<id> --land`) is run-story-land.ts's.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { type Backlog, loadBacklog, type Story } from "./backlog.ts";
@@ -53,8 +53,8 @@ export type HereDeps = {
   doctor(): DoctorLine[];
   /** A fresh 7-day window reading labelled `label`; null when it fails. */
   reading(label: string): StepReading | null;
-  /** The calling session's id, or null when it cannot be told. */
-  session(): string | null;
+  /** The calling session's id, or why it cannot be told (`sessionId`). */
+  session(): string | { why: string };
   /** Records the build's cost since its last entry (`recordHereCost`). */
   cost(id: string): void;
   now(): Date;
@@ -64,21 +64,22 @@ export type HereDeps = {
 };
 
 /**
- * The session's id: `RUN_STORY_SESSION` when the hook set it, else the newest transcript (`<session>.jsonl`) in the
- * project folder of the main checkout `mainRoot` (the first of `repoProjectDirs`); null when there is neither.
+ * The calling session's id, from `RUN_STORY_SESSION`, which the run-queue hook sets on a claim run as a lone command;
+ * or why there is none: the variable is unset, or names no transcript (`<id>.jsonl`) in this repo's project folders
+ * (`repoProjectDirs` of the main checkout `mainRoot`). Nothing else is read: a guess could name another session.
  */
-export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env, projects?: string): string | null {
+export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env, projects?: string): string | { why: string } {
   const given = env[SESSION_ENV]?.trim();
-  if (given) return given;
-  const dir = repoProjectDirs(mainRoot, projects)[0];
-  if (dir === undefined) return null;
-  let best: { name: string; t: number } | null = null;
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith(".jsonl")) continue;
-    const t = statSync(join(dir, name)).mtimeMs;
-    if (best === null || t > best.t) best = { name, t };
+  if (!given) {
+    return {
+      why: `${SESSION_ENV} is unset: in a Claude Code session the run-queue hook sets it when the claim is the whole command (no cd, pipe or redirect); from a terminal, set it to the id of the session that builds the story`,
+    };
   }
-  return best === null ? null : best.name.slice(0, -".jsonl".length);
+  const dirs = repoProjectDirs(mainRoot, projects);
+  if (!dirs.some((dir) => existsSync(join(dir, `${given}.jsonl`)))) {
+    return { why: `${SESSION_ENV}=${given} names no session of this repo: there is no ${given}.jsonl under ${dirs[0] ?? "~/.claude/projects/"}` };
+  }
+  return given;
 }
 
 /** The real deps for the main checkout `root`. */
@@ -342,7 +343,7 @@ export async function here(root: Checkout, args: HereArgs, deps: HereDeps): Prom
     case "claim":
     case "again": {
       const session = deps.session();
-      if (session === null) return refuse(deps, args.id, `this session's id is unknown: neither ${SESSION_ENV} nor a transcript under ~/.claude/projects/ names it`);
+      if (typeof session !== "string") return refuse(deps, args.id, session.why);
       return args.action === "claim" ? claim(root, args, session, deps) : again(root, args, session, deps);
     }
   }

@@ -216,7 +216,7 @@
     "reads": []
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "42a76a9235c0",
+    "hash": "4da137fd0189",
     "reads": []
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
@@ -1230,7 +1230,7 @@
     "reads": []
   },
   "scripts/lib/run-story-here.test.ts": {
-    "hash": "9bda36057e53",
+    "hash": "2d1c3ed7d15d",
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {

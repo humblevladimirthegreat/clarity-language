@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -107,6 +107,15 @@ describe("run-story --here", () => {
     assert.deepEqual([w.made, claimOf(root, "a"), claimOf(root, "d")], [[], null, null]);
   });
 
+  it("refuses a claim and --again with no session id, with the reason, making nothing", async () => {
+    put(root, [lone("a")]);
+    const w = fakes(root, { session: () => ({ why: "RUN_STORY_SESSION is unset: test" }) });
+    assert.equal(await here(root, args("a"), w.deps), 2);
+    assert.equal(await here(root, args("a", { action: "again" }), w.deps), 2);
+    assert.deepEqual([w.made, claimOf(root, "a")], [[], null]);
+    assert.deepEqual(w.lines, ["run-story: a not claimed: RUN_STORY_SESSION is unset: test", "run-story: a not claimed: RUN_STORY_SESSION is unset: test"]);
+  });
+
   it("keeps a run worktree already at the path, commits included", async () => {
     put(root, [lone("k")]);
     for (const a of [["init", "-q", "-b", "main"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "base"]]) assert.ok(realGit(root, ...a).ok);
@@ -189,20 +198,33 @@ describe("run-story --here", () => {
 });
 
 describe("run-story --here's session id", () => {
-  it("is RUN_STORY_SESSION when set, else the newest transcript of the main checkout's project folder", () => {
+  it("is RUN_STORY_SESSION alone, when it names a transcript of the repo's main checkout or one of its worktrees", () => {
     const projects = mkdtempSync(join(tmpdir(), "here-projects-"));
     try {
       const main = "/work/repo";
-      const dir = join(projects, "-work-repo");
-      mkdirSync(dir);
-      assert.equal(sessionId(main, {}, projects), null);
-      writeFileSync(join(dir, "old.jsonl"), "");
-      writeFileSync(join(dir, "new.jsonl"), "");
-      utimesSync(join(dir, "old.jsonl"), new Date("2026-01-01"), new Date("2026-01-01"));
-      assert.equal(sessionId(main, {}, projects), "new");
-      assert.equal(sessionId(main, { RUN_STORY_SESSION: "given" }, projects), "given");
+      mkdirSync(join(projects, "-work-repo"));
+      mkdirSync(join(projects, "-work-repo--claude-worktrees-a"));
+      writeFileSync(join(projects, "-work-repo", "newest.jsonl"), "");
+      writeFileSync(join(projects, "-work-repo--claude-worktrees-a", "in-worktree.jsonl"), "");
+      assert.equal(sessionId(main, { RUN_STORY_SESSION: "newest" }, projects), "newest");
+      assert.equal(sessionId(main, { RUN_STORY_SESSION: " in-worktree " }, projects), "in-worktree");
     } finally {
       rmSync(projects, { recursive: true, force: true });
     }
   });
+
+  it("never guesses: unset or naming no transcript is a reason, not an id", () => {
+    const projects = mkdtempSync(join(tmpdir(), "here-projects-"));
+    try {
+      mkdirSync(join(projects, "-work-repo"));
+      writeFileSync(join(projects, "-work-repo", "newest.jsonl"), "");
+      const unset = sessionId("/work/repo", {}, projects);
+      assert.match((unset as { why: string }).why, /^RUN_STORY_SESSION is unset/);
+      assert.match((sessionId("/work/repo", { RUN_STORY_SESSION: "  " }, projects) as { why: string }).why, /is unset/);
+      assert.match((sessionId("/work/repo", { RUN_STORY_SESSION: "gone" }, projects) as { why: string }).why, /names no session of this repo: there is no gone\.jsonl/);
+    } finally {
+      rmSync(projects, { recursive: true, force: true });
+    }
+  });
+
 });
