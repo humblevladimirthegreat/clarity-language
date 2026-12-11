@@ -1,5 +1,15 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a harbor
+  introduces: >-
+    A side of a facing person **`DIR th ANCHOR`**; bare arrow roots = compass; gravity **`abuho`/`oduho`**;
+    name/listener anchor; landmark facing
+  notes: >-
+    Prefer `…thazawan` over silent speaker default. **`awa`/`uwe`** only when testing role-anchor. Include at least
+    one bare cardinal and one gravity item
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

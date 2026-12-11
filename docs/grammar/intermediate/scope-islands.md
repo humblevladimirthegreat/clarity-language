@@ -1,5 +1,11 @@
 ---
 band: intermediate
+checkpoint:
+  path: 14
+  status: exists
+  setting: a news ticker
+  introduces: "**`{ … }`** scope islands"
+  notes: Mention is Intermediate on `spans-as-words.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

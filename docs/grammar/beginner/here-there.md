@@ -1,5 +1,13 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a hostel desk
+  introduces: >-
+    somewhere / nowhere / everywhere; here and there (`em buwen` / `em bawan` / `um bayan`)
+  notes: >-
+    Recycle = all earlier Beginner. Not stacked discourse, hook resume, or parallel chains
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

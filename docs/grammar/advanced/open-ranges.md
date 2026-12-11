@@ -1,5 +1,13 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: a toll booth
+  introduces: >-
+    Rays with **`zrawal`** / **`zruwal`** (**`oel`** vs **`uel`**, soft **`oem`**); rank ends **`growal`** /
+    **`growul`**; named **-n** and some-value **-r** range hooks, including a fill-ask
+  notes: Recycle ranges from `ranges.md` and ±∞ from `special-values.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

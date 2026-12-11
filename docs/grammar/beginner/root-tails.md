@@ -1,5 +1,18 @@
 ---
 band: beginner
+checkpoint:
+  path: 7
+  status: exists
+  setting: a pet shop
+  introduces: >-
+    Root tails as a memory aid: kind consonant (second-to-last letter), job vowel (last letter; tie rule `u` then `a`
+    then `o`; outline fallback), middle vowel as size on a five-letter root; three-letter grammar roots whose tail
+    cues the seed, not the grammar meaning
+  notes: >-
+    Tails are a memory aid only: no item may make a tail decide a reading, or have the learner build a root from a
+    tail; contrast real published roots (**What changes** on two roots). **Pick one** does not fit (its two forms must
+    share content roots). Recycle = all earlier Beginner sittings of the first unit (phonology through dependents).
+    Not tail suffixes (Advanced), not compounds
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

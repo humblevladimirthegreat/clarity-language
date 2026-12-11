@@ -1,5 +1,12 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a clinic clock
+  introduces: Digit-string labels; clock / calendar time
+  notes: >-
+    Recycle = all earlier Beginner. Not letter codes, measures, ranges, or percent
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,15 @@
 ---
 band: advanced
+checkpoint:
+  path: 12
+  status: exists
+  setting: a ferry slip
+  introduces: >-
+    Extra-noun **hook compounds** (citation keeps **-l** / **-m**, then the extra-noun hook; lemma is the citation;
+    `/d/` landmark); **hook prefixes** (hook vowels + **`x`** / **`mx`** + stem, on `/ɡ/` `/z/` `/d/` `/b/` `/h/`)
+  notes: >-
+    Recycle extra-noun grid and abstract landmarks. Not same-role *including*. Not two-word `vowurol ul …`. Hooked
+    joins are Advanced on `hooked-joins.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

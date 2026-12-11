@@ -1,5 +1,12 @@
 ---
 band: intermediate
+checkpoint:
+  path: 12
+  status: exists
+  setting: a town council meeting
+  introduces: >-
+    Extra-noun hook + abstract **-m** landmark (`ual baram`, `al babowum`, `uol bonam`)
+  notes: Recycle extra-noun hooks from `hooks.md` Beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

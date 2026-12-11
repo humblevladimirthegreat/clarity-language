@@ -1,5 +1,12 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a stairwell
+  introduces: Clause sequence **`xan`** / **`xen`** / **`xun`**
+  notes: >-
+    Recycle = all earlier Beginner. Not VP / stance / list verb; rank **`xuon`** stays Intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

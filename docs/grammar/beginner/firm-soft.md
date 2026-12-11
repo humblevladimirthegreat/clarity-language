@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a concert warmup
+  introduces: >-
+    **`yam`/`yem`/`yom`/`yum`**; **-r** acts **`yar`/`yer`/`yor`/`yur`**; *let's* with **`aya`**
+  notes: >-
+    Sidebar currently last Beginner (Phase 5 will cluster). Recycle = all earlier Beginner sittings. Not tone marks,
+    stacking, or manner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

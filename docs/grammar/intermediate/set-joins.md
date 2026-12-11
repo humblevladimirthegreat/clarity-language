@@ -1,5 +1,16 @@
 ---
 band: intermediate
+checkpoint:
+  path: 11
+  status: exists
+  setting: a garden party
+  introduces: >-
+    *and/or* **`ae`**; denying a whole list (`val vul`) vs each item (`vul`); set joins with one item or none (`zael`
+    *X is enough*, `zaem` *at least X*, `zuel` *anything but X*, `zun`, `zar` / `zer` / `zur`, …)
+  notes: >-
+    Split off `rank-joins.md`: pick a new setting. Its wedding items (*not both kiss and walk*, `zahelan zaem`,
+    *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
+    **`ue`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

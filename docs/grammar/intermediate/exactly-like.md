@@ -1,5 +1,11 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a copy shop
+  introduces: exactly like **`hewel` / `gewel`**
+  notes: Likeness **-m** is Beginner on `relations.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

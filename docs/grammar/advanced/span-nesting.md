@@ -1,5 +1,11 @@
 ---
 band: advanced
+checkpoint:
+  path: 14
+  status: exists
+  setting: a code review
+  introduces: Close forms (editorial `#]` / close-all `\
+  notes: "]`); nesting"
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

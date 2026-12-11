@@ -1,5 +1,14 @@
 ---
 band: intermediate
+checkpoint:
+  path: 4
+  status: exists
+  setting: a hospital ward
+  introduces: >-
+    **-n** on any PoS (titled verb/adjective/adverb); one of a name **-ln**; countries and traditions; full names
+    (given + `/ɡ/` family **-n**) and hyphenated names `ROOTxROOT`+**-n**; [titled
+    phrases](/proper-names#titled-phrases) (hook / join / span **-n**, inner **-l** / **-m**)
+  notes: Not value/ability/plan ending tables
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

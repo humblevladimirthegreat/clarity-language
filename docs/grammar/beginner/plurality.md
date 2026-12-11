@@ -1,5 +1,13 @@
 ---
 band: beginner
+checkpoint:
+  path: 8
+  status: exists
+  setting: a picnic
+  introduces: >-
+    Associative **-x** (`-lx` / `-nx` / `-rx`); not agreement; person-role **-x** (address set vs name…**-x**)
+  notes: >-
+    **`aya`** as the *not this* for inclusive *we*. **`uwe`/`awa`** only on person-role items
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

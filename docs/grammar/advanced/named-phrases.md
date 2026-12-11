@@ -1,5 +1,9 @@
 ---
 band: advanced
+checkpoint:
+  status: exists
+  setting: a treaty table
+  introduces: Named phrase **-n**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

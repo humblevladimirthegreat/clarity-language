@@ -1,5 +1,13 @@
 ---
 band: advanced
+checkpoint:
+  path: 11
+  status: exists
+  setting: a post office
+  introduces: >-
+    Allowed joins by role letter; constraints; one rare-arity or reserved contrast from this stage
+  notes: >-
+    Named phrases are on `named-phrases.md`; scope islands on `scope-islands.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

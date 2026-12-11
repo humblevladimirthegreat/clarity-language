@@ -1,5 +1,14 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: a talent contest
+  introduces: >-
+    Every bar (FORMER, ABIL, REQUIRE, attitudes; a channel bar's ending, `/b/`, and PATTERN populations); bar inside
+    vs stance after the fence
+  notes: >-
+    Vague amounts are Intermediate on `vague-amounts.md`. Channel bars are Intermediate on `bars.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

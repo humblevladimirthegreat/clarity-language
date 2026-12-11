@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a construction site
+  introduces: >-
+    Role compounds **`w` + reach `u` / `o` + part `z`/`d`/`b` + ROOT**; endings on the role word
+  notes: >-
+    Not viewpoint laterals (Intermediate). Not values/try (vowel *right* of `x`). Not join-relations. Not label reach
+    seams (`label-seams.md` Beginner)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

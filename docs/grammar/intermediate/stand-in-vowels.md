@@ -1,5 +1,13 @@
 ---
 band: intermediate
+checkpoint:
+  path: 7
+  status: exists
+  setting: a dance class
+  introduces: >-
+    Stand-in vowels (`dorl` / `durl` / `derl`, **-rl** vs **-rm**); pointing back **-rth**
+  notes: >-
+    Linkers are Intermediate on `sentence-linkers.md`. Recycle Beginner **`darl`/`barl`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

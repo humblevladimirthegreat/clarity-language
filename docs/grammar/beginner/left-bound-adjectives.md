@@ -1,5 +1,12 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a depot yard
+  introduces: "**`gl-`** adjective before the noun"
+  notes: >-
+    Recycle = all earlier Beginner. Not chaining / degree / missing subject
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

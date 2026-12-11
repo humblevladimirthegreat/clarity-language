@@ -1,5 +1,15 @@
 ---
 band: advanced
+checkpoint:
+  path: 18
+  status: exists
+  setting: a foundry
+  introduces: >-
+    `NUM x ROOT`, any free number body before `x`: the limit bodies (grain, final form), `+N` and the privative `-N`,
+    quasi, the wipe, `#N`, and the folded bodies (several digits, an exponent, bare `+eN`, percent `yo`, `ruo` from
+    the end, `rue` below zero) — only assigned readings
+  notes: >-
+    No `+e0`; no unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

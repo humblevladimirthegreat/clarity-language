@@ -1,5 +1,12 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a water mill
+  introduces: >-
+    **CAUSE** **`ewo`** **-m** before a hinge; *make* (causer in `/b/` after **`thewom`**)
+  notes: Recycle *because* / *if* hinges from `because-and-iff.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

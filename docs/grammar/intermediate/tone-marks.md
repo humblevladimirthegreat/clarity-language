@@ -1,5 +1,13 @@
 ---
 band: intermediate
+checkpoint:
+  path: 6
+  status: exists
+  setting: a poetry slam
+  introduces: >-
+    Tone marks (`!` / `?` / `%` / `&` / `;`, stacks, word vs sentence scope); emphasis and clefts (`&` vs plain order)
+  notes: >-
+    Doubled / stacked act words and speech manner are Intermediate on `more-turn-words.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

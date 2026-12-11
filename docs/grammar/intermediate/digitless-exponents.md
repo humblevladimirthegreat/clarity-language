@@ -1,5 +1,14 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a grain elevator
+  introduces: >-
+    Digitless amounts (`gram` / `gral` / `grar`); *how many?* / *how big?*; exponents; bare OoM; `Ne0` (ones place);
+    group separator
+  notes: >-
+    No Beginner slot. Recycle = all Beginner + numbers Intermediate (markers, endings, PoS, number as verb)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,13 @@
 ---
 band: intermediate
+checkpoint:
+  path: 10
+  status: exists
+  setting: a museum gallery
+  introduces: How firmly a kind holds; **IDENTITY** endings / open **-m**
+  notes: >-
+    Top up the existing checkpoint: its *be ADJ!* items moved with the H3 to `more-turn-words.md`, so it is short of
+    English → Ageben and Ageben → English items. Label reach seams are Beginner on `label-seams.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

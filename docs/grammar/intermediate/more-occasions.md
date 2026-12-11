@@ -1,5 +1,10 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a mountain trail
+  introduces: Defined core (full); conjuncts; dependent *when*
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

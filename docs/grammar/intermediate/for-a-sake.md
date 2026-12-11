@@ -1,5 +1,16 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a monastery
+  introduces: >-
+    Motive **`tho`** + time horizon; which ending table; attachment sites; whose stake
+  notes: >-
+    Top up the existing checkpoint: its contrary **`uom`** item moved off with the H3 to `contrary-to.md` (dropped
+    there: no setting yet), so it is short of Ageben → English items, and Review lost *sleep* and PLAN, so check the
+    review count. Contrary to a stance is Intermediate on `contrary-to.md`, after this sitting. Prescription **`the`**
+    is Beginner on `ought-for-a-sake.md`. Sake bars are Intermediate on `bars.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

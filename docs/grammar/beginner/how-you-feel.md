@@ -1,5 +1,16 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a walk home
+  introduces: >-
+    Body sensation and plain label as property sentences; feeling word = sake word + urge **`a`** / **`e`** / **`o`**
+    / **`u`** + **-m**; `bl-` landmark after **`e`** / **`o`** / **`u`**; feeling on a noun, a clause, or alone; MAY
+    beside a feeling
+  notes: >-
+    Recycle = all earlier Beginner. Not the six two-vowel urges, **-l** / **-r** duration, whose stake after a
+    feeling, strength, holder, or speaker attitude
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
