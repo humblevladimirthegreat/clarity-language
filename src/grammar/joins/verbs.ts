@@ -216,7 +216,7 @@ export const grammar = {
       message: "stacked join vowels take no -r on /z/ /d/ /b/ /v/ /x/ /ɡ/ /h/ /th/ (only a / o / e / u do); the one exception is a /th/ stance join under a question, the fill-ask for the grounds",
       cite: [
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "`-r` goes only on a join with one vowel (`a` / `o` / `e` / `u`), so a two-vowel join such as `ua` can't take it." },
-        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A two-vowel join takes no `-r` under `/v/` or `/x/`, which is why those cells say *none*." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Those cells say *none* because `-r` goes on a one-vowel join under `/v/` and `/x/` ([endings on a join](/joins#join-endings))." },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Only a stance join has a two-vowel `-r`, and only as a question word." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
         { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Every vowel takes `-r` there." },

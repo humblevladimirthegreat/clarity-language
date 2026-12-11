@@ -85,7 +85,7 @@ On these words the ending does not follow its trait. Each row links the section 
 | `zodozerm` | [one sense](/resume-sense#resume-sense) of a resumed root: *the loyalty you both know* | the `m` is the content scale's abstract meaning | I |
 | `xan` | [clause sequence](/clause-sequence#clause-sequence): *and then* | the only `-n` that designates nothing a learner can see | B |
 | `zem` | [menu](/joins#choice-e): *optional*, the listener may pick none | *optional* is plain `zem` only; on [inverted menus](/rank-joins#invert-u-stacks) `-m` leaves the list open | B |
-| `zuem` | [standalone](/set-joins#set-joins-with-one-item-or-none): *anything offered* | every other standalone `-m` says *as far as I know* | I |
+| `zuem` | [standalone](/set-joins#set-joins-with-one-item-or-none): *anything offered* | every other standalone `-m` says *as far as I know*; with `zem`, the two exceptions on a [join's endings](/joins#join-endings) | I |
 | `aor` | [range](/ranges#ranges) hook: *whose turn it is now* | on the other range hooks `-r` is one member not named | I |
 | `hewel`, `ewel` | [exactly like](/relations#exactly-like); [same-role](/same-role-words#same-role-like) *like B, and B alone* | one likeness root: `-l` is exact on the relation, but *B alone* on the same-role word | I |
 | `om` | [hook](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m): *used by* (*B's*) | the other `-m` hooks name a setting | B |
