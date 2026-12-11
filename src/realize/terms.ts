@@ -436,11 +436,11 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   return plainWord(detail, "g", detail.values["root"], tables);
 }
 
-/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `bl-` word. */
+/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const label = EXTRA_NOUN[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
-  return unit([label, roleTerm(detail.hosted, "b", undefined, tables).replace(/^(\[?)b-/, "$1bl-")]);
+  return unit([label, landmarkOf(detail.hosted, tables)]);
 }
 
 /**
