@@ -21,7 +21,7 @@ movedFrom:
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
-- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #hooks: 2 grammar row cites (src/grammar/)
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 5 grammar row cites (src/grammar/)
@@ -29,7 +29,7 @@ Sections named by data:
 - #rather-ol: 1 construction home, 1 grammar row cite (src/grammar/)
 - #instead-el: 1 construction home
 - #except-ul: 1 construction home
-- #closed-and-open-endings: 3 construction homes
+- #closed-open: 3 construction homes
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
 - #extra-noun: 6 grammar row cites (src/grammar/)
 - #since: 1 rejection, 4 grammar row cites (src/grammar/)
@@ -201,9 +201,17 @@ Here are the four vowels side by side:
 | `u` | subtract an exception | *except*: A except B | none of B |
 
 ### Closed and open endings {#closed-open}
-<!-- Agent summary: the ending of a hook between two phrases says whether B is complete. Closed `-l` (`al` / `ol` / `el` / `ul`) = B is the whole of it, like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = there may be more than B, *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
+<!-- Agent summary: the one rule for every hook between two phrases (the box): the hook has no role letter; B, right after it, has A's role letter; A is the phrase right before the hook, in the same role as B; `-l` = B is the whole of it, `-m` = there may be more than B, the pinned and open endings of knowing#ending-traits. Closed `-l` (`al` / `ol` / `el` / `ul`) = like plain *including B* or *except B* (`zuvayal ul zazozon`). Open `-m` (`am` / `om` / `em` / `um`) = *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`). Unsure → `-m` (#when-unsure). Cue: `l` ≈ locked, `m` ≈ maybe more. -->
 
-English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of an `A HOOK B` hook says whether B is complete. With `-l`, B is the whole of it, as in plain English *including B* or *except B*, and with `-m` there may be more than B. When you're unsure whether B is complete, say `-m`, as with any ending set [when you're not sure](knowing.md#when-unsure).
+English adds *and maybe more* when B may not be the whole list. In Ageben, the ending of an `A HOOK B` hook says whether B is complete. The four hooks you've met share one rule:
+
+::: tip A hook between two phrases
+- B, right after the hook, has A's role letter. The hook itself takes none.
+- A is the phrase right before the hook, and it plays the same role as B.
+- With `-l`, B is the whole of it. With `-m`, there may be more than B. These are the pinned and open endings of the [ending traits](knowing.md#ending-traits).
+:::
+
+With `-l` the hook reads like plain English *including B* or *except B*. When you're unsure whether B is complete, say `-m`, as with any ending set [when you're not sure](knowing.md#when-unsure).
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Use | English | Cue |
@@ -384,7 +392,7 @@ A hook at the front is glue only when the next word is not a `/b/` word. With a 
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 
 ### Extra noun (`/b/` after the hook) {#extra-noun}
-<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al bohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol balazun.`); with a thing, what it is meant to get (`zazozon vowurol ol banal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l`: the exact place, point, source or goal. *Where?* = `bar` after the hook (`el bar`, `ul bar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol balazun.` = pays money for Alazun). Test: `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al bohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al bohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
+<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al bohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol balazun.`); with a thing, what it is meant to get (`zazozon vowurol ol banal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `bar` after the hook (`el bar`, `ul bar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol balazun.` = pays money for Alazun). The landmark test (#landmark-test, the one statement every later hook page links): `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al bohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al bohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a word on `/b/`, the letter of an [extra noun](clause.md#extra-nouns) such as the person who is told or paid. The `/b/` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
@@ -424,7 +432,7 @@ With these, one clause can say where something happens, where it comes from, and
 
 A second memory aid comes from the [join series](joins.md#join-series), the four vowels' meanings in a join (`a` add, `o` rank, `e` pick one, `u` undo). With `a` the landmark includes the act, so `al` is *in*, and with `u` the act is taken out of the landmark, so `ul` is *from*. With `e` one point is picked for the act, so `el` is *at*, and with `o` the landmark is ranked first, as what the act is meant for, so `ol` is *for*. The series is there to help your memory, and the English preposition is still the cue to learn.
 
-These hooks take `-l`: the landmark is the exact place, point, source, or goal. To ask *where?*, put `bar`, the blank that asks the listener to fill it in, after the hook (`el bar` *where?*, `ul bar` *where from?*).
+These hooks take `-l`, the pinned ending of the [ending traits](knowing.md#ending-traits): the landmark is the exact place, point, source, or goal. To ask *where?*, put `bar`, the blank that asks the listener to fill it in, after the hook (`el bar` *where?*, `ul bar` *where from?*).
 
 When `/b/` is a person or group, `ol` names who the act is meant to benefit, as in *cooks for Alazun*: what the act brings is meant to reach them.
 
@@ -460,6 +468,7 @@ A recipient is different: it receives what the verb passes on, and it takes no h
 
 In the second sentence the paying is meant to benefit Alazun, and nobody is named as the one paid.
 
+<a id="landmark-test"></a>
 So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it. Right after a recipient, the hook is same-role *including* (`bazozon al balazun`), as here:
 
 > `zazozon vezuyol buvayal al balazun.`
