@@ -13,25 +13,25 @@ describe("fire-log", () => {
   // Test files may share a process: restore what was set when each test began, not at load.
   let saved: string | undefined;
   beforeEach(() => {
-    saved = process.env.HOOK_FIRE_LOG;
+    saved = process.env["HOOK_FIRE_LOG"];
     dir = mkdtempSync(join(tmpdir(), "fire-log-"));
   });
   afterEach(() => {
-    if (saved === undefined) delete process.env.HOOK_FIRE_LOG;
-    else process.env.HOOK_FIRE_LOG = saved;
+    if (saved === undefined) delete process.env["HOOK_FIRE_LOG"];
+    else process.env["HOOK_FIRE_LOG"] = saved;
     rmSync(dir, { recursive: true, force: true });
   });
 
   it("writes to tmp/state/hook-fires.jsonl, or to HOOK_FIRE_LOG when set", () => {
-    delete process.env.HOOK_FIRE_LOG;
+    delete process.env["HOOK_FIRE_LOG"];
     assert.equal(fireLogPath(), tmpPath("state", "hook-fires.jsonl"));
-    process.env.HOOK_FIRE_LOG = join(dir, "x.jsonl");
+    process.env["HOOK_FIRE_LOG"] = join(dir, "x.jsonl");
     assert.equal(fireLogPath(), join(dir, "x.jsonl"));
   });
 
   it("appends one line per fire, with the fields in order", () => {
     const log = join(dir, "sub", "fires.jsonl");
-    process.env.HOOK_FIRE_LOG = log;
+    process.env["HOOK_FIRE_LOG"] = log;
     logFire("deny-prettier", "deny", { session_id: "s1", agent_id: "a1", agent_type: "worker" });
     logFire("count-calls", "nudge", { session_id: "s2" });
     const lines = readFileSync(log, "utf8").trimEnd().split("\n");
@@ -47,7 +47,7 @@ describe("fire-log", () => {
   it("fails silently when the log cannot be written", () => {
     const file = join(dir, "a-file");
     writeFileSync(file, "");
-    process.env.HOOK_FIRE_LOG = join(file, "under-a-file.jsonl");
+    process.env["HOOK_FIRE_LOG"] = join(file, "under-a-file.jsonl");
     const write = process.stdout.write;
     const writeErr = process.stderr.write;
     let printed = "";

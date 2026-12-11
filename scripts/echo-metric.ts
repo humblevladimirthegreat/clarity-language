@@ -25,7 +25,7 @@ type PronRow = { emoji: string; concrete: string; lookup: string; cmu: string; a
 // ---- CLI ----
 if (import.meta.main) {
   const pron = parseCsv(readFileSync(PRON, 'utf8')).rows as PronRow[];
-  const roots = new Map(parseCsv(readFileSync('data/lexicon-published.csv', 'utf8')).rows.map((r) => [r.emoji, r.root]));
+  const roots = new Map(parseCsv(readFileSync('data/lexicon-published.csv', 'utf8')).rows.map((r) => [r['emoji'], r['root']]));
   const scored = pron.map((r) => ({ ...r, root: roots.get(r.emoji)!, score: echo(roots.get(r.emoji)!, r.cmu) }))
     .sort((a, b) => a.score - b.score);
   writeFileSync(`${OUT}/metric.csv`, serializeCsv(['emoji', 'concrete', 'root', 'ageben', 'score'], scored.map((r) => ({ ...r, score: r.score.toFixed(3) }))));

@@ -229,8 +229,8 @@ function fillBlanks(claim: Claim): FillBlank[] | { key: string } {
       const series = family?.kind === "joinMarker" ? family.series : undefined;
       if (series !== "a" && series !== "e") return { key: `blank:${t.word.raw}` };
       out.push({ at: r, term: t, existence: series === "e" });
-    } else if (t?.kind === "list" && t.values.ending === "r") {
-      if (t.values.series !== "a" || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
+    } else if (t?.kind === "list" && t.values["ending"] === "r") {
+      if (t.values["series"] !== "a" || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
       out.push({ at: r, term: t, listed: t.members, existence: false });
     }
   }
@@ -281,7 +281,7 @@ const claimText = (claim: Claim): string =>
  * words with `blar` (*what for?*, *under what condition?*) wait for their rows.
  */
 const whyFrame = (question: Reading): Reading["frames"][number] | undefined =>
-  question.frames.find((f) => f.key === "overlay:clause_hinge:th" && /^because(\.|$)/.test(f.values.gloss ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === "a");
+  question.frames.find((f) => f.key === "overlay:clause_hinge:th" && /^because(\.|$)/.test(f.values["gloss"] ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === "a");
 
 /**
  * The fill job (R4c-9 to R4c-11, D10; questions.md#fill-ask, #fill-all, fill-ask-roles.md#fill-ask-arity): what fills
@@ -292,7 +292,7 @@ const whyFrame = (question: Reading): Reading["frames"][number] | undefined =>
  */
 export async function fill(log: Pick<Log, "readings">, question: Reading, options: FillOptions = {}): Promise<FillAnswer> {
   const out = (verdict: FillVerdict, rest: Partial<FillAnswer> = {}): FillAnswer => ({ verdict, fillers: [], because: [], switches: [], left: [], ...rest });
-  const force = question.frames.find((f) => f.family === "force" && f.values.ask === "fillAsk");
+  const force = question.frames.find((f) => f.family === "force" && f.values["ask"] === "fillAsk");
   if (!force) return out("beyond", { left: [{ reading: question.id, construction: "fillAsk", reason: "notFillAsk" }], english: "That is not a fill question." });
   // A question's own MAY asks what could fill it (R4b-28): the job runs brave.
   const may = question.frames.some((f) => questionMay(question, f));

@@ -17,7 +17,7 @@ const root = (reading: Reading | undefined): string | undefined =>
   reading?.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
 /** A role as `<place>[=<tag>][:<kind>]`: `z=a:anoza`, `hookJob:extraNoun/oe=e:uraha`. */
 const roleText = (role: ActionRole): string =>
-  `${"role" in role.place ? role.place.role : `${role.place.detail}/${role.place.values.series}`}${role.tag ? `=${role.tag}` : ""}${role.kind ? `:${role.kind}` : ""}`;
+  `${"role" in role.place ? role.place.role : `${role.place.detail}/${role.place.values["series"]}`}${role.tag ? `=${role.tag}` : ""}${role.kind ? `:${role.kind}` : ""}`;
 
 describe("readActions on the wizard pilot", () => {
   // P1's table: the verb root, the role each call gives, and the labels of its needs, gives and yields.

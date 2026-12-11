@@ -317,7 +317,7 @@ function registryRefs(): RegistryRef[] {
     }
   }
   for (const row of parseCsv(readData("claritish-triggers.csv")).rows) {
-    refs.push(lessonRef("cues", row.lesson ?? "", `claritish-triggers.csv ${row.id}`));
+    refs.push(lessonRef("cues", row["lesson"] ?? "", `claritish-triggers.csv ${row["id"]}`));
   }
   const flows = JSON.parse(readData("claritish-flows.json")) as Record<string, { lesson: string }>;
   for (const [id, flow] of Object.entries(flows)) refs.push(lessonRef("flows", flow.lesson, `claritish-flows.json ${id}`));

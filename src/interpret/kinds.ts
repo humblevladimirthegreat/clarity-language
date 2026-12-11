@@ -29,12 +29,12 @@ const NOTIONAL = "overlay:notional:th";
 const REHEARSE = "NOTIONAL-rehearse";
 
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
-const firstAct = (input: KindInput): string | undefined => input.forces[0]?.values.series;
+const firstAct = (input: KindInput): string | undefined => input.forces[0]?.values["series"];
 const has = (input: KindInput, key: string): boolean => input.frames.some((frame) => frame.key === key);
 /** A command (`o`) or a prohibition (`u`) as the act you really make. */
 const directed = (input: KindInput): boolean => firstAct(input) === "o" || firstAct(input) === "u";
 const isNorm = (input: KindInput): boolean =>
-  input.forces.length === 2 && directed(input) && input.forces[1]!.values.series === "a";
+  input.forces.length === 2 && directed(input) && input.forces[1]!.values["series"] === "a";
 
 export const NOT_STATED: readonly NotStatedRow[] = [
   {
@@ -54,7 +54,7 @@ export const NOT_STATED: readonly NotStatedRow[] = [
   },
   {
     key: NOTIONAL,
-    when: (frame) => frame.values.gloss !== REHEARSE,
+    when: (frame) => frame.values["gloss"] !== REHEARSE,
     anchors: ["notional.md#follow-up-endings-notional"],
     why: "NOTIONAL frames a scene and makes no claim that it happens; only the rehearsal (`theyul`) has a kind of its own.",
   },
@@ -108,7 +108,7 @@ export const KIND_ROWS: readonly KindRow[] = [
   },
   {
     kind: "scenario",
-    fits: (input) => input.frames.some((frame) => frame.key === NOTIONAL && frame.values.gloss === REHEARSE),
+    fits: (input) => input.frames.some((frame) => frame.key === NOTIONAL && frame.values["gloss"] === REHEARSE),
     anchors: ["notional.md#follow-up-endings-notional"],
     why: "`theyul` rehearses a possible scene to prepare for action.",
   },

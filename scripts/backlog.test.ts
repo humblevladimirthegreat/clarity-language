@@ -325,7 +325,7 @@ describe("backlog: next, ready, show", () => {
     checkout([story("f", { status: "finishing" })]);
     const good = storeFor(root).dump();
     const end = { step: "verify", main: "0123456789abcdef", tip: "fedcba9876543210", at: "2026-12-01T10:00:00Z" };
-    seedDump(root, { stories: { f: { ...good.stories.f!, life: { status: "finishing", end } } }, epics: good.epics });
+    seedDump(root, { stories: { f: { ...good.stories["f"]!, life: { status: "finishing", end } } }, epics: good.epics });
     assert.match(cli("show", "f").lines.join("\n"), /^ {2}merge +verify begun 2026-12-01T10:00:00Z \(main 0123456789ab, tip fedcba987654\)$/m);
   });
 

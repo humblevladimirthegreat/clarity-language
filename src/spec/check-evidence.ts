@@ -47,7 +47,7 @@ const quote = (sentence: SpecSentence): string => `\`${sentence.text}\`${sentenc
 
 /** A top-level reading asks: a question kind, or the MAY stance in its `-l` form, `thomal` (whether it is so). */
 const asks = ({ reading, path }: Placed): boolean =>
-  path.readings.length === 1 && (statementKind(reading).includes("question") || reading.frames.some((f) => f.key === MAY && f.values.ending === "l"));
+  path.readings.length === 1 && (statementKind(reading).includes("question") || reading.frames.some((f) => f.key === MAY && f.values["ending"] === "l"));
 
 /** A spec ready to implement asks nothing: each sentence that asks is a question still open (fail). */
 export const question: Check = (spec) =>
@@ -57,7 +57,7 @@ export const question: Check = (spec) =>
 
 /** A closed universal: the fence `zual` (series `ua`, ending `-l`) or the restrictor `hual`; `-m` leaves exceptions open. */
 const closedUniversal = (frame: Frame): boolean =>
-  frame.values.series === "ua" && frame.values.ending === "l" && (frame.family === "binder" || frame.key === RESTRICTOR);
+  frame.values["series"] === "ua" && frame.values["ending"] === "l" && (frame.family === "binder" || frame.key === RESTRICTOR);
 
 /** The reading's own frames hold a closed universal, and every channel strength on its path is the weak `-r`. */
 const thin = ({ reading, path }: Placed): boolean => {

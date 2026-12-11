@@ -54,8 +54,8 @@ export function addPair(map: PairMap, subject: Subject): void {
     map.set(subject.key, subject);
     return;
   }
-  const a = subject.data.pairKind as PairKind;
-  const b = old.data.pairKind as PairKind;
+  const a = subject.data["pairKind"] as PairKind;
+  const b = old.data["pairKind"] as PairKind;
   if (KIND_RANK[a] < KIND_RANK[b]) map.set(subject.key, subject);
 }
 
@@ -216,7 +216,7 @@ export function clusterPairs(data: LexiconData, groups: string[][], map: PairMap
 export function countByKind(map: PairMap): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const s of map.values()) {
-    const k = s.data.pairKind ?? "?";
+    const k = s.data["pairKind"] ?? "?";
     counts[k] = (counts[k] ?? 0) + 1;
   }
   return counts;

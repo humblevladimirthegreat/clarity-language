@@ -78,17 +78,17 @@ export async function importRevParser(module: string, rev: string, flag = "--dif
   const mod = (await import(pathToFileURL(module).href)) as Record<string, unknown>;
   const missing = ["parseWithTables", "loadDefaultTables", "readParse", "allReadings"].filter((name) => typeof mod[name] !== "function");
   if (missing.length) throw new FindDiffError(`${flag}: the parser at ${rev} lacks ${missing.join(", ")}`);
-  const tables = (mod.loadDefaultTables as () => ClassifyTables)();
-  const oldParse = mod.parseWithTables as FindParse;
+  const tables = (mod["loadDefaultTables"] as () => ClassifyTables)();
+  const oldParse = mod["parseWithTables"] as FindParse;
   let saw = false;
   const parse: FindParse = (text, t, options) => {
     const result = oldParse(text, t, options);
     if (!saw && hasScopeRecord(result)) saw = true;
     return result;
   };
-  const readParse = mod.readParse as (result: unknown, options: { tables: ClassifyTables }) => Reading[];
+  const readParse = mod["readParse"] as (result: unknown, options: { tables: ClassifyTables }) => Reading[];
   const read: FindRead = (result, t) => readParse(result, { tables: t });
-  const all = mod.allReadings as (readings: Reading[]) => Reading[];
+  const all = mod["allReadings"] as (readings: Reading[]) => Reading[];
   return { tables, parse, read, all, sawScope: () => saw };
 }
 

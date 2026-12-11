@@ -31,7 +31,7 @@ function recordOne(test: string, dir: string): Promise<{ test: string; reads: st
     const child = spawn(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", test], {
       cwd: REPO_ROOT,
       stdio: "ignore",
-      env: { ...process.env, DOC_READS_OUT: out, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --require ${PRELOAD}`.trim() },
+      env: { ...process.env, DOC_READS_OUT: out, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
     });
     child.on("close", (code) => {
       const lines = existsSync(out) ? readFileSync(out, "utf8").split("\n") : [];

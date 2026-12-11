@@ -28,7 +28,7 @@ export function parseFrontMatter(markdown: string): Record<string, string> {
 
 /** Front matter `band:` when it is beginner / intermediate / advanced. */
 export function pageBand(markdown: string): Band | undefined {
-  const value = parseFrontMatter(markdown).band?.toLowerCase();
+  const value = parseFrontMatter(markdown)["band"]?.toLowerCase();
   return BANDS.find((b) => b === value);
 }
 

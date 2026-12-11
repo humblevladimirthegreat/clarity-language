@@ -52,7 +52,7 @@ export function thingKind(tr: Translator, t: { head: LexWord; root: string; valu
 /** The kind of a detail built with a numeric prefix, `px(B, K)` in its `dt(Key, ..)`; undefined for any other detail. */
 export function detailKind(tr: Translator, detail: Detail): string | undefined {
   const word = detail.words[0];
-  const root = detail.values.root;
+  const root = detail.values["root"];
   if (detail.words.length !== 1 || !word || !root || !isNumericPrefix(detail.values)) return undefined;
   return prefixedKind(tr, word, detail.values, root);
 }

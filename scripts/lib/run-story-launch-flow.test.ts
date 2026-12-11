@@ -443,8 +443,8 @@ describe("run-story launch", () => {
     const [call] = w.spawns;
     assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
     assert.deepEqual(call!.args, ["scripts/run-story.ts", "--watch", "a"]);
-    assert.equal(call!.options.detached, true);
-    assert.equal(call!.options.cwd, root);
+    assert.equal(call!.options["detached"], true);
+    assert.equal(call!.options["cwd"], root);
     assert.equal(w.unrefs(), 1);
     assert.ok(existsSync(cloudLogPath(root, "a")), "the watcher's log is opened");
     assert.ok(!w.gitIn.some((c) => c.cwd === root && ["add", "commit", "read-tree", "write-tree", "commit-tree"].includes(c.args[0]!)), "the commit is built outside the checkout");

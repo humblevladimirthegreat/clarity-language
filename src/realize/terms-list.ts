@@ -27,16 +27,16 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
     shared: (detail) => {
       // An extra-noun hook that describes each member (of-relations.md: `zual ul banaham`, *everything from a town*):
       // its hook word and its landmark as a `b-` phrase, as the claim writes an extra noun (details-place.ts).
-      if (detail.key === "hookJob:extraNoun" && detail.values.role === "distribute") return sharedHook(detail, tables, style);
-      if (detail.key === "lexReading:number" && !detail.values.built) {
+      if (detail.key === "hookJob:extraNoun" && detail.values["role"] === "distribute") return sharedHook(detail, tables, style);
+      if (detail.key === "lexReading:number" && !detail.values["built"]) {
         const { hosted, ...word } = detail;
-        if (!hosted || detail.values.scale === undefined) return sharedNumberLeaf(detail);
+        if (!hosted || detail.values["scale"] === undefined) return sharedNumberLeaf(detail);
         // The `bl-` word on the side of its scale word that `reading.amountScale` names (`afterHost`).
         return unit(besideHost("reading.amountScale", [sharedNumberLeaf(word)], [landmarkOf(hosted, tables, style)]));
       }
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
-      return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values.root, tables), ...factors.map(hNumberLeaf)].join(" | ");
+      return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
     },
     landmark: (term) => landmarkOf(term, tables, style),
   };
@@ -56,7 +56,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
       if (part !== "b") throw noRule(`a shared hook hosting a /${part}/ phrase`);
       return roleTerm(term, part, own, tables, style);
     },
-    degree: (degree) => plainWord(degree, "w", degree.values.root, tables),
+    degree: (degree) => plainWord(degree, "w", degree.values["root"], tables),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
   return unit([hookWord(detail, EXTRA_NOUN, writers), roleTerm(hosted, "b", style.hostedEndings?.get(hosted), tables, style)]);

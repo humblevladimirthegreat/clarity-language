@@ -9,7 +9,7 @@ import { Unrealized } from "./gaps.js";
 
 /** Whether a frame is the hostless ability word on `pos` with only its letter, ability vowel and ending. */
 export function isHostlessAbility(frame: MeaningFrame, pos: string): boolean {
-  if (frame.family !== "ability" || frame.values.pos !== pos) return false;
+  if (frame.family !== "ability" || frame.values["pos"] !== pos) return false;
   if (frame.hosted || frame.holderHost || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
   return Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
 }

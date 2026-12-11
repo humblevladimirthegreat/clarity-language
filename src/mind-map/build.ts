@@ -132,8 +132,8 @@ function seriesBadge(series: string | undefined): string[] {
  * values, once even when a binder frame already gives it), then its series badge.
  */
 function listBadges(list: ListTerm, frameBadges: string[]): string[] {
-  const open = list.values.series && list.values.ending === "m" && !frameBadges.includes("open list");
-  return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values.series)];
+  const open = list.values["series"] && list.values["ending"] === "m" && !frameBadges.includes("open list");
+  return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values["series"])];
 }
 
 // ── The builder ─────────────────────────────────────────────────────────────
@@ -347,7 +347,7 @@ class Builder {
     // A detail every member shares is drawn once, on the bracket, with the role the reading gives it as a badge.
     for (const shared of list.sharedDetails ?? []) {
       const node = this.detail(sink, shared, bracket.shared);
-      const role = shared.values.role;
+      const role = shared.values["role"];
       if (node && role && !bracket.badges.includes(role)) bracket.badges.push(role);
     }
     if (list.bound) this.detail(sink, list.bound);

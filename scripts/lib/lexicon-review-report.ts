@@ -61,11 +61,11 @@ export function rankFindings(check: Check, findings: Finding[]): Finding[] {
 
 export function describe(subject: Subject): string {
   const d = subject.data;
-  if (subject.kind === "pair") return `${d.aText ?? ""}  ↔  ${d.bText ?? ""}`;
-  if (subject.kind === "alias") return `${d.concrete}/${d.abstract} ← alias "${d.alias}"`;
-  if (subject.kind === "role") return `${d.sense} → ${d.lemma} (${d.role})`;
-  if (subject.kind === "compound") return `${d.left} + ${d.right} = ${d.concrete}${d.abstract ? `/${d.abstract}` : ""}`;
-  return d.abstract ? `${d.concrete} → ${d.abstract}` : d.concrete ?? "";
+  if (subject.kind === "pair") return `${d["aText"] ?? ""}  ↔  ${d["bText"] ?? ""}`;
+  if (subject.kind === "alias") return `${d["concrete"]}/${d["abstract"]} ← alias "${d["alias"]}"`;
+  if (subject.kind === "role") return `${d["sense"]} → ${d["lemma"]} (${d["role"]})`;
+  if (subject.kind === "compound") return `${d["left"]} + ${d["right"]} = ${d["concrete"]}${d["abstract"] ? `/${d["abstract"]}` : ""}`;
+  return d["abstract"] ? `${d["concrete"]} → ${d["abstract"]}` : d["concrete"] ?? "";
 }
 
 export function formatWorst(check: Check, findings: Finding[], worst: number): string {

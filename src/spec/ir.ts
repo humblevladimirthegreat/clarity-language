@@ -23,8 +23,8 @@ const firstLine = (error: unknown): string => (error instanceof Error ? error.me
  * the morph gloss gives the root (`rootSense`), so a reader who reads no Ageben can read the topic.
  */
 function topicOf(link: Link, tables: ClassifyTables): SpecTopic | undefined {
-  const root = link.values?.root;
-  const ending = link.values?.ending;
+  const root = link.values?.["root"];
+  const ending = link.values?.["ending"];
   if (root === undefined || ending === undefined) return undefined;
   if (link.kind !== "topic" && link.key !== "unit:linker") return undefined;
   return { root, ending, gloss: rootSense(root, ending as Ending, tables) };

@@ -96,7 +96,7 @@ const flagNum = (a: Args, name: string, fallback: number): number => {
 
 function config(args: Args): LlmClientConfig {
   const base = resolveLlmConfig();
-  const model = (flagStr(args, "model") ?? process.env.LEXICON_REVIEW_MODEL ?? base.model).trim();
+  const model = (flagStr(args, "model") ?? process.env["LEXICON_REVIEW_MODEL"] ?? base.model).trim();
   if (!model) {
     throw new Error("Set LM_STUDIO_MODEL (e.g. qwen/qwen3.8-27b) or pass --model. `ping` lists loaded models.");
   }
@@ -107,7 +107,7 @@ const REASONING: Reasoning[] = ["none", "low", "medium", "high", "default"];
 
 /** `none` skips the thinking trace (about 6x faster); calibrate before trusting it over `default`. */
 function reasoningOf(args: Args): Reasoning {
-  const value = flagStr(args, "reasoning") ?? process.env.LEXICON_REVIEW_REASONING ?? "none";
+  const value = flagStr(args, "reasoning") ?? process.env["LEXICON_REVIEW_REASONING"] ?? "none";
   if (!REASONING.includes(value as Reasoning)) throw new Error(`--reasoning must be one of ${REASONING.join(", ")}`);
   return value as Reasoning;
 }
@@ -213,8 +213,8 @@ async function cmdCalibrate(args: Args): Promise<void> {
     const lines = checks.flatMap((check) => {
       const pool = selectSubjects({ check, subjects });
       const suspect = (s: Subject) =>
-        Boolean(s.data.abstract && concreteAbstractCollide(s.data.concrete ?? "", s.data.abstract)) ||
-        (s.data.mnemonic ?? "").split(/\s+/).length < 4;
+        Boolean(s.data["abstract"] && concreteAbstractCollide(s.data["concrete"] ?? "", s.data["abstract"])) ||
+        (s.data["mnemonic"] ?? "").split(/\s+/).length < 4;
       return sampleForGold(pool, [check.id], Number(sample), flagNum(args, "seed", 1), suspect);
     });
     mkdirSync(REVIEW_DIR, { recursive: true });
@@ -253,7 +253,7 @@ async function cmdPairs(args: Args): Promise<void> {
   const cfg = config(args);
 
   if (args.flags.has("embed")) {
-    const model = process.env.LEXICON_REVIEW_EMBED_MODEL ?? "text-embedding-nomic-embed-text-v1.5";
+    const model = process.env["LEXICON_REVIEW_EMBED_MODEL"] ?? "text-embedding-nomic-embed-text-v1.5";
     await embeddingPairs(
       data,
       (texts) => embedTexts(cfg, model, texts),

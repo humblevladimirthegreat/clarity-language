@@ -45,7 +45,7 @@ export function compoundHeads(term: Term, lexicon: StepLexicon): string[] {
 
 /** A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. */
 export function memberList(term: Term): term is ListTerm {
-  return term.kind === "list" && term.values.series === "a" && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && term.values["series"] === "a" && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 /**
@@ -55,7 +55,7 @@ export function memberList(term: Term): term is ListTerm {
  */
 export function collective(claim: Claim): boolean {
   const verb = claim.verb;
-  if (verb?.kind === "list") return verb.values.plural === "x";
+  if (verb?.kind === "list") return verb.values["plural"] === "x";
   return verb?.kind === "thing" && verb.head.plural === true;
 }
 
@@ -94,10 +94,10 @@ export function asMember(member: Term, list: ListTerm): Term {
  * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:u:kind` binder): the instance its denial covers.
  */
 export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term | undefined {
-  if (target.kind !== "list" || target.values.series !== series || target.values.ending !== "l") return undefined;
+  if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== "l") return undefined;
   if (target.members.length || target.frames?.length || target.bound) return undefined;
   const shared = target.sharedDetails ?? [];
-  const kinds = shared.filter((d) => d.values.role === "kind");
+  const kinds = shared.filter((d) => d.values["role"] === "kind");
   if (kinds.length !== 1 || kinds[0]!.words.length !== 1) return undefined;
   const word = kinds[0]!.words[0]!;
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;

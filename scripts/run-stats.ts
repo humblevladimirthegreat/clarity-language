@@ -94,7 +94,7 @@ function storyEpic(root: string, story: string): string | null | undefined {
     const file = join(root, "docs", "backlog", dir, `${story}.md`);
     if (!existsSync(file)) continue;
     try {
-      const epic = parseStoryText(readFileSync(file, "utf8")).front.epic;
+      const epic = parseStoryText(readFileSync(file, "utf8")).front["epic"];
       return typeof epic === "string" || epic === null ? epic : undefined;
     } catch {
       return undefined;
@@ -130,7 +130,7 @@ function linePhaseUnits(root: string, line: RunLine): { units?: RunLine["units"]
   const label = phaseLabel(line.phase);
   const plan = typeof line.head_start === "string" && line.head_start && label ? planAt(root, line.head_start, line.proposal) : null;
   const ids = plan && label ? phaseUnitIds(plan.text, label) : [];
-  const conductor = conductorUsd(line.cost_usd, agentsByType(subs)).conductor_usd;
+  const conductor = conductorUsd(line.cost_usd, agentsByType(subs))["conductor_usd"];
   return { ...(ids.length ? { units: unitCosts(subs, ids) } : {}), ...(typeof conductor === "number" ? { conductor_usd: conductor } : {}) };
 }
 

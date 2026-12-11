@@ -73,7 +73,7 @@ export type Commitment =
 
 // ── Row conditions ──────────────────────────────────────────────────────────
 
-const glossBase = (frame: Frame): string => (frame.values.gloss ?? "").split(".")[0]!;
+const glossBase = (frame: Frame): string => (frame.values["gloss"] ?? "").split(".")[0]!;
 const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.key === "xFamily:numeric" || d.hosted?.kind === "number";
 
 /** The first act word of its reading: the act you do; a later one only says how it sounds (more-turn-words.md#stacked-acts). */
@@ -89,7 +89,7 @@ const evenIf = (frame: Frame, reading: Reading): boolean =>
 
 /** *Only because*: `thebem thahum`, the *only if* hinge right before the *because* hinge (because-and-iff.md#choosing-a-hinge). */
 const onlyBecause = (frame: Frame, reading: Reading): boolean =>
-  (glossBase(frame) === "only-if" && stackedWith(frame, reading, "because")) || (frame.values.gloss === "because" && stackedWith(frame, reading, "only-if"));
+  (glossBase(frame) === "only-if" && stackedWith(frame, reading, "because")) || (frame.values["gloss"] === "because" && stackedWith(frame, reading, "only-if"));
 
 const lone = (frame: Frame, reading: Reading): boolean => !evenIf(frame, reading) && !onlyBecause(frame, reading);
 const hinge = (...glosses: string[]) => (frame: Frame, reading: Reading): boolean => glosses.includes(glossBase(frame)) && lone(frame, reading);
@@ -97,17 +97,17 @@ const hinge = (...glosses: string[]) => (frame: Frame, reading: Reading): boolea
 /** A first-mention noun for one thing: one noun, no number on it, not plural (joins.md#new-member-in-a-statement). */
 const singular = (frame: Frame): boolean => {
   const noun = frame.hosted;
-  return !!noun && noun.kind === "thing" && !noun.values?.plural && !noun.details.some(isNumber);
+  return !!noun && noun.kind === "thing" && !noun.values?.["plural"] && !noun.details.some(isNumber);
 };
 
 /** A closed `zual` bounded by a hook, with no items (`zexual blezahol`, hooked-joins.md#hooked-joins). */
 const hookedClosed = (frame: Frame): boolean => {
   const list = frame.hosted;
-  return list?.kind === "list" && list.values.series === "ua" && list.values.ending === "l" && !!list.bound && !list.members.length && !list.frames?.length;
+  return list?.kind === "list" && list.values["series"] === "ua" && list.values["ending"] === "l" && !!list.bound && !list.members.length && !list.frames?.length;
 };
 
 const restrictor = (series: string, ending: string) => (frame: Frame): boolean =>
-  frame.values.series === series && frame.values.ending === ending && !frame.occasions?.length;
+  frame.values["series"] === series && frame.values["ending"] === ending && !frame.occasions?.length;
 
 /** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
 const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!frame.hosted && !frame.holderHost;
@@ -134,11 +134,11 @@ const BOXES = "word-reach.md#boxes";
 
 export const STANDING: readonly StandingRow[] = [
   // force
-  { name: "force.statement", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values.series === "a", does: "transparent", anchors: [ACTS], why: "`yal` makes a statement: the claim is said as so." },
-  { name: "force.question", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values.series === "e", does: "asked", anchors: [ACTS], why: "`yel` asks a question (yes/no and fill-in ask): it claims nothing." },
+  { name: "force.statement", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values["series"] === "a", does: "transparent", anchors: [ACTS], why: "`yal` makes a statement: the claim is said as so." },
+  { name: "force.question", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values["series"] === "e", does: "asked", anchors: [ACTS], why: "`yel` asks a question (yes/no and fill-in ask): it claims nothing." },
   { name: "force.bare-question", family: "force", key: "reading:bareQuestion", does: "asked", anchors: ["questions.md#question"], why: "A question with no act word asks; it claims nothing." },
-  { name: "force.command", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && (f.values.series === "o" || f.values.series === "u"), does: "directed", anchors: [ACTS], why: "`yol` commands and `yul` prohibits: they ask for the act and claim nothing." },
-  { name: "force.question.content", family: "force", key: "edge:force", place: "content", when: (f, r) => firstForce(f, r) && f.values.series === "e", does: "asked", anchors: [BOXES, ACTS], why: "Asking whether a telling happened says nothing about its `darl` content." },
+  { name: "force.command", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && (f.values["series"] === "o" || f.values["series"] === "u"), does: "directed", anchors: [ACTS], why: "`yol` commands and `yul` prohibits: they ask for the act and claim nothing." },
+  { name: "force.question.content", family: "force", key: "edge:force", place: "content", when: (f, r) => firstForce(f, r) && f.values["series"] === "e", does: "asked", anchors: [BOXES, ACTS], why: "Asking whether a telling happened says nothing about its `darl` content." },
   { name: "force.later", family: "force", key: "edge:force", when: (f, r) => !firstForce(f, r), does: "transparent", anchors: ["more-turn-words.md#stacked-acts", "more-turn-words.md#doubled-act"], why: "In two act words the first is what you really do; the second only says how it sounds, and a doubled one grows more insistent." },
   // polarity
   { name: "polarity.negation", family: "polarity", key: "joinSeries:u", does: "denied", anchors: ["joins.md#negation-u"], why: "To deny the event, the `u` join goes on the verb; on a list it denies its items." },
@@ -160,16 +160,16 @@ export const STANDING: readonly StandingRow[] = [
   { name: "hinge.if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("if"), does: "supposed", anchors: ["causation.md#if"], why: "*If* does not claim that the condition is a fact." },
   { name: "hinge.only-if-iff.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: hinge("only-if", "iff"), does: "conditional", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "*Only if* and *iff* tie the outcome to the condition; neither is claimed." },
   { name: "hinge.only-if-iff.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("only-if", "iff"), does: "supposed", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "None of *if*, *only if* and *iff* claims that the condition is a fact." },
-  { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
-  { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => f.values.gloss === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
+  { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
+  { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
   { name: "hinge.only-because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* narrows the reason, not the outcome: the outcome is stated." },
   { name: "hinge.only-because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* says the outcome needs the condition, and the condition is a fact." },
   { name: "hinge.although.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "*Although* states the outcome against the obstacle." },
   { name: "hinge.although.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "`thezem blarl` alone takes the obstacle as a fact." },
   { name: "hinge.even-if.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: evenIf, does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With *even if* the outcome holds either way." },
   { name: "hinge.even-if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: evenIf, does: "supposed", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With `thohem` after `thezem`, you don't claim the condition." },
-  { name: "hinge.so-that.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f) => f.values.gloss === "so-that", does: "transparent", anchors: ["dependents.md#hinges"], why: "*So that* states the act and names what it aims at." },
-  { name: "hinge.so-that.aim", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f) => f.values.gloss === "so-that", does: "aimed", anchors: ["dependents.md#hinges"], why: "Unlike *because*, *so that* doesn't claim the aimed outcome happened." },
+  { name: "hinge.so-that.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f) => f.values["gloss"] === "so-that", does: "transparent", anchors: ["dependents.md#hinges"], why: "*So that* states the act and names what it aims at." },
+  { name: "hinge.so-that.aim", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f) => f.values["gloss"] === "so-that", does: "aimed", anchors: ["dependents.md#hinges"], why: "Unlike *because*, *so that* doesn't claim the aimed outcome happened." },
   // intention
   { name: "intention.want", family: "intention", key: "overlay:want:th", does: "aimed", anchors: ["want-and-decide.md#want"], why: "WANT says the act is wanted, not that it happens." },
   { name: "intention.plan", family: "intention", key: "overlay:plan:th", does: "aimed", anchors: ["intention.md#plan"], why: "PLAN says what you intend and doesn't claim that the act happens." },

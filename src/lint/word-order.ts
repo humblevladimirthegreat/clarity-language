@@ -68,7 +68,7 @@ function positions(value: unknown, out = new Set<number>()): Set<number> {
   if (Array.isArray(value)) for (const item of value) positions(item, out);
   else if (value && typeof value === "object") {
     const record = value as Record<string, unknown>;
-    if (typeof record.raw === "string" && typeof record.at === "number") out.add(record.at);
+    if (typeof record["raw"] === "string" && typeof record["at"] === "number") out.add(record["at"]);
     for (const child of Object.values(record)) positions(child, out);
   }
   return out;

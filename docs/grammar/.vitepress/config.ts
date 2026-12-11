@@ -19,7 +19,7 @@ const cmuPublic = fileURLToPath(new URL('../public/cmudict.dict', import.meta.ur
 
 // The name respeller widget reads /cmudict.dict. BUILD_OFFLINE=1 (cloud sessions) builds without it
 // when it isn't cached; the widget then spells names by letters.
-if (process.env.BUILD_OFFLINE && !existsSync(cmuDict)) {
+if (process.env['BUILD_OFFLINE'] && !existsSync(cmuDict)) {
   console.warn('warning: BUILD_OFFLINE: no cached tmp/cache/cmudict.dict, so the site build leaves out /cmudict.dict (names respell by letters)')
 } else {
   await ensureCmuDict()

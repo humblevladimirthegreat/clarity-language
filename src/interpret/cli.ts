@@ -46,7 +46,7 @@ export function formatTerm(term: Term | undefined): string {
     case "number":
       return `number ${term.word.raw}${tail(term.details)}`;
     case "list":
-      return `${formatListTree(term)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values.role ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
+      return `${formatListTree(term)}${term.sharedDetails ? term.sharedDetails.map((d) => ` shared ${d.values["role"] ?? "-"} ${formatDetail(d)}`).join("") : term.shared.map((s) => ` shared ${s.role} ${s.shared.word.raw}`).join("")}${term.bound ? ` {${formatDetail(term.bound)}}` : ""}`;
     case "clause":
       return `clause ${term.reading.id}`;
     case "quote":
@@ -74,7 +74,7 @@ function formatListTree(term: Extract<Term, { kind: "list" }>): string {
 }
 
 function formatDetail(d: Detail): string {
-  const parts = [`${d.kind} ${d.key}${d.values.job ? ` job:${d.values.job}` : ""}`, words(d.words)];
+  const parts = [`${d.kind} ${d.key}${d.values["job"] ? ` job:${d.values["job"]}` : ""}`, words(d.words)];
   if (d.hosted) parts.push(`of ${formatTerm(d.hosted)}`);
   if (d.details?.length) parts.push(`{${d.details.map(formatDetail).join("; ")}}`);
   if (d.content?.length) parts.push(`[${d.content.map((r) => r.id).join(" ")}]`);
@@ -85,7 +85,7 @@ function formatDetail(d: Detail): string {
 function formatFrame(f: Frame): string {
   const parts = [f.family, f.key, `"${words(f.words)}"`];
   // A tone mark has no word of its own (tone-marks.md#showing-your-tone).
-  if (f.key === "edge:tone") parts.push(`mark ${f.values.mark} ${f.values.scope}`);
+  if (f.key === "edge:tone") parts.push(`mark ${f.values["mark"]} ${f.values["scope"]}`);
   if (f.party) parts.push(`party ${formatTerm(f.party)}`);
   if (f.hosted) parts.push(`hosted ${formatTerm(f.hosted)}`);
   if (f.member) parts.push(`member ${f.member}`);
@@ -120,8 +120,8 @@ function formatClaim(c: Claim): string[] {
 }
 
 function formatLink(l: Link): string {
-  const covarying = l.kind === "covarying" ? ` ${l.values?.direction} scales:${l.values?.scales}` : "";
-  return `link ${l.kind} ${l.key}${l.values?.job ? ` job:${l.values.job}` : ""}${covarying} "${words(l.words)}"${l.to ? ` -> ${l.to}` : ""}${l.partners?.length ? ` with ${l.partners.map(formatTerm).join(", ")}` : ""}`;
+  const covarying = l.kind === "covarying" ? ` ${l.values?.["direction"]} scales:${l.values?.["scales"]}` : "";
+  return `link ${l.kind} ${l.key}${l.values?.["job"] ? ` job:${l.values["job"]}` : ""}${covarying} "${words(l.words)}"${l.to ? ` -> ${l.to}` : ""}${l.partners?.length ? ` with ${l.partners.map(formatTerm).join(", ")}` : ""}`;
 }
 
 /** Compact text for readings, nested readings (frame contents, details, terms) printed indented after their parent. */

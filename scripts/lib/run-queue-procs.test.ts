@@ -216,8 +216,8 @@ describe("run-queue procs: removing a run worktree", () => {
 describe("run-queue procs: subagent spans", () => {
   it("skips a .meta.json of another shape, as a missing one", () => {
     const config = mkdtempSync(join(tmpdir(), "run-queue-procs-config-"));
-    const saved = process.env.CLAUDE_CONFIG_DIR;
-    process.env.CLAUDE_CONFIG_DIR = config;
+    const saved = process.env["CLAUDE_CONFIG_DIR"];
+    process.env["CLAUDE_CONFIG_DIR"] = config;
     try {
       const cwd = "/w/x";
       const sub = join(config, "projects", "-w-x", "s1", "subagents");
@@ -232,8 +232,8 @@ describe("run-queue procs: subagent spans", () => {
       const spans = subagentSpans(cwd, "s1", new Date("2026-12-05T00:00:00Z"));
       assert.deepEqual(spans, [{ type: "worker", description: "one", start: new Date("2026-12-05T01:00:00Z"), end: new Date("2026-12-05T02:00:00Z") }]);
     } finally {
-      if (saved === undefined) delete process.env.CLAUDE_CONFIG_DIR;
-      else process.env.CLAUDE_CONFIG_DIR = saved;
+      if (saved === undefined) delete process.env["CLAUDE_CONFIG_DIR"];
+      else process.env["CLAUDE_CONFIG_DIR"] = saved;
       rmSync(config, { recursive: true, force: true });
     }
   });
@@ -265,13 +265,13 @@ describe("run-queue procs: agent lines", () => {
     const stub = ["#!/bin/sh", 'if [ -n "$STUB_RESULT_PATH" ]; then sleep 0.05; printf \'%s\' "$STUB_RESULT" > "$STUB_RESULT_PATH"; fi', "printf '%s' '{\"type\":\"result\",\"result\":\"done\",\"total_cost_usd\":0.5}'", ""];
     writeFileSync(join(bin, "claude"), stub.join("\n"), { mode: 0o755 });
     mkdirSync(join(dir, "projects"));
-    process.env.PATH = `${bin}:${saved.PATH ?? ""}`;
-    process.env.TOKEN_REPORT_PROJECTS = join(dir, "projects");
+    process.env["PATH"] = `${bin}:${saved["PATH"] ?? ""}`;
+    process.env["TOKEN_REPORT_PROJECTS"] = join(dir, "projects");
   });
 
   afterEach(() => {
-    delete process.env.STUB_RESULT;
-    delete process.env.STUB_RESULT_PATH;
+    delete process.env["STUB_RESULT"];
+    delete process.env["STUB_RESULT_PATH"];
   });
 
   after(() => {
@@ -292,33 +292,33 @@ describe("run-queue procs: agent lines", () => {
       .split("\n")
       .filter(Boolean)
       .map((l) => JSON.parse(l) as Record<string, unknown>);
-    const mine = lines.filter((l) => l.session === run.session);
+    const mine = lines.filter((l) => l["session"] === run.session);
     assert.equal(mine.length, 1);
     return mine[0]!;
   }
 
   it("writes a schema 2 line: role, story and wall_ms beside the cost", async () => {
     const line = await lineOf({ role: "retro", id: `rqp-one-${process.pid}` });
-    assert.equal(line.schema, 2);
-    assert.equal(line.role, "retro");
-    assert.equal(line.story, `rqp-one-${process.pid}`);
-    assert.equal(line.proposal, `rqp-one-${process.pid}.md`);
-    assert.equal(typeof line.wall_ms, "number");
-    assert.equal(line.cost_usd, 0.5);
+    assert.equal(line["schema"], 2);
+    assert.equal(line["role"], "retro");
+    assert.equal(line["story"], `rqp-one-${process.pid}`);
+    assert.equal(line["proposal"], `rqp-one-${process.pid}.md`);
+    assert.equal(typeof line["wall_ms"], "number");
+    assert.equal(line["cost_usd"], 0.5);
     assert.ok(!("phases_planned" in line) && !("small" in line));
   });
 
   it("names an opt- id's story without the prefix, its proposal with it", async () => {
     const line = await lineOf({ role: "optimization-applier", id: `opt-rqp-two-${process.pid}` });
-    assert.equal(line.story, `rqp-two-${process.pid}`);
-    assert.equal(line.proposal, `opt-rqp-two-${process.pid}.md`);
+    assert.equal(line["story"], `rqp-two-${process.pid}`);
+    assert.equal(line["proposal"], `opt-rqp-two-${process.pid}.md`);
   });
 
   it("keeps a resumed session's one line, its start the first launch's", async () => {
     const id = `rqp-three-${process.pid}`;
     const line = await lineOf({ role: "retro", id });
-    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line.session as string });
-    assert.equal(resumed.start, line.start);
-    assert.equal(resumed.wall_ms, Date.parse(resumed.end as string) - Date.parse(line.start as string));
+    const resumed = await lineOf({ role: "retro", id, tag: "revise", resume: line["session"] as string });
+    assert.equal(resumed["start"], line["start"]);
+    assert.equal(resumed["wall_ms"], Date.parse(resumed["end"] as string) - Date.parse(line["start"] as string));
   });
 });

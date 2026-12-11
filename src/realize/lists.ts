@@ -152,7 +152,7 @@ export function joinLeaf(values: Record<string, string>, pos: string, standalone
  */
 function unspecifiedLeaf(values: Record<string, string>, pos: string, fillAsk: boolean): string {
   const { series, hook, plural } = values;
-  const job = series ? ((fillAsk && FILL_ASK_JOB[pos]?.[series]) || (fillAsk ? FILL_ASK_JOB.any![series] : UNSPECIFIED_JOB[series])) : undefined;
+  const job = series ? ((fillAsk && FILL_ASK_JOB[pos]?.[series]) || (fillAsk ? FILL_ASK_JOB["any"]![series] : UNSPECIFIED_JOB[series])) : undefined;
   if (!job) throw noRule(`a join of series ${series ?? "?"} on -r`);
   if (plural !== undefined && plural !== "x") throw noRule(`a join on -r with the plural ${plural}`);
   return `${hookFront(pos, hook)}-${job}${plural ? "-x" : ""}`;
@@ -168,7 +168,7 @@ export function hookFront(pos: string, hook: string | undefined): string {
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */
 function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean {
-  if (frame.key !== `joinSeries:${values.series}` || frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length) return false;
+  if (frame.key !== `joinSeries:${values["series"]}` || frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length) return false;
   const keys = Object.keys(frame.values);
   return keys.length === Object.keys(values).length && keys.every((k) => frame.values[k] === values[k]);
 }
@@ -180,7 +180,7 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
  */
 export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const frames = term.frames ?? [];
-  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values.from === "linker" && !term.sharedDetails?.length && !term.bound;
+  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
 }
 
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */
@@ -213,13 +213,13 @@ function pointsBack(bound: MeaningDetail): boolean {
  * word has no plain root in the view: a `missingValue` gap.
  */
 function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
-  const role = detail.values.role;
+  const role = detail.values["role"];
   // A scale (comparatives.md#comparatives) or equative (comparatives.md#equatives) word is the quality a rank join's
   // members are placed on, written after the join as a kind word is. A `/ɡ/` on `-x` after an `a` join is a property
   // of the whole (collectives.md#adjectives-g: `zavonal zuwal zal garolemx`), its `-x` on the word.
   const roles = ["kind", "distribute", "scale", "equative", "collective"];
   if (!roles.includes(role ?? "")) throw noRule(`a shared ${role ?? detail.key}`);
-  if ((detail.key === "slot:adj" || detail.key === "unit:h") && !detail.values.root) {
+  if ((detail.key === "slot:adj" || detail.key === "unit:h") && !detail.values["root"]) {
     throw new Unrealized("missingValue", `a shared ${detail.key} that is a built word: the view has no root for it`);
   }
   return writers.shared(detail);
@@ -227,7 +227,7 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
 
 /** A SHARED extra-noun hook that describes each member (of-relations.md: `zual ul banaham`, *everything from a town*). */
 function sharedHook(detail: MeaningDetail): boolean {
-  return detail.key === "hookJob:extraNoun" && detail.values.role === "distribute";
+  return detail.key === "hookJob:extraNoun" && detail.values["role"] === "distribute";
 }
 
 /**
@@ -235,7 +235,7 @@ function sharedHook(detail: MeaningDetail): boolean {
  * `preferSlot`, collectives.md#adjectives-g), any other's after the join.
  */
 function sharedSide(detail: MeaningDetail): "beforeHost" | "afterHost" {
-  const slot = detail.values.role === "collective" ? preferOf("shared.collective").preferSlot : "afterHost";
+  const slot = detail.values["role"] === "collective" ? preferOf("shared.collective").preferSlot : "afterHost";
   if (slot !== "beforeHost" && slot !== "afterHost") throw noRule(`a shared word in the place ${slot ?? "(none)"}`);
   return slot;
 }
@@ -264,7 +264,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     throw new Unrealized("missingValue", "a list whose SHARED words are not all on a part");
   }
   // A hooked join's landmark rides right after the join that holds the hook.
-  const hooked = joins.findIndex((values) => values?.hook !== undefined);
+  const hooked = joins.findIndex((values) => values?.["hook"] !== undefined);
   // Only the first unnamed member's ending is in the view; a later one gets none, and its writer says so.
   let first = true;
   const outside: string[] = [];
@@ -273,7 +273,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   // proper-names.md#titled-phrases), unless it is the kind itself (universals-domains.md#kind-reference).
   const pieces = parts.reduce<string[]>((before, part, i) => {
     const own = partPieces(part, i);
-    if (joins[i]?.ending === "n" && !isKind(part, i)) return [`NAME[${[...before, ...own].join(" | ")}]`];
+    if (joins[i]?.["ending"] === "n" && !isKind(part, i)) return [`NAME[${[...before, ...own].join(" | ")}]`];
     const done = before.length > 1 ? [`[${before.join(" | ")}]`] : before;
     return [...done, ...own];
   }, []);
@@ -284,7 +284,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   function isKind(part: (typeof parts)[number], i: number): boolean {
     const values = joins[i];
     const shared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
-    return values?.series === "ua" && values.ending === "n" && !part.members.length && shared.some((d) => d.key === "slot:adj");
+    return values?.["series"] === "ua" && values["ending"] === "n" && !part.members.length && shared.some((d) => d.key === "slot:adj");
   }
 
   function partPieces(part: (typeof parts)[number], i: number): string[] {
@@ -306,7 +306,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const shared = sharedDetails.map((detail) => ({ side: sharedSide(detail), word: attempt(detail.key, () => sharedWord(detail, writers), PLACEHOLDER) }));
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
-    const join = values.ending !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values.hook)}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
+    const join = values["ending"] !== "n" ? joinLeaf(values, pos, style.standalone && i === 0 && !members.length, style.fillAsk) : isKind(part, i) ? `${hookFront(pos, values["hook"])}-the-kind` : joinLeaf({ ...values, ending: "l" }, pos, false);
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];

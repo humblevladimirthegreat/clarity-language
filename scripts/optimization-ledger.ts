@@ -307,32 +307,32 @@ export function parseOpportunityStatus(text: string): { status: OpportunityStatu
 function parseOpportunity(item: RawItem, problems: string[]): Opportunity {
   const f = fieldTexts(item, OPPORTUNITY_FIELDS, problems);
   const where = (name: string) => `line ${item.fields.get(name)?.line ?? item.line}: ${item.heading}`;
-  const source = ticked(f.Source!);
-  if (f.Source && !source.length) problems.push(`${where("Source")}: **Source:** names no tips file in backticks`);
+  const source = ticked(f["Source"]!);
+  if (f["Source"] && !source.length) problems.push(`${where("Source")}: **Source:** names no tips file in backticks`);
   let notified: Opportunity["notified"] = null;
-  if (f.Notified && unticked(f.Notified) !== "none") {
-    const m = new RegExp(`^(${DATE}),\\s*(\\S.*)$`).exec(unticked(f.Notified));
+  if (f["Notified"] && unticked(f["Notified"]) !== "none") {
+    const m = new RegExp(`^(${DATE}),\\s*(\\S.*)$`).exec(unticked(f["Notified"]));
     if (m) notified = { date: m[1]!, total: m[2]! };
     else problems.push(`${where("Notified")}: **Notified:** is \`none\` or \`<YYYY-MM-DD>, <total>\``);
   }
   let status: OpportunityStatus | null = null;
   let story: string | null = null;
-  if (f.Status) {
-    const parsed = parseOpportunityStatus(f.Status);
+  if (f["Status"]) {
+    const parsed = parseOpportunityStatus(f["Status"]);
     if ("problem" in parsed) problems.push(`${where("Status")}: ${parsed.problem}`);
     else ({ status, story } = parsed);
   }
   return {
     key: item.heading,
     line: item.line,
-    cause: f.Cause!,
-    estimate: f.Estimate!,
+    cause: f["Cause"]!,
+    estimate: f["Estimate"]!,
     fixSize: f["Fix size"]!,
     source,
-    notifiedText: f.Notified!,
+    notifiedText: f["Notified"]!,
     notified,
     status,
-    statusText: f.Status!,
+    statusText: f["Status"]!,
     story,
     statusLine: item.fields.get("Status")?.line ?? item.line,
   };
@@ -344,13 +344,13 @@ function parseEntry(item: RawItem, problems: string[]): Entry {
   const f = fieldTexts(item, ENTRY_FIELDS, problems, ["Runs"], OPTIONAL_ENTRY_FIELDS);
   const where = (name: string) => `line ${item.fields.get(name)?.line ?? item.line}: ${item.heading}`;
   let tier: Tier | null = null;
-  if (f.Tier) {
-    if ((TIERS as readonly string[]).includes(unticked(f.Tier))) tier = unticked(f.Tier) as Tier;
-    else problems.push(`${where("Tier")}: unknown tier \`${f.Tier}\` (known: ${TIERS.join(", ")})`);
+  if (f["Tier"]) {
+    if ((TIERS as readonly string[]).includes(unticked(f["Tier"]))) tier = unticked(f["Tier"]) as Tier;
+    else problems.push(`${where("Tier")}: unknown tier \`${f["Tier"]}\` (known: ${TIERS.join(", ")})`);
   }
   let applied: Entry["applied"] = null;
-  if (f.Applied) {
-    const m = new RegExp(`^(${DATE}),\\s*(${COMMIT}),\\s*(\\S.*)$`).exec(unticked(f.Applied));
+  if (f["Applied"]) {
+    const m = new RegExp(`^(${DATE}),\\s*(${COMMIT}),\\s*(\\S.*)$`).exec(unticked(f["Applied"]));
     if (m) applied = { date: m[1]!, commit: m[2]!, source: m[3]! };
     else problems.push(`${where("Applied")}: **Applied:** is \`<YYYY-MM-DD>, <commit>, <source>\``);
   }
@@ -364,25 +364,25 @@ function parseEntry(item: RawItem, problems: string[]): Entry {
     if (m) runs.push({ plan: m[1]!, date: m[2]!, verdict: m[3]!, evidence: m[4]!, line: sub.line });
     else problems.push(`line ${sub.line}: ${item.heading}: a run is \`<plan> <YYYY-MM-DD>: <verdict>, <evidence>\``);
   }
-  const probe = f.Probe ? parseProbe(f.Probe) : null;
+  const probe = f["Probe"] ? parseProbe(f["Probe"]) : null;
   return {
     id: head ? `OPT-${head[1]}` : item.heading.split(/\s+/)[0]!,
     title: head?.[2]!.trim() ?? "",
     line: item.line,
     tier,
-    appliedText: f.Applied!,
+    appliedText: f["Applied"]!,
     applied,
-    cause: f.Cause!,
-    changeText: f.Change!,
-    change: ticked(f.Change!),
-    expected: f.Expected!,
-    watch: f.Watch!,
-    harm: f.Harm!,
-    probeText: f.Probe!,
+    cause: f["Cause"]!,
+    changeText: f["Change"]!,
+    change: ticked(f["Change"]!),
+    expected: f["Expected"]!,
+    watch: f["Watch"]!,
+    harm: f["Harm"]!,
+    probeText: f["Probe"]!,
     probe: typeof probe === "string" ? null : probe,
     probeProblem: typeof probe === "string" ? probe : null,
-    statusText: f.Status!,
-    status: parseEntryStatus(f.Status!, where("Status"), problems),
+    statusText: f["Status"]!,
+    status: parseEntryStatus(f["Status"]!, where("Status"), problems),
     statusLine: item.fields.get("Status")?.line ?? item.line,
     runs,
   };

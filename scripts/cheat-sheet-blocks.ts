@@ -115,8 +115,8 @@ const overlays = () => parseOverlayCsv(readData("lexicon-overlays.csv"));
 
 /** The rows `skip=` / `take=` keep, so a too-tall table can split across `<PageBreak />`. */
 function sliceRows<T>(rows: T[], params: Params): T[] {
-  const skip = Number((params.skip ?? ["0"])[0]);
-  const takeRaw = params.take?.[0];
+  const skip = Number((params["skip"] ?? ["0"])[0]);
+  const takeRaw = params["take"]?.[0];
   const take = takeRaw == null ? undefined : Number(takeRaw);
   if (!Number.isInteger(skip) || skip < 0) throw new Error(`skip= needs a non-negative integer`);
   if (take != null && (!Number.isInteger(take) || take < 0)) throw new Error(`take= needs a non-negative integer`);
@@ -124,8 +124,8 @@ function sliceRows<T>(rows: T[], params: Params): T[] {
 }
 
 function overlayRows(params: Params): string {
-  const pos = params.pos;
-  const kind = params.kind;
+  const pos = params["pos"];
+  const kind = params["kind"];
   const sorted = overlays()
     .filter((o) => (!pos || pos.includes(o.pos)) && (kind ? kind.includes(o.kind) : o.kind !== "sake"))
     .map((o) => ({ form: overlaySpelling(o), o }))

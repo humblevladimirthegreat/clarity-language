@@ -171,14 +171,14 @@ export function parseCompoundCsv(text: string): CompoundRow[] {
   }
 
   return rows.map((row) => ({
-    stem: row.stem ?? "",
-    left: row.left ?? "",
-    join: (row.join ?? "") as CompoundRowJoin,
-    right: row.right ?? "",
-    concrete: row.concrete ?? "",
-    abstract: row.abstract ?? "",
-    mnemonic: row.mnemonic ?? "",
-    core: row.core ?? "",
+    stem: row["stem"] ?? "",
+    left: row["left"] ?? "",
+    join: (row["join"] ?? "") as CompoundRowJoin,
+    right: row["right"] ?? "",
+    concrete: row["concrete"] ?? "",
+    abstract: row["abstract"] ?? "",
+    mnemonic: row["mnemonic"] ?? "",
+    core: row["core"] ?? "",
   }));
 }
 

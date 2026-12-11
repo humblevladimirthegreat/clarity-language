@@ -37,7 +37,7 @@ export function discourseHook(l: Link): boolean {
 /** For talk(): whether `l` is a withdrawing or excepting hook that points back; a withdrawal names its reading in `out`. */
 export function pointBack(l: Link, out: Talk): boolean {
   if (!discourseHook(l) || !l.to) return false;
-  const job = l.values?.job ?? "";
+  const job = l.values?.["job"] ?? "";
   if (WITHDRAW_HOOKS.has(job)) out.withdraws = l.to;
   return WITHDRAW_HOOKS.has(job) || EXCEPT_HOOKS.has(job);
 }
@@ -58,7 +58,7 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r] === list);
   const out: string[] = [];
   for (const r of tr.byId.values()) {
-    if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.job ?? ""))) continue;
+    if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""))) continue;
     for (const role of roles) {
       const t = r.claim.roles[role];
       for (const m of t?.kind === "list" ? t.members : t ? [t] : []) {
@@ -140,14 +140,14 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
   for (const l of reading.links) {
     if (l.key === "unit:linker" || l.key === "body:topicMarker" || l.key === "slot:tag") {
       out.used.push(l);
-      if (l.key === "unit:linker" && l.values?.gloss === "therefore" && l.to) out.therefore = l.to;
-    } else if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, out))) out.used.push(l);
+      if (l.key === "unit:linker" && l.values?.["gloss"] === "therefore" && l.to) out.therefore = l.to;
+    } else if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.["job"] ?? "") || pointBack(l, out))) out.used.push(l);
     else if (l.key === "edge:polar") {
-      const series = l.values?.series;
+      const series = l.values?.["series"];
       if (!series) continue;
       const to = l.to ? tr.byId.get(l.to) : undefined;
       const force = to?.frames.find((f) => f.key === "edge:force");
-      const command = force?.values.series === "o" || force?.values.series === "u";
+      const command = force?.values["series"] === "o" || force?.values["series"] === "u";
       if (["ua", "oe", "ae", "ue"].includes(series) || ((series === "ao" || series === "uo") && (!to || command))) out.used.push(l);
       else if ((series === "ao" || series === "uo") && to && answerable(to)) {
         out.used.push(l);
@@ -244,7 +244,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
 export function clauseSequence(tr: Translator, outer: Reading): boolean {
   const list = outer.claim.clauses;
   const { verb, roles, predicate, details } = outer.claim;
-  if (list?.kind !== "list" || list.values.series !== "a" || list.values.ending !== "n" || list.frames?.length || list.sharedDetails?.length) return false;
+  if (list?.kind !== "list" || list.values["series"] !== "a" || list.values["ending"] !== "n" || list.frames?.length || list.sharedDetails?.length) return false;
   if (verb || Object.keys(roles).length || predicate.length || details.length || outer.frames.some((f) => !statementAct(f)) || outer.links.length || outer.unread.length || outer.stanceLists?.length) return false;
   const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
   if (members.length < 2 || members.some((m) => !m || m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f)))) return false;
@@ -255,7 +255,7 @@ export function clauseSequence(tr: Translator, outer: Reading): boolean {
   // takes back the clause before it: that member's rules are not written, and it is no `then` step.
   const hooks = (members as Reading[]).map((m) => {
     const talk: Talk = { used: [] };
-    for (const l of m.links) if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.job ?? "") || pointBack(l, talk))) talk.used.push(l);
+    for (const l of m.links) if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.["job"] ?? "") || pointBack(l, talk))) talk.used.push(l);
     return talk;
   });
   const gone = new Set<ReadingId>();

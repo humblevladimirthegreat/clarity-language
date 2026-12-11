@@ -156,7 +156,7 @@ export function denied(items: readonly { slot: string }[], j: number, w: (t: str
  * Row 52: a written statement act word, `yal`, `yam` or `yar` (speech-moves.md#speech-act-beginner): the reading
  * takes the row its body takes, as with no act word, and the word goes to the notes. Every other act word has no row.
  */
-export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values.series === "a" && (f.values.ending === "l" || f.values.ending === "m" || f.values.ending === "r");
+export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === "a" && (f.values["ending"] === "l" || f.values["ending"] === "m" || f.values["ending"] === "r");
 
 /** A claim with no role, predicate, verb, detail or clause (a call alone, `yazozon.`). */
 /**
@@ -165,7 +165,7 @@ export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.v
  */
 export function answerable(reading: Reading): boolean {
   const force = reading.frames.find((f) => f.key === "edge:force");
-  if (force && !(force.values.series === "a" || force.values.ask === "yesNo")) return false;
+  if (force && !(force.values["series"] === "a" || force.values["ask"] === "yesNo")) return false;
   if (reading.unread.length || reading.claim.clauses || isEmptyClaim(reading.claim)) return false;
   if (!reading.frames.every((f) => f.key === "edge:force" || f.key === "slot:newMember" || f.key === "edge:vocative")) return false;
   const negative = negativeBody(reading.claim);
@@ -196,7 +196,7 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
 export function mayDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values.ending === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   return member && !("kind" in member && member.kind === "stanceList") && (member as Frame).key === "overlay:may:th" ? (member as Frame) : undefined;
 }
 
@@ -204,20 +204,20 @@ export function mayDenied(reading: Reading): Frame | undefined {
 export function becauseDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values.ending === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   if (!member || ("kind" in member && member.kind === "stanceList")) return undefined;
   const f = member as Frame;
-  return HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values.gloss ?? "") ? f : undefined;
+  return HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") ? f : undefined;
 }
 
 /** R4e-3: the condition hinge a `thul` stance list denies (`thohem thul blarl`), when that is the reading's one stance list. */
 export function hingeDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values.ending === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   if (!member || ("kind" in member && member.kind === "stanceList")) return undefined;
   const f = member as Frame;
-  return HINGE_KEYS.has(f.key) && CONDITIONAL[f.values.gloss ?? ""] ? f : undefined;
+  return HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] ? f : undefined;
 }
 
 /**
@@ -251,7 +251,7 @@ export function nounHinge(reading: Reading): NounHinge | undefined {
 export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge | undefined {
   const [needs, fact] = z.details;
   const hinge = (d: Detail | undefined, gloss: string): Frame | undefined =>
-    d?.key === "overlay:clause_hinge:g" && d.values.gloss === gloss && d.frames?.length === 1 && d.frames[0]!.key === d.key && !d.content?.length ? d.frames[0] : undefined;
+    d?.key === "overlay:clause_hinge:g" && d.values["gloss"] === gloss && d.frames?.length === 1 && d.frames[0]!.key === d.key && !d.content?.length ? d.frames[0] : undefined;
   if (z.details.length !== 2 || z.named || !needs || !fact) return undefined;
   const needsFrame = hinge(needs, "only-if");
   const frame = hinge(fact, "because");
@@ -308,11 +308,11 @@ export function joinOf(word: LexWord | undefined): { series: string; ending: str
 /** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one. */
 export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
   const shared = list.sharedDetails ?? [];
-  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values.role === "distribute" && !d.hosted && !d.details?.length) ? shared : undefined;
+  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length) ? shared : undefined;
 }
 
 export function isOrList(term: Term): term is ListTerm {
-  return term.kind === "list" && (term.values.series === "e" || term.values.series === "ae") && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && (term.values["series"] === "e" || term.values["series"] === "ae") && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 export function termFrames(term: Term): Frame[] {

@@ -362,7 +362,7 @@ function outlineExports(path: string, opts: Options): void {
  * A relative path argument as the caller meant it: npm runs scripts from the repo root, so a path given in another
  * folder resolves against `INIT_CWD`, the folder npm was run from, and comes back relative to the working directory.
  */
-export function fromCallerDir(arg: string, callerDir = process.env.INIT_CWD, cwd = process.cwd()): string {
+export function fromCallerDir(arg: string, callerDir = process.env["INIT_CWD"], cwd = process.cwd()): string {
   if (!callerDir || isAbsolute(arg) || resolve(callerDir) === resolve(cwd)) return arg;
   return relative(cwd, resolve(callerDir, arg)) || ".";
 }

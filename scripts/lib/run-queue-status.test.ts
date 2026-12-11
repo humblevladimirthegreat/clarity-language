@@ -186,8 +186,8 @@ describe("run-queue status", () => {
     const calls = join(bin, "calls");
     // A `git` that writes down what it was asked, alone on the PATH: any git the views start is on the list.
     writeFileSync(join(bin, "git"), `#!/bin/sh\necho "$@" >> "${calls}"\n`, { mode: 0o755 });
-    const path = process.env.PATH;
-    process.env.PATH = bin;
+    const path = process.env["PATH"];
+    process.env["PATH"] = bin;
     try {
       assert.equal(backlogView(backlog, noLedger()).items.length, 2);
       assert.equal(statusLines(backlog, noLedger()).length, 6);
@@ -195,7 +195,7 @@ describe("run-queue status", () => {
       assert.equal(spawnSync("git", ["probe"]).status, 0);
       assert.equal(readFileSync(calls, "utf8"), "probe\n");
     } finally {
-      process.env.PATH = path;
+      process.env["PATH"] = path;
       rmSync(bin, { recursive: true, force: true });
     }
   });

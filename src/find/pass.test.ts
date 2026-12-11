@@ -126,6 +126,6 @@ describe("runPass", () => {
     const options = parseFindArgs(["--values", "family"]);
     const record = runPass([fixtureMd], options, tables);
     assert.deepEqual(record.results, []);
-    assert.ok((record.tally.joinMarker ?? 0) > 0);
+    assert.ok((record.tally["joinMarker"] ?? 0) > 0);
   });
 });

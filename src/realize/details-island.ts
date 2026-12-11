@@ -28,7 +28,7 @@ export function islandGloss(reading: MeaningReading, context: DetailContext): st
   for (const frame of reading.frames) {
     const role = newMemberOf(frame, claim.roles);
     if (!role) throw noRule(`an island with a frame ${frame.key}`);
-    endings.set(role, frame.values.ending as Ending);
+    endings.set(role, frame.values["ending"] as Ending);
   }
   if (!claim.details.length || !claim.details.every(isPlainAdverb)) throw noRule("an island whose binder is not an /h/ word");
   const binders = claim.details.map((detail) => context.adverb(detail));

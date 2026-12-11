@@ -44,9 +44,9 @@ describe("run line fields", () => {
     const start = new Date("2026-01-01T00:00:00Z");
     const end = new Date("2026-01-01T00:01:30Z");
     const fields = endFields({ cwd: dir, session: "00000000-0000-4000-8000-000000000000", start, end, headStart, headEnd, mainRoot: dir, projects });
-    assert.equal(fields.wall_ms, 90_000);
-    assert.equal(fields.commits, 1);
-    assert.equal((fields.lines as Record<LineKind, KindLines>).code.added, 2);
+    assert.equal(fields["wall_ms"], 90_000);
+    assert.equal(fields["commits"], 1);
+    assert.equal((fields["lines"] as Record<LineKind, KindLines>).code.added, 2);
     assert.equal("agents" in fields, false);
     assert.equal("heavy_wait_ms" in fields, false);
     assert.deepEqual(endFields({ cwd: dir, session: "s", start, end, headStart: null, headEnd, mainRoot: dir, projects }), { wall_ms: 90_000 });

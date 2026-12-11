@@ -229,8 +229,8 @@ describe("runner-ui server", () => {
     assert.equal(got.status, 200);
     const story = storyBodySchema.parse(JSON.parse(got.text));
     assert.equal(story.path, `${STORIES_DIR}/lone.md`);
-    assert.equal(story.front.status, "todo");
-    assert.equal(story.front.priority, 1);
+    assert.equal(story.front["status"], "todo");
+    assert.equal(story.front["priority"], 1);
     assert.equal(story.body, "# Lone\n\nThe body.\n");
     assert.equal((await send("GET", "/api/story?id=missing")).status, 404);
     assert.equal((await send("GET", "/api/story?id=../stories/lone")).status, 404);

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
-process.env.HOOK_FIRE_LOG = devNull;
+process.env["HOOK_FIRE_LOG"] = devNull;
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "deny-generic-agent.mjs");
 

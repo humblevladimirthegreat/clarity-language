@@ -28,7 +28,7 @@ describe("readback", () => {
     assert.deepEqual(pairsOf(r), ["b1~s1 same", "c1~s2 different", "f1~s3 same"]);
     const diff = r.pairs[1]!.diff;
     assert.deepEqual(
-      diff.missing.map((f) => [f.family, f.values.gloss]),
+      diff.missing.map((f) => [f.family, f.values["gloss"]]),
       [["hinge", "if"]],
     );
     assert.deepEqual([diff.extra, diff.changed], [[], []]);
@@ -40,7 +40,7 @@ describe("readback", () => {
     assert.deepEqual(pairsOf(r), ["b1~s1 different", "c1~s2 same", "f1~s3 same"]);
     const changed = r.pairs[0]!.diff.changed;
     assert.deepEqual(
-      changed.map((c) => [c.family, c.fields, c.a.values.answer, c.b.values.answer]),
+      changed.map((c) => [c.family, c.fields, c.a.values["answer"], c.b.values["answer"]]),
       [["say", ["values"], "u", "a"]],
     );
     assert.deepEqual(

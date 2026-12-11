@@ -421,7 +421,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
   const scales = words.map((word, i) => {
     const scale = (word.pos === "g" ? KIND_SCALE["+"] : DIGITLESS_SCALE[word.pos ?? ""]) ?? "";
     const detail = (d: Detail): void => {
-      if (d.words.includes(word)) d.values.scale = scale;
+      if (d.words.includes(word)) d.values["scale"] = scale;
       d.details?.forEach(detail);
       term(d.hosted);
     };
@@ -441,7 +441,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
     }
     return scale;
   });
-  const direction = wordValues(join).series === "uo" ? "opposite" : "same";
+  const direction = wordValues(join)["series"] === "uo" ? "opposite" : "same";
   here.reading.links.push(link("covarying", "reading:covarying", [], { values: { direction, scales: scales.join(",") } }));
 }
 
@@ -450,13 +450,13 @@ function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor
   const out = shared.map((item) => {
     const detail = item.word.pos === "g" ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
     const record = here.ctx.sharedItems.get(item);
-    if (record) detail.values.role = noKind ? "kind" : record.role;
+    if (record) detail.values["role"] = noKind ? "kind" : record.role;
     // A digitless number as a rank fence's shared word names the scale it ranks on: on `/ɡ/` its own kind by its marker,
     // on `/h/` and `/b/` by its letter (comparative-arity.md#amount-scale, #frequency-scale, #time-scale).
     const pos = item.word.pos;
-    const scale = pos === "g" ? KIND_SCALE[detail.values.marker ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
-    const ranked = detail.values.role === "scale" || detail.values.role === "equative";
-    if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values.number ?? "")) detail.values.scale = scale;
+    const scale = pos === "g" ? KIND_SCALE[detail.values["marker"] ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
+    const ranked = detail.values["role"] === "scale" || detail.values["role"] === "equative";
+    if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values["number"] ?? "")) detail.values["scale"] = scale;
     return detail;
   });
   if (factor) {
@@ -542,8 +542,8 @@ function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term 
   const frame = frameOf("slot:bar", unit.word, here);
   // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
   // stance-bars.md): the stem alone does not say which word stands there.
-  if (unit.word.pos && !frame.values.pos) frame.values.pos = unit.word.pos;
-  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values.built = "ability";
+  if (unit.word.pos && !frame.values["pos"]) frame.values["pos"] = unit.word.pos;
+  if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values["built"] = "ability";
   // A holder seam word as a bar (bars.md#bars, holder.md#naming-a-holder: `thabemalazun`) is its host stance seen by
   // its holder: the host row's gloss, and the holder as the frame's party, as on a holder seam in the clause.
   if (unit.word.family.kind === "x" && unit.word.family.xFamily === "holder") {

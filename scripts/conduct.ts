@@ -433,7 +433,7 @@ async function main(): Promise<void> {
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
   const lineStats = sessionLineStats(REPO_ROOT, headStart);
-  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   const output = finishOutput(json, log);
   const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) });
   recordEnd(runs, session, {

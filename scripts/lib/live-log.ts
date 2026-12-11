@@ -41,7 +41,7 @@ function toolText(name: string, input: unknown): string {
   if (input && typeof input === "object") {
     const fields = input as Record<string, unknown>;
     const key = ["description", "command", "file_path", "pattern", "prompt"].find((k) => typeof fields[k] === "string");
-    if (key === "description" && typeof fields.command === "string") return `${name}: ${fields.description} · ${fields.command}`;
+    if (key === "description" && typeof fields["command"] === "string") return `${name}: ${fields["description"]} · ${fields["command"]}`;
     if (key) return `${name}: ${String(fields[key])}`;
   }
   return `${name} ${JSON.stringify(input ?? {})}`;
@@ -90,7 +90,7 @@ export function lastTurns(file: string, n = TURNS, max = CLIP): LiveTurn[] {
 
 /** Claude Code's folder of session transcripts: `$CLAUDE_CONFIG_DIR/projects`, or `~/.claude/projects`. */
 export function projectsDir(env: NodeJS.ProcessEnv = process.env): string {
-  return join(env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "projects");
+  return join(env["CLAUDE_CONFIG_DIR"] || join(homedir(), ".claude"), "projects");
 }
 
 /** Session `session`'s transcript under `projects`, in whichever working folder's subfolder holds it; null with none. */

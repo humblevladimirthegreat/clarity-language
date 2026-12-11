@@ -106,12 +106,12 @@ before(() => {
     writeFileSync(join(subs, `agent-${name}.jsonl`), transcript(from, to));
     writeFileSync(join(subs, `agent-${name}.meta.json`), JSON.stringify({ agentType: "worker", description: `unit ${name}` }));
   }
-  process.env.TOKEN_REPORT_PROJECTS = projects;
+  process.env["TOKEN_REPORT_PROJECTS"] = projects;
   run = resolveStory(root, ID);
 });
 
 after(() => {
-  delete process.env.TOKEN_REPORT_PROJECTS;
+  delete process.env["TOKEN_REPORT_PROJECTS"];
   forgetStore(root);
   rmSync(root, { recursive: true, force: true });
   rmSync(projects, { recursive: true, force: true });
@@ -229,13 +229,13 @@ describe("resolveStory's state", () => {
   };
   /** Runs `act` with `BACKLOG_STORE_DEFAULT=none`, under which a folder nothing was seeded for has no store at all. */
   const withNoStore = <T>(act: () => T): T => {
-    const had = process.env.BACKLOG_STORE_DEFAULT;
-    process.env.BACKLOG_STORE_DEFAULT = "none";
+    const had = process.env["BACKLOG_STORE_DEFAULT"];
+    process.env["BACKLOG_STORE_DEFAULT"] = "none";
     try {
       return act();
     } finally {
-      if (had === undefined) delete process.env.BACKLOG_STORE_DEFAULT;
-      else process.env.BACKLOG_STORE_DEFAULT = had;
+      if (had === undefined) delete process.env["BACKLOG_STORE_DEFAULT"];
+      else process.env["BACKLOG_STORE_DEFAULT"] = had;
     }
   };
 

@@ -131,7 +131,7 @@ export function forceOf(reading: Reading): Force | undefined {
   const frame = forceFrame(reading);
   if (frame?.key === "reading:greeting") return "said";
   if (!frame) return emptyClaim(reading) && reading.frames.some((f) => f.key === "edge:interjection") ? "said" : "statement";
-  return SERIES_FORCE[frame.values.series ?? ""];
+  return SERIES_FORCE[frame.values["series"] ?? ""];
 }
 
 /** Logged and handed to `told`: a statement, or a turn word that makes no claim. */
@@ -209,7 +209,7 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   const root = stepVerb(reading)?.root;
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
-  if (verb?.kind === "thing" && verb.values?.plural === "x") {
+  if (verb?.kind === "thing" && verb.values?.["plural"] === "x") {
     for (const each of eachRoles(reading).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
   }
   if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
@@ -292,7 +292,7 @@ async function command<E>(
 export function defaultVerdict(question: Reading, matches: readonly Match[], held: readonly Held[]): Verdict {
   const counted = matches.filter(plain);
   const ids = counted.map((m) => m.reading.id);
-  if (forceFrame(question)?.values.ask === "fillAsk") {
+  if (forceFrame(question)?.values["ask"] === "fillAsk") {
     const answers: FillAnswer[] = [
       ...counted.flatMap((m) => m.binding.blanks.map((b) => ({ at: b.at, term: b.term }))),
       ...held.filter((h) => h.holds).flatMap((h) => Object.entries(h.answers ?? {}).map(([at, leaf]) => ({ at, leaf: leaf! }))),

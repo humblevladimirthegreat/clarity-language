@@ -154,12 +154,12 @@ function spanValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "writingSpan") return {};
   const values: Record<string, string> = { bracket: family.bracket };
-  if (family.marks.length > 0) values.marks = family.marks.join("");
+  if (family.marks.length > 0) values["marks"] = family.marks.join("");
   const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
-  if (close) values.close = close;
-  if (word.pos) values.pos = word.pos;
+  if (close) values["close"] = close;
+  if (word.pos) values["pos"] = word.pos;
   // A `/ɡ/` span's side (spans-as-words.md#gl-spans): `gl` before its noun; an after-noun span carries no side.
-  if (word.gl) values.side = "gl";
+  if (word.gl) values["side"] = "gl";
   return values;
 }
 
@@ -168,28 +168,28 @@ export function wordValues(word: LexWord): Record<string, string> {
   const values: Record<string, string> = { ...numberValues(word) };
   if (family.kind === "say") Object.assign(values, SAY_VALUES(word));
   if (family.kind === "joinMarker") {
-    values.series = family.series;
+    values["series"] = family.series;
     // A hooked join's or restrictor's hook: which relation to the landmark bounds it (hooked-joins.md#hooked-joins).
-    if (family.hook) values.hook = family.hook;
+    if (family.hook) values["hook"] = family.hook;
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
-  if (family.kind === "x" && family.stanceVowel) values.stanceVowel = family.stanceVowel;
+  if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   // An ability word's letter: `/v/` or `/ɡ/` for the verb or adjective it is built into, `/h/` for the whole clause,
   // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback).
-  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values.pos = word.pos;
+  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos;
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
-  if (family.kind === "tag") values.tag = family.vowels.join("");
+  if (family.kind === "tag") values["tag"] = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values.series = family.form.slice(0, -word.ending.length);
+  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -word.ending.length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
   const job = word.overlay?.kind === "join_relation" ? joinRelationJob(word.overlay.senseForm) : undefined;
-  if (job) values.job = job;
-  else if (word.overlay) values.gloss = word.overlay.gloss;
-  if (word.ending && family.kind !== "say") values.ending = word.ending;
+  if (job) values["job"] = job;
+  else if (word.overlay) values["gloss"] = word.overlay.gloss;
+  if (word.ending && family.kind !== "say") values["ending"] = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
-  if (word.plural) values.plural = "x";
+  if (word.plural) values["plural"] = "x";
   return values;
 }
 
@@ -201,9 +201,9 @@ export function wordValues(word: LexWord): Record<string, string> {
  */
 function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x" }>): Record<string, string> {
   const values: Record<string, string> = { root: family.leftRoots.join("") };
-  if (word.pos) values.pos = word.pos;
-  if (family.horizon) values.horizon = family.horizon;
-  if (family.locus) values.locus = family.locus;
+  if (word.pos) values["pos"] = word.pos;
+  if (family.horizon) values["horizon"] = family.horizon;
+  if (family.locus) values["locus"] = family.locus;
   return values;
 }
 
@@ -266,7 +266,7 @@ export function frameOf(key: string, word: LexWord | undefined, here: Here | und
   const values = word ? wordValues(word) : {};
   // An opaque span's frame (a loan word on a describing letter, `h<allegro>`; spans.md#pos) has no readings to hold its
   // words, so it keeps them.
-  if (word?.family.kind === "writingSpan" && word.family.bracket === "<") values.payload = word.family.payload;
+  if (word?.family.kind === "writingSpan" && word.family.bracket === "<") values["payload"] = word.family.payload;
   return { family, construction: constructionFor(key, word), key, anchor: row.anchor, words: word ? [word] : [], values };
 }
 
@@ -281,7 +281,7 @@ const STAKE_URGES = new Set(["a", "ae", "ue"]);
 export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
   if (frame.family === "holder") return true;
   if (frame.family !== "sake") return false;
-  return !frame.values.horizon || STAKE_URGES.has(frame.values.locus ?? "");
+  return !frame.values["horizon"] || STAKE_URGES.has(frame.values["locus"] ?? "");
 }
 
 /**
@@ -301,12 +301,12 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
   const out = frameOf(frame.key, frame.word, undefined);
   if (frame.holderHost) out.values = { ...holderHostValues(frame.word, tables), ...out.values };
   // A reaction is its root under `/y/` (speech-moves.md#interjections-reactions): the root is what it reacts with.
-  if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
+  if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
   // A span with no term of its own (an opaque reaction `y<…>`, a loan word on a describing letter `h<…>`; spans.md#pos,
   // spans.md#y-spans) keeps its words on the frame.
-  if (frame.word?.family.kind === "writingSpan") out.values.payload = frame.word.family.payload;
+  if (frame.word?.family.kind === "writingSpan") out.values["payload"] = frame.word.family.payload;
   // A stance word built on an ordinary root (speech-manner.md#speech-manner, clause.md#stance-th): the root is the stance.
-  if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values.root = frame.word.family.roots.join("");
+  if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
   // One built with a numeric prefix (numeric-derivation.md) keeps how it was built, its stem as the root (builtValues).
   if (frame.key === "slot:th" && frame.word?.family.kind === "x") Object.assign(out.values, builtValues(frame.word), { root: stemOf(frame.word) });
   return {
@@ -335,7 +335,7 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, tabl
   const copies = [...byScope.values()];
   for (const h of copies) {
     const next = (h.words[0]?.at ?? -2) + 1;
-    if (h.family === "holder" && copies.some((f) => f.family === "hinge" && f.values.gloss === "although" && f.words[0]?.at === next)) h.values.reach = "expectation";
+    if (h.family === "holder" && copies.some((f) => f.family === "hinge" && f.values["gloss"] === "although" && f.words[0]?.at === next)) h.values["reach"] = "expectation";
   }
   for (const o of scope.order) reading.order.push({ over: byScope.get(o.over)!, under: byScope.get(o.under)!, kind: o.kind, anchors: o.anchors });
   for (const u of scope.unordered) reading.unordered.push([byScope.get(u.frames[0])!, byScope.get(u.frames[1])!]);
@@ -376,15 +376,15 @@ export function detailOf(key: string, word: LexWord, kind: string): Detail {
   const anchor = classOf(key)?.anchor ?? "";
   const values = wordValues(word);
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
-  if (word.reading === "ordinary" && word.family.kind === "content") values.root = word.family.roots.join("");
+  if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
   // A number word's value is what the count, rank or amount says (numbers.md#counts): its stem in shorthand.
-  if (word.family.kind === "number") values.number = numberBody(word.family.stem);
+  if (word.family.kind === "number") values["number"] = numberBody(word.family.stem);
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
   const built = builtValues(word);
-  if (built.built) Object.assign(values, built, { root: stemOf(word) });
+  if (built["built"]) Object.assign(values, built, { root: stemOf(word) });
   // A key whose letter is `*` (a time hinge, `overlay:clause_hinge:*:after`) drops the word's role letter, which says what
   // the word applies to (as-of.md#as-of: `/h/` the clause, `/th/` the stances, `/ɡ/` one noun), so the detail keeps it.
-  if (key.includes(":*:") && word.pos) values.pos = word.pos;
+  if (key.includes(":*:") && word.pos) values["pos"] = word.pos;
   return { kind, construction: constructionFor(key, word), key, anchor, words: [word], values };
 }
 
@@ -408,15 +408,15 @@ export function builtValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
-  if (family.part) values.part = family.part;
-  if (family.reachVowel) values.reach = family.reachVowel;
-  if (family.stanceVowel) values.stanceVowel = family.stanceVowel;
-  if (family.hook) values.hook = family.hook;
-  if (family.stemHook) values.stemHook = `${family.stemHook.leftEnding}${family.stemHook.hook}`;
-  if (family.numberStem) values.number = numberBody(family.numberStem);
-  if (family.approx) values.approx = "mx";
-  if (family.xFamily === "lateral" && family.rightRoots?.length) values.anchor = family.rightRoots.join("");
-  if (family.landmark) values.landmark = "true";
+  if (family.part) values["part"] = family.part;
+  if (family.reachVowel) values["reach"] = family.reachVowel;
+  if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
+  if (family.hook) values["hook"] = family.hook;
+  if (family.stemHook) values["stemHook"] = `${family.stemHook.leftEnding}${family.stemHook.hook}`;
+  if (family.numberStem) values["number"] = numberBody(family.numberStem);
+  if (family.approx) values["approx"] = "mx";
+  if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");
+  if (family.landmark) values["landmark"] = "true";
   return values;
 }
 
@@ -455,16 +455,16 @@ function linkValues(word: LexWord, kind: LinkKind): Record<string, string> {
   if (family.kind === "hook") gloss = hookLabel(family.form, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
   else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {});
   else gloss = linkerEnglish(word);
-  if (gloss && !values.gloss) values.gloss = gloss;
+  if (gloss && !values["gloss"]) values["gloss"] = gloss;
   // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the
   // root says which thing the talk is now about, or, on `-r`, which earlier one it returns to; a built noun keeps how
   // it was built, its stem as the root, as a built detail does (builtValues).
   if (kind === "linker" && !gloss) {
-    if (family.kind === "content") values.root = family.roots.join("");
+    if (family.kind === "content") values["root"] = family.roots.join("");
     // A topic span (`x[odoze]`, `x@[onuren alazun]`; spans-as-words.md) is its words, with its bracket and marks.
-    if (family.kind === "writingSpan") values.payload = family.payload;
+    if (family.kind === "writingSpan") values["payload"] = family.payload;
     const built = builtValues(word);
-    if (built.built) Object.assign(values, built, { root: stemOf(word) });
+    if (built["built"]) Object.assign(values, built, { root: stemOf(word) });
   }
   return values;
 }
@@ -485,7 +485,7 @@ export function resumedRelation(word: LexWord, here: Here, values: Record<string
     if (!next) break;
     first = next;
   }
-  if (first?.overlay?.gloss) values.gloss = first.overlay.gloss;
+  if (first?.overlay?.gloss) values["gloss"] = first.overlay.gloss;
 }
 
 export function unread(here: Here, reason: Unread["reason"], key: string, word?: LexWord): void {
@@ -616,8 +616,8 @@ export function unpick(holder: Detail, frames: Frame[] = holder.frames ?? []): v
 export function unpickOn(host: { values?: Record<string, string>; details?: Detail[] }, marker: Detail): void {
   if (!host.details?.includes(marker)) host.details = [...(host.details ?? []), marker];
   const values = (host.values ??= {});
-  if (values.ending) values.unpicked = values.ending;
-  delete values.ending;
+  if (values["ending"]) values["unpicked"] = values["ending"];
+  delete values["ending"];
 }
 
 /**

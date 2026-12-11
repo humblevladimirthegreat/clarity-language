@@ -8,4 +8,4 @@
 import { linkEntry } from "./entries.js";
 
 /** A verbShared link: written by the claim, which moves the role term or adverb it names into the verb list. */
-export const VERB_SHARED_LINKS = linkEntry(["verbShared"], (link) => !!link.values?.part);
+export const VERB_SHARED_LINKS = linkEntry(["verbShared"], (link) => !!link.values?.["part"]);

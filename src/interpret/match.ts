@@ -129,7 +129,7 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   const t = detailNumber(target);
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a join-relation, inventory-jobs.ts) matches any spelling of that job.
-  if (query.values.job || target.values.job) return query.values.job === target.values.job;
+  if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
   return raws(query.words) === raws(target.words);
 }
 
@@ -179,7 +179,7 @@ function sharedMatch(query: readonly Detail[], target: readonly Detail[], state:
 function ratioFactor(list: Extract<Term, { kind: "list" }>): { scale: Detail; factor: LexWord } | undefined {
   const shared = list.sharedDetails ?? [];
   const scale = shared[0];
-  if (list.members.length !== 2 || list.values.series !== "oe" || shared.length !== 1 || scale?.values.role !== "equative") return undefined;
+  if (list.members.length !== 2 || list.values["series"] !== "oe" || shared.length !== 1 || scale?.values["role"] !== "equative") return undefined;
   const inner = scale.details ?? [];
   const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
   return factor && { scale, factor };
@@ -191,7 +191,7 @@ function ratioFactor(list: Extract<Term, { kind: "list" }>): { scale: Detail; fa
  * said; the translator writes both wordings as one `ratio(S, A, B, V)` atom.
  */
 function inverseRatio(query: Extract<Term, { kind: "list" }>, target: Term, state: State, at: string): boolean {
-  if (target.kind !== "list" || target.values.series !== query.values.series || !sameRank(query, target)) return false;
+  if (target.kind !== "list" || target.values["series"] !== query.values["series"] || !sameRank(query, target)) return false;
   const q = ratioFactor(query);
   const t = ratioFactor(target);
   if (!q || !t || q.factor.ending !== t.factor.ending) return false;
@@ -207,8 +207,8 @@ function inverseRatio(query: Extract<Term, { kind: "list" }>, target: Term, stat
 
 /** D21: a rank or tie list (a SHARED scale or equative word) fits only one with the same ending, `-l` or `-m`. */
 function sameRank(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>): boolean {
-  const ranks = (l: Extract<Term, { kind: "list" }>): boolean => (l.sharedDetails ?? []).some((d) => d.values.role === "scale" || d.values.role === "equative");
-  return !(ranks(query) || ranks(target)) || query.values.ending === target.values.ending;
+  const ranks = (l: Extract<Term, { kind: "list" }>): boolean => (l.sharedDetails ?? []).some((d) => d.values["role"] === "scale" || d.values["role"] === "equative");
+  return !(ranks(query) || ranks(target)) || query.values["ending"] === target.values["ending"];
 }
 
 /** Run a test; on failure, drop the blanks it bound, the switches it went through, and the choices it made. */
@@ -273,9 +273,9 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const t = termNumber(target);
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
-      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.ending === "ln";
+      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.["ending"] === "ln";
       // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
-      const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.reading === "kind";
+      const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
       // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
       // its root (`widened`).
@@ -312,7 +312,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
           state,
           () =>
             target.kind === "list" &&
-            target.values.series === query.values.series &&
+            target.values["series"] === query.values["series"] &&
             target.members.length === query.members.length &&
             sameRank(query, target) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
@@ -335,7 +335,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
  * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds.
  */
 function deniedMember(query: Term, target: Term, state: State, at: string): boolean {
-  if (query.kind === "list" || target.kind !== "list" || target.values.series !== "u" || target.bound) return false;
+  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== "u" || target.bound) return false;
   return target.members.some((member, i) =>
     tryIn(state, () => {
       if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;
@@ -613,7 +613,7 @@ function standingOf(series: string, index: number, size: number): Pick<ListStand
 export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   const out = new Map<Frame, ListStanding[]>();
   for (const list of reading.stanceLists ?? []) {
-    const series = list.values.series ?? "";
+    const series = list.values["series"] ?? "";
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";
       const frames = nested ? frameMembers(member) : [member as Frame];

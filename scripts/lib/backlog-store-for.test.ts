@@ -195,7 +195,7 @@ describe("recordsOf", () => {
 
   it("reads the records asked for one by one when one does not parse, and lists that one", () => {
     const good = seedRoot(root, [story("alpha", { priority: 2 }), story("beta")]).dump();
-    seedDump(root, { stories: { ...good.stories, mixed: { ...(good.stories.beta as object), life: { status: "todo", phases: ["1"], phase: "1" } } } });
+    seedDump(root, { stories: { ...good.stories, mixed: { ...(good.stories["beta"] as object), life: { status: "todo", phases: ["1"], phase: "1" } } } });
     const { records, bad } = recordsOf(root, [storyId("alpha"), storyId("mixed"), storyId("missing")], [epicFile("e.md")]);
     assert.deepEqual(Object.keys(records.stories), ["alpha"]);
     assert.equal(records.stories[storyId("alpha")]?.priority?.value, 2);

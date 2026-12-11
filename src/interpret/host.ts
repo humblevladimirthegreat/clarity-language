@@ -287,7 +287,7 @@ type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A closed *every K*: a `zual` join (series `ua`, ending `l`) with a kind shared after it (joins.md#everything-ua); its items are the leftovers. */
 export function isEvery(term: Term | undefined): term is ListTerm {
-  return term?.kind === "list" && term.values.series === "ua" && term.values.ending === "l" && (term.sharedDetails ?? []).some((d) => d.values.role === "kind");
+  return term?.kind === "list" && term.values["series"] === "ua" && term.values["ending"] === "l" && (term.sharedDetails ?? []).some((d) => d.values["role"] === "kind");
 }
 
 /**
@@ -295,7 +295,7 @@ export function isEvery(term: Term | undefined): term is ListTerm {
  * a pronoun: not a nested list, a clause, a blank or a quote.
  */
 export function isAndList(term: Term | undefined): term is ListTerm {
-  if (term?.kind !== "list" || term.values.series !== "a" || term.parts.length !== 1 || !term.members.length) return false;
+  if (term?.kind !== "list" || term.values["series"] !== "a" || term.parts.length !== 1 || !term.members.length) return false;
   return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
 }
 
@@ -315,7 +315,7 @@ const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolea
  */
 export function thenNotVerb(reading: Reading | undefined): Extract<Term, { kind: "thing" }> | undefined {
   const verb = reading?.claim.verb;
-  if (verb?.kind !== "list" || verb.join || verb.values.series !== "u" || verb.members.length !== 1) return undefined;
+  if (verb?.kind !== "list" || verb.join || verb.values["series"] !== "u" || verb.members.length !== 1) return undefined;
   if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:u" && !f.words.length)) return undefined;
   const denied = verb.members[0]!;
   return denied.kind === "thing" ? denied : undefined;
@@ -340,7 +340,7 @@ const RESTRICTOR = "lexReading:restrictor";
 
 /** A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*. */
 const restrictorIs = (frame: Frame, series: string, endings: readonly string[]): boolean =>
-  frame.key === RESTRICTOR && frame.values.series === series && endings.includes(frame.values.ending ?? "");
+  frame.key === RESTRICTOR && frame.values["series"] === series && endings.includes(frame.values["ending"] ?? "");
 
 /** A hinge the reading orders under a restrictor (`yol vowurol hual thohem blarl …`); with no reading, a restrictor among `all`. */
 function underRestrictor(frame: Frame, all: readonly Frame[], reading?: Reading): Frame | undefined {
@@ -422,7 +422,7 @@ export const COMPOSES: readonly ComposeRow[] = [
     family: "phase",
     key: "overlay:phasal:h",
     when: (frame, _all, reading) =>
-      NO_LONGER.has(frame.values.gloss ?? "") && !reading?.claim.clauses && !!reading?.order.some((o) => o.under === frame && o.over.key === "edge:force"),
+      NO_LONGER.has(frame.values["gloss"] ?? "") && !reading?.claim.clauses && !!reading?.order.some((o) => o.under === frame && o.over.key === "edge:force"),
     withdraws: true,
     anchors: ["already-still-yet.md#stage-of-change"],
     why: "A command said again under *no longer* (`huvum`, `huvul`) says the order has stopped: it withdraws the same order said before and asks for nothing. Other phases (`huvur`, *paused*) stay beyond.",

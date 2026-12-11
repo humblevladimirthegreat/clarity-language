@@ -77,7 +77,7 @@ interface PhaseHeavy {
 
 /** The default config folder, as `claude` finds it. */
 function defaultConfigDirs(): string[] {
-  return [process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude")];
+  return [process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude")];
 }
 
 /** The path of `<config>/projects/*\/<session>.jsonl` in the first config folder that has it, or null. */
@@ -117,17 +117,17 @@ function scanTranscript(text: string): { builds: number; heavyMs: number; backgr
     const content = Array.isArray(o.message?.content) ? (o.message.content as Record<string, unknown>[]) : [];
     const at = o.timestamp ? Date.parse(o.timestamp) : NaN;
     for (const c of content) {
-      if (o.type === "assistant" && c.type === "tool_use" && c.name === "Bash") {
-        const id = String(c.id);
+      if (o.type === "assistant" && c["type"] === "tool_use" && c["name"] === "Bash") {
+        const id = String(c["id"]);
         // A tool_use can repeat on later lines of the same message: one call per id.
         if (seen.has(id)) continue;
         seen.add(id);
-        const input = (c.input ?? {}) as { command?: unknown; run_in_background?: unknown };
+        const input = (c["input"] ?? {}) as { command?: unknown; run_in_background?: unknown };
         if (typeof input.command !== "string" || !isHeavyCommand(input.command)) continue;
         if (input.run_in_background === true) background++;
         else calls.set(id, at);
-      } else if (o.type === "user" && c.type === "tool_result") {
-        const id = String(c.tool_use_id);
+      } else if (o.type === "user" && c["type"] === "tool_result") {
+        const id = String(c["tool_use_id"]);
         const asked = calls.get(id);
         if (asked === undefined || answered.has(id)) continue;
         answered.add(id);

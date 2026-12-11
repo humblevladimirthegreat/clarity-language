@@ -244,13 +244,13 @@ function channelDate(frame: Frame, here: Here): void {
  * is said to, and stays `hosted`.
  */
 function sayParty(frame: Frame, word: LexWord): void {
-  if (frame.key !== "wordFamily:say" || frame.values.part !== "v") return;
+  if (frame.key !== "wordFamily:say" || frame.values["part"] !== "v") return;
   if (frame.hosted) {
     frame.party = frame.hosted;
     delete frame.hosted;
   } else if (word.ending === "m") frame.party = { kind: "speaker", word };
-  else if (word.ending === "l") frame.values.source = "rules";
-  else if (word.ending === "r") frame.values.source = "unsaid";
+  else if (word.ending === "l") frame.values["source"] = "rules";
+  else if (word.ending === "r") frame.values["source"] = "unsaid";
 }
 
 /**
@@ -366,14 +366,14 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       const key = `hookJob:${unit.job}`;
       const row = classOf(key);
       const detail = detailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "hook");
-      if (unit.onLeft) detail.values.onLeft = "true";
-      if (unit.fromTo) detail.values.fromTo = "true";
+      if (unit.onLeft) detail.values["onLeft"] = "true";
+      if (unit.fromTo) detail.values["fromTo"] = "true";
       const titled = word.ending === "n" ? titleLeft(unit, clause) : undefined;
-      if (titled) detail.values.titleLeft = titled;
+      if (titled) detail.values["titleLeft"] = titled;
       for (const w of unit.modifiers) modifier(w, here, detail);
       const list = unit.job === "span" ? undefined : sharedHookList(word, here);
       if (list) {
-        detail.values.role = "distribute";
+        detail.values["role"] = "distribute";
         list.sharedDetails = [...(list.sharedDetails ?? []), detail];
       } else (unit.onLeft ? leftDetails(unit, here, clause) : undefined)?.push(detail) ?? here.reading.claim.details.push(detail);
       here.pendingHook = detail;
@@ -464,7 +464,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && unit.kind === "np") {
     hook.hosted = npTerm(unit.coord, here, clause);
     // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
-    hook.values.part = unit.coord.level;
+    hook.values["part"] = unit.coord.level;
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
     else memberFrame(unit.coord, hook.hosted, here);
@@ -472,14 +472,14 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   }
   if (hook && unit.kind === "vp") {
     hook.hosted = vpTerm(unit.coord, here, clause);
-    hook.values.part = "v";
+    hook.values["part"] = "v";
     return;
   }
   // A same-role hook between two `/ɡ/` words hosts the second (hooks.md#rather: `zazozon gadamul ol guzemel`).
   if (hook && hook.key === "hookJob:clause" && unit.kind === "predicate") {
     hook.hosted = thing(unit.adj.word);
     addDetails(hook.hosted, [adjDetail(unit.adj, here, clause)]);
-    hook.values.part = "g";
+    hook.values["part"] = "g";
     return;
   }
   switch (unit.kind) {
@@ -600,7 +600,7 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
  */
 function topicLink(word: LexWord): Link {
   const values = wordValues(word);
-  if (word.family.kind === "content") values.root = word.family.roots.join("");
+  if (word.family.kind === "content") values["root"] = word.family.roots.join("");
   return link("topic", "body:topicMarker", [word], { values });
 }
 
@@ -614,9 +614,9 @@ function linkerLink(word: LexWord, here: Here): Link {
   const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
   const gloss = antecedent && linkerEnglish(antecedent);
   if (gloss && out.values) {
-    delete out.values.root;
-    out.values.gloss = gloss;
-  } else if (antecedent && out.values?.root && word.family.kind === "content" && !word.overlay && here.ctx.options.tables) {
+    delete out.values["root"];
+    out.values["gloss"] = gloss;
+  } else if (antecedent && out.values?.["root"] && word.family.kind === "content" && !word.overlay && here.ctx.options.tables) {
     // A topic word on `-r` means the most recent word with its stem (pronouns.md#resume-r), so it carries that word's
     // sense label as the parser glosses the resume (`xelazer` after `welazem`: `very`, not `elephant`), through a resume
     // of a resume to the first word.
@@ -627,7 +627,7 @@ function linkerLink(word: LexWord, here: Here): Link {
       if (!next) break;
       first = next;
     }
-    out.values.label = senseLabel({ ...first, plural: false }, here.ctx.options.tables);
+    out.values["label"] = senseLabel({ ...first, plural: false }, here.ctx.options.tables);
   }
   return out;
 }
@@ -883,7 +883,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (body?.linker) reading.links.push(linkerLink(body.linker, here));
       // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
-      if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values.carried = "linker";
+      if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values["carried"] = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
       if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
@@ -912,7 +912,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     // after a linker, keeps that act and its type (sentence-linkers.md#past-a-period).
     for (const reading of out.filter((r) => r.source.utterance === ask.utteranceIndex)) {
       const act = reading.frames.find(isActFrame);
-      if (act) act.values.ask = ask.kind;
+      if (act) act.values["ask"] = ask.kind;
     }
   }
   // The asked `/w/` restrictor (`yel war guzemel …`, fill-ask-jobs.md#when) is the blank: its frame carries the question
@@ -940,7 +940,7 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
   seen.add(value);
   const frame = value as Partial<Frame>;
   const kind = frame.words?.[0] && gaps.get(frame.words[0]);
-  if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values.ask = kind;
+  if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values["ask"] = kind;
   // An asked join word standing as an adverb (`yel thar …`, *why?*, verb-and-stance-joins.md) is the blank too, and
   // keeps its role letter, since the letter says what is asked: `/th/` the reason.
   const word = frame.words?.[0];
@@ -1104,11 +1104,11 @@ function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]
     }),
   );
   result.utterances.forEach((utterance, ui) => {
-    const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values.series === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
+    const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values["series"] === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
     if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
     const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: unforced(u.left) } : u));
     const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, info.speakers);
-    if (carried.some((c) => c.utteranceIndex === ui)) force.values.endsCarry = "yes";
+    if (carried.some((c) => c.utteranceIndex === ui)) force.values["endsCarry"] = "yes";
   });
 }
 

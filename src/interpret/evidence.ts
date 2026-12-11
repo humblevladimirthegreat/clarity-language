@@ -114,9 +114,9 @@ function entry(channel: Placed | undefined, numbers: readonly Placed[]): Evidenc
   if (party) out.holder = party;
   if (channel) {
     const frame = channel.frame;
-    const gloss = frame.values.gloss;
+    const gloss = frame.values["gloss"];
     if (gloss) out.channel = gloss.split(".")[0]!;
-    const strength = owner.seam ? seamGrade(frame) : frame.values.ending;
+    const strength = owner.seam ? seamGrade(frame) : frame.values["ending"];
     if (strength) out.strength = strength;
     if (frame.hosted) out.source = frame.hosted;
     if (owner.seam) out.seam = true;

@@ -46,15 +46,15 @@ describe("waveActive", () => {
     const b = worktree(repo, "run/b", join(repo, "run-b"));
     const unit = worktree(a, "unit/run-a.U1", join(repo, "tmp", "worktrees", "run-a.U1"));
     recordUnitOwner(unit, a);
-    const env = process.env.HEAVY_LOCK_PATH;
-    delete process.env.HEAVY_LOCK_PATH;
+    const env = process.env["HEAVY_LOCK_PATH"];
+    delete process.env["HEAVY_LOCK_PATH"];
     try {
       assert.equal(waveActive(a), true);
       assert.equal(waveActive(unit), true);
       assert.equal(waveActive(b), false);
       assert.equal(waveActive(repo), false);
     } finally {
-      if (env !== undefined) process.env.HEAVY_LOCK_PATH = env;
+      if (env !== undefined) process.env["HEAVY_LOCK_PATH"] = env;
     }
   });
 });

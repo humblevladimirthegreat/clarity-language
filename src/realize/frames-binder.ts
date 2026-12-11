@@ -21,8 +21,8 @@ export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, Mea
   const term = role && roles[role]!;
   // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
   // such nouns, as one phrase where the list stands (joins.md#everything-ua).
-  const newOne = term?.kind === "pronoun" && term.values?.ending === "l";
-  const andList = term?.kind === "list" && term.values.series === "a";
+  const newOne = term?.kind === "pronoun" && term.values?.["ending"] === "l";
+  const andList = term?.kind === "list" && term.values["series"] === "a";
   return term && (term.kind === "thing" || newOne || andList) ? role : undefined;
 }
 
@@ -32,7 +32,7 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const hosted = frame.hosted;
   // An and-list (`el bal`, *at no place*, here-there.md) brings one in as a landmark, as it does in a role (`newMemberOf`).
-  const andList = hosted?.kind === "list" && hosted.values.series === "a";
+  const andList = hosted?.kind === "list" && hosted.values["series"] === "a";
   return (hosted?.kind === "thing" || andList) && details.some((d) => d.hosted === hosted) ? hosted : undefined;
 }
 
@@ -68,7 +68,7 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
   // join word writes too.
   const list = frame.hosted;
   const ownDenial = (inner: MeaningFrame): boolean =>
-    inner.key === `joinSeries:${list.values.series}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
+    inner.key === `joinSeries:${list.values["series"]}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
   if (frame.inner?.length && (frame.key !== "joinSeries:u:kind" || !frame.inner.every(ownDenial))) return undefined;
   if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
   return ROLES.find((r) => roles[r] === frame.hosted);
@@ -83,7 +83,7 @@ export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<R
   if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const list = frame.hosted;
-  if (list?.kind !== "list" || list.values.ending !== "r" || list.members.length) return undefined;
+  if (list?.kind !== "list" || list.values["ending"] !== "r" || list.members.length) return undefined;
   const keys = Object.keys(frame.values);
   if (keys.length !== Object.keys(list.values).length || keys.some((k) => frame.values[k] !== list.values[k])) return undefined;
   if (details.some((d) => d.hosted === list)) return "landmark";
@@ -108,7 +108,7 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
     slots.framed.set(index, binder);
     return true;
   }
-  const ending = frame.values.ending;
+  const ending = frame.values["ending"];
   // A hook's landmark or hosted phrase brings in a new member as a role's noun does (joins.md#new-member-in-a-statement).
   // So does a landmark of a stance word's hosted phrase (`thebam blazozon el bubogal`), which the stance word writes.
   // So does the landmark of a list's shared hook (`zual ul banaham`, *everything from a town*), which the list writes.

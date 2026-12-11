@@ -161,8 +161,8 @@ function readWords(csv: string, problems: string[]): { lists: Map<string, string
   const presets = new Map<string, string>();
   const listOf = new Map<string, string>();
   for (const row of parseCsv(csv).rows) {
-    const list = row.list ?? "";
-    const word = row.word ?? "";
+    const list = row["list"] ?? "";
+    const word = row["word"] ?? "";
     const where = `claritish-words.csv ${list} ${word}`;
     if (!/^[a-z][a-z-]*$/.test(list)) problems.push(`${where}: a list name is lowercase letters and hyphens`);
     if (!/^\p{Ll}+(?:'\p{Ll}+)?$/u.test(word)) problems.push(`${where}: a list word is one lowercase word`);
@@ -170,8 +170,8 @@ function readWords(csv: string, problems: string[]): { lists: Map<string, string
     if (other) problems.push(`claritish-words.csv: ${word} is in ${other === list ? `${list} twice` : `both ${other} and ${list}`}`);
     listOf.set(word, list);
     lists.set(list, [...(lists.get(list) ?? []), word]);
-    if (row.preset) {
-      if (list.startsWith("emotion-")) presets.set(word, row.preset);
+    if (row["preset"]) {
+      if (list.startsWith("emotion-")) presets.set(word, row["preset"]);
       else problems.push(`${where}: only an emotion word has a preset`);
     }
   }
@@ -360,7 +360,7 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
   }
 
   // An emotion word can start the feelings composer on its need (*confused* → understanding).
-  const feeling = flows.feeling;
+  const feeling = flows["feeling"];
   const wordDefaults: Record<string, Record<string, string>> = {};
   for (const [word, preset] of presets) {
     const answers: Record<string, string> = {};
@@ -376,14 +376,14 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
   const triggers: EditorTrigger[] = [];
   const exempt: { lesson: string; cues: string[] }[] = [];
   for (const row of parseCsv(sources.triggersCsv).rows) {
-    const where = `claritish-triggers.csv ${row.id}`;
-    const lesson = row.lesson ?? "";
+    const where = `claritish-triggers.csv ${row["id"]}`;
+    const lesson = row["lesson"] ?? "";
     const markdown = sources.lessons.get(lesson);
     let cues: string[];
     let exclude: string[];
     try {
-      cues = splitList(row.cue).map((p) => expandLists(p, lists));
-      exclude = splitList(row.exclude).map((p) => expandLists(p, lists));
+      cues = splitList(row["cue"]).map((p) => expandLists(p, lists));
+      exclude = splitList(row["exclude"]).map((p) => expandLists(p, lists));
       for (const p of [...cues, ...exclude]) parsePattern(p);
     } catch (err) {
       problems.push(`${where}: ${(err as Error).message}`);
@@ -393,40 +393,40 @@ function buildEditorDataFrom(sources: EditorSources): { data: EditorData; proble
       problems.push(`${where}: unknown lesson \`${lesson}\``);
       continue;
     }
-    if (row.exempt) {
+    if (row["exempt"]) {
       exempt.push({ lesson, cues });
       continue;
     }
-    const flow = flows[row.flow ?? ""];
-    if (!flow) problems.push(`${where}: unknown flow \`${row.flow}\``);
+    const flow = flows[row["flow"] ?? ""];
+    if (!flow) problems.push(`${where}: unknown flow \`${row["flow"]}\``);
     else if (flow.lesson !== lesson && !flow.alsoFor?.includes(lesson)) problems.push(`${where}: flow ${flow.id} belongs to ${flow.lesson}, not ${lesson}`);
     const defaults: Record<string, string> = {};
-    for (const pair of splitList(row.defaults?.replace(/;/g, "|"))) {
+    for (const pair of splitList(row["defaults"]?.replace(/;/g, "|"))) {
       const [q, v] = pair.split("=").map((s) => s.trim());
       const question = flow?.questions.find((x) => x.id === q);
-      if (!question || !question.choices.some((c) => c.value === v)) problems.push(`${where}: default \`${pair}\` names no question and choice of ${row.flow}`);
+      if (!question || !question.choices.some((c) => c.value === v)) problems.push(`${where}: default \`${pair}\` names no question and choice of ${row["flow"]}`);
       else defaults[q!] = v!;
     }
-    const placement = row.placement as Placement;
-    const joiner = row.join as Joiner;
-    if (!PLACEMENTS.includes(placement)) problems.push(`${where}: unknown placement \`${row.placement}\``);
-    if (!JOINERS.includes(joiner)) problems.push(`${where}: unknown join \`${row.join}\``);
-    if (row.drop_cue !== "yes" && row.drop_cue !== "no") problems.push(`${where}: drop_cue must be yes or no`);
+    const placement = row["placement"] as Placement;
+    const joiner = row["join"] as Joiner;
+    if (!PLACEMENTS.includes(placement)) problems.push(`${where}: unknown placement \`${row["placement"]}\``);
+    if (!JOINERS.includes(joiner)) problems.push(`${where}: unknown join \`${row["join"]}\``);
+    if (row["drop_cue"] !== "yes" && row["drop_cue"] !== "no") problems.push(`${where}: drop_cue must be yes or no`);
     const gapText = section(markdown, lessonGap.id!);
-    const gap = gapText ? gapSentences(gapText)[Number(row.gap_sentence) - 1] : undefined;
-    if (!gap) problems.push(`${where}: ${lesson}.md has no gap sentence ${row.gap_sentence}`);
-    const mirror = (row.mirror ?? "").split("/").map((s) => s.trim());
+    const gap = gapText ? gapSentences(gapText)[Number(row["gap_sentence"]) - 1] : undefined;
+    if (!gap) problems.push(`${where}: ${lesson}.md has no gap sentence ${row["gap_sentence"]}`);
+    const mirror = (row["mirror"] ?? "").split("/").map((s) => s.trim());
     if (mirror.length !== 2 || !mirror[0] || !mirror[1]) problems.push(`${where}: mirror must be \`one/many\` (\`unmarked guess/unmarked guesses\`)`);
     triggers.push({
-      id: row.id!,
+      id: row["id"]!,
       lesson,
       cues,
       exclude,
-      flow: row.flow!,
+      flow: row["flow"]!,
       defaults,
       placement,
       joiner,
-      dropCue: row.drop_cue === "yes",
+      dropCue: row["drop_cue"] === "yes",
       gap: gap ?? "",
       mirror: [mirror[0] ?? "", mirror[1] ?? ""],
     });

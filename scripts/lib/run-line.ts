@@ -72,16 +72,16 @@ export function endFields(o: EndInput): Record<string, unknown> {
   const fields: Record<string, unknown> = { wall_ms: o.end.getTime() - o.start.getTime() };
   if (o.headStart && o.headEnd) {
     const commits = commitCount(o.cwd, o.headStart, o.headEnd);
-    if (commits !== undefined) fields.commits = commits;
+    if (commits !== undefined) fields["commits"] = commits;
     const lines = lineKinds(o.cwd, o.headStart, o.headEnd);
-    if (lines) fields.lines = lines;
+    if (lines) fields["lines"] = lines;
   }
   const wait = heavyWaitMs({ start: o.start.toISOString(), end: o.end.toISOString() }, o.cwd, readHeavyRuns(o.mainRoot));
-  if (wait !== undefined) fields.heavy_wait_ms = wait;
+  if (wait !== undefined) fields["heavy_wait_ms"] = wait;
   const subs = sessionSubagents(o.session, o.mainRoot, o.projects);
   if (subs !== undefined) {
-    fields.agents = agentsByType(subs);
-    if (o.unitIds?.length) fields.units = unitCosts(subs, o.unitIds);
+    fields["agents"] = agentsByType(subs);
+    if (o.unitIds?.length) fields["units"] = unitCosts(subs, o.unitIds);
   }
   return fields;
 }

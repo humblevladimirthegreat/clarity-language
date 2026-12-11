@@ -265,24 +265,24 @@ export function parsePublishedCsv(text: string): PublishedRow[] {
   }
 
   return rows.map((row, index) => {
-    const concrete = row.concrete ?? "";
-    const abstract = row.abstract ?? "";
-    const englishByPos = (row.english_by_pos ?? "").trim();
+    const concrete = row["concrete"] ?? "";
+    const abstract = row["abstract"] ?? "";
+    const englishByPos = (row["english_by_pos"] ?? "").trim();
     const label = `lexicon-published.csv row ${index + 2}`;
     return {
-      emoji: row.emoji ?? "",
+      emoji: row["emoji"] ?? "",
       concrete,
-      root: row.root ?? "",
-      kind: row.kind ?? "",
-      shape: row.shape ?? "",
-      size: row.size ?? "",
-      onset: row.onset ?? "",
+      root: row["root"] ?? "",
+      kind: row["kind"] ?? "",
+      shape: row["shape"] ?? "",
+      size: row["size"] ?? "",
+      onset: row["onset"] ?? "",
       abstract,
-      mnemonic: row.mnemonic ?? "",
+      mnemonic: row["mnemonic"] ?? "",
       englishByPos,
       posEnglish: parseEnglishByPos(englishByPos, { concrete, abstract, label }),
-      englishAliases: parseEnglishAliases(row.english_aliases ?? "", { concrete, abstract, label }),
-      core: row.core ?? "",
+      englishAliases: parseEnglishAliases(row["english_aliases"] ?? "", { concrete, abstract, label }),
+      core: row["core"] ?? "",
     };
   });
 }
@@ -391,8 +391,8 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
   const overlays: OverlayRow[] = [];
 
   for (const row of rows) {
-    const senseForm = (row.sense_form ?? "").trim();
-    const pos = (row.pos ?? "").trim();
+    const senseForm = (row["sense_form"] ?? "").trim();
+    const pos = (row["pos"] ?? "").trim();
     if (!senseForm || !pos) continue;
 
     const key = `${senseForm}\0${pos}`;
@@ -401,16 +401,16 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
     }
     seen.add(key);
 
-    const kindRaw = (row.kind ?? "").trim();
+    const kindRaw = (row["kind"] ?? "").trim();
     if (!OVERLAY_KIND_SET.has(kindRaw)) {
       throw new Error(`Unknown overlay kind for ${senseForm} + ${pos}: ${kindRaw || "(empty)"}`);
     }
     const kind = kindRaw as OverlayKind;
-    const gloss = (row.gloss ?? "").trim();
+    const gloss = (row["gloss"] ?? "").trim();
     if (!gloss) {
       throw new Error(`Overlay ${senseForm} + ${pos} is missing gloss`);
     }
-    const anchor = (row.anchor ?? "").trim();
+    const anchor = (row["anchor"] ?? "").trim();
     if (!anchor) {
       throw new Error(`Overlay ${senseForm} + ${pos} is missing anchor`);
     }
@@ -419,11 +419,11 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
     overlays.push({
       senseForm,
       pos,
-      emoji: (row.emoji ?? "").trim(),
+      emoji: (row["emoji"] ?? "").trim(),
       kind,
       gloss,
-      definition: (row.definition ?? "").trim(),
-      mnemonic: (row.mnemonic ?? "").trim(),
+      definition: (row["definition"] ?? "").trim(),
+      mnemonic: (row["mnemonic"] ?? "").trim(),
       anchor,
       ...(job ? { job } : {}),
     });

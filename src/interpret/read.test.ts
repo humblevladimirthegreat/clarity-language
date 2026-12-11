@@ -24,7 +24,7 @@ describe("reader: one fixture per frame family", () => {
   it("force and attitude: the act word's frame, the attitude outside the question", () => {
     const [reading] = read("y-question | th-hope | z-Azozon | v-walk");
     assert.deepEqual(families(reading!), ["force", "attitude"]);
-    assert.equal(frame(reading!, "force").values.ask, "yesNo");
+    assert.equal(frame(reading!, "force").values["ask"], "yesNo");
     assert.equal(frame(reading!, "attitude").anchor, "feelings.md#speaker-attitude");
   });
 
@@ -47,7 +47,7 @@ describe("reader: one fixture per frame family", () => {
     const [reading] = read("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not");
     assert.deepEqual(families(reading!), ["say", "binder", "polarity"]);
     const say = frame(reading!, "say").values;
-    assert.ok(say.reach && say.part && say.answer, JSON.stringify(say));
+    assert.ok(say["reach"] && say["part"] && say["answer"], JSON.stringify(say));
   });
 
   it("plain details: an adjective, adverb or degree word's root is a value", () => {
@@ -55,7 +55,7 @@ describe("reader: one fixture per frame family", () => {
     const thing = reading!.claim.roles.z;
     assert.ok(thing?.kind === "thing");
     const adj = thing.details[0]!;
-    const roots = [adj, adj.details?.[0], reading!.claim.details[0]].map((detail) => detail?.values.root);
+    const roots = [adj, adj.details?.[0], reading!.claim.details[0]].map((detail) => detail?.values["root"]);
     const spelled = [adj, adj.details?.[0], reading!.claim.details[0]].map((detail) => {
       const family = detail?.words[0]?.family;
       return family?.kind === "content" ? family.roots.join("") : undefined;
@@ -193,7 +193,7 @@ const one = (gloss: string): Reading => read(gloss)[0]!;
 type ListTerm = Extract<Term, { kind: "list" }>;
 /** The one stance list a reading has, closed by a join of this series. */
 const stanceList = (reading: Reading, series: string): StanceList => {
-  const lists = reading.stanceLists?.filter((l) => l.values.series === series) ?? [];
+  const lists = reading.stanceLists?.filter((l) => l.values["series"] === series) ?? [];
   assert.equal(lists.length, 1);
   return lists[0]!;
 };
@@ -229,7 +229,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("review-intermediate.md:451: a say word's fields", () => {
     const say = frame(one("z-Alazun | v-sit | h-episode-event-ALLOW-rule"), "say").values;
-    assert.deepEqual([say.reach, say.part, say.answer], ["u", "v", "a"]);
+    assert.deepEqual([say["reach"], say["part"], say["answer"]], ["u", "v", "a"]);
   });
 
   it("contrary-to.md:55: a say word inside a `whereas` clause stays in that clause", () => {
@@ -238,7 +238,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const hosted = frame(reading, "hinge").hosted;
     assert.ok(hosted?.kind === "clause");
     assert.deepEqual(families(hosted.reading), ["say"]);
-    assert.equal(hosted.reading.frames[0]!.values.part, "z");
+    assert.equal(hosted.reading.frames[0]!.values["part"], "z");
   });
 
   it("hooked-joins.md:9: a free hook after a join is a detail of the clause, not the join's bound; its landmark is a new member", () => {
@@ -302,8 +302,8 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   it("because-and-iff.md:41: a stacked `thebem` takes the `thahum` frame's condition", () => {
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     const [needs, fact] = hinges(readText("zazozon vowurol thebem thahum blarl zalazun vezuvel.", tables)[0]!);
-    assert.equal(needs?.values.gloss, "only-if");
-    assert.equal(fact?.values.gloss, "because");
+    assert.equal(needs?.values["gloss"], "only-if");
+    assert.equal(fact?.values["gloss"], "because");
     assert.equal(fact?.hosted?.kind, "clause");
     assert.equal(needs?.hosted, fact?.hosted);
     const [nounNeeds, nounFact] = hinges(readText("zazozon vowurol thebem thahum blerulal.", tables)[0]!);
@@ -312,7 +312,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const [first, next] = readText("zazozon vowurol thebem thahum blarl. zalazun vezuvel.", tables);
     const grounds = first!.links.filter((l) => l.kind === "grounds");
     assert.deepEqual(
-      grounds.map((l) => [l.frame?.values.gloss, l.to]),
+      grounds.map((l) => [l.frame?.values["gloss"], l.to]),
       [
         ["because", next!.id],
         ["only-if", next!.id],
@@ -345,12 +345,12 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(hinge?.hosted?.kind === "thing" && cause?.hosted === hinge.hosted);
     // *Even if*: "put the *although* hinge `thezem` right before `thohem`".
     const [although, iff] = hinges(readText("zazozon vowurol thezem thohem blarl zalazun vezuvel.", tables)[0]!);
-    assert.equal(although?.values.gloss, "although");
+    assert.equal(although?.values["gloss"], "although");
     assert.ok(iff?.hosted?.kind === "clause" && although?.hosted === iff.hosted);
     const [first, next] = readText("zazozon vowurol thezem thohem blarl. zalazun vezuvel.", tables);
     const grounds = first!.links.filter((l) => l.kind === "grounds");
     assert.deepEqual(
-      grounds.map((l) => [l.frame?.values.gloss, l.to]),
+      grounds.map((l) => [l.frame?.values["gloss"], l.to]),
       [
         ["if", next!.id],
         ["although", next!.id],
@@ -368,8 +368,8 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       return pred?.kind === "thing" ? pred.details.filter((d) => d.key === "overlay:clause_hinge:g") : [];
     };
     const [needs, fact] = hinges(readText("zazozon gebem gahum blalazun.", tables)[0]!);
-    assert.equal(needs?.values.gloss, "only-if");
-    assert.equal(fact?.values.gloss, "because");
+    assert.equal(needs?.values["gloss"], "only-if");
+    assert.equal(fact?.values["gloss"], "because");
     assert.ok(fact?.hosted?.kind === "thing" && fact.hosted.root === "alazu");
     assert.equal(needs?.hosted, fact?.hosted);
     // A lone `gebem` keeps its own condition.
@@ -384,7 +384,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.ok(z?.kind === "list");
     const [hook] = z.sharedDetails ?? [];
     assert.equal(hook?.key, "hookJob:genitive");
-    assert.equal(hook?.values.role, "distribute");
+    assert.equal(hook?.values["role"], "distribute");
     assert.ok(hook?.hosted?.kind === "thing" && hook.hosted.root === "ahela");
     assert.equal(reading.claim.details.length, 0);
     // On the item before the join word, the hook is that item's alone.
@@ -413,10 +413,10 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const channel = holder?.inner?.[0];
     assert.ok(holder?.family === "holder" && holder.party?.kind === "thing" && holder.party.named && holder.party.root === "alazu");
     assert.ok(channel?.family === "stance" && channel.holderHost && channel.member === "channel");
-    assert.equal(channel?.values.gloss, "REPORTED");
+    assert.equal(channel?.values["gloss"], "REPORTED");
     const plan = inner("zazozon vowurol uom theyomalazun thagom.");
     assert.deepEqual(plan.map((f) => f.family), ["holder", "intention"]);
-    assert.equal(plan[0]!.inner?.[0]?.values.gloss, "CLUES");
+    assert.equal(plan[0]!.inner?.[0]?.values["gloss"], "CLUES");
     assert.equal(inner("zazozon vowurol uom theyomawan thagom.")[0]!.party?.kind, "listener");
     const topic = inner("xazozon zazozon vowurol uom thebamalen.")[0]!.party;
     assert.ok(topic?.kind === "pronoun" && topic.antecedent?.kind === "thing" && topic.antecedent.root === "azozo");
@@ -500,7 +500,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     () => {
       const reading = one("z-Azozon | h-ABIL-unable-temporary");
       assert.deepEqual(families(reading), ["ability"]);
-      assert.equal(frame(reading, "ability").values.stanceVowel, "o");
+      assert.equal(frame(reading, "ability").values["stanceVowel"], "o");
     },
   );
 
@@ -522,7 +522,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     () => {
       const occasion = frame(one("z-listener | v-hear | [h-from-x-never.open | bl-storm]"), "occasion");
       assert.equal(occasion.hosted?.kind, "thing");
-      assert.equal(occasion.values.hook, "ul");
+      assert.equal(occasion.values["hook"], "ul");
     },
   );
 
@@ -599,7 +599,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       const reading = one("[z-at-x-everything | bl-house] | v-sleep");
       assert.deepEqual(families(reading), ["binder"]);
       const z = asList(reading.claim.roles.z);
-      assert.ok(z.values.hook && z.bound?.values.hook === z.values.hook && z.bound.hosted?.kind === "thing");
+      assert.ok(z.values["hook"] && z.bound?.values["hook"] === z.values["hook"] && z.bound.hosted?.kind === "thing");
     },
   );
 
@@ -607,7 +607,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     "hooked-joins.md:80: *for whom?* asks with a blank bounded by *for me*",
     () => {
       const reading = one("y-question | [d-for-x-wh | bl-speaker]");
-      assert.equal(frame(reading, "force").values.ask, "fillAsk");
+      assert.equal(frame(reading, "force").values["ask"], "fillAsk");
       const d = reading.claim.roles.d;
       assert.ok(d?.kind === "blank" && d.details?.[0]?.hosted?.kind === "speaker");
     },
@@ -617,7 +617,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     "fill-ask-jobs.md:13: *what kind of dog?* puts a blank term on the adjective",
     () => {
       const reading = one("y-question | g-wh | z-dog");
-      assert.equal(frame(reading, "force").values.ask, "fillAsk");
+      assert.equal(frame(reading, "force").values["ask"], "fillAsk");
       assert.equal(reading.claim.predicate[0]?.kind, "blank");
     },
   );
@@ -641,14 +641,14 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
   it("as-of.md:62: a shared adjective is a detail on the list, with its as-of pair and bound", () => {
     const reading = placed("[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]");
     const [shared] = list(reading.claim.roles.z).sharedDetails ?? [];
-    assert.equal(shared?.values.role, "scale");
+    assert.equal(shared?.values["role"], "scale");
     assert.equal(shared?.details?.[0]?.hosted?.kind, "number");
   });
 
   it("comparative-arity.md#amount-scale: a digitless /ɡ/ number after a rank join names the scale of its own kind", () => {
     const scales = ["g-amount", "g-some-rank", "g-negative-unspecified", "g-some-label.spelled", "g-some-rank-from-end"].map((word) => {
       const [shared] = list(placed(`[z-Azozon | z-Alazun | z-rank/more | ${word}]`).claim.roles.z).sharedDetails ?? [];
-      return shared?.values.scale;
+      return shared?.values["scale"];
     });
     assert.deepEqual(scales, ["amount", "rank", "negative-amount", "code", "rank-from-end"]);
   });
@@ -833,7 +833,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const [reading] = placedAll("y-Azozon | y-question");
     assert.deepEqual(reading!.frames.map((f) => f.family), ["call", "force"]);
     assert.deepEqual(reading!.order, []);
-    assert.equal(reading!.frames[1]!.values.ask, "yesNo");
+    assert.equal(reading!.frames[1]!.values["ask"], "yesNo");
   });
 });
 
@@ -867,7 +867,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     const { readings } = toned("z-Azozon | ?d-CITE[Azozon] | v-tell");
     const quote = readings[0]!.claim.roles.d!;
     assert.equal(quote.kind, "quote");
-    assert.equal(tone("frames" in quote ? quote.frames : undefined).values.scope, "span");
+    assert.equal(tone("frames" in quote ? quote.frames : undefined).values["scope"], "span");
   });
 
   it("an island's two whole-clause frames come from its scope record, not the reader (interpreter.md#reader-rules, rule 3)", () => {
@@ -895,17 +895,17 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
   it("tone-marks.md:72: a stack is one mark with both names", () => {
     const { readings } = toned("?! | z-Alazun | d-dog | v-see");
-    assert.equal(tone(readings[0]!.frames).values.names, "unsure strong");
+    assert.equal(tone(readings[0]!.frames).values["names"], "unsure strong");
   });
 
   it("tone-marks.md:128: a second free-standing mark takes over from its place on; the pair is not unordered", () => {
     const { readings } = toned("! | z-Azozon | % | d-dog | v-see");
     const reading = readings[0]!;
     assert.deepEqual(reading.unordered, []);
-    assert.equal(tone(reading.frames).values.mark, "!");
+    assert.equal(tone(reading.frames).values["mark"], "!");
     const dog = reading.claim.roles.d as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "%", names: "joking", scope: "rest" });
-    assert.equal(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values.mark, "%");
+    assert.equal(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values["mark"], "%");
     const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
     assert.ok(!azozon.frames?.some((f) => f.key === "edge:tone"), "the earlier mark's word takes no later tone");
   });
@@ -938,7 +938,7 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
 
   it("same-role-words.md:63: *before whom* is a fill ask with a blank on the same-role hook", () => {
     const reading = one("y-question | before.open | z-wh | z-Azozon | v-walk");
-    assert.equal(frame(reading, "force").values.ask, "fillAsk");
+    assert.equal(frame(reading, "force").values["ask"], "fillAsk");
     assert.equal(reading.claim.details[0]?.hosted?.kind, "blank");
   });
 
@@ -967,7 +967,7 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
         for (const [key, child] of Object.entries(value)) if (key !== "source" && key !== "links") walk(child, seen);
       };
       walk(readText(text, tables)[at]);
-      return frames.map((f) => f.values.ask);
+      return frames.map((f) => f.values["ask"]);
     };
     assert.deepEqual(asked("yel har zahelan vowurol.", 0), []);
     assert.deepEqual(asked("yel war guzemel zazozon.", 0), ["fillAsk"]);
@@ -1073,7 +1073,7 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     assert.deepEqual(z.members, []);
     assert.equal(z.frames, undefined, "the denial rides in the binder, not on the list");
     assert.deepEqual(z.shared.map((r) => r.role), ["kind"]);
-    assert.deepEqual(z.sharedDetails?.map((d) => d.values.role), ["kind"]);
+    assert.deepEqual(z.sharedDetails?.map((d) => d.values["role"]), ["kind"]);
     assert.deepEqual(reading.links.map((l) => l.key), ["shared:kind"]);
     assert.equal(reading.unread.length, 0);
   });
@@ -1229,9 +1229,9 @@ describe("reader: links that point back past a period", () => {
       const details = [...r.claim.details, ...r.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : []))];
       return details.find((d) => d.key === "lexReading:joinRelation")?.values;
     };
-    assert.equal(joinOf("zalazun vowurol hun bluwedal.")?.job, "against");
-    assert.equal(joinOf("zugedal gun bluwedal.")?.job, "against");
-    assert.equal(joinOf("zugedal gun bluwedal.")?.gloss, undefined);
+    assert.equal(joinOf("zalazun vowurol hun bluwedal.")?.["job"], "against");
+    assert.equal(joinOf("zugedal gun bluwedal.")?.["job"], "against");
+    assert.equal(joinOf("zugedal gun bluwedal.")?.["gloss"], undefined);
   });
 
   it("join-relations.md#join-relations: on a join-relation -n does not mark a name", () => {
@@ -1303,14 +1303,14 @@ describe("reader (B4): holder and say-word parties", () => {
     assert.ok(hosted.party?.kind === "thing" && hosted.party.root === "alazu" && !hosted.hosted);
     assert.equal(say("zazozon vowurol hwuvam.").party?.kind, "speaker");
     const rules = say("zahelan vehohel hwuval.");
-    assert.ok(!rules.party && rules.values.source === "rules");
+    assert.ok(!rules.party && rules.values["source"] === "rules");
     const unsaid = say("zalazun vezuvel hwuvor.");
-    assert.ok(!unsaid.party && unsaid.values.source === "unsaid");
+    assert.ok(!unsaid.party && unsaid.values["source"] === "unsaid");
   });
 
   it("permission-consent.md#say-words: off `v` the say word has no party, and its hosted `bl-` word stays whom it is said to", () => {
     const off = say("zuwen vowurol hwezal blahelan.");
-    assert.ok(!off.party && !off.values.source && off.hosted?.kind === "thing");
+    assert.ok(!off.party && !off.values["source"] && off.hosted?.kind === "thing");
     assert.ok(!say("zazozon vezuyol bahelan hwubam.").party);
   });
 });
@@ -1326,8 +1326,8 @@ describe("reader (C13): values the realizer reads", () => {
 
   it("bars.md: a holder-seam bar's frame carries its channel's gloss, `built: holder` and the holder as its party", () => {
     const [bar] = keyed(readText("zazozon thabemalazun zol guzemel.", tables), "slot:bar") as Frame[];
-    assert.equal(bar?.values.built, "holder");
-    assert.ok(bar?.values.gloss);
+    assert.equal(bar?.values["built"], "holder");
+    assert.ok(bar?.values["gloss"]);
     assert.ok(bar?.party?.kind === "thing" && bar.party.root === "alazu");
   });
 
@@ -1339,7 +1339,7 @@ describe("reader (C13): values the realizer reads", () => {
       const [reading] = readText(text, tables);
       const [bar] = keyed(reading, "slot:bar") as Frame[];
       assert.equal(bar?.words[0]?.raw, barWord, text);
-      assert.equal(bar?.values.built, undefined, text);
+      assert.equal(bar?.values["built"], undefined, text);
       const [holder] = bar!.inner ?? [];
       assert.equal(holder?.key, "xFamily:holder", text);
       assert.ok(holder?.party?.kind === "thing" && holder.party.root === "alazu", text);
@@ -1354,9 +1354,9 @@ describe("reader (C13): values the realizer reads", () => {
   });
 
   it("verb-and-stance-joins.md: an asked `thar` standing as an adverb is the blank, and keeps its role letter", () => {
-    const asked = keyed(readText("yel thar zazozon vowurol.", tables), "joinSeries:a").find((d) => d.values.ask);
-    assert.equal(asked?.values.ask, "fillAsk");
-    assert.equal(asked?.values.pos, "th");
+    const asked = keyed(readText("yel thar zazozon vowurol.", tables), "joinSeries:a").find((d) => d.values["ask"]);
+    assert.equal(asked?.values["ask"], "fillAsk");
+    assert.equal(asked?.values["pos"], "th");
   });
 
   it("stand-in-vowels.md#stand-in-back: a stand-in pronoun with no bind keeps its vowel and ending", () => {
@@ -1379,7 +1379,7 @@ describe("reader (C14): values the realizer reads", () => {
     const valuesOf = (text: string) => readText(text, tables)[0]!.links.find((l) => l.kind === "linker")?.values;
     assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
     assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
-    assert.equal(valuesOf("xwuzeduyol.")?.built, "role");
-    assert.equal(valuesOf("xavedam zodozel veruvol.")?.root, undefined);
+    assert.equal(valuesOf("xwuzeduyol.")?.["built"], "role");
+    assert.equal(valuesOf("xavedam zodozel veruvol.")?.["root"], undefined);
   });
 });

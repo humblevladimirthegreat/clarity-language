@@ -151,7 +151,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     }
   }
   const lineStats = sessionLineStats(launch.cwd, headStart);
-  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   // A resumed session's `wall_ms` runs from its first launch's start, as its cost covers the whole session.
   const first = launch.resume ? Date.parse(sessionField(runs, session, "start") ?? "") : NaN;
   const since = Number.isNaN(first) ? start : new Date(first);
@@ -189,7 +189,7 @@ const SubagentMeta = z.object({ agentType: z.string().optional(), description: z
  * unreadable entry, or a `.meta.json` of another shape, is skipped.
  */
 export function subagentSpans(cwd: string, session: string, since: Date): SubagentSpan[] {
-  const config = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
+  const config = process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude");
   const dir = join(config, "projects", cwd.replace(/[^A-Za-z0-9]/g, "-"), session, "subagents");
   let metas: string[];
   try {

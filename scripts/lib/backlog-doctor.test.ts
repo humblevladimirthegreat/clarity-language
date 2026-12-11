@@ -152,7 +152,7 @@ describe("backlog doctor", () => {
     const w = clean();
     Object.assign(w.stories, { parked: rec({ status: "todo", park: park({ 1: "no" }) }), cloud2: rec(running(), inCloud({ tip: "c2" })), landed: rec(running(), inCloud({ tip: "c3", stop: "a stop" })) });
     Object.assign(w.files, { parked: "open", cloud2: "open", landed: "open" });
-    w.texts.parked = decisionsText({ 1: "no" });
+    w.texts["parked"] = decisionsText({ 1: "no" });
     w.epics["e.md"] = { record: { priority: null, created: null, park: park() }, text: decisionsText() };
     Object.assign(w.origin, { "run/cloud2": "c2", "run/landed": "c3" });
     w.watchers.push("cloud2");
@@ -165,8 +165,8 @@ describe("backlog doctor", () => {
     Object.assign(w.files, { filed: "open", stored: "open" });
     w.worktrees.push("stored");
     Object.assign(w.branches, { stored: "t-stored" });
-    w.texts.filed = decisionsText({ 1: "yes", 2: "only on Sundays" });
-    w.texts.stored = decisionsText();
+    w.texts["filed"] = decisionsText({ 1: "yes", 2: "only on Sundays" });
+    w.texts["stored"] = decisionsText();
     w.epics["e.md"] = { record: { priority: null, created: null, park: park() }, text: decisionsText({ 2: "drop it" }) };
     const lines = doctor(ROOT, depsOf(w));
     assert.deepEqual(
@@ -245,11 +245,11 @@ describe("backlog doctor", () => {
       ],
     );
     const fix = Object.fromEntries(lines.map((l) => [l.subject, l.fix]));
-    assert.equal(fix.folder, `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`);
-    assert.match(fix.gone!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
-    assert.equal(fix.journal, "git merge --no-ff run/journal");
-    assert.equal(fix.nobranch, "git -C .claude/worktrees/nobranch switch -c run/nobranch");
-    assert.equal(fix.nowt, "git worktree add .claude/worktrees/nowt run/nowt");
+    assert.equal(fix["folder"], `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`);
+    assert.match(fix["gone"]!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
+    assert.equal(fix["journal"], "git merge --no-ff run/journal");
+    assert.equal(fix["nobranch"], "git -C .claude/worktrees/nobranch switch -c run/nobranch");
+    assert.equal(fix["nowt"], "git worktree add .claude/worktrees/nowt run/nowt");
   });
 
   it("stops on a run branch that still has an epic in an old folder, with the git mv that settles it", () => {

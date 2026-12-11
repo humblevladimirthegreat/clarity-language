@@ -35,7 +35,7 @@ function readingsBySentence(spec: SpecFile): [SpecSentence, Reading[]][] {
 function allReadings(readings: readonly Reading[]): Reading[] {
   const out: Reading[] = [];
   walk(readings, (node) => {
-    if ("claim" in node && Array.isArray(node.unread) && Array.isArray(node.unordered)) out.push(node as unknown as Reading);
+    if ("claim" in node && Array.isArray(node["unread"]) && Array.isArray(node["unordered"])) out.push(node as unknown as Reading);
   });
   return out;
 }
@@ -78,7 +78,7 @@ export const incomplete: Check = (_spec, records) =>
 
 /** The name a term gives, when it is a name (`-n`), as its root. */
 const nameOf = (term: Term | undefined): string | undefined =>
-  term?.kind === "thing" && term.named && term.values?.ending === "n" ? term.root : undefined;
+  term?.kind === "thing" && term.named && term.values?.["ending"] === "n" ? term.root : undefined;
 
 /** Every name the readings use, anywhere in them: its root, to the word that first spells it. */
 function namesUsed(readings: readonly Reading[]): Map<string, string> {

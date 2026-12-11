@@ -44,7 +44,7 @@ export function pairFrame(frames: Frames, f: Frame): PairFrame {
   const fits = REFS.filter((r) => r.family === f.family && (!r.member || r.member === member) && (!r.seam || seam));
   const row = fits.sort((a, b) => refRowWeight(b) - refRowWeight(a))[0];
   if (!row) throw new Error(`translate-pairs: no frameRefs line for the ${f.family} frame ${f.key}`);
-  const sub = row.member ? undefined : memberOf(FAMILIES.find((r) => r.family === f.family), f.values.gloss);
+  const sub = row.member ? undefined : memberOf(FAMILIES.find((r) => r.family === f.family), f.values["gloss"]);
   return { ref: sub ? (`${row.ref}.${sub}` as FrameRef) : row.ref, seam };
 }
 

@@ -340,7 +340,7 @@ describe("meaning view", () => {
 
   it("puts a sake word's bl- word where the reader does, for each urge (how-you-feel.md#urge-landmark)", () => {
     const cases: Frame["values"][] = [{}, ...Object.keys(EMOTION_URGE).map((locus) => ({ horizon: "u", locus }))];
-    for (const values of cases) assert.equal(sakeTakesParty({ values }), takesParty({ family: "sake", values }), `urge ${values.locus ?? "none"}`);
+    for (const values of cases) assert.equal(sakeTakesParty({ values }), takesParty({ family: "sake", values }), `urge ${values["locus"] ?? "none"}`);
   });
 });
 

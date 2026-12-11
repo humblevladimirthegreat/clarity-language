@@ -279,15 +279,15 @@ describe("run-story cloud deps", () => {
     let had: string | undefined;
 
     beforeEach(() => {
-      had = process.env.BACKLOG_STORE_DEFAULT;
-      process.env.BACKLOG_STORE_DEFAULT = "none";
+      had = process.env["BACKLOG_STORE_DEFAULT"];
+      process.env["BACKLOG_STORE_DEFAULT"] = "none";
       addStory(clone, "s");
       mkdirSync(join(clone, "node_modules"));
     });
 
     afterEach(() => {
-      if (had === undefined) delete process.env.BACKLOG_STORE_DEFAULT;
-      else process.env.BACKLOG_STORE_DEFAULT = had;
+      if (had === undefined) delete process.env["BACKLOG_STORE_DEFAULT"];
+      else process.env["BACKLOG_STORE_DEFAULT"] = had;
     });
 
     it("is the branch's record file, and a command the run applies is in the file", async () => {

@@ -87,15 +87,15 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   const frame = withoutUnpicked(marked);
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
-  if (frame.family === "sake") return frame.values.pos === "th" && isSakeWord(frame);
+  if (frame.family === "sake") return frame.values["pos"] === "th" && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (speech-manner.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
-  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values.built === "numeric" && (key === "built" || key === "number" || key === "approx")));
+  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
-  if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values.pos === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
+  if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values["pos"] === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost));
 }
 
@@ -143,14 +143,14 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
     // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's
     // resume is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
-    if (ending === "r" && !frame.values.built) {
+    if (ending === "r" && !frame.values["built"]) {
       const sense = tables.published.get(root)?.concrete;
       if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
       return `th-←${sense}`;
     }
     if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
     // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
-    if (frame.values.built) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values.built, "th", ending, tables));
+    if (frame.values["built"]) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values["built"], "th", ending, tables));
     return leafOf("th", root, ending, tables);
   }
   if (isStanceNumber(frame)) {
@@ -164,7 +164,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, holder
     if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
     return able;
   }
-  const gloss = frame.values.gloss;
+  const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   // Only the seven channels and MAY take a holder (holder.md#what-the-holder-covers); a holder on any other `/th/`
   // overlay, NOTIONAL among them, is a rejected form, so it has no spelling to write.
@@ -200,7 +200,7 @@ export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: Cl
     return clause(hosted);
   }
   const source = landmarkOf(hosted, tables);
-  return hosted.kind === "list" && hosted.values?.ending === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
+  return hosted.kind === "list" && hosted.values?.["ending"] === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
 }
 
 /** Where a stance word goes: `early`, first in the body, or `late`, after the roles and right before the verb. */
@@ -344,7 +344,7 @@ export function placeStanceWords(slots: FrameSlots, clause?: ClauseWriter): stri
       const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there.
-      if (view.frames[holders.get(index) ?? -1]?.values.reach === "expectation") {
+      if (view.frames[holders.get(index) ?? -1]?.values["reach"] === "expectation") {
         if (view.frames[index]!.hosted || grounds) throw new Unrealized("noRule", "a holder before the although hinge on a word with a source");
         slots.beforeAlthough.push(word);
       } else if (hostsClause(view.frames[index]!) || grounds) {

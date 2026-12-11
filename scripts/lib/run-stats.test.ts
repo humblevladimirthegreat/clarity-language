@@ -92,9 +92,9 @@ describe("run stats", () => {
     assert.equal(l.missing, 5);
     close(l.dollars, 12);
     assert.deepEqual(Object.keys(l.byKind), ["code", "docs", "tests"]);
-    assert.equal(l.byKind.code!.addedExMoved, 80);
-    close(l.byKind.code!.perDollar, 100 / 12);
-    close(l.byKind.code!.perDollarExMoved, 80 / 12);
+    assert.equal(l.byKind["code"]!.addedExMoved, 80);
+    close(l.byKind["code"]!.perDollar, 100 / 12);
+    close(l.byKind["code"]!.perDollarExMoved, 80 / 12);
     assert.equal(l.total.added, 160);
     close(l.total.perDollar, 160 / 12);
     close(l.total.perDollarExMoved, 140 / 12);

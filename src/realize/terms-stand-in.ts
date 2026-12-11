@@ -38,5 +38,5 @@ export function standInLeaf(values: Readonly<Record<string, string>>, pos: strin
 export function isBareStandIn(term: MeaningTerm, pos: string, tables: ClassifyTables): boolean {
   if (term.kind !== "pronoun" || term.antecedent || term.sort || (pos !== "z" && pos !== "d")) return false;
   const values = term.values ?? {};
-  return (values.ending === "rn" || values.ending === "rl") && standInLeaf(values, pos, tables) !== undefined;
+  return (values["ending"] === "rn" || values["ending"] === "rl") && standInLeaf(values, pos, tables) !== undefined;
 }

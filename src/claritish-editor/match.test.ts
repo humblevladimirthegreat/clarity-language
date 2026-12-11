@@ -189,6 +189,6 @@ describe("cues", () => {
     assert.equal(scan("% You're the worst.").length, 0);
     assert.equal(scan("%You're the worst.").length, 0);
     assert.equal(scan("I can't sing, but I drive-xe.").length, 0);
-    assert.equal(scan(`He's a liar${forms.labels![0]!}.`).length, 0);
+    assert.equal(scan(`He's a liar${forms["labels"]![0]!}.`).length, 0);
   });
 });

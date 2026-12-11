@@ -11,7 +11,7 @@ const context = (): DetailContext => ({
   degree: () => "w-very",
   endingOf: () => undefined,
   landmark: () => "bl-x",
-  adverb: (detail) => `h-${detail.values.gloss ?? "?"}`,
+  adverb: (detail) => `h-${detail.values["gloss"] ?? "?"}`,
   extraNouns: [],
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });

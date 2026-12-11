@@ -27,7 +27,7 @@ const STAKE_URGES: ReadonlySet<string> = new Set(["a", "ae", "ue"]);
  * no landmark.
  */
 export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
-  return !frame.values.horizon || STAKE_URGES.has(frame.values.locus ?? "");
+  return !frame.values["horizon"] || STAKE_URGES.has(frame.values["locus"] ?? "");
 }
 
 /**
@@ -38,7 +38,7 @@ export function sakeTakesParty(frame: Pick<MeaningFrame, "values">): boolean {
 export function isSakeWord(frame: MeaningFrame): boolean {
   if (frame.family !== "sake") return false;
   if (frame.content || frame.inner?.length || frame.occasions || frame.holderHost) return false;
-  if (frame.details?.length && (frame.values.pos !== "th" || !frame.details.every(plainDegree))) return false;
+  if (frame.details?.length && (frame.values["pos"] !== "th" || !frame.details.every(plainDegree))) return false;
   if (frame.party && !sakeTakesParty(frame)) return false;
   if (frame.hosted && (frame.party || sakeTakesParty(frame))) return false;
   return Object.keys(frame.values).every((key) => SAKE_VALUES.has(key));
@@ -68,8 +68,8 @@ function plainDegree(d: MeaningDetail): boolean {
  */
 function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
   return (frame.details ?? []).map((d) => {
-    if (frame.values.pos !== "th" || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
-    return plainWord(d, "w", d.values.root, tables);
+    if (frame.values["pos"] !== "th" || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
+    return plainWord(d, "w", d.values["root"], tables);
   });
 }
 
@@ -94,9 +94,9 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
  */
 export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
   const [frame, ...more] = detail.frames ?? [];
-  const plain = !detail.content && !detail.details?.length && !detail.values.plural;
+  const plain = !detail.content && !detail.details?.length && !detail.values["plural"];
   const landmark = detail.hosted && frame && !frame.party && !frame.hosted && !sakeTakesParty(frame) ? detail.hosted : undefined;
-  if (!frame || more.length || !plain || (detail.hosted && !landmark) || frame.values.pos !== "g" || !isSakeWord(frame))
+  if (!frame || more.length || !plain || (detail.hosted && !landmark) || frame.values["pos"] !== "g" || !isSakeWord(frame))
     throw new Unrealized("noRule", `a ${detail.key} word with more than its sake frame`);
   const word = sakeWordGloss(frame, tables);
   return landmark ? unit([word, landmarkOf(landmark, tables)]) : word;
@@ -109,17 +109,17 @@ export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): st
  */
 export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
   const [own, ...feelings] = detail.frames ?? [];
-  const gloss = detail.values.gloss;
-  const plain = !detail.content && !detail.hosted && !detail.values.plural;
+  const gloss = detail.values["gloss"];
+  const plain = !detail.content && !detail.hosted && !detail.values["plural"];
   const bare = own && !own.content && !own.inner?.length && !own.details?.length && !own.occasions && !own.hosted && !own.holderHost;
-  if (!gloss || !plain || !bare || own.key !== detail.key || own.values.gloss !== gloss) throw new Unrealized("noRule", `a ${detail.key} word with more than its feeling words`);
+  if (!gloss || !plain || !bare || own.key !== detail.key || own.values["gloss"] !== gloss) throw new Unrealized("noRule", `a ${detail.key} word with more than its feeling words`);
   const words = feelings.map((frame) => {
-    if (frame.values.pos !== "w" || frame.party || frame.hosted || !isSakeWord(frame)) throw new Unrealized("noRule", `a ${frame.key} frame on ${detail.key}`);
+    if (frame.values["pos"] !== "w" || frame.party || frame.hosted || !isSakeWord(frame)) throw new Unrealized("noRule", `a ${frame.key} frame on ${detail.key}`);
     return sakeWordGloss(frame, tables);
   });
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);
-    return plainWord(d, "w", d.values.root, tables);
+    return plainWord(d, "w", d.values["root"], tables);
   });
   const word = unit([...degrees, ...words, `g-${gloss}`]);
   return own.party ? unit([word, landmarkOf(own.party, tables)]) : word;

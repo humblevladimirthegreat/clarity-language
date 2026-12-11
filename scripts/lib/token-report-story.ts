@@ -78,7 +78,7 @@ export function checkoutRoot(cwd = process.cwd()): string {
  * transcripts: the main checkout's slug and every folder whose name starts with it (run and unit worktrees). Main first.
  */
 export function repoProjectDirs(mainRoot: string, projects?: string): string[] {
-  const root = projects ?? process.env.TOKEN_REPORT_PROJECTS ?? path.join(os.homedir(), ".claude", "projects");
+  const root = projects ?? process.env["TOKEN_REPORT_PROJECTS"] ?? path.join(os.homedir(), ".claude", "projects");
   const slug = mainRoot.replace(/[^A-Za-z0-9]/g, "-");
   let names: string[];
   try {

@@ -22,16 +22,16 @@ describe("join series membership", () => {
   });
 
   it("names leftover-list jobs on each join letter", () => {
-    assert.equal(JOIN_SERIES.a?.job, "and");
-    assert.equal(JOIN_SERIES.o?.job, "rank/more");
-    assert.equal(JOIN_SERIES.e?.job, "or-exactly-one");
-    assert.equal(JOIN_SERIES.u?.job, "not");
-    assert.equal(JOIN_SERIES.ao?.job, "in-order");
-    assert.equal(JOIN_SERIES.ae?.job, "and/or");
-    assert.equal(JOIN_SERIES.uo?.job, "rank/less");
-    assert.equal(JOIN_SERIES.ue?.job, "anything-but");
-    assert.equal(JOIN_SERIES.oe?.job, "equal-rank");
-    assert.equal(JOIN_SERIES.ua?.job, "everything-but");
+    assert.equal(JOIN_SERIES["a"]?.job, "and");
+    assert.equal(JOIN_SERIES["o"]?.job, "rank/more");
+    assert.equal(JOIN_SERIES["e"]?.job, "or-exactly-one");
+    assert.equal(JOIN_SERIES["u"]?.job, "not");
+    assert.equal(JOIN_SERIES["ao"]?.job, "in-order");
+    assert.equal(JOIN_SERIES["ae"]?.job, "and/or");
+    assert.equal(JOIN_SERIES["uo"]?.job, "rank/less");
+    assert.equal(JOIN_SERIES["ue"]?.job, "anything-but");
+    assert.equal(JOIN_SERIES["oe"]?.job, "equal-rank");
+    assert.equal(JOIN_SERIES["ua"]?.job, "everything-but");
   });
 });
 

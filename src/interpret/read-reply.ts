@@ -261,7 +261,7 @@ type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A plain `u` / `l` join (`vul`): a denial, with no hook. */
 const isDenial = (term: Term | undefined): term is ListTerm =>
-  term?.kind === "list" && term.values.series === "u" && term.values.ending === "l" && !term.values.hook;
+  term?.kind === "list" && term.values["series"] === "u" && term.values["ending"] === "l" && !term.values["hook"];
 
 /** A body that is `vul` alone: its denial with no members, and nothing else in the clause. */
 function loneDenial(reading: Reading): ListTerm | undefined {
@@ -393,7 +393,7 @@ function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | und
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
-  const letter = span ? span.values.part : blank.pos;
+  const letter = span ? span.values["part"] : blank.pos;
   return letter === "z" || letter === "d" ? letter : undefined;
 }
 

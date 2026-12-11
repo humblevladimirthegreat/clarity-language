@@ -350,7 +350,7 @@ function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicDoc): s
 /** The `id` key of a story file's frontmatter, which no file needs; undefined when it has none. */
 function readFrontId(root: Checkout, file: StoryFile): unknown {
   try {
-    return parseStoryText(readFileSync(join(root, file.done ? DONE_STORIES_DIR : STORIES_DIR, `${file.id}.md`), "utf8")).front.id;
+    return parseStoryText(readFileSync(join(root, file.done ? DONE_STORIES_DIR : STORIES_DIR, `${file.id}.md`), "utf8")).front["id"];
   } catch {
     return undefined;
   }

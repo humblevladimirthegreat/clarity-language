@@ -94,7 +94,7 @@ export function usageWindows(cwd: string): Promise<UsageWindows> {
       }
       const pick = (w?: Window): UsageWindow | undefined =>
         typeof w?.utilization === "number" && typeof w.resetsAt === "number" ? { used_percentage: Math.round(w.utilization * 1000) / 10, resets_at: w.resetsAt } : undefined;
-      const result = { five_hour: pick(windows?.five_hour), seven_day: pick(windows?.seven_day), cost };
+      const result = { five_hour: pick(windows?.["five_hour"]), seven_day: pick(windows?.["seven_day"]), cost };
       if (failure || (!result.five_hour && !result.seven_day)) {
         reject(new Error(`claude exited ${code}: ${failure ?? "no usage windows in the response (is this a subscription login?)"}\n${stderr.slice(0, 500)}`));
       } else resolve(result);

@@ -93,7 +93,7 @@ export function parseStoryArgs(argv: readonly string[]): StoryArgs {
 }
 
 /** Who the launch's and the cancel's writes are by, as the `backlog` command line names its writer: an agent inside a Claude Code session, else the user. */
-const writer = (): Who => (process.env.CLAUDECODE ? "agent" : "user");
+const writer = (): Who => (process.env["CLAUDECODE"] ? "agent" : "user");
 
 /** Sends `command` to the backlog's store of the checkout at `root` as the command line's writer. A refusal changes nothing and throws its line. */
 function send(root: Checkout, command: Command): void {

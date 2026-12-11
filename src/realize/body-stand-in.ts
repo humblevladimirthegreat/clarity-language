@@ -62,9 +62,9 @@ export type StandInWords = {
  * word on the role's letter, which ends the body, right before the clause.
  */
 export function standInWords(view: MeaningReading, write: (reading: MeaningReading) => string): StandInWords {
-  const links = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.gloss);
+  const links = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.["gloss"]);
   // A point-back with no earlier clause to tie to (`zazozon vaorn darth.` alone) is still its word; reading it ties none.
-  const backs = view.links.filter((link) => link.kind === "standInBack" && link.values?.gloss);
+  const backs = view.links.filter((link) => link.kind === "standInBack" && link.values?.["gloss"]);
   const trailing: string[] = [];
   const written = new Set<string>();
   let word = "";
@@ -79,10 +79,10 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     // The open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in: `darm gohevem`) is its link's detail, written
     // beside it as its adjective, on the side its row names (`overlay.ohevem.g`'s `preferSlot`: right after it).
     const marks = (link.details ?? []).map((detail) => {
-      if (detail.kind !== "unpicked" || !detail.values?.gloss) throw new Unrealized("noRule", `a stand-in word's ${detail.kind} detail`);
-      return `g-${detail.values.gloss}`;
+      if (detail.kind !== "unpicked" || !detail.values?.["gloss"]) throw new Unrealized("noRule", `a stand-in word's ${detail.kind} detail`);
+      return `g-${detail.values["gloss"]}`;
     });
-    word = `${letter}-${link.values!.gloss}`;
+    word = `${letter}-${link.values!["gloss"]}`;
     if (!marks.length) return word;
     const side = preferOf("overlay.ohevem.g").preferSlot;
     if (side !== "afterHost" && side !== "beforeHost") throw new Unrealized("noRule", `a stand-in word's adjective in the place ${side ?? "(none)"}`);
@@ -92,10 +92,10 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the
   // role's letter; reading it ties it to the earlier clause again.
   const pointBack = (term: MeaningTerm, part: string): string | undefined => {
-    if (term.kind !== "pronoun" || term.values?.ending !== "rth" || term.antecedent || term.details?.length || term.frames?.length) return undefined;
+    if (term.kind !== "pronoun" || term.values?.["ending"] !== "rth" || term.antecedent || term.details?.length || term.frames?.length) return undefined;
     if (part !== "z" && part !== "d" && part !== "b" && part !== "bl") return undefined;
-    const link = backs.find((one) => one.values!.series === term.values!.series && one.values!.ending === "rth");
-    return link ? `${part}-${link.values!.gloss}` : undefined;
+    const link = backs.find((one) => one.values!["series"] === term.values!["series"] && one.values!["ending"] === "rth");
+    return link ? `${part}-${link.values!["gloss"]}` : undefined;
   };
   return {
     trailing,
@@ -112,14 +112,14 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       if (term.kind !== "thing") return undefined;
       // A speech-act verb with no following-sentence detail (`zazozon vaorn darth`, `varn darth`) is its speech-act
       // gloss all the same, not a join on `-rn`.
-      if (!term.details.length && !term.frames?.length && term.values?.ending === "rn" && term.values.series) return speechActGloss(`v${term.values.series}rn`, tables);
+      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === "rn" && term.values["series"]) return speechActGloss(`v${term.values["series"]}rn`, tables);
       if (term.details.length !== 1) return undefined;
       const [detail] = term.details;
       const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
       const link = reading && links.find((one) => one.to === reading.id);
       if (!link) return undefined;
       if (term.frames?.length) throw new Unrealized("noRule", "a speech-act verb with its own frame");
-      const gloss = speechActGloss(`v${link.values!.series}${link.values!.ending}`, tables);
+      const gloss = speechActGloss(`v${link.values!["series"]}${link.values!["ending"]}`, tables);
       if (!gloss) throw new Unrealized("noRule", "a speech-act verb with no gloss");
       if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
       written.add(link.to!);

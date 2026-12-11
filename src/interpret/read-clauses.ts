@@ -8,7 +8,7 @@ import type { Reading, Term } from "./types.js";
 export function isThenNot(join: LexWord | undefined): join is LexWord {
   if (join?.family.kind !== "joinMarker") return false;
   const values = wordValues(join);
-  return values.series === "u" && values.ending === "n";
+  return values["series"] === "u" && values["ending"] === "n";
 }
 
 /**
@@ -43,7 +43,7 @@ export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker 
  */
 export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | undefined {
   const { values } = list;
-  if (list.join || list.parts.some((p) => p.join) || values.series !== "u" || values.ending !== "l") return undefined;
+  if (list.join || list.parts.some((p) => p.join) || values["series"] !== "u" || values["ending"] !== "l") return undefined;
   if (!list.frames?.some((f) => f.key === "joinSeries:u" && f.words.length === 0)) return undefined;
   const first = list.members[0];
   return `${first?.kind === "thing" && first.head.pos === "g" ? "g" : "v"}ul`;

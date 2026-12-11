@@ -84,7 +84,7 @@ function loadUsedRoots(path: string): Set<string> {
   const used = new Set<string>();
 
   for (const row of rows) {
-    const root = (row.root ?? "").trim().toLowerCase();
+    const root = (row["root"] ?? "").trim().toLowerCase();
     if (!root) {
       continue;
     }

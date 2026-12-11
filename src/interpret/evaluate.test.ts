@@ -185,7 +185,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const refer = (term: Term): Referent<string> => {
       const end = throughAntecedent(term);
       if (end.kind === "list") {
-        const kind = end.sharedDetails?.find((d) => d.values.role === "kind")?.values.root;
+        const kind = end.sharedDetails?.find((d) => d.values["role"] === "kind")?.values["root"];
         if (kind === "uboga") return boxes.length === 1 ? { kind: "one", entity: boxes[0]! } : boxes.length ? { kind: "several", entities: boxes } : { kind: "none" };
         return { kind: "none" };
       }
@@ -219,7 +219,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"]);
     const r = await go(w.host, EVERY_BOX);
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box1", "box2", "box3"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box1", "box2", "box3"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e0", "e1", "e2"]);
   });
 
@@ -234,7 +234,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"]);
     const r = await go(w.host, "yol vohel dubogal dual gubogal.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box1", "box3"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box1", "box3"]);
   });
 
   it("every with a member refused mid-way: the rest do not run", async () => {
@@ -249,7 +249,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world([], { fresh: true });
     const r = await go(w.host, "yol vohel dubogal xan varal dubogar.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box-new-1", "box-new-1"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box-new-1", "box-new-1"]);
     assert.equal(w.refers(), 1);
   });
 
@@ -257,7 +257,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2"]);
     const r = await go(w.host, "yol vohel dual gubogal dwal bwar.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => [c.roles.d, c.roles.b]), [["box1", "box1"], ["box2", "box2"]]);
+    assert.deepEqual(w.calls.map((c) => [c.roles["d"], c.roles["b"]]), [["box1", "box1"], ["box2", "box2"]]);
   });
 
   it("a bound tag in a condition the binder covers: the condition is asked per member", async () => {
@@ -265,7 +265,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"], { overrides: { holds } });
     const r = await go(w.host, "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box2"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
   });
 
@@ -277,7 +277,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"], { overrides: { referent } });
     const r = await go(w.host, "vehohel dubogal.", "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box2"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
   });
 
@@ -314,7 +314,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world([]);
     const r = await go(w.host, "yol vohel dohel dubogal dal.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles.d), ["door", "box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["door", "box2"]);
   });
 
   it("an and-list with the verb's -x (acting together) is beyond, the verb named", async () => {

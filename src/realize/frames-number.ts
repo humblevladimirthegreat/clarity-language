@@ -65,9 +65,9 @@ export function numberStanceGloss(frame: MeaningFrame): string {
   if (frame.party || frame.content || frame.hosted || frame.inner?.length || frame.details?.length || frame.holderHost) {
     throw noRule("a stance number with a word on it");
   }
-  if (frame.values.number === undefined) throw new Unrealized("missingValue", "a stance number with no number in the view");
-  const ending = frame.values.ending;
+  if (frame.values["number"] === undefined) throw new Unrealized("missingValue", "a stance number with no number in the view");
+  const ending = frame.values["ending"];
   const suffix = ENDING_SUFFIX[ending ?? ""];
   if (suffix === undefined) throw noRule(`a stance number on -${ending ?? "?"}`);
-  return `th-${stanceLabel(frame.values.number)}${suffix}`;
+  return `th-${stanceLabel(frame.values["number"])}${suffix}`;
 }

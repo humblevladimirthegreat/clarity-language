@@ -622,7 +622,7 @@ function checkKind(args: Extract<BacklogArgs, { command: "new" }>, kinds: Kind[]
 }
 
 /** Who a write from this command line is by when no flag names one: an agent inside a Claude Code session, else the user. */
-const writerOf = (env: NodeJS.ProcessEnv): Who => (env.CLAUDECODE ? "agent" : "user");
+const writerOf = (env: NodeJS.ProcessEnv): Who => (env["CLAUDECODE"] ? "agent" : "user");
 
 /** Sends `command` to the store of the checkout at `root` as `by`. A refusal changes nothing and throws its line. */
 function send(root: Checkout, command: Command, by: Who): void {
@@ -788,7 +788,7 @@ function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
  * already, one in the cloud, and one a live runner holds are refused. A refused commit leaves the store unchanged.
  */
 function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "done" }>, env: NodeJS.ProcessEnv): string[] {
-  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent marks a story done as \`agent\``);
+  if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent marks a story done as \`agent\``);
   const by = args.by ?? writerOf(env);
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
@@ -913,7 +913,7 @@ const hasStory = (root: Checkout, id: string): boolean => PLAN_ID.test(id) && ex
  * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's.
  */
 function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv): string[] {
-  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);
+  if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);
   const by = args.by ?? writerOf(env);
   const { kind, id } = args.subject;
   if (kind === "epic") {
@@ -934,7 +934,7 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
  * refused commit throws its reason, having changed nothing in the store.
  */
 function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv): string[] {
-  if (env.CLAUDECODE && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
+  if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
   const by = args.by ?? writerOf(env);
   const r = decide(root, { target: args.target, n: args.n, answer: args.answer }, by, { git, now: () => new Date() });
   if (!r.ok) throw new Error(r.reason);

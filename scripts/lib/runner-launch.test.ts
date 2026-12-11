@@ -52,7 +52,7 @@ const STOPPED: StoryState = { phases: ["1"], phase: "1", stop: { reason: "a test
 
 describe("launchRunner", () => {
   let root: MainCheckout;
-  const saved = { child: process.env.RUN_QUEUE_CHILD, reloaded: process.env.RUN_QUEUE_RELOADED };
+  const saved = { child: process.env["RUN_QUEUE_CHILD"], reloaded: process.env["RUN_QUEUE_RELOADED"] };
   beforeEach(() => {
     root = tempCheckout("runner-launch-");
   });
@@ -85,8 +85,8 @@ describe("launchRunner", () => {
 
   it("starts the launcher detached, output discarded, with the run-queue variables cleared, and unrefs it", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    process.env.RUN_QUEUE_CHILD = "1";
-    process.env.RUN_QUEUE_RELOADED = "1";
+    process.env["RUN_QUEUE_CHILD"] = "1";
+    process.env["RUN_QUEUE_RELOADED"] = "1";
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
@@ -94,13 +94,13 @@ describe("launchRunner", () => {
     const [call] = stub.calls;
     assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
     assert.deepEqual(call!.args, ["scripts/run-queue.ts"]);
-    assert.equal(call!.options.cwd, root);
-    assert.equal(call!.options.detached, true);
-    assert.equal(call!.options.stdio, "ignore");
-    const env = call!.options.env as NodeJS.ProcessEnv;
+    assert.equal(call!.options["cwd"], root);
+    assert.equal(call!.options["detached"], true);
+    assert.equal(call!.options["stdio"], "ignore");
+    const env = call!.options["env"] as NodeJS.ProcessEnv;
     assert.equal("RUN_QUEUE_CHILD" in env, false);
     assert.equal("RUN_QUEUE_RELOADED" in env, false);
-    assert.equal(env.PATH, process.env.PATH);
+    assert.equal(env["PATH"], process.env["PATH"]);
     assert.equal(stub.unrefs(), 1);
   });
 
@@ -141,7 +141,7 @@ describe("launchRunner", () => {
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
-    assert.equal(stub.calls[0]!.options.detached, true);
+    assert.equal(stub.calls[0]!.options["detached"], true);
     assert.equal(stub.unrefs(), 1);
   });
 

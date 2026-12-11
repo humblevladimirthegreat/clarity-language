@@ -103,11 +103,11 @@ export function loadPublishedRows(): PublishedRow[] {
   const content = readFileSync(publishedPath(), "utf8");
   const { rows } = parseCsv(content);
   return rows.map((row) => ({
-    emoji: row.emoji ?? "",
-    literal: (row.concrete ?? "").trim(),
-    root: (row.root ?? "").trim(),
-    abstract: (row.abstract ?? "").trim(),
-    mnemonic: (row.mnemonic ?? "").trim(),
+    emoji: row["emoji"] ?? "",
+    literal: (row["concrete"] ?? "").trim(),
+    root: (row["root"] ?? "").trim(),
+    abstract: (row["abstract"] ?? "").trim(),
+    mnemonic: (row["mnemonic"] ?? "").trim(),
     group: "",
     subgroup: "",
   }));

@@ -49,7 +49,7 @@ export function handoffProgress(cwd: RunCheckout, id: string): DoneProgress | nu
 export function withRefillDone(cwd: RunCheckout, id: string, text: string): string {
   let standing: unknown;
   try {
-    standing = parseStoryText(text).front.standing;
+    standing = parseStoryText(text).front["standing"];
   } catch {
     return text;
   }

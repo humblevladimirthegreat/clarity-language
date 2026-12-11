@@ -102,11 +102,11 @@ function flatView(view: object, head?: LexWord): Record<string, string> {
   const out: Record<string, string> = {};
   const record = view as Record<string, unknown>;
   for (const name of ["member", "name", "sort", "bind"]) if (typeof record[name] === "string") out[name] = record[name] as string;
-  const values = record.values as Record<string, string> | undefined;
+  const values = record["values"] as Record<string, string> | undefined;
   for (const [name, value] of Object.entries(values ?? {})) out[name] = value;
-  const stem = record.stem as { marker?: string; calendarOrdinal?: boolean } | unknown[] | undefined;
-  if (stem && !Array.isArray(stem) && stem.marker) out.marker = stem.calendarOrdinal ? "roe" : stem.marker;
-  if (Array.isArray(stem) && head?.family.kind === "content") out.root = head.family.roots.join("");
+  const stem = record["stem"] as { marker?: string; calendarOrdinal?: boolean } | unknown[] | undefined;
+  if (stem && !Array.isArray(stem) && stem.marker) out["marker"] = stem.calendarOrdinal ? "roe" : stem.marker;
+  if (Array.isArray(stem) && head?.family.kind === "content") out["root"] = head.family.roots.join("");
   return out;
 }
 
@@ -122,7 +122,7 @@ function pairs(input: FieldInput, tables: ClassifyTables): Pair[] {
       const flat = flatView(view, head);
       // An overlay word's `values.gloss` names its lexicon row, so it carries the root that spells the row.
       const glosses = [word.overlay?.gloss, word.hostOverlay?.gloss];
-      if (flat.gloss !== undefined && glosses.includes(flat.gloss) && word.family.kind === "content") flat.root = word.family.roots.join("");
+      if (flat["gloss"] !== undefined && glosses.includes(flat["gloss"]) && word.family.kind === "content") flat["root"] = word.family.roots.join("");
       out.push({
         key,
         word,

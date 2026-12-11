@@ -42,7 +42,7 @@ export function enhanceRootsTables(root: ParentNode): () => void {
   })
 
   for (const table of tables) {
-    if (table.dataset.rootsSort === '1') continue
+    if (table.dataset['rootsSort'] === '1') continue
     const cleanup = enhanceOne(table)
     if (cleanup) cleanups.push(cleanup)
   }
@@ -67,7 +67,7 @@ function enhanceOne(table: HTMLTableElement): (() => void) | undefined {
   let sortIndex: number | null = null
   let direction: 'asc' | 'desc' | null = null
 
-  table.dataset.rootsSort = '1'
+  table.dataset['rootsSort'] = '1'
   table.classList.add('roots-used-table')
 
   const listeners: Array<{ el: HTMLButtonElement; fn: () => void }> = []
@@ -134,7 +134,7 @@ function enhanceOne(table: HTMLTableElement): (() => void) | undefined {
       th.replaceChildren(labels[index] ?? '')
     }
     for (const row of original) parent.append(row)
-    delete table.dataset.rootsSort
+    delete table.dataset['rootsSort']
     table.classList.remove('roots-used-table')
   }
 }

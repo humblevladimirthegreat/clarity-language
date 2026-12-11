@@ -194,7 +194,7 @@ test("sampleForGold is seeded, takes suspects first, and labels start empty", ()
 
 test("exactPairs finds same-abstract collisions and skips shared aliases", () => {
   const pairs = exactPairs(data);
-  const kinds = new Map([...pairs].map(([k, s]) => [k, s.data.pairKind]));
+  const kinds = new Map([...pairs].map(([k, s]) => [k, s.data["pairKind"]]));
   assert.equal(kinds.get("A|B"), "same-abstract");
   // C lists "anger" as an alias and D has it as its abstract: aliases may repeat
   assert.equal(kinds.get("C|D"), undefined);
@@ -209,7 +209,7 @@ test("overlay pair is found when a non-host row matches the gloss", () => {
     published: [...data.published, published("F", "abz", "gear", "readiness")],
   };
   const pairs = exactPairs(extra);
-  const overlayPair = [...pairs.values()].find((p) => p.data.pairKind === "overlay");
+  const overlayPair = [...pairs.values()].find((p) => p.data["pairKind"] === "overlay");
   assert.ok(overlayPair);
   assert.ok(overlayPair!.key.includes("F"));
 });
@@ -232,7 +232,7 @@ test("embeddingPairs uses the injected embedder", async () => {
   };
   const embed = async (texts: string[]) => texts.map((t) => vectors[t] ?? [0, 0]);
   const map = await embeddingPairs(data, embed, { maxRowPairs: 2, maxOverlayPairs: 0, minSim: 0.95 });
-  assert.ok([...map.values()].some((s) => s.data.pairKind === "embedding" && s.key === "C|D"));
+  assert.ok([...map.values()].some((s) => s.data["pairKind"] === "embedding" && s.key === "C|D"));
 });
 
 test("clusterPairs links rows whose abstracts share a group", () => {
@@ -295,7 +295,7 @@ test("adaptive run asks pass 2 only near the flag boundary", async () => {
     let calls = 0;
     const ask = async (messages: { content: string }[]) => {
       calls++;
-      const key = subjects.find((s) => messages[1]!.content.includes(`"${s.data.concrete}"`))!.key;
+      const key = subjects.find((s) => messages[1]!.content.includes(`"${s.data["concrete"]}"`))!.key;
       return { score: scores[key]!, reason: "r" };
     };
     const store = new ReviewStore("leap", dir);

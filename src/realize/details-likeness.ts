@@ -21,8 +21,8 @@ export type RelationWriters = { degree: (detail: MeaningDetail) => string; landm
  * | h-like`, relations.md#likeness).
  */
 export function relationWord(detail: MeaningDetail, pos: string, writers: RelationWriters): string {
-  const gloss = detail.values.gloss;
-  if (!gloss || detail.values.root) throw noRule(`${detail.key} that is not one relation word`);
+  const gloss = detail.values["gloss"];
+  if (!gloss || detail.values["root"]) throw noRule(`${detail.key} that is not one relation word`);
   if (detail.content || detail.frames?.some((frame) => !isOwnHinge(frame, detail))) throw noRule(`${detail.key} with its own frame`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w" || d.details?.length) throw noRule(`${d.key} on ${detail.key}`);

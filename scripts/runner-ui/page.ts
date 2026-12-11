@@ -287,8 +287,8 @@ function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
 function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
   const settings = status.settings;
   const keys: StopKeys = {
-    stopAt: key === "stopAt" && typeof settings?.stopAt === "string" ? settings.stopAt : null,
-    stopAfter: key === "stopAfter" && typeof settings?.stopAfter === "string" ? settings.stopAfter : null,
+    stopAt: key === "stopAt" && typeof settings?.["stopAt"] === "string" ? settings["stopAt"] : null,
+    stopAfter: key === "stopAfter" && typeof settings?.["stopAfter"] === "string" ? settings["stopAfter"] : null,
   };
   const now = new Date();
   const underWay = status.stories.map((slot) => slot.id);
@@ -322,7 +322,7 @@ function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
 function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
   if (usage === null) return [el("span", "muted", "no reading")];
   const pct = (n: number | null): string => (n === null ? "–" : `${n}%`);
-  const ceiling = typeof settings?.ceiling === "number" ? settings.ceiling : null;
+  const ceiling = typeof settings?.["ceiling"] === "number" ? settings["ceiling"] : null;
   const high = usage.sevenDay !== null && ceiling !== null && usage.sevenDay >= ceiling;
   const seven = el("span", high ? "warn" : undefined, `7d ${pct(usage.sevenDay)}`);
   if (high) seven.title = `At or past the ceiling, ${ceiling}%`;
@@ -456,13 +456,13 @@ async function pollStatus(): Promise<void> {
   if (!api) return;
   const status = statusOf(api);
   const runningBefore = runningKey(lastStatus);
-  const markBefore = lastStatus?.settings?.stopAfter ?? null;
+  const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
   lastStatus = status;
   renderStatus(status);
   renderControls(status);
   // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
   // So does its Stop after buttons' pressed state, from the settings.
-  const markMoved = (status.settings?.stopAfter ?? null) !== markBefore;
+  const markMoved = (status.settings?.["stopAfter"] ?? null) !== markBefore;
   if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
 }
 
@@ -1114,17 +1114,17 @@ function renderControls(status: RunnerStatus): void {
   renderReloadCommand(status.reloadCommand);
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
-  for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
-  press(reloadButton, status.running && status.settings?.reload === true);
+  for (const button of stopButtons) press(button, stopPressed(button.dataset["stop"] as StopButton, status.running, status.settings, status.stories.length));
+  press(reloadButton, status.running && status.settings?.["reload"] === true);
   // The `stopAfter` mark, `stop after <id> (waiting)` or `stopping after <id>`: a press clears it.
-  const stopAfter = typeof status.settings?.stopAfter === "string" ? status.settings.stopAfter : null;
+  const stopAfter = typeof status.settings?.["stopAfter"] === "string" ? status.settings["stopAfter"] : null;
   const [note] = statusStopNotes(status, "stopAfter");
   stopAfterMark.hidden = stopAfter === null || note === undefined;
   stopAfterMark.textContent = note ?? "";
-  stopAfterMark.dataset.story = stopAfter ?? "";
+  stopAfterMark.dataset["story"] = stopAfter ?? "";
   stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
   // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
-  const stopAt = status.settings?.stopAt;
+  const stopAt = status.settings?.["stopAt"];
   stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
@@ -1167,7 +1167,7 @@ form.addEventListener("submit", (event) => event.preventDefault());
 for (const button of stopButtons) {
   button.addEventListener("click", () => {
     const pressed = button.getAttribute("aria-pressed") === "true";
-    void post("stop", { when: stopWhen(button.dataset.stop as StopButton, pressed) });
+    void post("stop", { when: stopWhen(button.dataset["stop"] as StopButton, pressed) });
   });
 }
 
@@ -1201,7 +1201,7 @@ commandForm.addEventListener("submit", (event) => {
 commandClear.addEventListener("click", () => void post("reload-command", { command: null }));
 
 stopAfterMark.addEventListener("click", () => {
-  const id = stopAfterMark.dataset.story;
+  const id = stopAfterMark.dataset["story"];
   if (id) void post("stop-after", stopAfterBody(id, true));
 });
 
@@ -1227,7 +1227,7 @@ function renderLive(sessions: LiveSession[]): void {
   const kept = new Map<string, number | null>();
   for (const list of liveBox.querySelectorAll<HTMLOListElement>("ol[data-story]")) {
     const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
-    kept.set(list.dataset.story!, atBottom ? null : list.scrollTop);
+    kept.set(list.dataset["story"]!, atBottom ? null : list.scrollTop);
   }
   liveBox.replaceChildren();
   if (sessions.length === 0) {
@@ -1244,7 +1244,7 @@ function renderLive(sessions: LiveSession[]): void {
     head.title = s.session ? `session ${s.session}` : "";
     const list = document.createElement("ol");
     list.className = "live-turns";
-    list.dataset.story = s.id;
+    list.dataset["story"] = s.id;
     for (const turn of s.turns) {
       const item = document.createElement("li");
       item.className = turn.error ? `${turn.kind} error` : turn.kind;

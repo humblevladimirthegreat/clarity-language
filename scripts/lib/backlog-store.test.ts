@@ -486,12 +486,12 @@ describe("the upgrade from version 1 to 2", () => {
     const want = oldStories() as Record<string, { life: { spent?: Record<string, unknown>[]; cloudLog?: string[] } }>;
     for (const story of Object.values(want)) {
       delete story.life.cloudLog;
-      story.life.spent?.forEach((e, i) => (e.id = `runner-${i + 1}`));
+      story.life.spent?.forEach((e, i) => (e["id"] = `runner-${i + 1}`));
     }
     assert.deepEqual(after, { ...oldDump(want), version: 2 });
 
     const stories = after.stories as Record<string, { life: { spent?: { id?: string }[] } }>;
-    assert.deepEqual(stories.both!.life.spent!.map((e) => e.id), ["runner-1", "runner-2", "runner-3"]);
+    assert.deepEqual(stories["both"]!.life.spent!.map((e) => e.id), ["runner-1", "runner-2", "runner-3"]);
     assert.deepEqual(stories["spent-only"]!.life.spent!.map((e) => e.id), ["runner-1"]);
     assert.deepEqual(stories["no-spent"]!.life.spent, []);
     for (const [id, story] of Object.entries(after.stories)) assert.ok(!("cloudLog" in (story as { life: object }).life), id);
@@ -564,27 +564,27 @@ describe("the upgrade from version 2 to 3", () => {
     const want = oldStories() as Record<string, { life: Record<string, unknown> }>;
     for (const id of ["parked", "planned-parked"]) {
       const life = want[id]!.life;
-      life.park = park((life.stop as { reason: string }).reason);
-      delete life.stop;
+      life["park"] = park((life["stop"] as { reason: string }).reason);
+      delete life["stop"];
     }
-    delete (want["not-parked"]!.life.stop as Record<string, unknown>).parked;
-    delete want.merging!.life.merge;
+    delete (want["not-parked"]!.life["stop"] as Record<string, unknown>)["parked"];
+    delete want["merging"]!.life["merge"];
     assert.deepEqual(after, { ...oldDump(want), version: 3 });
 
     const stories = after.stories as Record<string, { life: Record<string, unknown> }>;
-    assert.deepEqual(stories.parked!.life.park, park("Which form should the guide use?"));
-    assert.ok(!("stop" in stories.parked!.life));
-    assert.equal(stories.parked!.life.stops, 2);
-    assert.deepEqual(stories.stopped!.life.stop, { reason: "the phase failed", at });
-    assert.ok(!("park" in stories.stopped!.life));
+    assert.deepEqual(stories["parked"]!.life["park"], park("Which form should the guide use?"));
+    assert.ok(!("stop" in stories["parked"]!.life));
+    assert.equal(stories["parked"]!.life["stops"], 2);
+    assert.deepEqual(stories["stopped"]!.life["stop"], { reason: "the phase failed", at });
+    assert.ok(!("park" in stories["stopped"]!.life));
     assert.ok(!("park" in stories["not-parked"]!.life));
-    assert.deepEqual(stories["not-parked"]!.life.stop, { reason: "no budget", at });
+    assert.deepEqual(stories["not-parked"]!.life["stop"], { reason: "no budget", at });
   });
 
   it("deletes a finishing story's merge step and keeps its stop, so the resume's git check carries it on", () => {
     const file = oldStore(oldDump());
     upgradeStore(file, { version: 3 });
-    const life = (dumpOf(file, 3).stories as Record<string, { life: Record<string, unknown> }>).merging!.life;
+    const life = (dumpOf(file, 3).stories as Record<string, { life: Record<string, unknown> }>)["merging"]!.life;
     assert.deepEqual(life, { status: "finishing", phases: ["1"], stop: { reason: "the merge failed", at } });
   });
 

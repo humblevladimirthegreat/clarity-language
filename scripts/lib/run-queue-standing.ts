@@ -39,7 +39,7 @@ export function refillAdded(git: (...args: string[]) => GitResult, refillId: str
 export function refillOutcome(cwd: RunCheckout, added: string[], at: Date): RefillOutcome {
   const auto = added.filter((id) => {
     try {
-      return parseStoryText(readFileSync(storyFile(cwd, id), "utf8")).front.audit === "auto";
+      return parseStoryText(readFileSync(storyFile(cwd, id), "utf8")).front["audit"] === "auto";
     } catch {
       return false;
     }

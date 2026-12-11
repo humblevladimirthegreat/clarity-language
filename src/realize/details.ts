@@ -243,7 +243,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = EXTRA_NOUN[`${frame.values.series ?? "?"}${frame.values.ending ?? "?"}`];
+  const label = EXTRA_NOUN[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;
@@ -258,8 +258,8 @@ function zoneStance(inner: MeaningFrame, tables: ClassifyTables): string {
     if (!stance || rest.length || inner.content || inner.hosted || inner.details?.length) throw noRule("a zone holder that is not one stance word");
     return stanceWordGloss(stance, tables, inner);
   }
-  if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values.gloss) throw noRule("a zone that is not one stance");
-  return `th-${inner.values.gloss}`;
+  if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values["gloss"]) throw noRule("a zone that is not one stance");
+  return `th-${inner.values["gloss"]}`;
 }
 
 /**

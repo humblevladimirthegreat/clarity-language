@@ -105,23 +105,23 @@ const bareStep = (step: unknown): unknown => (typeof step === "string" ? step.re
  */
 function phaseNamesAndClosedSteps(store: StoreUpgrade): void {
   for (const [id, record] of Object.entries(store.records().stories)) {
-    if (!isObject(record) || !isObject(record.life)) continue;
-    const life: Record<string, unknown> = { ...record.life };
-    if ("phase" in life) life.phase = barePhase(life.phase);
+    if (!isObject(record) || !isObject(record["life"])) continue;
+    const life: Record<string, unknown> = { ...record["life"] };
+    if ("phase" in life) life["phase"] = barePhase(life["phase"]);
     for (const key of ["phases", "finished"]) if (Array.isArray(life[key])) life[key] = (life[key] as unknown[]).map(barePhase);
-    if (Array.isArray(life.costs)) life.costs = life.costs.map((c: unknown) => (isObject(c) ? { ...c, phase: barePhase(c.phase) } : c));
-    if (isObject(life.park) && "phase" in life.park) life.park = { ...life.park, phase: barePhase(life.park.phase) };
-    if (Array.isArray(life.spent)) {
-      life.spent = life.spent.map((e: unknown) => {
+    if (Array.isArray(life["costs"])) life["costs"] = life["costs"].map((c: unknown) => (isObject(c) ? { ...c, phase: barePhase(c["phase"]) } : c));
+    if (isObject(life["park"]) && "phase" in life["park"]) life["park"] = { ...life["park"], phase: barePhase(life["park"]["phase"]) };
+    if (Array.isArray(life["spent"])) {
+      life["spent"] = life["spent"].map((e: unknown) => {
         if (!isObject(e)) return e;
-        const step = bareStep(e.step);
+        const step = bareStep(e["step"]);
         if (typeof step !== "string" || !(isSpentStep(step) || (OLD_STEPS as readonly string[]).includes(step))) {
-          throw new Error(`the stored story ${id}: a spent entry names the step ${JSON.stringify(e.step)}, which no runner writes`);
+          throw new Error(`the stored story ${id}: a spent entry names the step ${JSON.stringify(e["step"])}, which no runner writes`);
         }
         return { ...e, step };
       });
     }
-    if (JSON.stringify(life) !== JSON.stringify(record.life)) store.put({ kind: "story", id }, { ...record, life });
+    if (JSON.stringify(life) !== JSON.stringify(record["life"])) store.put({ kind: "story", id }, { ...record, life });
   }
 }
 
@@ -134,13 +134,13 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
  */
 function spentIdsAndNoCloudLog(store: StoreUpgrade): void {
   for (const [id, record] of Object.entries(store.records().stories)) {
-    if (!isObject(record) || !isObject(record.life)) continue;
-    const { cloudLog, ...life } = record.life;
-    const spent = life.spent;
+    if (!isObject(record) || !isObject(record["life"])) continue;
+    const { cloudLog, ...life } = record["life"];
+    const spent = life["spent"];
     if (spent === undefined && cloudLog === undefined) continue;
     if (spent !== undefined) {
       if (!Array.isArray(spent) || !spent.every(isObject)) throw new Error(`the stored story ${id}: life.spent is not a list of entries`);
-      life.spent = spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` }));
+      life["spent"] = spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` }));
     }
     store.put({ kind: "story", id }, { ...record, life });
   }
@@ -156,20 +156,20 @@ function spentIdsAndNoCloudLog(store: StoreUpgrade): void {
  */
 function parkedStopsToParks(store: StoreUpgrade): void {
   for (const [id, record] of Object.entries(store.records().stories)) {
-    if (!isObject(record) || !isObject(record.life)) continue;
-    const { stop, merge, ...life } = record.life;
+    if (!isObject(record) || !isObject(record["life"])) continue;
+    const { stop, merge, ...life } = record["life"];
     const flagged = isObject(stop) && "parked" in stop;
     if (!flagged && merge === undefined) continue;
-    if (isObject(stop) && stop.parked === true) {
-      if (typeof stop.at !== "string" || typeof stop.reason !== "string") {
+    if (isObject(stop) && stop["parked"] === true) {
+      if (typeof stop["at"] !== "string" || typeof stop["reason"] !== "string") {
         throw new Error(`the stored story ${id}: life.stop is parked but has no time or reason`);
       }
-      life.park = { at: stop.at, by: "phase", decisions: [{ n: 1, text: stop.reason, recommendation: null, confidence: null }] };
+      life["park"] = { at: stop["at"], by: "phase", decisions: [{ n: 1, text: stop["reason"], recommendation: null, confidence: null }] };
     } else if (isObject(stop)) {
       const { parked: _parked, ...kept } = stop;
-      life.stop = kept;
+      life["stop"] = kept;
     } else if (stop !== undefined) {
-      life.stop = stop;
+      life["stop"] = stop;
     }
     store.put({ kind: "story", id }, { ...record, life });
   }

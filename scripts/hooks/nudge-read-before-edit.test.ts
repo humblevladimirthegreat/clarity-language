@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { bashReadFile, firstFire, TEXT } from "./nudge-read-before-edit.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
-process.env.HOOK_FIRE_LOG = devNull;
+process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "nudge-read-before-edit.mjs");

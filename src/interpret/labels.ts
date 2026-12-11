@@ -51,33 +51,33 @@ function fromValues(frame: Frame): string | undefined {
   switch (frame.family) {
     case "force": {
       if (frame.key === "reading:greeting") return "greeting";
-      const table = v.ending === "m" ? FORCE_JOB_SOFT : v.ending === "r" ? FORCE_JOB_FOR_NOW : FORCE_JOB;
-      return v.series ? table[v.series] : undefined;
+      const table = v["ending"] === "m" ? FORCE_JOB_SOFT : v["ending"] === "r" ? FORCE_JOB_FOR_NOW : FORCE_JOB;
+      return v["series"] ? table[v["series"]] : undefined;
     }
     case "say":
-      return v.answer && SAY_ANSWER[v.answer] ? SAY_ANSWER[v.answer] : undefined;
+      return v["answer"] && SAY_ANSWER[v["answer"]] ? SAY_ANSWER[v["answer"]] : undefined;
     case "stance":
-      if (v.gloss) return head(v.gloss);
-      if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v.marker ?? ""] ?? "stance number";
-      return v.series ? JOIN_JOB_STANDALONE[v.series] : undefined;
+      if (v["gloss"]) return head(v["gloss"]);
+      if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
+      return v["series"] ? JOIN_JOB_STANDALONE[v["series"]] : undefined;
     case "ability":
-      return v.stanceVowel ? ABILITY_STANCE[v.stanceVowel]?.split("-")[0] : undefined;
+      return v["stanceVowel"] ? ABILITY_STANCE[v["stanceVowel"]]?.split("-")[0] : undefined;
     case "sake":
-      return v.stanceVowel ? SAKE_STANCE[v.stanceVowel] : undefined;
+      return v["stanceVowel"] ? SAKE_STANCE[v["stanceVowel"]] : undefined;
     case "quote":
-      return v.bracket ? WRITTEN_SPAN[v.bracket] : undefined;
+      return v["bracket"] ? WRITTEN_SPAN[v["bracket"]] : undefined;
     case "attitude":
-      return frame.key === "edge:tone" ? v.names : frame.key === "edge:interjection" ? "interjection" : undefined;
+      return frame.key === "edge:tone" ? v["names"] : frame.key === "edge:interjection" ? "interjection" : undefined;
     case "binder":
       if (frame.key === "slot:newMember") return "new member";
-      return v.ending === "m" ? "open list" : "list";
+      return v["ending"] === "m" ? "open list" : "list";
     case "hinge":
     case "intention":
     case "phase":
     case "residue":
     case "notional":
     case "mirative":
-      return v.gloss ? head(v.gloss) : undefined;
+      return v["gloss"] ? head(v["gloss"]) : undefined;
     default:
       return undefined;
   }

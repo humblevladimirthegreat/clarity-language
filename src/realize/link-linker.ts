@@ -31,7 +31,7 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
     if (built) throw noRule("a built topic word on -r");
     const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf("x", root, "l", tables);
     // The label of the most recent word with the stem, as the reader records it (pronouns.md#resume-r).
-    head = values.label ? `x-←${values.label}` : `x-←${known.slice(2)}`;
+    head = values["label"] ? `x-←${values["label"]}` : `x-←${known.slice(2)}`;
   } else if (ending === "ln") {
     if (built) throw noRule("a built topic word on -ln");
     head = `${name()}.instance`;
@@ -65,22 +65,22 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   const values = link.values;
   // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
   // carries the gloss of the one it resumes: `x-←however`.
-  if (values?.gloss) {
-    words[linkWordsAt("sentence.bodyClause.Linker")].push(values.ending === "r" ? `x-←${values.gloss}` : `x-${values.gloss}`);
+  if (values?.["gloss"]) {
+    words[linkWordsAt("sentence.bodyClause.Linker")].push(values["ending"] === "r" ? `x-←${values["gloss"]}` : `x-${values["gloss"]}`);
     return true;
   }
   // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the topic position.
-  if (values?.payload !== undefined && values.bracket) {
+  if (values?.["payload"] !== undefined && values["bracket"]) {
     words[linkWordsAt("token.linker")].push(payloadGloss("x", values, tables));
     return true;
   }
   // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number.
-  if (values?.number !== undefined && !link.to) {
-    words[linkWordsAt("sentence.bodyClause.Linker")].push(linkerNumberLeaf(values.number, values.ending));
+  if (values?.["number"] !== undefined && !link.to) {
+    words[linkWordsAt("sentence.bodyClause.Linker")].push(linkerNumberLeaf(values["number"], values["ending"]));
     return true;
   }
   // A topic word in a later sentence links to the one before it (`to`) as a linker does; it is written the same.
-  if (!values?.root) return false;
+  if (!values?.["root"]) return false;
   words[linkWordsAt("token.linker")].push(topicLeaf(values, tables));
   return true;
 });

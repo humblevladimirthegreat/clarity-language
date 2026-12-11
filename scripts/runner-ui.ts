@@ -490,7 +490,7 @@ function storyParts(root: Checkout, id: StoryId, file: string): { front: Record<
   const { body, done: _done, ...keys } = parsed;
   const record = storeFor(root).story(id);
   const front: Record<string, unknown> = { ...keys, status: record?.life.status ?? "todo", priority: record?.priority?.value ?? null };
-  if (record?.skipRetro) front.skipRetro = true;
+  if (record?.skipRetro) front["skipRetro"] = true;
   return { front, body };
 }
 

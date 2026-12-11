@@ -199,11 +199,11 @@ export class Translator {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
         // written as a first mention of the name's kind, never as the named one's constant.
-        if (t.named && t.values?.ending === "ln" && ctx.asserted === true) return this.firstMention(t, place, ctx);
+        if (t.named && t.values?.["ending"] === "ln" && ctx.asserted === true) return this.firstMention(t, place, ctx);
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
           // apart from a name with the same root.
-          const text = t.values?.reading === "kind" ? `kind(${name(t.root)})` : name(t.root);
+          const text = t.values?.["reading"] === "kind" ? `kind(${name(t.root)})` : name(t.root);
           this.individuals.set(text, t);
           this.namedAdjectives(t, text, ctx);
           return text;
@@ -297,7 +297,7 @@ export class Translator {
     const view = ctx.asserted === "held" && ctx.wrap?.kind === "view" ? ctx.wrap.holder : undefined;
     if (ctx.asserted !== true && !view) return;
     for (const d of t.details) {
-      if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values.role || d.words.length !== 1) continue;
+      if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1) continue;
       // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
@@ -467,20 +467,20 @@ export class Translator {
       else if (f.key === "lexReading:number:th" && !out.likely) out.likely = f;
       else if (f.key === "wordFamily:say" && !out.say) out.say = f;
       // R2-1 rows 5 to 8: *because* and its fault and share endings; row 9: contrary to.
-      else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values.gloss ?? "") && !out.because) out.because = f;
+      else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
       // Row 59: *although* (dependents.md#hinges).
-      else if (HINGE_KEYS.has(f.key) && f.values.gloss === "although" && !out.although) out.although = f;
+      else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
       else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
       else
-      if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values.gloss ?? ""] && !out.hinge) out.hinge = f;
+      if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
       else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (/^joinSeries:[a-z]+:standalone$/.test(f.key)) out.standalone.push(f);
       // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
-      else if (withNotes && f.key === "lexReading:sake" && f.values.pos === "th" && !out.motive) out.motive = f;
+      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === "th" && !out.motive) out.motive = f;
       else out.other ??= f;
     }
     settleNoteSlots(reading, out, withNotes);
@@ -726,7 +726,7 @@ export class Translator {
     // An empty verb list, `vul` with no items (`zazozon godozel vul.`), denies nothing and claims nothing: left, as `…er`
     // with no items and a verb is, so it never counts as kept. `var` (*does something*) is no denial.
     const verbs = claim.verb?.kind === "list" ? claim.verb : undefined;
-    if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values.ending !== "r") return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
+    if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values["ending"] !== "r") return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
     const denial = denials[0];
     for (const d of denials) this.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:ue"));
     // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
@@ -738,7 +738,7 @@ export class Translator {
     // R4b-7 (D12): *because* with an *or* list in its outcome, alone. Holders row 4: an *or* list in a plain view, with
     // no seam MAY.
     const becauseOr = !!frames.because && !(frames.may || frames.restrictor || frames.hinge || becauseDenied(reading));
-    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values.series}`);
+    if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noRow(`joinSeries:${ors[0]!.values["series"]}`);
     if (ctx.deny && denial) return noRow("joinSeries:u");
     // R3-1 row 5: MAY over an or list gates it, as over a hinge.
     if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];
@@ -768,7 +768,7 @@ export class Translator {
       const none = f.key === "joinSeries:u:kind";
       const closed = list && universalInstance(list, none ? "u" : "ua");
       // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
-      const instance = closed ?? (list?.kind === "list" && !none && list.values.ending === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
+      const instance = closed ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
       if (!list || !instance || instance.kind !== "thing" || instance.details.length) return { construction: f.construction, key: f.key, reason: "noRow" };
       open = !closed;
       // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
@@ -848,9 +848,9 @@ export class Translator {
       // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
       const occasion = frames.restrictor.hosted?.kind === "clause" ? frames.restrictor.hosted : undefined;
       const listed = !!frames.restrictor.occasions?.length || !!occasion;
-      const always = v.series === "ua" && v.ending === "l";
-      const never = v.series === "a" && v.ending === "l";
-      const usually = v.series === "ua" && v.ending === "m";
+      const always = v["series"] === "ua" && v["ending"] === "l";
+      const never = v["series"] === "a" && v["ending"] === "l";
+      const usually = v["series"] === "ua" && v["ending"] === "m";
       const bad = { construction: frames.restrictor.construction, key: frames.restrictor.key, reason: "noRow" };
       if (denial || !(always || never || usually) || (usually && listed)) return bad;
       // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
@@ -977,13 +977,13 @@ export class Translator {
     // The unpicked marker before the tie (knowing.md#when-unsure) leaves its ending in `values.unpicked`: the tie is
     // read as the bare `zoem` tie, as MAY with the marker is read as bare MAY.
     const { series } = z.values;
-    const ending = z.values.ending ?? z.values.unpicked;
+    const ending = z.values["ending"] ?? z.values["unpicked"];
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
     // The head texts of rows 17, 23, 24 and 32, read from the row; which head, and over which members, stays here.
     const head = (row: number, i: number, values: FillValues): string => filledHeads(row, { values })[i]!.term;
-    if (!claim.verb && series === "o" && n === 2 && scale.values.role === "scale") {
+    if (!claim.verb && series === "o" && n === 2 && scale.values["role"] === "scale") {
       this.use(z, scale);
       return { heads: [{ text: head(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
@@ -996,7 +996,7 @@ export class Translator {
     };
     const heads: { text: string; claim: Claim; unasked?: true }[] = [];
     const inner = scale.details ?? [];
-    if (series === "o" && scale.values.role === "scale" && n === 1) {
+    if (series === "o" && scale.values["role"] === "scale" && n === 1) {
       const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
       if (place) {
         if (claim.verb) return undefined;
@@ -1006,14 +1006,14 @@ export class Translator {
         heads.push({ text: head(23, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0) }), claim });
         inner.forEach((d) => this.notes.push({ reading: reading.id, frame: d }));
       }
-    } else if ((series === "o" || (series === "ao" && !claim.verb)) && scale.values.role === "scale" && n >= 2) {
+    } else if ((series === "o" || (series === "ao" && !claim.verb)) && scale.values["role"] === "scale" && n >= 2) {
       const s = this.detail(scale, ctx);
       for (let i = 0; i < n; i++)
         for (let j = i + 1; j < n; j++) {
           const [hi, lo] = series === "o" ? [i, j] : [j, i];
           heads.push({ text: head(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
         }
-    } else if (series === "oe" && scale.values.role === "equative" && n >= 2 && (ending === "l" || ending === "m")) {
+    } else if (series === "oe" && scale.values["role"] === "equative" && n >= 2 && (ending === "l" || ending === "m")) {
       const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
       if (factor) {
         if (ending !== "l" || n !== 2 || claim.verb) return undefined;
@@ -1068,7 +1068,7 @@ export class Translator {
     if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, ctx)) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
-    if (!shared.every((d) => d.key === "unit:h" && d.values.role === "distribute")) return undefined;
+    if (!shared.every((d) => d.key === "unit:h" && d.values["role"] === "distribute")) return undefined;
     const others = claimTerms(claim, false).filter((t) => t !== v && t.kind === "list");
     const each: Claim = { ...claim, details: [...claim.details, ...shared] };
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
@@ -1147,10 +1147,10 @@ export class Translator {
     const root = word.family.roots.join("");
     const kindOf = (detail: Detail): Term => ({ kind: "thing", head: word, root, named: false, details: [detail] });
     const heads: { text: string; claim: Claim }[] = [];
-    if (d.values.role === "collective" && d.key === "slot:adj") {
+    if (d.values["role"] === "collective" && d.key === "slot:adj") {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
       heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, "z", ctx), K: this.kind(one.predicate[0]!, "g", ctx) } })[0]!.term, claim: one });
-    } else if (d.values.role === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
+    } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
       z.members.forEach((a, i) =>
         z.members.forEach((b, j) => {
           if (i === j) return;
@@ -1171,7 +1171,7 @@ export class Translator {
   sharedPredicate(claim: Claim): Claim | undefined {
     const z = claim.roles.z;
     if (claim.verb || claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
-    if (z?.kind !== "list" || z.values.series !== "a" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
+    if (z?.kind !== "list" || z.values["series"] !== "a" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
     const shared = sharedAdjectives(z);
     if (shared?.length !== 1 || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
     const word = shared[0]!.words[0]!;
@@ -1187,7 +1187,7 @@ export class Translator {
   sharedDetails(list: ListTerm, ctx: Ctx): Detail[] | undefined {
     // R4c-5 (list-structure.md#a-word-for-the-whole-list): a hosting `/ɡ/` word, a SHARED hook, or a likeness with its model, too.
     const all = list.sharedDetails ?? [];
-    const each = (d: Detail): boolean => d.values.role === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:g" && !!d.hosted));
+    const each = (d: Detail): boolean => d.values["role"] === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:g" && !!d.hosted));
     const shared = all.length && all.every(each) ? all : undefined;
     return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
   }
@@ -1412,10 +1412,10 @@ export function readingParts(reading: Reading, members = true): Part[] {
     if (t.kind === "list") for (const d of t.sharedDetails ?? []) add("shared", d, d.key, d.words);
     if (t.kind === "blank") add("blank", t, "blank", [t.word]);
   }
-  if (members) for (const l of claimMemberLists(reading.claim, reading).keys()) if (l.kind === "list") add("list", l, `joinSeries:${l.values.series}`, l.join ? [l.join] : []);
+  if (members) for (const l of claimMemberLists(reading.claim, reading).keys()) if (l.kind === "list") add("list", l, `joinSeries:${l.values["series"]}`, l.join ? [l.join] : []);
   // R4d findings: an `a` verb list is a part too, which R4d-9's claim per verb uses (`verbJoin()`).
   const verb = reading.claim.verb;
-  if (members && verb && memberList(verb)) add("list", verb, `joinSeries:${verb.values.series}`, verb.join ? [verb.join] : []);
+  if (members && verb && memberList(verb)) add("list", verb, `joinSeries:${verb.values["series"]}`, verb.join ? [verb.join] : []);
   return out;
 }
 

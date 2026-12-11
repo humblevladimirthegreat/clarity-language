@@ -172,8 +172,8 @@ function main(): void {
     let set = 0;
     for (const csv of csvs) {
       for (const row of csv.rows) {
-        row.core = seed.get(row[csv.key]!) ?? "";
-        if (row.core) set += 1;
+        row["core"] = seed.get(row[csv.key]!) ?? "";
+        if (row["core"]) set += 1;
       }
       writeFileSync(csv.path, serializeCsv(csv.headers, csv.rows));
     }

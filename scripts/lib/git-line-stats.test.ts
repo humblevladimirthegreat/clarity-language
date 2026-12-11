@@ -48,7 +48,7 @@ describe("git line stats", () => {
     git("commit", "-qam", "work");
     writeFileSync(join(dir, "a.txt"), "uncommitted\n");
     const stats = sessionLineStats(dir, start);
-    assert.equal(stats.head_end, gitHead(dir));
+    assert.equal(stats["head_end"], gitHead(dir));
     assert.deepEqual({ ...stats, head_end: undefined }, { head_end: undefined, files_changed: 1, lines_added: 2, lines_removed: 1, lines_modified: 1 });
     assert.deepEqual(sessionLineStats(dir, null), { head_end: gitHead(dir) });
   });
