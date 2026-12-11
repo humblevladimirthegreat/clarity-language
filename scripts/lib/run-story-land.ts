@@ -14,7 +14,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { runBranch, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import { runOf } from "./run-queue-store.ts";
 import { readBranchFile } from "./run-story-branch.ts";
 import { cloudOf } from "./run-story-cloud.ts";

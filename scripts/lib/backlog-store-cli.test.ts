@@ -12,13 +12,13 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { run } from "../backlog.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
-import { backlogRules } from "./backlog-commands.ts";
+import { backlogRules, CLOUD_OWNED } from "./backlog-commands.ts";
 import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.ts";
 import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "./plan-paths.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -127,8 +127,9 @@ function addOrigin(): string {
 const storeFiles = (): string[] => (existsSync(dirname(database())) ? readdirSync(dirname(database())).sort() : []);
 
 /** The one line `next` stops with in a clone that has no database, after `backlog: there is no backlog store at <file>`. */
-function stopped(rest: string): { lines: string[]; code: number } {
-  return { lines: [`backlog: there is no backlog store at ${database()}${rest}`], code: 2 };
+function stopped(rest: string): { lines: string[]; errors: string[]; code: number } {
+  const lines = [`backlog: there is no backlog store at ${database()}${rest}`];
+  return { lines, errors: lines, code: 2 };
 }
 
 describe("the backlog command line in a clone with no database", () => {
@@ -170,6 +171,19 @@ describe("the backlog command line in a clone with no database", () => {
     assert.deepEqual(storeFiles(), [], "and makes no database");
     assert.equal(must("for-each-ref", "refs/backlog/"), "", "and no snapshot");
   });
+
+  it("returns a migrate report that exits 1 in lines, with only the values not carried over in errors", () => {
+    checkout([story("a")]);
+    writeFileSync(join(root, STORIES_DIR, "bad.md"), "no frontmatter here\n");
+    const r = cli("migrate");
+    assert.equal(r.code, 1);
+    assert.ok(r.lines.includes("could not carry over: 1"), r.lines.join("\n"));
+    assert.equal(r.errors.length, 1);
+    assert.match(r.errors[0]!, /^ {2}docs\/backlog\/stories\/bad\.md: /);
+    assert.ok(r.lines.includes(r.errors[0]!), "an error line is a line of the report");
+    assert.equal(r.lines.at(-1), "dry run: no database was written and no file changed");
+    assert.deepEqual(storeFiles(), [], "and makes no database");
+  });
 });
 
 describe("the backlog command line after a restore", () => {
@@ -208,14 +222,14 @@ describe("the backlog command line after a restore", () => {
 
     deleteDatabase();
     assert.equal(cli("next", "--explain").code, 2);
-    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 5, epics 2, events 2"], code: 0 });
+    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot: stories 5, epics 2, events 2"], errors: [], code: 0 });
     assert.deepEqual(storeFiles().includes("store.db"), true);
     assert.deepEqual(views(), before);
 
     // The same from origin's snapshot alone, as on a machine that never held this clone's.
     deleteDatabase();
     must("update-ref", "-d", SNAPSHOT_REF);
-    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot, fetched from origin: stories 5, epics 2, events 2"], code: 0 });
+    assert.deepEqual(cli("restore"), { lines: ["restored the store from the snapshot, fetched from origin: stories 5, epics 2, events 2"], errors: [], code: 0 });
     assert.deepEqual(views(), before);
   });
 });
@@ -242,10 +256,8 @@ describe("the backlog command line on a story in the cloud", () => {
     const kindOf = (d: StoreDump): unknown => (d.events.at(-1)!.command as { kind: unknown }).kind;
     assert.ok(cloudOf(dump), "the story is in the cloud");
 
-    assert.deepEqual(cli("turn-down", "a", "not worth it"), {
-      lines: ["backlog: story a: removed refused: the story is in the cloud, and its session owns its run"],
-      code: 2,
-    });
+    const owned = [`backlog: story a: removed refused: ${CLOUD_OWNED}`];
+    assert.deepEqual(cli("turn-down", "a", "not worth it"), { lines: owned, errors: owned, code: 2 });
     assert.deepEqual(held(), dump, "no record changed and no event was logged");
     assert.equal(must("status", "--porcelain"), "", "and neither the story's file nor its epic's was touched");
 
@@ -275,10 +287,8 @@ describe("the backlog command line on a store of a newer version", () => {
     addOrigin();
     const file = database();
     const bytes = readFileSync(file);
-    const refused = {
-      lines: [`backlog: the backlog store is at version ${newer} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`],
-      code: 2,
-    };
+    const lines = [`backlog: the backlog store is at version ${newer} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`];
+    const refused = { lines, errors: lines, code: 2 };
     const commands = [
       ["next"],
       ["next", "--explain"],

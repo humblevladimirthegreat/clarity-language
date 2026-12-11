@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 
 import { isSpentStep, OLD_STEPS } from "./backlog-schemas.ts";
 import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 
 /** What a command was about: a story by its id, an epic by its file name, with `.md`. */
 export type Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile };

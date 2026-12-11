@@ -15,7 +15,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { findEpic, epicFile, storyFile, storyId } from "./plan-paths.ts";
-import type { GitRun } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 import { parkOf } from "./run-queue-life.ts";
 
 /** The answer a call gives: the user's text, or the decision's recommendation. */

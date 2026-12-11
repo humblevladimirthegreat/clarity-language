@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
-import { refillFront } from "./lib/backlog-standing.ts";
+import { refillFileFront } from "./lib/backlog-standing.ts";
 import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
@@ -200,7 +200,7 @@ const STANDING_EPIC = [
 ].join("\n");
 
 /** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, priority 2. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
+const REFILL_STORY: Story = { ...refillFileFront("opt.md"), status: "todo", id: storyId("opt-refill-2026-12-05"), priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
 
 describe("run-queue parallel slots", () => {
   it("holds a gated phase until its release, then finishes the run", async () => {

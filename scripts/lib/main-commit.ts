@@ -5,7 +5,8 @@
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { MainCheckout } from "./checkouts.ts";
-import { pause as sleepSync, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { pause as sleepSync } from "./run-queue-procs.ts";
+import { type GitResult, type GitRun } from "./git-run.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
 
 /** How often a git command of the commit is retried while another process holds the index, and how far apart. */

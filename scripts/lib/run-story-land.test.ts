@@ -14,7 +14,7 @@ import { seedCloud, seedState } from "./backlog-store-seed.ts";
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
 import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
-import { git as realGit, gitRaw as realGitRaw } from "./run-queue-procs.ts";
+import { git as realGit, gitRaw as realGitRaw } from "./git-run.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand, landStory, removeRunState, type WatchDeps } from "./run-story-land.ts";

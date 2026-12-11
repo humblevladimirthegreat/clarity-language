@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { rebaseOntoMain } from "./run-queue-phases.ts";
-import { type GitResult, resultPath } from "./run-queue-procs.ts";
+import { resultPath } from "./run-queue-procs.ts";
+import { type GitResult } from "./git-run.ts";
 import { world, type World } from "./run-queue-world.ts";
 import { seedState } from "./backlog-store-seed.ts";
 import { stopOf } from "./run-queue-life.ts";

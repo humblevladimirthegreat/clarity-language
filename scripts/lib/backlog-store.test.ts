@@ -23,7 +23,7 @@ import {
   type Subject,
   upgradeStore,
 } from "./backlog-store.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { storyId, epicFile } from "./plan-paths.ts";
 
 // --- Toy rules: every record is a counter, and the counters of the whole set may not sum past a ceiling. ---

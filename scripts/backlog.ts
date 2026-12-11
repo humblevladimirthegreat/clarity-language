@@ -113,7 +113,7 @@ import {
   type StoryAudit,
   unblocks,
 } from "./lib/backlog.ts";
-import type { Command } from "./lib/backlog-commands.ts";
+import { CLOUD_OWNED, type Command } from "./lib/backlog-commands.ts";
 import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
@@ -134,7 +134,8 @@ import { commitFiles } from "./lib/main-commit.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
-import { git, worktreePath } from "./lib/run-queue-procs.ts";
+import { worktreePath } from "./lib/run-queue-procs.ts";
+import { git } from "./lib/git-run.ts";
 import { foldRunState } from "./fold-run-state.ts";
 import { PLAN_ID } from "./lib/run-queue-state.ts";
 import { statusLines } from "./lib/run-queue-status.ts";
@@ -751,18 +752,18 @@ function turnDownRefill(root: Checkout, backlog: Backlog, s: Story, by: Who): st
  * Turns story `id` down (`backlog.md#turning-down`): deletes a story that has not started, and its record, adds its
  * line to its epic's `## Turned down`, and sets its ledger opportunity, if it names one, to `dismissed`. With `reverted`, for a done
  * `auto` story whose merge the user reverted, keeps the story file and sets its kind's tier to `review` in `## Kinds`.
- * A refill story takes `turnDownRefill`. Checks everything before it writes; `ledger` is the ledger page.
+ * A refill story takes `turnDownRefill`. A story in the cloud is refused whichever way, in the store's words, since its
+ * session owns its run. Checks everything before it writes; `ledger` is the ledger page.
  */
 function turnDown(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, { command: "turn-down" }>, ledger: string, by: Who): string[] {
   const s = backlog.stories.find((x) => x.id === args.id);
   if (!s) throw new Error(backlog.unparsed.includes(args.id) ? `story \`${args.id}\` does not parse` : `no story \`${args.id}\``);
+  if (inCloud(root, s.id)) throw new Error(`story ${s.id}: ${args.reverted && s.kind !== REFILL_KIND ? "turn-down --reverted" : "removed"} refused: ${CLOUD_OWNED}`);
   if (s.kind === REFILL_KIND) return turnDownRefill(root, backlog, s, by);
   if (args.reverted) {
     if (s.status !== "done" || s.audit !== "auto") throw new Error(`story \`${s.id}\` is ${s.status}${s.audit ? `, \`${s.audit}\`` : ""}: \`--reverted\` records a done \`auto\` story whose merge was reverted`);
     if (!s.kind) throw new Error(`story \`${s.id}\` names no kind, so \`--reverted\` has no tier to set`);
   } else {
-    // The store refuses to remove the record of a story in the cloud; said here, in its words, before any file is written.
-    if (inCloud(root, s.id)) throw new Error(`story ${s.id}: removed refused: the story is in the cloud, and its session owns its run`);
     if (s.status !== "todo") throw new Error(`story \`${s.id}\` is ${s.status}: only a story that has not started is turned down${s.status === "done" ? " (a reverted one takes `--reverted`)" : ""}`);
     const blocked = backlog.stories.filter((x) => x.after.includes(s.id)).map((x) => x.id);
     if (blocked.length) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}`);
@@ -1044,10 +1045,11 @@ export function migrateToStore(root: string, opts: Omit<MigrateWriteOptions, "vi
   return migrateWrite(checkoutAt(root), { views: migrationViews, ...opts });
 }
 
-/** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`. */
-function doctorRun(root: Checkout): { lines: string[]; code: number } {
+/** `doctor`: each mismatch the doctor finds, with its fix; exits 1 when one is a `stop`, whose lines are the errors. */
+function doctorRun(root: Checkout): Outcome {
   const found = doctor(root);
-  return { lines: found.flatMap(doctorText), code: found.some((l) => l.severity === "stop") ? 1 : 0 };
+  const stops = found.filter((l) => l.severity === "stop");
+  return { lines: found.flatMap(doctorText), errors: stops.flatMap(doctorText), code: stops.length ? 1 : 0 };
 }
 
 /** The `--help` text: this file's header comment. */
@@ -1062,10 +1064,24 @@ function checkRecords(root: Checkout): void {
 }
 
 /**
- * Runs one command on the checkout at `root`; returns its lines and exit code. A bad command line or story id exits
- * 2, and so does a store that cannot be opened or refuses a write. `env` says who is writing (`writerOf`).
+ * What a command printed: every line in order, the lines among them that state its failure (each a line of `lines`,
+ * in the same order), and its exit code.
  */
-export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): { lines: string[]; code: number } {
+export type Outcome = { lines: string[]; errors: string[]; code: number };
+
+/**
+ * Runs one command on the checkout at `root`; returns its lines, the lines among them built from an error or a
+ * refusal, and its exit code. A command that does not say which of its lines are errors has them all as errors when
+ * it exits nonzero, and none when it exits 0. A bad command line or story id exits 2, and so does a store that cannot
+ * be opened or refuses a write. `env` says who is writing (`writerOf`).
+ */
+export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.ProcessEnv = process.env): Outcome {
+  const r = runCommand(argv, path, env);
+  return { lines: r.lines, errors: r.errors ?? (r.code ? r.lines : []), code: r.code };
+}
+
+/** {@link run}, with `errors` left out where every line of a nonzero exit is one. */
+function runCommand(argv: string[], path: string, env: NodeJS.ProcessEnv): { lines: string[]; errors?: string[]; code: number } {
   if (argv.includes("--help") || argv.includes("-h")) return { lines: [HELP], code: 0 };
   let args: BacklogArgs;
   try {
@@ -1087,9 +1103,9 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
     }
     if (args.command === "migrate") {
       // The dry run reads the files itself. The store it fills is in memory, and the report is all this command shows of it.
-      const { store, lines, code } = migrateDryRun(root);
+      const { store, lines, errors, code } = migrateDryRun(root);
       store.close();
-      return { lines, code };
+      return { lines, errors, code };
     }
     // These load no backlog (`decide` reads only its target's file), so a backlog that does not load stops none of them.
     if (args.command === "backup") return backup(root);
@@ -1134,10 +1150,16 @@ export function run(argv: string[], path: string = REPO_ROOT, env: NodeJS.Proces
   }
 }
 
+/** Prints each line in order: an error line on stderr, every other line on stdout. */
 function main(): void {
-  const { lines, code } = run(process.argv.slice(2));
-  const write = code ? console.error : console.log;
-  for (const line of lines) write(line);
+  const { lines, errors, code } = run(process.argv.slice(2));
+  let next = 0;
+  for (const line of lines) {
+    if (line === errors[next]) {
+      console.error(line);
+      next++;
+    } else console.log(line);
+  }
   process.exitCode = code;
 }
 

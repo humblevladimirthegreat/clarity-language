@@ -2,7 +2,8 @@
  * The check before the runner's merge in the main checkout: the checkout's dirty and untracked paths that the branch
  * changes, which would make `git merge` refuse, and a wait for them to clear.
  */
-import { changedFiles, statusEntries, type GitRun } from "./run-queue-procs.ts";
+import { changedFiles, statusEntries } from "./run-queue-procs.ts";
+import { type GitRun } from "./git-run.ts";
 
 /** The overlap of the main checkout's changed paths with the branch's: the paths, or git's failure to list either side. */
 export type Overlap = { ok: true; paths: string[] } | { ok: false; reason: string };

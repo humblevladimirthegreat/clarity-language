@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
+import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, CLOUD_OWNED, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type NewPark, type Park, phaseStep, type StoredStep } from "./backlog-schemas.ts";
 import { type Life, parkOf } from "./run-queue-life.ts";
@@ -376,7 +376,7 @@ describe("parks", () => {
 
   it("on a story in the cloud, are set and cleared by the watcher alone, and answered by the user", () => {
     const cloudy = of({ s: rec(running, { cloud: fired }) });
-    assert.equal(refusal(cloudy, { kind: "parked", subject: story, park: newPark }, "user"), "story s: parked refused: the story is in the cloud, and its session owns its run");
+    assert.equal(refusal(cloudy, { kind: "parked", subject: story, park: newPark }, "user"), `story s: parked refused: ${CLOUD_OWNED}`);
     const parked = apply(cloudy, { kind: "parked", subject: story, park: newPark }, "watcher");
     const answered = apply(parked, answer(story, 1, answer1), "user");
     assert.deepEqual(parkOf(lifeOf(answered, "s"))?.decisions[0]?.answer, answer1);
@@ -513,11 +513,12 @@ describe("a story in the cloud", () => {
   const grounded = (records: BacklogRecords): BacklogRecords => of(Object.fromEntries(Object.entries(records.stories).map(([name, { cloud: _cloud, ...record }]) => [name, record])), records.epics);
 
   it("takes a change to its run fields, or its removal, from the watcher alone", () => {
+    assert.equal(CLOUD_OWNED, "the story is in the cloud, and its session owns its run");
     for (const kind of RUN_KINDS) {
       const { from, command } = samples[kind];
       const inCloud = cloudy(from);
       for (const by of ["runner", "user", "ui", "agent"]) {
-        assert.equal(refusal(inCloud, command, by), `story s: ${kind} refused: the story is in the cloud, and its session owns its run`, `${kind} by ${by}`);
+        assert.equal(refusal(inCloud, command, by), `story s: ${kind} refused: ${CLOUD_OWNED}`, `${kind} by ${by}`);
         assert.notDeepEqual(apply(from, command, by), from, `${kind} by ${by}, on the same story not in the cloud`);
       }
       const after = apply(inCloud, command, "watcher");
@@ -660,6 +661,37 @@ describe("the copy of a cloud story's branch", () => {
     const fresh: Park = { ...parkSet, at: LATER, phase: phaseName("2") };
     at = apply(at, copy("new444", { ...branch, park: fresh }), "watcher");
     assert.deepEqual(parkOf(lifeOf(at, "s")), fresh, "a new park replaces the answered one");
+  });
+
+  describe("the end fields the store set", () => {
+    const end = { step: "verify" as const, main: "m1", tip: "t1", at: AT };
+    const reloadOwed = { why: "scripts/run-queue.ts changed", at: AT };
+    /** A finishing cloud story whose watcher recorded the end's journal entry and a reload owed. */
+    const ending = (): BacklogRecords => {
+      let at = of({ s: rec(finishing, { cloud: fired }) });
+      at = apply(at, { kind: "step-begun", id: "s", ...end }, "watcher");
+      at = apply(at, { kind: "reload-owed", id: "s", ...reloadOwed }, "watcher");
+      assert.deepEqual(lifeOf(at, "s"), { ...finishing, end, reloadOwed });
+      return at;
+    };
+
+    it("stay through a copy that lacks them", () => {
+      const copied: Life = { ...finishing, sessions: ["sess-c"] };
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), { ...copied, end, reloadOwed });
+    });
+
+    it("give way to the copy's own", () => {
+      const own = { end: { step: "cleanup" as const, main: "m2", tip: "t2", at: LATER }, reloadOwed: { why: "main moved", at: LATER } };
+      const copied: Life = { ...finishing, ...own };
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", copied), "watcher"), "s"), copied);
+      const half: Life = { ...finishing, end: own.end };
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", half), "watcher"), "s"), { ...half, reloadOwed }, "each field on its own");
+    });
+
+    it("stay only where the copy's status holds them: a reload owed on a done story, neither on a running one", () => {
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", done), "watcher"), "s"), { ...done, reloadOwed });
+      assert.deepEqual(lifeOf(apply(ending(), copy("new222", branch), "watcher"), "s"), branch);
+    });
   });
 
   it("is refused from any writer but the watcher", () => {

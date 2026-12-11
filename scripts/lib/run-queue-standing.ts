@@ -12,7 +12,8 @@ import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
 import { parseStoryText, type Story, type StoryState } from "./backlog.ts";
 import { STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { BranchChange } from "./run-queue-branch-files.ts";
-import { changedFiles, type GitResult } from "./run-queue-procs.ts";
+import { changedFiles } from "./run-queue-procs.ts";
+import { type GitResult } from "./git-run.ts";
 import type { RunCheckout } from "./checkouts.ts";
 
 /** A refill's outcome, as its story's state file keeps it for the refinement report's last-refill line and the runner UI. */

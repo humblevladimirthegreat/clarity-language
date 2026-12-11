@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
+import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
 import { epicFile, type StoryId } from "./plan-paths.ts";
@@ -280,11 +280,6 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
  */
 export function refillFileFront(epic: string, size: number | null = null): Omit<StoryFile, "id" | "body" | "done"> {
   return { epic: null, standing: epicFile(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
-}
-
-/** A refill story of standing epic `epic` as the backlog reads one just written: `refillFileFront`, `todo`, with no priority. */
-export function refillFront(epic: string, size: number | null = null): StoryFront {
-  return { status: "todo", priority: null, ...refillFileFront(epic, size) };
 }
 
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */

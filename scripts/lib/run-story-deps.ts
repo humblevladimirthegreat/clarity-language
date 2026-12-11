@@ -16,7 +16,7 @@ import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-fo
 import { lockDrift } from "./node-modules-sync.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";

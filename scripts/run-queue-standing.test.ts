@@ -9,7 +9,7 @@ import { loadBacklog, next, type Story } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile } from "./lib/backlog-files.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, storyId, epicFile } from "./lib/plan-paths.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
-import { refillFront } from "./lib/backlog-standing.ts";
+import { refillFileFront } from "./lib/backlog-standing.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
 import { storeFor } from "./lib/backlog-store-for.ts";
 import { seedPriority } from "./lib/backlog-store-seed.ts";
@@ -66,7 +66,7 @@ const STANDING_EPIC = `${STANDING_EPIC_BASE}\n### Definition of Done\n\n- The st
 type StandingWorld = World & { refill: string; lines: string[]; auditorExit: number };
 
 /** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, given priority 1. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
+const REFILL_STORY: Story = { ...refillFileFront("opt.md"), status: "todo", id: storyId("opt-refill-2026-12-05"), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
 
 /**
  * A world whose backlog holds standing epic `opt.md` and its written refill story (`REFILL_STORY`). The run worktree

@@ -12,7 +12,7 @@ import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { type GitResult, git as realGit } from "./run-queue-procs.ts";
+import { type GitResult, git as realGit } from "./git-run.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
 import { launch, launchBlock, type LaunchDeps, startWatcher } from "./run-story-launch.ts";

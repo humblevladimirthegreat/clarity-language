@@ -10,7 +10,7 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { createStore, type Store } from "./backlog-store.ts";
-import { gitInput, gitRaw } from "./run-queue-procs.ts";
+import { gitInput, gitRaw } from "./git-run.ts";
 
 // Where a restore builds the clone's database, for a caller that names no path of its own.
 export { storePath } from "./backlog-store.ts";

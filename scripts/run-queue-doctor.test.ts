@@ -7,7 +7,7 @@ import type { DoctorDeps } from "./lib/backlog-doctor.ts";
 import type { StoryRecord } from "./lib/backlog-record.ts";
 import type { Park } from "./lib/backlog-schemas.ts";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
-import type { GitResult } from "./lib/run-queue-procs.ts";
+import type { GitResult } from "./lib/git-run.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 
@@ -26,7 +26,7 @@ function depsOf(stories: Record<string, StoryRecord>, texts: Record<string, stri
     throw new Error(`unexpected git ${args.join(" ")}`);
   };
   const records: BacklogRecords = { stories, epics: {} };
-  return { git, exists: (p) => files.has(p), read: (p) => files.get(p) ?? null, records: () => records, watchers: () => [], landing: () => false, lastEvent: () => 0, snapshot: () => null };
+  return { git, exists: (p) => files.has(p), read: (p) => files.get(p) ?? null, records: () => records, watchers: () => [], landing: () => false, lastEvent: () => 0, backedEvent: () => null };
 }
 
 const answered = "# A story\n\n## Open decisions\n\n1. Which way?\n\n   **User decision (2026-12-03):** left\n";

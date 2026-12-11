@@ -9,7 +9,7 @@ import { QueueRun } from "../run-queue.ts";
 import type { StoryState } from "./backlog.ts";
 import { narrow } from "./run-queue-life.ts";
 import { merge, runPhases } from "./run-queue-phases.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import { world, type World, putStory, storyOf, writeStoryFileOf } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
 import { AGENT_DECISIONS_FILE, phaseName } from "./plan-paths.ts";

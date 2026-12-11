@@ -11,7 +11,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import type { Subject } from "./backlog-store-for.ts";
 import { EPICS_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
-import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { git, type GitResult, type GitRun } from "./git-run.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";

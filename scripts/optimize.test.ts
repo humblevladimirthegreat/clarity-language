@@ -5,7 +5,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import type { AgentLaunch, AgentRun, GitResult } from "./lib/run-queue-procs.ts";
+import type { AgentLaunch, AgentRun } from "./lib/run-queue-procs.ts";
+import type { GitResult } from "./lib/git-run.ts";
 import { HELP, TIPS_DIR, findTips, optimize, type ApplierResult, type Deps } from "./optimize.ts";
 
 const SESSION = "0123abcd-0000-4000-8000-000000000000";
