@@ -14,7 +14,7 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, epicFile, epicPath, EPICS_DIR, OLD_EPIC_DIRS, runBranch, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
@@ -117,7 +117,7 @@ function mergeLanded(ctx: Ctx, id: string, record: StoryRecord): boolean {
 
 /**
  * A story planned, running or finishing against its worktree and its branch `run/<id>`, and the branch against the one
- * epic folder: an epic the branch still has in an old one (`OLD_EPIC_DIRS`, from before the store's upgrade to version
+ * epic folder: an epic the branch still has in an old one (`oldEpicFolders`, from before the store's upgrade to version
  * 5) is a stop, since no lookup finds it there and the merge would bring the old folder back. Its handoff is not
  * checked: a running story has none before its first phase's preflight commit or after its last phase removes it, and
  * the runner checks for one after each phase that hands off.
@@ -151,13 +151,13 @@ const lockStep = (step: JournalStep): RunStep => (step === "audit" || step === "
 
 /** Each epic run branch `id`'s tip `tip` still has in an old epic folder, with the `git mv` in its worktree that settles it. */
 function oldEpics(ctx: Ctx, id: string, tip: string, wtRel: string): DoctorLine[] {
-  const listed = ctx.deps.git(ctx.root, "ls-tree", "-r", "--name-only", tip, "--", ...OLD_EPIC_DIRS);
+  const listed = ctx.deps.git(ctx.root, "ls-tree", "-r", "--name-only", tip, "--", ...oldEpicFolders());
   if (!listed.ok) return [];
   return listed.out
     .split("\n")
     .filter((file) => file.endsWith(".md"))
     .map((file) => {
-      const to = `${EPICS_DIR}/${file.slice(file.lastIndexOf("/") + 1)}`;
+      const to = movedEpicPath(file);
       const fix = `git -C ${wtRel} mv ${file} ${to} && git -C ${wtRel} commit -m "${id}: ${to} in the one epic folder"`;
       return { check: "epic-folder" as const, subject: id, problem: `${runBranch(id)} has the epic ${file} in an old folder`, fix, severity: "stop" as const };
     });

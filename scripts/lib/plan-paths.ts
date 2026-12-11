@@ -121,6 +121,16 @@ export function findEpic(root: string, file: EpicFile): string | null {
   return existsSync(path) ? path : null;
 }
 
+/** The old epic folders, for a reader of a branch from before the move (the doctor): no live lookup reads them. */
+export function oldEpicFolders(): readonly string[] {
+  return OLD_EPIC_DIRS;
+}
+
+/** Where the epic at repo-relative `rel`, in an old folder, belongs: the one folder, from the root. */
+export function movedEpicPath(rel: string): string {
+  return epicPath("", epicFile(rel.slice(rel.lastIndexOf("/") + 1)));
+}
+
 /** Every epic file in the checkout at `root`, sorted by name, each with its path from `root`. */
 export function epicFiles(root: string): { name: EpicFile; rel: string }[] {
   const abs = join(root, EPICS_DIR);

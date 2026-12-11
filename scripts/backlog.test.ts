@@ -11,7 +11,7 @@ import type { Story, StoryState } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 
@@ -793,7 +793,7 @@ describe("backlog: migrate", () => {
    */
   function oldFiles(): void {
     root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-cli-")));
-    for (const [rel, priority, status] of [[`${EPICS_READY_DIR}/e.md`, 1, "READY"], [`${EPICS_READY_DIR}/f.md`, 2, "READY"], [`${EPICS_REFINING_DIR}/r.md`, 3, "REFINING"]] as const) {
+    for (const [rel, priority, status] of [[`${EPICS_DIR}/e.md`, 1, "READY"], [`${EPICS_DIR}/f.md`, 2, "READY"], [`${EPICS_DIR}/r.md`, 3, "REFINING"]] as const) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), `# ${rel}\n\n**Status:** ${status}\n**Priority:** ${priority}\n\n## Problem\n`);
     }
