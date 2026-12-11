@@ -1793,13 +1793,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-067 Let lookup-chain reach an interactive session
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `62e1ee30a`, `tips-from_runner-and-cloud-fixes.md` #4
+- **Applied:** 2026-12-11, `ff26a7380`, `tips-from_runner-and-cloud-fixes.md` #4 (promoted by `tips-from_simplify-hooks-relations-merges.md`)
 - **Cause:** OPT-065's `lookup-chain` nudge cannot fire in an interactive session: `chainDue` in `scripts/hooks/context-threshold.mjs` returns null unless the runner's threshold variable is set; in `runner-and-cloud-fixes` the session's four one-grep turns (calls 108 to 111, at a context of 235k) cost about 76k where two turns would have cost about 26k
-- **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: drop the `threshold(env) === null` gate for a main session (no `agent_id`); the nudge stays once per session and advisory
+- **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: drop the `threshold(env) === null` gate (and its `env` parameter) for a main session (no `agent_id`); the nudge stays once per session and advisory; `scripts/hooks/context-threshold.test.ts` checks that a session with no threshold is nudged
 - **Expected:** about 50k weighted tokens per interactive build whose session maps its work in chains
 - **Watch:** interactive builds: whether the session makes a chain of three or more one-lookup turns, and, once applied, whether its later lookups come in parallel calls
 - **Harm:** a session that batches lookups that depend on each other and redoes them, or a nudge that fires in a runner session it should not
-- **Status:** deferred: a later retro of an interactive build finds another lookup chain of 50k weighted tokens or more, or OPT-065 is `kept`
+- **Probe:** `hook lookup-chain`
+- **Status:** trial
 - **Runs:**
   - interactive-claims 2026-12-11: not exercised, no interactive session in this queue run
   - simplify-hooks-relations-merges 2026-12-11: promote, the interactive session made a 5-turn lookup chain (calls 33 to 37, 53k at a context of 101k to 104k) and a 4-turn one (calls 17 to 20, 47k), with no nudge
