@@ -69,7 +69,7 @@ export function doneText(done: { hold: number; total: number }): string {
 }
 
 /** One piece of a card row's value: its text and the class it shows in, if any. */
-export type CardText = { text: string; tone?: "muted" | "warn" | "rest" };
+export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "rest" };
 
 /** A story card: the stage its badge shows (word, tone and hover title), then its rows. */
 export type StoryCardView = { stage: Stage; rows: [string, CardText[]][] };
@@ -91,7 +91,7 @@ export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): 
   const rows: [string, CardText[]][] = [["epic", [slot.epic === null ? { text: "lone story", tone: "muted" } : { text: slot.epic }]]];
   if (slot.done) rows.push(["done items", [{ text: doneText(slot.done) }]]);
   if (slot.park) rows.push(["park", [{ text: parkText(slot.park), tone: "warn" }]]);
-  if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "warn" }]]);
+  if (slot.stop) rows.push(["stop", [{ text: stopText(slot.stop), tone: "bad" }]]);
   if (slot.held) rows.push(["held", [{ text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]]);
   return { stage: slotStage(slot, idle, running), rows };
 }

@@ -91,7 +91,7 @@ export function cloudStep(record: CloudView): Stage {
 }
 
 /** One value on a cloud card: its text, the class it shows in, and whether it is a session link. */
-export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; link?: true };
+export type CloudValue = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true };
 
 /**
  * The rows of a cloud card after its `status` row (the badge, which the page draws first): any stop, what a held record
@@ -101,7 +101,7 @@ export type CloudValue = { text: string; tone?: "muted" | "warn" | "running"; li
 export function cloudRows(record: CloudView): [string, CloudValue][] {
   const stop = effectiveStop(record);
   const rows: [string, CloudValue][] = [];
-  if (stop !== null) rows.push(["stop", { text: stop, tone: "warn" }]);
+  if (stop !== null) rows.push(["stop", { text: stop, tone: "bad" }]);
   if (record.held) {
     rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);
     rows.push(["since", { text: when(record.held.since) }]);

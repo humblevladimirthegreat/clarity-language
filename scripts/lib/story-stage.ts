@@ -106,7 +106,7 @@ export type StageInput = {
 };
 
 /** A story's stage: its word, its badge tone (none for a story at rest in the backlog), and its hover title. */
-export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
+export type Stage = { word: string; tone: "ok" | "warn" | "bad" | null; title: string };
 
 /**
  * A story's stage, by the first that holds: an unreadable local file gives `unreadable`; a park gives `parked at X`,
@@ -114,8 +114,8 @@ export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
  * at X`, X being the bare word its status gives (`P2`, `retro`, `taking up`). A lifted park (its `lifted` set, every
  * decision answered, which `blockers` no longer counts) gives `park lifted at X` until the take-up clears it, and
  * beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one
- * `goes on at <step, else phase, else P1>`, plus ` on the next launch` while no runner runs. Each of these
- * is amber (`warn`). Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held
+ * `goes on at <step, else phase, else P1>`, plus ` on the next launch` while no runner runs. A stopped one is
+ * red (`bad`), each of the others orange (`warn`). Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held
  * story by `; held for <by>: <paths>`.
  */
 export function storyStage(input: StageInput): Stage {
@@ -129,7 +129,7 @@ export function storyStage(input: StageInput): Stage {
   if (lifted && !stopped) return { word: `park lifted at ${statusWord(input, false).word}`, tone: "warn", title };
   if (parked || stopped) {
     const what = parked && stopped ? "parked and stopped" : parked ? "parked" : "stopped";
-    return { word: `${what} at ${statusWord(input, false).word}`, tone: "warn", title };
+    return { word: `${what} at ${statusWord(input, false).word}`, tone: stopped ? "bad" : "warn", title };
   }
   if (input.held) return { word: "held", tone: "warn", title };
   if (input.idle) {
@@ -151,9 +151,9 @@ function phaseNumber(phase: string): number | null {
 }
 
 /**
- * A running phase's word and tone, by the first that holds: at or past the phase cap `P6, cap 6` (amber, as the next
+ * A running phase's word and tone, by the first that holds: at or past the phase cap `P6, cap 6` (orange, as the next
  * phase parks the story); phase 1, whose owner maps the story into its first handoff, `P1 mapping`; past the story's
- * size `P4, sized 3` (amber); within it `P2 of ~3`; with no size `P2`. ` (rest)` follows when `rest`.
+ * size `P4, sized 3` (orange); within it `P2 of ~3`; with no size `P2`. ` (rest)` follows when `rest`.
  */
 function phaseStage(input: StageInput, phase: string, rest: boolean): Omit<Stage, "title"> {
   const word = phaseWord(phase);
@@ -170,7 +170,7 @@ function phaseStage(input: StageInput, phase: string, rest: boolean): Omit<Stage
 /**
  * The word and tone a story's status gives: `todo` and `planned` (the runner taking the story up before its first
  * phase) `taking up`; a cloud story not read yet `starting`; `running` its phase (when `full`, by its in-phase step
- * `rebasing`, `P2 gate` or `P2 fix` (amber), else `phaseStage`; when not, the bare `P2`; `taking up` with no phase);
+ * `rebasing`, `P2 gate` or `P2 fix` (orange), else `phaseStage`; when not, the bare `P2`; `taking up` with no phase);
  * `finishing` its end step's word (the merge's when none); any other status itself.
  */
 function statusWord(input: StageInput, full: boolean): Omit<Stage, "title"> {

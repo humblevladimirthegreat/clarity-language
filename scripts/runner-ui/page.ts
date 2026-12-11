@@ -25,7 +25,7 @@ import {
 } from "./cloud-view.ts";
 import { buildHerePrompt, buildHereShown, hereRows, type HereValue, type HereView, releaseAction, type ReleaseAction } from "./here-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
-import { storyMarkList, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
+import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { Stage } from "../lib/story-stage.ts";
@@ -98,7 +98,7 @@ function cardText(part: CardText): Child {
 
 /** The class a card or text takes for a stage's tone: `live` (`ok`), `waiting` (`warn`), or none. */
 function toneClass(tone: Stage["tone"]): string {
-  return tone === "ok" ? " live" : tone === "warn" ? " waiting" : "";
+  return tone === "ok" ? " live" : tone === "warn" ? " waiting" : tone === "bad" ? " halted" : "";
 }
 
 /** A stage's badge: its word in its tone, the file's status as its title. */
@@ -240,7 +240,7 @@ let lastStatus: RunnerStatus | null = null;
 
 /**
  * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
- * last load sample, with a `code` row in amber after them while the runner's code is stale, a `backup` row in amber while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
+ * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story an interactive session has claimed, **Here**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
  * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
@@ -272,7 +272,7 @@ function renderStatus(status: RunnerStatus): void {
 }
 
 /**
- * The backlog doctor's lines, above the cards: each mismatch, red for one the runner stops on and amber for a note,
+ * The backlog doctor's lines, above the cards: each mismatch, red for one the runner stops on and orange for a note,
  * with the command that settles it under it. Nothing when there are none.
  */
 function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
@@ -319,7 +319,7 @@ function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
 
 /**
  * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), then its time, muted. The 7-day
- * figure is amber once it reaches the settings file's `ceiling`, the window the ceiling is set in.
+ * figure is orange once it reaches the settings file's `ceiling`, the window the ceiling is set in.
  */
 function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
   if (usage === null) return [el("span", "muted", "no reading")];
@@ -425,13 +425,15 @@ function cloudValue(value: CloudValue): Child {
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop and hold; a slot that
  * `parallel` allows and no story fills shows as free. After them, one card per held story that waits off a slot,
- * labelled `off slot`. Last, whether or not the runner runs, one card per idle story, labelled `no slot`.
+ * labelled `off slot`. Then, whether or not the runner runs, the card of the story it takes up next (`nextCard`), and
+ * last one card per idle story, labelled `no slot`.
  */
 function slotCards(status: RunnerStatus): HTMLElement {
   const box = el("div", "slots");
   const idle = (status.idle ?? []).map((s) => storyCard(s, el("span", "slot-label", "no slot"), true, status.running));
+  const next = nextCard(status);
   if (!status.running) {
-    box.append(...idle);
+    box.append(...(next ? [next] : []), ...idle);
     return box;
   }
   const count = Math.max(status.parallel, status.stories.length);
@@ -445,8 +447,37 @@ function slotCards(status: RunnerStatus): HTMLElement {
     box.append(storyCard(slot, label, false, true));
   }
   for (const held of status.held ?? []) box.append(storyCard(held, el("span", "slot-label", "off slot"), false, true));
-  box.append(...idle);
+  box.append(...(next ? [next] : []), ...idle);
   return box;
+}
+
+/**
+ * The card of the story the runner takes up next once the stories under way finish (`BacklogView.nextUp`), from the
+ * last backlog poll: `next` and its id, which opens it; its **Skip retro** and **Stop after** buttons and its marks;
+ * then its epic, its priority and its size. None before the backlog loads, with no next story, or while the status
+ * already shows it under way.
+ */
+function nextCard(status: RunnerStatus): HTMLElement | null {
+  const id = lastBacklog?.nextUp ?? null;
+  const carded = [...liveStories(status), ...(status.held ?? []), ...(status.idle ?? [])];
+  if (id === null || carded.some((slot) => slot.id === id)) return null;
+  const item = lastBacklog?.items.find((entry) => entry.stories.some((story) => story.id === id));
+  const story = item?.stories.find((entry) => entry.id === id);
+  if (!item || !story) return null;
+  const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
+  const priority = story.priority ?? item.priority;
+  const card = el("div", "slot next-up");
+  card.title = nextBadge().title;
+  card.append(
+    el("div", "slot-head", el("span", "slot-label", "next"), storyOpen(id)),
+    ...cardActions(skipRetroButton(id, story.skipRetro, story.status), stopAfterButton(id, story.status), ...storyMarks(story), areaBadge(story)),
+    fields([
+      ["epic", epic],
+      ["priority", priority === null ? el("span", "muted", "none") : String(priority)],
+      ["size", story.size === null ? el("span", "muted", "none") : `~${story.size}`],
+    ]),
+  );
+  return card;
 }
 
 /**
@@ -461,7 +492,7 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   const [epic, ...rest] = rows.map(([name, parts]): [string, Child | Child[]] => [name, parts.map(cardText)]);
   card.append(
     el("div", "slot-head", label, storyOpen(slot.id)),
-    ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), ...storyMarks(slot)),
+    ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), ...storyMarks(slot), areaBadge(slot)),
     fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(slot.since)]], ...rest]),
   );
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
@@ -782,7 +813,7 @@ function badge(text: string, tone?: string): HTMLSpanElement {
   return el("span", tone ? `badge ${tone}` : "badge", text);
 }
 
-/** An item's readiness badge (`itemReadiness`): `no priority` plain, `not ready` amber; none for null. */
+/** An item's readiness badge (`itemReadiness`): `no priority` plain, `not ready` orange; none for null. */
 function readinessBadge(readiness: ReturnType<typeof itemReadiness>): HTMLSpanElement | null {
   if (readiness === null) return null;
   const span = badge(readiness, readiness === "not ready" ? "warn" : undefined);
@@ -806,9 +837,18 @@ function nextBadge(): HTMLSpanElement {
   return span;
 }
 
-/** A story's `reload`, `global` and areas marks as badges (`storyMarkList`); none for a story without any. */
-function storyMarks(story: { reload: boolean; global: boolean; areas: readonly string[]; status: string | null }): HTMLSpanElement[] {
-  return storyMarkList(story).map(markBadge);
+/** A story's `reload` and `global` marks as badges; none for a story without either. Its areas go in `areaBadge`. */
+function storyMarks(story: { reload: boolean; status: string | null; global: boolean }): HTMLSpanElement[] {
+  return [reloadMark(story), globalMark(story)].filter((mark): mark is StoryMark => mark !== null).map(markBadge);
+}
+
+/** A story's areas mark as a badge (`areasMark`), set at the right end of its line; none for a story without one. */
+function areaBadge(story: { areas: readonly string[]; global: boolean; status: string | null }): HTMLSpanElement | null {
+  const mark = areasMark(story);
+  if (mark === null) return null;
+  const span = markBadge(mark);
+  span.classList.add("area");
+  return span;
 }
 
 /**
@@ -917,7 +957,7 @@ function renderBacklog(view: BacklogView): void {
       badge(item.kind, epic ? "kind-epic" : "kind-story"),
       readinessBadge(itemReadiness(item)),
       underWay && badge("under way", "ok"),
-      stopped && badge("stopped", "warn"),
+      stopped && badge("stopped", "bad"),
       parked && badge("parked", "warn"),
     );
     if (item.refill) badges.append(...refillControls(item.name, item.refill));
@@ -946,16 +986,18 @@ function renderBacklog(view: BacklogView): void {
       const live = slots.find((slot) => slot.id === story.id) ?? null;
       // A story under way shows its stage word, titled with its file's status; any other its file's status. A held
       // cloud launch has not fired, so its story keeps its own status, with `in cloud, held` after it.
+      // A waiting story, `todo` and nowhere else, shows no status word: the backlog is made of them.
       const cell = statusCell(story, live, story.cloud);
-      const word = badge(cell.word, cell.tone ?? undefined);
-      if (cell.title !== null) word.title = cell.title;
+      const quiet = !live && cell.word === "todo" && cell.where === null;
+      const word = !quiet && badge(cell.word, cell.tone ?? undefined);
+      if (word && cell.title !== null) word.title = cell.title;
       const where = cell.where !== null && el("span", "muted", ` (${cell.where})`);
-      const status = el("span", "story-status", word, where);
       // The story the runner takes up next once the stories under way finish (`nextUp`) has a `next` badge and a
-      // light blue edge on each of its lines.
+      // yellow edge on each of its lines.
       const next = story.id === view.nextUp;
-      if (next) status.append(" ", nextBadge());
-      for (const mark of storyMarks(story)) status.append(" ", mark);
+      const parts: Child[] = [word, where];
+      for (const mark of [next && nextBadge(), ...storyMarks(story)]) if (mark) parts.push(parts.some(Boolean) && " ", mark);
+      const status = parts.some(Boolean) && el("span", "story-status", ...parts);
       // The shown story and a story under way are highlighted on each of their lines.
       const marks = [story.id === shownStory && "shown", live && "live", next && "next-up"].filter(Boolean);
       const line = (kind: string, ...cells: Child[]): HTMLTableRowElement => {
@@ -964,7 +1006,8 @@ function renderBacklog(view: BacklogView): void {
         return tr;
       };
       // The status first, never wrapped, then the id, cut with `…` in what room is left.
-      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id)));
+      // The areas badge, if any, at the line's right end.
+      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
       name.colSpan = heads.length;
       const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.
@@ -978,10 +1021,10 @@ function renderBacklog(view: BacklogView): void {
           el("td", story.size === null ? "muted" : undefined, story.size === null ? "none" : `~${story.size}`),
         ),
       );
-      // A third line, when there is one: a stopped story's stop, in amber, in the place of the block line; else the
+      // A third line, when there is one: a stopped story's stop, in red, in the place of the block line; else the
       // blocks of a story not ready.
       const blocks = story.ready ? [] : shownBlocks(story.blocks);
-      const more = story.stop ? el("td", "warn", `stop: ${stopText(story.stop)}`) : blocks.length > 0 ? el("td", "blocks", blocks.join("\n")) : null;
+      const more = story.stop ? el("td", "bad", `stop: ${stopText(story.stop)}`) : blocks.length > 0 ? el("td", "blocks", blocks.join("\n")) : null;
       if (more) {
         more.colSpan = heads.length;
         table.append(line("story-data-row", more));

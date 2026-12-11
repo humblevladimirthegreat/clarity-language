@@ -1104,10 +1104,10 @@ describe("runner-ui page", () => {
 
   it("badges a held record held, and one with a stop stopped at its stage, a `parked …` stop with no park included", () => {
     assert.deepEqual(cloudStep(held), { word: "held", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
-    assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), { word: "stopped at starting", tone: "warn", title: "status: not read yet; held for sib: same epic as sib" });
+    assert.deepEqual(cloudStep({ ...held, stop: "the fire failed" }), { word: "stopped at starting", tone: "bad", title: "status: not read yet; held for sib: same epic as sib" });
     assert.deepEqual(cloudStep(fired), { word: "starting", tone: null, title: "status: not read yet" });
     const seen = { tip: "abc", status: "running", phase: "P2", stop: null, at: "2026-12-07T12:05:00Z" };
-    assert.deepEqual(cloudStep({ ...fired, seen, stop: "parked on run/lone: ask" }), { word: "stopped at P2", tone: "warn", title: "status: running" });
+    assert.deepEqual(cloudStep({ ...fired, seen, stop: "parked on run/lone: ask" }), { word: "stopped at P2", tone: "bad", title: "status: running" });
   });
 
   it("badges a record fired again by its branch's phase, not the stop its branch still carries", () => {
@@ -1283,7 +1283,7 @@ describe("runner-ui page", () => {
     assert.equal(both.stage.word, "parked and stopped at P2");
     assert.deepEqual(both.rows.slice(1), [
       ["park", [{ text: "1 decision", tone: "warn" }]],
-      ["stop", [{ text: "verify failed", tone: "warn" }]],
+      ["stop", [{ text: "verify failed", tone: "bad" }]],
     ]);
     assert.equal(stopText({ reason: "ask" }), "ask");
   });
