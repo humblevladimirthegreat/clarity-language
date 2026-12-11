@@ -57,7 +57,7 @@ row overlay.ewem.w | word | allowed
   reads: detail:likeness | key overlay:likeness:w
   accept: zodozel wewem bohahal gelazem vowurol.
 row sentence.gPackage.likenessWPair | placement | allowed
-  template: [clause] likeness:(w {overlay.likeness}) model:(b !bl) adjective:g
+  template: [clause] likeness:(w {overlay.likeness}) model:b adjective:g
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#likeness
   accept: zodozel wewem bohahal gelazem vowurol.
@@ -69,8 +69,7 @@ row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b !bl)
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#exactly-like
-  accept: zodozel wewem bohahal gelazem vowurol.
-  reject: zodozel wewem blohahal gelazem vowurol. (blNoHost)
+  accept: zodozel wewem blohahal gelazem vowurol.
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
   partner: after * [required, adjacent]

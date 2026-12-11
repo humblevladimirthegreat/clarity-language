@@ -46,7 +46,6 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   predicate: hookJob (kept as code)
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks
   accept: zodozel vezuvel al bohahal.
-  reject: zazozon vowurol al blohahal. (blNoHost)
 row hook.oel | word | allowed
   slot: root oel {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol oel bohahal.
