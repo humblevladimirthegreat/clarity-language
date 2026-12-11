@@ -13,7 +13,7 @@ import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, repor
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
-import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, USAGE, writeLock } from "./lib/runner-lock.ts";
+import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
@@ -110,13 +110,13 @@ describe("run-queue arguments", () => {
     assert.deepEqual(parseArgs(["--reload"]), { mode: "reload", resume: false });
     assert.deepEqual(parseArgs(["--status"]), { mode: "status", resume: false });
     assert.throws(() => parseArgs(["g"]), /the runner takes no queue name \(there is one queue, the product backlog\): g/);
-    assert.throws(() => parseArgs(["--target", "80"]), /unknown option --target/);
-    assert.throws(() => parseArgs(["--ceiling", "0"]), /--ceiling needs a percentage/);
+    assert.throws(() => parseArgs(["--target", "80"]), /unknown flag --target/);
+    assert.throws(() => parseArgs(["--ceiling", "0"]), /--ceiling wants a percentage/);
     assert.deepEqual(parseArgs(["--stories", "2"]), { mode: "run", resume: false, stories: 2 });
-    assert.throws(() => parseArgs(["--stories", "0"]), /--stories needs a whole number/);
-    assert.throws(() => parseArgs(["--stories", "1.5"]), /--stories needs a whole number/);
-    assert.throws(() => parseArgs(["--plans", "2"]), /unknown option --plans/);
-    assert.throws(() => parseArgs(["--fast"]), /unknown option/);
+    assert.throws(() => parseArgs(["--stories", "0"]), /--stories wants a whole number/);
+    assert.throws(() => parseArgs(["--stories", "1.5"]), /--stories wants a whole number/);
+    assert.throws(() => parseArgs(["--plans", "2"]), /unknown flag --plans/);
+    assert.throws(() => parseArgs(["--fast"]), /unknown flag/);
   });
 
   it("takes the standing settings' flags", () => {
@@ -126,9 +126,9 @@ describe("run-queue arguments", () => {
       owner: { model: "fable", effort: "high" },
       checker: { model: "opus", effort: "medium" },
     });
-    assert.throws(() => parseArgs(["--phase-price", "2"]), /unknown option --phase-price/);
-    assert.throws(() => parseArgs(["--owner", "fable"]), /--owner needs MODEL\/EFFORT/);
-    assert.throws(() => parseArgs(["--planner", "fable/high"]), /unknown option --planner/);
+    assert.throws(() => parseArgs(["--phase-price", "2"]), /unknown flag --phase-price/);
+    assert.throws(() => parseArgs(["--owner", "fable"]), /--owner wants MODEL\/EFFORT/);
+    assert.throws(() => parseArgs(["--planner", "fable/high"]), /unknown flag --planner/);
   });
 });
 
@@ -1170,10 +1170,10 @@ describe("run-queue lock and launch checks", () => {
   it("launchRefusal gives the runner's launch refusals, and null when it may start", () => {
     assert.equal(launchRefusal(lockRoot(process.pid, null).root, { stories: 1 }, false), `run-queue: the runner is already running, pid ${process.pid}`);
     const none = lockRoot(null, null);
-    assert.equal(launchRefusal(none.root, {}, false), `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${none.rel} to take them from)\n${USAGE}`);
+    assert.equal(launchRefusal(none.root, {}, false), `run-queue: set a limit: --stories N or --ceiling PERCENT (no ${none.rel} to take them from; see npm run run-queue -- --help)`);
     assert.equal(launchRefusal(none.root, { stories: 1 }, false), null);
     const bad = lockRoot(null, "{");
-    assert.match(launchRefusal(bad.root, {}, false)!, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, or pass --stories N or --ceiling PERCENT\\n`));
+    assert.match(launchRefusal(bad.root, {}, false)!, new RegExp(`^run-queue: ${bad.rel} is not usable \\(.*\\); fix it, or pass --stories N or --ceiling PERCENT \\(see npm run run-queue -- --help\\)$`));
     const stopped = lockRoot(null, limitsOf({ stories: 0 }));
     assert.equal(launchRefusal(stopped.root, {}, false), null, "a stories 0 starts: the launch takes it back");
     assert.equal(launchRefusal(stopped.root, {}, true), null, "a reload's child starts too");

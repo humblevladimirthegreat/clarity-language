@@ -1,10 +1,10 @@
 /**
- * The runner's command-line arguments: `parseArgs`, its `QueueArgs`, and the log stamp. `scripts/run-queue.ts`
- * reads them at its entry point.
+ * The runner's command line: its spec (`cli`), `parseArgs` reading it into `QueueArgs`, and the log stamp.
+ * `scripts/run-queue.ts` reads them at its entry point.
  */
-import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelRefusal, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
+import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
+import { STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, parseAgentSetting } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
-import { USAGE } from "./runner-lock.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
 /** The log stamp lives with the settings, whose `limitsLine` shows a `stopAt` with it; importers keep this path. */
@@ -28,66 +28,172 @@ export type QueueArgs = {
   stopAt?: string;
 };
 
-/** Whether the command line asks for the help (`--help` or `-h` anywhere), which comes before any other check. */
-export function wantsHelp(argv: string[]): boolean {
-  return argv.includes("--help") || argv.includes("-h");
-}
+/** A `MODEL/EFFORT` value's check, naming what it wanted. */
+const agentSetting = (value: string): true | string => parseAgentSetting(value) !== null || "MODEL/EFFORT, such as opus/high";
+
+/** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
+export const QUEUE_SPEC = {
+  summary:
+    "Runs the stories of the product backlog one after another, unattended, one phase owner a phase\n" +
+    "(docs/meta/procedures/queues.md). With no --stop, --reload or --status it runs the backlog's ready stories, the\n" +
+    "one `next` names before each (scripts/lib/backlog.ts), in the foreground: after its launch checks it starts itself\n" +
+    "again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to by\n" +
+    "each launch), exiting with its code (128 plus the signal's number when a signal ended it); a child that exits for\n" +
+    "a reload is started again, with no flags, on the code as it now stands. A run needs a limit, from --stories or\n" +
+    "--ceiling or from the settings file, tmp/state/queues/runner.settings.json. --parallel, --owner, --checker and the\n" +
+    "fable flags each set the standing key of that name, which carries over to later launches.",
+  flags: {
+    resume: {
+      type: "boolean",
+      help:
+        "clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then take\n" +
+        "up each parked story whose decisions are all answered, before asking `next` again (a story parked mid-run is\n" +
+        "taken up without it too, when no stop is beside its park)",
+    },
+    ceiling: {
+      type: "string",
+      value: "PERCENT",
+      check: (value) => validCeiling(Number(value)) || "a percentage of the 7-day window, above 0 and at most 100",
+      help:
+        "the share of the 7-day window the runner may fill, for this run: no phase, a story's first included, starts\n" +
+        "once the window's reading is at or past it; a phase already running finishes. The only ceiling: no tracked\n" +
+        "file holds one. Default with only a stories limit: the 7-day use at launch plus 20, at most 98. `--ceiling`\n" +
+        "or `--stories` replaces the file's run keys `ceiling`, `stories` and `skipRetro` (a limit not passed is unset)\n" +
+        "and keeps `stopAt` and `stopAfter`; with neither, the file's limits stand",
+    },
+    stories: {
+      type: "string",
+      value: "N",
+      check: (value) => {
+        const n = Number(value);
+        return (Number.isInteger(n) && n >= 1) || "a whole number of stories, at least 1";
+      },
+      help:
+        "merge at most N stories in this run, then exit 0 before taking up the next story; no stop is recorded. No cap\n" +
+        "when absent (needs --ceiling). The ceiling check still stops the runner sooner when it would. The runner\n" +
+        "lowers the file's `stories` by one at each merge, so it always says how many more may merge; at 0 each slot\n" +
+        "ends at its next step boundary (a graceful stop)",
+    },
+    "skip-retro": {
+      type: "boolean",
+      help:
+        "skip each merge's retro and optimize: sets the file's `skipRetro`, which --resume and a reload keep and a\n" +
+        "launch without --resume clears unless the flag is passed again",
+    },
+    "stop-at": {
+      type: "string",
+      value: "HH:MM",
+      check: (value) => nextTimeOfDay(value, new Date()) !== null || "a local time of day, HH:MM (24-hour)",
+      help:
+        "set the file's `stopAt` to the next time that local time of day comes round (at most 24 hours ahead): from\n" +
+        "then no new story starts, and the run exits 0 once no slot is busy",
+    },
+    parallel: {
+      type: "string",
+      value: "N",
+      check: (value) => isParallel(parallelWord(value)) || "1, 2, 3, 4 or 5",
+      help:
+        "how many stories may be under way at once, 1 (the default) to 5: another starts in its own slot when `next`\n" +
+        "finds one that shares no epic and no `after` path with any story under way, and no refill story runs beside\n" +
+        "another story. Each slot gets the whole leaf cap; the slots' writes in the main checkout and their merges go\n" +
+        "one at a time. A stop in one slot stops the runner once the other stories' running steps finish",
+    },
+    owner: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the phase owner's model and effort (default opus/high)" },
+    checker: { type: "string", value: "MODEL/EFFORT", check: agentSetting, help: "the model and effort of the run merger, the auditor and the retro (default opus/high)" },
+    "fable-override": {
+      type: "boolean",
+      help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except an `owner` or `checker` the file sets (the later of the two fable flags wins)",
+    },
+    "no-fable-override": { type: "boolean", help: "set the standing key `fableOverride` off (the later of the two fable flags wins)" },
+    stop: {
+      type: "boolean",
+      help:
+        "ask the running runner to stop, as <when> says: `now` (the default) sets the file's `stories` to 0;\n" +
+        "`after-story` lowers it to the stories under way; `after-story <story>` writes `stopAfter` (whether or not\n" +
+        "the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`",
+    },
+    reload: { type: "boolean", help: "ask the running runner to start again at its next phase or story" },
+    status: {
+      type: "boolean",
+      help:
+        "print, and change nothing: the product backlog, each open epic or lone story by priority, an epic's head\n" +
+        "with its open count, `standing`, its open and last refill, `not ready yet` and any park; under it each open\n" +
+        "story by its stage (under way) or its status and phase, any stop and park, then `ready` or its blocks,\n" +
+        "`(no retro)` and its areas; each park's decisions indented under it (`no open story` with none). Then\n" +
+        "`opportunities:`, the optimization ledger's open ones; `settings:`, the standing settings, and `limits:`, the\n" +
+        "run keys. Then the runner's line: running with its pid and start, each slot's story and stage, held stories,\n" +
+        "idle stories with no slot, parked stories and epics, the stories merged in this run and, with `parallel` above\n" +
+        "1, the workers line; or `not running`. Then, each on its own line when there is one: an unusable lock, the\n" +
+        "stops (`stop at`, `stop after`), `runner code changed since launch`, `backlog backup: origin is N snapshots\n" +
+        "behind`, the machine load (`load at HH:MM`), the command at the next reload, one line per story in the cloud,\n" +
+        "and the **Here** block: each claim's story, its sessions, when it was claimed, its last activity (or `stale`),\n" +
+        "its branch's tip, and `forced` and `stop` when set",
+    },
+  },
+  args: [
+    { name: "when", optional: true, help: `with --stop, right after it: when the stop takes effect, one of ${STOP_WHENS.join(", ")} (default now)` },
+    { name: "story", optional: true, help: "with --stop after-story, right after it: the story to stop after" },
+  ],
+  exits: {
+    0: [
+      "the run ended: no story open, the stories limit reached, a graceful stop, or a stop-at or stop-after reached",
+      "--status printed, or --stop or --reload asked",
+    ],
+    1: ["the runner's child could not start", "an unexpected error"],
+    2: [
+      "a bad argument",
+      "the runner is already running",
+      "no limit: neither --stories nor --ceiling, and none in the settings file, or the file is not usable",
+      "--stop or --reload refused: the settings file is not usable (or missing, for --reload), or the story to stop after is not open",
+      "node_modules could not be brought in step with the lock file",
+      "the backlog's store is not ready (its doctor stops), or at another version than this code",
+      "MAX_WORKERS is not a whole number of at least 1",
+    ],
+    3: [
+      "a story stopped, or was stopped on request",
+      "a story parked with the standing key `haltOnPark` on",
+      "open stories, none of them ready (each is printed with why it waits)",
+    ],
+    130: "a second SIGINT or SIGTERM ended every running process",
+  },
+} as const satisfies CliSpec;
+
+/** Every `--stop` word after the flag: the `when` and the story to stop after. */
+const STOP_SHAPE = `--stop [${STOP_WHENS.map((w) => (w === "after-story" ? "after-story [<story>]" : w)).join("|")}]`;
 
 /**
- * The help a script prints for `--help`: its header comment's first block that starts with `// Run:` (or `// Usage:`),
- * up to the next `//` line with nothing after it, with the comment marks taken off. One copy: the header is the help.
+ * `QUEUE_SPEC`'s reading of `argv` as `QueueArgs`; a line the spec reads but the runner does not takes throws a
+ * `CliRefusal` naming the problem. Of `--stop`, `--status` and `--reload` the last one given sets the mode.
  */
-export function headerHelp(source: string): string {
-  const lines = source.split("\n");
-  const start = lines.findIndex((l) => /^\/\/ (Run|Usage):/.test(l));
-  if (start < 0) throw new Error("no `// Run:` or `// Usage:` line in the header");
-  const end = lines.findIndex((l, i) => i > start && (l.trim() === "//" || !l.startsWith("//")));
-  return lines.slice(start, end < 0 ? undefined : end).map((l) => l.replace(/^\/\/ ?/, "")).join("\n") + "\n";
-}
-
-/** Parses the command line; throws an Error whose message names the problem and the usage. */
-export function parseArgs(argv: string[]): QueueArgs {
-  const out: QueueArgs = { mode: "run", resume: false };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--resume") out.resume = true;
-    else if (arg === "--skip-retro") out.skipRetro = true;
-    else if (arg === "--fable-override") out.fableOverride = true;
-    else if (arg === "--no-fable-override") out.fableOverride = false;
-    else if (arg === "--stop") {
-      out.mode = "stop";
-      const word = argv[i + 1];
-      if (word !== undefined && isStopWhen(word)) {
-        out.when = argv[++i] as StopWhen;
-        const id = argv[i + 1];
-        if (out.when === "after-story" && id !== undefined && !id.startsWith("--")) out.stopAfter = argv[++i]!;
-      } else if (word !== undefined && !word.startsWith("--")) throw new Error(`--stop takes ${STOP_WHENS.join(", ")}, not ${word}\n${USAGE}`);
-    }
-    else if (arg === "--stop-at") {
-      const word = argv[++i];
-      if (word === undefined || nextTimeOfDay(word, new Date()) === null) throw new Error(`--stop-at takes HH:MM, not ${word ?? "nothing"}\n${USAGE}`);
-      out.stopAt = word;
-    }
-    else if (arg === "--status") out.mode = "status";
-    else if (arg === "--reload") out.mode = "reload";
-    else if (arg === "--ceiling") {
-      const n = Number(argv[++i]);
-      if (!validCeiling(n)) throw new Error(`--ceiling needs a percentage of the 7-day window, above 0 and at most 100\n${USAGE}`);
-      out.ceiling = n;
-    } else if (arg === "--stories") {
-      const n = Number(argv[++i]);
-      if (!Number.isInteger(n) || n < 1) throw new Error(`--stories needs a whole number of stories, at least 1\n${USAGE}`);
-      out.stories = n;
-    } else if (arg === "--parallel") {
-      const value = parallelWord(argv[++i]);
-      if (!isParallel(value)) throw new Error(`${parallelRefusal(value)}\n${USAGE}`);
-      out.parallel = value;
-    } else if (arg === "--owner" || arg === "--checker") {
-      const setting = parseAgentSetting(argv[++i] ?? "");
-      if (!setting) throw new Error(`${arg} needs MODEL/EFFORT, such as opus/high\n${USAGE}`);
-      out[arg === "--owner" ? "owner" : "checker"] = setting;
-    } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
-    else throw new Error(`the runner takes no queue name (there is one queue, the product backlog): ${arg}\n${USAGE}`);
+export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, argv: readonly string[]): QueueArgs {
+  const out: QueueArgs = { mode: "run", resume: flags.resume };
+  for (const { name } of given) {
+    if (name === "stop" || name === "status" || name === "reload") out.mode = name;
+    else if (name === "fable-override") out.fableOverride = true;
+    else if (name === "no-fable-override") out.fableOverride = false;
+  }
+  if (flags["skip-retro"]) out.skipRetro = true;
+  if (flags.ceiling !== undefined) out.ceiling = Number(flags.ceiling);
+  if (flags.stories !== undefined) out.stories = Number(flags.stories);
+  if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
+  if (flags.owner !== undefined) out.owner = parseAgentSetting(flags.owner)!;
+  if (flags.checker !== undefined) out.checker = parseAgentSetting(flags.checker)!;
+  if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
+  const words = [args.when, args.story].filter((w): w is string => w !== undefined);
+  if (words.length) {
+    if (!flags.stop) throw new CliRefusal(`the runner takes no queue name (there is one queue, the product backlog): ${words[0]}`);
+    // The words go right after a `--stop`, as its own: `--stop after-story x`, never `x --stop after-story`.
+    if (!argv.some((w, i) => w === "--stop" && words.every((word, j) => argv[i + 1 + j] === word))) throw new CliRefusal(`--stop's words come right after it: ${STOP_SHAPE}`);
+    // Checked here rather than as the argument's choices, so a word with no --stop is refused as a queue name.
+    if (!isStopWhen(words[0]!)) throw new CliRefusal(`<when> wants one of ${STOP_WHENS.join(", ")}, not "${words[0]}"`);
+    if (args.story !== undefined && args.when !== "after-story") throw new CliRefusal(`a story to stop after goes with --stop after-story only: ${STOP_SHAPE}`);
+    out.when = args.when as StopWhen;
+    if (args.story !== undefined) out.stopAfter = args.story;
   }
   return out;
+}
+
+/** `argv` read through `QUEUE_SPEC` into `QueueArgs`: a bad one throws a `CliRefusal`, and `--help` prints the help and ends the process. */
+export function parseArgs(argv: readonly string[], io?: CliIo): QueueArgs {
+  return queueArgs(defineCli(QUEUE_SPEC).read(argv, io), argv);
 }
