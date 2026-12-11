@@ -1897,5 +1897,486 @@
       "id": "code-doc-comments",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-10T23:48:35.285Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-10T23:48:35.282Z",
+      "id": "done-sections",
+      "kind": "taken-up"
+    },
+    "seq": 111,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:48:36.678Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 112,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:48:36.690Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "run-started"
+    },
+    "seq": 113,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:58:29.424Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "phase-started",
+      "session": "225a795f-cbf6-4775-8735-485b056bee32"
+    },
+    "seq": 114,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:58:31.162Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.4
+      },
+      "id": "done-sections",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 3.4
+      }
+    },
+    "seq": 115,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:58:31.198Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-10T23:58:31.166Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": "(a) (medium). It moves one line so the entries do what the story and `backlog.md#stories` mean them to do, and it blocks only the stories that have a decision. (b) would block whole epics, all six `simplify-joins` stories for example, over one-word rewrites.",
+            "text": "**Open decisions in a story of an epic do not block it.** D6 asks that `next --explain` show each out-of-date story as not ready. `readiness` (`scripts/lib/backlog.ts`) reads a story's own **Open decisions** only for a lone story, so seven of the eight stories that got entries are still ready, and `backlog-store-folders` comes up as next. The story allows no code change.\n   - (a) Make an open **Open decisions** section block any story: move the `hasOpenDecision` check out of the lone-story branch of `readiness`, add a test, and state the rule in `backlog.md#stories` and `#ready-and-next`, all in this story.\n   - (b) Move the entries into the epics, which then go to `docs/backlog/epics/refining/` and block every story of each epic.\n   - (c) Keep the entries in the stories and drop *`next --explain` shows it not ready* from D6.\n\n   **Recommendation:** (a) (medium). It moves one line so the entries do what the story and `backlog.md#stories` mean them to do, and it blocks only the stories that have a decision. (b) would block whole epics, all six `simplify-joins` stories for example, over one-word rewrites."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "done-sections",
+        "kind": "story"
+      }
+    },
+    "seq": 116,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:59:24.093Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-10T23:59:24.057Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "done-sections",
+        "kind": "story"
+      },
+      "text": "(a) (medium). It moves one line so the entries do what the story and `backlog.md#stories` mean them to do, and it blocks only the stories that have a decision. (b) would block whole epics, all six `simplify-joins` stories for example, over one-word rewrites."
+    },
+    "seq": 117,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:59:41.963Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "park-cleared"
+    },
+    "seq": 118,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-10T23:59:43.607Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 119,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:04:52.001Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "registry-leaf-entries",
+        "kind": "story"
+      },
+      "value": 1.5
+    },
+    "seq": 120,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:13:15.626Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "phase-started",
+      "session": "ff9c5326-6984-4b29-ab50-6ae1bd01973b"
+    },
+    "seq": 121,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:13:17.306Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.91
+      },
+      "finished": "1",
+      "id": "done-sections",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 0.91
+      }
+    },
+    "seq": 122,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:13:17.393Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "finishing"
+    },
+    "seq": 123,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:13:17.414Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:13:17.412Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "retro",
+      "tip": "8f93499f966c57f11de3f919e4539e188e70d3e8"
+    },
+    "seq": 124,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:16:49.578Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.18
+      }
+    },
+    "seq": 125,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:16:49.595Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:16:49.590Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "optimize",
+      "tip": "fc182eb44dd96bbb58100b1ef81a28a7aa834db6"
+    },
+    "seq": 126,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:22:52.737Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 127,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:22:52.757Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:22:52.752Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "rebase",
+      "tip": "e54efe0e4c07c2a8a6e39492f8ee52f896b168a9"
+    },
+    "seq": 128,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:22:52.812Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:22:52.808Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "rebase",
+      "tip": "5f3213cbcdab54433b25169a00c96be643dc4e14"
+    },
+    "seq": 129,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:22:55.100Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:22:55.097Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "verify",
+      "tip": "475d734a3ec1c07d4a069e8e6be78b95a90657aa"
+    },
+    "seq": 130,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:25:14.485Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 131,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:25:14.504Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:25:14.500Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "6a03e0a0e6160e6717cf5d68200a763c1ab5812c",
+      "step": "merge",
+      "tip": "475d734a3ec1c07d4a069e8e6be78b95a90657aa"
+    },
+    "seq": 132,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:25:14.588Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:25:14.584Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "53bd9e4f00d7bc7e069b68da264c9139d948f652",
+      "step": "fold",
+      "tip": "475d734a3ec1c07d4a069e8e6be78b95a90657aa"
+    },
+    "seq": 133,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:25:14.905Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:25:14.902Z",
+      "id": "done-sections",
+      "kind": "step-begun",
+      "main": "53bd9e4f00d7bc7e069b68da264c9139d948f652",
+      "step": "cleanup",
+      "tip": "475d734a3ec1c07d4a069e8e6be78b95a90657aa"
+    },
+    "seq": 134,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:25:15.378Z",
+    "by": "runner",
+    "command": {
+      "id": "done-sections",
+      "kind": "done"
+    },
+    "seq": 135,
+    "subject": {
+      "id": "done-sections",
+      "kind": "story"
+    }
   }
 ]

@@ -1,0 +1,13 @@
+{
+  "created": "2026-12-11T00:04:52.001Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-11T00:04:52.001Z",
+    "by": "ui",
+    "value": 1.5
+  },
+  "skipRetro": false,
+  "staged": {}
+}
