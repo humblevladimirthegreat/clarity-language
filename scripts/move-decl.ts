@@ -10,7 +10,7 @@
  * declared in TO, or is imported by a file the language service does not see (a .vue or .mjs file);
  * when the move would add a load-time read across a cycle (as `deps --split` finds it); when it would
  * add a type error to a file it edits; and when `deps --check-move` finds a line on only one side.
- * A pure move prints nothing.
+ * A pure move prints nothing. Moved code that uses a name TO declares gets no import of it in TO.
  *
  *   move-decl FROM [NAME[,NAME…]] --method Class.name[,…] TO
  *
@@ -18,9 +18,10 @@
  * each becomes `function name(tr: Class, …)`, `this` becomes `tr` inside it, and each `this.name(…)` call
  * becomes `name(this, …)`. The parameter is `tr` unless a moved body already uses that name, then `tr2`,
  * `tr3`, … A name taken in TO renames the function to `classMethod`; a name taken only in FROM aliases
- * FROM's import of it; each prints a line. It refuses a class with private or protected members, a generic
- * class, a static, abstract, overloaded or decorated method, a body using `super` or `arguments`, and any use
- * of the method other than a `this.name(…)` call in FROM.
+ * FROM's import of it; each prints a line. Each function is exported and imported in FROM when code there still
+ * calls it. It refuses a method that reads a private or protected member of its class (`this.name`, named in the
+ * refusal), a generic class, a static, abstract, overloaded or decorated method, a body using `super` or
+ * `arguments`, and any use of the method other than a `this.name(…)` call in FROM.
  *
  * `--dry-run` writes nothing and prints the files it would write; with `--method`, also the lines that
  * differ from FROM as `deps --check-move` sees them (the signatures, call sites and `this` lines).
@@ -159,6 +160,20 @@ function maskImportsOf(file: string, text: string, target: string, options: ts.C
     out = out.slice(0, a) + out.slice(a, s.end).replace(/[^\n]/g, "") + out.slice(s.end);
   }
   return out;
+}
+
+/** Drop the import declarations of `file` whose specifier resolves to `file` itself: the refactor imports a name the moved code used from TO, which TO declares. */
+function dropSelfImports(file: string, text: string, options: ts.CompilerOptions): string {
+  const sf = parse(file, text);
+  let out = text;
+  for (const s of [...sf.statements].reverse()) {
+    if (!ts.isImportDeclaration(s) || !ts.isStringLiteral(s.moduleSpecifier)) continue;
+    const hit = ts.resolveModuleName(s.moduleSpecifier.text, file, options, ts.sys).resolvedModule?.resolvedFileName;
+    if (!hit || resolve(hit) !== file) continue;
+    const lineEnd = out.indexOf("\n", s.end);
+    out = out.slice(0, lineStart(out, s.getStart(sf))) + out.slice(lineEnd < 0 ? out.length : lineEnd + 1);
+  }
+  return out === text ? text : out.replace(/^\n+/, "");
 }
 
 /** The relative-specifier ending a file uses most: `.js` or `.ts`. */
@@ -394,6 +409,18 @@ type MovedMethod = { spec: string; cls: string; name: string; node: ts.MethodDec
 /** FROM with the methods turned into functions at its end; `aliases` maps a function's name in FROM to its name in TO. */
 type MethodPlan = { ok: true; text: string; names: string[]; notes: string[]; aliases: Map<string, string> } | { ok: false; refused: string[] };
 
+/** A class's members a function outside it cannot reach, by name: `#name`, `private` and `protected` members and parameter properties. */
+function hiddenMembers(cls: ts.ClassDeclaration, sf: ts.SourceFile): Map<string, string> {
+  const out = new Map<string, string>();
+  const kindOf = (m: ts.Node): string | undefined => (hasModifier(m, ts.SyntaxKind.PrivateKeyword) ? "private" : hasModifier(m, ts.SyntaxKind.ProtectedKeyword) ? "protected" : undefined);
+  for (const m of cls.members) {
+    if (m.name && ts.isPrivateIdentifier(m.name)) out.set(m.name.text, "private");
+    else if (m.name && kindOf(m)) out.set(m.name.getText(sf), kindOf(m)!);
+    if (ts.isConstructorDeclaration(m)) for (const p of m.parameters) if (ts.isIdentifier(p.name) && kindOf(p)) out.set(p.name.text, kindOf(p)!);
+  }
+  return out;
+}
+
 /** Find each `Class.name` method, or the reasons to refuse it. */
 function findMethods(sf: ts.SourceFile, specs: string[], rel: string): { moved: MovedMethod[]; refused: string[] } {
   const text = sf.text;
@@ -414,8 +441,6 @@ function findMethods(sf: ts.SourceFile, specs: string[], rel: string): { moved: 
     if (!checked.has(cName)) {
       checked.add(cName);
       if (cls.typeParameters) refused.push(`${cName}: a generic class`);
-      const hidden = cls.members.filter((m) => (m.name && ts.isPrivateIdentifier(m.name)) || hasModifier(m, ts.SyntaxKind.PrivateKeyword) || hasModifier(m, ts.SyntaxKind.ProtectedKeyword));
-      if (hidden.length) refused.push(`${cName}: has private or protected members (${hidden.map((m) => m.name?.getText(sf) ?? "constructor").join(", ")}), which a function cannot reach`);
     }
     const members = cls.members.filter((m) => m.name?.getText(sf) === mName);
     const node = members[0];
@@ -438,6 +463,12 @@ function findMethods(sf: ts.SourceFile, specs: string[], rel: string): { moved: 
       const what = n.kind === ts.SyntaxKind.SuperKeyword ? "super" : ts.isIdentifier(n) && n.text === "arguments" && thisOwner(n) === node ? "arguments" : "";
       if (what) refused.push(`${spec}: uses ${what} at ${rel}:${lineOf(sf, n.getStart(sf))}`);
     });
+    const hidden = hiddenMembers(cls, sf);
+    const reads = new Map<string, string>();
+    walk(node, (n) => {
+      if (ts.isPropertyAccessExpression(n) && n.expression.kind === ts.SyntaxKind.ThisKeyword && thisOwner(n.expression) === node && hidden.has(n.name.text)) reads.set(n.name.text, hidden.get(n.name.text)!);
+    });
+    for (const [name, kind] of reads) refused.push(`${spec}: reads the ${kind} member ${name} (this.${name}), which a function cannot reach`);
     const begin = node.getStart(sf);
     const lineEnd = text.indexOf("\n", node.end);
     if (text.slice(lineStart(text, begin), begin).trim() !== "" || text.slice(node.end, lineEnd < 0 ? text.length : lineEnd).trim() !== "") {
@@ -672,7 +703,8 @@ export function planMove(opts: MoveOptions): MoveResult {
   const fromChanges = (changes.get(from) ?? []).filter((c) => c.span.start + c.span.length <= cutEnd);
   changes.set(from, fromChanges);
   const next = new Map([...changes].map(([file, list]) => [file, applyChanges(file === from ? gathered : (read(file) ?? ""), list)]));
-  next.set(from, `${next.get(from)!.trimEnd()}\n`);
+  // A blank line the refactor leaves at the top of FROM when it drops FROM's only import goes too.
+  next.set(from, `${next.get(from)!.replace(/^\n+/, "").trimEnd()}\n`);
   const toNext = next.get(to) ?? toText;
   const toSf = parse(to, toNext);
   const movedStmts = toSf.statements.filter((s) => declaredNames(s).some((n) => moved.has(n)));
@@ -688,21 +720,23 @@ export function planMove(opts: MoveOptions): MoveResult {
   });
   const head = toNext.slice(0, firstMoved.getFullStart()).trimEnd();
   next.set(to, `${head ? `${head}\n\n` : ""}${texts.join("\n\n")}\n`);
+  if (toExists) next.set(to, dropSelfImports(to, next.get(to)!, options));
   if (hidden.length) {
     next.set(to, addHiddenImports(to, next.get(to)!, hidden));
     next.set(from, dropUnusedHidden(from, next.get(from)!, hidden));
   }
   const fromEnding = specifierEnding(fromText, from);
   for (const [file, text] of next) next.set(file, fixSpecifiers(file, text, file === to && !toExists ? fromEnding : specifierEnding(read(file) ?? text, file), file === to && !toExists ? "" : (read(file) ?? "")));
-  // Checks: no line on only one side, no new type error in an edited file.
+  // Checks: no line on only one side, no new type error in an edited file. A new TO has no header of its
+  // own (move-decl writes only imports above the moved code), so a doc comment at its top is moved code.
   const oldTo = toExists ? toText.split("\n").filter((_, i) => !headerLines(toText).has(i + 1)).join("\n") : "";
   const moveLines = checkMove(from, toExists ? `${fromText}\n${oldTo}` : fromText, [
     { file: from, text: next.get(from)! },
-    { file: to, text: next.get(to)! },
+    { file: to, text: next.get(to)!, keepHeader: !toExists },
   ]);
   if (moveLines.length) return { ok: false, refused: ["the move check found lines on only one side"], moveLines };
   if (method) restoreAliases(next, from, to, method.aliases);
-  const changed = method ? checkMove(from, toExists ? `${diskText}\n${oldTo}` : diskText, [...next].filter(([f]) => f === from || f === to).map(([file, text]) => ({ file, text }))) : [];
+  const changed = method ? checkMove(from, toExists ? `${diskText}\n${oldTo}` : diskText, [...next].filter(([f]) => f === from || f === to).map(([file, text]) => ({ file, text, keepHeader: file === to && !toExists }))) : [];
   set(from, diskText);
   if (toExists) set(to, toText);
   const before = new Map([...next.keys()].map((f) => [f, f === to && !toExists ? new Map<string, number>() : diagnosticKeys(service, f)]));

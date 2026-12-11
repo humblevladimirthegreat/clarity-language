@@ -458,12 +458,13 @@ function movableLines(fileName: string, text: string, dropHeader: boolean): { li
  * Compare an old file with the union of the files its code moved to. Each line found on only one side
  * (counted as a multiset, so order does not matter) comes back; a pure move gives none. Import lines,
  * export lists, blank lines, indentation and a leading `export ` are ignored, and so is the header
- * comment of each new file other than the old path (and of the old file when its path is gone).
+ * comment of each new file other than the old path (and of the old file when its path is gone), unless
+ * the file sets `keepHeader`: a file whose top lines are all moved code, as move-decl starts a new file.
  */
-export function checkMove(oldFile: string, oldText: string, newFiles: { file: string; text: string }[]): MoveLine[] {
+export function checkMove(oldFile: string, oldText: string, newFiles: { file: string; text: string; keepHeader?: boolean }[]): MoveLine[] {
   const keepsPath = newFiles.some((f) => resolve(f.file) === resolve(oldFile));
   const old = movableLines(oldFile, oldText, !keepsPath).map((l) => ({ ...l, file: oldFile }));
-  const added = newFiles.flatMap((f) => movableLines(f.file, f.text, resolve(f.file) !== resolve(oldFile)).map((l) => ({ ...l, file: f.file })));
+  const added = newFiles.flatMap((f) => movableLines(f.file, f.text, !f.keepHeader && resolve(f.file) !== resolve(oldFile)).map((l) => ({ ...l, file: f.file })));
   const count = new Map<string, number>();
   for (const l of old) count.set(l.key, (count.get(l.key) ?? 0) + 1);
   for (const l of added) count.set(l.key, (count.get(l.key) ?? 0) - 1);
