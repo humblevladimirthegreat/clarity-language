@@ -123,7 +123,7 @@ export const grammar = {
       { anchor: "root-tails.md#root-tails", quote: "So learn each kind from the **Echo** column, for example `h` for places because `/h/` says where, and learn `r` on its own, because it has no echo.", why: "learning advice; no form is ruled out" },
       { anchor: "root-tails.md#root-tails", quote: "No rule of grammar depends on either one, and you never build a root from its tail: you learn each root as a word.", why: "says no grammar reads a tail" },
       { anchor: "root-tails.md#root-tails", quote: "When no job fits, go by the thing's outline: hollow `a`, long `o`, round or compact `e`, sharp `u`.", why: "how roots are coined; no grammar reads it" },
-      { anchor: "root-tails.md#root-tails", quote: "In every kind but feelings, it usually says how big the thing is compared with you:", why: "a root's meaning hint; no grammar reads it" },
+      { anchor: "root-tails.md#root-tails", quote: "In every kind but feelings, it usually says how big the thing is compared with you.", why: "a root's meaning hint; no grammar reads it" },
       { anchor: "root-tails.md#root-tails", quote: "Feelings have no size, so the middle `e` of `evemu` *fear* has no meaning.", why: "a root's meaning hint; no grammar reads it" },
       { anchor: "root-tails.md#root-tails", quote: "The `w` says a tool, the last `e` says one whole thing, and the middle `e` says it's no bigger than your hand.", why: "an example's gloss" },
       { anchor: "root-tails.md#beginner-practice", quote: "The new words are animals, so use each tail to remember which root is which; no grammar reads it.", why: "practice instructions" },

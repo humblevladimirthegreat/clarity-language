@@ -99,7 +99,7 @@ When the event is a dictionary word, a two-root word that the dictionary lists a
 A role compound has one part consonant, right after its reach vowel. It is never one piece of another compound.
 
 ### One time or a practice (`u` / `o`) {#one-time-or-a-practice}
-<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w` (no bare role word). Cues: `u` ≈ none (a speck of time), `o` ≈ medium (a life they inhabit). -->
+<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w` (no bare role word). Cues: `u` ≈ none (a speck of time; `u` means none, phonology.md#opposite-vowels), `o` ≈ medium (a life they inhabit); the order is the size series (label-seams.md#size-series). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -130,7 +130,7 @@ With `u`, the word never claims a practice, so one fight is enough for the first
 >
 > "A fighter sleeps."
 
-To remember which vowel is which, think of `u` as a speck of time and of `o` as a life the person inhabits.
+To remember which vowel is which, think of `u` as a speck of time and of `o` as a life the person inhabits. `u` is the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings, so it doesn't claim a practice.
 
 A role compound always has one of these vowels, at the front, right after `w`. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
 
@@ -296,7 +296,7 @@ Its stem is an event or a state: `zwuzonumul` is *someone who is angry*. A [spec
 
 With `-l`, `-m`, or `-n`, the word is *any* such participant: someone who does it, something it acts on or makes, someone told. `-r` points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows.
 
-**Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*).
+**Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*). The pointer's last vowel is not a reach vowel: read it on the [join series](joins.md#join-series), where `e` *pick the one* is the latest sentence.
 
 ### The event itself
 <!-- Agent summary: the event itself (*a fight*) = the event root on a thing letter with no `w` and no part consonant: `duvuvul` (`zazozon duvuvul vayebel.` = Azozon sees a fight). Use `wuz`, `wud`, `wub` only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights). Related: a verb's own `-r` resumes the event (`vuvuvur` that fighting); a role compound names the people. -->
@@ -568,3 +568,4 @@ The plain root on `/ɡ/` says Azozon is sleeping right now; the role compound sa
 - Event resume vs participant: [Pronouns](pronouns.md)
 - One word built from two roots, with its ending on the last root: [Compounds](compounds.md#two-roots-one-word)
 - The reach vowels on other words, and their pairs: [Label seams](label-seams.md#reach-vowels)
+- The order `u` and `o` sit in, from the widest claim to none: [the size series](label-seams.md#size-series)
