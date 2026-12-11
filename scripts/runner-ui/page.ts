@@ -12,8 +12,9 @@
  */
 import { Marked } from "marked";
 import { cancelAction, type CloudAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudView, when } from "./cloud-view.ts";
-import { buildHerePrompt, buildHereShown, hereRows, hereStage, type HereView, releaseAction, type ReleaseAction } from "./here-view.ts";
+import { buildHerePrompt, buildHereShown, hereRows, hereStage, type HereView, releaseAction } from "./here-view.ts";
 import { liveStories, type LiveWhere } from "./live-stories.ts";
+import type { PostAction } from "./post-action.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardRow, type CardText, statusCell, stopText, storyCardView, storyFactRows, unitsText } from "./stage-view.ts";
@@ -355,12 +356,12 @@ function cloudCard(record: CloudCard): HTMLElement {
  * A card for one story an interactive session has claimed, drawn as a slot's card (`storyCardOf`) under a `here`
  * badge: its stage from its claim (`hereStage`), then the rows `hereRows` gives: its sessions, when it was claimed,
  * its last activity (`stale` past the threshold), its branch's tip, `forced`, `stopped` and the doctor's `stop`. A
- * stale or stopped claim carries **Release**.
+ * stale or stopped claim carries **Release** (`releaseAction`), which confirms first; the card goes with the next poll.
  */
 function hereCard(view: HereCard): HTMLElement {
   const rows = hereRows(view, new Date());
   const action = releaseAction(view);
-  return storyCardOf({ head: whereBadge("here"), id: view.id, stage: hereStage(view, view.story), story: view.story, buttons: [action && releaseButton(action)], rows });
+  return storyCardOf({ head: whereBadge("here"), id: view.id, stage: hereStage(view, view.story), story: view.story, buttons: [action && postButton(action)], rows });
 }
 
 /** What `storyCardOf` draws: the card's head before the id, its stage, its story's facts, its buttons and its own rows. */
@@ -392,17 +393,42 @@ function whereBadge(where: Exclude<LiveWhere, "slot"> | string): HTMLSpanElement
   return badge(where, "where", title);
 }
 
-/** **Release** on a Here card: it confirms first, as Start does, and shows a refusal; the card goes with the next poll. */
-function releaseButton(action: ReleaseAction): HTMLButtonElement {
-  const button = el("button", "small", action.text);
+/** What a `postButton` does besides its action: its extra class, pressed state, its body built at the press, and after. */
+type PostOptions = {
+  cls?: string;
+  /** Set to draw it as a toggle, pressed or not. */
+  pressed?: boolean;
+  disabled?: boolean;
+  /** The body to post, built at the press in place of the action's; null posts nothing. */
+  body?: () => unknown;
+  /** Keep the focus where it was on a press, so an answer box's blur does not redraw the card under it. */
+  keepFocus?: boolean;
+  /** Called with whether the write was done, before the poll. */
+  done?: (ok: boolean) => void;
+  /** What it polls once answered: the backlog unless given. */
+  poll?: () => Promise<void>;
+};
+
+/**
+ * Every button that writes: `action`'s text and title; a press asks `action.confirm` first when it has one, posts
+ * `action.path` with its body, disabled until the answer, which `post` shows when refused; then polls (the backlog
+ * unless `opts.poll`).
+ */
+function postButton(action: PostAction, opts: PostOptions = {}): HTMLButtonElement {
+  const button = el("button", opts.cls ? `small ${opts.cls}` : "small", action.text);
   button.type = "button";
   button.title = action.title;
+  if (opts.pressed !== undefined) press(button, opts.pressed);
+  if (opts.disabled) button.disabled = true;
+  if (opts.keepFocus) button.addEventListener("mousedown", (event) => event.preventDefault());
   button.addEventListener("click", () => {
-    if (!confirm(action.confirm)) return;
+    const body = opts.body ? opts.body() : action.body;
+    if (body === null || (action.confirm !== undefined && !confirm(action.confirm))) return;
     button.disabled = true;
-    void post(action.path, action.body).then(() => {
+    void post(action.path, body).then((answer) => {
       button.disabled = false;
-      void pollBacklog();
+      opts.done?.(answer.ok);
+      void (opts.poll ?? pollBacklog)();
     });
   });
   return button;
@@ -516,18 +542,13 @@ function stageAgeText(since: string | null): HTMLElement | null {
  */
 function resumeStoryButton(id: string, stopped: boolean, cloud: string | null): HTMLButtonElement | null {
   if (!stopped || cloud !== null) return null;
-  const button = el("button", "small", "Resume");
-  button.type = "button";
-  button.title = `Clear ${id}'s stop, so the runner takes it up again at its next pick`;
-  button.addEventListener("click", () => {
-    if (!confirm(`Resume ${id}? Its stop is cleared, and the runner takes it up again at its next pick.`)) return;
-    button.disabled = true;
-    void post("resume-story", { id }).then(() => {
-      button.disabled = false;
-      void pollBacklog();
-    });
+  return postButton({
+    text: "Resume",
+    title: `Clear ${id}'s stop, so the runner takes it up again at its next pick`,
+    confirm: `Resume ${id}? Its stop is cleared, and the runner takes it up again at its next pick.`,
+    path: "resume-story",
+    body: { id },
   });
-  return button;
 }
 
 /**
@@ -537,18 +558,8 @@ function resumeStoryButton(id: string, stopped: boolean, cloud: string | null): 
  */
 function skipRetroButton(id: string, on: boolean, status: string | null): HTMLButtonElement | null {
   if (status === "done") return null;
-  const button = el("button", "small", "Skip retro");
-  button.type = "button";
-  press(button, on);
-  button.title = on ? `${id} skips its retro and optimize; press to run them` : `Skip ${id}'s retro and optimize; refused once its retro is recorded`;
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    void post("skip-retro", { name: id, on: !on }).then(() => {
-      button.disabled = false;
-      void pollBacklog();
-    });
-  });
-  return button;
+  const title = on ? `${id} skips its retro and optimize; press to run them` : `Skip ${id}'s retro and optimize; refused once its retro is recorded`;
+  return postButton({ text: "Skip retro", title, path: "skip-retro", body: { name: id, on: !on } }, { pressed: on });
 }
 
 /** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */
@@ -608,21 +619,7 @@ function epicTarget(epic: string): string {
  * answer box's blur does not redraw the card under the press.
  */
 function decideButton(text: string, title: string, body: () => Record<string, unknown> | null, done: (ok: boolean) => void, ask?: string): HTMLButtonElement {
-  const button = el("button", "small", text);
-  button.type = "button";
-  button.title = title;
-  button.addEventListener("mousedown", (event) => event.preventDefault());
-  button.addEventListener("click", () => {
-    const sent = body();
-    if (sent === null || (ask !== undefined && !confirm(ask))) return;
-    button.disabled = true;
-    void post("decide", sent).then((answer) => {
-      button.disabled = false;
-      done(answer.ok);
-      void pollBacklog();
-    });
-  });
-  return button;
+  return postButton({ text, title, confirm: ask, path: "decide", body: null }, { body, done, keepFocus: true });
 }
 
 /**
@@ -863,21 +860,11 @@ function areaBadge(story: { areas: readonly string[]; global: boolean; status: s
 function stopAfterButton(id: string, status: string | null): HTMLButtonElement | null {
   if (status === "done") return null;
   const pressed = stopAfterPressed(id, lastStatus?.settings ?? null);
-  const button = el("button", "small stop-after", "Stop after");
-  button.type = "button";
-  press(button, pressed);
-  button.title = pressed
+  const title = pressed
     ? `The runner stops after ${id}; press to clear the mark`
     : `Stop after ${id}: once it is under way no new story starts, and the runner exits when the slots are empty`;
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    // The status poll draws the backlog again when the mark moved.
-    void post("stop-after", stopAfterBody(id, pressed)).then(() => {
-      button.disabled = false;
-      void pollStatus();
-    });
-  });
-  return button;
+  // The status poll draws the backlog again when the mark moved.
+  return postButton({ text: "Stop after", title, path: "stop-after", body: stopAfterBody(id, pressed) }, { cls: "stop-after", pressed, poll: pollStatus });
 }
 
 /** The id of story `id`'s row in the backlog column. */
@@ -891,17 +878,8 @@ function storyRowId(id: string): string {
  * refill's outcome. A press posts `refill`, then polls the backlog, where the new story shows under **No priority**.
  */
 function refillControls(epic: string, refill: NonNullable<BacklogItemView["refill"]>): Node[] {
-  const button = el("button", "small refill", "New refill");
-  button.type = "button";
-  button.disabled = refill.refusal !== null;
-  button.title = refill.refusal ?? `Write ${epic}'s refill story, with no priority, and commit it`;
-  button.addEventListener("click", () => {
-    button.disabled = true;
-    void post("refill", { epic }).then(() => {
-      button.disabled = false;
-      void pollBacklog();
-    });
-  });
+  const title = refill.refusal ?? `Write ${epic}'s refill story, with no priority, and commit it`;
+  const button = postButton({ text: "New refill", title, path: "refill", body: { epic } }, { cls: "refill", disabled: refill.refusal !== null });
   const parts: Node[] = [button];
   if (refill.open !== null) {
     const id = refill.open;
@@ -1125,18 +1103,7 @@ function cloudButton(story: BacklogStoryView): HTMLButtonElement | null {
  * a held launch waits for, shows on the story's cloud card.
  */
 function actionButton(action: CloudAction): HTMLButtonElement {
-  const button = el("button", "small cloud-run", action.text);
-  button.type = "button";
-  button.title = action.title;
-  button.addEventListener("click", () => {
-    if (!confirm(action.confirm)) return;
-    button.disabled = true;
-    void post(action.path, action.body).then(() => {
-      button.disabled = false;
-      void pollBacklog();
-    });
-  });
-  return button;
+  return postButton(action, { cls: "cloud-run" });
 }
 
 /** The story with id `id` in the last backlog, or null when it is not open there. */

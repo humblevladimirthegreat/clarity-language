@@ -8,6 +8,7 @@
 import type { HereView } from "../lib/runner-api.ts";
 import { phaseWord, type Stage } from "../lib/story-stage.ts";
 import { when } from "./cloud-view.ts";
+import type { PostAction } from "./post-action.ts";
 import type { CardRow } from "./stage-view.ts";
 
 /** A claimed story (`/api/status`'s `here`): the API's (scripts/lib/runner-api.ts). */
@@ -71,8 +72,8 @@ export function hereRows(view: HereView, now: Date): CardRow[] {
 
 // ---- The buttons ----
 
-/** **Release**: its text, title, the question it confirms first, and the control action it posts with its body. */
-export type ReleaseAction = { text: string; title: string; confirm: string; path: "release"; body: { id: string } };
+/** **Release**: it confirms first, then posts `release` with the story's id. */
+export type ReleaseAction = PostAction<"release", { id: string }> & { confirm: string };
 
 /**
  * **Release** for a stale or stopped claim (`stopped` set), none for a live one: it posts `release` with the story's

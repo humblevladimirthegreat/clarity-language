@@ -7,6 +7,7 @@
 
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
 import { type Stage, storyStage } from "../lib/story-stage.ts";
+import type { PostAction } from "./post-action.ts";
 import type { CardRow } from "./stage-view.ts";
 
 // ---- The API's shapes ----
@@ -99,14 +100,8 @@ export function cloudCardAction(record: CloudView): "cancel" | "again" | null {
 
 // ---- The cloud buttons ----
 
-/** A cloud button: its text, title, the question it confirms first, and the control action it posts with its body. */
-export type CloudAction = {
-  text: string;
-  title: string;
-  confirm: string;
-  path: "cloud" | "cancel";
-  body: { id: string; again?: boolean };
-};
+/** A cloud button: it confirms first, then posts `cloud` or `cancel` with the story's id. */
+export type CloudAction = PostAction<"cloud" | "cancel", { id: string; again?: boolean }> & { confirm: string };
 
 /** **Cancel** for a held cloud run: it posts `cancel` with the story's id. */
 export function cancelAction(id: string): CloudAction {
