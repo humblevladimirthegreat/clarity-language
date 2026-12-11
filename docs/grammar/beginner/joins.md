@@ -24,7 +24,7 @@ Page shape read by code:
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #right-close: 9 construction homes, 2 rejections, 3 interpreter classes, 21 grammar row cites (src/grammar/)
+- #right-close: 9 construction homes, 2 rejections, 3 interpreter classes, 24 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 5 grammar row cites (src/grammar/)
 - #negation-u: 4 construction homes, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
@@ -33,7 +33,7 @@ Sections named by data:
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 2 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 7 grammar row cites (src/grammar/)
-- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 16 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 1 rejection, 1 interpreter class, 2 boundary cells, 17 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -169,7 +169,7 @@ In a command, a list in one role asks for the act once for each member, in the o
 
 ### Right-close fence {#right-close}
 <a id="join-series-ending-shared"></a>
-<!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. It applies to every item right before it, back to the last word of another role, so a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Listening: a second same-role noun, or a second verb, means a list has started; the join then says how the items combine. A row of adjectives, adverbs or stance words needs no join (each describes on its own), so there only the join shows a list. A single denied word is a list of one, with its join right after it. -->
+<!-- Agent summary: the join is required whenever one role holds more than one word: two same-role nouns, or two verbs, even with other words between the two, close with one (`zazozon zalazun zal vowurol.`, never the two names alone), because only the join says how the items combine. Grouping rule (every join): a join takes every item back to the last fence; a fence an earlier same-role join closed counts as one item; so a group always sits on the left; a flat list has one join, at its end (`zazozon dodozel dogozel dal vayebel.`: `dal` stops at `zazozon`, another role). Same for `/d/` objects (`dal`) and `/b/` recipients (`bal`). A second same-role noun with a noun or verb of another role between = not a sentence; an `/h/` or `/th/` word between two nouns doesn't end the list (`zazozon hadurom zalazun zal vowurol.` = Azozon and Alazun walk hastily). Exception: a clause join (`x`) goes between its clauses. A new subject with its own verb starts a new clause, after a period or an `x` join. Letter traits: role-filling `/z/` `/d/` `/b/` `/v/` (one per clause, join required; a second same-role noun or verb = a list has started) vs stacking `/ɡ/` `/h/` `/th/` (a row needs no join, so only the join shows a list; the row must be adjacent, any other word ends it). A single denied word is a list of one, with its join right after it. Head side: an item's own words go after a noun, so an adjective between two nouns stays on the earlier (`zodozel gerulol zogozel zal`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 15 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -242,7 +242,7 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
-  also cites: joins.md#right-close, joins.md#right-close, in-clause-hooks.md#hook-resume
+  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume
   accept: zazozon zalazun zal vowurol.
   reject: zazozon zalazun vowurol. (joinlessRun)
 -->
@@ -275,7 +275,7 @@ row sentence.npJoinClose.W | partner | allowed
   reject: zazozon zalazun wohevem zoel gamahum. (unpickedEnding)
 -->
 
-Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last word of another role, so a flat list needs only one join, at its end.
+Whenever one role holds more than one word, the join is required. Two nouns in the same role, or two verbs, can't stand side by side without one, because the join is the only word that says how the items combine: *Azozon and Alazun walk* is `zazozon zalazun zal vowurol.`, never the two names alone. The join applies to every item right before it, back to the last fence, so a flat list needs only one join, at its end.
 
 Objects and extra nouns list the same way: two `/d/` objects close with `dal`, and two `/b/` recipients close with `bal`.
 
@@ -287,15 +287,29 @@ Objects and extra nouns list the same way: two `/d/` objects close with `dal`, a
 
 Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, because that word has another role.
 
+That is the **grouping rule**, the same for every join: a join takes every item back to the last fence, and a fence that an earlier join of the same role has already closed counts as one item. So a group always sits on the left.
+
 > `zazozon vezuyol balazun bahelan bal.`
 >
 > z-Azozon | v-tell | [b-Alazun | b-Ahelan | b-and]
 >
 > "Azozon tells Alazun and Ahelan."
 
-Two verbs in one clause need the join even with other words between them. The same goes for nouns: each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause, so a second noun in a role that is already filled, with other words between the two, is not a sentence. Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them. A new subject with its own verb starts a new clause, after a period or an `x` join.
+Two verbs in one clause need the join even with other words between them. The same goes for nouns: each role, whether the `/z/` subject, the `/d/` object or the `/b/` recipient, is filled once in a clause, so a second noun in a role that is already filled, with a noun or verb of another role between the two, is not a sentence. An `/h/` adverb or a `/th/` stance word between two nouns doesn't end their list. It is about the act or the whole claim, as it would be anywhere in the clause, so the join still takes the nouns on both sides of it:
 
-The rule also tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started. Adjectives, adverbs and stance words are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. A single word you deny is a list of one, and its join comes right after it.
+> `zazozon hadurom zalazun zal vowurol.`
+>
+> [z-Azozon | h-haste | z-Alazun | z-and] | v-walk
+>
+> "Azozon and Alazun walk hastily."
+
+Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them. A new subject with its own verb starts a new clause, after a period or an `x` join.
+
+So the role letters come in two kinds. The **role-filling** letters `z`, `d`, `b` and `v` fill a role once per clause, so their join is required, and it tells you, as you listen, where a list starts. A second noun in the same role, or a second verb in the clause, can only be the next item of a list, so you know one has started.
+
+The **stacking** letters `ɡ`, `h` and `th`, for adjectives, adverbs and stance words, are different. A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list. The row has to stand together: any other word between two of them ends it. A single word you deny is a list of one, and its join comes right after it.
+
+Each item keeps its own words on its **head side**, and a noun's head side is after it. So an adjective between two nouns stays on the earlier noun: `zodozel gerulol zogozel zal` is *a red dog and a cat*.
 
 ### Choice (`e`) {#choice-e}
 <a id="empty-allowed-om"></a>
@@ -819,7 +833,7 @@ With two or more items, each join reads as taught above. This table collects the
 
 ### Clause joins (`/x/`) {#clause-joins}
 <a id="clause-join-position"></a>
-<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Repeating the same join word keeps the list flat (`xel` twice = exactly one of the three). A different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. Set joins `a` / `e` / `u` ignore order, so the group can usually move to the front; when it has to come last (order matters, as with rank `o`), end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
+<!-- Agent summary: joining whole clauses = a join that starts with `x`, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. Set joins `a` / `e` / `u` ignore order, so the group can usually move to the front; when it has to come last (order matters, as with rank `o`), end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
@@ -865,7 +879,7 @@ To join two whole clauses (*Azozon walks and Alazun runs*), use a join that star
 >
 > "Azozon walks, or Alazun runs, or Ahelan sleeps: exactly one of the three."
 
-Repeating the same join word keeps the list flat, as in the three clauses above. A different join word closes everything before it as one group. Change the second `xel` to `xal`, and the first two clauses become one group, with the third added to it:
+Clauses group by the same [grouping rule](#right-close) as every other join. Repeating the same join word keeps the list flat, as in the three clauses above. A different join word closes everything before it as one group. Change the second `xel` to `xal`, and the first two clauses become one group, with the third added to it:
 
 > `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.`
 >

@@ -205,12 +205,45 @@ function mergeIslandJoins(units: Unit[]): Unit[] {
   return out;
 }
 
+/**
+ * A `/z/`, `/d/` or `/b/` list runs across floating `/h/` and `/th/` words: a noun phrase, then only such words, then a
+ * list of its role with a join is one list, and the floating words follow it (join-limits.md#constraints). A phrase
+ * right after a hook is the hook's, and a word that hosts a stand-in ends the run.
+ */
+function mergeFloatingJoins(units: Unit[]): Unit[] {
+  const out: Unit[] = [];
+  for (const unit of units) {
+    let current = unit;
+    let floats: Unit[] = [];
+    // A merged list may reach further back, past the floating words before its first item.
+    while (current.kind === "np" && current.coord.parts.some((part) => part.join)) {
+      let i = out.length - 1;
+      while (i >= 0 && out[i]!.kind === "h" && !standInIn(out[i]!)) i -= 1;
+      const earlier = out[i];
+      if (i === out.length - 1 || earlier?.kind !== "np" || earlier.coord.level !== current.coord.level || out[i - 1]?.kind === "hook") break;
+      floats = [...out.splice(i + 1), ...floats];
+      out.pop();
+      current = { kind: "np", coord: joinCoords(earlier.coord, current.coord) };
+    }
+    out.push(current, ...floats);
+  }
+  return out;
+}
+
+/** Two lists of one role as one: an earlier part with no join gives its items to the later list's first part. */
+function joinCoords(earlier: NpCoord, later: NpCoord): NpCoord {
+  const last = earlier.parts.at(-1)!;
+  if (last.join) return { level: later.level, parts: [...earlier.parts, ...later.parts] };
+  const [first, ...rest] = later.parts;
+  return { level: later.level, parts: [...earlier.parts.slice(0, -1), { ...first!, items: [...last.items, ...first!.items] }, ...rest] };
+}
+
 function finalizeClause(units: Unit[]): Clause {
   return scopeClause(splitClause(units));
 }
 
 function splitClause(units: Unit[]): Clause {
-  return splitResolved(disambiguateClause(mergeAdjLists(mergeIslandJoins(units))));
+  return splitResolved(disambiguateClause(mergeAdjLists(mergeIslandJoins(mergeFloatingJoins(units)))));
 }
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
@@ -432,7 +465,7 @@ function joinFromClose(close: CstNode | undefined): {
 }
 
 function buildIsland(cst: CstNode): IslandUnit {
-  return scopeIsland({ units: chainUnits(cst).flatMap(expandUnits) });
+  return scopeIsland({ units: mergeFloatingJoins(chainUnits(cst).flatMap(expandUnits)) });
 }
 
 /** The unit nodes of a clause or island, in order: each `unit` rule holds one unit and the rest of the chain. */
