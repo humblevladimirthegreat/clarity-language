@@ -329,8 +329,8 @@ export const grammar = {
       { anchor: "join-limits.md#constraints", quote: "**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks).", why: "It points to hooks; it states no rule on joins." },
       { anchor: "join-limits.md#advanced-fix-it", quote: "Every item shares the join's role letter: the box is an object, so `dubogal`, not `zubogal`. :::", why: "A practice answer restating `leftFence` (joins.md)." },
       // named-phrases.md
-      { anchor: "named-phrases.md#named-phrase-n", quote: "With no items before it, `zan` is *null* or *void*.", why: "It gives the meaning of standalone `zan`; it states no rule on forms." },
-      { anchor: "named-phrases.md#named-phrase-n", quote: "On other role letters, `-n` makes another kind of fixed unit, such as the join-relation `gan` ([`-n` by role letter](/join-limits#allowed-joins-by-pos)).", why: "It points to the `-n` statement on join-limits.md; the join-relation rows cite join-relations.md." },
+      { anchor: "set-joins.md#named-phrase-n", quote: "With no items before it, `zan` is *null* or *void*.", why: "It gives the meaning of standalone `zan`; it states no rule on forms." },
+      { anchor: "set-joins.md#named-phrase-n", quote: "On other role letters, `-n` makes another kind of fixed unit, such as the join-relation `gan` ([`-n` by role letter](/join-limits#allowed-joins-by-pos)).", why: "It points to the `-n` statement on join-limits.md; the join-relation rows cite join-relations.md." },
     ],
     pending: [],
   },

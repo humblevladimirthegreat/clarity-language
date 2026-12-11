@@ -180,7 +180,7 @@ z-Alazun | NAME[d-tomato | d-watermelon | d-and] | v-cook
 
 **-n** on the join names the list as one set phrase; **`dal`** is just *a tomato and a watermelon*.
 
-**Rule:** [A set phrase as one name](named-phrases.md#named-list)
+**Rule:** [A set phrase as one name](set-joins.md#named-list)
 :::
 
 **2.** *Alazun is sleepier than Ahelan said.* `zalazun thebam blahelan zol guzemel.` or `zalazun zol guzemel thebam blahelan.`

@@ -12,6 +12,10 @@ checkpoint:
     *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
     **`ue`**
 movedFrom:
+  - from: /join-limits.html#named-phrase-n
+    to: named-phrase-n
+  - from: /join-limits.html#named-list
+    to: named-list
   - from: /rank-joins.html#exclusivity-and-denying-a-whole-list
     to: and-or-and-denying-a-whole-list
   - from: /rank-joins.html#full-single-item-and-standalone-inventories
@@ -22,6 +26,10 @@ movedFrom:
     to: and-or-and-denying-a-whole-list
   - from: /set-joins.html#full-single-item-and-standalone-inventories
     to: set-joins-with-one-item-or-none
+  - from: /named-phrases.html#named-phrase-n
+    to: named-phrase-n
+  - from: /named-phrases.html#named-list
+    to: named-list
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -128,7 +136,6 @@ Both tables are built from six vowel groups and four endings, and that's the way
 | `zur` | unspecified leftover | *something other than X* |
 <!-- /generated -->
 
-
 The two inclusive forms are easy to mix up. Closed `zael` says the item is enough, and open `zaem` says *at least* that item:
 
 > `zedudal zael`
@@ -186,7 +193,6 @@ With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `z
 | `zur` | unspecified empty leftover | *something else* / *someone else* |
 <!-- /generated -->
 
-
 A memory aid for this table: in the add and menu groups, the join with a leading `u` is the opposite of the join without it. `zal` is *nothing* and `zual` is *everything*; `zel` is *no options* and `zuel` is *anything goes*.
 
 > `zazozon dal vayebel.`
@@ -220,6 +226,30 @@ The `-r` forms have the same readings as with one item, without the X: `zar` is 
 > "Azozon sees something else."
 
 Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone* or *everything* as a fixed phrase. `zan` is *null* or *void*, and with items before it, `-n` instead names the bundle.
+
+### A set phrase as one name (`-n`) {#named-phrase-n}
+<a id="named-list"></a>
+<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Standalone `zan` (no items) = *null* / *void*. On other letters `-n` makes another fixed unit, stated on join-limits#allowed-joins-by-pos (`/ɡ/` `/h/`: join-relation `gan`, no name). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
+
+Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
+
+> `zobodel zubudal zal`
+>
+> [z-bread | z-butter | z-and]
+>
+> "bread and butter" (two things, an ordinary list)
+
+> `zobodel zubudal zan`
+>
+> NAME[z-bread | z-butter | z-and]
+>
+> "bread and butter" (the familiar bundle)
+
+A list that isn't a set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
+
+With no items before it, `zan` is *null* or *void*. On other role letters, `-n` makes another kind of fixed unit, such as the join-relation `gan` ([`-n` by role letter](/join-limits#allowed-joins-by-pos)).
+
+**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; a named phrase is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
 
 ### Practice {#intermediate-practice}
 
