@@ -156,16 +156,18 @@ function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
     if (merged) return [];
     return [{ check: "journal", subject: id, problem: `${began}, past the merge, and main does not hold ${tip === null ? short(end.tip) : branch}`, fix: `git merge --no-ff ${tip === null ? end.tip : branch}`, severity: "stop" }];
   }
+  // A live runner in the step has done its work and not ended the step yet: a moved branch, or a merge commit before
+  // its record, comes before the journal's end.
+  const live = ctx.deps.runnerStep(id) === lockStep(end.step);
   if (merged) {
+    if (live) return [];
     const what = end.step === "merge" ? "its record" : "the steps before it";
     return [{ check: "journal", subject: id, problem: `${began}, and main already holds ${branch}: the merge landed before ${what}`, fix: "npm run run-queue", severity: "note" }];
   }
   if (tip === null) {
     return [{ check: "journal", subject: id, problem: `${began}, and there is no branch ${branch}, nor does main hold its tip ${short(end.tip)}`, fix: `git branch ${branch} ${end.tip}`, severity: "stop" }];
   }
-  // A live runner in the step has moved the branch and not ended it yet: its commits come before the journal's end.
-  if (tip !== end.tip && ctx.deps.runnerStep(id) === lockStep(end.step)) return [];
-  if (tip !== end.tip) {
+  if (tip !== end.tip && !live) {
     return [{ check: "journal", subject: id, problem: `${began} with ${branch} at ${short(end.tip)}, and it is at ${short(tip)}: the step moved the branch and did not end`, fix: "npm run run-queue", severity: "note" }];
   }
   return [];

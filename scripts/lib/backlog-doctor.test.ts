@@ -274,20 +274,26 @@ describe("backlog doctor", () => {
     );
   });
 
-  it("stays quiet on a moved branch while a live runner is in the journal's step, the lock's merge spanning the rebase", () => {
+  it("stays quiet on a moved branch or an early merge while a live runner is in the journal's step, the lock's merge spanning the rebase", () => {
     const w = clean();
     Object.assign(w.stories, {
       optimizing: rec(finishing(entry("optimize", "t-opt"))),
       rebasing: rec(finishing(entry("rebase", "t-reb"))),
       other: rec(finishing(entry("optimize", "t-oth"))),
+      merging: rec(finishing(entry("merge", "t-mer"))),
+      landed: rec(finishing(entry("merge", "t-lan"))),
     });
-    Object.assign(w.files, { optimizing: "open", rebasing: "open", other: "open" });
-    w.worktrees.push("optimizing", "rebasing", "other");
-    Object.assign(w.branches, { optimizing: "t-opt2", rebasing: "t-reb2", other: "t-oth2" });
-    Object.assign(w.steps, { optimizing: "optimize", rebasing: "merge", other: "retro" });
+    Object.assign(w.files, { optimizing: "open", rebasing: "open", other: "open", merging: "open", landed: "open" });
+    w.worktrees.push("optimizing", "rebasing", "other", "merging", "landed");
+    Object.assign(w.branches, { optimizing: "t-opt2", rebasing: "t-reb2", other: "t-oth2", merging: "t-mer", landed: "t-lan" });
+    w.main.push("t-mer", "t-lan");
+    Object.assign(w.steps, { optimizing: "optimize", rebasing: "merge", other: "retro", merging: "merge" });
     assert.deepEqual(
       doctor(ROOT, depsOf(w)).map((l) => [l.check, l.subject]),
-      [["journal", "other"]],
+      [
+        ["journal", "landed"],
+        ["journal", "other"],
+      ],
     );
   });
 });
