@@ -1,7 +1,61 @@
 {
   "created": "2026-12-11T01:52:11.073Z",
+  "interactive": {
+    "claimed": "2026-12-11T17:47:28.070Z",
+    "landingBegun": {
+      "at": "2026-12-11T18:29:46.331Z",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "merged",
+      "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 57
+    },
+    "sessions": [
+      "f63b629e-f504-44f5-a498-51dee4566387"
+    ],
+    "worktree": ".claude/worktrees/cli-spec-language-tools"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "f63b629e-f504-44f5-a498-51dee4566387"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 11.9180998
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-11T17:47:28.070Z"
   },
   "priority": {
     "at": "2026-12-11T02:11:42.291Z",

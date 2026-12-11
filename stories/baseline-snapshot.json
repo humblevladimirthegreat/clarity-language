@@ -1,0 +1,34 @@
+{
+  "created": "2026-12-11T18:17:40.758Z",
+  "interactive": {
+    "claimed": "2026-12-11T18:20:47.561Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 57
+    },
+    "sessions": [
+      "429ef6d1-90f9-4c46-9ddf-109a6709babd"
+    ],
+    "worktree": ".claude/worktrees/baseline-snapshot"
+  },
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "429ef6d1-90f9-4c46-9ddf-109a6709babd"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T18:20:47.561Z"
+  },
+  "priority": {
+    "at": "2026-12-11T18:17:40.758Z",
+    "by": "ui",
+    "value": 0
+  },
+  "skipRetro": false,
+  "staged": {}
+}

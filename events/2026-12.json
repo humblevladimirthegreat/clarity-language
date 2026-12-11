@@ -7373,5 +7373,273 @@
       "id": "lint-mover-procedure-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T17:47:28.070Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-language-tools",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 56
+      },
+      "session": "f63b629e-f504-44f5-a498-51dee4566387",
+      "worktree": ".claude/worktrees/cli-spec-language-tools"
+    },
+    "seq": 411,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:17:40.758Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "baseline-snapshot",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 412,
+    "subject": {
+      "id": "baseline-snapshot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:20:47.561Z",
+    "by": "here",
+    "command": {
+      "id": "baseline-snapshot",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 57
+      },
+      "session": "429ef6d1-90f9-4c46-9ddf-109a6709babd",
+      "worktree": ".claude/worktrees/baseline-snapshot"
+    },
+    "seq": 413,
+    "subject": {
+      "id": "baseline-snapshot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.259Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-language-tools",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 11.9180998
+      }
+    },
+    "seq": 414,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.297Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-language-tools",
+      "kind": "finishing"
+    },
+    "seq": 415,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.317Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:29:46.313Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "rebase",
+      "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
+    },
+    "seq": 416,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.336Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:29:46.331Z",
+      "id": "cli-spec-language-tools",
+      "kind": "here-landing-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "merged",
+      "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
+    },
+    "seq": 417,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.360Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:29:46.355Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "rebase",
+      "tip": "30519391ae84fc755b3134b488059edd2d1ff6e6"
+    },
+    "seq": 418,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:46.443Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:29:46.438Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "rebase",
+      "tip": "420efbf71a4106686f028f9ba25d7045384e248a"
+    },
+    "seq": 419,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:29:48.761Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:29:48.758Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "verify",
+      "tip": "97640154738df191e974a0e191d97fe0f2557155"
+    },
+    "seq": 420,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:32:42.932Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-language-tools",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 57
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 421,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:32:42.962Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:32:42.955Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "8c07031bbbbeef435af08bbc4cd64508b7c8cd14",
+      "step": "merge",
+      "tip": "97640154738df191e974a0e191d97fe0f2557155"
+    },
+    "seq": 422,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:32:43.109Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:32:43.099Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "45276eb39be3c5fbd53f4522afb94d2f08f3fd32",
+      "step": "fold",
+      "tip": "97640154738df191e974a0e191d97fe0f2557155"
+    },
+    "seq": 423,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:32:43.414Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T18:32:43.411Z",
+      "id": "cli-spec-language-tools",
+      "kind": "step-begun",
+      "main": "45276eb39be3c5fbd53f4522afb94d2f08f3fd32",
+      "step": "cleanup",
+      "tip": "97640154738df191e974a0e191d97fe0f2557155"
+    },
+    "seq": 424,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T18:32:43.699Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-language-tools",
+      "kind": "done"
+    },
+    "seq": 425,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
   }
 ]
