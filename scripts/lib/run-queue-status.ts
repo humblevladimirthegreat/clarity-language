@@ -3,7 +3,7 @@
 // refill state, and the optimization ledger's open opportunities.
 import { existsSync, readFileSync } from "node:fs";
 
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { declaredAreas } from "./backlog-areas.ts";

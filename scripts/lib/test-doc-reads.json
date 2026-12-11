@@ -1635,6 +1635,10 @@
     "hash": "1a9888473c56",
     "reads": []
   },
+  "src/assert.test.ts": {
+    "hash": "ee9ed6a2c387",
+    "reads": []
+  },
   "src/browser-entries.test.ts": {
     "hash": "4c4462f1ddb9",
     "reads": []

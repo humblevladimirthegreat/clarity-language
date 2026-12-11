@@ -93,7 +93,7 @@ import {
   STORY_ID,
   type StoryBody,
 } from "./lib/runner-api.ts";
-import { assertNever } from "./lib/assert-never.ts";
+import { assertNever } from "../src/assert.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";

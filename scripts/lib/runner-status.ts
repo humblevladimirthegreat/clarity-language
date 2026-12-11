@@ -3,7 +3,7 @@
 // gives, so no name reaches another file.
 import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { loadBacklog, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { blockers, type Blocker } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";

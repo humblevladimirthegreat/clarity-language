@@ -5,7 +5,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { headingText } from "../../src/lint/grammar-anchors.ts";
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { type Heading, headings } from "./page-section.ts";
 import { PLAN_DIRS } from "./plan-paths.ts";
 

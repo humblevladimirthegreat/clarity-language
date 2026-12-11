@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 
-import { assertNever } from "./assert-never.ts";
+import { assertNever } from "../../src/assert.ts";
 import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, stepCostSchema, stepReadingSchema, storyIdText } from "./backlog-schemas.ts";
 import { type EpicFile, epicFile, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import type { Subject } from "./backlog-store-for.ts";
