@@ -1,13 +1,6 @@
 /**
- * Vocabulary flashcard decks for Anki (`vocab-flashcards.md`).
- *
- * Run: npm run flashcards                         every pack: tmp/out/flashcards/ageben-<pack>.apkg (and claritish.apkg), and one
- *                                                 .tsv per note type (ageben-<pack>.tsv, -overlay.tsv, -set.tsv)
- *      npm run flashcards -- --pack beginner,everything   only these packs (beginner, intermediate, advanced, everything, claritish)
- *                                                 claritish: tmp/out/flashcards/claritish.apkg and .tsv, Claritish note type
- *      npm run flashcards -- --out <dir>          another output directory
- *      npm run flashcards -- --tsv-only           skip the genanki step and the Anki check (no .venv needed)
- *      npm run flashcards -- --no-check           package, but skip the Anki check (no `anki` in .venv needed)
+ * Vocabulary flashcard decks for Anki (docs/meta/flashcards.md): the band packs, the lookup pack and the
+ * Claritish pack, as .apkg files and one .tsv per note type.
  *
  * After packaging, scripts/flashcards-check.py imports every pack into a throwaway Anki collection.
  * When .venv lacks `anki` (requirements-publish.txt only), the check is skipped with a warning, unless
@@ -15,36 +8,40 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 import { claritishLessons, lessonPages, levelReviewPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { claritishPackJson, claritishTsv, loadClaritishPack } from "../src/flashcards-claritish.js";
 import { buildNotes, loadFlashcardInputs, PACK_IDS, packJson, type PackId } from "../src/flashcards.js";
 import { buildPack, noteCards, packTsvs } from "../src/flashcards-packs.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-
-type Options ={ packs: PackId[]; out: string; tsvOnly: boolean; noCheck: boolean };
 
 /** Paths whose change needs the Anki import check to run: the generator, packager and checker, and the Python pins. */
 const CHECK_PATHS = /^(src\/flashcards|scripts\/flashcards|requirements[^/]*\.txt$)/;
 
-function parseArgs(argv: string[]): Options {
-  const options: Options = { packs: [...PACK_IDS], out: tmpPath("out", "flashcards"), tsvOnly: false, noCheck: false };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--tsv-only") options.tsvOnly = true;
-    else if (arg === "--no-check") options.noCheck = true;
-    else if (arg === "--out" && argv[i + 1]) options.out = resolve(argv[++i]!);
-    else if (arg === "--pack" && argv[i + 1]) {
-      const packs = argv[++i]!.split(",");
-      const bad = packs.filter((p) => !(PACK_IDS as readonly string[]).includes(p));
-      if (bad.length > 0) throw new Error(`Unknown pack: ${bad.join(", ")}; use ${PACK_IDS.join(", ")}`);
-      options.packs = packs as PackId[];
-    } else throw new Error(`Unknown argument: ${arg}`);
-  }
-  return options;
-}
+const cli = defineCli({
+  summary:
+    "Builds the Anki flashcard packs into tmp/out/flashcards/: ageben-<pack>.apkg for each band pack and the lookup pack,\n" +
+    "with one .tsv per note type (ageben-<pack>.tsv, -overlay.tsv, -set.tsv), and claritish.apkg with claritish.tsv;\n" +
+    "then imports every pack into a throwaway Anki collection to check it.",
+  flags: {
+    pack: {
+      type: "string",
+      value: "LIST",
+      help: `only these packs, comma-separated (${PACK_IDS.join(", ")}); default every pack`,
+      check: (value) => value.split(",").every((pack) => (PACK_IDS as readonly string[]).includes(pack)) || `a comma list of ${PACK_IDS.join(", ")}`,
+    },
+    out: { type: "string", value: "DIR", path: true, help: "another output directory than tmp/out/flashcards/" },
+    "tsv-only": { type: "boolean", help: "write the .tsv files only: skip the genanki step and the Anki check (no .venv needed)" },
+    "no-check": { type: "boolean", help: "package, but skip the Anki check (no `anki` in .venv needed)" },
+  },
+  exits: {
+    0: "every pack built (and checked, unless skipped)",
+    1: ["no .venv/bin/python and no --tsv-only", ".venv has no anki and flashcard code changed since origin/main", "packaging or the Anki check failed (with its own exit code)"],
+  },
+});
 
 /** Files changed since this branch left origin/main (HEAD when there is no remote), committed or not, plus untracked ones; undefined when git fails. */
 function changedFiles(): string[] | undefined {
@@ -76,7 +73,13 @@ function shouldCheck(python: string): boolean {
 }
 
 function main(): void {
-  const options = parseArgs(process.argv.slice(2));
+  const { flags } = cli.parse(process.argv.slice(2));
+  const options = {
+    packs: (flags.pack?.split(",") ?? [...PACK_IDS]) as PackId[],
+    out: flags.out ?? tmpPath("out", "flashcards"),
+    tsvOnly: flags["tsv-only"],
+    noCheck: flags["no-check"],
+  };
   const pages = lessonPages();
   const inputs = loadFlashcardInputs(pages, levelReviewPages);
   const notes = buildNotes(inputs);

@@ -7,7 +7,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 | `split-file` | have a source file near or past the size ceiling, or split one |
 | `split-grammar` | split a Chevrotain grammar class by rule family |
 | `write-test` | write a test file, or add or speed up a slow one |
-| `write-script` | write a script that prints a lot, or one that runs git or npm |
+| `write-script` | write a script or change the arguments it reads, or write one that prints a lot or runs git or npm |
 | `add-browser-entry` | add a browser entry, or change what `src/parse` or `src/interpret` imports or how data reaches them |
 
 ## Limits
@@ -24,6 +24,17 @@ Editors only. How large hand-written source files stay small, and how to split o
 
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
+
+## Script arguments
+<!-- when: task=write-script; edits=src/define-cli.mjs,scripts/script-help.test.ts -->
+
+Every script reads its arguments with `defineCli` from `src/define-cli.mjs`. One spec in code drives parsing, refusal and help, so a script's flags are written down once. The spec holds a `summary`, the `flags` (each with its `type` and `help`, and as needed its `value` name, `short`, `default`, `multiple`, `choices`, `check` or `path`), the positional `args`, and the `exits`, where a code with several cases lists each. A script with subcommands gives `commands` instead, one spec per command, one level deep. The helper is plain JavaScript, so `.ts` scripts, `.mjs` scripts and the bundled `src/<name>/cli.ts` CLIs all import it; `src/define-cli.d.mts` types what `parse` returns from the spec. It uses Node APIs, so no [browser entry](#browser-entries) may reach it.
+
+- **Help.** `--help` or `-h` prints the summary, each argument and flag with its help, and the exit codes, then exits 0 before the script's next line runs: no work, no file written. `--help=json` prints the spec as JSON, for tools that read it. A parent's help lists its commands with their summaries, and `<command> --help` prints that command's own help.
+- **Refusal.** An unknown flag or command, a missing value or argument, an extra argument, or a value that its `choices` or `check` rejects is refused in one line on stderr that names it and what it wanted, with exit 2. A `check` returns `true`, or `false`, or a string naming what it wanted.
+- **Paths.** A flag or argument marked `path` resolves against `INIT_CWD`, the folder npm was run from, or else the working directory.
+- **The header comment** says what the script is for and nothing about its flags, which the spec and `--help` hold.
+- **The help test** (`scripts/script-help.test.ts`) runs each `package.json` script whose entry calls `defineCli` with `--help` and with `--help=json`, side by side. It fails on an exit other than 0, a flag of the spec that the help does not name, a run over its time limit, or a file written under the repo, which `scripts/lib/no-write-guard.mjs` refuses and logs outside the repo.
 
 ## Script output
 <!-- when: task=write-script -->

@@ -936,7 +936,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-commands.test.ts": {
-    "hash": "904208a08c97",
+    "hash": "f8c6e950ffb3",
     "reads": []
   },
   "scripts/lib/meta-docs-content.test.ts": {
@@ -1602,6 +1602,10 @@
     "hash": "eb37591d762a",
     "reads": []
   },
+  "scripts/script-help.test.ts": {
+    "hash": "0d54e01ebd87",
+    "reads": []
+  },
   "scripts/solve-rows.test.ts": {
     "hash": "7800cf185495",
     "reads": []
@@ -1821,6 +1825,10 @@
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md"
     ]
+  },
+  "src/define-cli.test.ts": {
+    "hash": "acc5aeedf4a1",
+    "reads": []
   },
   "src/digit-pegs.test.ts": {
     "hash": "24d1e9fdc9cc",
