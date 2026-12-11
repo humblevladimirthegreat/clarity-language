@@ -1,7 +1,87 @@
 {
   "created": "2026-12-11T01:23:03.353Z",
+  "interactive": {
+    "claimed": "2026-12-11T17:19:53.698Z",
+    "landingBegun": {
+      "at": "2026-12-11T17:36:59.699Z",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "merged",
+      "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 56
+    },
+    "sessions": [
+      "37b2f875-d2bf-445b-94f1-d07f4053b25a"
+    ],
+    "worktree": ".claude/worktrees/lint-mover-procedure-fixes"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "37b2f875-d2bf-445b-94f1-d07f4053b25a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 6.828234400000003
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "here-3",
+        "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "id": "here-4",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-11T17:19:53.698Z"
   },
   "priority": null,
   "skipRetro": false,

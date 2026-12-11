@@ -7002,5 +7002,304 @@
       "id": "interactive-claims",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T17:19:53.698Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 56
+      },
+      "session": "37b2f875-d2bf-445b-94f1-d07f4053b25a",
+      "worktree": ".claude/worktrees/lint-mover-procedure-fixes"
+    },
+    "seq": 390,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.608Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 6.828234400000003
+      }
+    },
+    "seq": 391,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.657Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "finishing"
+    },
+    "seq": 392,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.684Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:36:59.673Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "rebase",
+      "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
+    },
+    "seq": 393,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.715Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:36:59.699Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "here-landing-begun",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "merged",
+      "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
+    },
+    "seq": 394,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.747Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:36:59.736Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "rebase",
+      "tip": "24f8f91b4ebc4d53d89677a6683b61d40f315108"
+    },
+    "seq": 395,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:36:59.863Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:36:59.856Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "rebase",
+      "tip": "58f933c6c5c5093643fe40c55c1ae4f2a4b1a7bc"
+    },
+    "seq": 396,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:37:03.034Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:37:03.029Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "70841c2634503c47cf8dbc84522a474aa77edd82",
+      "step": "verify",
+      "tip": "5b36dd496b983b6eb0be603fd0008cae2e88bf96"
+    },
+    "seq": 397,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:42:08.885Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 398,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:42:13.030Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:42:13.023Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "0100808f3695e5115305590fa8461f373b88c88f",
+      "step": "verify",
+      "tip": "c66ed457059b5d7e93486b3aaca73bb86b5d6e48"
+    },
+    "seq": 399,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:45.430Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 400,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:48.231Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 56
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 401,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:48.255Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:44:48.251Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "1f9182af62f934ad082d1c4788561c8f236502b2",
+      "step": "merge",
+      "tip": "21941a3b1a06e5659fc36cbc0887400ba750f177"
+    },
+    "seq": 402,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:48.369Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:44:48.366Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "8e8ff603c6918f89fe06f1a9b4f0e62fc72b19f3",
+      "step": "fold",
+      "tip": "21941a3b1a06e5659fc36cbc0887400ba750f177"
+    },
+    "seq": 403,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:48.633Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T17:44:48.629Z",
+      "id": "lint-mover-procedure-fixes",
+      "kind": "step-begun",
+      "main": "8e8ff603c6918f89fe06f1a9b4f0e62fc72b19f3",
+      "step": "cleanup",
+      "tip": "21941a3b1a06e5659fc36cbc0887400ba750f177"
+    },
+    "seq": 404,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T17:44:48.851Z",
+    "by": "here",
+    "command": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "done"
+    },
+    "seq": 405,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
   }
 ]
