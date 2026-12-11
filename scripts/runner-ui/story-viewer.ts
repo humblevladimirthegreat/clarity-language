@@ -1,0 +1,105 @@
+/**
+ * The runner UI page's story viewer: the story opened from a card or a backlog row, its Markdown body rendered with raw
+ * HTML escaped, its facts, and its buttons, read from `/api/story` when opened and with each backlog poll.
+ */
+import { Marked } from "marked";
+import type { StoryBody as StoryView } from "../lib/runner-api.ts";
+import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
+import { backlogStory, cloudButton, stopAfterButton, skipRetroButton, storyMarks } from "./cards.ts";
+import { byId, safeUrl, type Child, el, fields } from "./dom.ts";
+import { getJson } from "./server.ts";
+
+const storyBox = byId<HTMLDivElement>("story");
+
+/** The story viewer's close button. */
+export const storyClose = byId<HTMLButtonElement>("story-close");
+
+/** The id of the story the viewer shows, null with none. */
+export let shownStory: string | null = null;
+
+/** The last story answer rendered, as JSON. */
+let shownKey: string | null = null;
+
+/** Escapes text for HTML, for the Markdown renderer's raw-HTML and link overrides. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+const markdown = new Marked({
+  gfm: true,
+  renderer: {
+    html({ text }) {
+      return escapeHtml(text);
+    },
+    link({ href, title, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      const url = safeUrl(href);
+      if (url === null) return `<span class="muted" title="${escapeHtml(href)}">${text}</span>`;
+      const titled = title ? ` title="${escapeHtml(title)}"` : "";
+      return `<a href="${escapeHtml(url)}"${titled} target="_blank" rel="noopener noreferrer">${text}</a>`;
+    },
+    image({ href, text }) {
+      return `<span class="muted" title="${escapeHtml(href)}">[image: ${escapeHtml(text)}]</span>`;
+    },
+  },
+});
+
+function factValue(value: unknown): Child {
+  if (value === null || value === undefined) return el("span", "muted", "none");
+  if (Array.isArray(value)) return value.length === 0 ? el("span", "muted", "none") : value.map(String).join(", ");
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function renderStory(story: StoryView): void {
+  const { id, ...front } = story.front;
+  const rows: [string, Child][] = Object.entries(front).map(([key, value]) => [key, factValue(value)]);
+  const body = el("div", "markdown");
+  body.innerHTML = markdown.parse(story.body, { async: false });
+  storyActions = el("div", "buttons story-actions");
+  storyBox.replaceChildren(el("h3", undefined, String(id)), el("p", "story-path muted", story.path), storyActions, el("div", "story-facts", fields(rows)), body);
+  renderStoryActions();
+}
+
+/**
+ * The shown story's actions: its `reload` and `global` marks, its cloud button, its **Skip retro** button and its **Stop after**
+ * button; drawn again
+ * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
+ */
+let storyActions: HTMLDivElement | null = null;
+
+export function renderStoryActions(): void {
+  if (!storyActions || !storyBox.contains(storyActions)) return;
+  const story = shownStory === null ? null : backlogStory(shownStory);
+  const button = story ? cloudButton(story) : null;
+  const stopAfter = story ? stopAfterButton(story.id, story.status) : null;
+  const noRetro = story ? skipRetroButton(story.id, story.skipRetro, story.status) : null;
+  const actions: Node[] = story ? [...storyMarks(story), ...[button, noRetro, stopAfter].filter((b): b is HTMLButtonElement => b !== null)] : [];
+  storyActions.replaceChildren(...actions);
+  storyActions.hidden = actions.length === 0;
+}
+
+export async function pollStory(): Promise<void> {
+  const id = shownStory;
+  if (id === null) return;
+  const story = await getJson<StoryView>(`/api/story?id=${encodeURIComponent(id)}`);
+  if (id !== shownStory) return;
+  // Re-rendered only when the file changed, so a poll does not disturb the reader.
+  const key = story ? JSON.stringify(story) : null;
+  if (key !== null && key === shownKey) return;
+  shownKey = key;
+  if (story) renderStory(story);
+  else storyBox.replaceChildren(el("p", "error", `Cannot read story ${id}.`));
+}
+
+export function openStory(id: string | null): void {
+  shownStory = id;
+  shownKey = null;
+  storyClose.hidden = id === null;
+  if (lastBacklog) renderBacklog(lastBacklog);
+  if (id === null) storyBox.replaceChildren(el("p", "muted", "Open a story from the backlog."));
+  else {
+    storyBox.replaceChildren(el("p", "muted", "Loading…"));
+    byId<HTMLElement>("story-part").scrollTop = 0;
+    void pollStory();
+  }
+}

@@ -1,0 +1,142 @@
+/**
+ * The runner UI page's **Runner** panel: the runner's own rows, the doctor's lines and the cards (`cards.ts`), drawn
+ * from each `/api/status` poll, which holds the last status (`lastStatus`) the other parts read.
+ */
+import type { DoctorLine, StatusBody, StatusSlot } from "../lib/runner-api.ts";
+import { type StopKeys, stopNotes, stopAtLabel } from "../lib/runner-stops.ts";
+import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
+import { editingIn } from "./parks.ts";
+import { slotCards, cloudCard, hereCard } from "./cards.ts";
+import { renderControls } from "./controls.ts";
+import { byId, type Child, el, fields } from "./dom.ts";
+import { liveStories } from "./live-stories.ts";
+import { type RunnerStatus, type RunnerSlot, getJson } from "./server.ts";
+import { unitsText } from "./stage-view.ts";
+import { when } from "./times.ts";
+
+const statusBox = byId<HTMLDivElement>("status");
+
+/** The last status polled, null before the first answer; the cards, the backlog and the controls read it. */
+export let lastStatus: RunnerStatus | null = null;
+
+/**
+ * The **Runner** panel: the runner's own rows, `status` (running or not) first, the `load` and `units` rows from the
+ * last load sample, with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks snapshots of the backlog's store, a `stop` row for the settings file's `stopAt` (`stopNotes`), the
+ * doctor's lines (`doctorBlock`), the cards (local
+ * slots, then each story in the cloud, then each story an interactive session has claimed, **Here**), then what this run merged. Each stop shows on its story's card. The settings, and the `stopAfter` mark, show in the
+ * controls, not here; only a settings file the parser refuses shows. A parked story's card lists the park's decisions
+ * (`parkPanel`).
+ */
+export function renderStatus(status: RunnerStatus): void {
+  // A poll leaves the panel as it is while an answer is being typed on a card; the box's blur draws it again.
+  if (editingIn(statusBox)) return;
+  const rows: [string, Child | Child[]][] = [
+    ["status", status.running ? el("span", "running", "running") : el("span", "stopped", "not running")],
+    ["pid", status.pid === null ? "none" : String(status.pid)],
+    ["started", when(status.started)],
+    ["load", loadEntry(status.load)],
+    ["units", unitsEntry(status.load)],
+    ["usage", usageEntry(status.usage, status.settings)],
+  ];
+  if (status.staleCode !== null) rows.push(["code", el("span", "warn", status.staleCode.line)]);
+  const behind = status.backupBehind ?? 0;
+  if (behind > 0) rows.push(["backup", el("span", "warn", `origin is ${behind} ${behind === 1 ? "snapshot" : "snapshots"} behind`)]);
+  for (const note of statusStopNotes(status, "stopAt")) rows.push(["stop", el("span", "warn", note)]);
+  if (status.settingsError !== null) rows.push(["settings", el("span", "error", status.settingsError)]);
+  if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
+  const head = fields(rows);
+  const cards = slotCards(status);
+  for (const record of status.cloud) cards.append(cloudCard(record));
+  for (const view of status.here) cards.append(hereCard(view));
+  const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
+  statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
+}
+
+/**
+ * The backlog doctor's lines, above the cards: each mismatch, red for one the runner stops on and orange for a note,
+ * with the command that settles it under it. Nothing when there are none.
+ */
+function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
+  if (lines.length === 0) return [];
+  const box = el("div", "doctor");
+  for (const line of lines) {
+    const problem = el("div", line.severity === "stop" ? "error" : "warn", `${line.check} ${line.subject}: ${line.problem}`);
+    box.append(el("div", "doctor-line", problem, el("div", "muted", "fix: ", el("code", undefined, line.fix))));
+  }
+  return [box];
+}
+
+/** The status words for the settings file's `stopAt` or `stopAfter` (`key`), the time in local time (`today 18:00`). */
+export function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
+  const settings = status.settings;
+  const keys: StopKeys = {
+    stopAt: key === "stopAt" && typeof settings?.["stopAt"] === "string" ? settings["stopAt"] : null,
+    stopAfter: key === "stopAfter" && typeof settings?.["stopAfter"] === "string" ? settings["stopAfter"] : null,
+  };
+  const now = new Date();
+  const underWay = status.stories.map((slot) => slot.id);
+  return stopNotes(keys, { running: status.running, underWay, fired: status.stopAfterFired ?? null, now, stamp: (iso) => stopAtLabel(iso, now) });
+}
+
+/** An ISO time as local `HH:MM`, with the date before it when it is not today; the text itself when it does not parse. */
+export function clock(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return date.toDateString() === new Date().toDateString() ? time : `${date.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
+}
+
+/** The machine load row: the last sample's time and line, marked when a signal tripped; muted with no sample. */
+function loadEntry(load: RunnerStatus["load"]): HTMLElement {
+  if (load === null) return el("span", "muted", "no sample");
+  return el("span", load.overloaded.length ? "overloaded" : undefined, `at ${clock(load.at)}: ${load.line}`);
+}
+
+/** The units row: how many unit worktrees have a process running, and their memory, as of the last load sample; muted with none. */
+function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
+  if (load?.units == null) return el("span", "muted", "not sampled");
+  return el("span", undefined, unitsText(load.units));
+}
+
+/**
+ * The usage row: the newest reading's 7-day and 5-hour windows (`–` for one it lacks), then its time, muted. The 7-day
+ * figure is orange once it reaches the settings file's `ceiling`, the window the ceiling is set in.
+ */
+function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
+  if (usage === null) return [el("span", "muted", "no reading")];
+  const pct = (n: number | null): string => (n === null ? "–" : `${n}%`);
+  const ceiling = typeof settings?.["ceiling"] === "number" ? settings["ceiling"] : null;
+  const high = usage.sevenDay !== null && ceiling !== null && usage.sevenDay >= ceiling;
+  const seven = el("span", high ? "warn" : undefined, `7d ${pct(usage.sevenDay)}`);
+  if (high) seven.title = `At or past the ceiling, ${ceiling}%`;
+  return [seven, ` · 5h ${pct(usage.fiveHour)} `, el("span", "muted", `at ${clock(usage.at)}`)];
+}
+
+/** What the backlog shows of the stories under way: their ids, statuses, phases, stops and holds, or null when none is. */
+function runningKey(status: RunnerStatus | null): string | null {
+  const live = liveStories(status);
+  return live.length > 0 ? JSON.stringify(live.map((s) => [s.id, s.where, s.stage])) : null;
+}
+
+/** The status as the page reads it: each slot's park split into the park and whose it is (`parkOn`). */
+function statusOf(api: StatusBody): RunnerStatus {
+  const slot = ({ park, ...rest }: StatusSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
+  const withStory = <T extends { story: StatusSlot | null }>(entry: T): T & { story: RunnerSlot | null } => ({ ...entry, story: entry.story && slot(entry.story) });
+  return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), here: api.here.map(withStory) };
+}
+
+/** Polls `/api/status`, draws the panel and the controls, and the backlog again when the stories under way or the stop-after mark changed. */
+export async function pollStatus(): Promise<void> {
+  const api = await getJson<StatusBody>("/api/status");
+  if (!api) return;
+  const status = statusOf(api);
+  const runningBefore = runningKey(lastStatus);
+  const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
+  lastStatus = status;
+  renderStatus(status);
+  renderControls(status);
+  // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
+  // So does its Stop after buttons' pressed state, from the settings.
+  const markMoved = (status.settings?.["stopAfter"] ?? null) !== markBefore;
+  if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
+}
