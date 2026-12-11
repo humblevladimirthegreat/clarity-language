@@ -103,7 +103,7 @@ row joinSeries.ae | word | allowed
 
 You already know single-item *just X* and standalone *nothing* / *everything*. The tables below are the rest of the set readings with one item or none. Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins)).
 
-Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are the four [endings on a join](/joins#join-endings), with `-n` here a fixed phrase or, on `zan`, a name. To know which table a join word is in, count the items before it.
+Both tables are built from six vowel groups and four endings, and that's the way to learn them. The groups are `a` (add), `e` (menu), `ua` and `ue` (the same two with a leading `u`), `ae` (inclusive, the *and/or* join) and `u` (deny). The endings are the four [endings on a join](/joins#join-endings). Here `-n` makes a fixed phrase, or a name on `zan`. To know which table a join word is in, count the items before it.
 
 **Set: single-item**
 

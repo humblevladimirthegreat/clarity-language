@@ -372,10 +372,10 @@ row sentence.vpCoordPart.standaloneJoin | placement | allowed
   accept: zazozon val.
 -->
 
-A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**. With two or more, the join reads as an ordinary *and* or *or*, and one rule gives the other two readings:
+A join can close a list of one item, or of none, and it still comes last, so a join after one item can say *just X*, and a join on its own can say *nothing* or *nobody*. The number of items before it is called its **arity**. With two or more items, the join reads as an ordinary *and* or *or*. For one item or none, one rule gives the reading from the join's vowel:
 
-- **One item:** the join sets that item against the rest, which you don't list, by its vowel's job. `zazozon zal` adds Azozon and nobody else: *just Azozon*.
-- **With none:** the join does its vowel's job on an empty list. `zal` alone adds nothing: *nothing*.
+- **One item:** the vowel sets that item against the items you don't list. `zazozon zal` adds Azozon and nobody else: *just Azozon*.
+- **With none:** the vowel applies to an empty list. `zal` alone adds nothing: *nothing*.
 
 With one item, watch the ending. Closed `-l` says that item is the whole list, and open `-m` leaves room for others:
 
@@ -779,7 +779,7 @@ On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only.
 
 **Compare with:** on a content word, `-r` [resumes](pronouns.md) the last match, so `zeyer` is *that person*, the one already mentioned. On a join, `-r` is a member you aren't naming: `zeyel zar` is *some person*, and you don't say who. Standalone `-rl` / `-rm` (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.
 
-The table collects the join vowels taught on this page, and the box after it the join endings.
+The table below collects the join vowels taught on this page, and the box after it collects the join endings.
 
 <a id="join-type-vowel-series"></a>
 
@@ -797,11 +797,11 @@ The table collects the join vowels taught on this page, and the box after it the
 ::: tip Endings on a join
 A join's ending is one of the [ending traits](knowing.md#ending-traits), applied to what the join says about its list:
 - **Pinned `-l`:** the claim is exact and the list is complete. `zazozon zalazun zal` is Azozon and Alazun, and nobody else.
-- **Open `-m`:** the same claim, with exactness or completeness dropped, so other items may exist: *(and possibly more)*. It's the one to say [when you're not sure](knowing.md#when-unsure). `zazozon zom` *mainly Azozon* is *only Azozon matters* without the *only*, and standalone `zam` *nothing, as far as I know* is an empty list you don't claim is complete.
+- **Open `-m`:** the same claim, with exactness or completeness dropped, so other items may exist: *(and possibly more)*. It's the ending to use [when you're not sure](knowing.md#when-unsure). `zazozon zom` *mainly Azozon* is *only Azozon matters* without the *only*, and standalone `zam` *nothing, as far as I know* is an empty list you don't claim is complete.
 - **Displaced `-r`:** one member of the list that you aren't naming (`zar` *something*, `zur` *something else*). It goes on a join with one vowel, `a`, `o`, `e` or `u`. `-rx` makes it a group (`zarx` *some of them*).
 - **Designated `-n`:** the join taken as one fixed unit, the way a name is.
 
-Plain `zem` is the exception: it's *optional*, so the listener may pick none ([choice](#choice-e)).
+Plain `zem` is the exception to open `-m`: it's *optional*, so the listener may pick none ([choice](#choice-e)).
 :::
 
 The same vowels and endings work under `/d/` `/b/` (`dal`, `dam`, …), `/v/` (`val`, `vam`, …), `/ɡ/` (`gal`, `gul`, …), and `/x/` (`xal`, `xam`, …). Match the join's first letter to the items.

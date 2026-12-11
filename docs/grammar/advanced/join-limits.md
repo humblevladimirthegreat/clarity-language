@@ -62,7 +62,7 @@ For the other rows, check three endings.
 
 - `-r` goes on a one-vowel join ([endings on a join](/joins#join-endings)). The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*
 - `-x` goes on a join in two places. After `-r` on `/z/`, `/d/` or `/b/`, it makes the unnamed member more than one: `zar` is *something* and `zarx` is *some of them*. On a `/v/` join it follows any ending and means one shared act: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*.
-- `-n` turns the join into a fixed unit of its letter's kind. On a `/z/`, `/d/` or `/b/` join that's a name for the whole list as one package: `dogudal dedudal dal` is *coffee and tea*, and `dogudal dedudal dan` is the name *Coffee-and-Tea*. With nothing before it, `zan` is *null*. On `/v/` it's a verb that performs the operation, a [list verb](/list-verbs#list-verbs), as in `zazozon daledel van.` *Azozon adds an apple.* On `/ɡ/` and `/h/` it's a relation word: `gan` and `han` are [join-relations](/join-relations#join-relations), each followed by one `/b/` word that names the extra thing. `/x/` is the one override: there `-n` makes a [sequence](/clause-sequence#clause-sequence) on five vowels, `xan`, `xen`, `xun`, `xaen` and `xuon`, as in `zazozon vowurol xan zalazun veruvol.` *Azozon walks, and then Alazun runs.* A `/th/` join takes no `-n`. On a rank join with nothing before it, `zon` and `zoen` are the fixed twins of `zol` *no favorite* and `zoel` *it's a draw*.
+- `-n` turns the join into one fixed unit, and the role letter decides what kind of unit. On a `/z/`, `/d/` or `/b/` join that's a name for the whole list as one package: `dogudal dedudal dal` is *coffee and tea*, and `dogudal dedudal dan` is the name *Coffee-and-Tea*. With nothing before it, `zan` is *null*. On `/v/` it's a verb that performs the operation, a [list verb](/list-verbs#list-verbs), as in `zazozon daledel van.` *Azozon adds an apple.* On `/ɡ/` and `/h/` it's a relation word: `gan` and `han` are [join-relations](/join-relations#join-relations), each followed by one `/b/` word that names the extra thing. `/x/` is the one exception: there `-n` makes a [sequence](/clause-sequence#clause-sequence) on five vowels, `xan`, `xen`, `xun`, `xaen` and `xuon`, as in `zazozon vowurol xan zalazun veruvol.` *Azozon walks, and then Alazun runs.* A `/th/` join takes no `-n`. On a rank join with nothing before it, `zon` and `zoen` are the fixed twins of `zol` *no favorite* and `zoel` *it's a draw*.
 
 A `/ɡ/` or `/h/` join uses the vowels and endings you know from restrictors, as in `zazozon vowurol herulal hanurul hal.` *Azozon walks only when it rains and at night.*
 
@@ -215,7 +215,7 @@ Lookup grids that restate forms taught above; nothing here is new.
 ### Any number of items, and mixing two joins {#rare-arities-and-edge-readings}
 <!-- Agent summary: any join can close a list of one item, or of none (owner: joins#standalone-phrase); the whole arity grid, generated from the arity rows: every join word with one item and with none, *(idiom)* on `zan`, `zael`, `zaol`, standalone `zun`. Same sense at any count: a join on `u` alone (`…ul` / `…um` / `…un`) denies (standalone *no*, one item *not X*, several *none of*); an `-r` join = an unnamed member. Standalone (no items): `…oen` it's a draw, `…on` no favorite, `…an` null / void, `…ual` everything, `…uel` anything. Near forms: `zeyel` a person / `zeyel zar` some person, unknown who; `zer` any is fine / `zor` pick by ranking; `zar` some one among / `zur` some one other than / `zual` everything but; `zol` A matters more than B / `zaol` A, then B. `zedudal zogudal zowulal zer` = any of tea, coffee, or water. *Except* = hook `ul` / `um`; `zur` with a role letter = unspecified *something else*. Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional)). -->
 
-Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The grid gives each join word's reading with one item and with none, as the set and rank pages give them; *(idiom)* marks the four standalone fixed phrases of [the limits above](#constraints).
+Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The grid gives each join word's reading with one item and with none, as the set and rank pages give them. A reading marked *(idiom)* is one of the four standalone fixed phrases in [the limits above](#constraints).
 
 <!-- generated: join-arity layout=grid -->
 | Ageben | One item | No items |
@@ -253,7 +253,7 @@ Any join can close a list of one item, or of none ([how many items](/joins#stand
 
 Two kinds of join keep one sense with any number of items. A join on `u` alone denies: standalone it's *no*, with one item *not X*, and with several *none of*. An `-r` join stands for a member you aren't naming ([unspecified `-r`](/joins#unspecified-member-r-phrase)), however many items come before it.
 
-The table below puts near forms side by side, so you can check which one you mean, or mix two joins by nesting.
+The table below puts near forms side by side, so you can check which one you mean.
 
 | Ageben | Use | English |
 |--------|-----|---------|

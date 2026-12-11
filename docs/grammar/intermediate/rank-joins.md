@@ -224,7 +224,7 @@ Two numbers in a route are two values in order: `zragel zrazal zaol` is *3, then
 
 You already know single-item *just X* and standalone *nothing*: a join can close a list of one item, or of none. A rank join takes one item, or none, the same way: a rank of one, a tie of one, a route start, or a last place. So one join word can say *only X matters*, *X last*, or *it's a draw*.
 
-Both tables below hold the same eleven join words, and you can learn them as four vowels and four endings. The vowels are `o` for rank, `oe` for a tie, `ao` for a route, and `uo` for last place. The endings are the four [endings on a join](/joins#join-endings), with `-n` a fixed phrase on `o` and `oe`, and `-r` on `o`. To know which table a join word is in, count the items before it.
+Both tables below hold the same eleven join words, and you can learn them as four vowels and four endings. The vowels are `o` for rank, `oe` for a tie, `ao` for a route, and `uo` for last place. The endings are the four [endings on a join](/joins#join-endings). In these tables, `-n` makes a fixed phrase on `o` and `oe`, and `-r` goes on `o`. To know which table a join word is in, count the items before it.
 
 **Rank: single-item**
 
