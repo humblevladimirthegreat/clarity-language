@@ -2573,7 +2573,7 @@
     "reads": []
   },
   "src/interpret/log.test.ts": {
-    "hash": "70da92a7eede",
+    "hash": "3e6af62698f7",
     "reads": []
   },
   "src/interpret/match.test.ts": {
@@ -2629,7 +2629,7 @@
     "reads": []
   },
   "src/interpret/run.test.ts": {
-    "hash": "a36815bff850",
+    "hash": "2a01fc698e4f",
     "reads": []
   },
   "src/interpret/scope-report.test.ts": {
@@ -2922,15 +2922,15 @@
     "reads": []
   },
   "src/mind-map/cli.test.ts": {
-    "hash": "b7fb09fa9e54",
+    "hash": "810af05090be",
     "reads": []
   },
   "src/mind-map/links.test.ts": {
-    "hash": "575e0ac3d866",
+    "hash": "11c71824aabd",
     "reads": []
   },
   "src/mind-map/map.test.ts": {
-    "hash": "3b7ee276089f",
+    "hash": "a59b87037242",
     "reads": []
   },
   "src/mind-map/place.test.ts": {
@@ -3483,7 +3483,7 @@
     "reads": []
   },
   "src/spec/ir.test.ts": {
-    "hash": "534109ade0ec",
+    "hash": "087b93d5ede0",
     "reads": []
   },
   "src/spec/prompt.test.ts": {
