@@ -57,8 +57,8 @@ describe("hasPlaceholder", () => {
 
 describe("pathFindings", () => {
   it("fails a backticked path that does not exist, as a file or as a folder", () => {
-    assert.deepEqual(found("Read `src/parse/browser.ts` in `src/parse/`.\n\nNot `src/parse/gone.ts`, nor `docs/examples/`."), [
-      "3 docs/examples/",
+    assert.deepEqual(found("Read `src/parse/browser.ts` in `src/parse/`.\n\nNot `src/parse/gone.ts`, nor `docs/gone/`."), [
+      "3 docs/gone/",
       "3 src/parse/gone.ts",
     ]);
   });
@@ -74,7 +74,7 @@ describe("pathFindings", () => {
       "1 ../../src/parse/gone.ts",
       "1 gone.md",
     ]);
-    assert.deepEqual(found("[solver](docs/meta/solver.md) and [gone](docs/examples/)", "AGENTS.md"), ["1 docs/examples/"]);
+    assert.deepEqual(found("[solver](docs/meta/solver.md) and [gone](docs/gone/)", "AGENTS.md"), ["1 docs/gone/"]);
     assert.deepEqual(found("[solver](../solver.md) and [gone](solver.md)", "docs/meta/procedures/runs.md"), ["1 solver.md"]);
   });
   it("fails an id the page does not publish, on a backticked path and on a link", () => {

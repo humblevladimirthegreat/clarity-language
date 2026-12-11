@@ -1,6 +1,6 @@
 /**
- * In force: which readings of a log still stand, because no later reading withdraws them (decision 3 of the
- * shared-interpretation epic; the say rows of solver.md#holders-and-say-words, item 6).
+ * In force: which readings of a log still stand, because no later reading withdraws them (interpreter.md#in-force;
+ * the say rows of solver.md#holders-and-say-words, row 6).
  *
  * A later reading withdraws an earlier one in two forms, and only when its frames are the withdrawing move and nothing
  * else ({@link WITHDRAWALS}), but for the frames that are part of its act (a command's first-mention noun,

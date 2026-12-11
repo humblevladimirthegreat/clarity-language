@@ -419,7 +419,7 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The end of a cloud run at `finishing` (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
+ * The end of a cloud run at `finishing` (`cloud-runs.md#in-the-session`):
  * `mergePrep`, whose transcripts are only in the cloud, then the log's last lines written and the branch pushed,
  * retried. The rebase, the verify and the merge are the landing's.
  */
@@ -432,7 +432,7 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The end of a run in a worktree (docs/meta/procedures/runs.md#running-in-a-worktree, step 5): `mergePrep`, then the
+ * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
  * runner and a watcher.
  */
@@ -733,14 +733,14 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   tr.spend(id);
 }
 
-/** Story `id`'s usage line, as its state file holds it. */
+/** Story `id`'s usage line, as its record holds it. */
 function spentLine(tr: QueueRun, id: string): string {
   return storySpentLine({ id, spent: tr.get(id).life.spent });
 }
 
 /**
  * A refill's audit (`standing-epics.md#auditor`), after its phases and before the retro: the auditor, on the
- * stories the run branch added, then the refill's outcome in its story's state file, for the refinement report's
+ * stories the run branch added, then the refill's outcome in its story's record, for the refinement report's
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
  * An auditor that fails is logged, and the runner goes on. A resumed story whose journal is past the step skips it.
  */
@@ -831,7 +831,7 @@ const PACK_COMMANDS = (id: string): string[][] => [
 ];
 
 /**
- * The retro pack (`queues.md#the-loop`, step 7): runs `token-report --story <id> --retro` and `optimization-ledger
+ * The retro pack (`queues.md#the-retro-pack`): runs `token-report --story <id> --retro` and `optimization-ledger
  * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, to
  * `tmp/state/full-runs/<id>-retro-pack.md` there. Returns that path, relative to `cwd`, for the retro's prompt; on a
  * command that fails, logs it and returns null, and the retro measures on its own from the session list.

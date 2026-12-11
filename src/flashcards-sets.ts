@@ -1,5 +1,5 @@
 /**
- * Ageben set notes over overlay word notes (`vocab-flashcards.md`, set notes): one cloze note per set, a
+ * Ageben set notes over overlay word notes: one cloze note per set, a
  * kind's word notes first taught at one checkpoint, three or more of them, `-m` forms only where the kind
  * has an ending note ({@link SCALE_ENDING_KINDS}: lexical `-l` / `-r` forms such as `elol` keep word notes
  * but stay out of the set). One blank per member, each followed

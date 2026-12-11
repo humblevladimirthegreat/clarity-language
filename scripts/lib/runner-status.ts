@@ -291,7 +291,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     const park = parkFor(id, spec?.epic ?? null);
     return { id, epic: spec?.epic ?? null, status: spec?.status ?? null, step: lock?.steps?.[id] ?? null, phase: state.phase || null, size: spec?.size ?? null, cap: phaseCap, done: progressOf(id), rest: !!state.rest, stop: stopOf(state), held, park, reload: spec?.reload === true, global: spec?.global === true, skipRetro: spec?.skipRetro === true, since: sinceOf(id, lock?.stepAt?.[id]) };
   });
-  // A held story that waits gives up its slot, so it is not in the lock: its state file says what it waits for.
+  // A held story that waits gives up its slot, so it is not in the lock: its record says what it waits for.
   const inSlot = new Set(lock?.stories ?? []);
   const waiting = running ? waitingStories(backlog, inSlot, (s) => stateOf(s.id)) : new Map<string, string>();
   const heldOff: RunnerSlot[] = backlog.stories

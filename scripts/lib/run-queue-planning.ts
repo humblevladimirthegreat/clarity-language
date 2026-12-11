@@ -66,7 +66,7 @@ function checkReady(tr: QueueRun, id: string): void {
 }
 
 /**
- * A refill story's take-up (decision S1 of `phase-owners.md`): the epic's **Source:** file loses each item a story
+ * A refill story's take-up (`queues.md#the-loop`): the epic's **Source:** file loses each item a story
  * already quotes (`backlog.md#follow-ups`: a `union` merge can bring a removed item back), committed alone on the run
  * branch. The refill's work, the epic's `## Refill` section, is its phase owner's.
  */
@@ -185,8 +185,8 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
   const passed = new Set<string>();
   for (let held = heldOf(tr.get(id).life); held; held = heldOf(tr.get(id).life)) {
     const by = held.by;
-    // The store refuses a hold that closes a loop, so two stories held for each other come only from state files
-    // written otherwise (by hand, or before that check); they would wait forever: the one that gets here goes on.
+    // The store refuses a hold that closes a loop, so two stories held for each other come only from records
+    // written before that check; they would wait forever: the one that gets here goes on.
     if (!passed.has(by) && tr.waitsFor(id, by)) return tr.yieldSlot(id, by, next);
     passed.add(by);
     await tr.checkStop(id, next);

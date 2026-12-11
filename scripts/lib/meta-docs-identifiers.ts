@@ -52,18 +52,10 @@ export interface IdentifierAllow {
 export const IDENTIFIER_ALLOW: readonly IdentifierAllow[] = [
   { span: "performSelfAnalysis(", why: "Chevrotain's parser method: the code calls it and does not declare it" },
   { span: "getSerializedGastProductions(", why: "Chevrotain's parser method, named as the library's" },
-  { span: "peggy.generate", why: "Peggy's API, which the build reaches through the peggy command" },
   { span: "json.dumps", why: "Python's standard library, named beside its JavaScript counterpart" },
-  { span: "AGEBEN_CSS", why: "declared in scripts/flashcards-package.py, and the rule reads no Python" },
   { span: "xOf(", file: "docs/meta/solver.md", why: "a placeholder for a row's finder function (`duringOf`, `sakeOf`)" },
   { span: "xRow(", file: "docs/meta/solver.md", why: "a placeholder for a row's writer function (`sakeRow`)" },
-  { span: "Class.member", file: "docs/meta/code-layout.md", why: "a placeholder in move-decl's usage" },
-  { span: "Class.name", file: "docs/meta/code-layout.md", why: "a placeholder in move-decl's usage" },
-  { span: "lessonPages(", why: "declared in the site's .vitepress/lib, outside the folders the rule scans" },
-  { span: "layoutMap(", why: "declared in the site's .vitepress/lib, outside the folders the rule scans" },
-  { span: "AGEBEN_APKG_PATHS", why: "declared in the site's .vitepress/lib, outside the folders the rule scans" },
   { span: "CITE.about", why: "a gloss the realizer prints, not a name in the code" },
-  { span: "tell.call", why: "an action label in src/interpret/fixtures/actions-wizard.txt, a text fixture" },
 ];
 
 /** The source extensions whose declarations count. */

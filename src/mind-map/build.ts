@@ -1,5 +1,5 @@
 /**
- * The mind map's tree builder (`mind-map-view.md`, layers, lift and fold, labels and pictures): a passage's readings,
+ * The mind map's tree builder (`mind-map.md#drawing-rules`): a passage's readings,
  * by topic stretch, as one tree. It classifies nothing: each frame is a badge on the node of the reading or term it
  * sits on, details and nested readings are children, a list term is a bracket over its members, and a label is the
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).

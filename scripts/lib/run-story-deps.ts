@@ -1,4 +1,4 @@
-// The cloud's `Deps` for `npm run run-story -- --in-cloud` (run-story-in-cloud.md, section 3): one checkout, the
+// The cloud's `Deps` for `npm run run-story -- --in-cloud` (`cloud-runs.md#in-the-session`): one checkout, the
 // clone, is both the main checkout and the run worktree. `worktree(id)` is the clone's root and `makeWorktree` checks
 // out `run/<id>` there, from the existing `origin/run/<id>` (a re-fire after a lost session) or else from
 // `origin/main`, so every commit the runner makes lands on `run/<id>`. There is no settings file: the limits are the
@@ -116,7 +116,7 @@ export type CloudRunDeps = {
 };
 
 /**
- * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (run-story-in-cloud.md, section 3). The
+ * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (`cloud-runs.md#in-the-session`). The
  * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
  * backlog, else it is refused with `payload rejected` and exit 2; a refill (`storyRefill`), even one marked cloud-safe,
  * and a story not marked cloud-safe (`"cloud": true`) are refused with exit 2 too. Then `npm ci` when `node_modules` is missing or out of step with the lockfile, and

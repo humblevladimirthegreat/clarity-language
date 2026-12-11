@@ -1,5 +1,5 @@
 /**
- * The read-back (ageben-spec.md#implementation-and-read-back, step 3): the implementer's own Ageben summary of what it
+ * The read-back (ageben-spec.md#implementation-and-read-back): the implementer's own Ageben summary of what it
  * built, held against the spec. Both are spec files. Pairing follows the matcher (docs/meta/interpreter.md#matching):
  * a spec sentence pairs with a summary sentence not yet paired whose claims its own claims match as the query (`match`
  * binds for each reading, in order); a summary claim pairs at most once. Two passes, each over the spec in file order:

@@ -65,7 +65,7 @@ export interface RunMode {
   exit(ok: boolean, error: unknown): number | null;
   /** Whether story `spec` is ready to plan. */
   readiness(backlog: Backlog, spec: Story): Readiness;
-  /** Whether the run may write story `id`'s state file in its checkout. */
+  /** Whether the run may write story `id`'s record from its checkout. */
   mayWriteState(id: string): boolean;
   /** The story whose log file on the branch takes each log line (`QueueRun.copyLine`); null while none does. */
   logStory(): string | null;
@@ -118,7 +118,7 @@ export class LocalMode implements RunMode {
 }
 
 /**
- * The single-story mode of a cloud session (`run-story-in-cloud.md#3-run-npm-run-run-story------in-cloud----ceiling-n`):
+ * The single-story mode of a cloud session (`cloud-runs.md#in-the-session`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
  * `finishing` ends in `cloudFinish` instead of a merge. It never rewrites the branch it pushed: the landing's rebase takes
  * main in.
@@ -189,7 +189,7 @@ export class CloudMode implements RunMode {
     return asideDoneAfter(backlog.root, spec, cloudReadiness(backlog, spec));
   }
 
-  /** Only its own story's: its checkout is the run's, where another story's state file left changed would block the run as dirty. */
+  /** Only its own story's: its checkout is the run's, where another story's record file left changed would block the run as dirty. */
   mayWriteState(id: string): boolean {
     return id === this.id;
   }

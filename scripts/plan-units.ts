@@ -61,7 +61,7 @@ const BANDS = {
 } as const;
 type BandName = keyof typeof BANDS;
 
-/** Unit size bounds, from the unit principles (docs/meta/learning-levels.md#units, principle 3). */
+/** Unit size bounds, in the k that `unitSize` gives: these constants, `MIN_SIZE_K` and `MAX_SIZE_K`, hold them. */
 const MIN_SIZE_K = 20;
 const MAX_SIZE_K = 50;
 

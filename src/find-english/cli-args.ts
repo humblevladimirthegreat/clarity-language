@@ -13,7 +13,6 @@ export const cli = defineCli({
 Indexes example English, per-word glosses, table rows with an Ageben and an English column, and translation
 practice, plus the English cues of published roots (senses and english_aliases synonyms).`,
   flags: {
-    "include-examples": { type: "boolean", help: "also search docs/examples, beside the grammar pages" },
     stage: { type: "string", value: "BAND", choices: BANDS, help: "only sections of one stage" },
     kind: { type: "string", value: "KIND", choices: ENTRY_KINDS, help: "only one entry kind (root: a published root's senses and english_aliases synonyms)" },
     limit: { type: "string", value: "N", default: "8", check: positive, help: "sections shown per phrase" },

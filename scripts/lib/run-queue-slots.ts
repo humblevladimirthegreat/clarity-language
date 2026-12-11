@@ -1,4 +1,4 @@
-// The rules of the runner's slots (the story `runner-parallel-slots.md`): which story may start in a free slot while
+// The rules of the runner's slots (`queues.md#slots`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two stories' footprints, or two run branches' changed files, overlap
 // (`overlapPaths`, with the hub list and the merge-safe paths); and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Pure functions over a loaded backlog and handoff text; no I/O, no CLI. Last, the start check of `stopAt`
@@ -18,7 +18,7 @@ import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 // ── Hubs ──
 
 /**
- * The hub list (`runner-parallel-slots.md`, open decision 1, as the user settled it): paths a tool rewrites across
+ * The hub list (`queues.md#footprints`): paths a tool rewrites across
  * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
  * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, a run that
  * rewrites across it (a retie, a mover) lists the folder in its work map, and a page's generated blocks,
@@ -285,8 +285,8 @@ export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null
 
 /**
  * `underWay` without each story whose held cloud record (`cloudHeld`, each held record's id to its `by`; the cloud
- * record's `held`, not the state file's) names `candidate`: a held record keeps its epic's place for the slot checks,
- * but never holds back a story it waits for itself (`cloud-launch-hold.md#spec`, point 3). Without the exception, a
+ * record's `held`, not the story record's) names `candidate`: a held record keeps its epic's place for the slot checks,
+ * but never holds back a story it waits for itself (`cloud-runs.md#a-held-launch`). Without the exception, a
  * parked blocker resumed through `pick`'s `back` path would meet the held record in `slotBlock`, and would wait
  * forever on the record that waits for it.
  */
@@ -318,7 +318,7 @@ export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
 /**
  * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
  * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
- * for `holder` in turn does not: two stories held for each other (a state file written by hand, or before `hold`
+ * for `holder` in turn does not: two stories held for each other (records written before `hold`
  * refused loops) would wait forever.
  */
 export function underWayOutside(by: Story | undefined, state: BlockedState, holder: string): boolean {

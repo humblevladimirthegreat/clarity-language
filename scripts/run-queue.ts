@@ -56,9 +56,8 @@
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
 // before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
 // retro that exits 0 `npm run optimize -- --in-place <id>` (output in tmp/logs/queue/optimize-<id>.log), so the merge
-// carries both. Each status change commits the story file and its state file alone in the main checkout; git writes
-// there retry while the launcher holds its index.lock. Any stop records its reason in the story's state file, commits
-// it, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (a
+// carries both. Each status change writes the story's record in the store and commits nothing. Any stop records its
+// reason in the story's record, commits nothing, and exits 3; `--resume` clears the stop and carries on from where the story stood. A blocking decision (a
 // phase's `PARKED`, or the phase cap) parks the story instead: the park and its decisions go in the backlog's store, a
 // started run's state moves on the run branch, nothing is written on main, and the runner goes on with the next story.
 // A story parked before it was taken up comes back through `next` once each decision is answered (`npm run backlog --
@@ -78,7 +77,7 @@
 // standing key `haltOnPark` on, a park holds new stories the same way, and the run exits 3 once no slot is busy.
 //
 // Reload: `reload` in the settings file ends the child at the next phase boundary (before the next phase or the run's
-// start), or between stories, never at the other step boundaries, with no stop recorded and the story's state file saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
+// start), or between stories, never at the other step boundaries, with no stop recorded and the story's record saved; the child leaves the lock to the launcher (its pid, with the run's start and the stories merged so
 // far, for `--status`; the stories left are in the settings file), and the launcher starts a new child with no flags, which keeps the settings file's `stories`.
 // A story's `"reload": true` ends the child between stories the same way. Nothing else reloads it: a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log `run-queue: <id> changed
@@ -180,7 +179,7 @@ import { addUsd, loadTracking, startTracking, storyReport, trackingPath } from "
 
 /** Everything the loop does outside its own state, so a test can put fakes in its place. */
 export type Deps = {
-  /** The main checkout: the story files and their state files, and the commits of them. */
+  /** The main checkout: the story files, the commits of them, and the store that holds the stories' records. */
   root: MainCheckout;
   now(): Date;
   log(line: string): void;
@@ -234,7 +233,7 @@ const mergedWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}
 
 /**
  * A story under way in a slot: its id, its run read from the store (`QueueRun.get`) at each use; `seq`, the order it was
- * first taken up (`QueueRun.seqOf`, from its state file's `takenUp`), which a held story keeps when it comes back and a
+ * first taken up (`QueueRun.seqOf`, from its record's `takenUp`), which a held story keeps when it comes back and a
  * reload keeps too; and its `advance` settling to whether it merged or the error that ended it.
  */
 export type Slot = { id: string; seq: number; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
@@ -694,7 +693,7 @@ export class QueueRun {
  * no ready story reaches it or unblocks one that does (`sizedNext`). A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
-   * A held cloud record (the record's `held`, not the state file's) counts as under way too, but never holds back a
+   * A held cloud record (the cloud record's `held`, not the story record's) counts as under way too, but never holds back a
    * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
    * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
    * up; any other, a refill story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
@@ -784,7 +783,7 @@ export class QueueRun {
     return cloudOnly ? 0 : 3;
   }
 
-  /** The usage over every story's state file. */
+  /** The usage over every story's record. */
   spentLine(): string {
     return backlogSpentLine(loadBacklog(this.deps.root, this.deps.now()).stories.map((s) => saveParts(this.get(s.id)).state));
   }
@@ -815,7 +814,7 @@ export class QueueRun {
     return this.busy.filter((s) => s.id !== id);
   }
 
-  /** Story `id`'s state file's part of its run, as the store reads it, for the slot checks. */
+  /** Story `id`'s record's part of its run, as the store reads it, for the slot checks. */
   stateOf(id: string): StoryState {
     return saveParts(this.get(id)).state;
   }
@@ -823,7 +822,7 @@ export class QueueRun {
   // ── Held stories ──
 
   /**
-   * The order story `id` was first taken up: its state file's `takenUp`, in milliseconds, kept across a reload and
+   * The order story `id` was first taken up: its record's `takenUp`, in milliseconds, kept across a reload and
    * `--resume`. A story with none is given one now and written through the store (`writeTakenUp`). Only a story the
    * mode may write the state of is written (`RunMode.mayWriteState`).
    */
@@ -849,7 +848,7 @@ export class QueueRun {
   }
 
   /**
-   * A new `takenUp`, in milliseconds: now, or just after the latest any open story's state file holds, when that is
+   * A new `takenUp`, in milliseconds: now, or just after the latest any open story's record holds, when that is
    * later (two stories taken up in one millisecond, or a clock that stands still).
    */
   private nextTakenUp(): number {
@@ -1066,7 +1065,7 @@ export class QueueRun {
   /**
    * The graceful stop: between steps, never inside one.
    * `stories` 0, whether the runner's count, the file or a signal (`refreshLimits`) set it, ends the slot at any step:
-   * its step is measured, its state file saved with it at `next`, and no stop recorded, so the next launch carries it
+   * its step is measured, its record saved with it at `next`, and no stop recorded, so the next launch carries it
    * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
    * of the loop, after the merge has counted it down. A reload waits for a phase (`phase` true): the story's state
    * file already holds it at that phase, so the reloaded runner starts it, and so does a merge in another slot that
@@ -1097,7 +1096,7 @@ export class QueueRun {
 
   /**
    * Ends `story`'s slot at a boundary once a stop in another slot ends the run (`stopping`): its step is measured,
-   * its state file saved with it at `next`, and no stop recorded, so the next launch carries it on from there.
+   * its record saved with it at `next`, and no stop recorded, so the next launch carries it on from there.
    */
   async halt(id: string, next: string): Promise<never> {
     if (this.open.has(id)) this.spend(id);

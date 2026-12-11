@@ -20,7 +20,6 @@ const output: "text" | "json" | "count" = (given.filter((g) => g.name === "json"
 const stage = flags.stage as Band | undefined;
 const kind = flags.kind as EntryKind | undefined;
 const limit = Number(flags.limit);
-const includeExamples = flags["include-examples"];
 // A word that names a file or folder, from where the user ran npm, is a path; any other word is a phrase.
 const base = process.env["INIT_CWD"] || process.cwd();
 const phrases = args.phrase.filter((word) => !existsSync(resolve(base, word)));
@@ -30,7 +29,7 @@ if (phrases.length === 0) cli.refuse("give at least one English phrase");
 // The default folders come from the shared cache; explicit paths are read fresh.
 const entries = paths.length
   ? paths.flatMap((root) => listMarkdown(root).flatMap((file) => collectEnglishEntries(readFileSync(file, "utf8"), relative(process.cwd(), file), loadDefaultTables())))
-  : ["docs/grammar", ...(includeExamples ? ["docs/examples"] : [])].filter((dir) => existsSync(join(REPO_ROOT, dir))).flatMap((dir) => loadEnglishEntries(dir));
+  : ["docs/grammar"].filter((dir) => existsSync(join(REPO_ROOT, dir))).flatMap((dir) => loadEnglishEntries(dir));
 
 if (paths.length === 0) entries.push(...collectRootEntries(parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8"))));
 

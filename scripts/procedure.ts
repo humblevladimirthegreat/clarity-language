@@ -12,7 +12,7 @@
  * Run: npm run -s procedure -- backlog
  *      npm run -s procedure -- backlog write-story set-priority
  *      npm run -s procedure -- backlog#stories planning#budget
- *      npm run -s procedure -- --edits docs/backlog/stories/x.md --runs backlog
+ *      npm run -s procedure -- --edits docs/backlog/stories/<id>.md --runs backlog
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";

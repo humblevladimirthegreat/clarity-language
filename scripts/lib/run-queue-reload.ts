@@ -1,4 +1,4 @@
-// When the runner reloads after a story (the story `runner-reload-after-story.md`): the runner's own code, as the closure
+// When the runner reloads after a story (`queues.md#starting-stopping-resuming`): the runner's own code, as the closure
 // of relative imports from `scripts/run-queue.ts`, the reason a flagged story gives to reload on its new code, the
 // reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a story
 // without the flag skips instead: a code change alone never reloads the runner.
@@ -15,7 +15,7 @@ import { changedFiles } from "./run-queue-procs.ts";
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
  * as the `.ts` file beside it when that exists. Paths are relative to `root`, with `/`, sorted. Packages and `node:`
  * modules are left out, and so are targets that do not exist. The launcher block at the end of `main()` reads the same
- * files, but a merge that changes it still reloads only the child (story `runner-reload-after-story.md`).
+ * files, but a merge that changes it still reloads only the child (`queues.md#starting-stopping-resuming`).
  */
 export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string[] {
   const seen = new Set<string>();
@@ -98,8 +98,8 @@ export function staleLine(by: string, files: string[]): string {
 }
 
 /**
- * Records a reload owed on story `id`'s record (`reload-owed`, with the reason) when the story just merged asks the runner to reload on its new code (story
- * `runner-reload-after-story.md`): its `"reload": true` only. A merge commit whose diff touches the runner's code
+ * Records a reload owed on story `id`'s record (`reload-owed`, with the reason) when the story just merged asks the runner to reload on its new code
+ * (`queues.md#starting-stopping-resuming`): its `"reload": true` only. A merge commit whose diff touches the runner's code
  * does not reload by itself, at any `parallel`: it is logged and noted in the lock as stale code. Read right after the
  * merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the flag's reason without the files.
  *

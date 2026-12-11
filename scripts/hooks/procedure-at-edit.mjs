@@ -266,10 +266,10 @@ export function answer(text, mode) {
 
 /** The TypeScript the hook needs, through tsx (scripts/lib imports `.js` paths that plain node does not map). */
 async function loadLib() {
-  const { tsImport } = await import("tsx/esm/api");
-  const here = import.meta.url;
-  const sections = await tsImport("../lib/procedure-sections.ts", here);
-  const pages = await tsImport("../lib/meta-docs-pages.ts", here);
+  const { register } = await import("tsx/esm/api");
+  register();
+  const sections = await import("../lib/procedure-sections.ts");
+  const pages = await import("../lib/meta-docs-pages.ts");
   return { loadMetaPages: pages.loadMetaPages, parsePage: sections.parsePage, matchSections: sections.matchSections, selectIds: sections.selectIds };
 }
 

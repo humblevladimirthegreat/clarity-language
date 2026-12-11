@@ -1,7 +1,7 @@
 // What the tests of a story run in the cloud share: the stories a test puts under its root with their seeded store
 // (`lone`, `inEpic`, `putEpic`, `put`), and the fakes of the watcher and the landing (`watchFakes`), which answer git,
 // the merge, the fire and the clock, so no test needs a network. The fake `origin` serves a branch's story file and
-// state file, and the two files a cloud session keeps on its branch: the story's record file and the run's log.
+// the two files a cloud session keeps on its branch: the story's record file and the run's log.
 
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,7 +76,7 @@ export function put(root: Checkout, known: Known, list: Story[], states: Record<
 
 export const ROUTINE: Routine = { id: "trig_1", token: "sk-secret" };
 
-/** The branch `run/<id>` on a fake `origin`: its tip, story status and state file. */
+/** The branch `run/<id>` on a fake `origin`: its tip, story status and the run part of its record. */
 type FakeBranch = { tip: string; status: Story["status"]; state: StoryState };
 
 /**

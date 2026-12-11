@@ -102,7 +102,7 @@ describe("run-queue single story", () => {
     assert.deepEqual(trail(w), [], "a skip pushes nothing");
   });
 
-  it("resumes a story its state file holds running at phase 2 there", async () => {
+  it("resumes a story its record holds running at phase 2 there", async () => {
     const w = world(["alpha"]);
     runningAt2(w, "alpha");
     const exit = await new QueueRun(w.deps, { resume: true, single: "alpha" }).run();
@@ -111,7 +111,7 @@ describe("run-queue single story", () => {
     assert.equal(w.story("alpha").status, "finishing");
   });
 
-  it("writes no other story's state file when it orders the stories under way", async () => {
+  it("writes no other story's record when it orders the stories under way", async () => {
     const w = world(["alpha", "beta", "gamma"]);
     putStory(w.root, storyOf("gamma", { status: "running" }), { phases: ["1"], phase: "1" });
     putStory(w.root, storyOf("beta", { status: "planned" }), { phases: ["1"], phase: "1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });

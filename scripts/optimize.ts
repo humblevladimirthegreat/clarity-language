@@ -1,5 +1,5 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
-// (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#running-in-a-worktree, step 5).
+// (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#merging-the-run-branch).
 //
 // Run: npm run optimize -- [--in-place] [--model MODEL] <name | tips path>   (the flags come first, in either order)
 //   <name>          the tips file of retro <name> (also written <name>.md): tips-from_<name>.md in the ideas folder's
@@ -69,7 +69,7 @@ export type Deps = {
   sleep(ms: number): Promise<void>;
 };
 
-/** The applier's result file (`docs/meta/procedures/optimizations.md`, *The applier*, step 6). */
+/** The applier's result file (`docs/meta/procedures/optimizations.md#applier-result`). */
 export type ApplierResult = {
   applied: string[];
   reverted: string[];

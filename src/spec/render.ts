@@ -1,6 +1,6 @@
 /**
- * Ageben Spec: the glossed HTML render for reviewers who don't speak Ageben (ageben-spec.md#implementation-and-read-back,
- * step 4). One standalone page: the sentences grouped by the topic they are said under, each with its id, its Ageben,
+ * Ageben Spec: the glossed HTML render for reviewers who don't speak Ageben (ageben-spec.md#implementation-and-read-back).
+ * One standalone page: the sentences grouped by the topic they are said under, each with its id, its Ageben,
  * its morph gloss, the author's English, and the check findings about it inline. Findings whose ids name no record (a
  * sentence the log rejected) are listed after the groups. Every text is escaped.
  */

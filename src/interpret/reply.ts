@@ -90,7 +90,7 @@ export function cannotSayDraft(tables: ClassifyTables): Draft {
 }
 
 /**
- * A refused step (bounded-evaluator.md#the-walk, *step results*): *I didn't* the step, named by its verb and the
+ * A refused step (interpreter.md#the-host): *I didn't* the step, named by its verb and the
  * referred roles whose terms give a leaf (`answerLeaf`), the speaker pronoun with the verb denied, as *I can't say*
  * is. `roles` lists the roles the step referred. Undefined when the verb is not a root.
  */
@@ -115,7 +115,7 @@ export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b"
 }
 
 /**
- * The two stops of a standing-order cascade (bounded-evaluator.md#standing-orders, *cascades*), the speaker pronoun
+ * The two stops of a standing-order cascade (interpreter.md#the-host), the speaker pronoun
  * with *stop*. *I stop the loop*: an order was about to fire again on the same referents in one turn; the reply names
  * the orders in the cycle by key, in `because`.
  */

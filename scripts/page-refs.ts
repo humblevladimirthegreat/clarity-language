@@ -1,26 +1,48 @@
 /**
- * List every reference to a grammar page, or to one id on it.
+ * List every reference to a grammar page or a meta page, or to one id on it.
  *
  * Run: npm run page-refs -- PAGE [--id ID]
  *
- * PAGE is the page's path under docs/grammar/: a stage page by its filename (`feelings.md`; any band
- * folder is dropped), a Claritish lesson as `claritish/feelings.md`. The scan is link-rewrite.ts's,
- * with links resolved by folder: a bare `feelings.md` link inside `claritish/` is the lesson,
- * elsewhere the stage page. Prints `file:line`, link text and the text around it, grouped by id
- * (the page itself first), with a total. A long list goes to tmp/logs/page-refs.log, with a summary.
+ * A grammar PAGE is its path under docs/grammar/: a stage page by its filename (`feelings.md`; any band folder is
+ * dropped), a Claritish lesson as `claritish/feelings.md`. The scan is link-rewrite.ts's, with links resolved by
+ * folder: a bare `feelings.md` link inside `claritish/` is the lesson, elsewhere the stage page.
+ *
+ * A meta PAGE is its path from the repo root, `docs/meta/<page>.md` or `docs/meta/procedures/<page>.md`. Its
+ * references are the links and cites in the meta pages, AGENTS.md, the agent definitions and the epics (a link
+ * resolved from its file's folder, a bare `page.md#id` by its name), and the cites in code under src/ and scripts/,
+ * as the `code-cites` rule of `npm run lint:meta-docs` resolves them.
+ *
+ * Prints `file:line`, link text (`(bare)` for a cite in text, `(code)` for one in code) and the text around it,
+ * grouped by id (the page itself first), with a total. A long list goes to tmp/logs/page-refs.log, with a summary.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, relative } from "node:path";
+import { dirname, posix, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.ts";
 import { pageKeyArg, pageKeyFile, rewriteTargets } from "./lib/link-rewrite.ts";
+import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-docs-code-cites.ts";
+import { loadMetaPages } from "./lib/meta-docs-pages.ts";
+import { loadEpics } from "./lib/meta-docs-retired.ts";
+import type { MetaPage } from "./lib/meta-docs-types.ts";
 import { findPageReferences } from "./lib/retarget-id.ts";
 
-const USAGE = "Usage: npm run page-refs -- PAGE [--id ID]   (PAGE: feelings.md, claritish/feelings.md)";
+const USAGE = "Usage: npm run page-refs -- PAGE [--id ID]   (PAGE: feelings.md, claritish/feelings.md, docs/meta/solver.md)";
 const MAX_PRINTED = 60;
 const NO_ID = "(page)";
+const META_PAGE = /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/;
+
+/** One reference: where it is, the id it points at (none for the page), how it is written, and the text around it. */
+export interface PageRef {
+  file: string;
+  line: number;
+  id: string | undefined;
+  /** `[text]` for a Markdown link, `(bare)` for a cite in text, `(code)` for one in code. */
+  how: string;
+  context: string;
+}
 
 function parseArgs(argv: string[]): { page: string; id: string | undefined } {
   let page = "";
@@ -32,40 +54,103 @@ function parseArgs(argv: string[]): { page: string; id: string | undefined } {
       if (!next || next.startsWith("--")) throw new Error(`--id needs a value\n${USAGE}`);
       id = next.replace(/^#/, "");
     } else if (arg.startsWith("--") || page) throw new Error(`Unknown argument: ${arg}\n${USAGE}`);
-    else page = pageKeyArg(arg);
+    else page = arg.replace(/^\.\//, "");
   }
   if (!page) throw new Error(USAGE);
   return { page, id };
 }
 
-function main(): void {
-  const { page, id } = parseArgs(process.argv.slice(2));
+function contextAt(line: string, at: number, length: number): string {
+  const start = Math.max(0, at - 30);
+  const end = Math.min(line.length, at + length + 30);
+  return `${start > 0 ? "…" : ""}${line.slice(start, end).trim()}${end < line.length ? "…" : ""}`;
+}
+
+/**
+ * Every reference to the meta page `target` (its repo path): the links and bare cites in the Markdown `pages`, and the
+ * cites in the `code` sources as `code-cites` resolves them against `targets`. A link resolves from its file's
+ * folder, or from the repo root; a bare name with no folder is the meta page of that name, the one in the citing
+ * page's folder when two share it.
+ */
+export function metaRefs(target: string, pages: readonly MetaPage[], code: readonly MetaPage[], targets: CodeCiteTargets): PageRef[] {
+  const name = posix.basename(target);
+  const sameName = targets.pages.map((p) => p.file).filter((file) => posix.basename(file) === name);
+  const resolves = (from: string, path: string) =>
+    posix.normalize(posix.join(posix.dirname(from), path)) === target || posix.normalize(path) === target;
+  const bareIs = (from: string) => sameName.length === 1 ? sameName[0] === target : posix.dirname(from) === posix.dirname(target);
+  const out: PageRef[] = [];
+  for (const page of pages) {
+    if (page.file !== target && !page.text.includes(name)) continue;
+    page.text.split("\n").forEach((lineText, i) => {
+      const found: { at: number; ref: PageRef }[] = [];
+      const add = (at: number, length: number, id: string | undefined, how: string) =>
+        found.push({ at, ref: { file: page.file, line: i + 1, id: id || undefined, how, context: contextAt(lineText, at, length) } });
+      const links: [number, number][] = [];
+      for (const m of lineText.matchAll(/\[([^\]]*)\]\(([^)\s]*)\)/g)) {
+        links.push([m.index, m.index + m[0].length]);
+        const [path, id] = m[2]!.split("#") as [string, string | undefined];
+        if (/^[a-z]+:|^\//.test(path)) continue;
+        if (path === "" ? page.file === target && id : resolves(page.file, path)) add(m.index, m[0].length, id, `[${m[1]}]`);
+      }
+      for (const m of lineText.matchAll(/(\]\()?((?:\.{0,2}\/)?(?:[\w.-]+\/)*)([\w.-]+\.md)(?:#([A-Za-z0-9_-]+))?(?![\w-])/g)) {
+        // A name in a link's text or target is the link's, counted once above.
+        if (m[1] || m[3] !== name || links.some(([from, to]) => from <= m.index && m.index < to)) continue;
+        const before = lineText[m.index - 1];
+        if (before && /[\w/.-]/.test(before)) continue;
+        if (m[2] ? resolves(page.file, m[2] + m[3]) : bareIs(page.file)) add(m.index, m[0].length, m[4], "(bare)");
+      }
+      out.push(...found.sort((x, y) => x.at - y.at).map((f) => f.ref));
+    });
+  }
+  for (const cite of codeCitesOf(code, targets, target)) out.push({ ...cite, how: "(code)" });
+  return out.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1));
+}
+
+/** The printed list: one group per id (the page itself first), each `file:line  how  context`, then the total line. */
+export function refLines(refs: readonly PageRef[], what: string, id: string | undefined): { groups: Map<string, string[]>; order: string[]; summary: string } {
+  const groups = new Map<string, string[]>();
+  for (const ref of refs) {
+    if (id !== undefined && ref.id !== id) continue;
+    const key = ref.id ?? NO_ID;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(`${ref.file}:${ref.line}  ${ref.how}  ${ref.context}`);
+  }
+  const order = [...groups.keys()].sort((a, b) => (a === NO_ID ? -1 : b === NO_ID ? 1 : a.localeCompare(b)));
+  const total = order.reduce((n, key) => n + groups.get(key)!.length, 0);
+  const shown = id === undefined ? what : `${what}#${id}`;
+  return { groups, order, summary: `${total} reference(s) to ${shown}${id === undefined ? ` under ${order.length} id(s)` : ""}.` };
+}
+
+/** The references to grammar page key `page`, by link-rewrite.ts's scan. */
+function grammarRefs(page: string): PageRef[] {
   const pagePath = pageKeyFile(page);
   if (!existsSync(pagePath)) throw new Error(`missing ${relative(REPO_ROOT, pagePath)}`);
   const files = rewriteTargets();
   if (!files.includes(pagePath)) files.push(pagePath);
+  return files.sort().flatMap((file) =>
+    findPageReferences(readFileSync(file, "utf8"), file, page).map((ref) => ({
+      file: relative(REPO_ROOT, file),
+      line: ref.line,
+      id: ref.id,
+      how: ref.linkText === undefined ? "(bare)" : `[${ref.linkText}]`,
+      context: ref.context,
+    })),
+  );
+}
 
-  const groups = new Map<string, string[]>();
-  for (const file of files.sort()) {
-    const rel = relative(REPO_ROOT, file);
-    for (const ref of findPageReferences(readFileSync(file, "utf8"), file, page)) {
-      if (id !== undefined && ref.id !== id) continue;
-      const key = ref.id ?? NO_ID;
-      const text = ref.linkText === undefined ? "(bare)" : `[${ref.linkText}]`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(`${rel}:${ref.line}  ${text}  ${ref.context}`);
-    }
-  }
-  const order = [...groups.keys()].sort((a, b) => (a === NO_ID ? -1 : b === NO_ID ? 1 : a.localeCompare(b)));
-  const lines: string[] = [];
-  let total = 0;
-  for (const key of order) {
-    const refs = groups.get(key)!;
-    total += refs.length;
-    lines.push(`${key === NO_ID ? NO_ID : `#${key}`} (${refs.length})`, ...refs.map((ref) => `  ${ref}`), "");
-  }
-  const what = id === undefined ? page : `${page}#${id}`;
-  const summary = `${total} reference(s) to ${what}${id === undefined ? ` under ${order.length} id(s)` : ""}.`;
+function main(): void {
+  const args = parseArgs(process.argv.slice(2));
+  const meta = META_PAGE.test(args.page);
+  const page = meta ? args.page : pageKeyArg(args.page);
+  let refs: PageRef[];
+  if (meta) {
+    if (!existsSync(resolve(REPO_ROOT, page))) throw new Error(`missing ${page}`);
+    const { sources, targets } = loadCodeCites(REPO_ROOT);
+    refs = metaRefs(page, [...loadMetaPages(REPO_ROOT), ...loadEpics(REPO_ROOT)], sources, targets);
+  } else refs = grammarRefs(page);
+  const { groups, order, summary } = refLines(refs, page, args.id);
+  const lines = order.flatMap((key) => [`${key === NO_ID ? NO_ID : `#${key}`} (${groups.get(key)!.length})`, ...groups.get(key)!.map((ref) => `  ${ref}`), ""]);
+  const total = order.reduce((n, key) => n + groups.get(key)!.length, 0);
   if (total <= MAX_PRINTED) {
     for (const line of lines) console.log(clip(line));
     console.log(summary);
@@ -78,9 +163,11 @@ function main(): void {
   console.log(`${summary} Full list: ${tmpRel("logs", "page-refs.log")}`);
 }
 
-try {
-  main();
-} catch (err) {
-  console.error(err instanceof Error ? err.message : err);
-  process.exit(1);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    main();
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  }
 }

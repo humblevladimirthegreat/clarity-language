@@ -15,7 +15,7 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
  * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the step a story under way
  * is in (`RunStep`: an in-phase step or an end step) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
  * such story; `stale <id> <file> <file> …`, the stale-code note: the first merge that changed the runner's code with no reload, and the runner
- * files changed since launch, sorted; `stop-after <id>`, the fired mark (story `runner-stop-at-time-and-story.md`): the
+ * files changed since launch, sorted; `stop-after <id>`, the fired mark (`queues.md#run-keys`): the
  * settings file's `stopAfter` story, once the runner has seen it under way, so no new story starts. `started` is null
  * and `merged` and `stories` empty in a lock that has no such line; `steps`, `stale` and `stopAfter` are left out when
  * there is no `step`, `stale` or `stop-after` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
@@ -140,7 +140,7 @@ export function alive(pid: number, since?: number, startOf: (pid: number) => num
 }
 
 /**
- * The merge lock (`run-story-in-cloud.md#4-land-automatically-the-watcher`): held for the length of a merge, by the
+ * The merge lock (`cloud-runs.md#the-merge-lock`): held for the length of a merge, by the
  * runner and by a watcher alike, so one merge runs at a time. It holds the holder's pid on line 1, then `since <ISO time>`.
  */
 export function mergeLockPath(root = REPO_ROOT): string {

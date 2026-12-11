@@ -1,8 +1,8 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
 // transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, Shared reads, Cluster growth, the phase reports'
 // Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
-// costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
-// token-report.mjs loads this module through tsx's `tsImport`.
+// costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load:
+// token-report.mjs registers tsx's loader before it imports this module.
 import fs from "node:fs";
 import path from "node:path";
 

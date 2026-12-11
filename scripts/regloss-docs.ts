@@ -13,7 +13,7 @@ import { reglossMarkdown } from "../src/regloss.js";
 
 const write = process.argv.includes("--write");
 // docs/meta examples omit antecedents on purpose; bracket those by hand.
-const roots = ["docs/grammar", "docs/examples"].filter((root) => existsSync(root));
+const roots = ["docs/grammar"].filter((root) => existsSync(root));
 const tables = loadDefaultTables();
 
 let changed = 0;

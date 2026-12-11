@@ -1,5 +1,5 @@
 /**
- * The mind map's link layer: what the tree does not hold (mind-map-view.md#tree-not-graph). Each sentence's readings
+ * The mind map's link layer: what the tree does not hold (mind-map.md#what-the-map-never-does). Each sentence's readings
  * nest as a tree; the words that point elsewhere, the items several members share and the *respectively* pairs are
  * listed here, read only from the readings' links, never from the parse tree. Each link is decided by its
  * classification row (`classOf(link.key)`, a `link` row) and its kind; a link whose key has no `link` row is left out.

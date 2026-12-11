@@ -15,7 +15,7 @@ describe("run-queue standing", () => {
     root = "";
   });
 
-  it("lists the story files the run branch added, not the refill's own or a state file, and none with no merge base", () => {
+  it("lists the story files the run branch added, not the refill's own or a run-state file, and none with no merge base", () => {
     const calls: string[][] = [];
     const out = [`${STORIES_DIR}/opt-a.md`, `${STORIES_DIR}/opt-a.state.json`, `${STORIES_DIR}/opt-refill-2026-12-05.md`, `${STORIES_DIR}/opt-b.md`, ""].join("\0");
     const git = (...args: string[]) => {

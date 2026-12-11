@@ -8,19 +8,20 @@
  * shape group reads two record files: the size records, which `--record` writes, and the agent caps, which no command
  * writes. The tasks group reads the task size records, which `--record` writes too.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
-import { codeCites, loadCodeCites } from "./lib/meta-docs-code-cites.ts";
-import { commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
-import { history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
-import { identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
+import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCites, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
+import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
+import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
+import { IDENTIFIER_ALLOW, identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
-import { loadPaths, pathFindings } from "./lib/meta-docs-paths.ts";
+import { loadPaths, PATHS_ALLOW, pathFindings } from "./lib/meta-docs-paths.ts";
+import { loadEpics, RETIRED_TERMS, scanRetired } from "./lib/meta-docs-retired.ts";
 import {
   type AgentCaps,
   anchorOnHeading,
@@ -55,11 +56,14 @@ export type RuleGroup = (typeof RULE_GROUPS)[number];
 
 /**
  * What a rule reads: the repo root, to resolve against, and the scanned pages. `sizes`, `caps` and `taskSizes` stand
- * in for the record files under the root, and `tracked` for the files git tracks there.
+ * in for the record files under the root, and `tracked` for the files git tracks there. `allPages` is set when the
+ * run reads every page of the root and keeps every finding, the one run in which `allow-unused` can tell an
+ * allowlist entry nothing needs.
  */
 export interface LintContext {
   root: string;
   pages: MetaPage[];
+  allPages?: boolean;
   sizes?: SizeRecords;
   caps?: AgentCaps;
   taskSizes?: TaskSizeRecords;
@@ -90,10 +94,86 @@ const sizeRecords = once(loadSizeRecords);
 const agentCaps = once(loadAgentCaps);
 const taskSizeRecords = once(loadTaskSizeRecords);
 const trackedFiles = once(loadTrackedFiles);
+const epics = once(loadEpics);
+const citeScan = once((root) => scanCodeCites(citeInputs(root).sources, citeInputs(root).targets));
 const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);
 const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
 const taskSizesOf = (ctx: LintContext): TaskSizeRecords => ctx.taskSizes ?? taskSizeRecords(ctx.root);
 const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root);
+
+/** What `retired-terms` reads: the lint's pages, the code `code-cites` reads, and the epics. */
+const retiredScan = (ctx: LintContext) => scanRetired([...ctx.pages, ...citeInputs(ctx.root).sources, ...epics(ctx.root)]);
+
+/** One allowlist entry as `allow-unused` matches it against a finding the list's rule makes with no allowlist. */
+export interface AllowEntry {
+  span: string;
+  rule?: string;
+  file?: string;
+  files?: readonly string[];
+}
+
+/** An allowlist: the module that declares it, its entries, and whether an entry passed a finding in this run. */
+export interface AllowList {
+  name: string;
+  module: string;
+  entries: readonly AllowEntry[];
+  used(entry: AllowEntry): boolean;
+}
+
+/** Spans as the allowlists compare them: a trailing `/` does not count. */
+const bareSpan = (span: string) => span.replace(/\/$/, "");
+const covers = (entry: AllowEntry, f: MetaFinding) =>
+  bareSpan(entry.span) === bareSpan(f.span) &&
+  (entry.rule === undefined || entry.rule === f.rule) &&
+  (entry.file === undefined || entry.file === f.file) &&
+  (entry.files === undefined || entry.files.includes(f.file));
+const usedBy = (raw: readonly MetaFinding[]) => (entry: AllowEntry) => raw.some((f) => covers(entry, f));
+
+/** Every rule's allowlist, `RETIRED_TERMS`' exempt lists among them, each checked against its rule's findings with no allowlist. */
+function allowLists(ctx: LintContext): AllowList[] {
+  const { root, pages } = ctx;
+  const inputs = commandInputs(root);
+  const retired = retiredScan(ctx).used;
+  const exempts = RETIRED_TERMS.flatMap((term) => term.exempt.map((e) => ({ span: String(term.term), file: e.file, exempt: e })));
+  return [
+    { name: "PATHS_ALLOW", module: "scripts/lib/meta-docs-paths.ts", entries: PATHS_ALLOW, used: usedBy(pathFindings(pages, pathsEnv(root), [])) },
+    {
+      name: "COMMANDS_ALLOW",
+      module: "scripts/lib/meta-docs-commands.ts",
+      entries: COMMANDS_ALLOW,
+      used: usedBy([...commandFindings(pages, inputs.scripts, []), ...flagFindings(pages, inputs.scripts, inputs.read, [])]),
+    },
+    {
+      name: "CONTENT_ALLOW",
+      module: "scripts/lib/meta-docs-content.ts",
+      entries: CONTENT_ALLOW,
+      used: usedBy([...history(pages, []), ...toolOutput(pages, scriptNames(root), [])]),
+    },
+    { name: "IDENTIFIER_ALLOW", module: "scripts/lib/meta-docs-identifiers.ts", entries: IDENTIFIER_ALLOW, used: usedBy(identifierFindings(pages, declared(root), [])) },
+    { name: "CODE_CITES_ALLOW", module: "scripts/lib/meta-docs-code-cites.ts", entries: CODE_CITES_ALLOW, used: usedBy(citeScan(root).dead.filter((d) => !d.skip)) },
+    { name: "RETIRED_TERMS", module: "scripts/lib/meta-docs-retired.ts", entries: exempts, used: (entry) => retired.has((entry as (typeof exempts)[number]).exempt) },
+  ];
+}
+
+/**
+ * The `allow-unused` findings: each allowlist entry that passed no finding in this run, at its line in its module. It
+ * runs only when `ctx.allPages` is set, since a run on named files may skip the page an entry excuses.
+ */
+export function allowUnused(ctx: LintContext, lists: readonly AllowList[] = ctx.allPages ? allowLists(ctx) : []): MetaFinding[] {
+  const out: MetaFinding[] = [];
+  for (const list of lists) {
+    const unused = list.entries.filter((entry) => !list.used(entry));
+    if (unused.length === 0) continue;
+    const lines = ctx.allPages ? readFileSync(join(ctx.root, list.module), "utf8").split("\n") : [];
+    for (const entry of unused) {
+      const key = list.name === "RETIRED_TERMS" ? JSON.stringify(entry.file) : JSON.stringify(entry.span);
+      const at = lines.findIndex((line) => line.includes(key) && (entry.file === undefined || line.includes(JSON.stringify(entry.file))));
+      const where = entry.file ?? entry.files?.join(", ");
+      out.push({ file: list.module, line: at + 1 || 1, rule: "allow-unused", span: entry.span, note: `${list.name} entry${where ? ` for ${where}` : ""} passed no finding: remove it` });
+    }
+  }
+  return out;
+}
 
 /** The rules of the references group: a finding fails the lint. */
 export const REFERENCE_RULES: MetaRule[] = [
@@ -107,6 +187,11 @@ export const REFERENCE_RULES: MetaRule[] = [
   { rule: "identifiers", group: "references", run: (ctx) => identifierFindings(ctx.pages, declared(ctx.root)) },
   // The one rule that reads code, not the pages: its sources are the tracked files under src/ and scripts/.
   { rule: "code-cites", group: "references", run: (ctx) => codeCites(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
+  { rule: "cite-number", group: "references", run: (ctx) => citeNumber(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets) },
+  { rule: "cite-backlog", group: "references", run: (ctx) => citeBacklog(citeInputs(ctx.root).sources, citeInputs(ctx.root).targets.backlogNames ?? new Set()) },
+  // Reads the pages, the code `code-cites` reads and the epics; never a record file, a done story, an idea or a plan.
+  { rule: "retired-terms", group: "references", run: (ctx) => retiredScan(ctx).findings },
+  { rule: "allow-unused", group: "references", run: (ctx) => allowUnused(ctx) },
 ];
 /** The rules of the shape group: a finding fails the lint. */
 export const SHAPE_RULES: MetaRule[] = [
@@ -150,7 +235,8 @@ const USAGE = [
   "",
   "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
   "Prints one line per finding, `file:line: rule: span`. The four groups of rules:",
-  "  references  paths, commands, flags, identifiers, code-cites: a finding fails (stderr, exit 1)",
+  "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
+  "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
   `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
   `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
   `              agent definition, to ${CAPS_FILE}`,
@@ -322,7 +408,7 @@ function main(): void {
     return;
   }
   const pages = options.help ? [] : loadMetaPages(REPO_ROOT);
-  const result = lint(options, { root: REPO_ROOT, pages });
+  const result = lint(options, { root: REPO_ROOT, pages, allPages: options.files.length === 0 });
   if (result.report) {
     const file = tmpPath("logs", REPORT_NAME);
     mkdirSync(dirname(file), { recursive: true });
