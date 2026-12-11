@@ -4358,5 +4358,19 @@
       "id": "script-small-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T03:40:49.113Z",
+    "by": "agent",
+    "command": {
+      "id": "verify-and-token-report-fixes",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 245,
+    "subject": {
+      "id": "verify-and-token-report-fixes",
+      "kind": "story"
+    }
   }
 ]
