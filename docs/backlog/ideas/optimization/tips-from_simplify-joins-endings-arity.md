@@ -27,27 +27,3 @@ Tokens:
 ## Open questions
 
 1. Should the re-armed nudge also reach subagents? Options: (a) phase owners only, as now; (b) also `worker` and `style-editor`, once each. Subagents run short with small contexts, so a chain there costs less per turn: the style-editor's 4 turns at 30k to 45k of context cost 25k in all. **Recommendation:** (a) until a retro finds a subagent chain of 50k or more; **medium** confidence.
-
-## Ledger watch
-
-- OPT-065: no effect. The pack's *Hook fires* said none, but the run worktree's `tmp/state/hook-fires.jsonl` logged `lookup-chain` for both owners (P1 18:36:09 near call 7, P2 19:07:10 near call 8). This is the triage gap already listed in `follow-ups.md`. P1 still made chains of 3 turns at calls 24 to 26 and 33 to 35 (60k); P2 made none after its fire.
-- OPT-026: not exercised, a queue run with no runner session
-- OPT-067: not exercised, no interactive session; the chains were in a queue phase owner and a subagent
-- OPT-011: not exercised, probe matched nothing
-- OPT-024: not exercised, probe matched nothing
-- OPT-025: not exercised, probe matched nothing
-- OPT-027: not exercised, probe matched nothing
-- OPT-038: not exercised, probe matched nothing
-- OPT-039: not exercised, probe matched nothing
-- OPT-040: not exercised, probe matched nothing
-- OPT-045: not exercised, probe matched nothing
-- OPT-046: not exercised, probe matched nothing
-- OPT-051: not exercised, probe matched nothing
-- OPT-055: not exercised, probe matched nothing
-- OPT-059: not exercised, probe matched nothing
-- OPT-060: not exercised, probe matched nothing
-- OPT-061: not exercised, probe matched nothing
-- OPT-062: not exercised, probe matched nothing
-- OPT-064: not exercised, probe matched nothing
-- OPT-066: not exercised, probe matched nothing
-- OPT-068: not exercised, probe matched nothing
