@@ -61,7 +61,22 @@ describe("storyStage", () => {
       { status: "running", phase: "P2", rest: true, park: { decisions: [{}] } },
       { word: "parked at P2", tone: "warn", title: "status: running" },
     ],
-    ["a story parked at its take-up", { status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at taking up", tone: "warn", title: "status: todo" }],
+    [
+      "a story whose park is lifted",
+      { status: "running", phase: "P2", park: { decisions: [{}], lifted: "2026-01-01T00:00:00Z" } },
+      { word: "park lifted at P2", tone: "warn", title: "status: running" },
+    ],
+    [
+      "a story whose park still has an open decision",
+      { status: "running", phase: "P2", park: { decisions: [{}, {}] } },
+      { word: "parked at P2", tone: "warn", title: "status: running" },
+    ],
+    [
+      "a lifted park beside a stop",
+      { status: "running", phase: "P2", park: { decisions: [{}], lifted: "2026-01-01T00:00:00Z" }, stop: { reason: "phase P2 failed" } },
+      { word: "stopped at P2", tone: "warn", title: "status: running" },
+    ],
+    ["a story parked at its take-up",{ status: "todo", park: { decisions: [{}, {}] } }, { word: "parked at taking up", tone: "warn", title: "status: todo" }],
     [
       "a story both parked and stopped",
       { status: "running", phase: "P2", park: { decisions: [{}] }, stop: { reason: "phase P2 failed" } },

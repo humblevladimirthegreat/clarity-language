@@ -83,7 +83,8 @@ export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep;
  * What `storyStage` reads of a story. `status` is the story file's (for a cloud story, its branch's), null when the
  * file is unreadable or, for a cloud story, not read yet. `step` is the step: the runner lock's for a slot (an
  * in-phase step or an end step), `nextEndStep`'s for an idle story, the record's `seen.step` for a cloud story. `phase` is the phase under way and
- * `rest` whether it rests; `stop` the story's stop, when a step failed; `park` the story's park, when it waits on the user's decisions;
+ * `rest` whether it rests; `stop` the story's stop, when a step failed; `park` the story's park, when it waits on the user's decisions
+ * (its `lifted` set once every decision is answered);
  * `held` the story it waits for and the paths they share. `idle` says
  * the story is under way with no slot, `running` whether a local runner runs, and `cloud` that the story runs in the
  * cloud. `size`, when known, is the story's forecast in phases, and `cap` the phase cap, the last phase the runner
@@ -97,7 +98,7 @@ export type StageInput = {
   cap?: number | null | undefined;
   rest: boolean;
   stop: { reason: string } | null;
-  park?: { decisions: readonly unknown[] } | null | undefined;
+  park?: { decisions: readonly unknown[]; lifted?: string | undefined } | null | undefined;
   held: { by: string; paths: readonly string[] } | null;
   idle: boolean;
   running: boolean;
@@ -110,7 +111,9 @@ export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
 /**
  * A story's stage, by the first that holds: an unreadable local file gives `unreadable`; a park gives `parked at X`,
  * a stop `stopped at X`, and a park with a stop besides `parked and stopped
- * at X`, X being the bare word its status gives (`P2`, `retro`, `taking up`); a held story gives `held`; an idle one
+ * at X`, X being the bare word its status gives (`P2`, `retro`, `taking up`). A lifted park (its `lifted` set, every
+ * decision answered, which `blockers` no longer counts) gives `park lifted at X` until the take-up clears it, and
+ * beside a stop gives way to it (`stopped at X`). A held story gives `held`; an idle one
  * `goes on at <step, else phase, else P1>`, plus ` on the next launch` while no runner runs. Each of these
  * is amber (`warn`). Else the status gives it (`statusWord`). The title is `status: <status>`, followed for a held
  * story by `; held for <by>: <paths>`.
@@ -118,8 +121,12 @@ export type Stage = { word: string; tone: "ok" | "warn" | null; title: string };
 export function storyStage(input: StageInput): Stage {
   const title = `status: ${input.status ?? (input.cloud ? "not read yet" : "unreadable")}${input.held ? `; held for ${input.held.by}: ${input.held.paths.join(", ")}` : ""}`;
   if (input.status === null && !input.cloud) return { word: "unreadable", tone: "warn", title };
-  const parked = Boolean(input.park);
+  // A park with `lifted` set has every decision answered: `blockers` no longer counts it, and the take-up's
+  // `park-cleared` removes it.
+  const lifted = Boolean(input.park) && input.park!.lifted !== undefined;
+  const parked = Boolean(input.park) && !lifted;
   const stopped = input.stop !== null;
+  if (lifted && !stopped) return { word: `park lifted at ${statusWord(input, false).word}`, tone: "warn", title };
   if (parked || stopped) {
     const what = parked && stopped ? "parked and stopped" : parked ? "parked" : "stopped";
     return { word: `${what} at ${statusWord(input, false).word}`, tone: "warn", title };
