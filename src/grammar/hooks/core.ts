@@ -189,7 +189,7 @@ export const grammar = {
         "zazozon ul b_9 oel b_17 vowurol.",
         "zazozon vozuyel aon bedudal.",
       ],
-      reject: [{ text: "zazozon vowurol al blohahal.", rejection: "blNoHost" }],
+      reject: [],
       differ: [
         ["al bohahal zazozon vowurol.", "al zazozon vowurol."],
         ["zazozon vowurol al bohahal em buwen.", "zazozon al bohahal vowurol em buwen."],

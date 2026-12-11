@@ -177,8 +177,14 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     }
     if (list && !isAny(token, [W, GPlain])) list = false;
     if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
+    if (word.bl && before && hostsLandmark(before)) continue;
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
+}
+
+/** A hook, or the likeness `/w/` word (`wewem`, `wewel`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
+function hostsLandmark(word: LexWord): boolean {
+  return word.family.kind === "hook" || (word.pos === "w" && word.overlay?.kind === "likeness");
 }
 
 /** `/b/` words from `from`, then a `/b/` join. */

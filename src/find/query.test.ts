@@ -256,6 +256,12 @@ describe("parse field keys", () => {
     const locus = { word: classify(parseWord("wuwathuraer"), tables), unit: "", position: 0 };
     assert.ok(matchesTerm(locus, parseTerm("xFamily=sake,locus=ae")));
   });
+
+  it("matches an in-clause hook's job", () => {
+    assert.deepEqual(raws("zazozon vowurol al blohahal.", "job=extraNoun"), ["al"]);
+    assert.deepEqual(raws("zazozon vezuyol bazozon al balazun.", "family=hook,job=clause"), ["al"]);
+    assert.deepEqual(raws("zazozon vowurol al blohahal.", "role=b,job="), ["blohahal"]);
+  });
 });
 
 describe("learner name slot", () => {

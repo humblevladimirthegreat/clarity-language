@@ -13,6 +13,8 @@ export type FoundWord = {
   word: LexWord;
   /** `kind` of the clause unit the word sits in (`np`, `vp`, `h`, `hook`, …), or "" outside one. */
   unit: string;
+  /** `job` of the hook unit the word sits in (hook-jobs.ts: `extraNoun`, `clause`, …), or "" outside one. */
+  job?: string;
   /** Index among the example's whitespace chunks, or -1 when the raw form was not found. */
   position: number;
   /** Walk-order number of the innermost `Clause` node the word sits in; absent (or -1) outside every clause. */
@@ -127,24 +129,24 @@ export function flattenWords(result: unknown, chunks: string[], readings: Readin
   const found: FoundWord[] = [];
   const seen = new Set<object>();
   let clauses = 0;
-  const walk = (node: unknown, unit: string, clause: number): void => {
+  const walk = (node: unknown, unit: string, clause: number, job = ""): void => {
     if (Array.isArray(node)) {
-      for (const child of node) walk(child, unit, clause);
+      for (const child of node) walk(child, unit, clause, job);
       return;
     }
     if (typeof node !== "object" || node === null || seen.has(node)) return;
     seen.add(node);
     if (isLexWord(node)) {
-      found.push({ word: node, unit, position: -1, clause, frames: [] });
+      found.push({ word: node, unit, job, position: -1, clause, frames: [] });
       return;
     }
     for (const [key, child] of Object.entries(node)) {
       if (key === "units" && Array.isArray(child)) {
-        for (const u of child) walk(u, typeof u?.kind === "string" ? u.kind : unit, clause);
+        for (const u of child) walk(u, typeof u?.kind === "string" ? u.kind : unit, clause, u?.kind === "hook" && typeof u.job === "string" ? u.job : "");
       } else if (isClauseNode(key, child) && !seen.has(child as object)) {
         walk(child, unit, clauses++);
       } else {
-        walk(child, unit, clause);
+        walk(child, unit, clause, job);
       }
     }
   };
@@ -290,6 +292,8 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
       return reachValues(item);
     case "unit":
       return [item.unit];
+    case "job":
+      return [item.job ?? ""];
     case "raw":
       return [word.raw];
     case "series":

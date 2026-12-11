@@ -52,7 +52,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
-          { name: "model", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 },
+          { name: "model", slot: { letters: ["b"] }, min: 1, max: 1 },
           { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
         ],
       },
@@ -108,11 +108,8 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "It's the model all the same, because `wewem` comes right before it, so don't read it as a recipient." },
         { anchor: "relations.md#exactly-like", quote: "The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`." },
       ],
-      accept: ["zodozel wewem bohahal gelazem vowurol.", "zodozel wewel badozal gelazem vowurol."],
-      reject: [
-        { text: "zodozel wewem blohahal gelazem vowurol.", rejection: "blNoHost" },
-        { text: "zodozel wewel bladozal gelazem vowurol.", rejection: "blNoHost" },
-      ],
+      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewel bladozal gelazem vowurol."],
+      reject: [],
     },
     // A likeness `/w/` word with no bound `/b/` model right after it (a `gPackage`'s likeness
     // site in enforce-structure.ts runs this row).
