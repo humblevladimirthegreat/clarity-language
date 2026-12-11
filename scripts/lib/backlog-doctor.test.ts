@@ -89,7 +89,7 @@ function depsOf(w: World): DoctorDeps {
     landing: (id) => w.landing.includes(id),
     runnerStep: (id) => w.steps[id] ?? null,
     lastEvent: () => w.last,
-    snapshot: () => w.backed,
+    backedEvent: () => w.backed,
   };
 }
 
@@ -225,7 +225,7 @@ describe("backlog doctor", () => {
     const ahead = clean();
     ahead.backed = 6;
     assert.deepEqual(doctor(ROOT, depsOf(ahead)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- state-log", undefined]]);
-    const unread = { ...depsOf(clean()), snapshot: () => { throw new Error("no cat-file"); } };
+    const unread = { ...depsOf(clean()), backedEvent: () => { throw new Error("no cat-file"); } };
     assert.deepEqual(doctor(ROOT, unread).map((l) => [l.check, l.problem]), [["backup", "the backup could not be read: no cat-file"]]);
   });
 

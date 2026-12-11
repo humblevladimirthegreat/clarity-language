@@ -53,7 +53,7 @@ export type DoctorDeps = {
   landing: (id: string) => boolean;
   runnerStep: (id: string) => RunStep | null;
   lastEvent: () => number;
-  snapshot: () => number | null;
+  backedEvent: () => number | null;
 };
 
 /** The steps of a story's end that come before its merge commit. */
@@ -288,7 +288,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
   const last = ctx.deps.lastEvent();
   let backed: number;
   try {
-    const seq = ctx.deps.snapshot();
+    const seq = ctx.deps.backedEvent();
     if (seq === null) return last === 0 ? [] : line(`the store has ${last} events, and the clone has no backup of it`, "npm run backlog -- backup");
     backed = seq;
   } catch (e) {
@@ -323,7 +323,7 @@ export function doctorDeps(root: Checkout): DoctorDeps {
     landing: (id) => landingLive(root, id),
     runnerStep: (id) => (isRunning(root).running ? (readLock(root)?.steps?.[id] ?? null) : null),
     lastEvent: () => storeFor(root).events().at(-1)?.seq ?? 0,
-    snapshot: () => backedEvent(root),
+    backedEvent: () => backedEvent(root),
   };
 }
 
@@ -334,7 +334,7 @@ export function doctorDeps(root: Checkout): DoctorDeps {
  */
 export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
   // A caller's git reads the backup too, unless it gives the backup's last event itself.
-  const own = deps.git !== undefined && deps.snapshot === undefined ? { snapshot: () => backedEvent(root, { run: deps.git!, input: gitInput }) } : {};
+  const own = deps.git !== undefined && deps.backedEvent === undefined ? { backedEvent: () => backedEvent(root, { run: deps.git!, input: gitInput }) } : {};
   const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...own, ...deps }, tips: new Map() };
   const { stories, epics } = ctx.deps.records();
   const watchers = ctx.deps.watchers();
