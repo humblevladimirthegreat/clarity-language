@@ -6,7 +6,6 @@
  * gloss; all three import the generated file, since the reader is bundled for the docs site and may not load a CSV.
  * Keys are sorted, so the output depends only on the rows.
  */
-import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords, type ClosedWordRow } from "../src/closed-words.ts";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.ts";
+import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { readData } from "../src/repo-paths.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
