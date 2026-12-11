@@ -1685,3 +1685,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - phase-owners 2026-12-10: no verdict, mean ratio 4.69 over 8 spans in 5 phases (`token-report --session` on its six owner sessions; the store holds no run for it), against 2.5
+
+### OPT-065 Nudge a phase owner's lookup chains into one turn
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `b6335c93f`, `tips-from_simplify-clause-words-reach-and-seams.md` #1
+- **Cause:** in `simplify-clause-words-reach-and-seams` the phase owner made four chains of four turns in a row, each one small lookup that used no earlier result, about 190k weighted tokens (13% of the run) at a context of 36k to 121k; batched, about 50k
+- **Change:** `scripts/hooks/context-threshold.mjs`: at the third turn in a row in which a phase owner made one small Bash, Read or Grep lookup, it adds a once-per-session `additionalContext` to issue independent lookups in one turn, and logs the fire as `lookup-chain`
+- **Expected:** about 100k to 160k weighted tokens per phase whose owner maps its work in chains
+- **Watch:** phase owners the `lookup-chain` hook fired for: whether their later lookups come in parallel calls or chained commands, and how many weighted tokens their later one-lookup chains still cost
+- **Harm:** an owner that batches lookups that depend on each other and redoes them, or that the nudge makes halt or hand off early
+- **Probe:** `hook lookup-chain`
+- **Status:** trial
+- **Runs:**
