@@ -33,7 +33,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
 import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
-import { refillFront } from "./backlog-standing.ts";
+import { refillFileFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 let root: MainCheckout;
@@ -330,7 +330,7 @@ describe("backlog: readiness", () => {
 
   it("counts a refill story's standing epic's `### Definition of Done` under `## Refill` as its Done list", () => {
     const standing = (done: string): [string, string] => epic("opt.md", `**Priority:** 1\n**Standing:** stories 5\n\n## Refill\n\nWrite stories.\n${done}`);
-    const refill = (id: string): Story => ({ ...refillFront("opt.md"), id: storyId(id), priority: 1, body: "Refill opt.md.\n\n**Design authority:** none\n" });
+    const refill = (id: string): Story => ({ ...refillFileFront("opt.md"), status: "todo", id: storyId(id), priority: 1, body: "Refill opt.md.\n\n**Design authority:** none\n" });
     let b = checkout([refill("opt-refill-2026-12-05")], [standing("\n### Definition of Done\n\n- The stories for `{story}` are written.\n")]);
     assert.deepEqual(blocksOf(b, "opt-refill-2026-12-05"), []);
     cleanup();
