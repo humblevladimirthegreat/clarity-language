@@ -1,0 +1,702 @@
+{
+  "docs/grammar/.vitepress/composables/useClassifyTables.ts": {
+    "catch-all": 1
+  },
+  "docs/grammar/.vitepress/composables/useLearnerName.ts": {
+    "catch-all": 2
+  },
+  "scripts/backlog.ts": {
+    "catch-all": 5
+  },
+  "scripts/cheat-sheet-blocks.ts": {
+    "catch-all": 1
+  },
+  "scripts/checkpoint-pack.mjs": {
+    "catch-all": 1
+  },
+  "scripts/conduct.ts": {
+    "catch-all": 1
+  },
+  "scripts/engine-diff.ts": {
+    "catch-all": 3
+  },
+  "scripts/english-helper-eval.ts": {
+    "catch-all": 4,
+    "literal-default": 1
+  },
+  "scripts/english-helper-recall.ts": {
+    "catch-all": 1
+  },
+  "scripts/english-helper-wordnet.ts": {
+    "literal-default": 1
+  },
+  "scripts/fold-run-state.ts": {
+    "catch-all": 2
+  },
+  "scripts/free-english-diff-guard.ts": {
+    "catch-all": 1
+  },
+  "scripts/free-english-review.ts": {
+    "catch-all": 1
+  },
+  "scripts/grammar-check.ts": {
+    "catch-all": 2
+  },
+  "scripts/grammar-sets.ts": {
+    "catch-all": 1
+  },
+  "scripts/hooks/context-threshold.mjs": {
+    "catch-all": 1
+  },
+  "scripts/hooks/count-calls.mjs": {
+    "catch-all": 4
+  },
+  "scripts/hooks/deny-run-queue.mjs": {
+    "catch-all": 1
+  },
+  "scripts/hooks/diagnose-background.mjs": {
+    "catch-all": 3
+  },
+  "scripts/hooks/fire-log.mjs": {
+    "catch-all": 1
+  },
+  "scripts/hooks/guard-long-output.mjs": {
+    "catch-all": 2
+  },
+  "scripts/hooks/nudge-read-before-edit.mjs": {
+    "catch-all": 1
+  },
+  "scripts/hooks/procedure-at-edit.mjs": {
+    "catch-all": 2
+  },
+  "scripts/lib/backlog-commands.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/backlog-doctor.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/backlog-files.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/backlog-legacy.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/backlog-migrate.ts": {
+    "catch-all": 5
+  },
+  "scripts/lib/backlog-refine.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/backlog-schemas.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/backlog-store-backup.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/backlog-store-branch.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/backlog-store-clone.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/backlog-store-startup.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/changed-scope.ts": {
+    "literal-default": 1
+  },
+  "scripts/lib/claude-cli.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/cluster-size.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/deps.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/doc-reads-preload.cjs": {
+    "catch-all": 3
+  },
+  "scripts/lib/engine-diff-shard.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/folder-tests.ts": {
+    "switch-default": 1
+  },
+  "scripts/lib/full-runs-line.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/handoff-progress.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/heavy-lock.mjs": {
+    "catch-all": 12
+  },
+  "scripts/lib/ledger-probe.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/lexicon-review-runner.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/lexicon-review-subjects.ts": {
+    "literal-default": 1
+  },
+  "scripts/lib/live-log.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/llm-client.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/machine-load-checkouts.ts": {
+    "catch-all": 4
+  },
+  "scripts/lib/machine-load-history.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/machine-load.ts": {
+    "catch-all": 5
+  },
+  "scripts/lib/main-commit.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/meta-docs-identifiers.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/meta-docs-paths.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/meta-docs-retired.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/node-modules-sync.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/page-cache.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/push-main.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/reload-command.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/retro-pack.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-bundled.mjs": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-line.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-queue-dirty.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-queue-doctor.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-queue-life.ts": {
+    "switch-default": 1
+  },
+  "scripts/lib/run-queue-phases.ts": {
+    "catch-all": 5
+  },
+  "scripts/lib/run-queue-planning.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-queue-procs.ts": {
+    "catch-all": 6
+  },
+  "scripts/lib/run-queue-reload.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/run-queue-settings.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-queue-standing.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-story-branch.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-story-claim.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-story-cloud.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-story-deps.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-story-fire.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/run-story-here.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-story-land.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-story-launch.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-story-record.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/run-story-watch.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/run-usage.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/runner-launch.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/runner-lock.ts": {
+    "catch-all": 5
+  },
+  "scripts/lib/runner-status.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/script-specs.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/session-agents.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/shared-store.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/test-files.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/test-shards.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/token-report-clusters.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/token-report-parse.ts": {
+    "catch-all": 5
+  },
+  "scripts/lib/token-report-retro.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/token-report-session-cost.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/token-report-story.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/unit-baseline.ts": {
+    "catch-all": 2
+  },
+  "scripts/lib/unit-cap.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/usage-latest.ts": {
+    "catch-all": 3
+  },
+  "scripts/lib/usage-window-deltas.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/verify-snapshot.ts": {
+    "catch-all": 1
+  },
+  "scripts/lib/verify.ts": {
+    "catch-all": 1
+  },
+  "scripts/lint-cheat-sheets.ts": {
+    "catch-all": 1
+  },
+  "scripts/lint-md-balance.mjs": {
+    "catch-all": 1
+  },
+  "scripts/llm-eval.ts": {
+    "catch-all": 1,
+    "literal-default": 2
+  },
+  "scripts/machine-load.ts": {
+    "catch-all": 1
+  },
+  "scripts/merge-drivers/sidebar.ts": {
+    "catch-all": 1
+  },
+  "scripts/optimization-ledger.ts": {
+    "catch-all": 3
+  },
+  "scripts/optimize.ts": {
+    "catch-all": 2
+  },
+  "scripts/parse-snapshot.ts": {
+    "catch-all": 2
+  },
+  "scripts/phase5-metaphor-assign.ts": {
+    "catch-all": 1
+  },
+  "scripts/realize.ts": {
+    "catch-all": 2
+  },
+  "scripts/rejection-of.ts": {
+    "catch-all": 1
+  },
+  "scripts/release.ts": {
+    "catch-all": 1
+  },
+  "scripts/rename-language.ts": {
+    "catch-all": 1
+  },
+  "scripts/retie-docs.ts": {
+    "catch-all": 3
+  },
+  "scripts/run-queue.ts": {
+    "catch-all": 3
+  },
+  "scripts/run-stats.ts": {
+    "catch-all": 2
+  },
+  "scripts/run-story.ts": {
+    "catch-all": 1
+  },
+  "scripts/runner-ui.ts": {
+    "catch-all": 5
+  },
+  "scripts/runner-ui/backlog-panel.ts": {
+    "catch-all": 4
+  },
+  "scripts/runner-ui/page.ts": {
+    "catch-all": 1
+  },
+  "scripts/runner-ui/server.ts": {
+    "catch-all": 3
+  },
+  "scripts/statusline.mjs": {
+    "catch-all": 2
+  },
+  "scripts/test.mjs": {
+    "catch-all": 2
+  },
+  "scripts/token-report.mjs": {
+    "catch-all": 2
+  },
+  "src/agent/ageben.ts": {
+    "catch-all": 3
+  },
+  "src/assert.ts": {
+    "catch-all": 1
+  },
+  "src/claritish-editor/data.ts": {
+    "catch-all": 6
+  },
+  "src/digit-pegs.ts": {
+    "literal-default": 1
+  },
+  "src/english-helper/analyze.ts": {
+    "literal-default": 1
+  },
+  "src/english-helper/browser.ts": {
+    "catch-all": 1
+  },
+  "src/english-helper/coverage.ts": {
+    "catch-all": 1,
+    "switch-default": 1
+  },
+  "src/english-helper/llm-prompt.ts": {
+    "switch-default": 1
+  },
+  "src/english-helper/load.ts": {
+    "catch-all": 1
+  },
+  "src/english-helper/verify.ts": {
+    "catch-all": 2,
+    "switch-default": 1
+  },
+  "src/find/english.ts": {
+    "catch-all": 1
+  },
+  "src/find/examples.ts": {
+    "catch-all": 2
+  },
+  "src/find/rev-parser.ts": {
+    "catch-all": 1
+  },
+  "src/find/walk.ts": {
+    "catch-all": 1
+  },
+  "src/find/worker.ts": {
+    "catch-all": 1
+  },
+  "src/flashcards-claritish.ts": {
+    "catch-all": 1
+  },
+  "src/flashcards-examples.ts": {
+    "catch-all": 1
+  },
+  "src/flashcards-letters.ts": {
+    "literal-default": 5
+  },
+  "src/flashcards.ts": {
+    "catch-all": 1
+  },
+  "src/game/build.ts": {
+    "catch-all": 2
+  },
+  "src/game/engine.ts": {
+    "catch-all": 7
+  },
+  "src/game/host.ts": {
+    "switch-default": 2
+  },
+  "src/game/lint.ts": {
+    "catch-all": 3
+  },
+  "src/game/recast.ts": {
+    "catch-all": 1
+  },
+  "src/game/voice.ts": {
+    "catch-all": 1
+  },
+  "src/grammar/check-word-shape.ts": {
+    "catch-all": 2
+  },
+  "src/grammar/check.ts": {
+    "catch-all": 4,
+    "literal-default": 2
+  },
+  "src/grammar/expand.ts": {
+    "literal-default": 1
+  },
+  "src/grammar/render.ts": {
+    "literal-default": 1
+  },
+  "src/interpret/accounting-walk.ts": {
+    "catch-all": 1
+  },
+  "src/interpret/cli-view.ts": {
+    "catch-all": 2
+  },
+  "src/interpret/cli.ts": {
+    "catch-all": 2
+  },
+  "src/interpret/equal.ts": {
+    "catch-all": 2
+  },
+  "src/interpret/labels.ts": {
+    "switch-default": 1
+  },
+  "src/interpret/log.ts": {
+    "catch-all": 1
+  },
+  "src/interpret/probe.ts": {
+    "catch-all": 2
+  },
+  "src/interpret/read-context.ts": {
+    "switch-default": 1
+  },
+  "src/interpret/read-terms.ts": {
+    "catch-all": 1
+  },
+  "src/interpret/read.ts": {
+    "switch-default": 2
+  },
+  "src/interpret/reply.ts": {
+    "catch-all": 5
+  },
+  "src/interpret/run.ts": {
+    "catch-all": 1
+  },
+  "src/interpret/solve-clingo.ts": {
+    "catch-all": 1
+  },
+  "src/interpret/solve.ts": {
+    "switch-default": 1
+  },
+  "src/interpret/tones.ts": {
+    "switch-default": 1
+  },
+  "src/interpret/view-spell.ts": {
+    "catch-all": 1
+  },
+  "src/lexicon-place.ts": {
+    "catch-all": 1
+  },
+  "src/lint/ageben-docs.ts": {
+    "catch-all": 7
+  },
+  "src/lint/free-english.ts": {
+    "catch-all": 1
+  },
+  "src/lint/grammar-literals.ts": {
+    "catch-all": 1
+  },
+  "src/lint/number-speech-docs.ts": {
+    "catch-all": 2,
+    "literal-default": 1
+  },
+  "src/lint/practice-item-rules.ts": {
+    "catch-all": 1,
+    "switch-default": 1
+  },
+  "src/lint/prose-style.ts": {
+    "literal-default": 2
+  },
+  "src/lint/retie-format.ts": {
+    "catch-all": 1
+  },
+  "src/lint/template-trace.ts": {
+    "catch-all": 1
+  },
+  "src/lint/terminology-docs.ts": {
+    "catch-all": 1
+  },
+  "src/lint/word-order.ts": {
+    "catch-all": 1
+  },
+  "src/mind-map/build.ts": {
+    "switch-default": 2
+  },
+  "src/mind-map/cli.ts": {
+    "catch-all": 1
+  },
+  "src/mind-map/map.ts": {
+    "catch-all": 1
+  },
+  "src/parse/ambiguity.ts": {
+    "catch-all": 1
+  },
+  "src/parse/classify.ts": {
+    "switch-default": 1
+  },
+  "src/parse/cli-report.ts": {
+    "catch-all": 2
+  },
+  "src/parse/cli.ts": {
+    "catch-all": 2
+  },
+  "src/parse/context-report.ts": {
+    "catch-all": 1
+  },
+  "src/parse/enforce-rows.ts": {
+    "literal-default": 1
+  },
+  "src/parse/gloss-assemble.ts": {
+    "catch-all": 1
+  },
+  "src/parse/gloss-doc-misses.ts": {
+    "catch-all": 2
+  },
+  "src/parse/gloss-inverse.ts": {
+    "catch-all": 2
+  },
+  "src/parse/gloss-structure.ts": {
+    "switch-default": 1
+  },
+  "src/parse/hook-jobs.ts": {
+    "switch-default": 1
+  },
+  "src/parse/inspect.ts": {
+    "catch-all": 3,
+    "switch-default": 1
+  },
+  "src/parse/llm-examples.ts": {
+    "catch-all": 1
+  },
+  "src/parse/morph-gloss-blocks.ts": {
+    "catch-all": 2
+  },
+  "src/parse/morph-gloss-labels.ts": {
+    "switch-default": 1,
+    "literal-default": 5
+  },
+  "src/parse/morph-gloss-tables.ts": {
+    "literal-default": 5
+  },
+  "src/parse/morph-gloss.ts": {
+    "catch-all": 1,
+    "switch-default": 1,
+    "literal-default": 4
+  },
+  "src/parse/slot-match.ts": {
+    "literal-default": 1
+  },
+  "src/parse/unknown-words.ts": {
+    "catch-all": 1
+  },
+  "src/parse/word-shape.ts": {
+    "switch-default": 1
+  },
+  "src/parse/word.ts": {
+    "catch-all": 2
+  },
+  "src/pegs/cli.ts": {
+    "catch-all": 1
+  },
+  "src/realize/numbers.ts": {
+    "catch-all": 2,
+    "literal-default": 1
+  },
+  "src/realize/realize.ts": {
+    "catch-all": 2
+  },
+  "src/realize/terms-literal.ts": {
+    "catch-all": 1
+  },
+  "src/regloss.ts": {
+    "catch-all": 2
+  },
+  "src/retie/binds.ts": {
+    "catch-all": 1
+  },
+  "src/retie/derived.ts": {
+    "catch-all": 1
+  },
+  "src/retie/drift.ts": {
+    "catch-all": 4
+  },
+  "src/retie/follow.ts": {
+    "catch-all": 2
+  },
+  "src/retie/initials.ts": {
+    "catch-all": 2
+  },
+  "src/retie/markdown.ts": {
+    "catch-all": 1
+  },
+  "src/retie/rebuild.ts": {
+    "catch-all": 1
+  },
+  "src/retie/source.ts": {
+    "catch-all": 4
+  },
+  "src/retie/unreadable.ts": {
+    "catch-all": 1
+  },
+  "src/retie/verify.ts": {
+    "catch-all": 1
+  },
+  "src/round-trip/corpus.ts": {
+    "catch-all": 2
+  },
+  "src/round-trip/prefer-witnesses.ts": {
+    "catch-all": 1
+  },
+  "src/round-trip/round-trip.ts": {
+    "catch-all": 1
+  },
+  "src/round-trip/variants.ts": {
+    "catch-all": 3
+  },
+  "src/spec/ir.ts": {
+    "catch-all": 4
+  },
+  "src/tmp-paths.ts": {
+    "catch-all": 1
+  },
+  "src/tts/plan.ts": {
+    "catch-all": 3,
+    "switch-default": 1
+  },
+  "src/tts/spans.ts": {
+    "catch-all": 1
+  }
+}

@@ -1407,6 +1407,10 @@
       "docs/grammar/"
     ]
   },
+  "scripts/lint-fallbacks.test.ts": {
+    "hash": "1938d831321d",
+    "reads": []
+  },
   "scripts/lint-forward-links.test.ts": {
     "hash": "e44ab7a1cb5a",
     "reads": [
