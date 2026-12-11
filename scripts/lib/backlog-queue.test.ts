@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, pickStory, queueAhead, underWayNow } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, fillSlots, nextUp, pickStory, queueAhead, underWayNow } from "./backlog-queue.ts";
 import { type Backlog as B, explainNext, next } from "./backlog.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
@@ -207,6 +207,14 @@ describe("queueAhead", () => {
     const queue = (states: Record<string, BlockedState>) => queueAhead(of(a, b, ready("c", 2)), 2, [a], ctx(1, null, states)).picks.map((p) => p.story.id);
     assert.deepEqual(queue({}), ["b", "c"]);
     assert.deepEqual(queue({ a: stopped() }), ["c"]);
+  });
+
+  it("nextUp passes over a story after one under way, and one after that, for the next that waits on none", () => {
+    const a = ready("a", 1, false, true);
+    const b = { ...ready("b", 1), after: [storyId("a")] };
+    const c = { ...ready("c", 2), after: [storyId("b")] };
+    const { pick, passed } = nextUp(of(a, b, c, ready("d", 3)), [a], ctx());
+    assert.deepEqual([pick?.story.id, passed.map((p) => `${p.story.id}<${p.by}`)], ["d", ["b<a", "c<b"]]);
   });
 
   it("gives the result that found none ready", () => {

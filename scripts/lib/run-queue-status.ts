@@ -10,7 +10,7 @@ import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
-import { pickSettings, queueAhead, underWayStories } from "./backlog-queue.ts";
+import { nextUp as nextStory, pickSettings, underWayStories } from "./backlog-queue.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -256,14 +256,14 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
 }
 
 /**
- * The story the runner takes up once the stories under way finish, as `next` names it: the first of `queueAhead`'s
- * list after every story under way (`underWayStories`, with no runner lock, since the backlog view reads none), so it
- * is the runner's own pick (`pickStory`) under the settings file's `parallel` and `prioritize`. Null when none would be
- * ready.
+ * The story the runner takes up once the stories under way finish, as `next` names it (`nextUp` in backlog-queue.ts):
+ * the first of `queueAhead`'s list after every story under way (`underWayStories`, with no runner lock, since the
+ * backlog view reads none) that waits on none of them through `after`, so it is the runner's own pick (`pickStory`)
+ * under the settings file's `parallel` and `prioritize`. Null when none would be ready.
  */
 function nextUp(backlog: Backlog, reads: StoreReads): string | null {
   const stateOf = (s: Story) => reads.stateOf(s.id);
-  return queueAhead(backlog, 1, underWayStories(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root) }).picks[0]?.story.id ?? null;
+  return nextStory(backlog, underWayStories(backlog, [], stateOf), { stateOf, ...pickSettings(backlog.root) }).pick?.story.id ?? null;
 }
 
 /** Whether a story with `status` is under way: `running` or `finishing`. */

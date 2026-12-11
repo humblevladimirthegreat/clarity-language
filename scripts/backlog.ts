@@ -27,7 +27,7 @@ import { CLOUD_OWNED, type Command, HERE_OWNED } from "./lib/backlog-commands.ts
 import { loadFiles, readEpicFile, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
 import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
-import { allUnderWay, fillSlots, isRefillPick, type PickContext, pickSettings, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { allUnderWay, fillSlots, isRefillPick, nextUp, type PickContext, pickSettings, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
 import { type Who, WHOS } from "./lib/backlog-record.ts";
@@ -551,18 +551,21 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
 
 /**
  * `next`: the story the runner takes up once the stories under way finish, the first of `next --count`'s list
- * (`queueAhead`), so it is the runner's own pick (`pickStory`). `--explain` prints the walk that chose it.
+ * (`queueAhead`) that waits through `after` on no story under way (`nextUp`), so it is the runner's own pick
+ * (`pickStory`). `--explain` prints the walk that chose it, then each story passed over for a story under way.
  */
 function nextLines(backlog: Backlog, explain: boolean): string[] {
-  const { picks, none } = queueAhead(backlog, 1, underWayAt(backlog).all, pickContext(backlog));
-  const pick = picks[0];
+  const { pick, passed, none } = nextUp(backlog, underWayAt(backlog).all, pickContext(backlog));
   const open = backlog.stories.some((s) => s.status !== "done");
+  const over = explain ? passed.map((p) => `passed over ${p.story.id}: after ${p.by}, still under way`) : [];
   if (pick?.kind === "story") {
-    if (!explain || pick.result === null) return [pickText(pick)];
-    return [...explainNext(pick.result).split("\n"), ...(pick.result.why ? [pick.result.why] : [])];
+    if (!explain) return [pickText(pick)];
+    if (pick.result === null) return [...over, pickText(pick)];
+    return [...over, ...explainNext(pick.result).split("\n"), ...(pick.result.why ? [pick.result.why] : [])];
   }
+  if (explain && !none) return [...over, "no story is ready"];
   // With nothing open, `--explain` still lists the epics with no priority, standing ones included.
-  if (explain && none) return explainNext(none).split("\n").map((l, i) => (i === 0 && !open && l === "no story is ready" ? "no story is open" : l));
+  if (explain && none) return [...over, ...explainNext(none).split("\n").map((l, i) => (i === 0 && !open && l === "no story is ready" ? "no story is open" : l))];
   return [open ? "no story is ready (`next --explain` says why)" : "no story is open"];
 }
 

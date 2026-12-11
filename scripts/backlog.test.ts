@@ -260,16 +260,19 @@ describe("backlog: next, ready, show", () => {
     assert.match(cli("next", "--count", "1", "--explain").lines.join("\n"), /^under way: a \(e\.md, p1\)\n1\. b \(e\.md, p1\)\n {4}epic e\.md \(p1\): 2 open/);
   });
 
-  it("names one story as next in `next`, `next --count 1` and the runner UI, `prioritize` and the stories under way counted", () => {
-    // `d` waits for `a`, under way; once `a` finishes, `prioritize` largest takes `d` (size 4) before the smaller `b`.
-    checkout([story("a", { status: "running", size: 3 }), story("b", { size: 1 }), story("d", { after: ["a"], size: 4 }), lone("c", { priority: 5, size: 3 })]);
+  it("names one story as next in `next` and the runner UI, `prioritize` counted, never one after a story under way", () => {
+    // `e` waits for `a`, under way, so no view names it, though `prioritize` largest would take it (size 5) first;
+    // `prioritize` largest takes `d` (size 4) before the smaller `b`.
+    checkout([story("a", { status: "running", size: 3 }), story("b", { size: 1 }), story("d", { size: 4 }), story("e", { after: ["a"], size: 5 }), lone("c", { priority: 5, size: 3 })]);
     const views = () => [cli("next").lines[0], cli("next", "--count", "1").lines.at(-1), backlogView(loadBacklog(root, new Date()), join(root, "no-ledger.md")).nextUp];
     assert.deepEqual(views(), ["b (e.md, p1)", "1. b (e.md, p1)", "b"]);
     const settings = join(root, "tmp/state/queues/runner.settings.json");
     mkdirSync(join(settings, ".."), { recursive: true });
     writeFileSync(settings, JSON.stringify({ stories: 1, prioritize: "largest" }));
-    assert.deepEqual(views(), ["d (e.md, p1)", "1. d (e.md, p1)", "d"]);
+    // `--count` forecasts with `a` merged, so `e` heads it.
+    assert.deepEqual(views(), ["d (e.md, p1)", "1. e (e.md, p1)", "d"]);
     assert.match(cli("next", "--explain").lines.join("\n"), /prioritize largest: taking d \(size 4\) before b \(size 1\)/);
+    assert.equal(cli("next", "--explain").lines[0], "passed over e: after a, still under way");
   });
 
   it("shows what each runner slot holds or would start, with the slot checks", () => {

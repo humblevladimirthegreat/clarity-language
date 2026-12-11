@@ -263,7 +263,7 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
 
 /** What the `next` badge and card say on hover. */
 const NEXT_TITLE =
-  "The story the runner takes up once the stories under way finish, counting the stories they unblock, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
+  "The story the runner takes up once the stories under way finish, never one that waits on a story still under way, as npm run backlog -- next names it; with a slot free now, the runner may start another sooner (npm run backlog -- next --slots)";
 
 /** The `next` badge of the story the runner takes up once the stories under way finish (`BacklogView.nextUp`). */
 export function nextBadge(): HTMLSpanElement {

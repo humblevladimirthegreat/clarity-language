@@ -297,6 +297,30 @@ export function queueAhead(backlog: Backlog, count: number, taken: readonly Stor
   return { picks, none: null };
 }
 
+/** `nextUp`'s pick, null with none; each story `queueAhead` put before it and `nextUp` passed over, with the story under way it waits on; and the result that found none ready. */
+export type NextUp = { pick: QueuePick | null; passed: { story: Story; by: string }[]; none: RankedNext | null };
+
+/**
+ * The story to flag as next (`next`, the runner UI's **next** badge): `queueAhead`'s first pick after `underWay` whose
+ * `after` names no story still under way, nor one passed over for that. Several runners (another clone's, a cloud
+ * session, an interactive claim) may hold the stories under way, and none of them merges on this runner's schedule, so a
+ * story that waits on one is never named next: the slots count the stories under way as finished, `after` does not.
+ */
+export function nextUp(backlog: Backlog, underWay: readonly Story[], ctx: Omit<PickContext, "busy">): NextUp {
+  // Room for every open story, and one pick with none open, so the result that found none comes back.
+  const open = backlog.stories.filter((s) => s.status !== "done").length;
+  const { picks, none } = queueAhead(backlog, Math.max(open, 1), underWay, ctx);
+  const waits = new Set<string>(underWay.map((s) => s.id));
+  const passed: NextUp["passed"] = [];
+  for (const pick of picks) {
+    const by = pick.story.after.find((id) => waits.has(id));
+    if (by === undefined) return { pick, passed, none: null };
+    waits.add(pick.story.id);
+    passed.push({ story: pick.story, by });
+  }
+  return { pick: null, passed, none };
+}
+
 /**
  * The stories a forecast counts as finishing before its first pick: every story under way at `root` as `underWayNow`
  * counts them with the runner's lock `lockStories` (in a slot, waiting off one, in the cloud, or claimed here). `queueAhead` leaves

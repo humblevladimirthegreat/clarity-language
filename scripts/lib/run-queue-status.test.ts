@@ -262,11 +262,11 @@ describe("run-queue status", () => {
     assert.equal(backlogView(checkout(), noLedger()).nextUp, "z");
   });
 
-  it("counts a story `after` one under way as unblocked in `nextUp`, but not after a stopped or parked one", () => {
+  it("never names a story `after` one under way in `nextUp`, nor one after a stopped or parked one", () => {
     checkout();
     put(lone("z", { status: "done" }));
     put(story("a", { status: "running" }), PLAN);
-    assert.equal(backlogView(load(), noLedger()).nextUp, "b");
+    assert.equal(backlogView(load(), noLedger()).nextUp, null);
     setState("a", { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
     assert.equal(backlogView(load(), noLedger()).nextUp, null);
     setState("a", PLAN);
