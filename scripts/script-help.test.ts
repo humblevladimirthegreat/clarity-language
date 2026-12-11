@@ -1,8 +1,9 @@
 // The help test (docs/meta/code-layout.md#script-arguments): every package.json script but the five that are not
-// repo CLIs reads its arguments with defineCli, and answers `--help` with exit 0 and a help text naming each flag of
-// its spec, writes no file in the repo, and answers within the time limit. The scripts run side by side, as npm
-// would run them but without npm's own start-up; scripts/lib/no-write-guard.mjs refuses and logs any write under the
-// repo root.
+// repo CLIs reads its arguments with defineCli, and answers `--help` with exit 0 within the time limit, writing no
+// file in the repo. That shows nothing the script loads does work before defineCli reads the line; what the help
+// says, and `<command> --help`, are the helper's, which src/define-cli.test.ts covers. The scripts run side by side,
+// as npm would run them but without npm's own start-up; scripts/lib/no-write-guard.mjs refuses and logs any write
+// under the repo root.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -18,16 +19,8 @@ import { scriptEntries } from "./lib/script-specs.js";
 /** The commands that are not repo CLIs: third-party tools and a test runner (the epic's non-goals). */
 const NOT_REPO_CLIS = new Set(["generate:word", "dev", "typecheck", "docs:preview", "metaphor-assign-test"]);
 
-/** How long one `--help` may take, start-up included, on a machine busy with the rest of the test run. */
-const LIMIT_MS = 8000;
-
-/** How many of one script's `<command> --help` runs go side by side. */
-const COMMANDS_AT_ONCE = 4;
-
-interface SpecJson {
-  flags?: Record<string, unknown>;
-  commands?: Record<string, SpecJson>;
-}
+/** How long one `--help` may take, start-up included, on a machine busy with the rest of the test run: a hang, not a slow start. */
+const LIMIT_MS = 15000;
 
 const { scripts, read } = loadCommandInputs(REPO_ROOT);
 /** Every script but the non-goals, each with whether its entry (for a bundled CLI, its `src/<name>/cli.ts`) reads its arguments with defineCli. */
@@ -88,10 +81,6 @@ function checkHelp(label: string, ran: Ran): void {
   assert.ok(ran.ms < LIMIT_MS, `${label} took ${ran.ms} ms, over the ${LIMIT_MS} ms limit`);
 }
 
-function checkFlags(label: string, text: string, spec: SpecJson): void {
-  for (const flag of Object.keys(spec.flags ?? {})) assert.match(text, new RegExp(`--${flag}(?![\\w-])`), `${label} does not name --${flag}`);
-}
-
 describe("every script answers --help", { concurrency: Math.max(2, Math.floor(availableParallelism() / 2)) }, () => {
   after(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -105,22 +94,7 @@ describe("every script answers --help", { concurrency: Math.max(2, Math.floor(av
 
   for (const [name, value] of covered) {
     it(name, async () => {
-      const [help, json] = await Promise.all([runScript(name, value, ["--help"]), runScript(name, value, ["--help=json"])]);
-      checkHelp(`npm run ${name} -- --help`, help);
-      checkHelp(`npm run ${name} -- --help=json`, json);
-      const spec = JSON.parse(json.stdout) as SpecJson;
-      checkFlags(`npm run ${name} -- --help`, help.stdout, spec);
-      const commands = Object.entries(spec.commands ?? {});
-      for (const [command] of commands) assert.match(help.stdout, new RegExp(`^ +${command} `, "m"), `npm run ${name} -- --help does not list ${command}`);
-      // A few commands at a time: a script with many (backlog has 21) started all at once loads its imports 21 times side by side and runs past the limit on a busy machine.
-      const runs: Ran[] = [];
-      for (let i = 0; i < commands.length; i += COMMANDS_AT_ONCE) {
-        runs.push(...(await Promise.all(commands.slice(i, i + COMMANDS_AT_ONCE).map(([command]) => runScript(name, value, [command, "--help"])))));
-      }
-      commands.forEach(([command, sub], i) => {
-        checkHelp(`npm run ${name} -- ${command} --help`, runs[i]!);
-        checkFlags(`npm run ${name} -- ${command} --help`, runs[i]!.stdout, sub);
-      });
+      checkHelp(`npm run ${name} -- --help`, await runScript(name, value, ["--help"]));
       assert.equal(writes(name), "", `npm run ${name} wrote under the repo during --help (pid, call, path):\n${writes(name)}`);
     });
   }
