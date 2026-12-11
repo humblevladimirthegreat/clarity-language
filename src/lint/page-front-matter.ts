@@ -1,6 +1,6 @@
 /**
  * Grammar-page front matter, read and written with the `yaml` library, so a page reads here as VitePress reads it
- * (docs/meta/grammar-docs.md#page-front-matter). Editor keys (`checkpoint`, `movedFrom`) sit beside `band`; the edits
+ * (docs/meta/grammar-docs.md#page-skeleton). Editor keys (`checkpoint`, `movedFrom`) sit beside `band`; the edits
  * go through the library's document API, which keeps the other keys and comments as written.
  */
 import { parse, parseDocument, type Document } from "yaml";
