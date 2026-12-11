@@ -19,14 +19,15 @@
  * - `node`, `python` or `python3` with no script (bare, or `-`);
  * - one of the filters above whose only file operand is an unquoted `$var`, which zsh drops when it is empty.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
- * error lets the call run.
+ * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
+ * A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { maskCommand } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** Arithmetic `((…))` and `$((…))`, one level of inner parentheses, where `<<` is a shift. */
 const ARITHMETIC = /\$?\(\([^()]*(?:\([^()]*\)[^()]*)*\)\)/g;
@@ -196,7 +197,7 @@ export const reason = ({ statement, why }) =>
   "or drop it; the heredoc itself is fine.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     const found = typeof command === "string" ? stdinReader(command) : null;
@@ -212,8 +213,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         }),
       );
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }

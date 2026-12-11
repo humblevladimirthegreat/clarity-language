@@ -15,7 +15,7 @@
  * (`npm run -s procedure`) in its place.
  *
  * Exit 2 with a message on stderr blocks the call and shows the message to the model; exit 0 lets
- * it run. Any internal error lets the call run.
+ * it run. A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
@@ -23,6 +23,7 @@ import { pathToFileURL } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg } from "./guard-long-output.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
 const EXEMPT = new Set(["style-editor", "phase-owner"]);
@@ -51,12 +52,7 @@ export function refusal(toolInput, agentType, cwd, root) {
 }
 
 function main() {
-  let input;
-  try {
-    input = JSON.parse(readFileSync(0, "utf8"));
-  } catch {
-    process.exit(0);
-  }
+  const input = JSON.parse(readFileSync(0, "utf8"));
   const root = process.env.CLAUDE_PROJECT_DIR || input?.cwd || process.cwd();
   const message = refusal(input?.tool_input, input?.agent_type, input?.cwd || root, root);
   if (!message) process.exit(0);
@@ -66,9 +62,5 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch {
-    process.exit(0);
-  }
+  failClosed(main);
 }

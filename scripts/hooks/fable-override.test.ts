@@ -44,11 +44,17 @@ describe("fable-override", () => {
     }
   });
 
-  it("exits 0 with nothing printed on malformed stdin", () => {
-    for (const stdin of ["", "not json", "{", "null", JSON.stringify({ tool_input: null })]) {
+  it("prints nothing for input with no tool input, and blocks the call on stdin that is not JSON", () => {
+    for (const stdin of ["null", JSON.stringify({ tool_input: null })]) {
       const res = run(stdin, "1");
       assert.equal(res.status, 0, stdin);
       assert.equal(res.stdout, "", stdin);
+    }
+    for (const stdin of ["", "not json", "{"]) {
+      const res = run(stdin, "1");
+      assert.equal(res.status, 2, stdin);
+      assert.equal(res.stdout, "", stdin);
+      assert.match(res.stderr, /the fable-override hook .* crashed[^]*SyntaxError/, stdin);
     }
   });
 });

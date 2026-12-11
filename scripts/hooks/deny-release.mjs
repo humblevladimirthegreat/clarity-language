@@ -10,14 +10,15 @@
  * destination); and `gh release` other than `list` and `view`. A mention as an argument (`grep "git tag"`, a commit
  * message) passes: the command is split as the shell splits it, by the run-queue hook's `segments`.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
- * error lets the call run.
+ * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
+ * A crash blocks the call (`failClosed`).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { scriptWordIndex, segments, unquote, WRAPPERS } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
+import { failClosed } from "./fail-closed.mjs";
 
 /** `git` options that take the next word as their value. */
 const GIT_VALUE_OPTIONS = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"]);
@@ -75,7 +76,7 @@ export const REASON =
   "`npm run release -- --dry-run` (or `-- --help`) are allowed.";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
+  failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
     const command = input?.tool_input?.command;
     if (typeof command === "string" && releases(command)) {
@@ -90,8 +91,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         }),
       );
     }
-  } catch {
-    // Never block on a hook failure.
-  }
+  });
   process.exit(0);
 }
