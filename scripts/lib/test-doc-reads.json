@@ -302,7 +302,7 @@
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
-    "hash": "3c8a50724d71",
+    "hash": "6d0ae92c90e5",
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
@@ -416,7 +416,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "a43f6ceb6b4e",
+    "hash": "61cc999337bb",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {

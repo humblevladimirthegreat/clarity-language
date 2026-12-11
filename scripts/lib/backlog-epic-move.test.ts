@@ -6,14 +6,10 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { explainNext, loadBacklog, next, type Story } from "./backlog.ts";
-import { CHECKOUT_STEPS, upgradeCheckout } from "./backlog-checkout-steps.ts";
-import { backlogRules } from "./backlog-commands.ts";
 import { moveEpics, withStatus } from "./backlog-epic-move.ts";
 import { EPIC_MOVE_SUBJECT, type StoryFile, writeStoryFile } from "./backlog-files.ts";
-import { createStore, STORE_VERSION, storeVersion } from "./backlog-store.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { prepareStore } from "./backlog-store-startup.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 import { git } from "./run-queue-procs.ts";
 
@@ -122,27 +118,5 @@ describe("the epics' move", () => {
     sh("checkout", "-q", "-b", "run/x");
     assert.throws(() => moveEpics(git, root), /the epics move only on main, and .* is on run\/x/);
     assert.ok(existsSync(join(root, READY, "alpha.md")));
-  });
-
-  it("runs as the checkout step from store version 4, before the store's upgrade, and a failed step leaves the store at 4", () => {
-    assert.equal(STORE_VERSION, 5);
-    assert.deepEqual(upgradeCheckout({ root, git }, 5, 5), [], "no step runs from the code's version");
-    const db = join(root, ".git", "backlog", "store.db");
-    createStore(db, backlogRules, { version: 4, stories: {}, epics: {}, events: [] }, { version: 4 }).close();
-    const deps = (logged: string[]) => ({ log: (line: string) => logged.push(line), migrate: () => assert.fail("a clone with a store is not migrated") });
-
-    write(`${READY}/alpha.md`, `${alpha}More.\n`);
-    const failed: string[] = [];
-    assert.match(prepareStore(root, deps(failed))!, /^the backlog store is at version 4 and this code is at version 5, and the upgrade failed, the store left as it was: the epics are not moved while/);
-    assert.deepEqual([failed, storeVersion(db)], [[], 4]);
-
-    sh("checkout", "--", `${READY}/alpha.md`);
-    const logged: string[] = [];
-    assert.equal(prepareStore(root, { ...deps(logged), checkoutSteps: CHECKOUT_STEPS }), null);
-    assert.equal(storeVersion(db), 5);
-    assert.equal(logged.length, 2);
-    assert.match(logged[0]!, /^moved 3 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
-    assert.match(logged[1]!, /from version 4 to 5$/);
-    assert.ok(existsSync(join(root, ONE, "beta.md")));
   });
 });

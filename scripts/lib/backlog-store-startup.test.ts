@@ -161,6 +161,35 @@ describe("prepareStore", () => {
     assert.equal(storeVersion(db()), NEXT);
   });
 
+  it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
+    // The old layout, built on purpose: an epic in each old folder.
+    const READY = "docs/backlog/epics/ready";
+    const write = (rel: string, text: string): void => {
+      mkdirSync(join(root, rel, ".."), { recursive: true });
+      writeFileSync(join(root, rel), text);
+    };
+    write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n");
+    write("docs/backlog/epics/refining/beta.md", "# Beta\n\n**Status:** REFINING\n");
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "the old layout");
+    assert.equal(STORE_VERSION, 5, "the move is the checkout step from version 4");
+    database(4);
+
+    write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n\nMore.\n");
+    const failed = prepareStore(root, deps());
+    assert.match(failed!, /^the backlog store is at version 4 and this code is at version 5, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.deepEqual([logged, storeVersion(db())], [[], 4]);
+
+    sh("checkout", "--", `${READY}/alpha.md`);
+    assert.equal(prepareStore(root, deps()), null);
+    assert.equal(storeVersion(db()), 5);
+    assert.equal(logged.length, 2);
+    assert.match(logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
+    assert.match(logged[1]!, /from version 4 to 5$/);
+    assert.ok(existsSync(join(root, "docs/backlog/epics/alpha.md")) && existsSync(join(root, "docs/backlog/epics/beta.md")));
+    assert.equal(sh("status", "--porcelain"), "");
+  });
+
   it("returns a line when the upgrade has no step, the store as it was", () => {
     database(STORE_VERSION);
     assert.match(prepareStore(root, deps({ version: NEXT, steps: {} }))!, /, and the upgrade failed, the store left as it was: there is no upgrade step from store version/);
