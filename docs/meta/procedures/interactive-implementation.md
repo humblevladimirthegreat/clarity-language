@@ -14,7 +14,7 @@ How the session the user talks to builds one whole story in its own context, wit
 
 The session works as a phase owner would, but as the owner of a single phase that ends only when the story's Definition of Done holds. Nothing passes from one phase to the next, so these parts of a run are absent: `npm run conduct` and its launch log, phase reports, the handoff check and the gate, the context hook, the phase cap and the ceiling check. The session does not stop when its context grows. It commits each cluster as it closes it, so that a summary of the conversation loses nothing git does not hold. It hands each cluster that shares no file with the rest to a leaf, which keeps that cluster's files out of its context ([leaves and specialists](conducting.md#running-with-subagents)).
 
-The store records no part of the build. Nothing marks the story as under way, and its status stays as it was until the done step records it `done`. So the session itself makes sure that no runner takes the story while it works ([before the take-up](#before-take-up), step 2).
+The build claims the story in the store: `npm run run-story -- <id> --here` gives its record an `interactive` part naming the session ([a claim in an interactive session](cloud-runs.md#a-claim-in-an-interactive-session)). While the claim stands, the runner's pick, `next` and the cloud launch count the story as under way and pass it over, and `--status` shows it. Run the claim's commands from any checkout of the clone; they work on the main checkout's store and worktrees.
 
 The user is present, so a decision that is theirs is asked about at once, with its write-up ([open decisions](conducting.md#open-decisions)). The work that the answer could waste waits for it. Nothing is parked in the store.
 
@@ -23,16 +23,15 @@ The user is present, so a decision that is theirs is asked about at once, with i
 <!-- when: task=build, resume -->
 
 1. **The story.** `npm run backlog -- show <id>` prints the story's record and its blocks. The user's request stands in for a priority, so a story with no priority may be built. For any other block, tell the user and wait for their word before going on: an `after` story not done, an open decision with no **User decision** line, a park, an epic that is not `READY` or whose **Depends on:** has not landed, or no Definition of Done. A story that is done already, or that is in the cloud, is not built.
-2. **The runner.** Read `npm run run-queue -- --status` (the hook lets `--status` through). If a live runner holds the story, stop: the story is the runner's. If a runner is alive and the story is ready, the runner could take it up beside the session and reuse its run worktree. Ask the user to take the story's priority away for the build, or to stop the runner, before you go on.
-3. **The doctor.** Run `npm run backlog -- doctor`, as the runner does at its start. Settle any `stop` line about this story with the user before going on.
+2. **The claim.** Run `npm run run-story -- <id> --here` (on a resumed build, `--here --again`). It refuses (exit 2) a story that is done, in the cloud, claimed already, under way in the runner, or not ready but for its priority; a refill story may be claimed. It runs the doctor and refuses on a `stop` line about the story: settle it with the user, then claim again. It runs the slot checks against every story under way, and when one blocks the claim, it prints each blocking story, grouped by kind (a live run, a stopped or idle story, a held cloud launch, a refill or global story under way), with its state and the step that clears it. Show the user those lines.
+3. **Forcing a claim.** `--here --force "<reason>"` claims past every block but a refill or global story under way, and records the stories and the reason on the claim, where `--status` and the retro see them. Forcing is the user's decision: ask, and pass their reason in their words. A claim never waits for its blockers; a user who wants the story built once they land launches it in the cloud instead.
 
 ## The run worktree and the take-up
 <a id="worktree"></a>
 <!-- when: task=build -->
 
-1. **The worktree.** Make and seed the run worktree as steps 1 and 2 of [running in a worktree](runs.md#running-in-a-worktree) say: branch `run/<id>` at `.claude/worktrees/<id>`. That is the path the runner uses, so `backlog done` and the runner both find it. Then check its packages ([dependency sync](queues.md#dependency-sync)). Skip this step when the session is already on a branch other than `main`, or when the user said to work in `main`. The work then stays in that checkout.
+1. **The worktree.** The claim made and seeded the run worktree on branch `run/<id>` at `.claude/worktrees/<id>`, and synced its packages ([dependency sync](queues.md#dependency-sync)); it keeps a worktree already at that path, commits included, and prints the path. That is the path the runner uses, so `backlog done` and the runner both find it. For a refill story, the claim also did the take-up commit on the run branch: each item a story already quotes removed from the standing epic's **Source:** file ([the loop](queues.md#the-loop), step 2).
 2. **Work from it.** `cd` into the worktree once. The worktree guard refuses only a `cd` into a unit worktree. Give every Read and Edit a path under the worktree, and never edit the main checkout's copy of a file. A leaf's unit worktree is named and placed as step 3 of [running in a worktree](runs.md#running-in-a-worktree) says.
-3. **A refill story.** Remove from its standing epic's **Source:** file each item that a story already quotes, and commit that file alone on the run branch, as the runner's take-up does ([the loop](queues.md#the-loop), step 2). For the follow-ups epic, `npm run backlog -- follow-ups-prune --write` does this. For any other standing epic, remove the items by hand.
 
 ## Building
 <a id="building"></a>
@@ -41,6 +40,7 @@ The user is present, so a decision that is theirs is asked about at once, with i
 First read the phase owner's rules: `sed -n '/^## Rules that hold/,/^## Preflight/p' .claude/agents/phase-owner.md`. Then load [conducting.md](conducting.md) one stage at a time, as its *Stages* list says: `own-phase` at the start (with `resume` on a resumed build), `run-leaf` when a leaf or a specialist would help, `commit` before your first commit, and `settle-decision` when an open decision comes up (`audited-epic` at the start when the epic says **Decisions:** *audited*). Wherever those sections speak of phases or the handoff, these rules apply instead:
 
 - **The work map.** Map the open Done items into clusters as the preflight says. Do not write a handoff: the map is the session's own task list. Before the first edit, ask the user about each decision the story leaves open that is theirs.
+- **The footprint warning.** Once the map is made, run `npm run run-story -- <id> --here --footprint <path…>` with the files the map plans to change. It prints each story under way whose handoff's footprint overlaps them, with the paths, and exits 0 either way. Show any overlap to the user before the first edit; it never blocks the build.
 - **The baseline.** Start `npm run verify -- --baseline --reuse` once, at the start, in the worktree ([quiet verification](conducting.md#quiet-verification)), unless the story is [docs-only](conducting.md#docs-only). The rule against editing before the baseline ends still applies.
 - **Settled decisions.** A decision that its class lets the owner settle is settled as [settling a decision](conducting.md#settling-a-decision) says. Its *Decided by agent* entry goes where a landing phase would move it: onto the epic's **Status:** line, or, for a lone story, into the [agent decisions](backlog.md#agent-decisions) log. It goes in the commit that applies the decision.
 - **No hand-off.** Do not stop at a cluster boundary because the context has grown. Stop only when the Definition of Done holds ([landing](#landing)), when the user stops the build ([stopping with work left](#stopping)), or when a finding changes the story ([stop and alert](conducting.md#stop-and-alert), its *In a session* branch).
@@ -75,15 +75,16 @@ When the user stops the build before the Definition of Done holds, or wants to a
 
 1. **Leave the tree green.** Commit the work that is complete and green. Revert any half-done item or leave it uncommitted, and say which ([stop and alert](conducting.md#stop-and-alert), step 2).
 2. **Write the handoff.** Do steps 2 to 5 at a phase's end ([the handoff](conducting.md#consolidate)): the full verify, the handoff `docs/plans/active/<id>.md` with every section, the follow-ups, `handoff-check`, and the commit on the run branch. Open decisions go under its **Decisions for the user**.
-3. **Keep the worktree** and the branch. Tell the user the branch, the worktree's path, which Done items hold and which clusters are left, and the prompt that resumes the build: *Resume the interactive build of story `id`*.
+3. **Record the stop.** Run `npm run run-story -- <id> --here --stop`. It records what the build cost so far (a `spent` entry on the record and each session's line in `tmp/state/full-runs.jsonl`) and marks the claim stopped. The claim stays, so the runner still passes the story over. When the user hands the story to the runner instead, run `--here --release`: it records the cost the same way and drops the claim, leaving the story at its phase with the handoff on `run/<id>`. The runner UI's **Release** does the same.
+4. **Keep the worktree** and the branch. Tell the user the branch, the worktree's path, which Done items hold and which clusters are left, whether the claim stays, and the prompt that resumes the build: *Resume the interactive build of story `id`*.
 
-The runner can take the story up from there. Its take-up keeps a worktree it finds at that path, commits included, and its first phase owner starts from the handoff's map.
+Once the claim is released, the runner's next pick or a cloud launch carries the story on. The runner's take-up keeps a worktree it finds at that path, commits included, and its first phase owner starts from the handoff's map.
 
 ## Resuming a build
 <a id="resuming"></a>
 <!-- when: task=resume -->
 
-1. Do the checks of [before the take-up](#before-take-up) again.
+1. Do the checks of [before the take-up](#before-take-up) again, claiming with `--here --again`: it takes a stopped claim on from this session, with a fresh reading, and on a released story it makes a new claim.
 2. Rebase `run/<id>` onto `main` in the worktree ([rebasing onto main](conducting.md#rebasing-onto-main)).
 3. Read the handoff ([resuming](conducting.md#resuming)) and build from it as [building](#building) says. Its **Clusters left** and **Open files** are the work map, and its **Facts** stand in for the files it lists as closed.
 4. Land as [landing](#landing) says. The handoff goes in the last commit.

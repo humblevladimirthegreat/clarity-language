@@ -93,6 +93,8 @@ Every merge, the runner's and a landing's, holds `tmp/state/queues/merge.lock` f
 
 A story built in an interactive session ([interactive-implementation.md](interactive-implementation.md)) is claimed the way a launch puts one in the cloud: its record gets an `interactive` part beside the `cloud` one (`scripts/lib/backlog-record.ts`), and a record holds at most one of the two. While the part is there, the session owns the story's run, and every slot check counts the story as under way ([slots](queues.md#slots)); a cloud launch refuses it. When the claim is released, a plain launch starts from the story's local `run/<id>` ([the launch](#the-launch), step 4).
 
+The part names the sessions that built the story. `run-story <id> --here` takes the calling session's id from `RUN_STORY_SESSION`, else from the newest transcript under `~/.claude/projects/<slug>/` of the main checkout. The run-queue hook (`scripts/hooks/deny-run-queue.mjs`) sets the variable: it lets a session's `run-story --here` and `<id> --land` through only when the story's part names that session, or, for a first claim (`--here`, `--force`) or `--again`, when the story has no part (for `--again`, a stopped part too). It then runs the call as `RUN_STORY_SESSION='<session>' <command>` when the call is the command's only segment. The runner, a cloud launch, `--watch` and `--cancel` stay denied.
+
 ## What the design rests on
 <!-- when: task=change-run-story; edits=scripts/run-story.ts, scripts/lib/run-story-*.ts -->
 

@@ -41,7 +41,7 @@
     },
     "docs/meta/procedures/cloud-runs.md": {
       "(core)": 350,
-      "change-run-story": 1150,
+      "change-run-story": 1350,
       "handle-held-launch": 1650,
       "launch-story": 1450,
       "run-in-cloud": 950,
@@ -87,11 +87,11 @@
       "write-idea": 600
     },
     "docs/meta/procedures/interactive-implementation.md": {
-      "(core)": 550,
-      "build": 2500,
-      "land": 1300,
-      "resume": 1550,
-      "stop": 850
+      "(core)": 600,
+      "build": 2800,
+      "land": 1400,
+      "resume": 1900,
+      "stop": 1050
     },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,

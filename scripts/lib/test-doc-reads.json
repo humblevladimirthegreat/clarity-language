@@ -940,7 +940,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "eb696290f682",
+    "hash": "b76c143c8fb4",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -1240,6 +1240,10 @@
   },
   "scripts/lib/run-story-fire.test.ts": {
     "hash": "1e9d2ebb6504",
+    "reads": []
+  },
+  "scripts/lib/run-story-here.test.ts": {
+    "hash": "9bda36057e53",
     "reads": []
   },
   "scripts/lib/run-story-land.test.ts": {
@@ -1639,7 +1643,7 @@
     "reads": []
   },
   "scripts/run-story.test.ts": {
-    "hash": "9ffc326eb216",
+    "hash": "abedc2104dd0",
     "reads": []
   },
   "scripts/runner-ui-park.test.ts": {

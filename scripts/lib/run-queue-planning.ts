@@ -91,7 +91,7 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<
  * Removes from the **Source:** file of refill epic `epic` in the run worktree `cwd` each item a story already quotes,
  * writing the file when it removed any; null when the epic has no **Source:** line.
  */
-function pruneRefillSource(cwd: RunCheckout, epic: string | null): { source: string; removed: number } | null {
+export function pruneRefillSource(cwd: RunCheckout, epic: string | null): { source: string; removed: number } | null {
   const file = epic === null ? null : findEpic(cwd, epicFile(epic));
   const source = file === null ? undefined : epicStanding(readFileSync(file, "utf8"))?.source;
   if (source === undefined) return null;
