@@ -3,11 +3,17 @@
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { topLevelHooks } from "./lib/test-hooks.ts";
 
 const ANCHOR = "docs/meta/code-layout.md#test-hooks";
+
+defineCli({
+  summary: `Fails on a test file that registers beforeEach or afterEach at its top level (${ANCHOR}).`,
+  exits: { 0: "no test file has a top-level hook", 1: "a test file has one; each is listed on stderr" },
+}).parse(process.argv.slice(2));
 
 let count = 0;
 for (const file of globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort()) {

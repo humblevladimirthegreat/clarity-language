@@ -16,6 +16,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import type { HashRedirect } from "../docs/grammar/.vitepress/lib/hash-redirect.ts";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.ts";
 import { loadHashRows } from "../src/lint/moved-from.ts";
@@ -23,6 +24,13 @@ import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { DONE_STORIES_DIR, PLANS_ROOT } from "./lib/plan-paths.ts";
+
+const cli = defineCli({
+  summary:
+    "Fails on a Markdown link whose target page does not exist or publishes no such id, and on a relative link\n" +
+    "from a grammar page into a band folder; it reads docs/ (plans and done stories left out), AGENTS.md, TODO.md and README.md.",
+  exits: { 0: "every link resolves", 1: "a dead page link, a band-folder path or a dead anchor; each is listed on stderr" },
+});
 
 const ROOT_FILES = ["AGENTS.md", "TODO.md", "README.md"];
 const SKIP_DIRS = new Set(["node_modules", "proposals", "public", "dist", "cache", ".vitepress"]);
@@ -254,4 +262,7 @@ function main(): void {
   process.exitCode = 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  cli.parse(process.argv.slice(2));
+  main();
+}

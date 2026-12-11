@@ -24,9 +24,6 @@
  * pronunciation row that matches the spoken form computed from the shorthand.
  * Mismatches, leftover ambiguity, and missing morph glosses fail the run.
  * Findings print to stdout. Each file logs morph coverage counts.
- *
- * Run: npm run lint:ageben
- *      npm run lint:ageben -- [paths...] [--check-ambiguity] [--order-report]
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -117,6 +114,7 @@ import { REPO_ROOT, readData } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { PageCache, treeKey } from "./lib/page-cache.js";
+import { defineCli } from "../src/define-cli.mjs";
 
 /**
  * Static registry plus one `overlay.*` entry per closed overlay row. The
@@ -131,57 +129,28 @@ const metaDir = join(REPO_ROOT, "docs", "meta");
 /** A record of past spellings (docs/meta/procedures/retie.md#skipped) keeps its old names. */
 const RETIE_SKIP_RE = /^<!--\s*retie:\s*skip\s*-->\s*$/m;
 
-function parseCli(argv: string[]): { paths: string[]; orderReport: boolean; deps: boolean; cache: boolean } {
-  const paths: string[] = [];
-  let orderReport = false;
-  let deps = false;
-  let cache = true;
-  for (const arg of argv) {
-    if (arg === "--help" || arg === "-h") {
-      console.error(`Usage: npm run lint:ageben -- [paths...] [--check-ambiguity]
-
-Checks backticked and fenced Ageben words under docs/grammar/.
-Morph-gloss mismatches, leftover ambiguity, missing morph glosses, coverage
-gaps, and translation word-bank English/lexicon mismatches fail. Word banks
-must list every drill content root, and every row must be used.
---check-ambiguity is always on for the corpus (flag kept for callers).
---order-report lists every learning-order finding (the default prints counts).
---deps prints only the page-to-page dependency report, one tab-separated row
-per pair: user page, home page, construction uses, links, construction IDs
-with counts, link lines. Rows point both ways in the current order; a row whose
-home comes later is also a learning-order finding.
-Families not practiced in their page band's translation drill fail.
---no-cache lints every page afresh instead of reusing unchanged pages' results
-from tmp/cache/ (scripts/lib/page-cache.ts).`);
-      process.exit(0);
-    }
-    if (arg === "--check-ambiguity") {
-      continue;
-    }
-    if (arg === "--order-report") {
-      orderReport = true;
-      continue;
-    }
-    if (arg === "--deps") {
-      deps = true;
-      continue;
-    }
-    if (arg === "--no-cache") {
-      cache = false;
-      continue;
-    }
-    if (arg.startsWith("-")) {
-      console.error(`Unknown flag: ${arg}`);
-      process.exit(2);
-    }
-    paths.push(arg);
-  }
-  if (deps && paths.length > 0) {
-    console.error("--deps reads the whole corpus; drop the paths.");
-    process.exit(2);
-  }
-  return { paths, orderReport, deps, cache };
-}
+const cli = defineCli({
+  summary:
+    "Checks backticked and fenced Ageben words under docs/grammar/: they parse and match the lexicon.\n" +
+    "Morph-gloss mismatches, leftover ambiguity, missing morph glosses, coverage gaps, translation word-bank\n" +
+    "English/lexicon mismatches, learning-order findings and families not practiced in their page band's\n" +
+    "translation drill fail. Word banks must list every drill content root, and every row must be used.\n" +
+    "Sentences out of their speech act's default word order print as warnings only.",
+  flags: {
+    "check-ambiguity": { type: "boolean", help: "no effect: the ambiguity check is always on for the corpus (kept for callers)" },
+    "order-report": { type: "boolean", help: "list every learning-order finding (the default prints counts)" },
+    deps: {
+      type: "boolean",
+      help:
+        "print only the page-to-page dependency report, one tab-separated row per pair: user page, home page,\n" +
+        "construction uses, links, construction IDs with counts, link lines. Rows point both ways in the current\n" +
+        "order; a row whose home comes later is also a learning-order finding. Reads the whole corpus: give no paths",
+    },
+    "no-cache": { type: "boolean", help: "lint every page afresh instead of reusing unchanged pages' results from tmp/cache/" },
+  },
+  args: [{ name: "paths", variadic: true, optional: true, path: true, help: "pages or folders to lint (default every page under docs/grammar/)" }],
+  exits: { 0: "every check passes (warnings may print)", 1: ["a finding fails the run", "the lint threw an error"] },
+});
 
 function resolveTargets(paths: string[]): string[] {
   return paths.length === 0 ? listMarkdown(grammarDir) : paths.flatMap((arg) => listMarkdown(resolve(arg)));
@@ -537,7 +506,11 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
 }
 
 function main(): void {
-  const { paths, orderReport, deps, cache } = parseCli(process.argv.slice(2));
+  const { flags, args } = cli.parse(process.argv.slice(2));
+  const { paths } = args;
+  const { "order-report": orderReport, deps } = flags;
+  const cache = !flags["no-cache"];
+  if (deps && paths.length > 0) cli.refuse("--deps reads the whole corpus; drop the paths.");
   // `--deps` prints only its report: the lint findings are silenced while the corpus is read.
   const quiet = { log: console.log, error: console.error };
   if (deps) Object.assign(console, { log: () => {}, error: () => {} });
