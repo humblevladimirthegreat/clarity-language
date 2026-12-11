@@ -285,7 +285,7 @@ export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null
 
 /**
  * `underWay` without each story whose held cloud record (`cloudHeld`, each held record's id to its `by`; the cloud
- * record's `held`, not the state file's) names `candidate`: a held record keeps its epic's place for the slot checks,
+ * record's `held`, not the story record's) names `candidate`: a held record keeps its epic's place for the slot checks,
  * but never holds back a story it waits for itself (`cloud-launch-hold.md#spec`, point 3). Without the exception, a
  * parked blocker resumed through `pick`'s `back` path would meet the held record in `slotBlock`, and would wait
  * forever on the record that waits for it.
@@ -318,7 +318,7 @@ export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
 /**
  * Whether story `by`, which `holder` is held for, keeps `holder` waiting while `by` is not in a slot: it is open, past
  * `todo` or stopped, and not parked, so the runner carries it on before `holder` (`queues.md#footprints`). A story held
- * for `holder` in turn does not: two stories held for each other (a state file written by hand, or before `hold`
+ * for `holder` in turn does not: two stories held for each other (records written before `hold`
  * refused loops) would wait forever.
  */
 export function underWayOutside(by: Story | undefined, state: BlockedState, holder: string): boolean {

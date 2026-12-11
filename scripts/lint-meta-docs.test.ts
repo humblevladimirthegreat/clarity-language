@@ -169,11 +169,21 @@ describe("the command", () => {
   });
   it("registers every rule name of the contract once, each in its group's list", () => {
     const named = (rules: readonly MetaRule[], group: MetaRule["group"]) => rules.filter((rule) => rule.group === group).map((rule) => rule.rule);
-    assert.deepEqual(named(REFERENCE_RULES, "references"), ["paths", "commands", "flags", "identifiers", "code-cites"]);
+    assert.deepEqual(named(REFERENCE_RULES, "references"), [
+      "paths",
+      "commands",
+      "flags",
+      "identifiers",
+      "code-cites",
+      "cite-number",
+      "cite-backlog",
+      "retired-terms",
+      "allow-unused",
+    ]);
     assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading", "section-size", "file-size"]);
     assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "task-size", "procedure-calls"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
-    assert.equal(RULES.length, 16);
+    assert.equal(RULES.length, 20);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
     const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT) };

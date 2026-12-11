@@ -102,7 +102,7 @@ export function recordsOf(root: string, stories: readonly StoryId[], epics: read
 const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
 
 /**
- * Story `id`'s lifecycle in the store of `root`, flat and without its status, as a state file held it; `{}` for a
+ * Story `id`'s lifecycle in the store of `root`, flat and without its status, in the shape of a `StoryState`; `{}` for a
  * story with no record. A record that does not parse throws the store's `StoreRecordError`.
  */
 export function stateOf(root: string, id: StoryId): StoryState {

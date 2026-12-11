@@ -119,7 +119,7 @@ function printUsage(): void {
   console.log(`Usage: npm run retie-docs -- [--map PATH] [--write] [--force]
 
 Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs;
-this only checks them) in docs/grammar/, docs/examples/, docs/meta/, ${BACKLOG_ROOT} (not
+this only checks them) in docs/grammar/, docs/meta/, ${BACKLOG_ROOT} (not
 ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals under src/ (tests
 included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt), Spec
 fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.

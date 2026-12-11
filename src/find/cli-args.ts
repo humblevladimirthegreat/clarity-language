@@ -152,7 +152,7 @@ Examples:
       name: "paths",
       variadic: true,
       optional: true,
-      help: "files or folders; default the grammar pages and docs/examples; pass src, scripts or a .tsv to walk\nstring literals and TSV cells (src/retie, src/generated and src/find/fixtures are skipped)",
+      help: "files or folders; default the grammar pages; pass src, scripts or a .tsv to walk\nstring literals and TSV cells (src/retie, src/generated and src/find/fixtures are skipped)",
     },
   ],
   exits: {

@@ -53,8 +53,8 @@
 //                      the assistant text before it and its tool input (each trimmed to about 300
 //                      characters), and its result's size; never the result's body. With --story, which
 //                      has several sessions, main:<session id prefix>:<from>-<to> names one of them
-//   --story <id>       one story's run, in place of --dir and --session: the sessions its state file
-//                      (docs/backlog/stories/ or done/) names and every session of its lines in the main
+//   --story <id>       one story's run, in place of --dir and --session: the sessions its record,
+//                      or the state file of a story that still has one, names and every session of its lines in the main
 //                      checkout's tmp/state/full-runs.jsonl (and docs/plans/run-state/<id>/full-runs.jsonl),
 //                      each found in whichever folder of this repo under ~/.claude/projects holds it (the
 //                      main checkout's, and any run or unit worktree's; TOKEN_REPORT_PROJECTS names another

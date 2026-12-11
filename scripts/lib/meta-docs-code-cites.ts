@@ -1,4 +1,8 @@
-/** The `code-cites` rule of `npm run lint:meta-docs`: a cite of a meta page in code under `src/` or `scripts/` names a page that exists and an id or heading it has. */
+/**
+ * The `code-cites` rule of `npm run lint:meta-docs`: a cite of a meta page in code under `src/` or `scripts/` names a
+ * page that exists and an id or heading it has. Two more rules read the same sources: `cite-number`, a cite that points
+ * into its section by a number (`step 3`), and `cite-backlog`, a comment that names a plan or a story.
+ */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +19,8 @@ export interface CodeCiteTargets {
   pages: readonly MetaPage[];
   /** Pages elsewhere whose file name a meta page has too (`lexicon.md`): a bare cite's id may be theirs. */
   namesakes: readonly MetaPage[];
+  /** The file names that only a plan or a story has (no other tracked `.md` shares one): a bare one in a comment cites it. */
+  backlogNames?: ReadonlySet<string>;
 }
 
 /** A dead cite with why the rule passes it, if it does: `skip` names a skip rule, `allowed` an allowlist reason. */
@@ -75,19 +81,21 @@ function headingCited(rest: string, headings: readonly string[]): boolean {
   );
 }
 
-/**
- * The parts of a test file the rule reads: its comments, and the title string of each `test(`, `it(`
- * and `describe(` call. Fixture strings there cite pages that do not exist on purpose.
- */
-export function testFileRanges(text: string, fileName = "x.test.ts"): [number, number][] {
-  const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
+/** The comments of a source file, and, with `titles`, the title string of each `test(`, `it(` and `describe(` call. */
+function sourceRanges(text: string, fileName: string, titles: boolean): [number, number][] {
   const out = new Map<number, number>();
+  if (fileName.endsWith(".vue")) {
+    // No TypeScript parse of a single-file component: its comments by shape, in the script and the template.
+    for (const m of text.matchAll(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:"'`\w])\/\/[^\n]*/g)) out.set(m.index, m.index + m[0].length);
+    return [...out].sort((a, b) => a[0] - b[0]);
+  }
+  const file = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true);
   const visit = (node: ts.Node) => {
     const at = node.getFullStart();
     // Every comment is trivia before some token: leading after a line break, trailing on the token's own line.
     for (const r of ts.getLeadingCommentRanges(text, at) ?? []) out.set(r.pos, r.end);
     for (const r of ts.getTrailingCommentRanges(text, at) ?? []) out.set(r.pos, r.end);
-    if (ts.isCallExpression(node) && node.arguments[0]) {
+    if (titles && ts.isCallExpression(node) && node.arguments[0]) {
       const callee = ts.isPropertyAccessExpression(node.expression) ? node.expression.expression : node.expression;
       const title = node.arguments[0];
       const isString = ts.isStringLiteralLike(title) || ts.isTemplateExpression(title);
@@ -97,6 +105,19 @@ export function testFileRanges(text: string, fileName = "x.test.ts"): [number, n
   };
   visit(file);
   return [...out].sort((a, b) => a[0] - b[0]);
+}
+
+/**
+ * The parts of a test file the rule reads: its comments, and the title string of each `test(`, `it(`
+ * and `describe(` call. Fixture strings there cite pages that do not exist on purpose.
+ */
+export function testFileRanges(text: string, fileName = "x.test.ts"): [number, number][] {
+  return sourceRanges(text, fileName, true);
+}
+
+/** The comments of a source file. */
+export function commentRanges(text: string, fileName = "x.ts"): [number, number][] {
+  return sourceRanges(text, fileName, false);
 }
 
 /** Every dead cite in `sources`, each marked with the skip rule or allowlist entry that passes it, and the count of cites resolved. */
@@ -162,11 +183,114 @@ export function codeCites(sources: readonly MetaPage[], targets: CodeCiteTargets
     .map(({ file, line, rule, span, note }) => ({ file, line, rule, span, ...(note ? { note } : {}) }));
 }
 
+/**
+ * A point named by its number in a numbered list (`step 3`, `principle 3`), which a trim or a reorder moves. Not `row`:
+ * a row number here is an id, a grammar row's `table.row` or a row `solver.md` labels (*Row 6.*), and stays put.
+ */
+const NUMBERED = /\b(?:step|principle|item|part|section)s?\s+\d+\b/i;
+/** Where the sentence around a cite ends: a full stop before a space, the end of a block comment, or a blank comment line. */
+const SENTENCE_END = /\.(?=\s|$)|\*\/|\n[ \t]*(?:\*|\/\/)?[ \t]*\n/g;
+/** How far either side of a cite the rule looks for the sentence's end. */
+const SENTENCE_REACH = 400;
+
+/** The span of the sentence around `[at, end)` in `text`. */
+function sentenceAround(text: string, at: number, end: number): [number, number] {
+  const before = text.slice(Math.max(0, at - SENTENCE_REACH), at);
+  let from = at - before.length;
+  for (const m of before.matchAll(SENTENCE_END)) from = at - before.length + m.index + m[0].length;
+  const after = text.slice(end, end + SENTENCE_REACH);
+  const stop = after.search(SENTENCE_END);
+  return [from, stop < 0 ? end + after.length : end + stop];
+}
+
+/** The 1-based line of offset `at`. */
+const lineAt = (text: string, at: number) => text.slice(0, at).split("\n").length;
+
+/** The text of the section of `page` that `id` opens, to the next heading of its level or higher; the whole page with no id. */
+function sectionText(page: MetaPage, id: string | undefined): string {
+  if (id === undefined) return page.text;
+  const lines = page.text.split("\n");
+  const heading = (line: string) => /^(#{1,6}) /.exec(line)?.[1]!.length;
+  const start = lines.findIndex((line) => line.includes(`id="${id}"`) || (heading(line) !== undefined && githubSlug(line.replace(/^#+\s*/, "")) === id));
+  if (start < 0) return "";
+  const own = lines.slice(start).map(heading).find((level) => level !== undefined) ?? 1;
+  const end = lines.findIndex((line, i) => i > start + 1 && (heading(line) ?? 7) <= own);
+  return lines.slice(start, end < 0 ? undefined : end).join("\n");
+}
+
+/**
+ * The `cite-number` findings: a cite of a meta page in code that shares its sentence with a numbered point (`step 3`,
+ * `principle 3`, `item 2`, `part 1`, `section 3`) the cited section does not give as a label. A label (`**Step 3.**` at
+ * the start of a list item) is an id and passes; the place of an item in a numbered list is not. The
+ * fix names the section's id, or the constant or function that holds the point. In a test file, as for `code-cites`,
+ * only the comments and the test names are read.
+ */
+export function citeNumber(sources: readonly MetaPage[], targets: CodeCiteTargets): MetaFinding[] {
+  const index = targetIndex(targets);
+  const out: MetaFinding[] = [];
+  for (const source of sources) {
+    const ranges = source.file.endsWith(".test.ts") ? testFileRanges(source.text, source.file) : undefined;
+    for (const m of source.text.matchAll(CITE)) {
+      const at = m.index;
+      const [, prefix, name, id] = m as unknown as [string, string, string, string | undefined];
+      const meta = META.exec(prefix);
+      if (!meta && prefix !== "") continue;
+      const pages = (meta ? [index.byFile.get(meta[1]! + name)] : (index.byName.get(name) ?? [])).filter((p) => p !== undefined);
+      const cited = id === undefined ? pages : pages.filter((p) => index.hasId(p, id));
+      if (cited.length === 0) continue; // not a meta page, or a dead cite `code-cites` reports
+      if (ranges && !ranges.some(([from, to]) => from <= at && at < to)) continue;
+      const [from, to] = sentenceAround(source.text, at, at + m[0].length);
+      const number = NUMBERED.exec(source.text.slice(from, to));
+      if (!number) continue;
+      const [word, n] = [number[0].split(/\s+/)[0]!.replace(/s$/i, ""), number[0].split(/\s+/)[1]!];
+      // A label opens a line, a list item or a table row: `**Step 3.**`, `| Part 1 |`.
+      const label = new RegExp(`(?:^|\\n)[ \\t]*(?:[-*+][ \\t]+|\\|[ \\t]*)?[*_]*${word}[ \\t]+${n}\\b`, "i");
+      if (cited.some((p) => label.test(sectionText(p, id)))) continue;
+      const span = `${m[0].trim()} … ${number[0]}`;
+      out.push({ file: source.file, line: lineAt(source.text, at), rule: "cite-number", span, note: "name the section's id, or the constant or function" });
+    }
+  }
+  return out;
+}
+
+/** A path into a folder of plans or stories: a folder under `docs/backlog/`, or `docs/plans/`. */
+const BACKLOG_PATH = /(?:^|\/)docs\/(?:backlog\/[\w.-]+\/|plans\/)/;
+
+/**
+ * The `cite-backlog` findings: a comment in code that names a plan or a story file, by a path into its folders or by
+ * a file name only such a file has. Strings are not read, so code that handles those files as data is left alone.
+ */
+export function citeBacklog(sources: readonly MetaPage[], backlogNames: ReadonlySet<string>): MetaFinding[] {
+  const out: MetaFinding[] = [];
+  for (const source of sources) {
+    const hits = [...source.text.matchAll(CITE)].filter((m) => BACKLOG_PATH.test(m[1]!) || (m[1] === "" && backlogNames.has(m[2]!)));
+    if (hits.length === 0) continue;
+    const comments = commentRanges(source.text, source.file);
+    for (const m of hits) {
+      if (!comments.some(([from, to]) => from <= m.index && m.index < to)) continue;
+      const span = m[0].trim();
+      out.push({ file: source.file, line: lineAt(source.text, m.index), rule: "cite-backlog", span, note: "cite the meta page's section that holds the rule now" });
+    }
+  }
+  return out;
+}
+
+/** The file names only a plan or a story has: those in a folder under `docs/backlog/` or in `docs/plans/`, less every other tracked `.md` name. */
+export function backlogNamesOf(tracked: readonly string[]): Set<string> {
+  const base = (f: string) => f.slice(f.lastIndexOf("/") + 1);
+  const inBacklog = (f: string) => /^docs\/(?:backlog\/[^/]+\/|plans\/)/.test(f);
+  const md = tracked.filter((f) => f.endsWith(".md"));
+  const names = new Set(md.filter(inBacklog).map(base));
+  for (const f of md) if (!inBacklog(f)) names.delete(base(f));
+  return names;
+}
+
 /** The rule's inputs from the tracked files of the checkout at `root`. */
 export function loadCodeCites(root: string): { sources: MetaPage[]; targets: CodeCiteTargets } {
   const tracked = execFileSync("git", ["ls-files", "src", "scripts", "docs"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 })
     .split("\n")
     .filter(Boolean);
+  const allMd = execFileSync("git", ["ls-files", "--", "*.md"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean);
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
   const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page);
   const names = new Set(pages.map((p) => baseName(p.file)));
@@ -174,5 +298,5 @@ export function loadCodeCites(root: string): { sources: MetaPage[]; targets: Cod
   const sitePage = (f: string) => f.startsWith("docs/") && f.endsWith(".md") && !/^docs\/(?:meta|backlog|plans)\//.test(f);
   const namesakes = tracked.filter((f) => sitePage(f) && names.has(baseName(f))).map(page);
   const sources = tracked.filter((f) => /^(?:src|scripts)\/.*\.(?:ts|mts|mjs|js|vue)$/.test(f)).map(page);
-  return { sources, targets: { pages, namesakes } };
+  return { sources, targets: { pages, namesakes, backlogNames: backlogNamesOf(allMd) } };
 }

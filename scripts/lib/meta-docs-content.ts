@@ -26,7 +26,6 @@ const WORKER = ".claude/agents/worker.md";
 /** Values a rule states, not history markers and not quoted output. Add an entry only for such a value. */
 export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "625 s", why: "the last retry backoff of the classifier rule in every generated *Repo rules* block" },
-  { rule: "history", span: "625 seconds", files: ["AGENTS.md"], why: "the last retry backoff of the classifier rule" },
   { rule: "history", span: "15k tokens", why: "the threshold past which a search is delegated" },
   { rule: "history", span: "300000 ms", files: [".claude/agents/checkpoint-writer.md"], why: "a Bash timeout" },
   { rule: "history", span: "270000 ms", files: [WORKER], why: "a Bash timeout" },

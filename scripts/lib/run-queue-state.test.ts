@@ -55,7 +55,7 @@ describe("run-queue-state", () => {
     assert.equal(stepCost(new Map(), new Map()), 0);
   });
 
-  it("keeps going past the story's own record and log files on its branch, and past no other story's or any state file", () => {
+  it("keeps going past the story's own record and log files on its branch, and past no other story's record file or any other file", () => {
     const root = tempCheckout("dirty-paths-");
     const own = [runRecordFile(root, "p"), runLogFile(root, "p")].map((file) => relative(root, file));
     const others = [relative(root, runRecordFile(root, "q")), `${relative(root, runStateDir(root, "p"))}/full-runs.jsonl`, `${STORIES_DIR}/p.state.json`, `${DONE_STORIES_DIR}/p.state.json`];

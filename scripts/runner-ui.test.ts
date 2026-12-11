@@ -1029,7 +1029,7 @@ describe("runner-ui page", () => {
   });
 
   it("badges a record fired again by its branch's phase, not the stop its branch still carries", () => {
-    // `--again` dropped the old `stop`; the watcher then read the branch, whose state file still holds the stop the last
+    // `--again` dropped the old `stop`; the watcher then read the branch, whose record file still holds the stop the last
     // session recorded, from before this `fired`.
     const again: CloudView = { ...fired, fired: "2026-12-07T12:00:00Z" };
     const seen = { tip: "abc", status: "running", phase: "P2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };

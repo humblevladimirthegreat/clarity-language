@@ -512,9 +512,9 @@ export function mergeRecords(records: FileRecord[]): FileRecord {
   return merged;
 }
 
-/** Walk order of the files under `paths` (default docs/grammar and docs/examples), each file once. */
+/** Walk order of the files under `paths` (default docs/grammar), each file once. */
 export function passFiles(paths: string[]): string[] {
-  const roots = paths.length ? paths : ["docs/grammar", "docs/examples"].filter((dir) => existsSync(dir));
+  const roots = paths.length ? paths : ["docs/grammar"].filter((dir) => existsSync(dir));
   return [...new Set(roots.flatMap((root) => listFindFiles(root)))];
 }
 

@@ -16,7 +16,7 @@ import { changedFiles } from "./run-queue-procs.ts";
 import { type GitResult } from "./git-run.ts";
 import type { RunCheckout } from "./checkouts.ts";
 
-/** A refill's outcome, as its story's state file keeps it for the refinement report's last-refill line and the runner UI. */
+/** A refill's outcome, as its story's record keeps it for the refinement report's last-refill line and the runner UI. */
 export type RefillOutcome = NonNullable<StoryState["refill"]>;
 
 /**

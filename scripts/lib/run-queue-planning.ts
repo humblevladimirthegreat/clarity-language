@@ -185,8 +185,8 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
   const passed = new Set<string>();
   for (let held = heldOf(tr.get(id).life); held; held = heldOf(tr.get(id).life)) {
     const by = held.by;
-    // The store refuses a hold that closes a loop, so two stories held for each other come only from state files
-    // written otherwise (by hand, or before that check); they would wait forever: the one that gets here goes on.
+    // The store refuses a hold that closes a loop, so two stories held for each other come only from records
+    // written before that check; they would wait forever: the one that gets here goes on.
     if (!passed.has(by) && tr.waitsFor(id, by)) return tr.yieldSlot(id, by, next);
     passed.add(by);
     await tr.checkStop(id, next);

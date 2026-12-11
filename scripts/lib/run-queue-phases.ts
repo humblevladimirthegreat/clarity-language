@@ -733,14 +733,14 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   tr.spend(id);
 }
 
-/** Story `id`'s usage line, as its state file holds it. */
+/** Story `id`'s usage line, as its record holds it. */
 function spentLine(tr: QueueRun, id: string): string {
   return storySpentLine({ id, spent: tr.get(id).life.spent });
 }
 
 /**
  * A refill's audit (`standing-epics.md#auditor`), after its phases and before the retro: the auditor, on the
- * stories the run branch added, then the refill's outcome in its story's state file, for the refinement report's
+ * stories the run branch added, then the refill's outcome in its story's record, for the refinement report's
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
  * An auditor that fails is logged, and the runner goes on. A resumed story whose journal is past the step skips it.
  */
