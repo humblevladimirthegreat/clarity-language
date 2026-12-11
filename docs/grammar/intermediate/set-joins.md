@@ -312,7 +312,7 @@ y-question | z-Azozon | d-wh | v-eat . [d-sandwich | d-and/or]
 [z-bee | z-something-else] | d-cheese | v-eat
 :::
 
-**5.** *Alazun eats “Bread-and-Cheese”.* (the party’s familiar dish)
+**5.** *Alazun eats bread and cheese.* (the party's familiar dish, said as one)
 
 ::: details Show answer
 `zalazun dobodel dehedel dan vozedal.`
@@ -359,7 +359,7 @@ z-Alazun | [d-bread | d-anything-but] | v-eat
 ::: details Show answer
 NAME[z-Alazun | z-Ahelan | z-and] | d-sandwich | v-eat
 
-*“Alazun and Ahelan” eat the sandwich.* (the familiar pair, named as one)
+*"Alazun and Ahelan" eat the sandwich.* (the familiar pair, named as one)
 :::
 
 #### Pick one {#intermediate-pick-one}
@@ -391,5 +391,5 @@ Open **`zaem`** sets a floor; closed **`zael`** says the sandwich is enough.
 
 z-Ahelan | [d-sandwich | d-bread | d-and] | v-eat
 
-**-l** is an ordinary list; **-n** would name the pair as one set phrase.
+**`dal`** is an ordinary list; **`dan`** would name the pair as one set phrase.
 :::
