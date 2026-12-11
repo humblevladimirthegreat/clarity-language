@@ -24,6 +24,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
+import type { Area } from "./story-areas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -53,6 +54,11 @@ export type StoryFront = StoryLinks & {
    * with `parallel` at 1 and no other story under way, and starts no other story beside it; left out otherwise.
    */
   global?: boolean;
+  /**
+   * The areas of the repo the story changes (`story-areas.ts`, `backlog.md#stories`); left out, its epic's **Areas:**
+   * line gives them (`declaredAreas`).
+   */
+  areas?: Area[] | undefined;
   /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#stories`); left out otherwise. */
   skipRetro?: boolean;
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill` (`standing-epics.md`). */
@@ -119,7 +125,17 @@ export type StoryState = {
  * line (null for an epic that is not standing, or not `READY`). `created` is when its file first reached main (an ISO
  * time), where a record of the epic gives it.
  */
-export type EpicInfo = { name: string; found: boolean; status: EpicStatus | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
+export type EpicInfo = {
+  name: string;
+  found: boolean;
+  status: EpicStatus | null;
+  priority: number | null;
+  dependsOn: string[];
+  standing: Standing | null;
+  /** The names on its **Areas:** line, as written; null or left out when it has none. */
+  areas?: string[] | null;
+  created?: string | null;
+};
 
 export type Backlog = {
   root: Checkout;
@@ -158,8 +174,8 @@ export function parseStoryText(text: string): { front: Record<string, unknown>; 
 }
 
 /** The model's keys in the order a story file writes them; the optional ones only when set. */
-const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
-const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "skipRetro", "kind", "standing", "audit", "opportunity"];
+const FRONT_KEYS = ["status", "epic", "priority", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"] as const;
+const OPTIONAL_KEYS: readonly string[] = ["supersedes", "from", "reload", "cloud", "global", "areas", "skipRetro", "kind", "standing", "audit", "opportunity"];
 
 /**
  * A story's file text in its one canonical shape: the frontmatter as `JSON.stringify(front, null, 2)`, then the body.

@@ -53,7 +53,7 @@
     ]
   },
   "scripts/backlog.test.ts": {
-    "hash": "05576dabfafb",
+    "hash": "76fe43b570d6",
     "reads": []
   },
   "scripts/conduct.test.ts": {
@@ -312,7 +312,7 @@
     "reads": []
   },
   "scripts/lib/backlog-files.test.ts": {
-    "hash": "0634663d10ad",
+    "hash": "71122cc916fe",
     "reads": [
       "docs/backlog/done",
       "docs/backlog/done/",
@@ -420,7 +420,7 @@
     "reads": []
   },
   "scripts/lib/backlog.test.ts": {
-    "hash": "ee74662da1e9",
+    "hash": "6ccb6639b483",
     "reads": []
   },
   "scripts/lib/build-output.test.ts": {
@@ -1274,6 +1274,10 @@
   },
   "scripts/lib/step-readings.test.ts": {
     "hash": "d49b27c294f0",
+    "reads": []
+  },
+  "scripts/lib/story-areas.test.ts": {
+    "hash": "0fff52022b5b",
     "reads": []
   },
   "scripts/lib/story-stage.test.ts": {
