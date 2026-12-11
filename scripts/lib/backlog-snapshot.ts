@@ -88,13 +88,6 @@ export function dumpToFiles(dump: SnapshotDump): Map<string, string> {
  * of events, and a path the tree does not have a place for.
  */
 export function filesToDump(files: ReadonlyMap<string, string>): SnapshotDump {
-  const parse = (path: string, text: string): unknown => {
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error(`backlog snapshot: ${path} is not JSON: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  };
   const key = (path: string, folder: string): string | null =>
     path.startsWith(folder) && path.endsWith(JSON_EXT) && path.length > folder.length + JSON_EXT.length ? path.slice(folder.length, -JSON_EXT.length) : null;
   const versionText = files.get(VERSION_FILE);
@@ -108,16 +101,29 @@ export function filesToDump(files: ReadonlyMap<string, string>): SnapshotDump {
     const epic = key(path, EPICS);
     if (story !== null) dump.stories[story] = parse(path, text);
     else if (epic !== null) dump.epics[epic] = parse(path, text);
-    else if (key(path, EVENTS) !== null) {
-      const events = parse(path, text);
-      if (!Array.isArray(events) || events.some((e) => typeof (e as { seq?: unknown } | null)?.seq !== "number")) {
-        throw new Error(`backlog snapshot: ${path} is not a list of events`);
-      }
-      dump.events.push(...(events as SnapshotEvent[]));
-    } else throw new Error(`backlog snapshot: unexpected file ${path}`);
+    else if (key(path, EVENTS) !== null) dump.events.push(...eventList(path, text));
+    else throw new Error(`backlog snapshot: unexpected file ${path}`);
   }
   dump.events.sort((a, b) => a.seq - b.seq);
   return dump;
+}
+
+/** The JSON value of the file at `path`; throws, naming the file, on text that is not JSON. */
+function parse(path: string, text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error(`backlog snapshot: ${path} is not JSON: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+/** The events of the events file at `path`, in its order; throws on a file that is not a list of events with numbers. */
+function eventList(path: string, text: string): SnapshotEvent[] {
+  const events = parse(path, text);
+  if (!Array.isArray(events) || events.some((e) => typeof (e as { seq?: unknown } | null)?.seq !== "number")) {
+    throw new Error(`backlog snapshot: ${path} is not a list of events`);
+  }
+  return events as SnapshotEvent[];
 }
 
 // ── Git ──
@@ -138,6 +144,11 @@ function refCommit(repo: string, git: SnapshotGit): string | null {
   const lines = mustGit(git, repo, ["for-each-ref", "--format=%(refname) %(objectname)", SNAPSHOT_REF]).split("\n");
   const line = lines.find((l) => l.startsWith(`${SNAPSHOT_REF} `));
   return line ? line.slice(SNAPSHOT_REF.length + 1).trim() : null;
+}
+
+/** Whether `repo` has a snapshot ref, read from the ref alone, never its tree. Throws when git fails. */
+export function hasSnapshot(repo: string, git: SnapshotGit = REAL_GIT): boolean {
+  return refCommit(repo, git) !== null;
 }
 
 /** One folder of a tree being built: its files by name, each with its whole path, and its folders. */
@@ -251,10 +262,30 @@ export function fetchSnapshot(repo: string, git: SnapshotGit = REAL_GIT): { ok: 
  */
 export function readSnapshot(repo: string, git: SnapshotGit = REAL_GIT): Map<string, string> | null {
   const commit = refCommit(repo, git);
+  return commit ? treeFiles(repo, git, commit) : null;
+}
+
+/**
+ * The events of the snapshot ref's tree in `repo`, in `seq` order, or null when the clone has no snapshot ref: only
+ * the files under `events/` are read. Every events file is read, since a file holds a month of `at` and a later event
+ * may have an earlier month. Throws when git fails and on an events file that is not a list of events.
+ */
+export function readSnapshotEvents(repo: string, git: SnapshotGit = REAL_GIT): SnapshotEvent[] | null {
+  const commit = refCommit(repo, git);
   if (!commit) return null;
+  const events: SnapshotEvent[] = [];
+  for (const [path, text] of treeFiles(repo, git, commit, EVENTS)) {
+    if (!path.startsWith(EVENTS) || !path.endsWith(JSON_EXT)) throw new Error(`backlog snapshot: unexpected file ${path}`);
+    events.push(...eventList(path, text));
+  }
+  return events.sort((a, b) => a.seq - b.seq);
+}
+
+/** The files of `commit`'s tree in `repo`, path to text, all of them or only those under `folder` (ending in `/`). */
+function treeFiles(repo: string, git: SnapshotGit, commit: string, folder?: string): Map<string, string> {
   const entries: { path: string; id: string }[] = [];
   // Each entry: mode, type and id, a tab, then the path; -z ends an entry with a NUL and leaves the path unquoted.
-  for (const entry of mustGit(git, repo, ["ls-tree", "-r", "-z", commit]).split("\0")) {
+  for (const entry of mustGit(git, repo, ["ls-tree", "-r", "-z", "--full-tree", commit, ...(folder === undefined ? [] : ["--", folder])]).split("\0")) {
     const tab = entry.indexOf("\t");
     if (tab < 0) continue;
     const [, type, id] = entry.slice(0, tab).split(" ");

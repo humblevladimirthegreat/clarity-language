@@ -6,7 +6,6 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
 import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
-import { dumpToFiles } from "./backlog-snapshot.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import type { GitResult } from "./git-run.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -81,7 +80,6 @@ function depsOf(w: World): DoctorDeps {
     throw new Error(`unexpected git ${args.join(" ")}`);
   };
   const records: BacklogRecords = { stories: w.stories, epics: Object.fromEntries(Object.entries(w.epics).map(([name, e]) => [name, e.record])) };
-  const events = (n: number) => Array.from({ length: n }, (_, i) => ({ seq: i + 1, at: "2026-12-01T10:00:00Z", by: "user", subject: { kind: "story" as const, id: "todo1" }, command: {} }));
   return {
     git,
     exists: (p) => paths.has(p),
@@ -91,7 +89,7 @@ function depsOf(w: World): DoctorDeps {
     landing: (id) => w.landing.includes(id),
     runnerStep: (id) => w.steps[id] ?? null,
     lastEvent: () => w.last,
-    snapshot: () => (w.backed === null ? null : dumpToFiles({ version: 3, stories: {}, epics: {}, events: events(w.backed) })),
+    snapshot: () => w.backed,
   };
 }
 
@@ -219,6 +217,16 @@ describe("backlog doctor", () => {
     const none = clean();
     none.backed = null;
     assert.deepEqual(doctor(ROOT, depsOf(none)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- backup", undefined]]);
+    none.last = 0;
+    assert.deepEqual(doctor(ROOT, depsOf(none)), [], "an empty store needs no backup");
+    const level = clean();
+    assert.equal(level.backed, level.last);
+    assert.deepEqual(doctor(ROOT, depsOf(level)), []);
+    const ahead = clean();
+    ahead.backed = 6;
+    assert.deepEqual(doctor(ROOT, depsOf(ahead)).map((l) => [l.check, l.fix, l.behind]), [["backup", "npm run backlog -- state-log", undefined]]);
+    const unread = { ...depsOf(clean()), snapshot: () => { throw new Error("no cat-file"); } };
+    assert.deepEqual(doctor(ROOT, unread).map((l) => [l.check, l.problem]), [["backup", "the backup could not be read: no cat-file"]]);
   });
 
   it("gives one line for each mismatch, naming its check and its fix", () => {

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
+import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 
 /** A dump with its keys out of order, text outside ASCII, and events in two months. */
@@ -195,6 +195,34 @@ describe("backlog-snapshot: the ref", () => {
     assert.ok(!push.ok && push.reason === "other", JSON.stringify(push));
   });
 
+  it("says whether a clone has a snapshot from its ref alone", () => {
+    const calls: string[] = [];
+    const counting: SnapshotGit = { run: (cwd, ...args) => (calls.push(args[0]!), gitRaw(cwd, ...args)), input: (cwd, input, ...args) => (calls.push(args[0]!), gitInput(cwd, input, ...args)) };
+    assert.equal(hasSnapshot(clone, counting), false);
+    snapshot(clone, DUMP);
+    assert.equal(hasSnapshot(clone, counting), true);
+    assert.deepEqual(calls, ["for-each-ref", "for-each-ref"], "no tree or blob is read");
+  });
+
+  it("reads the snapshot's events alone, from every month, in seq order", () => {
+    const blobs: string[] = [];
+    const counting: SnapshotGit = {
+      run: gitRaw,
+      input: (cwd, input, ...args) => (args[0] === "cat-file" && blobs.push(...input.trim().split("\n")), gitInput(cwd, input, ...args)),
+    };
+    assert.equal(readSnapshotEvents(clone, counting), null);
+    // A later event with an earlier month: its seq is the last, though its file is not the newest.
+    const late = { seq: 5, at: "2026-11-02T00:00:00.000Z", by: "user", subject: { kind: "story" as const, id: "a-story" }, command: { type: "late" } };
+    snapshot(clone, { ...LATER, events: [...LATER.events, late] });
+    const events = readSnapshotEvents(clone, counting)!;
+    assert.deepEqual(events.map((e) => e.seq), [1, 2, 3, 4, 5]);
+    assert.deepEqual(events.at(-1), late);
+    const ids = (path: string): string => must(clone, "rev-parse", `${SNAPSHOT_REF}:${path}`);
+    assert.deepEqual(blobs.sort(), [ids("events/2026-11.json"), ids("events/2026-12.json")].sort(), "only the events files' blobs are read");
+    snapshot(clone, { ...DUMP, events: [] });
+    assert.deepEqual(readSnapshotEvents(clone), [], "a snapshot with no events");
+  });
+
   it("fetches the snapshot into a second clone that has none, and reads the same files", () => {
     snapshot(clone, DUMP);
     const pushed = snapshot(clone, LATER);
@@ -311,6 +339,7 @@ describe("backlog-snapshot: the ref", () => {
     }
     for (const fail of ["for-each-ref", "ls-tree", "cat-file"]) {
       assert.throws(() => readSnapshot(clone, watching(fail)), new RegExp(`git ${fail} failed.*no ${fail}`), fail);
+      assert.throws(() => readSnapshotEvents(clone, watching(fail)), new RegExp(`git ${fail} failed.*no ${fail}`), fail);
     }
     assert.deepEqual(readSnapshot(clone, real), dumpToFiles(DUMP));
   });

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { fetchSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
+import { fetchSnapshot, hasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { openStore, type Store, StoreMissingError, type StoreOptions, storePath, StoreVersionError } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
@@ -124,7 +124,7 @@ function missing(root: string, file: string, git: SnapshotGit, cause: unknown): 
   }
   const restore = (where: string): CloneStoreError =>
     new CloneStoreError("snapshot", `${none}, and ${where} has a snapshot at ${SNAPSHOT_REF}: run \`${RESTORE}\` to rebuild the store from it`, cause);
-  if (readSnapshot(root, git) !== null) return restore("this clone");
+  if (hasSnapshot(root, git)) return restore("this clone");
   const fetched = fetchSnapshot(root, git);
   // A fetch refused as not a fast-forward found a snapshot on origin too.
   if (fetched.ok ? fetched.found : fetched.reason === "not-fast-forward") return restore("origin");
