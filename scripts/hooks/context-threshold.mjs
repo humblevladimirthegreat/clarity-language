@@ -13,6 +13,9 @@
  * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
  * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
  *
+ * At the CHAIN-th turn in a row in which the owner made one small lookup, it tells the owner once per session to issue
+ * independent lookups in one turn, and logs the fire as `lookup-chain`; it never denies.
+ *
  * Any other input and any internal error let the call through silently: the hook never blocks.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,7 +23,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { contextTokens, DEFAULT_THRESHOLD, readTail, THRESHOLD_ENV } from "./count-calls.mjs";
+import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV } from "./count-calls.mjs";
 import { logFire } from "./fire-log.mjs";
 
 /**
@@ -97,6 +100,76 @@ export function commitDue(input, env, context = (file) => contextTokens(readTail
   return commitReport(tokens, limit);
 }
 
+/** Turns in a row of one small lookup at which the once-per-session lookup-chain nudge fires. */
+export const CHAIN = 3;
+/** A lookup's result is small under this many characters, about 2k tokens. */
+export const SMALL_RESULT = 8000;
+const LOOKUPS = new Set(["Bash", "Read", "Grep"]);
+export const CHAIN_TEXT =
+  "Your last three turns each made one small lookup. Issue lookups that do not depend on each other in one turn, " +
+  "as parallel calls or one chained command. Each extra turn re-reads your whole context.";
+
+/** The size in characters of a tool result's content (a string or text blocks), or null. */
+function resultSize(content) {
+  if (typeof content === "string") return content.length;
+  if (!Array.isArray(content)) return null;
+  return content.reduce((n, block) => n + (typeof block?.text === "string" ? block.text.length : 0), 0);
+}
+
+/**
+ * The turns in a row, ending with the latest in transcript tail `tail`, in which the session made exactly one Bash,
+ * Read or Grep call that wrote nothing and got back under SMALL_RESULT characters. A turn is one assistant message id.
+ * The hook input `current` gives the latest call's result when the transcript does not hold it yet.
+ */
+export function lookupChain(tail, current) {
+  if (typeof tail !== "string") return 0;
+  const turns = new Map();
+  const sizes = new Map();
+  for (const line of tail.split("\n")) {
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const content = entry?.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const block of content) {
+      if (entry.type === "assistant" && block?.type === "tool_use") {
+        const id = entry.message.id ?? entry.uuid;
+        turns.set(id, [...(turns.get(id) ?? []), block]);
+      } else if (entry.type === "user" && block?.type === "tool_result") sizes.set(block.tool_use_id, resultSize(block.content));
+    }
+  }
+  if (typeof current?.tool_use_id === "string" && !sizes.has(current.tool_use_id) && current.tool_response !== undefined) {
+    sizes.set(current.tool_use_id, JSON.stringify(current.tool_response).length);
+  }
+  let count = 0;
+  for (const calls of [...turns.values()].reverse()) {
+    const size = calls.length === 1 ? sizes.get(calls[0].id) : null;
+    if (typeof size !== "number" || size >= SMALL_RESULT || !LOOKUPS.has(calls[0].name) || isWrite(calls[0].name, calls[0].input)) break;
+    count++;
+  }
+  return count;
+}
+
+/**
+ * The lookup-chain nudge due for hook input `input` in the environment `env`, or null: only in a phase owner's own
+ * session, at a chain of CHAIN turns or more, and once per session (its marker in `dir`).
+ */
+export function chainDue(input, env, dir, tail = readTail) {
+  if (threshold(env) === null) return null;
+  if (typeof input?.agent_id === "string" && input.agent_id) return null;
+  const session = input?.session_id;
+  const file = input?.transcript_path;
+  if (typeof session !== "string" || !session || typeof file !== "string" || !file) return null;
+  const marker = join(dir, session.replace(/[^A-Za-z0-9_-]/g, "_"));
+  if (existsSync(marker) || lookupChain(tail(file), input) < CHAIN) return null;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(marker, `${new Date().toISOString()}\n`);
+  return CHAIN_TEXT;
+}
+
 function main() {
   let input;
   try {
@@ -106,9 +179,12 @@ function main() {
   }
   const warned = due(input, process.env, tmpPath("cache", "context-threshold"));
   const text = warned ?? commitDue(input, process.env);
-  if (text) {
-    logFire("context-threshold", "nudge", input);
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: text } }));
+  if (text) logFire("context-threshold", "nudge", input);
+  const chained = chainDue(input, process.env, tmpPath("cache", "lookup-chain"));
+  if (chained) logFire("lookup-chain", "nudge", input);
+  const context = [text, chained].filter(Boolean).join("\n\n");
+  if (context) {
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } }));
   }
   process.exit(0);
 }

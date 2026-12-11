@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 5 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 3 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 5 grammar row cites (src/grammar/)
 - #this-instance-r: 1 construction home, 2 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 1 grammar row cite (src/grammar/)
 - #the-extra-b-party-b: 1 construction home, 7 grammar row cites (src/grammar/)
@@ -99,7 +99,7 @@ When the event is a dictionary word, a two-root word that the dictionary lists a
 A role compound has one part consonant, right after its reach vowel. It is never one piece of another compound.
 
 ### One time or a practice (`u` / `o`) {#one-time-or-a-practice}
-<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Cues: `u` ≈ none (a speck of time), `o` ≈ medium (a life they inhabit). -->
+<!-- Agent summary: reach vowel slot: `u` = this episode: one act is enough, no claim about how often; `o` = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w` (no bare role word). Cues: `u` ≈ none (a speck of time), `o` ≈ medium (a life they inhabit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -131,6 +131,8 @@ With `u`, the word never claims a practice, so one fight is enough for the first
 > "A fighter sleeps."
 
 To remember which vowel is which, think of `u` as a speck of time and of `o` as a life the person inhabits.
+
+A role compound always has one of these vowels, at the front, right after `w`. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
 
 | Ageben | Reach | English | Cue |
 |--------|-------|---------|-----|
@@ -564,4 +566,5 @@ The plain root on `/ɡ/` says Azozon is sleeping right now; the role compound sa
 ## See also
 
 - Event resume vs participant: [Pronouns](pronouns.md)
-- One word built from two roots: [Compounds](compounds.md)
+- One word built from two roots, with its ending on the last root: [Compounds](compounds.md#two-roots-one-word)
+- The reach vowels on other words, and their pairs: [Label seams](label-seams.md#reach-vowels)

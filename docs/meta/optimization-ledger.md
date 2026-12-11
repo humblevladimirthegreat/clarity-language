@@ -414,6 +414,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -804,6 +805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -850,6 +852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, no grammar rows job; the 7 matched `verify-last.log` lookups (C1 calls 61, 68, 69; C5 43, 44) followed a failing test, tsc errors and job lists, none a `no verdict` sentence
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -896,6 +899,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, no runner transcript among the run's sessions
   - backlog-store-types 2026-12-10: not exercised, a queue run has no runner session; the six phase owners loaded only `conducting` and `queues` sections by id
   - registry-leaf-entries 2026-12-11: not exercised, the story's sessions are the two phase owners and their leaves; no runner transcript was in the pack
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, a `run-queue` run has no runner session; the phase owner made no whole-page procedure read (all its procedure reads were slices)
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -940,6 +944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1235,6 +1240,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1262,6 +1268,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1288,6 +1295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1382,6 +1390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, no `lint:cheat-sheet-print` call
   - backlog-store-types 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1404,6 +1413,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, no search of `verify-last.log` and no unbaselined note
   - backlog-store-types 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, no unbaselined note; the matched lookups were C1 reading its own failing `main-commit-scan` test and job list, and C5 its own tsc errors
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1488,6 +1498,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: helped, 4 `diagnose-background` fires (2 per phase owner, on verify calls moved to the background), each followed by a single `verify -- --wait` with no rerun or timeout; 0 `deny-stdin-read` fires; every heredoc call (the python edits and scratch scripts of both owners and the leaf) ran without a hang
   - backlog-store-types 2026-12-10: no effect, 7 `diagnose-background` fires, one on each owner's background start baseline (P3 also once on its phase-end full verify, then one `verify -- --wait` and one task-output `tail`, about 24k); 0 `deny-stdin-read` fires; no heredoc call hung across 132 heredoc calls
   - registry-leaf-entries 2026-12-11: not exercised, no `deny-stdin-read` or `diagnose-background` fire; about 19 matched heredoc calls (C1 worker, owners) ran with no timeout
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1550,6 +1561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, `backlog-schemas.ts` not edited (the version raise came from a new checkout step)
   - backlog-store-types 2026-12-10: no effect, P3 (`4beb86cd`) changed `scripts/lib/backlog-schemas.ts` only through python and `sed -i` scripts (calls 31, 59, 66 and 113 to 115), which the edit-time hook does not see, so the `store` warning never reached it; it worked out the 5-to-6 raise by hand from commit `da777fd33` and `backlog.md` (calls 20 to 22, about 30k) and did raise it
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1595,6 +1607,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: helped, each wait was one `verify -- --wait` call (phase 1 call 82, phase 2 calls 28 and 43), with one extra `tail` of the task output (phase 2 call 27, ~12k) and no `ps` or `flock`
   - backlog-store-types 2026-12-10: helped, each of the six owners waited once with `verify -- --wait` (P1 call 26, P2 12, P3 109, P4 16, P5 22, P6 10), with no `ps` or `flock`; two task-output `tail`s rode along with other reads (P3 call 7, P4 call 12) and one followed a wait (P3 call 110, about 24k)
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
@@ -1612,6 +1625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, no meta-docs key failed
   - backlog-store-types 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1628,6 +1642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-folders 2026-12-10: not exercised, no follow-ups refill
   - backlog-store-types 2026-12-10: not exercised, probe matched nothing
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1643,6 +1658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - backlog-store-types 2026-12-10: helped, P1 sized the 10 clusters it handed off with `grep`, `wc` and one exploratory `tsc`, and read only about 2k of their bodies (`backlog-schemas.ts` 1-60, two tsconfigs); P2 to P4 read only their own clusters' slices before editing; P5's reread was by a leaf, outside this entry's rule (finding 2)
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1657,6 +1673,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1671,6 +1688,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - registry-leaf-entries 2026-12-11: helped, 3 leaves (C1, C4, C5) re-read 66k carry, against about 138k for one leaf in the earlier run; the owners read none of the leaves' own files before the hand-off, and the re-reads were the story (28k), `page-front-matter.ts` that P2 kept for C2 (18k), and `.gitattributes`/`.npmrc`/`package.json` P1 read for its own `yaml` install (10k)
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-064 Set CLUSTER_FACTOR from measured cluster growth
 
@@ -1685,3 +1703,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - phase-owners 2026-12-10: no verdict, mean ratio 4.69 over 8 spans in 5 phases (`token-report --session` on its six owner sessions; the store holds no run for it), against 2.5
+  - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
+
+### OPT-065 Nudge a phase owner's lookup chains into one turn
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `b6335c93f`, `tips-from_simplify-clause-words-reach-and-seams.md` #1
+- **Cause:** in `simplify-clause-words-reach-and-seams` the phase owner made four chains of four turns in a row, each one small lookup that used no earlier result, about 190k weighted tokens (13% of the run) at a context of 36k to 121k; batched, about 50k
+- **Change:** `scripts/hooks/context-threshold.mjs`: at the third turn in a row in which a phase owner made one small Bash, Read or Grep lookup, it adds a once-per-session `additionalContext` to issue independent lookups in one turn, and logs the fire as `lookup-chain`
+- **Expected:** about 100k to 160k weighted tokens per phase whose owner maps its work in chains
+- **Watch:** phase owners the `lookup-chain` hook fired for: whether their later lookups come in parallel calls or chained commands, and how many weighted tokens their later one-lookup chains still cost
+- **Harm:** an owner that batches lookups that depend on each other and redoes them, or that the nudge makes halt or hand off early
+- **Probe:** `hook lookup-chain`
+- **Status:** trial
+- **Runs:**

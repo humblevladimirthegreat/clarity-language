@@ -20,7 +20,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
-- #reach: 3 grammar row cites (src/grammar/)
+- #reach: 2 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 2 grammar row cites (src/grammar/)
 - #places-tools-times: 3 grammar row cites (src/grammar/)
 - #content-of-the-event: 13 construction homes, 2 rejections, 29 grammar row cites (src/grammar/)
@@ -32,35 +32,9 @@ Inbound links: npm run page-refs -- role-parts.md
 English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix a person's role, the role an act is done in, a quality of an event, and a landmark. In Ageben these take different forms: a **role word** names a participant or a quality of the event, and a place, tool, or time is a landmark with a hook. The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.
 
 ### Reach across scenes (`e`, `a`, pairs) {#reach}
-<!-- Agent summary: a role word takes every label reach vowel right after `w` (not only `u`, `o`), and no `th` reach after its stem. `u` this episode, one act is enough (`zazozon gwuzeduyol.` = Azozon is someone who teaches); `o` practiced role (`zazozon gwozeduyol.` = Azozon is a teacher); `e` this pair: on `/ɡ/` the party goes in a `bl-` word (`zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun), on `/z/`, `/d/`, `/b/` it stands alone and the party is unstated (a noun doesn't host, clause.md#role-letters) (`zalazun dwezeduyol vayebel.` = Alazun sees someone's teacher; to name the party, say the label on `/ɡ/`); `a` a type across scenes (`zwazeduyol`). Unsure which reach → `u`: one act is enough, no claim about how often. Pairs after `w`, each with its own meaning: `ua` a type except this time (`gwuazeduyol`), `ue` a type except with one party (`gwuezeduyol blalazun`), `uo` not in that role, off duty (`zazozon gwuozeduyol.`; to deny the label put `gul` after it); `ae` by circumstance (`gwaezeduyol`), `ao` using the role (`gwaozeduyol`), `oe` becoming (`gwoezeduyol`). Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
+<!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`, read as in the `th` seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th` reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`, `dwuzem` what they did (this time), `dwozem` their practice, their craft. -->
 
-English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel says which of these you mean: it's the vowel after `w`, and it says how much of a person's scenes the label covers. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. They are the same vowels other labels write after mid-word `th`. On a role word they come first, and nowhere else, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word.
-
-| Vowel | Reach | Example | English |
-|----|-------|---------|---------|
-| `u` | this episode: one act is enough | `zwuzeduyol` | *someone who teaches* |
-| `o` | practiced role | `zwozeduyol` | *a teacher* |
-| `e` | this pair: toward one party, named in a `bl-` word on `/ɡ/` | `gwezeduyol blalazun` | *is a teacher to Alazun* |
-| `a` | a type across scenes | `zwazeduyol` | *a teacher type* |
-| pairs | the reach stacks: `ae`, `ao`, `oe`, `ua`, `ue`, `uo` | `gwuozeduyol`, `gwaezeduyol` | *not in that role*, *a teacher by circumstance* |
-
-When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
-
-Start with the two vowels you know. With `u`, one act of teaching is enough for the label, and with `o`, teaching is Azozon's practiced role:
-
-> `zazozon gwuzeduyol.`
->
-> z-Azozon | g-episode-agent-teach
->
-> "Azozon is someone who teaches."
-
-> `zazozon gwozeduyol.`
->
-> z-Azozon | g-role-agent-teach
->
-> "Azozon is a teacher."
-
-`a` covers more than `o` does: `zwazeduyol` is *a teacher type*, a label that holds across scenes. `e` covers less, because the role holds in one relationship, toward one party. On `/ɡ/`, name that party in a `bl-` word right after the role word, as on any [pair-reach label](/label-seams#reach-relative):
+English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel after `w` says which of these you mean. So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. Each one reads as it does in the `th` seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e` on `/ɡ/` the party goes in a `bl-` word:
 
 > `zazozon gwezeduyol blalazun.`
 >
@@ -68,27 +42,7 @@ Start with the two vowels you know. With `u`, one act of teaching is enough for 
 >
 > "Azozon is a teacher to Alazun."
 
-On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word. The party is then left unstated, since a noun doesn't host a `bl-` word ([which words host](/clause#role-letters)), and to name it you say the label on `/ɡ/`:
-
-> `zalazun dwezeduyol vayebel.`
->
-> z-Alazun | d-pair-agent-teach | v-see
->
-> "Alazun sees someone's teacher." (a teacher to one person, left unstated)
-
-Two reach vowels can also stack in a pair. A pair with `u` first inverts the other vowel, as a join's *everything but* does. Any other pair combines its two vowels the way the same pair does on [extra-noun hooks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m). That gives you two groups of three pairs to learn.
-
-In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside: `gwuazeduyol` is *is a teacher type, except this time*, and `gwuezeduyol blalazun` is *is a teacher type, except with Alazun*. With `uo`, the one set aside is the role:
-
-> `zazozon gwuozeduyol.`
->
-> z-Azozon | g-outside-role-agent-teach
->
-> "Azozon is not acting as a teacher here."
-
-That means off duty. It doesn't say that Azozon isn't a teacher: to deny the label, put [`gul`](/joins#negation-u) after it, as in `zazozon gwozeduyol gul.` (*Azozon is not a teacher*).
-
-The other three pairs match the hooks *over*, *using*, and *toward*. `gwaezeduyol` is *is a teacher by circumstance*, where the label belongs to the situation. `gwaozeduyol` is *is playing the teacher*, using the role for a purpose, and `gwoezeduyol` is *is becoming a teacher*.
+Two things are different on a role word. Its reach comes first, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word. And a role word always has a reach: a plain label can leave it out, but a role word can't. When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
 
 Reach works on [role pointers](/pronouns#role-pointers) too, the short words that point back to someone by the part they played in an earlier event. `zwuzer` is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*: after *Azozon teaches*, `zwozer` is Azozon as a teacher. With `-m`, the same two vowels tell one act from a practice. `dwuzem` is *what they did (this time)*:
 

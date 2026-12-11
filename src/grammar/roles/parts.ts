@@ -250,15 +250,14 @@ export const grammar = {
     judged: ["role-parts.md"],
     noise: [
       { anchor: "role-parts.md#role-parts", quote: "The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.", why: "the page's overview; each rule is stated in its own section" },
-      { anchor: "role-parts.md#reach", quote: "In a pair that starts with `u`, the `u` is every scene and the second vowel is the one set aside:", why: "says what a `u` pair reads; no form is ruled out" },
       { anchor: "role-parts.md#places-tools-times", quote: "A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party.", why: "says what the three participant parts name; the hooked parts are retired on roles/core.ts's rows" },
       { anchor: "role-parts.md#places-tools-times", quote: "A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al bohahal` *in a house*, `aol banewul` *using a knife*), and it has no role compound.", why: "says a landmark goes on a hook; the hooked parts are retired on roles/core.ts's rows" },
       { anchor: "role-parts.md#places-tools-times", quote: "The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:", why: "restates the hook pointer, whose rule (`hookResumeNoun`) is in-clause-hooks.md's" },
       { anchor: "role-parts.md#content-of-the-event", quote: "With no `/d/` participant, the same pointer is Azozon's state:", why: "a condition of the `g` sentence before it, which `pointer.part.g` cites" },
     ],
     pending: [
+      { anchor: "role-parts.md#reach", quote: "And a role word always has a reach: a plain label can leave it out, but a role word can't.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
       { anchor: "role-parts.md#reach", quote: "So far you've used `u` and `o` there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included.", why: "the reach rows (`role.scope.*`) are predication/reach.ts's and roles/core.ts's; a second cite there backs it" },
-      { anchor: "role-parts.md#reach", quote: "On `/z/`, `/d/`, and `/b/`, pair reach `e` stands alone, with no `bl-` word.", why: "held by `role.scope.e` and `blNoHost` in predication/reach.ts; a second cite there backs it" },
       { anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from.", why: "`pointerOtherState` and `pointerOtherExtent` keep no status until they are ruled; the rule is code in `enforcePointer`" },
     ],
   },
