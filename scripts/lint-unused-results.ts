@@ -9,13 +9,20 @@
 // `halt` or `yieldSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
 // `return await ...`, or an arrow's body), since each ends the step and the code after it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
-//
-//   npx tsx scripts/lint-unused-results.ts [ROOT]    one `file:line: message` per finding and a count; exit 1 on a finding
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { readProject } from "./lib/deps.ts";
+
+const cli = defineCli({
+  summary:
+    "Fails on a git or npm result thrown away unread under scripts/, a dropped run-queue promise, and a run-queue stop\n" +
+    "that is not returned; prints one `file:line: message` per finding and a count.",
+  args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
+  exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
+});
 
 /** The module whose `Git` / `GitResult` type is the git result. */
 export const GIT_MODULE = "scripts/lib/git-run.ts";
@@ -184,7 +191,8 @@ export function unusedResults(root: string): Finding[] {
 }
 
 function main(): void {
-  const findings = unusedResults(process.argv[2] ?? process.cwd());
+  const { args } = cli.parse(process.argv.slice(2));
+  const findings = unusedResults(args.root ?? process.cwd());
   for (const f of findings) console.log(`${f.file}:${f.line}: ${f.message}`);
   if (findings.length) {
     console.log(`${findings.length} finding${findings.length === 1 ? "" : "s"}: an unread git or npm result, a dropped run-queue promise or an unreturned stop`);

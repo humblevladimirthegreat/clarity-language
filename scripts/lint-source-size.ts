@@ -1,9 +1,15 @@
 // Warns on a hand-written .ts / .mjs file over the line ceiling (docs/meta/code-layout.md#limits).
 // A warning, never a failure: the build and `npm run verify` print each `warning: ` line and pass.
+import { defineCli } from "../src/define-cli.mjs";
 import { filesOver } from "./lib/deps.js";
 
 const CEILING = 1500;
 const ANCHOR = "docs/meta/code-layout.md#limits";
+
+defineCli({
+  summary: `Warns on each hand-written .ts / .mjs file over ${CEILING} lines, with the line it passes the ceiling at (${ANCHOR}).`,
+  exits: { 0: "always: a file over the ceiling is a warning line, never a failure" },
+}).parse(process.argv.slice(2));
 
 const over = filesOver(CEILING);
 

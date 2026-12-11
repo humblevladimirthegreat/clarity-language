@@ -2,17 +2,14 @@
 /**
  * Plans unit order for the grammar bands from page-to-page dependencies.
  *
- *   npm run plan-units -- --units <table.md|table.json> [--deps <deps.tsv>] [--band <name>] [--suggest] [--max-size <k>]
- *
  * For each band, prints the unit order that breaks the fewest dependencies
  * (exact search; uses outweigh Review words, which outweigh links; ties keep
  * the table order), the pages in that order (inside a unit, in their current
  * relative order), every dependency still broken, and unit sizes outside
  * 20k–50k. When the table keeps another order, the table order's counts and
  * breaks are printed first: the table may keep it for a reason the counts do
- * not see. `--suggest` also lists, per sitting on a broken dependency of the
- * best order, the best single move to another unit when it breaks fewer;
- * `--max-size` (default 55) caps the unit a sitting moves into. Moves are
+ * not see. It can also list, per sitting on a broken dependency of the best
+ * order, the best single move to another unit when it breaks fewer. Moves are
  * hints: a unit's theme is the editor's call.
  *
  * A Review word is a root in a checkpoint's **Review** bank; it breaks when the
@@ -20,11 +17,9 @@
  * `core-vocabulary`). Each is listed by root and gloss, and is fixed by moving
  * the cell. Checkpoints and the `core` column are read from the tree.
  *
- * Units come from `--units`: Markdown tables under band headings with `Unit` and
- * `Sittings` columns, or JSON `{ "beginner": [{ "name": …, "pages": [...] }] }`.
- * Without it, `<band>Units` from the sidebar (reading-order.json) is used when it exists.
- * Dependencies come from `--deps` (saved `lint:ageben -- --deps` output), or the
- * script runs that report itself (about 20 s).
+ * Units come from a table file, or else from `<band>Units` in the sidebar
+ * (reading-order.json). Dependencies come from saved `lint:ageben -- --deps`
+ * output, or the script runs that report itself (about 20 s).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -32,6 +27,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as readingOrder from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { stageCheckpoints, storedCore } from "../src/core-vocabulary.js";
 import {
   countsText,
@@ -65,33 +61,56 @@ type BandName = keyof typeof BANDS;
 const MIN_SIZE_K = 20;
 const MAX_SIZE_K = 50;
 
-type Cli = { units?: string; deps?: string; band?: BandName; suggest: boolean; maxSize: number };
+const cli = defineCli({
+  summary:
+    "Plans unit order for the grammar bands from page-to-page dependencies. For each band, prints the unit order that\n" +
+    "breaks the fewest dependencies (uses outweigh Review words, which outweigh links; ties keep the table order), its pages,\n" +
+    "every dependency still broken, and unit sizes outside 20k–50k; the table order's counts first when it differs.",
+  flags: {
+    units: {
+      type: "string",
+      value: "FILE",
+      path: true,
+      help: "the units: Markdown tables under band headings with `Unit` and `Sittings` columns (.md), or JSON\n" +
+        '`{ "beginner": [{ "name": …, "pages": [...] }] }` (.json); default `<band>Units` from reading-order.json',
+    },
+    deps: { type: "string", value: "FILE", path: true, help: "saved `lint:ageben -- --deps` output; default run that report (about 20 s)" },
+    band: {
+      type: "string",
+      value: "NAME",
+      help: `only this band (${Object.keys(BANDS).join(", ")})`,
+      check: (value) => value.toLowerCase() in BANDS || Object.keys(BANDS).join(" / "),
+    },
+    suggest: {
+      type: "boolean",
+      help: "also list, per sitting on a broken dependency of the best order, the best single move to another unit\nwhen it breaks fewer (hints: a unit's theme is the editor's call)",
+    },
+    "max-size": {
+      type: "string",
+      value: "K",
+      default: "55",
+      help: "with --suggest, cap (in k) the unit a sitting moves into",
+      check: (value) => Number.isFinite(Number(value)) || "a number",
+    },
+  },
+  exits: {
+    0: "the plan printed",
+    1: ["a band's table does not match its sittings", "the lint:ageben --deps run failed (with its exit code)"],
+    2: ["a bad argument (one line on stderr says which)", "reading-order.json has no unit arrays and no --units was given"],
+  },
+});
 
-function usage(code: number): never {
-  console.error(readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0]!.replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""));
-  process.exit(code);
-}
+type Options = { units?: string | undefined; deps?: string | undefined; band?: BandName | undefined; suggest: boolean; maxSize: number };
 
-function parseCli(argv: string[]): Cli {
-  const cli: Cli = { suggest: false, maxSize: 55 };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    const value = () => argv[++i] ?? usage(2);
-    if (arg === "--help" || arg === "-h") usage(0);
-    else if (arg === "--units") cli.units = value();
-    else if (arg === "--deps") cli.deps = value();
-    else if (arg === "--suggest") cli.suggest = true;
-    else if (arg === "--max-size") cli.maxSize = Number(value());
-    else if (arg === "--band") {
-      const band = value().toLowerCase();
-      if (!(band in BANDS)) usage(2);
-      cli.band = band as BandName;
-    } else {
-      console.error(`Unknown argument: ${arg}`);
-      usage(2);
-    }
-  }
-  return cli;
+function readOptions(argv: string[]): Options {
+  const { flags } = cli.parse(argv);
+  return {
+    units: flags.units,
+    deps: flags.deps,
+    band: flags.band?.toLowerCase() as BandName | undefined,
+    suggest: flags.suggest,
+    maxSize: Number(flags["max-size"]),
+  };
 }
 
 function loadUnits(file: string | undefined): Map<string, Unit[]> {
@@ -154,14 +173,14 @@ const unitSize = (u: Unit) => u.pages.reduce((s, p) => s + sizeK(p), 0);
 const short = (p: string) => p.replace(/\.md$/, "");
 
 function main(): void {
-  const cli = parseCli(process.argv.slice(2));
-  const tables = loadUnits(cli.units);
-  const deps = withReviewWords(parseDeps(loadDeps(cli.deps)), loadReviewBanks(), storedCore());
+  const options = readOptions(process.argv.slice(2));
+  const tables = loadUnits(options.units);
+  const deps = withReviewWords(parseDeps(loadDeps(options.deps)), loadReviewBanks(), storedCore());
   const currentOrder = pathPages();
   let problems = 0;
 
   for (const band of Object.keys(BANDS) as BandName[]) {
-    if (cli.band && cli.band !== band) continue;
+    if (options.band && options.band !== band) continue;
     const units = tables.get(band);
     if (!units) continue;
     console.log(`\n== ${band[0]!.toUpperCase()}${band.slice(1)} (${units.length} units)`);
@@ -186,9 +205,9 @@ function main(): void {
     });
     if (sizeNotes.length > 0) console.log(`Size notes:\n${sizeNotes.join("\n")}`);
 
-    if (cli.suggest && plan.breaks.length > 0) {
+    if (options.suggest && plan.breaks.length > 0) {
       const fits = (moved: readonly Unit[]) =>
-        moved.every((u, i) => unitSize(u) <= cli.maxSize || u.pages.length <= units[i]!.pages.length);
+        moved.every((u, i) => unitSize(u) <= options.maxSize || u.pages.length <= units[i]!.pages.length);
       // Best target per sitting; suggestMoves sorts best first.
       const moves = suggestMoves(units, deps, currentOrder, plan, fits).filter(
         (m, i, all) => all.findIndex((o) => o.page === m.page) === i,

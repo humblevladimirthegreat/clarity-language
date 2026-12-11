@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { tokensOf } from "./outline.ts";
-import { USAGE, deliver, runProcedure } from "./procedure.ts";
+import { deliver, runProcedure } from "./procedure.ts";
 
 const THINGS = [
   "# Things",
@@ -210,18 +210,21 @@ describe("procedure: calls it refuses", () => {
     assert.deepEqual(errors, [`${THINGS_FILE}: no section #nowhere; its sections are #steps, #write-it, #fields, #sorting`]);
   });
 
-  it("exits 1 with the usage on a call that is none", () => {
-    for (const args of [[], ["--loud", "things"], ["things", "--runs", "sorter"], ["--edits"], ["things#steps", "sort"]]) {
+  it("exits 2 with one line naming what is wrong on a call that is none", () => {
+    const calls: [string[], RegExp][] = [
+      [[], /name a page/],
+      [["--loud", "things"], /--loud/],
+      [["things", "--runs", "sorter"], /name no page/],
+      [["--edits"], /--edits needs a value/],
+      [["things#steps", "sort"], /write PAGE#ID/],
+    ];
+    for (const [args, message] of calls) {
       const { lines, errors, code } = run(...args);
-      assert.equal(code, 1, args.join(" "));
+      assert.equal(code, 2, args.join(" "));
       assert.deepEqual(lines, []);
-      assert.equal(errors.at(-1), USAGE);
+      assert.equal(errors.length, 1, args.join(" "));
+      assert.match(errors[0]!, message);
     }
-  });
-
-  it("prints the usage for --help", () => {
-    assert.deepEqual(run("--help"), { lines: [USAGE], errors: [], code: 0 });
-    assert.deepEqual(run("things", "-h").lines, [USAGE]);
   });
 });
 

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { HELP, bandPages, fromCallerDir,deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
+import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineMarkdown, summariesDump, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -124,16 +124,6 @@ describe("summaries dump output", () => {
 });
 
 describe("outline --help", () => {
-  it("names every flag and directory mode, one line each", () => {
-    const lines = HELP.split("\n").slice(1);
-    const flags = ["--depth", "--min-tokens", "--no-collapse", "--top", "--summaries", "--band", "--through", "--exports", "--tests", "--help", "DIR"];
-    for (const flag of flags) {
-      const owners = lines.filter((line) => line.trimStart().split(/\s+/)[0]!.replace(/,$/, "") === flag || line.includes(`-h, ${flag} `));
-      assert.equal(owners.length, 1, `${flag}: ${owners.length} lines`);
-    }
-    assert.match(HELP, /directory mode/);
-  });
-
   it("prints the help and exits 0", async () => {
     const root = dirname(dirname(fileURLToPath(import.meta.url)));
     const child = spawn("npx", ["--no-install", "tsx", "scripts/outline.ts", "--help"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
@@ -141,18 +131,15 @@ describe("outline --help", () => {
     child.stdout.on("data", (d) => (out += d));
     const code = await new Promise((done) => child.on("close", done));
     assert.equal(code, 0);
-    assert.equal(out, `${HELP}\n`);
+    assert.ok(out.startsWith(cli.spec.summary), out);
+    assert.match(out, /directory mode/);
   });
 });
 
 describe("outline path arguments", () => {
-  it("resolves a relative path against the folder npm was run from, and keeps the rest as given", () => {
-    assert.equal(fromCallerDir("tokens.ts", "/repo/src/parse", "/repo"), "src/parse/tokens.ts");
-    assert.equal(fromCallerDir("../lint", "/repo/src/parse", "/repo"), "src/lint");
-    assert.equal(fromCallerDir(".", "/repo/src", "/repo"), "src");
-    assert.equal(fromCallerDir("docs/grammar/clause.md", "/repo", "/repo"), "docs/grammar/clause.md");
-    assert.equal(fromCallerDir("docs/grammar/clause.md", "", "/repo"), "docs/grammar/clause.md");
-    assert.equal(fromCallerDir("/abs/x.ts", "/repo/src", "/repo"), "/abs/x.ts");
+  it("resolves a relative path against the folder npm was run from, a --cluster range suffix and all", () => {
+    const io = { env: { INIT_CWD: "/repo/src/parse" }, cwd: "/repo" };
+    assert.deepEqual(cli.parse(["tokens.ts", "../lint", "x.ts:3-9", "/abs/y.ts"], io).args.FILE, ["/repo/src/parse/tokens.ts", "/repo/src/lint", "/repo/src/parse/x.ts:3-9", "/abs/y.ts"]);
   });
 
   it("outlines a bare file name given in src/parse when INIT_CWD names that folder", async () => {

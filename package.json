@@ -26,7 +26,7 @@
     "lint:agent-summaries": "tsx scripts/lint-agent-summaries.ts",
     "free-english-review": "tsx scripts/free-english-review.ts",
     "llm-eval": "tsx scripts/llm-eval.ts",
-    "docs:publish": "vitepress build docs/grammar && tsx scripts/publish-docs-extras.mjs",
+    "docs:publish": "tsx scripts/publish-docs-extras.mjs",
     "docs:preview": "vitepress preview docs/grammar",
     "convert-word": "tsx scripts/convert-word.ts",
     "retie-docs": "tsx scripts/retie-docs.ts",

@@ -125,6 +125,7 @@ describe("scopedJobs", () => {
     const jobs = scopedJobs(full({ pages: ["docs/grammar/a.md"], tests: ["src/a.test.ts"], corpus: false }));
     const [ageben, test] = jobs.slice(-2);
     assert.deepEqual(ageben!.args, ["scripts/lint-ageben-docs.ts", "docs/grammar/a.md"]);
+    assert.equal(ageben!.env?.["INIT_CWD"], "", "the repo-relative pages resolve against the job's cwd");
     assert.equal(test!.label, "test");
     assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
     assert.equal(test!.env?.["TEST_SHARDS"], "1");
@@ -134,6 +135,7 @@ describe("scopedJobs", () => {
     const [pad] = scopedJobs(full({ pages: ["docs/grammar/a.md"], tests: [], corpus: false }));
     assert.equal(pad!.label, "pad spoiler blanks");
     assert.deepEqual(pad!.args, ["scripts/pad-exercise-spoiler-blanks.ts", "docs/grammar/a.md"]);
+    assert.equal(pad!.env?.["INIT_CWD"], "");
     assert.ok(!scopedJobs(full({ pages: [], tests: [], corpus: false })).some((j) => j.label === "pad spoiler blanks"));
   });
 

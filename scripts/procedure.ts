@@ -8,37 +8,47 @@
  * its size, so a reader can pull any of them by id. Tag problems go to stderr as `file:line: message` and do not
  * stop the call. An unknown page, task or id exits 2 and names the valid ones. Output past about 20k tokens goes to
  * tmp/logs/procedure.txt, and stdout names the file.
- *
- * Run: npm run -s procedure -- backlog
- *      npm run -s procedure -- backlog write-story set-priority
- *      npm run -s procedure -- backlog#stories planning#budget
- *      npm run -s procedure -- --edits docs/backlog/stories/<id>.md --runs backlog
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { tokensOf } from "./outline.ts";
 
-/** `--help`: the four calls, what a page argument is, and what every call ends with. */
-export const USAGE = [
-  "Usage: npm run -s procedure -- PAGE                 the page's tasks, each with what it costs to load in tokens",
-  "       npm run -s procedure -- PAGE TASK…           the page's core and the sections tagged for those tasks, in page order",
-  "       npm run -s procedure -- PAGE#ID…             those sections with their subsections; the ids may be on more than one page",
-  "       npm run -s procedure -- --edits FILE… --runs SCRIPT…",
-  "                                                    across every tagged page, the sections whose `edits` glob matches a file or whose `runs` names a script",
-  "  PAGE                a bare name (docs/meta/procedures/<name>.md, else docs/meta/<name>.md), or with a slash or `.md` a path from the repo root",
-  "  --edits FILE…       the files a unit may edit, as paths from the repo root",
-  "  --runs SCRIPT…      the `npm run` scripts a unit's items or checks name",
-  "  -h, --help          print this and exit",
-  "Every call that prints sections ends, per page, with the sections it left out: heading, #id and size.",
-].join("\n");
+// PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
+export const cli = defineCli({
+  summary:
+    "Prints the sections of a meta page that a task needs, instead of the whole page. Four calls:\n" +
+    "  PAGE                the page's tasks, each with what it costs to load in tokens\n" +
+    "  PAGE TASK…          the page's core and the sections tagged for those tasks, in page order\n" +
+    "  PAGE#ID…            those sections with their subsections; the ids may be on more than one page\n" +
+    "  --edits FILE… and/or --runs SCRIPT…  across every tagged page, the sections whose `edits` glob matches a file or\n" +
+    "                      whose `runs` names a script\n" +
+    "Every call that prints sections ends, per page, with the sections it left out: heading, #id and size.",
+  flags: {
+    edits: { type: "string", value: "FILE", multiple: true, more: () => true, help: "the files a unit may edit, as paths from the repo root; names no PAGE" },
+    runs: { type: "string", value: "SCRIPT", multiple: true, more: () => true, help: "the `npm run` scripts a unit's items or checks name; names no PAGE" },
+  },
+  args: [
+    {
+      name: "PAGE",
+      optional: true,
+      help: "a bare name (docs/meta/procedures/<name>.md, else docs/meta/<name>.md), or with a slash or `.md` a path from the repo root; PAGE#ID names a section",
+    },
+    { name: "TASK", optional: true, variadic: true, help: "a task of PAGE; after PAGE#ID, more PAGE#IDs" },
+  ],
+  exits: {
+    0: "the sections or the task table printed (tag problems on stderr do not change it)",
+    2: ["a bad argument", "an unknown page, task or id (stderr names the valid ones)"],
+  },
+});
 
-/** What a call prints: stdout lines, stderr lines, and the exit code (0, 1 for a call that is no call, 2 for an unknown page, task or id). */
+/** What a call prints: stdout lines, stderr lines, and the exit code (0, or 2 for a call that is no call or an unknown page, task or id). */
 export type ProcedureResult = { lines: string[]; errors: string[]; code: number };
 
 /** Output longer than about this many tokens goes to a file under tmp/logs/ instead of stdout. */
@@ -99,35 +109,37 @@ function taskTable(root: string, page: ProcedurePage): string[] {
   ];
 }
 
-/** The call's arguments, split: the words before any flag, and the values of `--edits` and `--runs`. */
-type Call = { words: string[]; edits: string[]; runs: string[]; scan: boolean; help: boolean; unknown: string | null };
+/** The call's arguments as the spec reads them: the words (PAGE and the rest), and the values of `--edits` and `--runs`. */
+type Call = { words: string[]; edits: string[]; runs: string[]; scan: boolean };
 
+/** The call's arguments; a bad one throws a `CliRefusal`. `--help` is the caller's to handle first (`cli.parse`). */
 function readArgs(args: readonly string[]): Call {
-  const call: Call = { words: [], edits: [], runs: [], scan: false, help: false, unknown: null };
-  let into = call.words;
-  for (const arg of args) {
-    if (arg === "--help" || arg === "-h") call.help = true;
-    else if (arg === "--edits" || arg === "--runs") {
-      call.scan = true;
-      into = arg === "--edits" ? call.edits : call.runs;
-    } else if (arg.startsWith("-")) call.unknown ??= arg;
-    else into.push(arg);
-  }
+  const { flags, args: words } = cli.read(args, { env: {} });
+  const call: Call = {
+    words: [...(words.PAGE === undefined ? [] : [words.PAGE]), ...words.TASK],
+    edits: flags.edits.flat(),
+    runs: flags.runs.flat(),
+    scan: flags.edits.length + flags.runs.length > 0,
+  };
+  if (call.scan && call.words.length > 0) throw new CliRefusal(`--edits and --runs search every tagged page: name no page with them (${call.words.join(" ")})`);
+  if (!call.scan && call.words.length === 0) throw new CliRefusal("name a page");
   return call;
 }
 
 /**
  * One call of the command, with `root` as the repo: the lines for stdout and stderr and the exit code. It reads the
- * pages and, for `--edits` and `--runs`, asks git for the tracked meta pages; it writes nothing.
+ * pages and, for `--edits` and `--runs`, asks git for the tracked meta pages; it writes nothing. A bad argument
+ * (`cli`'s refusal) comes back as one stderr line and exit 2.
  */
 export function runProcedure(args: readonly string[], root: string): ProcedureResult {
-  const call = readArgs(args);
-  if (call.help) return { lines: [USAGE], errors: [], code: 0 };
-  const usage = (message: string): ProcedureResult => ({ lines: [], errors: [message, USAGE], code: 1 });
-  if (call.unknown !== null) return usage(`Unknown option ${call.unknown}`);
-  if (call.scan && call.words.length > 0) return usage(`--edits and --runs search every tagged page: name no page with them (${call.words.join(" ")})`);
-  if (call.scan && call.edits.length + call.runs.length === 0) return usage("--edits and --runs each take one name or more");
-  if (!call.scan && call.words.length === 0) return usage("Name a page");
+  const usage = (message: string): ProcedureResult => ({ lines: [], errors: [message], code: 2 });
+  let call: Call;
+  try {
+    call = readArgs(args);
+  } catch (err) {
+    if (err instanceof CliRefusal) return usage(err.message);
+    throw err;
+  }
 
   const errors: string[] = [];
   const pages = new Map<string, ProcedurePage>();
@@ -201,7 +213,9 @@ export function deliver(lines: readonly string[], limit = PRINT_TOKEN_LIMIT, fil
 }
 
 function main(): void {
-  const result = runProcedure(process.argv.slice(2), REPO_ROOT);
+  const argv = process.argv.slice(2);
+  cli.parse(argv);
+  const result = runProcedure(argv, REPO_ROOT);
   for (const line of result.errors) console.error(line);
   for (const line of deliver(result.lines)) console.log(line);
   process.exitCode = result.code;

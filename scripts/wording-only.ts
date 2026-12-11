@@ -1,41 +1,32 @@
 /**
  * Check that edits to grammar pages since a revision change wording only.
- * Arguments and what fails: USAGE below, which `--help` prints. See src/lint/sections.ts.
+ * See src/lint/sections.ts.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 
 import { changedPages, checkRev, pagePath, showAt } from "./lib/grammar-git.ts";
 import { WORDING_FIX, wordingProblems } from "../src/lint/sections.ts";
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
-const USAGE = `Check that edits to grammar pages since a revision change wording only.
+const cli = defineCli({
+  summary:
+    "Check that edits to grammar pages since a revision change wording only: it fails when any of these differ from\n" +
+    "<rev>: heading lines, anchor ids, fenced code, Practice sections, generated blocks, or per section the code spans (a\n" +
+    "new span is allowed only when its text was already bare in that section), link targets, and morph gloss lines\n" +
+    "(blockquote lines and table cells).",
+  flags: {
+    since: { type: "string", value: "REV", default: "HEAD", help: "the revision to compare against" },
+  },
+  args: [{ name: "paths", optional: true, variadic: true, path: true, help: "pages to check (default: every changed or untracked grammar page)" }],
+  exits: { 0: "every page changes wording only", 1: ["a page changes more than wording, or is new, deleted or missing", "--since is not a revision"] },
+});
 
-Usage: npm run wording-only -- [--since <rev>] [paths…]
-  --since <rev>  the revision to compare against (default HEAD)
-  paths          pages to check (default: every changed or untracked grammar page)
-  --help, -h     print this help and exit
-
-Fails (exit 1) when any of these differ from <rev>: heading lines, anchor ids, fenced code,
-Practice sections, generated blocks, or per section the code spans (a new span is allowed only
-when its text was already bare in that section), link targets, and morph gloss lines
-(blockquote lines and table cells).`;
-
-const args = process.argv.slice(2);
-if (args.some((a) => a === "--help" || a === "-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-let rev = "HEAD";
-const paths: string[] = [];
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--since") rev = args[++i] ?? "";
-  else paths.push(args[i]!);
-}
-if (!rev) {
-  console.error("usage: npm run wording-only -- [--since <rev>] [paths…]");
-  process.exit(2);
-}
+const { flags, args } = cli.parse(process.argv.slice(2));
+const rev = flags.since;
+// Each page as a path from the repo root, which pagePath also reads as a name under docs/grammar/.
+const paths = args.paths.map((path) => relative(REPO_ROOT, path));
 checkRev(rev);
 
 const pages = paths.length ? paths.map(pagePath) : changedPages(rev, { includeDeleted: true });

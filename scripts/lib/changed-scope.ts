@@ -83,11 +83,13 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
  */
 export function scopedJobs(scope: ChangedScope, testShards = "1"): ScopedJob[] {
   const tsx = "node_modules/.bin/tsx";
-  const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages] }] : [];
+  // The pages are repo-relative: an empty INIT_CWD makes a `path` argument resolve against the job's cwd, not where npm ran.
+  const atCwd = { INIT_CWD: "" };
+  const pad: ScopedJob[] = scope.pages.length ? [{ label: "pad spoiler blanks", cmd: tsx, args: ["scripts/pad-exercise-spoiler-blanks.ts", ...scope.pages], env: atCwd }] : [];
   const runs = (job: ScopedJob) => (job.label === "tsc" ? scope.code : job.args[0] !== "-p" || scope.projects.includes(job.args[1]!));
   const jobs = [...pad, ...LINT_JOBS.filter(runs)];
   if (scope.corpus) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts"] });
-  else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages] });
+  else if (scope.pages.length) jobs.push({ label: "lint ageben", cmd: tsx, args: ["scripts/lint-ageben-docs.ts", ...scope.pages], env: atCwd });
   if (scope.tests.length) {
     jobs.push({ label: "test", cmd: "npm", args: ["test", "--silent", "--", ...scope.tests], env: { TEST_REPORT: "raw", TEST_SHARDS: testShards } });
   }

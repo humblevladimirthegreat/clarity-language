@@ -2,8 +2,6 @@
  * Read-by blocks on grammar pages: one generated comment per page under docs/grammar/ (not
  * .vitepress/), after the frontmatter and before the H1, saying what reads the page.
  *
- * Run and flags: USAGE below (`--help` prints it).
- *
  * Each registry in REGISTRIES is turned around, from row →
  * section to section → rows, and written as one line per section with a count per registry
  * (Claritish lessons get a `Named by data:` line). A registry anchor that resolves to no id fails, and
@@ -24,6 +22,7 @@ import { dirname, join, relative, sep } from "node:path";
 
 import { loadClosedWords } from "../src/closed-words.js";
 import { parseCsv } from "../src/csv.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { anchorTags, grammarHeadings } from "../src/lint/grammar-anchors.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { CLASSES } from "../src/interpret/classes.js";
@@ -195,6 +194,7 @@ const WHOLE_SITE = [
   "scripts/peel-band.ts",
   "scripts/peel-headings.ts",
   "scripts/plan-units.ts",
+  "scripts/publish-docs-extras.mjs",
   "scripts/regloss-docs.ts",
   "scripts/rename-language.ts",
   "scripts/retarget-id.ts",
@@ -408,27 +408,23 @@ function idOrder(markdown: string): string[] {
     .map((x) => x.id);
 }
 
-const USAGE_LINE = "Usage: npm run page-readers [-- --write | --strip]";
-const USAGE = `${USAGE_LINE}
+const cli = defineCli({
+  summary:
+    "Read-by blocks: the generated comment on each page under docs/grammar/ that says what reads it. With no flag, a\n" +
+    "check: it fails on a missing, stale or misplaced block, and on a registry or anchor problem.",
+  flags: {
+    write: { type: "boolean", help: "refresh every block and grammar-docs.md's whole-site block (registry and anchor problems still fail)" },
+    strip: { type: "boolean", help: "remove every block; not with --write" },
+  },
+  exits: {
+    0: "every block up to date (or written, or removed)",
+    1: "a missing, stale or misplaced block (without --write), or a registry, anchor or contract problem",
+  },
+});
 
-Read-by blocks: the generated comment on each page under docs/grammar/ that says what reads it.
-
-  (no flag)   check: fail on a missing, stale or misplaced block, and on a registry or anchor problem
-  --write     refresh every block and grammar-docs.md's whole-site block (registry and anchor problems still fail)
-  --strip     remove every block
-  --help, -h  print this help`;
-
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-const write = process.argv.includes("--write");
-const strip = process.argv.includes("--strip");
-const unknownFlag = process.argv.slice(2).find((a) => a !== "--write" && a !== "--strip");
-if (unknownFlag || (write && strip)) {
-  console.error(`${USAGE_LINE}${unknownFlag ? ` (unknown argument ${unknownFlag})` : ""}`);
-  process.exit(2);
-}
+const { flags } = cli.parse(process.argv.slice(2));
+const { write, strip } = flags;
+if (write && strip) cli.refuse("--write and --strip do not combine");
 
 const pages = walk(GRAMMAR_DIR, (n) => n.endsWith(".md")).sort();
 let changed = 0;

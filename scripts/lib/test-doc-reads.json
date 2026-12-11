@@ -38,7 +38,7 @@
     "reads": []
   },
   "scripts/agent-rules.test.ts": {
-    "hash": "31169311c416",
+    "hash": "ccbfbd58afbc",
     "reads": []
   },
   "scripts/backlog-data.test.ts": {
@@ -438,7 +438,7 @@
     "reads": []
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "af1dd01105ae",
+    "hash": "89d37d03fdf0",
     "reads": []
   },
   "scripts/lib/class-row.test.ts": {
@@ -1506,24 +1506,13 @@
     ]
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "d50317631477",
+    "hash": "09df45187912",
     "reads": [
       "AGENTS.md",
       "TODO.md",
       "docs",
-      "docs/backlog/epics/cli-spec.md",
-      "docs/backlog/epics/follow-ups.md",
-      "docs/backlog/epics/optimization.md",
-      "docs/backlog/epics/recall-check-in-runs.md",
-      "docs/backlog/epics/simplify-clause-words.md",
-      "docs/backlog/epics/simplify-feelings-sakes.md",
-      "docs/backlog/epics/simplify-hooks-relations.md",
-      "docs/backlog/epics/simplify-joins.md",
-      "docs/backlog/epics/simplify-knowing.md",
-      "docs/backlog/epics/simplify-reference.md",
-      "docs/backlog/epics/simplify-speech-spans.md",
-      "docs/backlog/epics/trait-tables.md",
-      "docs/backlog/epics/units.md",
+      "docs/backlog/epics",
+      "docs/backlog/epics/",
       "docs/grammar",
       "docs/grammar/*/NAME.md",
       "docs/grammar/<band>/<file>.md",
@@ -1558,7 +1547,7 @@
     ]
   },
   "scripts/lint-prose-style.test.ts": {
-    "hash": "cfc7e401179e",
+    "hash": "da12028e3f02",
     "reads": [
       "docs/grammar/no-such-page.md"
     ]
@@ -1582,7 +1571,7 @@
     "reads": []
   },
   "scripts/outline.test.ts": {
-    "hash": "8e527056bbca",
+    "hash": "ab3bff39051e",
     "reads": [
       "docs/grammar/terminology.md"
     ]
@@ -1592,7 +1581,7 @@
     "reads": []
   },
   "scripts/procedure.test.ts": {
-    "hash": "2d57d830561d",
+    "hash": "777f62404710",
     "reads": []
   },
   "scripts/realizer-tables.test.ts": {
@@ -1648,7 +1637,7 @@
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "7e2d4bacbb5f",
+    "hash": "7bd58be2b338",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {

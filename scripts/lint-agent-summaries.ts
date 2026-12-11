@@ -2,11 +2,10 @@
 // under docs/grammar/, coverage of teaching headings on stage pages, recipe pages and Claritish lessons
 // (src/lint/agent-summaries.ts), and on every page each backticked summary form held by its section (summaryFormMisses).
 // The Ageben span checks skip HTML comments, so backticked forms in a summary are run through them here.
-//
-// Run and flags: USAGE below (`--help` prints it).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { lintAgebenMarkdown, lintAgebenSpans } from "../src/lint/ageben-docs.js";
 import { AGENT_SUMMARIES_ANCHOR, lintAgentSummaries, summaryBodiesOnly, summaryFormMisses, summaryPageKind } from "../src/lint/agent-summaries.js";
 import { listMarkdown } from "../src/markdown-files.js";
@@ -17,18 +16,23 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
 const FORMS_LOG = ["agent-summary-forms.txt"] as const;
-const USAGE = `Usage: npm run lint:agent-summaries [-- --forms]
+const cli = defineCli({
+  summary:
+    "Checks every agent summary on the grammar pages: its format, placement and forms, the Ageben in its body,\n" +
+    "and that each stage page, recipe page and Claritish lesson covers its teaching headings.",
+  flags: {
+    forms: {
+      type: "boolean",
+      help:
+        `list the summary forms their sections do not hold, each as \`page:line  form\` in ${tmpRel("logs", ...FORMS_LOG)},\n` +
+        "with a count by page on stdout; a listing: it does not fail, and skips the other checks",
+    },
+  },
+  exits: { 0: ["every summary passes", "--forms: always"], 1: "a summary has a problem; each is listed on stderr" },
+});
+const { flags } = cli.parse(process.argv.slice(2));
 
-  (no flag)   check every summary's format, placement, coverage and forms, and the Ageben in its body; fail on any problem
-  --forms     list the summary forms their sections do not hold, each as \`page:line  form\` in ${tmpRel("logs", ...FORMS_LOG)},
-              with a count by page on stdout; a listing: it does not fail, and skips the other checks
-  --help, -h  print this help`;
-
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-if (process.argv.includes("--forms")) reportFormMisses();
+if (flags.forms) reportFormMisses();
 else lintSummaries();
 
 /** Format, placement, coverage and forms, and the Ageben span checks on summary bodies; fails on any problem. */

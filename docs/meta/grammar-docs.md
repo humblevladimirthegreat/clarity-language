@@ -628,6 +628,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/peel-band.ts`
 - `scripts/peel-headings.ts`
 - `scripts/plan-units.ts`
+- `scripts/publish-docs-extras.mjs`
 - `scripts/regloss-docs.ts`
 - `scripts/rename-language.ts`
 - `scripts/retarget-id.ts`
