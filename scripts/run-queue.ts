@@ -124,7 +124,6 @@ import {
   stepCost,
   stepReading,
   type NewStepCost,
-  type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines, sizedNext } from "./lib/run-queue-slots.ts";

@@ -12,10 +12,8 @@
  * Usage: npm run -s handoff-check -- HANDOFF STORY   (prints each issue, or `ok`; exits 1 on an issue)
  */
 import { existsSync, readFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { RunCheckout } from "./checkouts.ts";
-import { withRefillDone } from "./handoff-progress.ts";
 
 /** The handoff's sections, each a `##` heading, in the order the handoff writes them. */
 export const HANDOFF_SECTIONS = ["Work map", "Done items that hold", "Closed files", "Clusters left", "Open files", "Facts", "Decisions settled"] as const;
@@ -105,25 +103,19 @@ export function handoffIssues(root: string, handoffText: string, storyText: stri
   return issues;
 }
 
-/**
- * The CLI's issues: the handoff at `handoffPath` against the story at `storyPath`, read as the runner reads it, with a
- * refill story's standing epic Done list added (`withRefillDone`); the story id is the file name without `.md`.
- */
-export function cliIssues(cwd: string, handoffPath: string, storyPath: string): string[] {
-  const story = resolve(cwd, storyPath);
-  const id = basename(story, ".md");
-  const text = withRefillDone(cwd as RunCheckout, id, readFileSync(story, "utf8"));
-  return handoffIssues(cwd, readFileSync(resolve(cwd, handoffPath), "utf8"), text);
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [handoff, story] = process.argv.slice(2);
+/** The CLI: prints each issue of the handoff `HANDOFF` against the story `STORY`, or `ok`; exits 1 on an issue. */
+async function main(handoff: string | undefined, story: string | undefined): Promise<void> {
   if (!handoff || !story) {
     console.error("usage: npm run -s handoff-check -- HANDOFF STORY");
     process.exit(2);
   }
+  // Loaded here, not at the top: `token-report` imports this file before it registers tsx, which the runner's modules
+  // that `handoff-progress.ts` reaches need. Not awaited at the top level, since that module imports this one.
+  const { cliIssues } = await import("./handoff-progress.ts");
   const issues = cliIssues(process.cwd(), handoff, story);
   for (const i of issues) console.log(`- ${i}`);
   if (!issues.length) console.log("ok");
   process.exitCode = issues.length ? 1 : 0;
 }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main(process.argv[2], process.argv[3]);

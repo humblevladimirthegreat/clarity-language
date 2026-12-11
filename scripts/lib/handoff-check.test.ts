@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { cliIssues, doneItems, HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
+import { doneItems, HANDOFF_SECTIONS, handoffIssues, sectionPaths } from "./handoff-check.ts";
+import { cliIssues } from "./handoff-progress.ts";
 
 const STORY = ["Body.", "", "## Definition of Done", "", "- `npm test` passes, with tests for:", "  - a nested part, not an item", "- `planner.md` is gone.", "- The docs say so.", "", "**After it lands:** reload.", ""].join("\n");
 
