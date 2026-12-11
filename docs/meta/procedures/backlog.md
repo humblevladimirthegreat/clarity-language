@@ -98,7 +98,7 @@ The repo has no stories until the first refinement writes them; with none, the b
 <a id="the-top-level"></a>
 <!-- when: task=set-priority, ask-next, refine; edits=docs/backlog/epics/** -->
 
-The queue's top level holds epics and lone stories together, each with a priority. Both priorities are in [the store](#story-state-files), an epic's set by its file name. Lower goes first, and items tied on priority go oldest first (the file's first commit), then by name.
+The queue's top level holds epics and lone stories together, each with a priority. Both priorities are in [the store](#story-state-files), an epic's set by its file name. Lower goes first, and items tied on priority go oldest first by the `created` time in the item's record, or by its file's first commit when it has none, then by name.
 
 An epic nests its stories. While an epic is the next item, every story in it ranks above every item outside it, whatever their own priorities, so a priority-`9` story of the next epic runs before a priority-`1` story of a later one. That keeps an epic's stories together: each builds on the code the one before it left. A lone story with a priority between two epics' runs after the first epic's stories and before the second's.
 
@@ -151,7 +151,7 @@ A **standing epic** writes its own stories: how to write one, its refill, its au
 <a id="turning-down"></a>
 <!-- when: task=turn-down, refine -->
 
-`npm run backlog -- turn-down <id> "<reason>"` deletes a story that has not started, adds its line to its epic's `## Turned down`, and sets its opportunity, if it has one, to `dismissed`. It refuses when another story names it in `after`, and names those stories. A [refill](standing-epics.md#refill) story that has not started is deleted with its record and leaves no `## Turned down` line, since it only asked the epic for more stories; one that has started is refused. With `--reverted`, for a done `auto` story whose merge the user reverted, it keeps the story file, adds the line, and sets its kind's tier to `review` in `## Kinds` for good.
+`npm run backlog -- turn-down <id> "<reason>"` deletes a standing epic's story that has not started, adds its line to its epic's `## Turned down`, and sets its opportunity, if it has one, to `dismissed`. It refuses when another story names it in `after`, and names those stories. A [refill](standing-epics.md#refill) story that has not started is deleted with its record and leaves no `## Turned down` line, since it only asked the epic for more stories; one that has started is refused. With `--reverted`, for a done `auto` story whose merge the user reverted, it keeps the story file, adds the line, and sets its kind's tier to `review` in `## Kinds` for good.
 
 ## Follow-ups
 <a id="follow-ups"></a>

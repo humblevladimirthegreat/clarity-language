@@ -79,7 +79,6 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 ### Overlay `/x/`
 
 - No-mantissa digitless-exp beyond start / last / *just before that*: **`x+e`**, **`x-e`**, … (**`x-e-`** *just before that:* is defined). No discourse job for an unbounded list item.
-- Digitless-exp on the end-relative marker **`ruo`**. Counting from the end has no far landmark of its own: the two ends are **`#e`** and **`#e-`**.
 - Zero×exp under `/x/` (**`x+0e`**, **`x±0e-1`**, …). No discourse job; discourse nesting uses [generation](/generations#generation-counting).
 - Ordinal zero×digitless under `/x/` (**`x#0e`**, *struck point*; its twins on other hosts are defined). No list has needed a struck item: a dropped point is `ur …`.
 
