@@ -312,16 +312,6 @@ export const grammar = {
         why: "It is advice on choosing between two forms; it states no rule on forms.",
       },
       {
-        anchor: "relations.md#exchange",
-        quote: "That person is the [recipient](#likeness), a plain `/b/` word.",
-        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
-      },
-      {
-        anchor: "relations.md#proxy",
-        quote: "The person who hears it is the [recipient](#likeness), a plain `/b/` word:",
-        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
-      },
-      {
         anchor: "relations.md#beginner-ageben-to-english",
         quote: "On the noun, **`ganem`** makes the guard Ahelan's stand-in; `hanem` before the verb would put only the finding on Ahelan's behalf.",
         why: "It explains one practice answer; the proxy rows state the rule.",

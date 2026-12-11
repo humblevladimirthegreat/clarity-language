@@ -481,7 +481,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Inside a word there's no set, so those three take no `r` before the seam." },
       ],
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
-      reject: ["zoerxual vezuvel."],
+      reject: ["zoerxual vezuvel.", "zuarxual vezuvel.", "zuorxual vezuvel."],
     },
     {
       id: "hookedJoinPointBackLandmark",
