@@ -91,7 +91,7 @@ With page paths, `lint:ageben` checks those pages only, against every page's hea
 ## Units
 <a id="units"></a>
 
-A **unit** is a named run of consecutive sittings inside one band. The sidebar shows each unit as a collapsed sub-group of its band. The unit arrays in [reading-order.ts](../grammar/.vitepress/lib/reading-order.ts) own the list of units and their sittings.
+A **unit** is a named run of consecutive sittings inside one band. The sidebar shows each unit as a collapsed sub-group of its band. The unit arrays in `docs/grammar/.vitepress/lib/reading-order.json` own the list of units and their sittings.
 
 1. **Within one band, consecutive** — a unit never crosses a band boundary, and its sittings are adjacent in the reading order. The level review stays last in its band, outside every unit.
 2. **Named for what the learner can do** — the title is a plain-English capability or theme (*Asking*, *Where and when*), not a subsystem name and not a term from `docs/grammar/terminology.md`.

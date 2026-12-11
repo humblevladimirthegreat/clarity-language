@@ -21,12 +21,12 @@ Each tool below prints a dry run by default and applies it with `--write`; its `
 ## Peel a band onto a new file {#peel-band}
 <!-- when: task=peel-band; runs=peel-band -->
 
-`npm run peel-band` copies one band of a grammar page onto a new sitting, and its `--write` adds the hash-map rows, a sidebar row, link rewrites, and a **generate** row in the [drill allowlist](drill-generation.md#allowlist) (the build fails until the sitting has a Practice or a **skip** reason).
+`npm run peel-band` copies one band of a grammar page onto a new sitting, and its `--write` adds `movedFrom` entries on the new page ([site redirects](../site-redirects.md)), its sidebar row in `docs/grammar/.vitepress/lib/reading-order.json`, link rewrites, and its `checkpoint` front matter with status **generate** ([drill allowlist](drill-generation.md#allowlist)) (the build fails until the sitting has a Practice or a **skip** reason).
 
 ## Peel named H3s onto a new sitting {#peel-headings}
 <!-- when: task=peel-h3s; runs=peel-headings -->
 
-To peel named H3s onto a new sitting of another band, use `npm run peel-headings`; its `--write` adds the same rows as [`peel-band`](#peel-band). Split Practice by hand.
+To peel named H3s onto a new sitting of another band, use `npm run peel-headings`; its `--write` adds the same entries as [`peel-band`](#peel-band). Split Practice by hand.
 
 ### The new sidebar row {#peel-sidebar-row}
 <!-- when: task=peel-band, peel-h3s; runs=peel-band, peel-headings -->
@@ -36,14 +36,14 @@ The new sidebar row of either peel (`peel-band` or `peel-headings`) goes directl
 ## Move an H3 between sittings {#move-heading}
 <!-- when: task=move-h3; runs=move-heading -->
 
-`npm run move-heading` moves H3 clusters into another existing sitting, rewrites links to them, and adds `hash-redirect.ts` rows; `--record-only` writes only the hash rows for a move already made by hand. Practice, the allowlist, the sidebar and reviews stay hand work.
+`npm run move-heading` moves H3 clusters into another existing sitting, rewrites links to them, and adds `movedFrom` entries on the target page; `--record-only` writes only those entries for a move already made by hand. Practice, the `checkpoint` front matter, the sidebar and reviews stay hand work.
 
 ## Split an H3 on its page {#split-heading}
 <!-- when: task=split-h3; runs=retarget-id -->
 
 1. Split the H3 by hand. Give each new H3 its own `{#id}`, none of them the old id, and remove the old id and any `<a id>` line under it.
 2. `npm run retarget-id -- --page a.md --id old --to new --list` prints every reference to `a.md#old`. Pick the default target, the H3 most references mean, and read each sentence to see which H3 it means.
-3. `npm run retarget-id -- --page a.md --id old --to new --except path/b.md:88=other,…` rewrites each reference to `--to` or to its line's exception, and adds a `hash-redirect.ts` row.
+3. `npm run retarget-id -- --page a.md --id old --to new --except path/b.md:88=other,…` rewrites each reference to `--to` or to its line's exception, and adds a `movedFrom` entry on the landing page.
 4. The tool sends a whole line to one target. A line marked `(×2)` whose references mean different H3s is fixed by hand after `--write`.
 
 ## Move an anchor to another page {#move-anchor}
