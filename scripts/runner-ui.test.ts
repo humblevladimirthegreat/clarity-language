@@ -20,6 +20,7 @@ import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
 import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import {
   backlogWhere,
@@ -178,11 +179,11 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
     const logs = await send("GET", "/api/logs");
     assert.equal(logs.status, 200);
-    assert.deepEqual(JSON.parse(logs.text), []);
+    assert.deepEqual(logsBodySchema.parse(JSON.parse(logs.text)), []);
     // No runner runs, so no slot has a live session.
     const live = await send("GET", "/api/live");
     assert.equal(live.status, 200);
-    assert.deepEqual(JSON.parse(live.text), []);
+    assert.deepEqual(liveBodySchema.parse(JSON.parse(live.text)), []);
   });
 
   it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
@@ -217,7 +218,7 @@ describe("runner-ui server", () => {
   it("reads only a log the list names", async () => {
     const got = await send("GET", "/api/log?name=../../etc/passwd&from=0");
     assert.equal(got.status, 404);
-    assert.equal(JSON.parse(got.text).ok, false);
+    assert.equal(replyBodySchema.parse(JSON.parse(got.text)).ok, false);
   });
 
   it("reads a story by id, and only a story", async () => {
@@ -226,7 +227,7 @@ describe("runner-ui server", () => {
     put([lone]);
     const got = await send("GET", "/api/story?id=lone");
     assert.equal(got.status, 200);
-    const story = JSON.parse(got.text);
+    const story = storyBodySchema.parse(JSON.parse(got.text));
     assert.equal(story.path, `${STORIES_DIR}/lone.md`);
     assert.equal(story.front.status, "todo");
     assert.equal(story.front.priority, 1);
@@ -452,8 +453,13 @@ describe("runner-ui server", () => {
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: null }))).status, 200);
     assert.equal(store.story(storyId("lone"))?.priority, null);
     assert.equal(events().length, 2);
-    const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
+    // A priority that is not a number is the body's error (400, naming the field); a number the store refuses is a refusal (409).
+    const text2 = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
+    assert.equal(text2.status, 400);
+    assert.match(JSON.parse(text2.text).message, /priority/);
+    const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1e21 }));
     assert.equal(bad.status, 409);
+    assert.equal(JSON.parse(bad.text).message, "priority must be a plain decimal number, such as 2 or 1.5, or null");
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "missing", priority: 1 }))).status, 404);
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "../x", priority: 1 }))).status, 400);
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
@@ -660,6 +666,7 @@ describe("runner-ui server", () => {
     seedCloud(root, "lone", cloud);
     writeWatcherPid(root, "lone", process.pid);
     const status = JSON.parse((await send("GET", "/api/status")).text);
+    statusBodySchema.parse(status);
     assert.deepEqual(status.cloud, [{ id: "lone", ...cloud, watcher: process.pid, watching: true }]);
     const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
     assert.equal(await storyCloud(), "running");
@@ -723,6 +730,7 @@ describe("runner-ui server", () => {
     seedCloud(root, "sib");
     writeWatcherPid(root, "sib", process.pid);
     const backlog = JSON.parse((await send("GET", "/api/backlog")).text);
+    backlogBodySchema.parse(backlog);
     const views = new Map<string, { cloud: unknown; cloudBlock: unknown }>(backlog.items[0].stories.map((v: { id: string; cloud: unknown; cloudBlock: unknown }) => [v.id, v]));
     assert.deepEqual(views.get("a"), { ...views.get("a"), cloud: null, cloudBlock: "same epic as sib" });
     assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
@@ -1153,13 +1161,13 @@ describe("runner-ui page", () => {
 
   it("reads a cloud story's park as parked, a `parked …` stop giving way to it, and a slot's park in its backlog cell", () => {
     const record: CloudView = { id: "c", session: "s", url: null, fired: "2026-12-10T09:00:00Z", watcher: null, watching: true, seen: { tip: "t", status: "running", phase: "P1", stop: null, at: "2026-12-10T09:05:00Z" } };
-    const park = { decisions: [{}] };
+    const park = { at: "2026-12-10T09:01:00Z", by: "phase" as const, decisions: [{ n: 1, text: "which?", recommendation: null, confidence: null }] };
     assert.match(cloudStep({ ...record, park }).word, /^parked/);
     assert.doesNotMatch(cloudStep({ ...record, park, stop: "parked on decision 1" }).word, /stopped/);
     assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^stopped/, "with no park, a stop like any other");
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
     assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
-    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park };
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park: { decisions: [{}] } };
     const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
     assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^parked/);
   });

@@ -4,14 +4,15 @@
 // `node:http` server on 127.0.0.1 only
 // (the port: `USAGE`); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
-// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
+// The routes, which the page codes against (scripts/lib/runner-api.ts defines each GET body the page reads and each write's
+// body, with the schema that checks it): GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, its frontmatter with the `status`, `priority` and `skipRetro` of its record in the
 // backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
 // that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
 // story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel}`, each answering
-// `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
+// `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
 // absent key keeps the file's value and `null` clears it, and the run keys are written only when the body has no
 // standing key or has a run key; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
@@ -20,7 +21,7 @@
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
 // break or too long, and 403 unless the connection comes from this machine; `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
-// with 400 for a bad kind or name, 409 for a bad priority and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
+// with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`;
 // both are commands to the backlog's store as the writer `ui`, which change no file and commit nothing, and a refused one answers 409 with the refusal; `stop-after` (`{ name, on }`) sets the settings file's `stopAfter` to an open story, or clears it
 // when it names that story; `refill` (`{ epic }`) writes standing epic `epic`'s refill story and commits it alone
 // (`standing-epics.md#refill`), with 400 for a bad name and 409 with the writer's reason when it writes none; `decide`
@@ -69,12 +70,25 @@ import {
   setRunKeys,
   setStandingKeys,
   settingsPath,
-  STOP_WHENS,
   storyStanding,
   type Parallel,
-  type StopWhen,
 } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
+import {
+  type ActionBody,
+  type ActionRequest,
+  type BacklogView,
+  isAction,
+  type LiveSession,
+  type LogBody,
+  type LogEntry,
+  parseAction,
+  type ReplyBody,
+  type StatusBody,
+  STORY_ID,
+  type StoryBody,
+} from "./lib/runner-api.ts";
+import { assertNever } from "./lib/assert-never.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
@@ -91,10 +105,6 @@ const HOST = "127.0.0.1";
 const PAGE_DIR = fileURLToPath(new URL("./runner-ui/", import.meta.url));
 /** A write's body is a few keys; a longer one is refused as not JSON. */
 const MAX_BODY = 64 * 1024;
-/** A story id `/api/story` reads, or an epic's name a priority write names: a file name, so no path can leave its folders. */
-const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
-/** The write routes, `POST /api/control/<action>`. */
-const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"];
 /** The peer addresses of a connection from this machine: the `reload-command` write takes no other. */
 const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 /** An answer slower than this is logged. */
@@ -106,7 +116,6 @@ const DOCTOR_MS = 60_000;
 
 type Asset = { type: string; body: string };
 type Answer = { status: number; body: unknown };
-type Reply = { ok: boolean; message: string };
 /** Runs story `id`'s cloud launch and waits for it: its exit code and its output. */
 export type CloudLaunch = (root: string, id: string, again: boolean) => Promise<{ code: number; out: string }>;
 /** Runs story `id`'s cancel and waits for it: its exit code and its output. */
@@ -162,67 +171,66 @@ async function loadAssets(): Promise<Map<string, Asset>> {
 }
 
 /** A write's answer: 200 when the runner did it, 409 with its message when it refused. */
-function replied(r: Reply): Answer {
-  return { status: r.ok ? 200 : 409, body: { ok: r.ok, message: r.message } };
+function replied(r: ReplyBody): Answer {
+  const body: ReplyBody = { ok: r.ok, message: r.message };
+  return { status: r.ok ? 200 : 409, body };
 }
 
 function refused(status: number, message: string): Answer {
-  return { status, body: { ok: false, message } };
+  const body: ReplyBody = { ok: false, message };
+  return { status, body };
 }
 
 /**
  * A body key read as a run key: absent is `undefined`, which keeps the file's value; `null` clears it; any other value
  * goes to the settings parser, which names a bad one.
  */
-function runKey(body: Record<string, unknown>, key: string): number | null | undefined {
+function runKey(body: ActionBody<"settings">, key: "ceiling" | "stories"): number | null | undefined {
   return key in body ? (body[key] as number | null) : undefined;
 }
 
-/** The answer to a `POST /api/control/<action>` whose guards passed, with its parsed body. */
-function control(root: Checkout, action: string, body: Record<string, unknown>, deps: Deps): Answer | null {
-  switch (action) {
+/** The answer to a `POST /api/control/<action>` whose guards passed and whose body parsed (`parseAction`). */
+async function control(root: Checkout, request: ActionRequest, deps: Deps): Promise<Answer> {
+  switch (request.action) {
     case "settings":
-      return settings(root, body);
+      return settings(root, request.body);
     case "stop": {
-      const when = body.when;
-      if (typeof when !== "string" || !(STOP_WHENS as readonly string[]).includes(when)) return refused(400, `when must be one of ${STOP_WHENS.join(", ")}`);
       // Not running is the runner's own message, a refusal here: there was nothing to stop.
       const running = isRunning(root).running;
-      const asked = askStop(root, when as StopWhen);
+      const asked = askStop(root, request.body.when);
       return replied(running ? asked : { ok: false, message: asked.message });
     }
-    case "reload-command": {
-      const command = body.command;
-      if (command !== null && typeof command !== "string") return refused(400, "command must be a string, or null to clear it");
-      return replied(setReloadCommand(root, command));
-    }
+    case "reload-command":
+      return replied(setReloadCommand(root, request.body.command));
     case "reload": {
       // As for a stop: with no runner there is nothing to reload, so its own message is a refusal.
       const running = isRunning(root).running;
-      if (body.on !== undefined && typeof body.on !== "boolean") return refused(400, "on must be true or false");
-      const asked = askReload(root, body.on !== false);
+      const asked = askReload(root, request.body.on !== false);
       return replied(running ? asked : { ok: false, message: asked.message });
     }
     case "priority":
-      return priority(root, body);
+      return priority(root, request.body);
     case "skip-retro":
-      return skipRetro(root, body);
+      return skipRetro(root, request.body);
     case "stop-after":
-      return stopAfter(root, body);
+      return stopAfter(root, request.body);
     case "refill": {
-      const epic = body.epic;
-      if (typeof epic !== "string" || !STORY_ID.test(epic)) return refused(400, "epic must be an epic's file name");
+      const { epic } = request.body;
       const wrote = writeRefill(root, epic, { via: "runner UI" });
       return wrote.ok ? replied({ ok: true, message: `wrote ${wrote.id} for ${epic}` }) : refused(409, wrote.reason);
     }
     case "decide":
-      return answerDecisions(root, body, deps);
+      return answerDecisions(root, request.body, deps);
     case "start":
       return replied(deps.launch(root, { resume: false }));
     case "resume":
       return replied(deps.launch(root, { resume: true }));
+    case "cloud":
+      return cloud(root, request.body, deps.cloudLaunch);
+    case "cancel":
+      return cancelCloud(root, request.body, deps.cloudCancel);
     default:
-      return null;
+      return assertNever(request, "write");
   }
 }
 
@@ -232,7 +240,7 @@ function control(root: Checkout, action: string, body: Record<string, unknown>, 
  * the one field the user changed. A body with only standing keys leaves the run keys as they are. The run keys go first,
  * since the parser refuses a new file with no limit; a refused `parallel` or a non-boolean `fableOverride` or `haltOnPark` leaves the file as they left it.
  */
-function settings(root: Checkout, body: Record<string, unknown>): Answer {
+function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const file = relative(root, settingsPath(root));
   const standingKeys = (["parallel", "fableOverride", "haltOnPark"] as const).filter((k) => k in body);
   let limits = "";
@@ -263,17 +271,15 @@ function settings(root: Checkout, body: Record<string, unknown>): Answer {
  * priority for none) in the backlog's store, as the writer `ui`; no file changes and nothing is committed. A value the
  * record already holds sends no command, and a command the store refuses answers with its refusal.
  */
-function priority(root: Checkout, body: Record<string, unknown>): Answer {
+function priority(root: Checkout, body: ActionBody<"priority">): Answer {
   const { kind, name } = body;
   const value = body.priority ?? null;
-  if (kind !== "story" && kind !== "epic") return refused(400, "kind must be story or epic");
-  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, `name must be a ${kind}'s file name`);
   const problem = priorityProblem(value);
   if (problem) return replied({ ok: false, message: problem });
   const file = kind === "story" ? storyFile(root, name) : findEpic(root, epicFile(name));
   if (file === null || !existsSync(file)) return refused(404, `no ${kind} named ${JSON.stringify(name)}`);
   const p = (n: number | null): string => (n === null ? "none" : String(n));
-  const to = value as number | null;
+  const to = value;
   try {
     const store = storeFor(root);
     // An epic's record is under its file name, with `.md`.
@@ -293,10 +299,8 @@ function priority(root: Checkout, body: Record<string, unknown>): Answer {
  * since the field no longer changes anything; a value the record already holds sends no command, and a command the
  * store refuses answers with its refusal.
  */
-function skipRetro(root: Checkout, body: Record<string, unknown>): Answer {
+function skipRetro(root: Checkout, body: ActionBody<"skip-retro">): Answer {
   const { name, on } = body;
-  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
-  if (typeof on !== "boolean") return refused(400, "on must be true or false");
   if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
   const word = (b: boolean): string => (b ? "on" : "off");
   try {
@@ -318,10 +322,8 @@ function skipRetro(root: Checkout, body: Record<string, unknown>): Answer {
  * writes `null` only while the mark names `name`, so a press on a story another press already unmarked changes nothing.
  * Refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it.
  */
-function stopAfter(root: Checkout, body: Record<string, unknown>): Answer {
+function stopAfter(root: Checkout, body: ActionBody<"stop-after">): Answer {
   const { name, on } = body;
-  if (typeof name !== "string" || !STORY_ID.test(name)) return refused(400, "name must be a story's file name");
-  if (typeof on !== "boolean") return refused(400, "on must be true or false");
   if (storyStanding(loadBacklog(root, new Date()), name) !== "open") return replied({ ok: false, message: `run-queue: no open story ${name}` });
   const file = relative(root, settingsPath(root));
   if (on) {
@@ -341,16 +343,10 @@ function stopAfter(root: Checkout, body: Record<string, unknown>): Answer {
  * (every recommendation), `target` a story's id or an epic's file name. 400 for a body of none of those shapes; a
  * refusal of `decide`'s (no park, a number out of range, a missing recommendation, a refused commit) answers 409.
  */
-function answerDecisions(root: Checkout, body: Record<string, unknown>, deps: Deps): Answer {
-  const { target, n } = body;
-  if (typeof target !== "string" || !STORY_ID.test(target)) return refused(400, "target must be a story's id or an epic's file name");
-  let req: { n: number | "all"; answer: DecideAnswer };
-  if (body.all === true) req = { n: "all", answer: { accept: true } };
-  else if (typeof n !== "number") return refused(400, "n must be a decision's number, or all true");
-  else if (body.accept === true) req = { n, answer: { accept: true } };
-  else if (typeof body.answer === "string") req = { n, answer: { text: body.answer } };
-  else return refused(400, "answer must be a string, or accept true");
-  const r = decide(root, { target, ...req }, "ui", { git: deps.git, now: deps.now });
+function answerDecisions(root: Checkout, body: ActionBody<"decide">, deps: Deps): Answer {
+  const { target } = body;
+  const answer: DecideAnswer = body.answer;
+  const r = decide(root, { target, n: body.n, answer }, "ui", { git: deps.git, now: deps.now });
   return replied(r.ok ? { ok: true, message: decidedMessage(target, r) } : { ok: false, message: r.reason });
 }
 
@@ -370,10 +366,8 @@ function decidedMessage(target: string, r: Extract<DecideResult, { ok: true }>):
  * Runs the cloud launch for the body's `{ id, again? }` and waits for it: 200 with its output on exit 0 (the page reads
  * the session URL from it), 409 with its output otherwise.
  */
-async function cloud(root: Checkout, body: Record<string, unknown>, cloudLaunch: CloudLaunch): Promise<Answer> {
+async function cloud(root: Checkout, body: ActionBody<"cloud">, cloudLaunch: CloudLaunch): Promise<Answer> {
   const { id, again } = body;
-  if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
-  if (again !== undefined && typeof again !== "boolean") return refused(400, "again must be true or false");
   const run = await cloudLaunch(root, id, again === true);
   return replied({ ok: run.code === 0, message: run.out });
 }
@@ -382,9 +376,8 @@ async function cloud(root: Checkout, body: Record<string, unknown>, cloudLaunch:
  * Runs the cancel for the body's `{ id }` and waits for it: 200 with its output on exit 0 (the record that never fired
  * is gone), 409 with its output otherwise (no record, or one that fired).
  */
-async function cancelCloud(root: Checkout, body: Record<string, unknown>, cloudCancel: CloudCancel): Promise<Answer> {
+async function cancelCloud(root: Checkout, body: ActionBody<"cancel">, cloudCancel: CloudCancel): Promise<Answer> {
   const { id } = body;
-  if (typeof id !== "string" || !STORY_ID.test(id)) return refused(400, "id must be a story's id");
   const run = await cloudCancel(root, id);
   return replied({ ok: run.code === 0, message: run.out });
 }
@@ -429,7 +422,7 @@ function cachedDoctor(run: () => Promise<DoctorLine[]>, now: () => Date, log: (l
  * over, since a watcher started now would land the story a second time. Its `doctor` is the doctor's lines, each a
  * mismatch between the backlog's store and the files and git with the command that settles it; empty with none.
  */
-async function status(root: Checkout, deps: Deps): Promise<ReturnType<typeof runnerStatus> & { doctor: DoctorLine[] }> {
+async function status(root: Checkout, deps: Deps): Promise<StatusBody> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
   const runner = runnerStatus(root);
@@ -443,27 +436,39 @@ function slotIds(root: Checkout): string[] {
   return checked.ok && checked.lock ? [...checked.lock.stories] : [];
 }
 
-/** The answer to a GET of an API path, or null for a path the API does not have. */
+/**
+ * The answer to a GET of an API path, or null for a path the API does not have. Each body is typed as the API's
+ * (scripts/lib/runner-api.ts), so a producer whose field no longer matches what the page reads fails the compile.
+ */
 async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null> {
   switch (url.pathname) {
-    case "/api/status":
-      return { status: 200, body: await status(root, deps) };
-    case "/api/backlog":
-      return { status: 200, body: backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
-    case "/api/live":
-      return { status: 200, body: liveSessions(root, slotIds(root)) };
-    case "/api/logs":
-      return { status: 200, body: listLogs(root).map(({ path: _path, ...entry }) => entry) };
+    case "/api/status": {
+      const body: StatusBody = await status(root, deps);
+      return { status: 200, body };
+    }
+    case "/api/backlog": {
+      const body: BacklogView = backlogView(loadBacklog(root, new Date()), join(root, relative(REPO_ROOT, LEDGER_PATH)));
+      return { status: 200, body };
+    }
+    case "/api/live": {
+      const body: LiveSession[] = liveSessions(root, slotIds(root));
+      return { status: 200, body };
+    }
+    case "/api/logs": {
+      const body: LogEntry[] = listLogs(root).map(({ path: _path, ...entry }) => entry);
+      return { status: 200, body };
+    }
     case "/api/log": {
       const name = url.searchParams.get("name") ?? "";
-      const log = readLog(root, name, Number(url.searchParams.get("from") ?? 0));
-      return log ? { status: 200, body: log } : refused(404, `no log named ${JSON.stringify(name)}`);
+      const body: LogBody | null = readLog(root, name, Number(url.searchParams.get("from") ?? 0));
+      return body ? { status: 200, body } : refused(404, `no log named ${JSON.stringify(name)}`);
     }
     case "/api/story": {
       const id = url.searchParams.get("id") ?? "";
       const file = STORY_ID.test(id) ? storyFile(root, id) : null;
       if (file === null || !existsSync(file)) return refused(404, `no story named ${JSON.stringify(id)}`);
-      return { status: 200, body: { path: relative(root, file), ...storyParts(root, storyId(id), file) } };
+      const body: StoryBody = { path: relative(root, file), ...storyParts(root, storyId(id), file) };
+      return { status: 200, body };
     }
     default:
       return null;
@@ -552,16 +557,16 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: Checkout,
   const type = (req.headers["content-type"] ?? "").split(";")[0]!.trim().toLowerCase();
   if (type !== "application/json") return sendJson(res, refused(415, "a write needs Content-Type: application/json"));
   const action = url.pathname.startsWith("/api/control/") ? url.pathname.slice("/api/control/".length) : null;
-  if (action === null || !ACTIONS.includes(action)) return sendJson(res, refused(404, "not found"));
+  if (action === null || !isAction(action)) return sendJson(res, refused(404, "not found"));
   // A shell command runs only when typed on this machine, even if the server is ever reached through a proxy or a tunnel.
   if (action === "reload-command" && !LOOPBACK.has(req.socket.remoteAddress ?? "")) return sendJson(res, refused(403, "a command at reload is set from this machine only"));
   const text = await bodyText(req);
   writeBodies.set(req, text ?? `(over ${MAX_BODY} bytes)`);
   const body = jsonObject(text);
   if (body === null) return sendJson(res, refused(400, "the body is not a JSON object"));
-  if (action === "cloud") return sendJson(res, await cloud(root, body, deps.cloudLaunch));
-  if (action === "cancel") return sendJson(res, await cancelCloud(root, body, deps.cloudCancel));
-  sendJson(res, control(root, action, body, deps) ?? refused(404, "not found"));
+  const request = parseAction(action, body);
+  if (typeof request === "string") return sendJson(res, refused(400, request));
+  sendJson(res, await control(root, request, deps));
 }
 
 /**
