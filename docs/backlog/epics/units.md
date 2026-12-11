@@ -1,8 +1,8 @@
 # Units
 
-**Status:** READY, 2026-12-04. Phase 1 (units in the sidebar) landed 2026-11-11: the unit arrays in `reading-order.ts` hold 9 Beginner, 17 Intermediate, and 5 Advanced units, and the unit principles are in [learning-levels.md](../../../meta/learning-levels.md#units). User decisions, in [decided](#decided): units cut by file size (2026-11-10); collapsible and not numbered (2026-11-10); one new item at an earlier checkpoint for a Review word that can't move (2026-11-11). The [later parts](#later-parts) are not planned; each needs its own go-ahead.
+**Status:** READY, 2026-12-04. Phase 1 (units in the sidebar) landed 2026-11-11: the unit arrays in `reading-order.ts` hold 9 Beginner, 17 Intermediate, and 5 Advanced units, and the unit principles are in [learning-levels.md](../../meta/learning-levels.md#units). User decisions, in [decided](#decided): units cut by file size (2026-11-10); collapsible and not numbered (2026-11-10); one new item at an earlier checkpoint for a Review word that can't move (2026-11-11). The [later parts](#later-parts) are not planned; each needs its own go-ahead.
 
-**Related:** [reading-order.ts](../../../grammar/.vitepress/lib/reading-order.ts), [learning-levels.md](../../../meta/learning-levels.md), [translation-exercises.md](../../../meta/translation-exercises.md), [lexicon.md](../../../meta/procedures/lexicon.md), [plan-units.ts](../../../../scripts/plan-units.ts)
+**Related:** [reading-order.ts](../../grammar/.vitepress/lib/reading-order.ts), [learning-levels.md](../../meta/learning-levels.md), [translation-exercises.md](../../meta/translation-exercises.md), [lexicon.md](../../meta/procedures/lexicon.md), [plan-units.ts](../../../scripts/plan-units.ts)
 
 **Design authority:** *none*. Units are an organizing layer; they add, remove, and change no form or reading.
 
@@ -28,7 +28,7 @@ Units group each band's sittings in the sidebar, but a unit is only a title so f
 Not planned; each needs its own go-ahead.
 
 - **Unit intro block.** A short generated block at the top of a unit's first sitting, or a sidebar tooltip, giving the unit's title, what it lets the learner do, and which units it assumes.
-- **Unit capstone practice.** One `### Practice` per unit, on its last sitting, that combines the unit's sittings. Policy goes in [translation-exercises.md](../../../meta/translation-exercises.md).
+- **Unit capstone practice.** One `### Practice` per unit, on its last sitting, that combines the unit's sittings. Policy goes in [translation-exercises.md](../../meta/translation-exercises.md).
 - **Vocabulary slices.** Each unit introduces a themed slice of `core` vocabulary that its sittings and checkpoints use. Checkpoint word banks draw on the current unit and the units before it.
 
 A reorder or a new unit table is checked with `npm run plan-units -- --units <table> --suggest`.

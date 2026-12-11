@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-10. Made from the idea at the user's request. User decisions, 2026-12-10: the one source is a spec in code (decision 1); the helper is plain JavaScript a `.mjs` file can import, and moving the `.mjs` scripts to `.ts` is a separate change (decision 2); a script with subcommands has one spec per subcommand, and the parent's `--help` lists them (decision 3); the `flags` lint checks only that the flags a page names exist, and does not require a page to point to `--help` (decision 4).
 
-**Related:** [code layout](../../../meta/code-layout.md) (*Script output*), [meta docs](../../../meta/meta-docs.md), `scripts/lib/meta-docs-commands.ts` (the `flags` rule), `scripts/lib/run-bundled.mjs` (the bundled CLIs' launcher), `scripts/backlog.ts` (a header comment printed as help), `scripts/optimization-ledger.ts` (a `HELP` built in code), `package.json`. Stories `drift-guards.md` (other `lint:meta-docs` rules) and `script-small-fixes.md` (`outline` paths, `lint:prose` on a missing page).
+**Related:** [code layout](../../meta/code-layout.md) (*Script output*), [meta docs](../../meta/meta-docs.md), `scripts/lib/meta-docs-commands.ts` (the `flags` rule), `scripts/lib/run-bundled.mjs` (the bundled CLIs' launcher), `scripts/backlog.ts` (a header comment printed as help), `scripts/optimization-ledger.ts` (a `HELP` built in code), `package.json`. Stories `drift-guards.md` (other `lint:meta-docs` rules) and `script-small-fixes.md` (`outline` paths, `lint:prose` on a missing page).
 
 **Design authority:** *none* (tooling: script arguments, help texts and a lint rule; no form or reading changes, and no script's output changes except its help and its refusals).
 
@@ -32,7 +32,7 @@ The copies drift, and agents pay for it: they read a help text that is wrong or 
 ### Part 1: the helper
 <a id="part-1-the-helper"></a>
 
-`defineCli` wraps `node:util`'s `parseArgs`. It is plain JavaScript with a declaration file beside it (as `scripts/lib/heavy-lock.mjs` has `heavy-lock.d.mts`), so a `.ts` script, a `.mjs` script and a bundled CLI under `src/<name>/cli.ts` can all import it; the owner places it where `npm run deps` and the browser-entry rule ([code layout](../../../meta/code-layout.md#browser-entries)) allow.
+`defineCli` wraps `node:util`'s `parseArgs`. It is plain JavaScript with a declaration file beside it (as `scripts/lib/heavy-lock.mjs` has `heavy-lock.d.mts`), so a `.ts` script, a `.mjs` script and a bundled CLI under `src/<name>/cli.ts` can all import it; the owner places it where `npm run deps` and the browser-entry rule ([code layout](../../meta/code-layout.md#browser-entries)) allow.
 
 ```ts
 const cli = defineCli({
