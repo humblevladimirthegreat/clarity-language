@@ -56,7 +56,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { BANNER } from "./lib/deps.ts";
-import { clusterMain } from "./lib/cluster-size.ts";
+import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
 import { GRAMMAR_DIR } from "../src/repo-paths.ts";
@@ -137,8 +137,7 @@ const RUN_MIN = 3;
 /** An entry this many lines long or shorter counts as short. */
 const SHORT_LINES = 2;
 
-/** The token estimate every size figure uses: a quarter of the character count. */
-export const tokensOf = (s: string): number => Math.round(s.length / 4);
+export { tokensOf };
 
 function isExported(node: ts.Node): boolean {
   return ts.canHaveModifiers(node) && (ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) ?? false);

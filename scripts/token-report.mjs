@@ -84,7 +84,7 @@
 //                      it out, or one line saying there is none;
 //                      File closure: each read (a Read, sed -n, cat, head or tail) by a later phase of a
 //                      file an earlier phase's handoff listed as closed, with its phase, calls and result
-//                      tokens (scripts/lib/token-report-closure.ts); Shared reads (below);
+//                      tokens (scripts/lib/token-report-closure.ts); Shared reads and Cluster growth (below);
 //                      each phase report's Outcome and Inefficient line; and, for a story in an epic, the
 //                      epic's done stories that skipped their retro since its last recorded one, each with
 //                      its dollars, minutes, phases and Flags count. It aims at 15-25k tokens
@@ -116,7 +116,17 @@
 //   earlier-started subagent of the session, with who read it first, the subagents that read it again, their
 //   calls, result tokens and carry (weighted), the 20 with the most carry and a total (the retro pack prints it
 //   after File closure). An owner's read after a subagent is not counted: an owner checks what a leaf did.
-//   With --session or --story, the Hook fires section follows it: from tmp/state/hook-fires.jsonl (one line
+//   With --session or --story, a Cluster growth section follows Shared reads (the retro pack prints it too), so
+//   CLUSTER_FACTOR (scripts/lib/cluster-size.ts) is set from runs: for each main session (with --story, each
+//   phase owner session), one line per cluster span (story, phase, clusters, read, growth, ratio, calls), then
+//   each session's start and end, then the mean ratio over the spans beside CLUSTER_FACTOR; or "no cluster
+//   commits". A span runs from the call after the previous span through the cluster's last commit (the
+//   commit whose message names it, as "<id> C2: …"); a commit naming two clusters ends one span for both. The
+//   session's start runs through its last git commit or outline --cluster call before its first edit. Read
+//   is the outline --cluster tokens of each repo file the span read or edited, once, at the cluster's commit
+//   (the lines a Read with an offset or limit took); growth is the owner's context at the span's last call
+//   less that before its first; a subagent's calls are not the owner's context (scripts/lib/token-report-clusters.ts).
+//   With --session or --story, the Hook fires section comes later: from tmp/state/hook-fires.jsonl (one line
 //   per hook deny or nudge; HOOK_FIRE_LOG names another file), the lines of the selected sessions, counted
 //   per hook and kind, then the 20 agents with the most fires, each with its hook counts. It is left out
 //   when the file is missing or no line matches.
@@ -452,7 +462,14 @@ print(carryLines(all));
 print(largestLines(all));
 print(flagLines(all));
 print(subagentLines(all, { mainOnly }));
-if (opts.session || opts.story) print(sharedReadLines(all, mainRoot ?? mainCheckoutRoot()));
+if (opts.session || opts.story) {
+  const checkout = mainRoot ?? mainCheckoutRoot();
+  print(sharedReadLines(all, checkout));
+  // Loaded here, not at the top: no other view needs it.
+  const { clusterGrowthLines, gitTextAt, sessionGrowthSessions, storyGrowthSessions } = await import("./lib/token-report-clusters.ts");
+  const growth = opts.story ? storyGrowthSessions(run, all) : sessionGrowthSessions(all);
+  print(clusterGrowthLines(growth, gitTextAt(checkout, growth), checkout));
+}
 print(shapeLines(inWindow, all, { narrowed: !!(opts.agent || opts.session) }));
 if (opts.session) {
   print(hookLines(hookFires(hookFireLog, opts.session.split(",").map((p) => p.trim()).filter(Boolean)), inWindow));

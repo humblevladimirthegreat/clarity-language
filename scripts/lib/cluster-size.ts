@@ -1,15 +1,20 @@
 /**
  * A cluster's size, for a phase owner choosing its work (`.claude/agents/phase-owner.md`, *Choosing your work*): the
  * tokens of the files and line ranges it reads, times `CLUSTER_FACTOR` for what the work adds on top (test and verify
- * output, searches, edits, the owner's own reasoning). `npm run -s outline -- --cluster PATH[:START-END] …` prints it.
+ * output, searches, edits, the owner's own reasoning). `npm run -s outline -- --cluster PATH[:START-END] …` prints it,
+ * and `token-report`'s *Cluster growth* section measures the factor against runs (`token-report-clusters.ts`).
  */
 import { readFileSync, statSync } from "node:fs";
 
 /**
  * What a cluster's work adds to the tokens of the files it reads. Phase 5 of `phase-owners` read files of about 65k
- * tokens and grew its owner's context by 154k (2.4×). Recalibrate from more phases as they run.
+ * tokens and grew its owner's context by 154k (2.4×). Recalibrate from more phases as they run: `token-report`'s
+ * *Cluster growth* section prints the mean ratio beside this factor.
  */
 export const CLUSTER_FACTOR = 2.5;
+
+/** The token estimate every size figure uses: a quarter of the character count. */
+export const tokensOf = (s: string): number => Math.round(s.length / 4);
 
 /** A cluster larger than this splits at a seam where the tests still pass. */
 export const SPLIT_TOKENS = 100_000;

@@ -53,7 +53,8 @@ export type Commit = { hash: string; at: string; subject: string; lines: number 
 /** A Bash call that ran `git commit`: its command, when it was issued, and when its result came back (null if never). */
 export type CommitCall = { command: string; from: string; to: string | null };
 
-const COMMIT = /\bgit\b(?: -C \S+)? commit\b/;
+/** A command that runs `git commit` (in this checkout or, with `-C`, another). */
+export const COMMIT = /\bgit\b(?: -C \S+)? commit\b/;
 
 /** The `git commit` calls of a transcript, from its Bash tool calls and their results. */
 export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {

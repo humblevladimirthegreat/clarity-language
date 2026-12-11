@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { callReadPaths, closedAt, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
+import { callReadPaths, callReads, closedAt, closureLines, closureRows, type ClosurePhase, sharedReadLines, sharedReadRows } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
 const ROOT = "/repo";
@@ -28,6 +28,19 @@ describe("file closure", () => {
     assert.deepEqual(callReadPaths(call("Bash", { command: "sed -i s/a/b/ scripts/d.ts; grep -n x scripts/e.ts" }), ROOT), []);
     assert.deepEqual(callReadPaths(call("Read", { file_path: "scripts/a.ts" }, 10, true), ROOT), [], "a failed call reads nothing");
     assert.deepEqual(callReadPaths(call("Edit", { file_path: "scripts/a.ts" }), ROOT), []);
+    assert.deepEqual(callReadPaths(call("Bash", { command: "cat > tmp/scratch/x.py <<'EOF'\ncat scripts/a.ts\nEOF\npython3 tmp/scratch/x.py" }), ROOT), [], "a heredoc's body is not a read");
+  });
+
+  it("gives each read the lines it took: a Read's offset and limit, a sed -n line script, a head; whole otherwise", () => {
+    assert.deepEqual(callReads(call("Read", { file_path: "scripts/a.ts", offset: 10, limit: 5 }), ROOT), [{ path: "scripts/a.ts", lines: [[10, 14]] }]);
+    assert.deepEqual(callReads(call("Read", { file_path: "scripts/a.ts" }), ROOT), [{ path: "scripts/a.ts" }]);
+    assert.deepEqual(callReads(call("Bash", { command: "sed -n '10,40p;50p' scripts/d.ts; sed -n '9,$p' scripts/e.ts; head -n 40 scripts/b.ts; head scripts/c.ts" }), ROOT), [
+      { path: "scripts/d.ts", lines: [[10, 40], [50, 50]] },
+      { path: "scripts/e.ts", lines: [[9, Infinity]] },
+      { path: "scripts/b.ts", lines: [[1, 40]] },
+      { path: "scripts/c.ts", lines: [[1, 10]] },
+    ]);
+    assert.deepEqual(callReads(call("Bash", { command: "sed -n '/^## A/,/^## /p' scripts/d.ts; tail -20 scripts/c.ts" }), ROOT), [{ path: "scripts/d.ts" }, { path: "scripts/c.ts" }]);
   });
 
   it("counts a read only in a phase after the one that closed the file, splitting a call's tokens among its paths", () => {

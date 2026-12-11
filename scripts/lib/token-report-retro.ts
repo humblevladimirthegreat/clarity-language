@@ -1,5 +1,5 @@
 // The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
-// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, Shared reads, the phase reports'
+// transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, Shared reads, Cluster growth, the phase reports'
 // Outcome and Inefficient lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load, so
 // token-report.mjs loads this module through tsx's `tsImport`.
@@ -10,6 +10,7 @@ import { PHASE_OWNER } from "./full-runs-line.ts";
 import { reportInefficient, reportOutcome } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
+import { clusterGrowthLines, gitTextAt, storyGrowthSessions } from "./token-report-clusters.ts";
 import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
@@ -187,6 +188,12 @@ export function skippedLines(run: StoryRun, skipped: SkippedStory[]): string[] {
   return out;
 }
 
+/** The *Cluster growth* section of the story's phase owner sessions, with each file read at its cluster's commit. */
+function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: string): string[] {
+  const sessions = storyGrowthSessions(run, analyses);
+  return clusterGrowthLines(sessions, gitTextAt(mainRoot, sessions), mainRoot);
+}
+
 /** What `retroLines` prints from. */
 export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string };
 
@@ -207,6 +214,7 @@ export function retroLines(input: RetroInput): string[] {
     ...retroMissLines(all, input.mainRoot),
     ...closureLines(runClosurePhases(run, all, input.root), input.mainRoot),
     ...sharedReadLines(all, input.mainRoot),
+    ...retroGrowthLines(run, all, input.mainRoot),
     ...reportLines(run.reports),
     ...skippedLines(run, input.skipped),
   ];

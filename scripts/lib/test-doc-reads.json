@@ -1291,7 +1291,11 @@
     "reads": []
   },
   "scripts/lib/token-report-closure.test.ts": {
-    "hash": "1f0e52a2778f",
+    "hash": "72dde53dae11",
+    "reads": []
+  },
+  "scripts/lib/token-report-clusters.test.ts": {
+    "hash": "10f39f20cb9e",
     "reads": []
   },
   "scripts/lib/token-report-meta-reads.test.ts": {
@@ -1307,7 +1311,7 @@
     "reads": []
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "e6320cbe4ff8",
+    "hash": "5e69a3fb3a5a",
     "reads": []
   },
   "scripts/lib/token-report-session-cost.test.ts": {
@@ -1319,7 +1323,7 @@
     "reads": []
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "9da7638fe3d8",
+    "hash": "2a837d53ebaa",
     "reads": []
   },
   "scripts/lib/trip-triage.test.ts": {

@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
-import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { PLANS_ACTIVE_DIR } from "./plan-paths.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import { k } from "./token-report-sections.ts";
@@ -21,17 +21,66 @@ export type ClosureRow = { path: string; closedIn: string; readIn: string; calls
 /** Commands that print a file they are given: `cat`, `head` and `tail` print every operand, `sed -n` its file operands. */
 const PRINTERS = new Set(["cat", "head", "tail"]);
 
-/** The repo paths a tool call reads: a Read's `file_path`, or the files a Bash call prints with `cat`, `head`, `tail` or `sed -n`. */
-export function callReadPaths(call: ToolCallRow, mainRoot: string): string[] {
-  if (call.error) return [];
-  if (call.name === "Read") return typeof call.input.file_path === "string" ? [repoPath(call.input.file_path, mainRoot)] : [];
-  if (call.name !== "Bash" || typeof call.input.command !== "string") return [];
-  const out = new Set<string>();
-  for (const words of bashSimpleCommands(call.input.command)) {
-    const files = PRINTERS.has(words[0] ?? "") ? words.slice(1).filter((w) => !w.startsWith("-") && !/^\d+$/.test(w)) : sedPrintPaths(words);
-    for (const f of files) out.add(repoPath(f, mainRoot));
+/** One file a tool call reads: its repo path, and the 1-based inclusive line ranges it took (none: the whole file). */
+export type FileRead = { path: string; lines?: [number, number][] };
+
+/** A `sed -n` script that prints line numbers only (`10,40p`, `5p`, `9,$p`, several joined by `;`): its ranges; null for any other. */
+function sedLineRanges(words: string[]): [number, number][] | null {
+  const args = words.slice(1);
+  const scripts = args.includes("-e") ? args.filter((_, i) => args[i - 1] === "-e") : args.filter((a) => !a.startsWith("-")).slice(0, 1);
+  const out: [number, number][] = [];
+  for (const part of scripts.flatMap((s) => s.split(";")).map((s) => s.trim()).filter(Boolean)) {
+    const m = /^(\d+)(?:,(\d+|\$))?p$/.exec(part);
+    if (!m) return null;
+    const from = Number(m[1]);
+    out.push([from, m[2] === undefined ? from : m[2] === "$" ? Infinity : Number(m[2])]);
   }
-  return [...out];
+  return out.length ? out : null;
+}
+
+/** The line count of a `head` (`-n N`, `-N`, `--lines=N`; 10 when none is given). */
+function headLines(words: string[]): number {
+  for (const [i, w] of words.entries()) {
+    if (w === "-n" && /^\d+$/.test(words[i + 1] ?? "")) return Number(words[i + 1]);
+    const m = /^(?:-n?|--lines=)(\d+)$/.exec(w);
+    if (m) return Number(m[1]);
+  }
+  return 10;
+}
+
+/**
+ * The repo files a tool call reads, each with the lines it took: a Read's `file_path` (its `offset` and `limit`
+ * as a range), or the files a Bash call prints with `cat`, `tail` (whole), `head` (its first lines) or `sed -n` (the
+ * lines a line-number script names; whole for any other script). A heredoc's body is text, not a read.
+ */
+export function callReads(call: ToolCallRow, mainRoot: string): FileRead[] {
+  if (call.error) return [];
+  if (call.name === "Read") {
+    if (typeof call.input.file_path !== "string") return [];
+    const path = repoPath(call.input.file_path, mainRoot);
+    if (call.input["offset"] === undefined && call.input["limit"] === undefined) return [{ path }];
+    const from = Math.max(1, Number(call.input["offset"] ?? 1));
+    return [{ path, lines: [[from, from + Number(call.input["limit"] ?? 2000) - 1]] }];
+  }
+  if (call.name !== "Bash" || typeof call.input.command !== "string") return [];
+  const out: FileRead[] = [];
+  for (const words of bashSimpleCommands(oneLine(call.input.command))) {
+    const head = words[0] ?? "";
+    if (PRINTERS.has(head)) {
+      const n = head === "head" ? headLines(words) : 0;
+      for (const f of words.slice(1).filter((w) => !w.startsWith("-") && !/^\d+$/.test(w))) out.push({ path: repoPath(f, mainRoot), ...(n ? { lines: [[1, n]] as [number, number][] } : {}) });
+      continue;
+    }
+    const files = sedPrintPaths(words);
+    const lines = files.length ? sedLineRanges(words) : null;
+    for (const f of files) out.push({ path: repoPath(f, mainRoot), ...(lines ? { lines } : {}) });
+  }
+  return out;
+}
+
+/** The repo paths a tool call reads, each once: `callReads` without the lines. */
+export function callReadPaths(call: ToolCallRow, mainRoot: string): string[] {
+  return [...new Set(callReads(call, mainRoot).map((r) => r.path))];
 }
 
 /**
@@ -91,7 +140,7 @@ export function closureLines(phases: readonly ClosurePhase[], mainRoot: string):
 }
 
 /** Whether a read path is a repo file whose content a second reader gets again: not outside the repo, not under `tmp/`. */
-const shareable = (path: string): boolean => !path.startsWith("/") && !path.startsWith("tmp/") && !path.startsWith("../");
+export const shareable = (path: string): boolean => !path.startsWith("/") && !path.startsWith("tmp/") && !path.startsWith("../");
 
 /**
  * One file a subagent read that its phase already had: the session, the path, who read it first (`owner`, or the id
