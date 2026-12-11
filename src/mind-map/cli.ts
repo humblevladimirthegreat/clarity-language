@@ -11,21 +11,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
+import { cli, LONG_LINES } from "./cli-args.js";
 import { mindMap, type Badge, type Bracket, type MapNode } from "./map.js";
-
-/** Outlines longer than this many lines go to a log file. */
-const LONG_LINES = 80;
-
-const USAGE = [
-  "Usage: npm run -s mind-map -- [--depth N | --all] '<Ageben text>' ['<Ageben text>' ...]",
-  "       npm run -s mind-map -- [--depth N | --all] --file <path>   (passages separated by `---` lines)",
-  "  Prints each passage's mind map as an indented outline: kind, role letter, label, gloss, [badges],",
-  "  {order not settled: a / b} for an unordered badge pair, bracket lines (join, badges, shared items),",
-  "  +N on a folded node (N nodes under it), -> cross-links (also in: … when the target is folded), ① pair markers.",
-  "  --depth N  fold as the collapsed view at depth N (1 to 3, default 2) shows it",
-  "  --all      fold nothing",
-  `  Past ${LONG_LINES} lines the outline goes to tmp/logs/mind-map-last.txt, with a summary on stdout.`,
-].join("\n");
 
 export type PrintOptions = { depth?: number; all?: boolean };
 
@@ -124,26 +111,10 @@ export function mapPassage(text: string, tables: ClassifyTables): MapNode {
 }
 
 function main(argv: string[]): void {
-  const options: PrintOptions = {};
-  const texts: string[] = [];
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--help" || arg === "-h") {
-      console.log(USAGE);
-      return;
-    } else if (arg === "--all") options.all = true;
-    else if (arg === "--depth") {
-      const depth = Number(argv[++i]);
-      if (![1, 2, 3].includes(depth)) fail(`--depth takes 1, 2 or 3, not ${argv[i] ?? "nothing"}`);
-      options.depth = depth;
-    } else if (arg === "--file") {
-      const file = argv[++i];
-      if (!file) fail("--file takes a path");
-      texts.push(...splitPassages(readFileSync(file, "utf8")));
-    } else if (arg.startsWith("--")) fail(`unknown option ${arg}`);
-    else texts.push(arg);
-  }
-  if (!texts.length) fail("no passage given");
+  const { flags, args } = cli.parse(argv);
+  const options: PrintOptions = { depth: Number(flags.depth), all: flags.all };
+  const texts = [...args.text, ...flags.file.flatMap((file) => splitPassages(readFileSync(file, "utf8")))];
+  if (!texts.length) cli.refuse("give a passage, or --file PATH");
 
   const tables = loadDefaultTables();
   const blocks = texts.map((text) => {
@@ -160,11 +131,6 @@ function main(argv: string[]): void {
   writeFileSync(path, `${out.join("\n")}\n`);
   for (const b of blocks) console.log(`${b.map.count + 1} nodes, ${b.lines.length} lines: ${b.text.slice(0, 60)}`);
   console.log(`${blocks.length} passages, ${out.length} lines; outline in ${tmpRel("logs", "mind-map-last.txt")}`);
-}
-
-function fail(message: string): never {
-  console.error(`mind-map: ${message}\n${USAGE}`);
-  process.exit(2);
 }
 
 if (/^(mind-map\.mjs|cli\.bundle\.mjs)$/.test(basename(process.argv[1] ?? ""))) main(process.argv.slice(2));

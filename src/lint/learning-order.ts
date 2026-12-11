@@ -7,10 +7,10 @@
  * the three sidebar groups, flattened, passed in by the caller at run time.
  * Pages off that list are not checked.
  */
+import { BANDS, type Band } from "./bands.js";
 import { anchorTags, grammarHeadings } from "./grammar-anchors.js";
 
-export const BANDS = ["beginner", "intermediate", "advanced"] as const;
-export type Band = (typeof BANDS)[number];
+export { BANDS, type Band };
 
 const FRONT_MATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 

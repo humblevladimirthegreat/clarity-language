@@ -85,7 +85,7 @@ describe("--batch", () => {
     const path = batchFile("a\t--word role=v docs\n");
     assert.throws(() => parseFindArgs(["--batch", path]), /:1: docs is not a flag.*paths go on the command line/);
     const bad = batchFile("a\t--values nope\n");
-    assert.throws(() => parseFindArgs(["--batch", bad]), /:1: --values needs a key/);
+    assert.throws(() => parseFindArgs(["--batch", bad]), /:1: --values wants one of role, /);
     const edits = ["--replace x", "--order 2,1", "--insert-before 1:el", "--insert-after 1:el", "--delete 1"];
     for (const rejected of ["--map series=e:o", "--write", "--diff HEAD", "--check-ambiguity", "--batch x", ...edits]) {
       const file = batchFile(`a\t--word role=v ${rejected}\n`);
@@ -103,7 +103,7 @@ describe("--batch", () => {
     }
     assert.throws(() => parseFindArgs(["--batch", file, "--diff", "HEAD"]), /--batch does not take/);
     assert.throws(() => parseFindArgs(["--batch", batchFile("# nothing\n")]), /holds no query lines/);
-    assert.throws(() => parseFindArgs(["--batch"]), /--batch needs a file/);
+    assert.throws(() => parseFindArgs(["--batch"]), /--batch needs a value \(FILE\)/);
   });
 
   it("gives each label the record a single run with its flags gives", async () => {

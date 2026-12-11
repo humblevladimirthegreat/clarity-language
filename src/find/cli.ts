@@ -1,13 +1,12 @@
 /**
  * Search docs examples by parse, not spelling; with `--map` and the edit flags,
- * rewrite matched words. `node scripts/find.mjs --help` lists every key, flag, and how a
- * construction ID is built.
+ * rewrite matched words. The arguments and their help are in cli-args.ts.
  */
 
+import { cli } from "./cli-args.js";
 import { formatCapped } from "./output.js";
 import {
   batchQueryOptions,
-  FIND_USAGE,
   FindUsageError,
   isEditRun,
   parseFindArgs,
@@ -19,19 +18,17 @@ import { poolBatch, poolPass, poolScopeDiff } from "./pool.js";
 import { FindDiffError, loadRevParser, type RevParser } from "./rev-parser.js";
 import { diffScopeRecords, formatScopeDiff } from "./scope-diff.js";
 
-function usage(message: string, code = 2): never {
-  if (code === 0) console.log(message);
-  else console.error(`${message}\n${FIND_USAGE}`);
-  process.exit(code);
+/** The command line read into options; a bad one ends the run with one line on stderr and exit 2. */
+function optionsOrExit(args: string[]): FindOptions {
+  try {
+    return parseFindArgs(args);
+  } catch (error) {
+    if (!(error instanceof FindUsageError)) throw error;
+    return cli.refuse(error.message);
+  }
 }
 
-let options: FindOptions;
-try {
-  options = parseFindArgs(process.argv.slice(2));
-} catch (error) {
-  if (error instanceof FindUsageError) usage(error.message, error.code);
-  throw error;
-}
+const options = optionsOrExit(process.argv.slice(2));
 const { output, all } = options;
 const print = (lines: string[]) => {
   if (lines.length) console.log(lines.join("\n"));
@@ -39,16 +36,13 @@ const print = (lines: string[]) => {
 /** The worker bundle `scripts/find.mjs` builds beside this one. */
 const workerUrl = new URL("./worker.bundle.mjs", import.meta.url);
 
-/** The parser at REV for `--diff` or `--from`; a `FindDiffError` prints its message and exits 2. */
+/** The parser at REV for `--diff` or `--from`; a `FindDiffError` is a bad argument: one line on stderr, exit 2. */
 async function revParserOrExit(rev: string, flag: string): Promise<RevParser> {
   try {
     return await loadRevParser(rev, undefined, flag);
   } catch (error) {
-    if (error instanceof FindDiffError) {
-      console.error(error.message);
-      process.exit(2);
-    }
-    throw error;
+    if (!(error instanceof FindDiffError)) throw error;
+    return cli.refuse(error.message);
   }
 }
 
@@ -62,10 +56,7 @@ if (options.diff) {
   } finally {
     parser.cleanup();
   }
-  if (!sawScope) {
-    console.error(`--diff: the parser at ${rev} returns no resolve.scope record`);
-    process.exit(2);
-  }
+  if (!sawScope) cli.refuse(`--diff: the parser at ${rev} returns no resolve.scope record`);
   const diffs = diffScopeRecords(atRev, now);
   if (output === "json") console.log(JSON.stringify(diffs, null, 2));
   else if (output === "count") console.log(diffs.length);

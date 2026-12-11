@@ -1067,6 +1067,10 @@
     "hash": "d4c1a5a16a25",
     "reads": []
   },
+  "scripts/lib/run-bundled.test.ts": {
+    "hash": "b6b94b9ade4b",
+    "reads": []
+  },
   "scripts/lib/run-line-join.test.ts": {
     "hash": "0dd7d3537bae",
     "reads": []
@@ -1827,7 +1831,7 @@
     ]
   },
   "src/define-cli.test.ts": {
-    "hash": "acc5aeedf4a1",
+    "hash": "76c568c0fe6b",
     "reads": []
   },
   "src/digit-pegs.test.ts": {
@@ -1914,7 +1918,7 @@
     ]
   },
   "src/find/batch.test.ts": {
-    "hash": "9a2380d851b1",
+    "hash": "9dc4a94c8d4b",
     "reads": []
   },
   "src/find/edit-pass.test.ts": {
@@ -1941,7 +1945,7 @@
     "reads": []
   },
   "src/find/from.test.ts": {
-    "hash": "2cd2be523f8a",
+    "hash": "37f04ebdbbea",
     "reads": []
   },
   "src/find/output.test.ts": {
@@ -1949,11 +1953,11 @@
     "reads": []
   },
   "src/find/pass.test.ts": {
-    "hash": "d483e6e53940",
+    "hash": "db67a27f40f1",
     "reads": []
   },
   "src/find/pool.test.ts": {
-    "hash": "a1121d8c4049",
+    "hash": "48583410ccd4",
     "reads": []
   },
   "src/find/query.test.ts": {
@@ -1965,7 +1969,7 @@
     "reads": []
   },
   "src/find/scope-diff.test.ts": {
-    "hash": "b5b3ee4bc711",
+    "hash": "a36e7413ad35",
     "reads": []
   },
   "src/find/walk.test.ts": {
@@ -2489,7 +2493,7 @@
     "reads": []
   },
   "src/interpret/cli.test.ts": {
-    "hash": "b3e762a60d6e",
+    "hash": "bb3e6f5da3f7",
     "reads": []
   },
   "src/interpret/coverage.test.ts": {
@@ -2911,7 +2915,7 @@
     "reads": []
   },
   "src/parse/cli-args.test.ts": {
-    "hash": "22a79f4a5f43",
+    "hash": "e70a7b1b3be3",
     "reads": []
   },
   "src/parse/cli-report.test.ts": {
@@ -3420,7 +3424,7 @@
     "reads": []
   },
   "src/spec/cli.test.ts": {
-    "hash": "b975a8aa7cb4",
+    "hash": "27fc23a8ae06",
     "reads": []
   },
   "src/spec/file.test.ts": {

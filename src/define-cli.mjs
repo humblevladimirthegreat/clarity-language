@@ -25,9 +25,10 @@ function checkSpec(spec, where, nested) {
       if (shorts.has(flag.short)) throw new Error(`defineCli: ${where} uses -${flag.short} twice (-h is --help)`);
       shorts.add(flag.short);
     }
-    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value)) {
-      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check or choices`);
+    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value || flag.bare !== undefined || flag.more)) {
+      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check, choices, bare or more`);
     }
+    if (flag.bare !== undefined && flag.more) throw new Error(`defineCli: ${where} --${name} has both bare and more`);
   }
   const args = spec.args ?? [];
   args.forEach((arg, i) => {
@@ -36,7 +37,6 @@ function checkSpec(spec, where, nested) {
   });
   if (spec.commands) {
     if (nested) throw new Error(`defineCli: ${where} nests commands; one level only`);
-    if (args.length || Object.keys(spec.flags ?? {}).length) throw new Error(`defineCli: ${where} has commands, so its flags and arguments go on each command`);
     for (const [name, command] of Object.entries(spec.commands)) checkSpec(command, `${where} ${name}`, true);
   }
 }
@@ -60,7 +60,9 @@ function argLabel(arg) {
 }
 
 function flagLabel(name, flag) {
-  const long = `--${name}${flag.type === "string" ? ` ${flag.value ?? "VALUE"}` : ""}`;
+  const value = flag.value ?? "VALUE";
+  const shape = flag.type !== "string" ? "" : flag.bare !== undefined ? `[=${value}]` : ` ${value}${flag.more ? "…" : ""}`;
+  const long = `--${name}${shape}`;
   return flag.short ? `-${flag.short}, ${long}` : `    ${long}`;
 }
 
@@ -68,6 +70,7 @@ function flagLabel(name, flag) {
 function notes(what) {
   const out = [];
   if (what.choices) out.push(`one of ${what.choices.join(", ")}`);
+  if (what.bare !== undefined) out.push(`alone: ${what.bare}`);
   if (what.multiple) out.push("may repeat");
   if (what.path) out.push("a path from where you ran npm");
   const fallback = what.default;
@@ -103,24 +106,25 @@ export function helpText(spec, usage = invocation().usage) {
   const flags = Object.entries(spec.flags ?? {});
   const args = spec.args ?? [];
   const out = [...spec.summary.trim().split("\n"), ""];
+  const shape = [flags.length ? "[flags]" : "", ...args.map(argLabel)].filter(Boolean).join(" ");
+  const usages = [];
+  if (!spec.commands || hasDefault(spec)) usages.push(shape ? `${usage} ${shape}` : usage.replace(/ --$/, ""));
+  if (spec.commands) usages.push(`${usage} <command> [flags]`, `${usage} <command> --help`);
+  out.push(...usages.map((line, i) => `${i === 0 ? "usage: " : "       "}${line}`));
   if (spec.commands) {
-    out.push(`usage: ${usage} <command> [flags]`, `       ${usage} <command> --help`, "", "Commands:");
+    out.push("", "Commands:");
     out.push(...table(Object.entries(spec.commands).map(([name, command]) => [name, command.summary.trim().split("\n")[0]])));
-    out.push("", "Flags:", ...table([[flagLabel("help", HELP_FLAG), HELP_FLAG.help]]));
-  } else {
-    const shape = [flags.length ? "[flags]" : "", ...args.map(argLabel)].filter(Boolean).join(" ");
-    out.push(`usage: ${shape ? `${usage} ${shape}` : usage.replace(/ --$/, "")}`);
-    if (args.length) out.push("", "Arguments:", ...table(args.map((arg) => [argLabel(arg), `${arg.help}${notes(arg)}`])));
-    const rows = flags.map(([name, flag]) => [flagLabel(name, flag), `${flag.help}${notes(flag)}`]);
-    out.push("", "Flags:", ...table([...rows, [flagLabel("help", HELP_FLAG), HELP_FLAG.help]]));
   }
+  if (args.length) out.push("", "Arguments:", ...table(args.map((arg) => [argLabel(arg), `${arg.help}${notes(arg)}`])));
+  const rows = flags.map(([name, flag]) => [flagLabel(name, flag), `${flag.help}${notes(flag)}`]);
+  out.push("", "Flags:", ...table([...rows, [flagLabel("help", HELP_FLAG), HELP_FLAG.help]]));
   out.push("", "Exit codes:", ...table(exitCases(spec.exits).map(([code, cases]) => [String(code), cases.join("\n")])));
   return `${out.join("\n")}\n`;
 }
 
 /** The spec as plain data (what `--help=json` prints): every field, a `check` function as `checked: true`. */
 export function specJson(spec) {
-  const plain = ({ check, ...rest }) => (check ? { ...rest, checked: true } : rest);
+  const plain = ({ check, more, ...rest }) => ({ ...rest, ...(check ? { checked: true } : {}), ...(more ? { more: true } : {}) });
   const out = { summary: spec.summary };
   if (spec.flags) out.flags = Object.fromEntries(Object.entries(spec.flags).map(([name, flag]) => [name, plain(flag)]));
   if (spec.args) out.args = spec.args.map(plain);
@@ -129,14 +133,23 @@ export function specJson(spec) {
   return out;
 }
 
-class Refusal extends Error {}
+/** A bad argument: what `read` throws with its bare message, and what `parse` prints in one line before it exits 2. */
+export class CliRefusal extends Error {
+  /** The subcommand whose line was refused, when there is one. */
+  command;
+}
+
+/** Whether a spec with commands also reads a command line that names none: it has flags or arguments of its own. */
+function hasDefault(spec) {
+  return Boolean(spec.args?.length || Object.keys(spec.flags ?? {}).length);
+}
 
 /** `value` passed through `what`'s choices and check; a refusal names `label` and what it wanted. */
 function checked(what, label, value) {
-  if (what.choices && !what.choices.includes(value)) throw new Refusal(`${label} wants one of ${what.choices.join(", ")}, not "${value}"`);
+  if (what.choices && !what.choices.includes(value)) throw new CliRefusal(`${label} wants one of ${what.choices.join(", ")}, not "${value}"`);
   if (what.check) {
     const verdict = what.check(value);
-    if (verdict !== true) throw new Refusal(`${label} wants ${typeof verdict === "string" ? verdict : (what.value ?? "a valid value")}, not "${value}"`);
+    if (verdict !== true) throw new CliRefusal(`${label} wants ${typeof verdict === "string" ? verdict : (what.value ?? "a valid value")}, not "${value}"`);
   }
   return value;
 }
@@ -152,40 +165,64 @@ function defaults(declared) {
   return flags;
 }
 
-/** One spec without commands read from `argv`: `{ help }` when help was asked for, else `{ flags, args }`. */
+/**
+ * One spec's flags and arguments read from `argv`: `{ help }` when help was asked for, else `{ flags, args, given }`,
+ * `given` holding each flag as given, in command-line order.
+ */
 function parseLeaf(spec, argv, base) {
   const declared = spec.flags ?? {};
   const options = { help: { type: "boolean", short: "h" } };
-  for (const [name, flag] of Object.entries(declared)) options[name] = { type: flag.type, ...(flag.short ? { short: flag.short } : {}) };
+  for (const [name, flag] of Object.entries(declared)) {
+    // A flag with a bare value is a boolean to parseArgs, so it never takes the next word; `--x=v` still gives v.
+    options[name] = { type: flag.bare === undefined ? flag.type : "boolean", ...(flag.short ? { short: flag.short } : {}) };
+  }
   const { tokens } = parseArgs({ args: [...argv], options, strict: false, allowPositionals: true, tokens: true });
   const help = tokens.find((token) => token.kind === "option" && token.name === "help");
   if (help) {
-    if (help.inlineValue && help.value !== "json") throw new Refusal(`--help takes no value but json, not "${help.value}"`);
+    if (help.inlineValue && help.value !== "json") throw new CliRefusal(`--help takes no value but json, not "${help.value}"`);
     return { help: help.inlineValue ? "json" : "text" };
   }
   const flags = defaults(declared);
-  const given = new Set();
+  const seen = new Set();
+  const given = [];
   const positionals = [];
+  /** The last flag given, while it has `more` and the words since it are all its own. */
+  let open;
   for (const token of tokens) {
-    if (token.kind === "positional") positionals.push(token.value);
+    if (token.kind === "positional") {
+      if (open?.flag.more(token.value)) open.value.push(checked(open.flag, open.label, token.value));
+      else {
+        open = undefined;
+        positionals.push(token.value);
+      }
+      continue;
+    }
+    open = undefined;
     if (token.kind !== "option") continue;
     const flag = Object.hasOwn(declared, token.name) ? declared[token.name] : undefined;
-    if (!flag) throw new Refusal(`unknown flag ${token.rawName}`);
+    if (!flag) throw new CliRefusal(`unknown flag ${token.rawName}`);
     const label = `--${token.name}`;
     let value = true;
     if (flag.type === "boolean") {
-      if (token.inlineValue) throw new Refusal(`${label} takes no value, not "${token.value}"`);
+      if (token.inlineValue) throw new CliRefusal(`${label} takes no value, not "${token.value}"`);
+    } else if (flag.bare !== undefined) {
+      value = token.inlineValue ? checked(flag, label, token.value) : flag.bare;
     } else {
       // A next word that looks like a flag is a missing value, not the value (`--since --history`).
       if (token.value === undefined || token.value === "" || (!token.inlineValue && /^-./.test(token.value))) {
-        throw new Refusal(`${label} needs a value (${flag.value ?? "VALUE"})`);
+        throw new CliRefusal(`${label} needs a value (${flag.value ?? "VALUE"})`);
       }
       value = checked(flag, label, token.value);
       if (flag.path) value = resolve(base, value);
+      if (flag.more) {
+        value = [value];
+        open = { flag, label, value };
+      }
     }
     // A repeating flag's first value replaces its default; a single one's last value wins.
-    flags[token.name] = flag.multiple ? [...(given.has(token.name) ? flags[token.name] : []), value] : value;
-    given.add(token.name);
+    flags[token.name] = flag.multiple ? [...(seen.has(token.name) ? flags[token.name] : []), value] : value;
+    seen.add(token.name);
+    given.push({ name: token.name, value });
   }
   const args = {};
   const specArgs = spec.args ?? [];
@@ -195,60 +232,83 @@ function parseLeaf(spec, argv, base) {
   };
   specArgs.forEach((arg, i) => {
     const words = arg.variadic ? positionals.slice(i) : positionals.slice(i, i + 1);
-    if (!words.length && !arg.optional) throw new Refusal(`missing <${arg.name}>`);
+    if (!words.length && !arg.optional) throw new CliRefusal(`missing <${arg.name}>`);
     const values = words.map((word) => take(arg, word));
     args[arg.name] = arg.variadic ? values : values[0];
   });
-  if (!specArgs.at(-1)?.variadic && positionals.length > specArgs.length) throw new Refusal(`unexpected argument "${positionals[specArgs.length]}"`);
-  return { flags, args };
+  if (!specArgs.at(-1)?.variadic && positionals.length > specArgs.length) throw new CliRefusal(`unexpected argument "${positionals[specArgs.length]}"`);
+  return { flags, args, given };
+}
+
+/** What a run reads from and writes to: `io`'s replacements, else the process's own. */
+function runContext(io) {
+  const env = io.env ?? process.env;
+  return {
+    run: io.argv1 === undefined ? invocation(env) : invocation(env, io.argv1),
+    out: io.out ?? ((text) => writeSync(1, text)),
+    err: io.err ?? ((text) => writeSync(2, text)),
+    exit: io.exit ?? ((code) => process.exit(code)),
+    base: env.INIT_CWD || io.cwd || process.cwd(),
+  };
+}
+
+/** `argv` read through `spec`: help printed and the run ended, a result returned, or a `CliRefusal` thrown. */
+function readLine(spec, argv, context) {
+  let usage = context.run.usage;
+  let at = spec;
+  let command;
+  let words = [...argv];
+  try {
+    if (spec.commands) {
+      const first = words[0];
+      // A first word that names no command is the default reading's, when the spec has one.
+      if (first !== undefined && !first.startsWith("-") && (Object.hasOwn(spec.commands, first) || !hasDefault(spec))) {
+        if (!Object.hasOwn(spec.commands, first)) throw new CliRefusal(`unknown command "${first}"; the commands are ${Object.keys(spec.commands).join(", ")}`);
+        command = first;
+        at = spec.commands[first];
+        usage = `${usage} ${first}`;
+        words = words.slice(1);
+      }
+    }
+    const parsed = parseLeaf(command === undefined && spec.commands && !hasDefault(spec) ? {} : at, words, context.base);
+    if (parsed.help) {
+      context.out(parsed.help === "json" ? `${JSON.stringify(specJson(at), null, 1)}\n` : helpText(at, usage));
+      return context.exit(0);
+    }
+    if (command === undefined && spec.commands && !hasDefault(spec)) throw new CliRefusal(`wants a command: ${Object.keys(spec.commands).join(", ")}`);
+    return spec.commands ? { command, ...parsed } : parsed;
+  } catch (error) {
+    if (error instanceof CliRefusal && command !== undefined) error.command ??= command;
+    throw error;
+  }
 }
 
 /**
- * A script's command line, read through one spec. `parse(argv)` returns `{ flags, args }` (and `command` for a
- * spec with `commands`). On `--help` / `-h` it prints the help, on `--help=json` the spec as JSON, and exits 0;
- * on a bad argument it prints one line on stderr and exits 2. Either way the caller's next line never runs.
+ * A script's command line, read through one spec. `parse(argv)` returns `{ flags, args, given }` (and `command` for
+ * a spec with `commands`: undefined for its default reading). On `--help` / `-h` it prints the help, on
+ * `--help=json` the spec as JSON, and exits 0; on a bad argument it prints one line on stderr and exits 2. Either
+ * way the caller's next line never runs. `read` is `parse` with a bad argument thrown as a `CliRefusal` instead,
+ * and `refuse` ends the run as a bad argument does, for a refusal the script finds after `parse`.
  */
 export function defineCli(spec) {
   checkSpec(spec, "spec", false);
+  const refuseWith = (context, message, command) => {
+    context.err(`${context.run.name}${command ? ` ${command}` : ""}: ${message} (see --help)\n`);
+    return context.exit(REFUSED);
+  };
   return {
     spec,
     help: (usage) => helpText(spec, usage),
+    read: (argv, io = {}) => readLine(spec, argv, runContext(io)),
     parse(argv, io = {}) {
-      const env = io.env ?? process.env;
-      const run = io.argv1 === undefined ? invocation(env) : invocation(env, io.argv1);
-      const out = io.out ?? ((text) => writeSync(1, text));
-      const err = io.err ?? ((text) => writeSync(2, text));
-      const exit = io.exit ?? ((code) => process.exit(code));
-      const base = env.INIT_CWD || io.cwd || process.cwd();
-      let usage = run.usage;
-      let name = run.name;
-      let at = spec;
-      let command;
-      let words = [...argv];
+      const context = runContext(io);
       try {
-        if (spec.commands) {
-          const first = words[0];
-          if (first !== undefined && !first.startsWith("-")) {
-            if (!Object.hasOwn(spec.commands, first)) throw new Refusal(`unknown command "${first}"; the commands are ${Object.keys(spec.commands).join(", ")}`);
-            command = first;
-            at = spec.commands[first];
-            usage = `${usage} ${first}`;
-            name = `${name} ${first}`;
-            words = words.slice(1);
-          }
-        }
-        const parsed = command === undefined && spec.commands ? parseLeaf({}, words, base) : parseLeaf(at, words, base);
-        if (parsed.help) {
-          out(parsed.help === "json" ? `${JSON.stringify(specJson(at), null, 1)}\n` : helpText(at, usage));
-          return exit(0);
-        }
-        if (command === undefined && spec.commands) throw new Refusal(`wants a command: ${Object.keys(spec.commands).join(", ")}`);
-        return command === undefined ? parsed : { command, ...parsed };
+        return readLine(spec, argv, context);
       } catch (error) {
-        if (!(error instanceof Refusal)) throw error;
-        err(`${name}: ${error.message} (see --help)\n`);
-        return exit(REFUSED);
+        if (!(error instanceof CliRefusal)) throw error;
+        return refuseWith(context, error.message, error.command);
       }
     },
+    refuse: (message, io = {}) => refuseWith(runContext(io), message),
   };
 }

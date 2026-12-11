@@ -13,9 +13,9 @@ import { extractTranslationExercises } from "../lint/morph-gloss-docs.js";
 import { pageSections, sectionAt, type Band } from "../lint/learning-order.js";
 import { fillSelf } from "../learner-name.js";
 import { posEnglishLemmaList, type PublishedRow } from "../lexicon-search.js";
+import { ENTRY_KINDS, type EntryKind } from "./entry-kinds.js";
 
-export const ENTRY_KINDS = ["gloss", "example", "table", "practice", "root"] as const;
-export type EntryKind = (typeof ENTRY_KINDS)[number];
+export { ENTRY_KINDS, type EntryKind };
 
 /** One English–Ageben pair found in the docs or the published lexicon, with the section it sits in. */
 export type EnglishEntry = {

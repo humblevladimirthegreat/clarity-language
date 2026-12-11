@@ -263,7 +263,7 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.deepEqual(lines[2].clashes.clashes[0].readings, ["t:0.0", "t:0.1", "t:0.2"]);
     });
 
-    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1", async () => {
+    it("--case N or --case LABEL runs one case, keeping its number; an unknown case exits 1, a missing one 2", async () => {
       const second = await run("probe", "--case", "2", file);
       assert.equal(second.status, 0, second.stderr);
       assert.equal(second.stdout.match(/^===/gm)?.length, 1);
@@ -272,7 +272,7 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match((await run("probe", "--case", "1", file)).stdout, /^=== case 1 /m);
       assert.equal((await run("probe", "--case", "4", file)).status, 1);
       assert.equal((await run("probe", "--case", "nope", file)).status, 1);
-      assert.equal((await run("probe", "--case", file)).status, 1);
+      assert.equal((await run("probe", "--case", file)).status, 2);
     });
 
     it("--terms a,b prints only program lines naming one of those predicates, and implies --program", async () => {
@@ -283,7 +283,8 @@ describe("reading CLI: solve, clashes and stands", () => {
       // generic lines are filtered out of the own program; --program=full lets a generic predicate through.
       assert.doesNotMatch((await run("probe", "--terms=clash", "--case", "3", file)).stdout, /clash\(P\)/);
       assert.match((await run("probe", "--terms=clash", "--program=full", "--case", "3", file)).stdout, /clash\(P\) :-/);
-      assert.equal((await run("probe", "--terms", "", file)).status, 1);
+      assert.equal((await run("probe", "--terms", "", file)).status, 2);
+      assert.equal((await run("probe", "--terms", ",", file)).status, 2);
     });
 
     it("a solve fixture is one case, its readings tagged with the fixture labels", async () => {
@@ -294,10 +295,10 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match(out.stdout, /^clash t:0\.0=s1 t:0\.3=s4 t:0\.4=s5 atom /m);
     });
 
-    it("exits 1 only on a usage error or an unreadable file", async () => {
+    it("exits 1 on an unreadable file and 2 on a bad argument", async () => {
       assert.equal((await run("probe", join(dir, "missing.txt"))).status, 1);
-      assert.equal((await run("probe")).status, 1);
-      assert.equal((await run("probe", "--give-up", file)).status, 1);
+      assert.equal((await run("probe")).status, 2);
+      assert.equal((await run("probe", "--give-up", file)).status, 2);
     });
   });
 });
@@ -342,7 +343,7 @@ describe("reading CLI: party views", () => {
     assert.deepEqual(alazun.stdout.match(/^match .*$/gm), ["match t:1.0 [0] azozon"]);
     const json = JSON.parse((await run("ask", "--json", "--as", "ekozon", logFile, question)).stdout);
     assert.deepEqual(json.map((m: { turn: number; access: string; evidence: unknown }) => [m.turn, m.access, m.evidence]), [[0, "saw", { kind: "added", channel: "MEMORY" }]]);
-    assert.equal((await run("ask", "--actions", actions, logFile, question)).status, 1);
+    assert.equal((await run("ask", "--actions", actions, logFile, question)).status, 2);
   });
 
   it("view prints, per case and party, the turns the party has and the answers over its view", async () => {
@@ -359,6 +360,6 @@ describe("reading CLI: party views", () => {
     assert.equal(json.length, 1);
     assert.deepEqual(json[0].parties[0].entries, [{ turn: 0, access: "addressed", from: "azozon" }, { turn: 1, access: "said", from: "alazun" }]);
     assert.deepEqual(json[0].parties[0].questions[0].matches.map((m: { reading: string }) => m.reading), ["t:1.0", "t:1.1"]);
-    assert.equal((await run("view", viewFile)).status, 1);
+    assert.equal((await run("view", viewFile)).status, 2);
   });
 });

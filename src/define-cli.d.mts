@@ -18,6 +18,10 @@ export interface FlagSpec {
   path?: boolean;
   choices?: readonly string[];
   check?: (value: string) => CheckResult;
+  /** String flags only: given alone (`--program`) the flag takes this value and not the next word; `--program=full` gives its own. */
+  bare?: string;
+  /** String flags only: after its value the flag also takes each next word this accepts (`--seq a=1 b=2`); its value is then the list of its words. */
+  more?: (word: string) => boolean;
 }
 
 export interface ArgSpec {
@@ -38,12 +42,13 @@ export interface CliSpec {
   args?: readonly ArgSpec[];
   /** Each exit code the script uses and why; several cases as a list. Exit 2 (a bad argument) is added when absent. */
   exits?: Readonly<Record<number, string | readonly string[]>>;
-  /** Subcommands, each with its own spec (one level). A spec with commands has no flags or args of its own. */
+  /** Subcommands, each with its own spec (one level). Flags or args beside them read a command line that names no command. */
   commands?: Readonly<Record<string, CliSpec>>;
 }
 
 type FlagValue<F extends FlagSpec> = F["type"] extends "boolean"
   ? F["multiple"] extends true ? boolean[] : boolean
+  : F["more"] extends (word: string) => boolean ? (F["multiple"] extends true ? string[][] : string[] | undefined)
   : F["multiple"] extends true ? string[]
   : F extends { default: string } ? string
   : string | undefined;
@@ -58,9 +63,27 @@ export type ArgValues<S extends CliSpec> = S["args"] extends readonly ArgSpec[]
   ? { -readonly [A in S["args"][number] as A["name"]]: ArgValue<A> }
   : Record<never, never>;
 
+/** One flag as given on the command line: its name and its value as read (`true` for a boolean). */
+export interface Given {
+  name: string;
+  value: string | string[] | true;
+}
+
+/** One spec's reading: its flags, its arguments, and every flag in command-line order. */
+type Leaf<S extends CliSpec> = { flags: FlagValues<S>; args: ArgValues<S>; given: Given[] };
+
+/** Whether a spec with commands has a default reading: flags or arguments of its own. */
+type HasDefault<S extends CliSpec> = S["args"] extends readonly [unknown, ...unknown[]]
+  ? true
+  : S["flags"] extends Readonly<Record<string, FlagSpec>>
+    ? keyof S["flags"] extends never ? false : true
+    : false;
+
 export type Parsed<S extends CliSpec> = S["commands"] extends Readonly<Record<string, CliSpec>>
-  ? { [K in keyof S["commands"] & string]: { command: K; flags: FlagValues<S["commands"][K]>; args: ArgValues<S["commands"][K]> } }[keyof S["commands"] & string]
-  : { flags: FlagValues<S>; args: ArgValues<S> };
+  ?
+      | { [K in keyof S["commands"] & string]: { command: K } & Leaf<S["commands"][K]> }[keyof S["commands"] & string]
+      | (HasDefault<S> extends true ? { command: undefined } & Leaf<S> : never)
+  : Leaf<S>;
 
 /** What `parse` writes to and reads from; tests replace them. `exit` must not return. */
 export interface CliIo {
@@ -79,6 +102,16 @@ export interface Cli<S extends CliSpec> {
   help(usage?: string): string;
   /** The command line read through the spec; `--help` and a bad argument end the process here. */
   parse(argv: readonly string[], io?: CliIo): Parsed<S>;
+  /** As `parse`, but a bad argument throws a `CliRefusal` with its bare message; `--help` still ends the process. */
+  read(argv: readonly string[], io?: CliIo): Parsed<S>;
+  /** Ends the run as a bad argument does: one line on stderr naming the script, then exit 2. */
+  refuse(message: string, io?: CliIo): never;
+}
+
+/** A bad argument, as `read` throws it. */
+export class CliRefusal extends Error {
+  /** The subcommand whose line was refused, when there is one. */
+  command?: string;
 }
 
 export const REFUSED: 2;

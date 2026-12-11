@@ -6,10 +6,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
 
+import { CliRefusal } from "../define-cli.mjs";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { BatchLineError, readBatchLines } from "./batch.js";
-import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec, type IndexedText } from "./edits.js";
+import { cli } from "./cli-args.js";
+import { hasEdits, parseIndexedText, parseOrder, planEdits, type EditSpec } from "./edits.js";
 import { CURRENT_PARSER, reparseSpan, type Example } from "./examples.js";
 import { freeGlossNear } from "./free-gloss.js";
 import { matchScopeQuery, scopeStrings, type ScopeParser, type ScopeRecord } from "./scope-diff.js";
@@ -20,7 +22,6 @@ import {
   matchSequenceHits,
   parseTerm,
   SEQ_GAP,
-  TERM_KEYS,
   type HitWord,
   type Term,
   type TermKey,
@@ -112,132 +113,8 @@ export type FileRecord = {
   tally: Record<string, number>;
 };
 
-/** A bad command line; the CLI prints the message with the usage line and exits with `code`. */
-export class FindUsageError extends Error {
-  constructor(
-    message: string,
-    readonly code = 2,
-  ) {
-    super(message);
-  }
-}
-
-export const FIND_USAGE = `usage: find.mjs [--word TERM] [--seq TERM|... TERM…] [--same-clause] [--construction ID|prefix*|/regex/] [--over F] [--under G] [--unordered] [--diff REV] [--from REV] [--values KEY | --constructions] [--map field=from:to[,…]] [--replace TEMPLATE] [--order PERM] [--insert-before N:TEXT] [--insert-after N:TEXT] [--delete N] [--write] [--tests] [--check-ambiguity] [--batch FILE] [--jobs N] [--json|--count|--all] [paths…]\n  TERM is key=regex[,key!=regex…]; keys: ${TERM_KEYS.join(" ")}; --help lists each key and flag`;
-
-/** `--help`: every key with what it holds and sample values, every flag, and how a construction ID is built. */
-export const FIND_HELP = `find.mjs: search docs examples by parse, not spelling; with --map and the edit flags, rewrite matched words.
-
-Keys (TERM is key=regex[,key!=regex…]; each regex must match a whole value; key!=regex: no value matches):
-  role         the word's PoS letter, "" outside a role: z, v, th
-  ending       the word ending: l, n, rl
-  root         content roots, the roots around mid-word x: azozo, alazu, owuro
-  family       word family (an x word also its x family): content, joinMarker, hook
-  overlay      sense form of the overlay or host overlay: ubol, ahum, ohem
-  overlayKind  kind of that overlay in lexicon-overlays.csv: evidential, may, phasal
-  frame        any frame the reader gives the word, in any reading (whole-clause, held in another frame, on one
-               adjective, noun or list, a stance list's join), FAMILY and FAMILY/MEMBER: stance, stance/channel, binder
-  reach        where the reader put each of those frames: clause (a reading's own, whole-clause), nested (held in
-               another frame), list (a list term, a stance list's join), adjective (one adjective), noun (one term),
-               word (one other describing word); with frame= in one term, both hold of one frame
-  unit         kind of the clause unit the word sits in: np, vp, hook
-  raw          the spelling as parsed: zazozon, blarl, yel
-  series       join-series vowels of a join word: a, ua, uo
-  form         hook form, of a hook or the hook in a compound or join: el, ul, oel
-  marker       number marker, writing glyph and speech twin both: +, ra, #
-  xFamily      mid-word x family: sake, pointer, holder
-  reading      how the word is read: ordinary, overlay, restrictor
-  scope        reach vowel of an x word, stance vowel of a scope word, reach of a say word: u, o, uo
-  answer       answer vowel of a say word: a, o, e
-  stance       stance vowel of an x word: a, u, o
-  pointer      pointer vowel of an x word: e, o, a
-  locus        locus vowels of an x word: e, oe, ua
-
-Flags:
-  --word TERM            some word matches TERM
-  --seq TERM|... …       neighboring words match the terms in order; ... matches zero or more words
-  --same-clause          every word of a --seq hit sits in one clause (the innermost Clause node: body
-                         clause, clause-join member, or dependent; words outside every clause never match)
-  --construction ID      the parse uses construction ID: an exact ID, a prefix*, or a /regex/
-  --over F --under G     some reading's frame order (the reader's order, nested readings included) puts F over G; F and G are
-                         FAMILY or FAMILY/MEMBER as --values frame lists them; highlights both words; one
-                         side alone matches any partner; each pair is one more query
-  --unordered            some reading has a frame pair no rule orders yet (the reader's unordered, nested readings included)
-  --diff REV             parse and read the current docs with the parser and reader at commit REV and with the
-                         current ones, and list each example whose frame order differs: - pairs only at REV,
-                         + pairs only now; other query flags pick the examples (current parse); --count, --json,
-                         --all work; REV must be a13f294c or later (the reader copies scope order)
-  --from REV             match with the parser and reader at commit REV (as --diff loads them), plan
-                         --map and the edit flags on that parse, and reparse each rewritten span with the
-                         current parser; takes --map, the edit flags, --write, --tests and
-                         --check-ambiguity; with no edit flag, list each example that parses at REV and
-                         not now, with the current parser's reason (a query is optional and narrows it;
-                         --count, --json work; deliberately wrong examples are left out); not with
-                         --diff or --batch
-  --values KEY           count each value KEY takes (by word) over the matching examples, or every example
-  --constructions        count each construction ID (by example) over the matching examples, or every example
-  --map field=from:to,…  rewrite those letters on matched words (dry run; a swap is one map)
-  --replace TEMPLATE     replace each matched word with TEMPLATE; {raw} {root} {pos} {ending} and each
-                         --map field ({series} {form} …) name the word's parts, after --map; other text
-                         is literal; a name the word lacks is a review, not a write
-  --order PERM           with one --seq: put the hit's terms in this order, 1-based (2,1 swaps two);
-                         words a ... gap matched stay in place
-  --insert-before N:TEXT write TEXT before the hit's term N (1-based; 1 for a --word query); repeats
-  --insert-after N:TEXT  write TEXT after the hit's term N; repeats
-  --delete N             delete the hit's term N with one separator; repeats; --order, the inserts and
-                         --delete take one --word or --seq query (other query flags still filter)
-                         A hit that overlaps an earlier hit in the same example, a hit word not placed
-                         in the span, or one that shares its chunk with another word (a fused compound)
-                         is a review, not a write
-                         Edits apply to the original parse; each rewritten example with a free (English)
-                         gloss is listed under "check the free gloss"; deliberately wrong examples
-                         (struck out, reject witnesses, reservation rows, and every example on
-                         unassigned-reserved.md and design-decisions.md) are listed, never rewritten
-  --write                patch docs, TSV and non-test source (with --map or an edit flag); a span that
-                         does not reparse is left
-  --tests                with --write, patch *.test.ts too
-  --check-ambiguity      with --write, refuse a patch that gives two trees
-  --batch FILE           run many queries over one parse: each line of FILE is LABEL<TAB>flags, the
-                         flags one run's query flags (--word --seq --same-clause --construction --over
-                         --under --unordered --values --constructions), split with '…' and "…" quoting;
-                         blank and # lines skipped; paths, --json, --count, --all and --jobs stay on the
-                         command line; prints == LABEL and that run's output, or LABEL<TAB>N with
-                         --count, or one JSON object keyed by label; for more than a few queries use
-                         this, never a shell loop over find.mjs
-  --jobs N               worker threads, capped at the file count (default 1: scan inline); output is
-                         the same with any N
-  --json                 print hits as JSON: each word with its key fields, constructions, overlayKind,
-                         frame, reach and clause; each hit with its clause numbers
-  --count                print the number of matching examples (or of values with --values)
-  --all                  list every hit; by default a listing prints the count (per file), 10 hits
-                         spread over the files, and how many more (--json lists every hit; tallies print in full)
-  paths…                 files or folders; default docs/grammar and docs/examples; pass src, scripts or a
-                         .tsv to walk string literals and TSV cells (src/retie, src/generated and
-                         src/find/fixtures are skipped)
-Several query flags must all match.
-
-Construction IDs are dotted: a head, then parts. Word IDs come from the word alone: word.family.<family>,
-word.reading.<reading>, word.ending.<ending>, word.xFamily.<xFamily>, and overlay.<sense form>.<pos>
-(overlay.ubol.th). Parse IDs name a rule or a slot: sentence.* (grammar rules), join.<series>,
-restrictor.<job>, hook.<form>, number.*, role.*, pointer.*, scope.*, force.*, sake.*, tone.*, resolve.*
-(bindings). List them all with --constructions.
-
-Examples:
-  node scripts/find.mjs --word role=v,ending=r
-  node scripts/find.mjs --seq family=hook,raw=em 'role!=[zdb]' role=b
-  node scripts/find.mjs --same-clause --seq 'frame=binder|occasion' ... overlayKind=evidential --count
-  node scripts/find.mjs --construction '/^sentence\\.hUnitRule\\./'
-  node scripts/find.mjs --values overlayKind
-  node scripts/find.mjs --word frame=stance,reach=adjective
-  node scripts/find.mjs --over stance/channel --under occasion
-  node scripts/find.mjs --diff HEAD~1 --count
-  node scripts/find.mjs --from HEAD --count
-  node scripts/find.mjs --batch tmp/scratch/queries.tsv --count, where queries.tsv holds
-    # label<TAB>flags
-    joins\t--word family=joinMarker
-    channel\t--same-clause --seq 'frame=binder|occasion' ... overlayKind=evidential
-    roots\t--values root
-  node scripts/find.mjs --word family=joinMarker,series=e|o --map series=e:o,o:e --write
-  node scripts/find.mjs --from HEAD --seq role=z role=v --order 2,1`;
+/** A bad command line or `--batch` line; the CLI refuses it in one line and exits 2. */
+export class FindUsageError extends Error {}
 
 /** `--construction` pattern: `/regex/` (unanchored), `prefix*`, or an exact ID. */
 function constructionTest(pattern: string): (id: string) => boolean {
@@ -348,119 +225,75 @@ export function batchQueryOptions(options: FindOptions, query: BatchQuery): Find
   return { ...options, queries, sameClause, list, batch: undefined };
 }
 
-/** Parses find's command line (without `node` and the script). Throws `FindUsageError`. */
+/** `args` read through `cli`; a bad argument throws as a `FindUsageError` with the helper's message. */
+function readArgs(args: string[]): ReturnType<typeof cli.read> {
+  try {
+    return cli.read(args);
+  } catch (error) {
+    if (error instanceof CliRefusal) throw new FindUsageError(error.message);
+    throw error;
+  }
+}
+
+/** Parses find's command line (without `node` and the script), or one `--batch` line. Throws `FindUsageError`. */
 export function parseFindArgs(args: string[]): FindOptions {
-  if (args.includes("--help") || args.includes("-h")) throw new FindUsageError(FIND_HELP, 0);
+  const { flags, args: positional, given } = readArgs(args);
   const options: FindOptions = {
     args,
     queries: [],
-    paths: [],
+    paths: positional.paths,
     output: "text",
-    all: false,
+    all: flags.all,
     maps: undefined,
-    edits: { insertBefore: [], insertAfter: [], delete: [] },
-    write: false,
-    writeTests: false,
-    checkAmbiguity: false,
-    sameClause: false,
+    edits: { insertBefore: [], insertAfter: [], delete: flags.delete.map(Number) },
+    write: flags.write,
+    writeTests: flags.tests,
+    checkAmbiguity: flags["check-ambiguity"],
+    sameClause: flags["same-clause"],
     list: undefined,
-    diff: undefined,
-    from: undefined,
-    jobs: undefined,
+    diff: flags.diff,
+    from: flags.from,
+    jobs: flags.jobs === undefined ? undefined : Number(flags.jobs),
     batch: undefined,
   };
-  let batchFile: string | undefined;
-  /** The `--order` value, checked against the query once every flag is read. */
-  let orderText: string | undefined;
   /** The first query flag on the command line, which `--batch` refuses. */
   let queryFlag: string | undefined;
   /** The scope query the previous flag opened, so `--over F --under G` is one pair. */
   let openScope: Extract<FindQuery, { kind: "scope" }> | undefined;
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    if (BATCH_QUERY_FLAGS.has(arg)) queryFlag ??= arg;
-    if (arg === "--over" || arg === "--under") {
-      const value = args[i + 1];
-      if (!value || value.startsWith("--")) throw new FindUsageError(`${arg} needs a frame: FAMILY or FAMILY/MEMBER`);
-      i++;
-      const side = arg === "--over" ? "over" : "under";
+  // The query flags make queries in command-line order; of the output and tally flags the last one given wins.
+  for (const { name, value } of given) {
+    if (BATCH_QUERY_FLAGS.has(`--${name}`)) queryFlag ??= `--${name}`;
+    if (name === "over" || name === "under") {
+      const side = name;
       if (openScope && openScope[side] === undefined) {
-        openScope[side] = value;
+        openScope[side] = value as string;
         openScope = undefined;
       } else {
-        openScope = { kind: "scope", [side]: value };
+        openScope = { kind: "scope", [side]: value as string };
         options.queries.push(openScope);
       }
       continue;
     }
     openScope = undefined;
-    if (arg === "--unordered") options.queries.push({ kind: "unordered" });
-    else if (arg === "--diff") {
-      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--diff needs a commit");
-      options.diff = args[++i]!;
-    } else if (arg === "--from") {
-      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--from needs a commit");
-      options.from = args[++i]!;
-    } else if (arg === "--word") {
-      if (!args[i + 1]) throw new FindUsageError("--word needs a term");
-      options.queries.push({ kind: "word", term: term(args[++i]!) });
-    } else if (arg === "--seq") {
-      const terms: Term[] = [];
-      while (args[i + 1] && (args[i + 1] === "..." || (args[i + 1]!.includes("=") && !args[i + 1]!.startsWith("--")))) {
-        const next = args[++i]!;
-        terms.push(next === "..." ? SEQ_GAP : term(next));
-      }
+    if (name === "word") options.queries.push({ kind: "word", term: term(value as string) });
+    else if (name === "seq") {
+      const terms = (value as string[]).map((word) => (word === "..." ? SEQ_GAP : term(word)));
       if (!terms.some((t) => t !== SEQ_GAP)) throw new FindUsageError("--seq needs at least one term");
       options.queries.push({ kind: "seq", terms });
-    } else if (arg === "--construction") {
-      if (!args[i + 1]) throw new FindUsageError("--construction needs an ID");
-      options.queries.push({ kind: "construction", test: constructionTest(args[++i]!) });
-    } else if (arg === "--map") {
-      if (!args[i + 1]) throw new FindUsageError("--map needs field=from:to");
-      try {
-        options.maps = mergeMaps(options.maps ?? {}, parseMap(args[++i]!));
-      } catch (error) {
-        throw new FindUsageError((error as Error).message);
-      }
-    } else if (arg === "--replace") {
-      if (args[i + 1] === undefined) throw new FindUsageError("--replace needs a template");
-      options.edits.replace = args[++i]!;
-    } else if (arg === "--order") {
-      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--order needs term numbers, as 2,1");
-      orderText = args[++i]!;
-    } else if (arg === "--insert-before" || arg === "--insert-after") {
-      if (!args[i + 1]) throw new FindUsageError(`${arg} needs N:TEXT`);
-      const edit: IndexedText = usageOf(() => parseIndexedText(args[++i]!, arg));
-      (arg === "--insert-before" ? options.edits.insertBefore : options.edits.insertAfter).push(edit);
-    } else if (arg === "--delete") {
-      const value = args[++i];
-      if (!value || !/^[1-9]\d*$/.test(value)) throw new FindUsageError("--delete needs a 1-based term number");
-      options.edits.delete.push(Number(value));
-    } else if (arg === "--values") {
-      const key = args[i + 1] as TermKey | undefined;
-      if (!key || !(TERM_KEYS as readonly string[]).includes(key)) {
-        throw new FindUsageError(`--values needs a key: ${TERM_KEYS.join(" ")}`);
-      }
-      i++;
-      options.list = { kind: "values", key };
-    } else if (arg === "--constructions") options.list = { kind: "constructions" };
-    else if (arg === "--jobs") {
-      const value = args[++i];
-      if (!value || !/^[1-9]\d*$/.test(value)) throw new FindUsageError("--jobs needs a positive whole number");
-      options.jobs = Number(value);
-    } else if (arg === "--batch") {
-      if (!args[i + 1] || args[i + 1]!.startsWith("--")) throw new FindUsageError("--batch needs a file");
-      batchFile = args[++i]!;
-    } else if (arg === "--same-clause") options.sameClause = true;
-    else if (arg === "--write") options.write = true;
-    else if (arg === "--tests") options.writeTests = true;
-    else if (arg === "--check-ambiguity") options.checkAmbiguity = true;
-    else if (arg === "--json") options.output = "json";
-    else if (arg === "--count") options.output = "count";
-    else if (arg === "--all") options.all = true;
-    else if (arg.startsWith("--")) throw new FindUsageError(`unknown flag ${arg}`);
-    else options.paths.push(arg);
+    } else if (name === "construction") options.queries.push({ kind: "construction", test: constructionTest(value as string) });
+    else if (name === "unordered") options.queries.push({ kind: "unordered" });
+    else if (name === "values") options.list = { kind: "values", key: value as TermKey };
+    else if (name === "constructions") options.list = { kind: "constructions" };
+    else if (name === "json") options.output = "json";
+    else if (name === "count") options.output = "count";
   }
+  for (const map of flags.map) options.maps = mergeMaps(options.maps ?? {}, usageOf(() => parseMap(map)));
+  if (flags.replace !== undefined) options.edits.replace = flags.replace;
+  for (const text of flags["insert-before"]) options.edits.insertBefore.push(usageOf(() => parseIndexedText(text, "--insert-before")));
+  for (const text of flags["insert-after"]) options.edits.insertAfter.push(usageOf(() => parseIndexedText(text, "--insert-after")));
+  /** The `--order` value, checked against the query once every flag is read. */
+  const orderText = flags.order;
+  const batchFile = flags.batch;
   if (batchFile !== undefined) {
     if (queryFlag) throw new FindUsageError(`--batch: ${queryFlag} goes in the batch file, not on the command line`);
     const editFlag = orderText !== undefined || hasEdits(options.edits);

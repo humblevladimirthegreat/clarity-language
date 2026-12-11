@@ -83,7 +83,7 @@ describe("scope queries", () => {
     ]);
     assert.equal(parseFindArgs(["--diff", "HEAD"]).diff, "HEAD");
     assert.throws(() => parseFindArgs(["--diff", "HEAD", "--map", "series=e:o"]), /--diff does not take/);
-    assert.throws(() => parseFindArgs(["--over"]), /--over needs a frame/);
+    assert.throws(() => parseFindArgs(["--over"]), /--over needs a value \(F\)/);
   });
 
   it("matches a clause whose order has the pair and highlights both words", () => {
