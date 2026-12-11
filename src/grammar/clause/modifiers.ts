@@ -113,6 +113,7 @@ export const grammar = {
         { anchor: "clause.md#adjective-detail-w", quote: "After `gonumul`, `welazem` would stand right before the verb `vowurol`, and a verb takes no `/w/` word, so that sentence isn't well formed." },
         { anchor: "clause.md#adjective-detail-w", quote: "A noun takes none either: to describe the dog itself, use a `/ɡ/` word." },
         { anchor: "very-and-slightly.md#grading-the-action", quote: "A `/w/` degree word can't do this job, because it grades the adjective or adverb right after it and a verb takes no `/w/` word." },
+        { anchor: "clause.md#role-letters", quote: "A binder with no suitable neighbour on its side has no reading." },
       ],
       accept: ["zodozel welazem gonumul vowurol.", "zodozel welazem hadurom vowurol."],
       reject: [
@@ -231,7 +232,10 @@ export const grammar = {
       note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
       advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
       message: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)",
-      cite: { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
+      cite: [
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A plain `/ɡ/` word describes the noun before it, so in a sentence with a verb it can't come before every noun: `gonumul` can't start `zodozel vowurol.`" },
+        { anchor: "clause.md#role-letters", quote: "That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-` word with no host right before it ([extra nouns](#extra-nouns))." },
+      ],
       accept: ["glonumul zodozel vowurol.", "gonumul zodozel."],
       reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol.", "thomam gonumul zodozel vowurol."],
     },

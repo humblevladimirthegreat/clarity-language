@@ -539,7 +539,7 @@ A `bl-` word needs its host right before it. Anywhere else, the sentence isn't w
 **Compare with:** in <!-- lint: moved -->`zazozon hadurom balazun varal.` (*Azozon hastily pays Alazun*), `balazun` sits right after an `/h/` word and is still the one paid. `hewem blalazun` is *like Alazun*.
 
 ### Role letters {#role-letters}
-<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). -->
+<!-- Agent summary: the eight role letters so far, in three groups. Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl` = partner of the relation word before it). Action: `/v/` verb. Describers: `/ɡ/` a noun (right after it), `/w/` the next `/ɡ/`, `/h/` or `/th/` word, `/h/` the action (anywhere), `/th/` the speaker's stance on the claim (anywhere). Attach column: head `/z/`, `/d/`, `/v/`; free `/h/`, `/th/`, plain `/b/`; binds left `/ɡ/` (the noun before it), `bl-` (its host right before it); binds right `/w/` (the next `/ɡ/`, `/h/` or `/th/` word). A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-` with no host). The `l` in `bl-` = bound by position. Hosting rule: a word hosts `bl-` iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (`zazozon vowurol blalazun.` has no reading; the one paid is plain `balazun`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/clause/core.ts)
 row reserved.leanL | word | open
@@ -553,18 +553,24 @@ row reserved.leanL | word | open
 The role letters you've used so far:
 
 <!-- cheat-sheet: consonants -->
-| Ageben | Use | Cue |
-|--------|-----|-----|
-| `/z/` | subject (who acts) | `z` ≈ star (who the sentence is about) |
-| `/d/` | direct object (who is acted on) | `d` ≈ done to (sound of *acted on*) |
-| `/b/` | extra noun: recipient of the verb; with `bl-`, the piece after a relation word | `b` ≈ bolted on (the extra piece) |
-| `/v/` | verb (the action) | `v` ≈ *verb* (the English name for the job starts with it) |
-| `/ɡ/` | adjective (a property of the noun) | `ɡ` ≈ grade (a rating of the noun) |
-| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | `w` ≈ with (stuck to that host) |
-| `/h/` | adverb (how / when / where) | `h` starts *how* / *when* / *where* |
-| `/th/` | stance (how sure, how known, why, as if): what is in a mind | `th` ≈ *think* (your stance on the claim) |
+| Ageben | Use | Attach | Cue |
+|--------|-----|--------|-----|
+| `/z/` | subject (who acts) | head | `z` ≈ star (who the sentence is about) |
+| `/d/` | direct object (who is acted on) | head | `d` ≈ done to (sound of *acted on*) |
+| `/b/` | extra noun: recipient of the verb; with `bl-`, the piece after a relation word | free; `bl-` binds left, to its host | `b` ≈ bolted on (the extra piece) |
+| `/v/` | verb (the action) | head | `v` ≈ *verb* (the English name for the job starts with it) |
+| `/ɡ/` | adjective (a property of the noun) | binds left, to the noun before it | `ɡ` ≈ grade (a rating of the noun) |
+| `/w/` | extra detail on the next `/ɡ/`, `/h/`, or `/th/` word | binds right, to that word | `w` ≈ with (stuck to that host) |
+| `/h/` | adverb (how / when / where) | free | `h` starts *how* / *when* / *where* |
+| `/th/` | stance (how sure, how known, why, as if): what is in a mind | free | `th` ≈ *think* (your stance on the claim) |
 
 The eight letters fall into three groups. `/z/`, `/d/`, and `/b/` mark nouns, the people and things in the sentence, and `/v/` marks the action. The other four each describe something different: `/ɡ/` a noun, `/w/` the word right after it, `/h/` the action, and `/th/` your stance on the whole claim. When you choose a letter, first ask whether the word names someone, the action, or a description, and then ask what it describes.
+
+The **Attach** column says where a word may sit. The nouns and the verb are **heads**: the words the others attach to. A **free** word can sit anywhere in the clause. A word that **binds left** attaches to a suitable word before it, and one that **binds right** attaches to the word right after it. The `l` in `bl-` marks a word bound by position, to the word right before it.
+
+A binder with no suitable neighbour on its side has no reading. That one rule is behind each placement that fails on this page: a `/ɡ/` word ahead of every noun ([adjectives](#adjectives-ɡ)), a `/w/` word before a noun or a verb ([extra detail](#adjective-detail-w)), and a `bl-` word with no host right before it ([extra nouns](#extra-nouns)).
+
+**Which words host.** A word hosts a `bl-` word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A verb relates its own nouns, so it names no relation for a `bl-` word to complete: `zazozon vowurol blalazun.` has no reading, and the one paid after a verb is a plain `/b/`.
 
 ### Practice {#beginner-practice}
 
