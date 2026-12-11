@@ -98,7 +98,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `ageben-spec.md` | Ageben Spec: software specs written in Ageben, the mapping, the `*.spec.ab` format, statement kinds, checks, `npm run spec` (`src/spec/`). |
 | `mind-map.md` | Mind map: what the map never does, and the drawing rules by which a passage's readings become the collapsible tree. |
 | `grammar-tables.md` | Grammar tables (`src/grammar/`): what a row holds and the functions that stay, the families with rows, statuses, cites and verdicts, positions and scopes, the tools (`grammar-rows`, `unassigned-rows`, `grammar-sets`, `class-row`, `solve-rows`, `engine-diff`, `rejection-of`), and how a change to a family with rows is made. |
-| `code-layout.md` | Source file size limit and its lint, test hooks and shard balance, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
+| `code-layout.md` | Source file size limit and its lint, test hooks and shard balance, the test cost budget and its warning, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | Planned revisions; fold into grammar docs as work proceeds. |
 

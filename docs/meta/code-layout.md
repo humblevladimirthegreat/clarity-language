@@ -52,6 +52,17 @@ A script that can print a lot prints a summary on stdout and writes the full out
 - **Shard balance.** `npm test` packs the files into shards by the times in `scripts/lib/test-times.tsv`. After adding or speeding up a slow test file, run a full `npm test`, then `npm run test-times -- --write`. The file merges by union, and a stale row costs only balance.
 - **Shard groups.** A shard is one process, so a per-process cache (the helper data, the editor data, the doc example index) is built once per shard that loads a file using it. Test files that share such a cache name a group on a line of their own after their imports, `// test-shard-group: NAME`, and the packer keeps a group's files in one shard. Group only files that pay for the same expensive build at load; a group is packed as one unit, so a large group costs balance.
 
+## Test cost
+<!-- when: task=write-test; runs=test -->
+
+Every full build and verify waits for the slowest shard, so one slow test file slows them all.
+
+- **Budget: 5 s a test file**, its tests' seconds in a full `npm test` (`scripts/lib/test-times-reporter.mjs`; loading is not counted). A file over it is made faster, or gets a row in `scripts/lib/test-cost-allow.tsv` naming what it covers that a cheaper test could not (building the sentence parser, round-tripping every doc example).
+- **No live state.** A test never reads this checkout's git history, `tmp/`, `~/.claude` or the network; it builds what it reads (a `git init` repo in a temp folder, fixture files, an override such as `HOOK_FIRE_LOG`). Committed docs and data are fine when they are the subject. Live state is slow, and lets a test pass by luck.
+- **Call the function; spawn the script for its wiring.** A behaviour is tested through the exported function. A spawned script (`node`, `tsx`, `npm`) costs up to a second to load, so it is kept to a few a script, for arguments, exit codes and output shape, not one a flag.
+- **The check** (`scripts/lib/test-cost.ts`) runs after a passing full `npm test`, so in every full build and verify, and warns, never fails: a line saying what to do, then up to five files over the budget with no row, likely new ones first (all in `tmp/logs/test-cost.txt`), each likely new one timed again alone, since a busy machine can double a full run's times, and any row now well under the budget or with no reason. `npm run verify` prints them under its PASS / FAIL line.
+- **On a warning**, a file your change added or slowed is fixed in the same change. Any other goes to `follow-ups.md` ([follow-ups](procedures/backlog.md#follow-ups)) unless an item there names it. Each line's recorded time from `test-times.tsv` tells them apart: none, or one within the budget, most likely means your change.
+
 ## Browser entries
 <!-- when: task=add-browser-entry; edits=src/*/browser.ts -->
 

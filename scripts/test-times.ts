@@ -15,36 +15,20 @@ import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { formatTimes, packShards, parseTimes, readShardGroups, updateTimes } from "./lib/test-shards.ts";
+import { formatTimes, packShards, parseTimes, readRunTimes, readShardGroups, updateTimes } from "./lib/test-shards.ts";
 
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
 
-/** What scripts/lib/test-times-reporter.mjs writes: seconds per test file, and per test as `<file> :: <name>`. */
-type RunTimes = { files: Record<string, number>; tests: Record<string, number> };
-
 function main(): void {
   const write = process.argv.includes("--write");
-  const logs = globSync("test-times-*.json", { cwd: tmpPath("logs") });
-  if (logs.length === 0) {
+  const run = readRunTimes(tmpPath("logs"));
+  if (run.logs === 0) {
     console.error(`no times in ${tmpRel("logs")}: run a full npm test first`);
     process.exit(1);
   }
-  const measured = new Map<string, number>();
-  const tests = new Map<string, number>();
-  for (const log of logs) {
-    let times: RunTimes | Record<string, number>;
-    try {
-      times = JSON.parse(readFileSync(tmpPath("logs", log), "utf8")) as RunTimes | Record<string, number>;
-    } catch {
-      console.error(`skipped ${tmpRel("logs", log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
-      continue;
-    }
-    // A log from before the reporter recorded single tests is the files object itself.
-    const run: RunTimes = "files" in times && typeof times.files === "object" ? (times as RunTimes) : { files: times as Record<string, number>, tests: {} };
-    for (const [path, seconds] of Object.entries(run.files)) measured.set(path, seconds);
-    for (const [key, seconds] of Object.entries(run.tests)) tests.set(key, seconds);
-  }
+  for (const log of run.skipped) console.error(`skipped ${tmpRel("logs", log)}: not JSON (a second writer cut it); its shard's files keep their rows`);
+  const { files: measured, tests } = run;
   const listAt = process.argv.indexOf("--tests");
   if (listAt !== -1) {
     const count = Number(process.argv[listAt + 1]) || 30;

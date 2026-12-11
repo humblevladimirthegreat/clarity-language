@@ -15,7 +15,7 @@
 // Arguments pass through to the test runner; file arguments replace the default set, and a
 // directory argument stands for the test files under it (expandTestArgs, scripts/lib/test-files.ts).
 // A full run (no file arguments) takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs); `npm test -- FILE` never waits.
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +24,7 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { packShards, parseTimes, readShardGroups } from "./lib/test-shards.ts";
+import { testCostReport } from "./lib/test-cost.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
@@ -129,5 +130,25 @@ if (failed.length && !verbose && !raw) {
   for (const line of testFailureLines(out, root)) console.log(line);
   // Last, so a `tail` that cuts the first failure blocks still shows how many there are.
   console.log(testFailureClose(out, failed.length, LOG, root));
+}
+// A passing full run checks each file's seconds against the test cost budget: warnings only, never a failure.
+if (record && !failed.length) {
+  const list = tmpPath("logs", "test-cost.txt");
+  // A likely new finding is timed again with its file run alone, one at a time, since a busy full run inflates times.
+  const alone = tmpPath("logs", "test-cost-alone.json");
+  const aloneSeconds = (file) => {
+    rmSync(alone, { force: true });
+    spawnSync(tsx, ["--test", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${alone}`, file], { cwd: root, stdio: "ignore", timeout: 180_000, env: { ...process.env, CLAUDE_CODE_REMOTE: undefined } });
+    try {
+      return JSON.parse(readFileSync(alone, "utf8")).files[file];
+    } catch {
+      return undefined;
+    }
+  };
+  const cost = testCostReport(root, tmpPath("logs"), tmpRel("logs", "test-cost.txt"), aloneSeconds);
+  rmSync(alone, { force: true });
+  for (const line of cost.shown) console.log(line);
+  if (cost.all.length) writeFileSync(list, `${cost.all.join("\n")}\n`);
+  else rmSync(list, { force: true });
 }
 process.exit(failed.length ? 1 : 0);

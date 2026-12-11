@@ -10,7 +10,7 @@
  * missing row costs only balance, never a wrong result. `npm run test-times -- --write` refreshes it.
  */
 
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** A file's weight when it has no row: about what importing a small test file and running it costs. */
@@ -24,6 +24,32 @@ export const TIMES_HEADER = [
   "# Seconds each slow test file takes, for packing the shards of `npm test` (scripts/lib/test-shards.ts).",
   "# Refresh with `npm run test-times -- --write` after a full `npm test`. Merges by union: keep both sides' rows.",
 ];
+
+/** The times of the last full run: seconds per test file, per test as `<file> :: <name>`, and the logs that were not JSON. */
+export type RunTimes = { logs: number; files: Map<string, number>; tests: Map<string, number>; skipped: string[] };
+
+/**
+ * The seconds scripts/lib/test-times-reporter.mjs left in `dir`'s `test-times-*.json`, one log per shard of the last full
+ * run, merged. A log a second writer cut is not JSON: it is named in `skipped`, and its shard's files have no time.
+ */
+export function readRunTimes(dir: string): RunTimes {
+  const out: RunTimes = { logs: 0, files: new Map(), tests: new Map(), skipped: [] };
+  for (const log of globSync("test-times-*.json", { cwd: dir }).sort()) {
+    out.logs++;
+    let times: { files?: unknown; tests?: Record<string, number> } & Record<string, unknown>;
+    try {
+      times = JSON.parse(readFileSync(join(dir, log), "utf8"));
+    } catch {
+      out.skipped.push(log);
+      continue;
+    }
+    // A log from before the reporter recorded single tests is the files object itself.
+    const files = (typeof times.files === "object" && times.files !== null ? times.files : times) as Record<string, number>;
+    for (const [path, seconds] of Object.entries(files)) out.files.set(path, seconds);
+    for (const [key, seconds] of Object.entries(times.tests ?? {})) out.tests.set(key, seconds);
+  }
+  return out;
+}
 
 /** The rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */
 export function parseTimes(text: string): Map<string, number> {

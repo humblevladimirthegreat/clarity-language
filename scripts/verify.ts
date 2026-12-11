@@ -184,7 +184,7 @@ type Run = {
   keys: ErrorKey[];
   ran: Set<string>;
   failedJobs: string[];
-  sizeWarnings: string[];
+  warnings: string[];
   jobs: JobResult[];
   assertions: Map<string, string>;
   testFiles: Map<string, string>;
@@ -218,9 +218,11 @@ function run(fast: boolean, baseline: boolean): Run {
 /** Keys and notes for a run's jobs, read from its build-format log. */
 function summarize(jobs: JobResult[], log: string, ran: Set<string>): Run {
   const keys = jobs.flatMap(jobKeys);
-  // The source-size lint only warns; show its lines so a file past the ceiling is seen on a passing run.
-  const sizeWarnings = jobs.filter((j) => j.label === "lint source size").flatMap((j) => j.lines.filter((l) => l.startsWith("warning: ")));
-  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), sizeWarnings, jobs, assertions: testAssertions(log), testFiles: testFilesByName(log), locations: keyLocations(jobs) };
+  // The source-size lint and the test cost budget only warn; show their lines so a file past the ceiling or a test file
+  // over the budget is seen on a passing run. The test job prints at most a few: the rest are in tmp/logs/test-cost.txt.
+  const shown = (j: JobResult) => (j.label === "lint source size" ? /^warning: / : j.label === "test" ? /^warning: test cost: / : null);
+  const warnings = jobs.flatMap((j) => j.lines.filter((l) => shown(j)?.test(l)));
+  return { keys, ran, failedJobs: jobs.filter((j) => !j.ok).map((j) => j.label), warnings, jobs, assertions: testAssertions(log), testFiles: testFilesByName(log), locations: keyLocations(jobs) };
 }
 
 /** --changed: the scoped jobs one at a time, logged in build.mjs's format so keys match the baseline. */
@@ -412,7 +414,7 @@ function main(): void {
   const startState = full || options.baseline ? gitState() : undefined;
   const changed = options.changed ? runChanged(options.since) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
-  const { ran, failedJobs, sizeWarnings, assertions, testFiles, locations } = whole;
+  const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
   // --changed: stale generated blocks the change explains are the orchestrator's to refresh after the merge.
   const regenerated = changed ? regeneratedBlockKeys(whole.keys, changed.paths) : new Set<ErrorKey>();
   const keys = whole.keys.filter((k) => !regenerated.has(k));
@@ -444,7 +446,7 @@ function main(): void {
     const missedNote = missed.length ? `; did not run: ${missed.join(", ")}` : "";
     console.log(`verify: BASELINE saved, ${keys.length} error key(s), ${onGenerate} on generate rows (${failedNote}${missedNote}; ${secs})`);
     console.log(`  ${tmpRel("state", "verify-baseline.json")}; full log ${LAST_LOG_REL}`);
-    for (const line of sizeWarnings) console.log(`  ${line}`);
+    for (const line of warnings) console.log(`  ${line}`);
     return;
   }
 
@@ -475,7 +477,7 @@ function main(): void {
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
-  for (const line of sizeWarnings) console.log(`  ${line}`);
+  for (const line of warnings) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
   // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
