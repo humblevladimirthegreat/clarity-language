@@ -1915,3 +1915,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /BUILD_VERBOSE=1[^|]*npm test[^|]*--test-reporter=spec/` or `bash /npm test -- --times/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-073 test-times --compare times a test file old against new
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `eb288dee3`, `tips-from_test-cost-tool-tests.md` #2
+- **Cause:** machine load swamps a single timing, so each leaf of `test-cost-tool-tests` built paired back-to-back runs by hand: a `git show HEAD:<file> > <file>orig.test.ts` copy beside the edited file and a scratch compare script or loop, about 10 to 22 timing calls a leaf at 10k to 25k context each
+- **Change:** `scripts/test-times.ts` (`--compare FILE [--rev REV] [--runs N]`: the old copy beside FILE as `FILE.compare-old.ts`, alternating alone runs, each test's median old and new ms, and the file's seconds in the last full run beside its alone time), `scripts/lib/test-shards.ts` (`addCompareRun`, `compareLines`)
+- **Expected:** most of about 0.6M weighted tokens per run that speeds up test files, with OPT-072: about four calls per leaf in place of a hand-built harness
+- **Watch:** sessions and workers that time a test file before and after a speed-up: whether they run `npm run test-times -- --compare` or still copy the old file by hand with `git show` and loop over it
+- **Harm:** a `.compare-old` copy left in the tree after a run, a compare whose medians misreport a test, or a target set from the alone time against the printed full-run line
+- **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/` or `bash /test-times -- --compare/`
+- **Status:** trial
+- **Runs:**
