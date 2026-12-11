@@ -61,7 +61,7 @@
     "reads": []
   },
   "scripts/engine-diff.test.ts": {
-    "hash": "510d310230f4",
+    "hash": "4a088db9f703",
     "reads": []
   },
   "scripts/fold-run-state.test.ts": {
@@ -196,7 +196,7 @@
     "reads": []
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "6987e64b6f6e",
+    "hash": "54ac60b5c960",
     "reads": []
   },
   "scripts/hooks/count-calls.test.ts": {
@@ -332,12 +332,13 @@
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
-    "hash": "6be90900c921",
+    "hash": "63b09befb215",
     "reads": [
       "docs/backlog/done/a.md",
       "docs/backlog/done/b.md",
       "docs/backlog/done/big.md",
       "docs/backlog/done/c.md",
+      "docs/backlog/done/d.md",
       "docs/backlog/done/g.md",
       "docs/backlog/done/o.md",
       "docs/backlog/done/r.md",
@@ -348,6 +349,7 @@
       "docs/backlog/stories/b.md",
       "docs/backlog/stories/big.md",
       "docs/backlog/stories/c.md",
+      "docs/backlog/stories/d.md",
       "docs/backlog/stories/g.md",
       "docs/backlog/stories/o.md",
       "docs/backlog/stories/r.md",
@@ -951,7 +953,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-content.test.ts": {
-    "hash": "fc40eeed82f1",
+    "hash": "9402f6fa15b3",
     "reads": []
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
@@ -959,7 +961,7 @@
     "reads": []
   },
   "scripts/lib/meta-docs-paths.test.ts": {
-    "hash": "e722146c1e04",
+    "hash": "27892a217447",
     "reads": [
       "AGENTS.md",
       "docs/meta/no-such-page.md"
@@ -1027,7 +1029,7 @@
     "reads": []
   },
   "scripts/lib/move-heading.test.ts": {
-    "hash": "195ff4696c08",
+    "hash": "78b4548eb3c3",
     "reads": []
   },
   "scripts/lib/node-modules-sync.test.ts": {
@@ -1170,7 +1172,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "2e180a73834f",
+    "hash": "e5b395d01f22",
     "reads": []
   },
   "scripts/lib/run-queue-standing.test.ts": {
@@ -1182,7 +1184,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "68fb9fccb2af",
+    "hash": "7c8fdc251273",
     "reads": []
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
@@ -1274,7 +1276,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "97ee7722a665",
+    "hash": "59d98ca7f5c4",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1304,11 +1306,15 @@
     "reads": []
   },
   "scripts/lib/story-stage.test.ts": {
-    "hash": "48c3d9c6ae0e",
+    "hash": "827a11c6da39",
     "reads": []
   },
   "scripts/lib/sweep.test.ts": {
     "hash": "6a7c77b8593f",
+    "reads": []
+  },
+  "scripts/lib/test-cost.test.ts": {
+    "hash": "b5d871a1b578",
     "reads": []
   },
   "scripts/lib/test-files.test.ts": {
@@ -1348,7 +1354,7 @@
     "reads": []
   },
   "scripts/lib/token-report-session-cost.test.ts": {
-    "hash": "3e683c9420d3",
+    "hash": "2dfd0ef8e183",
     "reads": []
   },
   "scripts/lib/token-report-story.test.ts": {
@@ -1388,7 +1394,7 @@
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "e2d137e2e590",
+    "hash": "ee7aa2608a22",
     "reads": []
   },
   "scripts/lib/wave-active.test.ts": {
@@ -1865,7 +1871,7 @@
     "reads": []
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "27a4b50af1e4",
+    "hash": "282e5b9b9750",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -1944,11 +1950,11 @@
     "reads": []
   },
   "src/find/edit-pass.test.ts": {
-    "hash": "da5877bdd3ff",
+    "hash": "717f7c4af785",
     "reads": []
   },
   "src/find/edits.test.ts": {
-    "hash": "ee90b50fe12c",
+    "hash": "ef9f2f622dbd",
     "reads": []
   },
   "src/find/english.test.ts": {
@@ -1967,7 +1973,7 @@
     "reads": []
   },
   "src/find/from.test.ts": {
-    "hash": "37f04ebdbbea",
+    "hash": "201cd3772985",
     "reads": []
   },
   "src/find/output.test.ts": {
@@ -1983,11 +1989,11 @@
     "reads": []
   },
   "src/find/query.test.ts": {
-    "hash": "dc5f70eaddd4",
+    "hash": "541b20733193",
     "reads": []
   },
   "src/find/rewrite.test.ts": {
-    "hash": "9f2ee329d9e5",
+    "hash": "d67341f09c62",
     "reads": []
   },
   "src/find/scope-diff.test.ts": {
@@ -2155,11 +2161,11 @@
     "reads": []
   },
   "src/game/build.test.ts": {
-    "hash": "91e8901faf83",
+    "hash": "fc6fe9185bf5",
     "reads": []
   },
   "src/game/compose.test.ts": {
-    "hash": "d841563c9d2a",
+    "hash": "72b87074ce91",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -2288,7 +2294,7 @@
     ]
   },
   "src/game/engine.test.ts": {
-    "hash": "9c71fbaaa5b1",
+    "hash": "b066fddcc17e",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -2484,7 +2490,7 @@
     ]
   },
   "src/interpret/accounting.test.ts": {
-    "hash": "0c5230d5bfc7",
+    "hash": "2383ed0301b1",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -2514,7 +2520,7 @@
     "reads": []
   },
   "src/interpret/cli.test.ts": {
-    "hash": "bb3e6f5da3f7",
+    "hash": "c0e6e3e4ba37",
     "reads": []
   },
   "src/interpret/coverage.test.ts": {
@@ -2522,11 +2528,11 @@
     "reads": []
   },
   "src/interpret/equal.test.ts": {
-    "hash": "2606bc0b7b08",
+    "hash": "a7e98f35689f",
     "reads": []
   },
   "src/interpret/evaluate.test.ts": {
-    "hash": "fb6db48c772b",
+    "hash": "52755e88019a",
     "reads": []
   },
   "src/interpret/evidence.test.ts": {
@@ -2559,7 +2565,7 @@
     ]
   },
   "src/interpret/labels.test.ts": {
-    "hash": "5d33c8c4b4dc",
+    "hash": "9f4eb7a1a6d4",
     "reads": []
   },
   "src/interpret/log.test.ts": {
@@ -2603,11 +2609,11 @@
     "reads": []
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "0e76731993a7",
+    "hash": "920e2d562412",
     "reads": []
   },
   "src/interpret/read.test.ts": {
-    "hash": "3cce751bb95f",
+    "hash": "07e96881425e",
     "reads": []
   },
   "src/interpret/reply.test.ts": {
@@ -2615,7 +2621,7 @@
     "reads": []
   },
   "src/interpret/run.test.ts": {
-    "hash": "67656f214b27",
+    "hash": "a36815bff850",
     "reads": []
   },
   "src/interpret/scope-report.test.ts": {
@@ -2627,11 +2633,11 @@
     "reads": []
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "0326995d03d5",
+    "hash": "ebfb2980ca77",
     "reads": []
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "e6f2b5ac0748",
+    "hash": "e0ebf756099a",
     "reads": []
   },
   "src/interpret/solve-existence.test.ts": {
@@ -2639,7 +2645,7 @@
     "reads": []
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "2d5c6fdb9ae3",
+    "hash": "935d30a43821",
     "reads": []
   },
   "src/interpret/solve-fns.test.ts": {
@@ -2651,7 +2657,7 @@
     "reads": []
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "6155fdbaba0a",
+    "hash": "6285827a3310",
     "reads": []
   },
   "src/interpret/solve-say.test.ts": {
@@ -2720,7 +2726,7 @@
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "f0a45fd0fff6",
+    "hash": "2976a758dc3e",
     "reads": []
   },
   "src/interpret/value.test.ts": {
@@ -2732,11 +2738,11 @@
     "reads": []
   },
   "src/interpret/view-spell.test.ts": {
-    "hash": "3c80939b245c",
+    "hash": "7cc4445bcaa1",
     "reads": []
   },
   "src/interpret/view.test.ts": {
-    "hash": "5e24f9678019",
+    "hash": "3c49e3c919a9",
     "reads": []
   },
   "src/learner-name.test.ts": {
@@ -2760,7 +2766,7 @@
     "reads": []
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "e35f613e9778",
+    "hash": "f6c62494b1ea",
     "reads": []
   },
   "src/lint/agent-summaries.test.ts": {
@@ -2896,19 +2902,19 @@
     "reads": []
   },
   "src/lint/word-order.test.ts": {
-    "hash": "9a5dbe3091ca",
+    "hash": "e8b01b9d63e3",
     "reads": []
   },
   "src/mind-map/audit.test.ts": {
-    "hash": "4b376f457a9d",
+    "hash": "aa7511e69d08",
     "reads": []
   },
   "src/mind-map/build.test.ts": {
-    "hash": "942cba3de3ba",
+    "hash": "9bea8f807b5f",
     "reads": []
   },
   "src/mind-map/cli.test.ts": {
-    "hash": "0490106302f9",
+    "hash": "b7fb09fa9e54",
     "reads": []
   },
   "src/mind-map/links.test.ts": {
@@ -2956,7 +2962,7 @@
     "reads": []
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "4ff6fed543b8",
+    "hash": "053c508bb520",
     "reads": [
       "docs/grammar",
       "docs/grammar/"
@@ -2971,7 +2977,7 @@
     "reads": []
   },
   "src/parse/discourse-hook-rulings.test.ts": {
-    "hash": "1acebbf43326",
+    "hash": "f10eaa668423",
     "reads": []
   },
   "src/parse/discourse-slots.test.ts": {
@@ -2995,11 +3001,11 @@
     "reads": []
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "fdc98c9c3b5d",
+    "hash": "40e30dd6b8bb",
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "443e05078bb4",
+    "hash": "188cc0845cb8",
     "reads": [
       "docs/grammar/"
     ]
@@ -3017,7 +3023,7 @@
     "reads": []
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "d86b2b6b4b9e",
+    "hash": "06b15d31b085",
     "reads": []
   },
   "src/parse/lexicon-check.test.ts": {
@@ -3032,7 +3038,7 @@
     ]
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "f58e70f27b37",
+    "hash": "ded59645dd9f",
     "reads": [
       "docs/meta/glosses.md"
     ]
@@ -3050,11 +3056,11 @@
     "reads": []
   },
   "src/parse/parse.test.ts": {
-    "hash": "79389b189b20",
+    "hash": "b3d404c00439",
     "reads": []
   },
   "src/parse/resolve.test.ts": {
-    "hash": "c99486abeb3a",
+    "hash": "ba97d08f634d",
     "reads": []
   },
   "src/parse/scope-profiles.test.ts": {
@@ -3066,11 +3072,11 @@
     "reads": []
   },
   "src/parse/scope.test.ts": {
-    "hash": "86c4d4773c97",
+    "hash": "f9523c9e6ce8",
     "reads": []
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "22e6bf55d1ce",
+    "hash": "60ec690a905b",
     "reads": []
   },
   "src/parse/series.test.ts": {
@@ -3162,7 +3168,7 @@
     "reads": []
   },
   "src/realize/details-place.test.ts": {
-    "hash": "694764eeecb4",
+    "hash": "c104ed3ccb14",
     "reads": []
   },
   "src/realize/details-range.test.ts": {
@@ -3174,11 +3180,11 @@
     "reads": []
   },
   "src/realize/existence.test.ts": {
-    "hash": "ab9f5e14cea9",
+    "hash": "d96338f60a3d",
     "reads": []
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "cfbde93fa0d1",
+    "hash": "085977eca402",
     "reads": []
   },
   "src/realize/frames-hinge.test.ts": {
@@ -3210,7 +3216,7 @@
     "reads": []
   },
   "src/realize/frames-stance.test.ts": {
-    "hash": "3ddb3c1eec76",
+    "hash": "762a08a905a5",
     "reads": []
   },
   "src/realize/frames-standalone-join.test.ts": {
@@ -3253,7 +3259,7 @@
     ]
   },
   "src/realize/numbers-and-literals.test.ts": {
-    "hash": "d5f7838280de",
+    "hash": "ba8a46f6870f",
     "reads": []
   },
   "src/realize/numbers-digitless.test.ts": {
@@ -3273,7 +3279,7 @@
     "reads": []
   },
   "src/realize/replies.test.ts": {
-    "hash": "b154fd49432d",
+    "hash": "170ce261ac08",
     "reads": []
   },
   "src/realize/residue-clause-lateral.test.ts": {
@@ -3289,7 +3295,7 @@
     "reads": []
   },
   "src/realize/residue-relation-order.test.ts": {
-    "hash": "22853b15a4d7",
+    "hash": "60ec19b277f3",
     "reads": []
   },
   "src/realize/residue-resume-gloss.test.ts": {
@@ -3297,7 +3303,7 @@
     "reads": []
   },
   "src/realize/residue.test.ts": {
-    "hash": "81275c715311",
+    "hash": "07179cdda0a9",
     "reads": []
   },
   "src/realize/rows.test.ts": {
@@ -3361,7 +3367,7 @@
     "reads": []
   },
   "src/realize/variants-genitive.test.ts": {
-    "hash": "0b6bdf9f8667",
+    "hash": "cd6dbb4e8015",
     "reads": []
   },
   "src/realize/variants-scale.test.ts": {
@@ -3393,7 +3399,7 @@
     "reads": []
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "6a85cb16c7a2",
+    "hash": "d8425224d61e",
     "reads": []
   },
   "src/retie/tokens.test.ts": {
@@ -3426,7 +3432,7 @@
     ]
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "8fe7f4e6950f",
+    "hash": "db2722133364",
     "reads": []
   },
   "src/round-trip/variants.test.ts": {
