@@ -3,9 +3,9 @@
     "docs/meta/code-layout.md": {
       "(core)": 50,
       "add-browser-entry": 350,
-      "split-file": 1250,
+      "split-file": 1300,
       "split-grammar": 250,
-      "write-script": 250,
+      "write-script": 850,
       "write-test": 450
     },
     "docs/meta/grammar-docs.md": {

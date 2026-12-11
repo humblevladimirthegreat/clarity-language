@@ -4,7 +4,7 @@ Editors only. How the Anki packs are generated, keyed, checked and published. Th
 
 ## Purpose and limits {#purpose}
 
-`npm run flashcards` ([`scripts/flashcards.ts`](../../scripts/flashcards.ts), run by `npm run build`; its flags are in its header comment) builds the three band packs, the `ageben-everything` lookup pack and the Claritish pack into `tmp/out/flashcards/`, then runs the [import check](#import-check). Card text comes only from the `data/` CSVs, checked page examples and the Claritish cheat sheet: the generator never types a form or a meaning, and nothing adds or rewrites a sense. Output is deterministic, with no timestamp or random id in a note, GUID, deck id or release id, and nothing generated is committed.
+`npm run flashcards` ([`scripts/flashcards.ts`](../../scripts/flashcards.ts), run by `npm run build`; `npm run flashcards -- --help` lists its flags) builds the three band packs, the `ageben-everything` lookup pack and the Claritish pack into `tmp/out/flashcards/`, then runs the [import check](#import-check). Card text comes only from the `data/` CSVs, checked page examples and the Claritish cheat sheet: the generator never types a form or a meaning, and nothing adds or rewrites a sense. Output is deterministic, with no timestamp or random id in a note, GUID, deck id or release id, and nothing generated is committed.
 
 ## Decks and unlocking {#packs}
 
