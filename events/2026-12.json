@@ -2378,5 +2378,503 @@
       "id": "done-sections",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T00:38:45.912Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups-refill-2026-12-11",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 136,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:39:19.410Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:39:19.407Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "taken-up"
+    },
+    "seq": 137,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:39:19.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:39:19.407Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "taken-up"
+    },
+    "seq": 138,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:39:20.158Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 139,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:39:20.173Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "run-started"
+    },
+    "seq": 140,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:40:14.379Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-store.md",
+        "kind": "epic"
+      },
+      "value": 2
+    },
+    "seq": 141,
+    "subject": {
+      "id": "backlog-store.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T00:40:34.275Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 3
+    },
+    "seq": 142,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T00:58:14.924Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "phase-started",
+      "session": "3102bde3-25f4-465e-9afe-a50e159c3fec"
+    },
+    "seq": 143,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:58:16.860Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.05
+      },
+      "finished": "1",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 10.05
+      }
+    },
+    "seq": 144,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:58:16.972Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "finishing"
+    },
+    "seq": 145,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:58:16.993Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T00:58:16.990Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "3bb455fbd8871104e43ae03155480437e87ed2ac",
+      "step": "audit",
+      "tip": "0776937ccd192750e8de5d7a4d191ed2a9ff26b8"
+    },
+    "seq": 146,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T00:59:50.439Z",
+    "by": "auditor",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "priority-staged",
+      "story": "meta-doc-pages-agree",
+      "value": 14
+    },
+    "seq": 147,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:00:01.826Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "session-added",
+      "session": "1943e28b-61c4-4a8e-b7db-910cc3e2d5c6"
+    },
+    "seq": 148,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:00:03.550Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "step": "audit",
+        "usd": 0.69
+      }
+    },
+    "seq": 149,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:00:03.556Z",
+    "by": "runner",
+    "command": {
+      "auto": 2,
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "refill-recorded",
+      "written": 29
+    },
+    "seq": 150,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:00:03.571Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:00:03.569Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "3bb455fbd8871104e43ae03155480437e87ed2ac",
+      "step": "retro",
+      "tip": "9952ef48a2ae92ca2d39080db194d73c48c4296c"
+    },
+    "seq": 151,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:02:53.906Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.12
+      }
+    },
+    "seq": 152,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:02:53.924Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:02:53.919Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "17991a04376e15abc4ca5cc1f6b199c1b22a61cc",
+      "step": "optimize",
+      "tip": "a04c5f0b00ea9347cc5bc285f3af0fe55ffbcea0"
+    },
+    "seq": 153,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:07:24.149Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 154,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:07:24.165Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:07:24.161Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "59300e5556975a8c35e2faccd275e62ef9f2e2f5",
+      "step": "rebase",
+      "tip": "00b1d51285e5c0db31dcf859472bd13317dc9e5e"
+    },
+    "seq": 155,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:07:24.211Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:07:24.208Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "59300e5556975a8c35e2faccd275e62ef9f2e2f5",
+      "step": "rebase",
+      "tip": "adbb8721249882b2364695d3626db51fbcabc635"
+    },
+    "seq": 156,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:07:25.985Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:07:25.983Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "59300e5556975a8c35e2faccd275e62ef9f2e2f5",
+      "step": "verify",
+      "tip": "76e5141d37a5fd8297befda8dc143c61fa4631aa"
+    },
+    "seq": 157,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:49.779Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "registry-leaf-entries",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 158,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:52.690Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 159,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:52.713Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:09:52.708Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "59300e5556975a8c35e2faccd275e62ef9f2e2f5",
+      "step": "merge",
+      "tip": "76e5141d37a5fd8297befda8dc143c61fa4631aa"
+    },
+    "seq": 160,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:52.808Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:09:52.804Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "576da99ed1f0d1d523220deacfb8c667c7bf5545",
+      "step": "fold",
+      "tip": "76e5141d37a5fd8297befda8dc143c61fa4631aa"
+    },
+    "seq": 161,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:53.077Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:09:53.074Z",
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "step-begun",
+      "main": "576da99ed1f0d1d523220deacfb8c667c7bf5545",
+      "step": "cleanup",
+      "tip": "76e5141d37a5fd8297befda8dc143c61fa4631aa"
+    },
+    "seq": 162,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:09:53.274Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "done"
+    },
+    "seq": 163,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-11",
+      "kind": "story"
+    }
   }
 ]

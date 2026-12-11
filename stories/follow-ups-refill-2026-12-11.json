@@ -1,0 +1,106 @@
+{
+  "created": "2026-12-11T00:38:45.912Z",
+  "life": {
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.05
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-11",
+      "auto": 2,
+      "written": 29
+    },
+    "sessions": [
+      "3102bde3-25f4-465e-9afe-a50e159c3fec",
+      "1943e28b-61c4-4a8e-b7db-910cc3e2d5c6"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 44
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 10.05
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-2",
+        "step": "audit",
+        "usd": 0.69
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "step": "retro",
+        "usd": 1.12
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-4",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "id": "runner-5",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-11T00:39:19.407Z"
+  },
+  "priority": {
+    "at": "2026-12-11T00:38:45.912Z",
+    "by": "ui",
+    "value": 0
+  },
+  "skipRetro": false,
+  "staged": {}
+}
