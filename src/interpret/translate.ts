@@ -1,7 +1,8 @@
 /**
- * Translator (docs/meta/solver.md): a log's readings to a Clingo program, from the confirmed group (a) and (b) rows
- * only. Claims become terms, frames wrap them, every reading is switched by `on(Id)`, and every rule carries its reading
- * id and derives `fired(Id, C)`, with `used(Id, C, Premise)` for each premise in its body.
+ * Translator (docs/meta/solver.md): a log's readings to a Clingo program, from the group (a) and (b) rows only, each
+ * settled by its decision class (docs/meta/solver.md#adding-a-row). Claims become terms, frames wrap them, every
+ * reading is switched by `on(Id)`, and every rule carries its reading id and derives `fired(Id, C)`, with
+ * `used(Id, C, Premise)` for each premise in its body.
  *
  * Fitting stays the matcher's: whether a claim fits a condition or a denial is decided by {@link match} here, before
  * solving, and written as `fits(Query, Target)` facts. Step conditions come from `steps.ts`, number order from

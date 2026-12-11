@@ -10,7 +10,13 @@ A solver fixture is `src/interpret/fixtures/solve-NAME.txt`: comment lines start
 
 ## Adding a row
 
-The user confirms each new row when it is written: the row, its classification table row, its grammar anchor, and a fixture that shows it. A construction with no row is left out and reported; an agent never writes a row the user has not confirmed. A meaning that neither a grammar page nor the classification table states is an open decision for the user, not a row.
+A new row is decided like any other change, by its [decision class](procedures/conducting.md#decision-classes); the class comes from what the row derives:
+
+- **Autonomous** (*following the grammar*): its grammar anchor and classification row state the meaning; it adds no predicate to `RESERVED` and no inference (an entailment, a clash or a `neg`) that an existing row lacks, as when it repeats an existing row's pattern for another key of the same class; and `npm run sweep -- --diff` shows only its own `noRow` cleared, with no other fixture's golden `.lp` changed. The agent writes it with its fixture, test and table line.
+- **Review later:** the anchor states the meaning in prose, and the row adds a predicate or an inference. The agent writes it in a commit of its own with a *Decided by agent* entry ([settling a decision](procedures/conducting.md#settling-a-decision)); in an [audited epic](procedures/conducting.md#audited-runs), a line in `src/grammar/agent-rulings.tsv` instead, its target the row's table number. The tripwire: if another row's golden or a job's answer moves, the row is reverted and becomes blocking.
+- **Blocking:** no grammar page and no classification row states the meaning; or the row changes the generic rules, the [encoding](#encoding), the switches, or what `SOLVE_FNS` must do; or it changes what an existing row derives for a fixture already in the tree.
+
+A construction left with no row is reported, and stays in `src/interpret/accounting.test.ts`.
 
 Every row keeps to the Clingo 5 and 6 common ground: no conditional literals in rule bodies, no `_` inside `not`, no integer division (`src/interpret/translate.test.ts`). The translator never walks the parse tree, since fitting is `match()`'s and step conditions are `src/interpret/steps.ts`'s. If a reading lacks what a row needs, the fix is a classification table row.
 
