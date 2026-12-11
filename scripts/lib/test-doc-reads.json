@@ -1624,7 +1624,7 @@
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "b1374ca105f7",
+    "hash": "2078b3b09a41",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -2651,7 +2651,7 @@
     "reads": []
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "1353aabaf817",
+    "hash": "6155fdbaba0a",
     "reads": []
   },
   "src/interpret/solve-say.test.ts": {
@@ -2659,7 +2659,7 @@
     "reads": []
   },
   "src/interpret/solve.test.ts": {
-    "hash": "d773ab55dca6",
+    "hash": "6945b5b4cd77",
     "reads": []
   },
   "src/interpret/standing-orders.test.ts": {
@@ -2999,7 +2999,7 @@
     "reads": []
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "04c29f068d76",
+    "hash": "443e05078bb4",
     "reads": [
       "docs/grammar/"
     ]
