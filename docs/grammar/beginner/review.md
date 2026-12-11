@@ -72,6 +72,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 | *relatedness* | `awel` |
 | *listener* | `awan` |
 | *walk* | `vowurol` |
+| *catastrophe* | `abowum` |
 | *departure* | `vudurul` |
 | *dance* | `vudurol` |
 | *competence* | `uwal` |
@@ -510,6 +511,30 @@ z-speaker | v-dance | th-competence-met-for-a-while-STAYING-LINGERING
 Savoring stays in the feeling, so the urge is **`a`**; **`e`** would want to act on someone.
 
 **Rule:** [The four urges](how-you-feel.md#urges)
+:::
+
+**19.** *Alazun walks exactly like a duck.* `zalazun hewel bladozal vowurol.` or `zalazun hewem bladozal vowurol.`
+
+::: details Show answer
+`zalazun hewel bladozal vowurol.`
+
+z-Alazun | [h-exactly-like | bl-duck] | v-walk
+
+**`-l`** locks an exact match; **`-m`** is resemblance.
+
+**Rule:** [Exactly like](relations.md#exactly-like)
+:::
+
+**20.** *Alazun walks out of a catastrophe.* `zalazun vowurol ual babowum.` or `zalazun vowurol ual babowul.`
+
+::: details Show answer
+`zalazun vowurol ual babowum.`
+
+z-Alazun | v-walk | [out-of | b-catastrophe]
+
+The landmark's **`-m`** picks the abstract sense; **`-l`** would be a real bomb.
+
+**Rule:** [Abstract landmarks](extra-noun-hooks.md#abstract-landmarks)
 :::
 
 #### Fix it {#beginner-fix-it}
