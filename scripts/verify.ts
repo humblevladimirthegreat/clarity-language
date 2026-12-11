@@ -27,7 +27,7 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
-import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, sharedCandidate, unkeyedFailure } from "./lib/verify-reuse.ts";
+import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { baselineLine, buildCrashed, cleanTreeLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
@@ -85,7 +85,11 @@ export const cli = defineCli({
         "came from (`BASELINE reused from <sha> (<checkout folder>)`); otherwise it prints its own record's reason and\n" +
         "runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`, and the tests the\n" +
         "doc-reads map records as reading a changed file there, untracked ones included), so a reuse reruns those, in\n" +
-        "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline",
+        "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline.\n" +
+        "With --since: take the same record's keys, after the same reruns, as the check of HEAD, and pass without a\n" +
+        "build when they hold no key new against the baseline, writing tmp/state/verify-since-reuse.json (the commit, the\n" +
+        "record's commit and its count of `test` keys) for the runner's gate; with a new key, or no record that serves,\n" +
+        "it runs the scoped check as --since alone does",
     },
     snapshot: {
       type: "boolean",
@@ -187,7 +191,7 @@ export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env
   const since = flags.since;
   if (flags.last && given.length > 1) throw new CliRefusal("--last takes no other flag: it only reprints the last run");
   if (flags.wait && given.length > 1) throw new CliRefusal("--wait takes no other flag: it only waits for a running baseline");
-  if (flags.reuse && !flags.baseline) throw new CliRefusal("--reuse needs --baseline: it reuses the last full run as the baseline");
+  if (flags.reuse && !flags.baseline && since === undefined) throw new CliRefusal("--reuse needs --baseline or --since: it reuses the last full run as the baseline, or as the check");
   if (flags.snapshot && !flags.baseline) throw new CliRefusal("--snapshot needs --baseline: it builds the start baseline in a worktree of HEAD");
   if (flags.snapshot && flags.fast) throw new CliRefusal("--snapshot cannot take --fast: the snapshot builds the full baseline");
   if (flags.harness && !flags.snapshot) throw new CliRefusal("--harness needs --snapshot: it adds the engine-diff start save to the snapshot");
@@ -391,10 +395,31 @@ function reuseLastFull(snapshotHead?: string): boolean {
     return false;
   }
   const started = Date.now();
+  const reruns = rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse");
+  if ("unkeyed" in reruns) {
+    console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the full baseline`);
+    return false;
+  }
+  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, ...reusedBaseline(pick.record, head, reruns.rerun) };
+  writeJson(BASELINE, baseline);
+  const folder = basename(pick.record.checkout ?? REPO_ROOT);
+  console.log(`verify: BASELINE reused from ${pick.record.head.slice(0, 12)} (${folder}) (${baseline.keys.length} error key(s); ${reruns.reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
+  const from = pick.from === "own" ? tmpRel("state", "verify-last-full.json") : "the clone's shared store (verify-full/ in the common git directory)";
+  console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${from}`);
+  return true;
+}
+
+/**
+ * A reuse's reruns (verify-reuse.ts): the jobs that read the backlog and plan folders, and the tests recorded as reading
+ * a changed file there, run on the tree (in a snapshot of `head` when `snapshot` is set and the tree has a change
+ * outside REUSABLE_ROOTS), logged to LAST_LOG under `flags`. Their keys and a line saying what reran, or the first key
+ * of a job that failed with no error line, which a reuse cannot trust.
+ */
+function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string): { rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey } {
   const status = exec("git", ["status", "--porcelain", "-z", "--untracked-files=all"]);
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const local = porcelainPaths(status.out);
-  const cwd = snapshotHead && local.some(outsideReusable) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
+  const cwd = snapshot && local.some(outsideReusable) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
   let jobs: ScopedJob[];
   let tests: string[];
   let text: string;
@@ -406,20 +431,48 @@ function reuseLastFull(snapshotHead?: string): boolean {
     if (cwd !== REPO_ROOT) removeSnapshot(REPO_ROOT);
   }
   mkdirSync(tmpPath("logs"), { recursive: true });
-  writeFileSync(LAST_LOG, `$ verify --baseline --reuse: reran ${jobs.map((j) => j.label).join(", ")}${cwd === REPO_ROOT ? "" : " in a snapshot"}; ${tests.join(" ") || "no test files"}\n${text}`);
+  writeFileSync(LAST_LOG, `$ verify ${flags}: reran ${jobs.map((j) => j.label).join(", ")}${cwd === REPO_ROOT ? "" : " in a snapshot"}; ${tests.join(" ") || "no test files"}\n${text}`);
   const rerun = splitJobs(text).flatMap(jobKeys);
   const unkeyed = rerun.find(unkeyedFailure);
-  if (unkeyed) {
-    console.log(`verify: no reuse: a rerun job failed with no error line (${unkeyed}); running the full baseline`);
+  if (unkeyed) return { unkeyed };
+  return { rerun, reran: `reran ${jobs.map((j) => j.label).join(", ")}${tests.length ? ` on ${tests.length} test file(s)` : ""}` };
+}
+
+/**
+ * --since REV --reuse: the check of HEAD from a full run's keys (this checkout's last, else the shared store's), after
+ * the reruns a reuse makes, when the record serves HEAD and its keys hold none new against the baseline. Then it prints
+ * PASS, closes the log with an empty list of new keys, writes SINCE_REUSE_REL for the runner's gate and returns true;
+ * otherwise it says why and returns false, and the scoped check runs.
+ */
+function reuseSince(since: string, allowGenerate: boolean): boolean {
+  const started = Date.now();
+  const { head, dirty } = gitState();
+  const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), dirty);
+  if ("reason" in pick) {
+    console.log(`verify: no reuse: ${pick.reason}; running the scoped check`);
     return false;
   }
-  const baseline: Baseline = { saved: new Date().toISOString(), fast: false, ...reusedBaseline(pick.record, head, rerun) };
-  writeJson(BASELINE, baseline);
-  const reran = `reran ${jobs.map((j) => j.label).join(", ")}${tests.length ? ` on ${tests.length} test file(s)` : ""}`;
+  const reruns = rerunReaders(pick, head, false, `--since ${since} --reuse`);
+  if ("unkeyed" in reruns) {
+    console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the scoped check`);
+    return false;
+  }
+  const keys = reusedKeys(pick.record.keys, reruns.rerun);
+  const read = readUnitBaseline(REPO_ROOT);
+  const baseline: Baseline = read.text === null ? { saved: "none", fast: false, keys: [] } : (JSON.parse(read.text) as Baseline);
+  // A full run ran every job of the build, and the cheat-sheet step before it.
+  const ran = new Set(["cheat-sheet-blocks --write", ...buildJobLabels(readFileSync(join(REPO_ROOT, "scripts", "build.mjs"), "utf8"))]);
+  const fresh = compare(keys, baseline.keys, ran, allowGenerate ? generatePages() : undefined, baseline.ran ? new Set(baseline.ran) : undefined).fresh;
+  const sha = pick.record.head.slice(0, 12);
+  if (fresh.length) {
+    console.log(`verify: no reuse: the full run of ${sha} has ${fresh.length} key(s) new against the baseline; running the scoped check`);
+    return false;
+  }
+  const word: SinceReuse = { head, reusedFrom: pick.record.head, testKeys: keys.filter((key) => jobOf(key) === "test").length };
+  writeJson(join(REPO_ROOT, SINCE_REUSE_REL), word);
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (0)\n`);
   const folder = basename(pick.record.checkout ?? REPO_ROOT);
-  console.log(`verify: BASELINE reused from ${pick.record.head.slice(0, 12)} (${folder}) (${baseline.keys.length} error key(s); ${reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
-  const from = pick.from === "own" ? tmpRel("state", "verify-last-full.json") : "the clone's shared store (verify-full/ in the common git directory)";
-  console.log(`  ${tmpRel("state", "verify-baseline.json")}; keys from ${from}`);
+  console.log(`verify --since ${since}: PASS, 0 new, reused the full run of ${sha} (${folder}) (${keys.length} error key(s), ${word.testKeys} of them test keys; ${reruns.reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
   return true;
 }
 
@@ -477,7 +530,10 @@ async function main(options: VerifyOptions): Promise<void> {
   // --wait: the shared heavy lock taken before main() let a running baseline end.
   if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options)));
-  if (options.reuse && reuseLastFull()) return;
+  // A word from an earlier `--since --reuse` would vouch for a check that did not run.
+  if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
+  if (options.reuse && options.since !== undefined && reuseSince(options.since, options.allowGenerate)) return;
+  if (options.reuse && options.baseline && reuseLastFull()) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
   const full = !options.changed && !options.fast;

@@ -28,6 +28,20 @@ export const LAST_FULL_REL = "tmp/state/verify-last-full.json";
 
 export type ReuseDecision = { reuse: true } | { reuse: false; reason: string };
 
+/** Where `verify --since REV --reuse` says that it passed on a reused full run, for the runner's gate (run-queue-phases.ts). */
+export const SINCE_REUSE_REL = "tmp/state/verify-since-reuse.json";
+
+/** That word: the commit judged, the full run's commit whose keys it took, and how many of those keys are `test` keys. */
+export type SinceReuse = { head: string; reusedFrom: string; testKeys: number };
+
+/** The checkout's word that `verify --since --reuse` passed on a reused full run judged at commit `head`; null when there is none for it. */
+export function sinceReuse(root: string, head: string): SinceReuse | null {
+  const file = join(root, SINCE_REUSE_REL);
+  if (!existsSync(file)) return null;
+  const word = JSON.parse(readFileSync(file, "utf8")) as SinceReuse;
+  return word.head === head ? word : null;
+}
+
 /** Folders whose changes a reuse can absorb: no job reads `tmp/`, and {@link READER_JOBS} and the doc-reading tests rerun for the other two. */
 export const REUSABLE_ROOTS = [BACKLOG_ROOT, PLANS_ROOT, "tmp/"] as const;
 

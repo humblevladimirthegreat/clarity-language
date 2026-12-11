@@ -20,6 +20,8 @@ import {
   reusedKeys,
   reuseDecision,
   sharedCandidate,
+  SINCE_REUSE_REL,
+  sinceReuse,
   unkeyedFailure,
   type LastFull,
 } from "./verify-reuse.ts";
@@ -105,6 +107,21 @@ describe("unkeyedFailure", () => {
   it("is true only of a job's catch-all key", () => {
     assert.equal(unkeyedFailure("lint anchors | (failed) | Error: boom"), true);
     assert.equal(unkeyedFailure("lint anchors | docs/x.md | broken link"), false);
+  });
+});
+
+describe("sinceReuse", () => {
+  it("reads the word of a reuse judged at the commit asked about, and none for another commit or none written", () => {
+    const root = mkdtempSync(join(tmpdir(), "since-reuse-"));
+    try {
+      assert.equal(sinceReuse(root, "abc"), null);
+      mkdirSync(dirname(join(root, SINCE_REUSE_REL)), { recursive: true });
+      writeFileSync(join(root, SINCE_REUSE_REL), JSON.stringify({ head: "abc", reusedFrom: "def", testKeys: 0 }));
+      assert.deepEqual(sinceReuse(root, "abc"), { head: "abc", reusedFrom: "def", testKeys: 0 });
+      assert.equal(sinceReuse(root, "other"), null);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

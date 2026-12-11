@@ -32,6 +32,7 @@ import { generatedBlocksOnly, isGrammarPage, overlapPaths } from "./run-queue-sl
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
+import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
@@ -198,18 +199,26 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
 }
 
 /**
- * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-handoff-check): the full
- * `npm test`, then `npm run verify -- --since main` in the run worktree, which the runner rebased onto `main` before
- * the phase. Its issues: a failing test, and each new verify error in a closed file or naming no file
- * (`closedFileErrors`); empty when it passes.
+ * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate):
+ * `npm run verify -- --since main --reuse` in the run worktree, which the runner rebased onto `main` before the phase,
+ * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
+ * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and each new verify error in a closed
+ * file or naming no file (`closedFileErrors`); empty when it passes.
  */
 async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
-  const issues = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
-  if (await tr.deps.npm(cwd, "verify", "--since", "main")) return issues;
-  const errors = closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
+  const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
+  const errors = verified ? null : closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
   if (errors?.held) tr.deps.log(`run-queue: ${id}: ${errors.held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
-  return errors?.failing.length === 0 ? issues : [...issues, verifyIssue(errors?.failing ?? null)];
+  const verifyIssues = verified || errors?.failing.length === 0 ? [] : [verifyIssue(errors?.failing ?? null)];
+  const head = tr.deps.git(cwd, "rev-parse", "HEAD");
+  const reused = verified && head.ok ? sinceReuse(cwd, head.out) : null;
+  if (reused?.testKeys === 0) {
+    tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
+    return verifyIssues;
+  }
+  const tests = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
+  return [...tests, ...verifyIssues];
 }
 
 /**

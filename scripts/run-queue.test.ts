@@ -12,6 +12,7 @@ import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
 import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
+import { SINCE_REUSE_REL, type SinceReuse } from "./lib/verify-reuse.ts";
 import { NO_STANDING, parseSettings, settingsPath, type RunLimits } from "./lib/run-queue-settings.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
@@ -201,7 +202,7 @@ describe("run-queue loop", () => {
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
-    assert.deepEqual(runs.slice(0, 4), ["test", "verify --since main", "test", "verify --since main"], "the full npm test, then verify since main, after the handoff and again after its fix");
+    assert.deepEqual(runs.slice(0, 4), ["verify --since main --reuse", "test", "verify --since main --reuse", "test"], "verify since main, then the full npm test, after the handoff and again after its fix");
     const fix = w.owners[1]!;
     assert.equal(fix.fix, undefined);
     assert.match(fix.gate!.join("\n"), /^the full `npm test` fails: .*a test breaks.*tmp\/logs\/test-last\.log/);
@@ -216,6 +217,46 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
     assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: the full `npm test` fails/);
+  });
+
+  /**
+   * A world whose gate's verify passes on a reused full run with `testKeys` test keys, judged at `HEAD_SHA`, as
+   * `verify --since main --reuse` says in the run worktree; `runs` collects each npm script the gate runs.
+   */
+  function reuseWorld(testKeys: number, head = "c0ffee"): { w: World; runs: string[] } {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    const runs: string[] = [];
+    w.gitHook = (_cwd, args) => (args[0] === "rev-parse" && args[1] === "HEAD" ? { ok: true, out: "c0ffee\n" } : null);
+    w.npmHook = (cwd, script, args) => {
+      runs.push([script, ...args].join(" "));
+      if (script !== "verify" || args[0] !== "--since") return null;
+      const word: SinceReuse = { head, reusedFrom: "abc123abc123def", testKeys };
+      mkdirSync(join(cwd, "tmp", "state"), { recursive: true });
+      writeFileSync(join(cwd, SINCE_REUSE_REL), JSON.stringify(word));
+      return true;
+    };
+    return { w, runs };
+  }
+
+  it("skips the gate's full npm test when verify passed on the owner's full run with no test key", async () => {
+    const { w, runs } = reuseWorld(0);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
+    assert.deepEqual(runs.filter((r) => r === "test" || r.startsWith("verify --since")), ["verify --since main --reuse"], "one verify, no npm test, at the one gate");
+    assert.ok(w.lines.some((l) => l.includes("the full npm test is skipped: verify reused the owner's full run of abc123abc123")), w.lines.join("\n"));
+  });
+
+  it("runs the gate's full npm test when the reused full run holds a test key", async () => {
+    const { w, runs } = reuseWorld(1);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(runs.filter((r) => r === "test" || r.startsWith("verify --since")), ["verify --since main --reuse", "test"]);
+  });
+
+  it("runs the gate's full npm test when the reuse was judged at another commit", async () => {
+    const { w, runs } = reuseWorld(0, "beef");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(runs.filter((r) => r === "test" || r.startsWith("verify --since")), ["verify --since main --reuse", "test"]);
   });
 
   /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main lists `keys` as new. */

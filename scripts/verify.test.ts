@@ -55,12 +55,15 @@ describe("verify's command line", () => {
     });
     const start = readOptions(["--baseline", "--reuse", "--snapshot", "--harness"], {});
     assert.deepEqual([start.baseline, start.reuse, start.snapshot, start.harness, start.changed], [true, true, true, true, false]);
+    const gate = readOptions(["--since", "main", "--reuse"], {});
+    assert.deepEqual([gate.reuse, gate.changed, gate.since, gate.baseline], [true, true, "main", false]);
   });
 
   it("refuses flags that do not combine, an unknown flag, and one npm took", () => {
     refused(["--wait", "--changed"], /--wait takes no other flag/);
     refused(["--last", "--since", "main"], /--last takes no other flag/);
-    refused(["--reuse"], /--reuse needs --baseline/);
+    refused(["--reuse"], /--reuse needs --baseline or --since/);
+    refused(["--changed", "--reuse"], /--reuse needs --baseline or --since/);
     refused(["--baseline", "--snapshot", "--fast"], /--snapshot cannot take --fast/);
     refused(["--baseline", "--harness"], /--harness needs --snapshot/);
     refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
