@@ -207,8 +207,8 @@ function isHookUnit(unit: Unit | undefined): unit is Extract<Unit, { kind: "hook
 type NodeKind = "plain" | "landmark";
 
 /**
- * A hook + `/b/` pair that describes what is on its left goes inside that bracket: a noun's own (`[z-dog | g-big | [used-by | b-speaker]]`),
- * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [b-village | [near | b-speaker]]]`).
+ * A hook + `/b/` pair that describes what is on its left goes inside that bracket: a noun's own (`[z-dog | g-big | [used-by | bl-speaker]]`),
+ * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [bl-village | [near | bl-speaker]]]`).
  */
 function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode): void {
   const last = out.pop()!;
@@ -270,7 +270,7 @@ function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
   return out;
 }
 
-/** One unit list, with hook packages: extra noun `[in | b-house]`, from–to `[from | b-_9 | toward | b-_17]`, named hook `NAME[a | on | b]`. */
+/** One unit list, with hook packages: extra noun `[in | bl-house]`, from–to `[from | bl-_9 | toward | bl-_17]`, named hook `NAME[a | on | b]`. */
 function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNode[] {
   const out: GlossNode[] = [];
   const nodes = units.map((u, k) => (k === 0 && first ? first : unitNodes(cur, u)));
@@ -306,7 +306,7 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
     const pairs = unit.kind === "hook" && (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "resume");
     if (isHookUnit(unit) && pairs && next?.kind === "np" && next.coord.level === "b") {
       const last = out.at(-1);
-      // The end of a from–to joins the `ul` pair's bracket: `[from | b-_9 | toward | b-_17]`.
+      // The end of a from–to joins the `ul` pair's bracket: `[from | bl-_9 | toward | bl-_17]`.
       if (unit.fromTo && last?.t === "group" && !last.label) {
         out[out.length - 1] = { ...last, kids: [...last.kids, ...here, ...nodes[k + 1]!] };
         k += 1;

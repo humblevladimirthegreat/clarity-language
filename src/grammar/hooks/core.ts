@@ -119,12 +119,12 @@ export const grammar = {
       slots: [{ kind: "hook" }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["u"], endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
       status: "open",
-      note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.",
+      note: "A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom blarl`.",
       advice: "For *contrary to* an event, use `thezem blarl`.",
-      message: "the only hook that takes a stand-in is `ul barl` (since); contrary to an event is `thezem blarl`",
+      message: "the only hook that takes a stand-in is `ul blarl` (since); contrary to an event is `thezem blarl`",
       cite: [
         { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes `barl`." },
-        { anchor: "hooks.md#since", quote: "Every other hook takes a noun in `/b/`, or `bar` when you ask (`el bar` *where?*), and never a sentence." },
+        { anchor: "hooks.md#since", quote: "Every other hook takes a noun in `/b/`, or `bar` when you ask (`el blar` *where?*), and never a sentence." },
       ],
       accept: ["zazozon vowurol ul blarl zalazun vezuvel.", "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
       reject: [
@@ -220,7 +220,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "oem", job: ["extraNoun"] }],
       status: "allowed",
       cite: [
-        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem bohahal` is *in the direction of a house*" },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem blohahal` is *in the direction of a house*" },
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "Open `-m` makes the hook a looser version of its `-l` relation." },
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "With `-m`, the landmark of a path hook is only the setting of the path" },
       ],
@@ -247,7 +247,7 @@ export const grammar = {
       summary: "uam",
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uam", job: ["extraNoun"] }],
       status: "allowed",
-      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uam buvayal` is *out from among the family*" },
+      cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uam bluvayal` is *out from among the family*" },
       accept: ["zazozon vowurol uam bluvayal."],
       reject: [],
       differ: [["zazozon vowurol uam bluvayal.", "zazozon vowurol ual bluvayal."]],
@@ -296,7 +296,7 @@ export const grammar = {
       slots: [{ set: "parser.EXTRA_NOUN_HOOKS", root: "uem", job: ["extraNoun"] }],
       status: "allowed",
       cite: [
-        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uem bohahal` is *by way of a house*" },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`uem blohahal` is *by way of a house*" },
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "With `-m`, the landmark of a path hook is only the setting of the path" },
       ],
       accept: ["zazozon vowurol uem blohahal."],

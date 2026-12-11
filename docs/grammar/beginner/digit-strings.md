@@ -125,7 +125,7 @@ row number.pos.h | word | allowed
 row reading.fromTo | word | allowed
   slot: hook job extraNoun
   also cites: digit-strings.md#time
-  accept: zazozon ul b_9 oel b_17 vowurol.
+  accept: zazozon ul bl_9 oel bl_17 vowurol.
 -->
 
 To say when something happens by the clock or the calendar (*at 15:30*, *on 22 July*), write a digit string under `/h/` with no relation word before it. A clock time takes the marker `re`, so it's spoken **`hre`** and written `h_…`. Its fields are read by position, the hour and then the minute, so the word already says which number is which.

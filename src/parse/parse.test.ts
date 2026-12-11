@@ -839,7 +839,7 @@ describe("parse — comparatives.md bars", () => {
   it("keeps the ranked item's hook + /b/ before its bar inside the fence", () => {
     const part = fence("zanal om bluwen thagom zol garolem.")!;
     assert.deepEqual(part.items.map((i) => i.kind), ["package", "bar"]);
-    assert.equal(part.items[0]!.kind === "package" && part.items[0]!.package.adjs[0]?.hosted?.bound.raw, "buwen");
+    assert.equal(part.items[0]!.kind === "package" && part.items[0]!.package.adjs[0]?.hosted?.bound.raw, "bluwen");
   });
 
   it("reads a stance word outside the fence on the claim", () => {

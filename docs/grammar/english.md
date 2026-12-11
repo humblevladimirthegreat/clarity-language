@@ -19,7 +19,7 @@ These pages are recipes, not lessons. Each one shows how forms you already learn
 English *by*, *for*, *to*, *'s* / *of*, *about*, *as*, *since*, and *against* each cover several jobs. Pick the Ageben job, then open the section that teaches it.
 
 ### *by*
-<!-- Agent summary: *by* → pick the job. Doer (*seen by Azozon*) = subject /z/. Tool = hook `aol` (*using*) + /b/. Place = hook `em` (*near*) or `el` (*at*) + /b/ (`zazozon vehohel em bedohel.`). Passing = `hegalom` (*past*) + the landmark (`zazozon vowurol hegalom blohahal.`). Deadline = `huvahum` + /b/, or `huvahum blarl` + sentence; a day away = `huvahum` + a signed count in /b/. Manner = ordinary adverb /h/, no /b/. Origin = `haham` / `gaham` + /b/. -->
+<!-- Agent summary: *by* → pick the job. Doer (*seen by Azozon*) = subject /z/. Tool = hook `aol` (*using*) + /b/. Place = hook `em` (*near*) or `el` (*at*) + /b/ (`zazozon vehohel em bledohel.`). Passing = `hegalom` (*past*) + the landmark (`zazozon vowurol hegalom blohahal.`). Deadline = `huvahum` + /b/, or `huvahum blarl` + sentence; a day away = `huvahum` + a signed count in /b/. Manner = ordinary adverb /h/, no /b/. Origin = `haham` / `gaham` + /b/. -->
 
 A *by* phrase can name who acts, a tool, a place, something you pass, a deadline, a manner or an origin. Decide which one it names, then use that row.
 
@@ -77,7 +77,7 @@ Take *a book for a hammer* and *works for a money-bag*. The first is a swap, so 
 The second names what the work is meant for, so it takes the hook `ol` with the money-bag in `/b/`. With a person in `/b/`, `ol` names who the act is meant to benefit (*cooks for Alazun*).
 
 ### *to*
-<!-- Agent summary: *to* → pick the job. Recipient / addressee = plain /b/. Goal reached = hook `el` (*at*) + /b/; *from … to* = `ul` + the source first (`zazozon ul bohahal vowurol el bezahol.`). Heading for, not there yet = hook `oel` (*toward*) + /b/ (`zazozon vowurol oel bohahal.`). Stretch of time = `ul` + start, `oel` + end. Number range = `oel` between the two numbers (`uel` leaves the second out); range on a line = `oel` between two words in one role. Purpose, your own aim = `thovam blarl` + the sentence, naming who sits (someone else's aim adds a holder). Instruction or aim as content = stand-in `dorl` + the sentence; `durl` = *not to*; open `dorm` / `durm` = may not be the only one. -->
+<!-- Agent summary: *to* → pick the job. Recipient / addressee = plain /b/. Goal reached = hook `el` (*at*) + /b/; *from … to* = `ul` + the source first (`zazozon ul blohahal vowurol el blezahol.`). Heading for, not there yet = hook `oel` (*toward*) + /b/ (`zazozon vowurol oel blohahal.`). Stretch of time = `ul` + start, `oel` + end. Number range = `oel` between the two numbers (`uel` leaves the second out); range on a line = `oel` between two words in one role. Purpose, your own aim = `thovam blarl` + the sentence, naming who sits (someone else's aim adds a holder). Instruction or aim as content = stand-in `dorl` + the sentence; `durl` = *not to*; open `dorm` / `durm` = may not be the only one. -->
 
 Before a noun, *to* marks who receives something, a place, or the end of a range or a stretch of time. Before a verb, it gives a purpose, or an instruction or aim as content.
 
@@ -121,7 +121,7 @@ With a verb, ask whether the *to* part is the content of what someone tells or w
 > "I walk so that Alazun sits."
 
 ### *'s* / *of* {#of}
-<!-- Agent summary: *'s* / *of* → name the connection. In B's use, or B's turn or occasion = hook `om` + /b/ (`zodozel om bazozon veruvol.`); a family's = `om buvayal golowon`; *personal* / *private* = `om buwen`. Care of a person = `gabolem` + /b/. Legal ownership = `gegunum` + a `bl-` word. Social tie = tie root on /ɡ/ `-m` + /b/. Part / contents / material = `gobom` / `gadam` / `gulom` + /b/ (`zazozon dahebal gobom blalazun vayebel.`). Origin, or made from it = `gaham` + /b/. Someone's act = the act as a sentence, then its verb root in `-r`. *My* belonging + sake = sake `tha` / `thu` on /ɡ/. -->
+<!-- Agent summary: *'s* / *of* → name the connection. In B's use, or B's turn or occasion = hook `om` + /b/ (`zodozel om blazozon veruvol.`); a family's = `om bluvayal golowon`; *personal* / *private* = `om bluwen`. Care of a person = `gabolem` + /b/. Legal ownership = `gegunum` + a `bl-` word. Social tie = tie root on /ɡ/ `-m` + /b/. Part / contents / material = `gobom` / `gadam` / `gulom` + /b/ (`zazozon dahebal gobom blalazun vayebel.`). Origin, or made from it = `gaham` + /b/. Someone's act = the act as a sentence, then its verb root in `-r`. *My* belonging + sake = sake `tha` / `thu` on /ɡ/. -->
 
 English *'s* and *of* join two nouns and cover many connections. In Ageben you name the connection: use, care, legal ownership, a social tie, a part, contents, material, origin, or an act.
 
@@ -230,7 +230,7 @@ English *as Alazun walks* can give a time or a reason, and each has its own hing
 > "Azozon walks because Alazun speaks."
 
 ### *since*
-<!-- Agent summary: *since* = a starting point in time, or a reason. From a time on = hook `ul` (*from*) + the time in /b/; from an event on = `ul barl` + the sentence (`zazozon vowurol ul barl zalazun vezuvel.`). Reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuvel.`). *Never since …* / *not once since …* = `huxal` + the time (`huxal blozulul`), or `huxal blarl` + the sentence. -->
+<!-- Agent summary: *since* = a starting point in time, or a reason. From a time on = hook `ul` (*from*) + the time in /b/; from an event on = `ul blarl` + the sentence (`zazozon vowurol ul blarl zalazun vezuvel.`). Reason = `thahum blarl` (`zazozon vowurol thahum blarl zalazun vezuvel.`). *Never since …* / *not once since …* = `huxal` + the time (`huxal blozulul`), or `huxal blarl` + the sentence. -->
 
 *since* gives either a starting point in time or a reason.
 
@@ -256,7 +256,7 @@ The same two sentences can be joined either way. With `ul blarl`, Alazun's falli
 > "Azozon walks because Alazun sleeps."
 
 ### *against*
-<!-- Agent summary: *against* → pick the job. Opponent = hook `uol` + /b/ (`zazozon uol bagayul vuvuvul.`). Who is against = hooked join (`zuoxual bluwen`, `zuoxar blonam`). A rule, a person's no, or a plan = hook `uom` + the /th/ stance it goes against; what you were told or expected = hook `uom` + a channel. A noun in the way (*against the rain*, *despite the rain*) = hook `uom` or `thezem` + /b/ (`zazozon vowurol uom berulal.`); an event in the way = `thezem blarl` + the sentence. Someone's interest = unmet sake word + /b/. -->
+<!-- Agent summary: *against* → pick the job. Opponent = hook `uol` + /b/ (`zazozon uol blagayul vuvuvul.`). Who is against = hooked join (`zuoxual bluwen`, `zuoxar blonam`). A rule, a person's no, or a plan = hook `uom` + the /th/ stance it goes against; what you were told or expected = hook `uom` + a channel. A noun in the way (*against the rain*, *despite the rain*) = hook `uom` or `thezem` + /b/ (`zazozon vowurol uom blerulal.`); an event in the way = `thezem blarl` + the sentence. Someone's interest = unmet sake word + /b/. -->
 
 *against* can name an opponent or the people who are against something, a rule, plan or expectation that something goes against, something in the way, or someone's interest.
 
@@ -289,7 +289,7 @@ A guard you fight is an opponent, so *against a guard* takes `uol`. Rain is a no
 Each row in the tables below is one English word, with the form that says it and the section that teaches it.
 
 ### Place and path {#place-path}
-<!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual bohahal veruvol al bedavol.` runs into; `zagayul al babahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th` + `o` + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al bohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el bar` / `el bal` / `el bual` / `el bur`; anywhere = `el ber`. -->
+<!-- Agent summary: place words. Hook + /b/: `al` in / into (leave out the /b/ when the place is clear), `ael` on / onto, `em` beside, `am` among, `aem` over (the landmark's face as the setting), `uel` via (`uem` for a setting), `ul` off / away from, `uol` versus; the verb says whether anything moves (`zalazun ual blohahal veruvol al bledavol.` runs into; `zagayul al blabahal vehohel.` in a bank). Gravity + /b/: `habuhol` above, `hoduhol` under (on a noun, `gabuhol` / `goduhol`). Behind / in front / left / right = a direction with `th` + `o` + /b/ landmark. With = `han` + /b/; without = `huan` + /b/. Path and far side, + the landmark: `herahom` along, `hegalom` past, `havunam` opposite, `huzurum` beyond. Resume hooks: `aer` on it, `uer` through there, `aor` with it. Outside = `al blohahal bul`. Somewhere / nowhere / everywhere / elsewhere = `el blar` / `el blal` / `el blual` / `el blur`; anywhere = `el bler`. -->
 
 Three kinds of word appear many times in this table. A hook with the place in `/b/` says in, on, near, among, through or off (`al`, `ael`, `em`, `am`, `uel`, `ul`). A gravity or direction word says above, under, behind or in front. A word for a path or a far side, with its landmark, says along, past, opposite or beyond (`herahom`, `hegalom`, `havunam`, `huzurum`).
 
@@ -429,7 +429,7 @@ The pair below changes the ending of a list's join. Closed `-l` means these are 
 > "a dog and a cat" (and possibly more)
 
 ### Coming, going and following {#motion}
-<!-- Agent summary: *come* = motion verb `vavobol` + hook `oel` + /b/ for the person it heads to (`zazozon vavobol oel buwen.`). *Bring* / *take* = `velobal` (*carry*) + object + `oel` (toward) or `ul` (away from). *Arrive* / *reach* = `havem` (*already*) + `vavobol` + `oel` + /b/; *approach* = the same with no `havem` (still on the way). *Follow* someone who moves too = same-role `alam` between the two walkers (`zazozon alam zahelan vowurol.`); the back of something that stays put = manner direction `hazuhothel` + /b/ for the landmark. -->
+<!-- Agent summary: *come* = motion verb `vavobol` + hook `oel` + /b/ for the person it heads to (`zazozon vavobol oel bluwen.`). *Bring* / *take* = `velobal` (*carry*) + object + `oel` (toward) or `ul` (away from). *Arrive* / *reach* = `havem` (*already*) + `vavobol` + `oel` + /b/; *approach* = the same with no `havem` (still on the way). *Follow* someone who moves too = same-role `alam` between the two walkers (`zazozon alam zahelan vowurol.`); the back of something that stays put = manner direction `hazuhothel` + /b/ for the landmark. -->
 
 *Come*, *arrive* and *approach* all use the motion verb `vavobol` with the hook `oel`. *Bring* and *take* use `velobal` (*carry*) with a hook for the direction.
 

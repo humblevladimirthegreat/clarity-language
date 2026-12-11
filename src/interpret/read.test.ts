@@ -242,7 +242,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   });
 
   it("hooked-joins.md:9: a free hook after a join is a detail of the clause, not the join's bound; its landmark is a new member", () => {
-    const reading = one("z-everything | v-sleep | [at | b-house]");
+    const reading = one("z-everything | v-sleep | [at | bl-house]");
     assert.deepEqual(reading.frames.map((f) => f.key), ["joinSeries:ua", "slot:newMember"]);
     assert.equal(reading.claim.details.length, 1);
     assert.equal(reading.claim.details[0]!.hosted?.kind, "thing");
@@ -791,7 +791,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   });
 
   it("a hook's landmark brings in a new member: its frame hosts the landmark and covers a later stance word", () => {
-    const [reading] = placedAll("z-Azozon | v-sleep | [in | b-house] | th-MAY");
+    const [reading] = placedAll("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
     assert.deepEqual(reading!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:th"]);
     assert.deepEqual(orders(reading!), ["binder>stance rule"]);
     const hook = reading!.claim.details.find((d) => d.hosted);
@@ -924,7 +924,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
 describe("reader audit (R8): doc examples, one per test, checked against the doc's meaning", () => {
   it("hooked-joins.md:170: an `/h/` hooked join before `blarl` is an occasion whose stretch is the next clause", () => {
-    const reading = one("z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | b-house]");
+    const reading = one("z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | bl-house]");
     assert.deepEqual(families(reading), ["occasion"]);
     assert.equal(frame(reading, "occasion").hosted?.kind, "clause");
   });
@@ -997,7 +997,7 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
     "in-clause-hooks.md:86: `never` on the hook covers the house after it (*never in a house*)",
     () => {
       const reading = one("z-dog | v-sleep | [[w-never | in] | b-house]");
-      const house = reading.frames.find((f) => f.family === "binder" && f.words[0]?.raw === "bohahal");
+      const house = reading.frames.find((f) => f.family === "binder" && f.words[0]?.raw === "blohahal");
       assert.ok(!house, "the house's binder sits under `never`, not over the clause");
     },
   );
@@ -1152,11 +1152,11 @@ describe("reader: links that point back past a period", () => {
     const resume = linkOf(second!, "hookResume");
     assert.equal(resume?.to, first!.id);
     assert.equal(resume?.resumed?.key, "hookJob:extraNoun");
-    assert.equal(resume?.resumed?.hosted?.kind === "thing" ? resume.resumed.hosted.head.raw : undefined, "bohahal");
+    assert.equal(resume?.resumed?.hosted?.kind === "thing" ? resume.resumed.hosted.head.raw : undefined, "blohahal");
     // Stacked vowels keep the extra they named: `aor` takes the `aol` landmark, not the later `ael` one.
     const [, writes] = readText("zazozon danal aol blabewol ael blehohel varuyol. zalazun varuyol aor.", tables);
     const means = linkOf(writes!, "hookResume")?.resumed?.hosted;
-    assert.equal(means?.kind === "thing" ? means.head.raw : undefined, "babewol");
+    assert.equal(means?.kind === "thing" ? means.head.raw : undefined, "blabewol");
     // No earlier landmark: no `to`.
     assert.equal(linkOf(readText("zalazun vehohel er.", tables)[0]!, "hookResume")?.to, undefined);
   });

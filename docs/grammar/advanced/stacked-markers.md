@@ -94,13 +94,13 @@ The `/h/` form goes where an adverb goes and says which time this is, counted fr
 The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second from the end.* The `/y/` form stands alone as an exclamation (`yruodol.` *Penultimate!*). An `/x/` form opens a sentence and numbers it as a point in a list that you count from the end, as in `x#-1 zazozon vowurol.` *Starting with the last one: Azozon walks.*
 
 ### Stacked markers {#stacked-markers}
-<!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `burahal grebal` room 1 vs `burahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
+<!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u` first. `_-` = `rue`, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`, a symmetric error bound ±N (`gruagel` = ±3; `dogozelx grazal gruabal` = five cats, give or take one); `#-` = `ruo`, count from the end; `_#` = `roe`, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao` and `rae` are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 4 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  accept: zazozon al burahal gruebal vehohel.
+  accept: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: stacked-markers.md#stacked-markers

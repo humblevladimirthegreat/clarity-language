@@ -72,7 +72,7 @@ English *two meters taller* still ranks two people on one quality, and it also n
 
 ### Snapshot on a shared scale
 <a id="as-of-scale"></a>
-<!-- Agent summary: a comparison scored as of a dated now = *as-of* on `/w/` (`wenam`) immediately before the shared `/ɡ/` adjective, with the date on `/b/` between them: `zazozon zalazun zol wenam b_#22,7 gamahum.` The snapshot covers that adjective and does not retarget the verb: an event that also scores against that now still needs `/h/` *as-of* on the clause (`zazozon henam bl_#22,7 vehohel al bohahal`). -->
+<!-- Agent summary: a comparison scored as of a dated now = *as-of* on `/w/` (`wenam`) immediately before the shared `/ɡ/` adjective, with the date on `/b/` between them: `zazozon zalazun zol wenam b_#22,7 gamahum.` The snapshot covers that adjective and does not retarget the verb: an event that also scores against that now still needs `/h/` *as-of* on the clause (`zazozon henam bl_#22,7 vehohel al blohahal`). -->
 
 **Needs:** [Comparatives](/comparatives#comparatives) · [*as-of*](/as-of#as-of)
 
@@ -605,7 +605,7 @@ The hinge's clause must already be a command, a request, a prohibition or a plan
 
 ### The two jobs of a date
 <a id="as-of-vs-clock"></a>
-<!-- Agent summary: an English date either says when the event happened or sets the “now” that a leftover, a climate, a plan or a forecast is scored against. Event-when = bare `h_#…` / `h_…`. Scoring “now” = *as-of* (`henam` / `hunom` plus `/b/`) with the date on that hinge (`henam bl_#22,7`); do not also write a spare `h_#22,7` for the same snapshot. A clock time, *before* or *after* may sit beside *as-of*: the two say different things (`zazozon henam bl_#22,7 habam bludurul vehohel al bohahal`). -->
+<!-- Agent summary: an English date either says when the event happened or sets the “now” that a leftover, a climate, a plan or a forecast is scored against. Event-when = bare `h_#…` / `h_…`. Scoring “now” = *as-of* (`henam` / `hunom` plus `/b/`) with the date on that hinge (`henam bl_#22,7`); do not also write a spare `h_#22,7` for the same snapshot. A clock time, *before* or *after* may sit beside *as-of*: the two say different things (`zazozon henam bl_#22,7 habam bludurul vehohel al blohahal`). -->
 
 **Needs:** [Time](/digit-strings#time) · [*as-of*](/as-of#as-of)
 

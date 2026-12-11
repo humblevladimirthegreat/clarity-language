@@ -41,7 +41,7 @@ A thing can be about X too, as in *a book about Alazun*. For that, put the same 
 
 ### Which noun, with resume and kinds
 <a id="which-noun-intermediate"></a>
-<!-- Agent summary: *who / that / which* → two sentences: name the noun, then resume it with `-r` (`zagayul vehohel. zazozon vezuyol bagayur.`). Place, tool or *of* relation on the noun → extra-noun hook or hosted `/ɡ/` + `/b/`. One-place role → role compound on `/ɡ/`, non-resume ending (`zazozon dagayul gwuzehohel vayebel.` = a guard who sits); reach `u` = no claim about how often, reach `o` = practiced role (`gwozeduyol`); `-r` on the compound = this instance, not the occupation. Noun mid-act → plain event root on `/ɡ/` (`gowurol`). *Whose* → `om` + the resumed person in the second sentence (`zagayul vehohel. zodozel om bagayur veruvol.`); `gegunum` when the point is legal ownership. *Who* that picks out which one → the above; *who* that only adds information → aside `g(…)` right after the noun (`zazozon g(zazozor vowurol) vozuyel.`). `gehohel` = chair / position, not sitting. -->
+<!-- Agent summary: *who / that / which* → two sentences: name the noun, then resume it with `-r` (`zagayul vehohel. zazozon vezuyol bagayur.`). Place, tool or *of* relation on the noun → extra-noun hook or hosted `/ɡ/` + `/b/`. One-place role → role compound on `/ɡ/`, non-resume ending (`zazozon dagayul gwuzehohel vayebel.` = a guard who sits); reach `u` = no claim about how often, reach `o` = practiced role (`gwozeduyol`); `-r` on the compound = this instance, not the occupation. Noun mid-act → plain event root on `/ɡ/` (`gowurol`). *Whose* → `om` + the resumed person in the second sentence (`zagayul vehohel. zodozel om blagayur veruvol.`); `gegunum` when the point is legal ownership. *Who* that picks out which one → the above; *who* that only adds information → aside `g(…)` right after the noun (`zazozon g(zazozor vowurol) vozuyel.`). `gehohel` = chair / position, not sitting. -->
 
 **Needs:** [Which person or thing](/dependents#which-noun) · [Resume](/pronouns#resume-r) · [Role compounds](/roles#role-compounds) · [Asides](/spans#asides-th)
 
@@ -98,7 +98,7 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 **Compare with:** ordinary `gehohel` is *chair* / *position* as a property, not *sitting*: the root's everyday sense is a chair, not an event, so it has no [in-progress](/predication#in-progress) reading. For *sitting*, use the role word `gwuzehohel`. [Restrictors](/restrictors) say when a *claim* counts (*never*, *only when it rains*), not which noun. Two hosted `/ɡ/` + `/b/` pairs on the *same* first noun still need another sentence ([complex chaining](/longer-chains#complex-chaining)).
 
 ### Stacked owners (*Azozon's dog's bone*) {#stacked-owners}
-<!-- Agent summary: Stacked possessives → one `om`, every owner in its `/b/`, closed by the route join `baol`. Nearest owner first: the first `/b/` uses the host, each later `/b/` keeps the one before it (`zobol om bodozel bazozon baol` = Azozon's dog's bone). Set join in the same slot (`bodozel bazozon bal`) = both use the bone directly. -->
+<!-- Agent summary: Stacked possessives → one `om`, every owner in its `/b/`, closed by the route join `baol`. Nearest owner first: the first `/b/` uses the host, each later `/b/` keeps the one before it (`zobol om blodozel bazozon baol` = Azozon's dog's bone). Set join in the same slot (`bodozel bazozon bal`) = both use the bone directly. -->
 
 **Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`](/rank-joins#route-ao)
 
@@ -113,7 +113,7 @@ When English stacks possessives, keep one **`om`** and list every owner in its `
 **Compare with:** a set join in the same slot (`bodozel bazozon bal`) says both use the bone directly. Only the route says *the dog's bone, and Azozon's dog*.
 
 ### *The day when …* {#day-when}
-<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al bohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
+<!-- Agent summary: *the day when* / *the place where* → two sentences: name the time or place, then point back at it. A time: resume `-r` in `/h/`, the role that names an occasion = *on that day* (`zalazun dazurom vayebel. zazozon vowurol hazuror.` = Alazun sees the day when Azozon walks). A place: resume `-r` in `/b/` after the hook that says where = *in that house* (`zalazun dohahal vayebel. zazozon vezuvel al blohahar.` = Alazun sees the house where Azozon sleeps); a place never goes on `/h/`. -->
 
 **Needs:** [Adverbs](/clause#adverbs-h) · [Resume](/pronouns#resume-r) · [Extra noun](/hooks#extra-noun) · [When?](/fill-ask-jobs#when)
 
@@ -423,7 +423,7 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 *Sale*, *purchase* and *trade* name the same swap as a noun. Say it as the sentence, then [point back](/dependents#which-noun) to it.
 
 ### Give, get, lend, earn, owe {#give-get}
-<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-` (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol banal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
+<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-` (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
 
 **Needs:** [The extra `/b/` party (`o`)](/roles#role-compounds) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
 
@@ -750,7 +750,7 @@ With `dwudewar` in place of `dewar`, Azozon would see what the giving passed on,
 **Compare with:** a ranking (*Azozon is more challenging than Alazun*) is the [rank join](/comparatives#comparatives), not `vezem`, which only sets two things side by side. *Acquisition* as a company buying another is [buy](#buy-sell). *Preference* as a general taste is a [sake](/for-a-sake#sake-preference); `zolamalugulol` names the one chosen. *Often* / *usually* is a [restrictor](/restrictors) (`huam`, `war`). A type across scenes is [label reach](/label-seams#reach-type) `tha`.
 
 ### Fair, keep, public, ride, admit and other leftover senses {#leftover-senses}
-<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m` abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol bohazol.`), a bus trip = `vebaval`; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
+<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m` abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol blohazol.`), a bus trip = `vebaval`; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
 
 **Needs:** [Word endings](/word-endings#abstract-m) · [Join-relations](/join-relations#join-relations) · [Hooks](/hooks#extra-noun) · [Starting and stopping](say-reasons.md#phase-verbs)
 

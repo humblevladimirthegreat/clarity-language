@@ -11,7 +11,7 @@ describe("ruleFromFix", () => {
     assert.deepEqual(fix("zababal vowowol el dababal.", "zababal vowowol el blababal."), {
       kind: "prefix",
       from: "d",
-      to: "b",
+      to: "bl",
       errorKind: "kind",
       source: "page.md#fix",
       why: "why",

@@ -85,7 +85,7 @@ In the last row `har` is the question and also its answer. Under `yel` it's the 
 > "When is Ahelan sleepy?"
 
 ### Where? {#where}
-<!-- Agent summary: *where?* = an extra-noun hook (a short word like *at*, *in*, *from* that brings in a `/b/` noun) + the blank `bar` on `/b/` after it; the hook says which *where*: `el bar` where at, `al bar` in what, `ul bar` where from, `ol bar` for whom. Blank vowel: `el bur` where else, `el ber` anywhere. A bare `bar` is not *where?* Reply = the hook and the landmark, keeping the `/b/` letter (`yel el bar zahelan vowurol. el bohahal.`). A place never goes on `/h/`: `har` is *when?* -->
+<!-- Agent summary: *where?* = an extra-noun hook (a short word like *at*, *in*, *from* that brings in a `/b/` noun) + the blank `bar` on `/b/` after it; the hook says which *where*: `el blar` where at, `al blar` in what, `ul blar` where from, `ol blar` for whom. Blank vowel: `el blur` where else, `el bler` anywhere. A bare `bar` is not *where?* Reply = the hook and the landmark, keeping the `/b/` letter (`yel el blar zahelan vowurol. el blohahal.`). A place never goes on `/h/`: `har` is *when?* -->
 
 To ask *where?*, write an [extra-noun hook](hooks.md#extra-noun) (a short word like *at*, *in*, or *from* that brings in a `/b/` noun), then the blank `bar` on `/b/` after it. The hook says which *where* you mean, so don't leave it out: a bare `bar` isn't *where?* The first question below uses `el` *at*, and the second uses `al` *in*.
 
@@ -118,7 +118,7 @@ Answer with the hook and the landmark, keeping the `/b/` letter: `yel el blar za
 **Compare with:** *when?* is `har` on `/h/`. Occasions are times or cases, so a place never goes there.
 
 ### Whose? {#whose}
-<!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `bar`, the same shape as *where?* (`yel zodozel om bar vowurol.`). `om` says the `/b/` noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `/b/` letter (`yel zodozel om bar vowurol. om bazozon.`). -->
+<!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `bar`, the same shape as *where?* (`yel zodozel om blar vowurol.`). `om` says the `/b/` noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `/b/` letter (`yel zodozel om blar vowurol. om blazozon.`). -->
 
 To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `bar`. That's the shape of *where?* again: a hook, then the blank. Because `om` says the `/b/` noun uses the thing, the question asks *who uses it?*
 
@@ -131,7 +131,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 Answer with the hook and the user, keeping the `/b/` letter: `yel zodozel om blar vowurol. om blazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `/b/` is not a sentence; as a reply to *whose?* it is a short reply.
 
 ### How? {#how}
-<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook takes a plain `/b/` noun, so its blank is `bar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol bar` (`yel aol bar zazozon varuyol.`). -->
+<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`; a hook takes a plain `/b/` noun, so its blank is `bar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`). -->
 
 To ask *how?*, use the same shape as *where?*: a word that says how the answer relates to the event, then the blank. English *how* can ask about manner or about means, and each has its own word. For manner (*in what way?*), that word is [`hewem`](relations.md) *like* and the blank is `blar`, so the question asks *like what?*
 

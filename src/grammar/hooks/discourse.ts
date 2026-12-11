@@ -472,7 +472,7 @@ export const grammar = {
       id: "hook.ul",
       shape: "word",
       summary: "ul except",
-      reader: "`A | except | B` keeps its reading between two numbers (A, except B); it is never a range. *From X to Y* on the clause is `from | b-X | toward | b-Y`.",
+      reader: "`A | except | B` keeps its reading between two numbers (A, except B); it is never a range. *From X to Y* on the clause is `from | bl-X | toward | bl-Y`.",
       taughtAt: "hooks.md#except-ul",
       slots: [{ set: "closed.discourseHook", root: "ul" }],
       reach: "priorSentence",

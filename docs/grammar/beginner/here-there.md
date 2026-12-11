@@ -27,7 +27,7 @@ English *somewhere*, *nowhere*, *here*, *there*, *this*, and *that* point to a p
 Nothing on this page is a new word. Each phrase takes two choices from grids you already know. The hook comes from the [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m), with its vowel and its ending: `el` *at* for the exact spot, or the looser `em` *near*. The landmark is a [standalone join](joins.md#standalone-phrase) for *somewhere* and *nowhere*, or a person in the conversation for *here* and *there*. Change either choice and you get another place word.
 
 ### Somewhere, nowhere, everywhere {#place-indefinites}
-<!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el bar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el bur` = *somewhere else*; `el bal` = *nowhere*, also English *not … anywhere*; `el bual` = *everywhere*; `el ber` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el bar.`, `zodozel vezuvel el bur.`, `zodozel vezuvel el bal.`; `zazozon vowurol el bual.`; `zazozon vehohel el ber.` -->
+<!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el blar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el blur` = *somewhere else*; `el blal` = *nowhere*, also English *not … anywhere*; `el blual` = *everywhere*; `el bler` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.` -->
 
 For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*. That way you build these place words from words you already know. Outside a question, **`bar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank.
 
@@ -78,7 +78,7 @@ For *anywhere*, where any one place will do, use `el bler`, the place form of `d
 > "Azozon will sit anywhere." (any place will do)
 
 ### Here and there, this and that {#deixis}
-<!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word, wherever it stands (`zodozel vehohel em buwen.` = `zodozel em buwen vehohel.`). `em buwen` near the speaker = *here* / *this*; `em bawan` near the listener = *there* / *that* (by you); `em bayan` near both = *here* (with us); `um bayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em buwen.` vs `zanal el buwen.`). Prefer a name as the landmark when known (`em bazozon`); speaker / listener when the conversation role matters or there is no name. vs `el bar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel buwen.`, `zalazun vavobol oel bawan.`, `zazozon vavobol ul buwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel buwen.`, *take* = `zazozon dubogal velobal ul buwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em buwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em buwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em bawan vezuvel.` = the dog by you). -->
+<!-- Agent summary: *here* / *there* / *this* / *that* = place hook + a conversation person in `/b/`; the one phrase is both the place word and the pointing word, wherever it stands (`zodozel vehohel em bluwen.` = `zodozel em bluwen vehohel.`). `em bluwen` near the speaker = *here* / *this*; `em blawan` near the listener = *there* / *that* (by you); `em blayan` near both = *here* (with us); `um blayan` away from both = *over there*. `el` in place of `em` = the exact spot (`zanal em bluwen.` vs `zanal el bluwen.`). Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid. *Come* / *go* = plain `vavobol` + path hook + landmark: `oel` toward (*come*), `ul` from (*go away*): `zazozon vavobol oel bluwen.`, `zalazun vavobol oel blawan.`, `zazozon vavobol ul bluwen.` `vavobol` says no manner (`vowurol` / `veruvol` only when the manner matters). With an object, `vavobol` moves something else (`zazozon dehohel vavobol.`); the mover goes along → `velobal` *carry*: *bring* = `zazozon dubogal velobal oel bluwen.`, *take* = `zazozon dubogal velobal ul bluwen.` Reported speech: after `darl`, the speaker is whoever says the whole sentence (`zalazun vezuyol darl zodozel vehohel em bluwen.` = near the reporter); inside a cite span, the quoted person (`zalazun d[zodozel vehohel em bluwen] vezuyol.` = near Alazun). Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you). -->
 
 English *here*, *there*, *this*, and *that* point at things by their distance from the speaker. In Ageben you point from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`. Those are the words for the person speaking (`uwen`), the person listening (`awan`), and the two together (`ayan`), so the landmark is always someone in the conversation.
 
@@ -200,9 +200,9 @@ In reported speech, the speaker is still whoever says the whole sentence. After 
 >
 > "Alazun says that the dog sits here by me."
 
-> `zalazun d[zodozel vehohel em buwen] vezuyol.`
+> `zalazun d[zodozel vehohel em bluwen] vezuyol.`
 >
-> z-Alazun | d-CITE[z-dog | v-sit | [near | b-speaker]] | v-tell
+> z-Alazun | d-CITE[z-dog | v-sit | [near | bl-speaker]] | v-tell
 >
 > "Alazun says “The dog sits here by me.”"
 
@@ -324,7 +324,7 @@ z-key | [at | bl-speaker]
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *Azozon sits everywhere.* <!-- lint: error -->`zazozon vehohel ol bor.`
+**1.** *Azozon sits everywhere.* <!-- lint: error -->`zazozon vehohel ol blor.`
 
 ::: details Show answer
 `zazozon vehohel el blual.`

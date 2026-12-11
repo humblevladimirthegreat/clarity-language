@@ -39,7 +39,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
-      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [],
     },
     // The likeness pair (`gPackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
@@ -59,19 +59,19 @@ export const grammar = {
       reads: {
         class: "detail:likeness",
         classKey: "slot:likeness",
-        classNote: "A `/w/` likeness pair before an adjective (`wewem bohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model. The graded adjective names the scale and claims only the match: `kd(K, w(likeness))`, so a denial of the plain adjective does not clash with it, and in the matcher a plain adjective never fits a graded one (*about as big as a house* never answers *is big*)",
+        classNote: "A `/w/` likeness pair before an adjective (`wewem blohahal gelazem` *as big as a house*): a detail of the adjective that hosts the `/b/` model. The graded adjective names the scale and claims only the match: `kd(K, w(likeness))`, so a denial of the plain adjective does not clash with it, and in the matcher a plain adjective never fits a graded one (*about as big as a house* never answers *is big*)",
       },
       status: "allowed",
       cite: [
         { anchor: "relations.md#likeness", quote: "After `wewem`, the adjective names the scale and claims only the match, as a tie does." },
         { anchor: "relations.md#likeness", quote: "The sentence doesn't say the dog is big, only that its size is about a house's." },
-        { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem bohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
+        { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
       ],
-      accept: ["zodozel wewem bohahal gelazem vowurol.", "zodozel wewem bohahal gelazem.", "zodozel wewel badozal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewem blohahal gelazem.", "zodozel wewel bladozal gelazem vowurol."],
       reject: [],
       differ: [
-        ["zodozel wewem bohahal gelazem vowurol.", "zodozel zohahal zoem gelazem vowurol."],
-        ["zodozel wewem bohahal gelazem vowurol.", "zodozel gelazem vowurol."],
+        ["zodozel wewem blohahal gelazem vowurol.", "zodozel zohahal zoem gelazem vowurol."],
+        ["zodozel wewem blohahal gelazem vowurol.", "zodozel gelazem vowurol."],
       ],
     },
     {
@@ -87,7 +87,7 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
-      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [],
     },
     {
@@ -122,7 +122,7 @@ export const grammar = {
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a /b/ word",
       cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
-      accept: ["zodozel wewem bohahal gelazem vowurol."],
+      accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
         { text: "zodozel wewel gelazem vowurol.", rejection: "likenessIntroduceModel" },
@@ -244,7 +244,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
         { anchor: "relations.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
       ],
-      accept: ["zodozel wewel badozal gelazem vowurol."],
+      accept: ["zodozel wewel bladozal gelazem vowurol."],
       reject: [],
     },
 
@@ -259,7 +259,7 @@ export const grammar = {
       reads: {
         class: "detail:relation",
         classKey: "hookJob:genitive",
-        classNote: "`om` + `/b/` on the noun to its left: a detail of that term. The noun's adjectives belong to it (`zodozel gelazem om buwen`), so a hook after them is still that noun's detail, after its adjectives, with `values.onLeft`",
+        classNote: "`om` + `/b/` on the noun to its left: a detail of that term. The noun's adjectives belong to it (`zodozel gelazem om bluwen`), so a hook after them is still that noun's detail, after its adjectives, with `values.onLeft`",
       },
       // The realizer writes it as that noun's hook, as a `unit:hook` is: its label and its `b-` phrase right after the noun.
       prefer: { preferSlot: "afterHost", realize: "termHook" },
@@ -284,7 +284,7 @@ export const grammar = {
       cite: [
         { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
         { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
-        { anchor: "social-ties.md#genitive", quote: "In `zodozel om bazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence." },
+        { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence." },
       ],
       accept: ["zodozel om blazozon veruvol."],
       reject: [
@@ -333,7 +333,7 @@ export const grammar = {
       {
         anchor: "social-ties.md#genitive",
         quote: "`om` never takes a person on the left: a person is not something someone uses.",
-        why: "The engine accepts `om` after a person (`zazozon om balazun vowurol.`), and no slot field names a person class of the host noun.",
+        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
       },
       {
         anchor: "social-ties.md#genitive",
@@ -348,7 +348,7 @@ export const grammar = {
       {
         anchor: "social-ties.md#social-relations",
         quote: "English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and there you can't use `om`, which never takes a person on its left.",
-        why: "The engine accepts `om` after a person (`zazozon om balazun vowurol.`), and no slot field names a person class of the host noun.",
+        why: "The engine accepts `om` after a person (`zazozon om blalazun vowurol.`), and no slot field names a person class of the host noun.",
       },
       {
         anchor: "social-ties.md#social-relations",

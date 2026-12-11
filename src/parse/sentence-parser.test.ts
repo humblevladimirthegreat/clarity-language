@@ -147,11 +147,11 @@ describe("sentence-parser synthetic", () => {
     const dog = items[1]!;
     const hook = dog.kind === "package" ? dog.package.adjs[0] : undefined;
     assert.equal(hook?.word.raw, "om");
-    assert.equal(hook?.hosted?.bound.raw, "bazozor");
+    assert.equal(hook?.hosted?.bound.raw, "blazozor");
   });
 
   it("keeps a hook that is not right before a join word on the clause", () => {
-    const units = parseSentenceTokens(tokens("zodozel om bazozon zogozel zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
+    const units = parseSentenceTokens(tokens("zodozel om blazozon zogozel zal vowurol.")).utterances[0]!.bodies[0]!.clause.units;
     assert.equal(units[1]!.kind, "hook");
   });
 

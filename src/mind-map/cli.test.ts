@@ -59,7 +59,7 @@ describe("printMap", () => {
     assert.ok(!lines.some((l) => /^ *shared {3}/.test(l)), lines.join("\n"));
     const shared = lines.findIndex((l) => l.startsWith("      shared detail om "));
     assert.ok(shared >= 0, lines.join("\n"));
-    assert.ok(lines[shared + 1]?.startsWith("        role b bahelan "), lines.join("\n"));
+    assert.ok(lines[shared + 1]?.startsWith("        role b blahelan "), lines.join("\n"));
   });
 
   it("splits a file's passages on --- lines", () => {

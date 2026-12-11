@@ -75,7 +75,7 @@ row sentence.vpItemUnit.hCoord | placement | allowed
 row sentence.vpItemUnit.hookUnit | placement | allowed
   template: [list] hook:hook noun:b
   reads: structure | key unit:vp
-  accept: zazozon vowurol al bahaham vezuvel val.
+  accept: zazozon vowurol al blahaham vezuvel val.
 row sentence.vJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin

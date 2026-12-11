@@ -343,7 +343,7 @@ row token.hookHosting | partner | allowed
   slot: hook
   partner: after b [required, adjacent]
   also cites: hooks.md#extra-noun
-  accept: zodozel vezuvel al bohahal.
+  accept: zodozel vezuvel al blohahal.
 -->
 
 English can open a sentence with *Additionally*, *In other words*, *Instead*, or *Except* to say how it connects to what was said before. Ageben puts a hook at the front of the sentence, and a hook in that place is called *glue*. What was already said plays A's role and the whole new sentence is B, so the vowels keep their meanings: add, say another way, replace, take out.
@@ -392,7 +392,7 @@ A hook at the front is glue only when the next word is not a `/b/` word. With a 
 **Compare with:** *however* and *therefore* aren't hooks. They use the [continue](speech-moves.md#continue-x) linkers, which add a sentence to the statement, question, or command you've already started. A hook at the front only adds, rephrases, replaces, or takes out.
 
 ### Extra noun (`/b/` after the hook) {#extra-noun}
-<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al bohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol balazun.`); with a thing, what it is meant to get (`zazozon vowurol ol banal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `bar` after the hook (`el bar`, `ul bar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol balazun.` = pays money for Alazun). The landmark test (#landmark-test, the one statement every later hook page links): `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al bohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al bohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
+<!-- Agent summary: a hook right before a `/b/` word = an English preposition: the `/b/` noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a` included (*in*), `u` taken out (*from*), `e` one point (*at*), `o` ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l` (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `bar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark test (#landmark-test, the one statement every later hook page links): `/b/` right after the hook, and no recipient `/b/` right before it; right after a recipient the hook is same-role *including* (`zazozon vezuyol buvayal al balazun.`). The landmark is a plain `/b/` word, never a `bl-` word. Where something is = the noun, no verb, then the hook and its `/b/`, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). At the front of a sentence: next word `/b/` → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol.`). -->
 
 English prepositions such as *in*, *at*, *from*, and *for* add a place, a source, or someone who benefits. Ageben says this with a hook right before a word on `/b/`, the letter of an [extra noun](clause.md#extra-nouns) such as the person who is told or paid. The `/b/` noun is the place, source, or goal, called the *landmark*, and the hook's vowel says how the act relates to it. The four one-vowel hooks name the everyday extras, and as a memory aid, each cue in the table explains the preposition by the hook's meaning between two phrases, such as *in* as *including* a place:
 
@@ -490,16 +490,16 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 **Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. *Additionally, Azozon walks* is a hook at the front whose next word is *not* `/b/` (`al zazozon vowurol`).
 
 ### Since (`ul` on a time) {#since}
-<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul bozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul barl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul barl zalazun vezuvel.`). As a short answer, `ul barl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook takes a noun in `/b/`, or `bar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
+<!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in `/b/` (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul blarl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul blarl zalazun vezuvel.`). As a short answer, `ul blarl` and the starting event can stand alone. `ul` is the only hook that takes `barl`; every other hook takes a noun in `/b/`, or `bar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
   partner: after standIn [forbidden, adjacent, except hook vowels u -l + standIn root a]
-  note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom barl`.
+  note: A hook + `barl` other than `ul` mostly has no guess (*in that…*, *at that…*), and no job has turned up for `uom blarl`.
   advice: For *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since
-  accept: zazozon vowurol ul barl zalazun vezuvel.
+  accept: zazozon vowurol ul blarl zalazun vezuvel.
   reject: zazozon vowurol al barl zalazun vezuvel.
 -->
 

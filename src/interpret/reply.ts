@@ -175,14 +175,14 @@ function leafOf(surface: string, tables: ClassifyTables): string {
   return morphGlossLine(surface, tables).replace(/\.$/, "").trim();
 }
 
-/** A where blank in the question's line: its hook's leaf, and which `[<hook> | b-wh]` group of the line it is. */
+/** A where blank in the question's line: its hook's leaf, and which `[<hook> | bl-wh]` group of the line it is. */
 export type PlaceBlank = { hook: string; nth: number };
 
-const PLACE_GROUP = /\[([^[\]|]+) \| b-wh\]/g;
+const PLACE_GROUP = /\[([^[\]|]+) \| bl-wh\]/g;
 
 /**
  * Find a where blank (a blank hosted in a detail, from `blankSites`) in the question's line: the claim's `nth` hosted
- * detail blank is the line's `nth` `[<hook> | b-wh]` group. Undefined for a role blank, or when the counts differ.
+ * detail blank is the line's `nth` `[<hook> | bl-wh]` group. Undefined for a role blank, or when the counts differ.
  */
 export function placeBlank(questionText: string, site: BlankSite, sites: readonly BlankSite[], tables: ClassifyTables): PlaceBlank | undefined {
   if (!site.detail || !site.at.endsWith("/hosted")) return undefined;
@@ -200,12 +200,12 @@ export function placeBlank(questionText: string, site: BlankSite, sites: readonl
 }
 
 /**
- * A where answer: the question's own hook and the landmark, `[<hook> | b-<landmark>]` (the game's place fragment). A
+ * A where answer: the question's own hook and the landmark, `[<hook> | bl-<landmark>]` (the game's place fragment). A
  * leaf that is already a bracket stays as it is.
  */
 function placeLeaf(landmark: { leaf: string; english: string }, place: PlaceBlank): { leaf: string; english: string } {
   if (landmark.leaf.startsWith("[")) return landmark;
-  return { leaf: `[${place.hook} | ${landmark.leaf.replace(/^[a-z]+-/, "b-")}]`, english: `${place.hook} ${landmark.english}` };
+  return { leaf: `[${place.hook} | ${landmark.leaf.replace(/^[a-z]+-/, "bl-")}]`, english: `${place.hook} ${landmark.english}` };
 }
 
 /**
@@ -263,7 +263,7 @@ export function fillAnswerReply(answer: { verdict: string; fillers: readonly { a
 
 /**
  * A fill answer as a full clause: the question's own gloss with its act word dropped and its blank leaf replaced by
- * the answer. A where blank (`place`) is its `[<hook> | b-wh]` group, replaced by the answer's group. Undefined when the
+ * the answer. A where blank (`place`) is its `[<hook> | bl-wh]` group, replaced by the answer's group. Undefined when the
  * question's gloss has no such blank.
  */
 export function fillClauseDraft(

@@ -21,9 +21,9 @@ export const grammar = {
       cite: [
         { anchor: "hook-compounds.md#hook-compounds", quote: "A three-letter root leaves you no choice: it takes the free hook, the hook written as its own word." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "Three-letter roots never fuse, so a word that starts with one is never a hook compound." },
-        { anchor: "hook-compounds.md#hook-compounds", quote: "`anal` *book* has a three-letter root, so *from a book* is always the two words, `ul banal`." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "`anal` *book* has a three-letter root, so *from a book* is always the two words, `ul blanal`." },
       ],
-      advice: "A three-letter root takes the free hook as its own word (`ul banal`).",
+      advice: "A three-letter root takes the free hook as its own word (`ul blanal`).",
       // The letters also spell a five-letter root and its ending (`vanalul` is v + analu + l), so the shape is laid
       // only over a word that misses the lexicon.
       wordShape: {

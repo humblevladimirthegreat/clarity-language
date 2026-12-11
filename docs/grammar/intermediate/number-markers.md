@@ -67,7 +67,7 @@ Speech always uses the fully spelled form. Writing also has a shorthand, for an 
 **Related form:** naming a group of people or things uses [`-x`](/plurality) on an ordinary noun.
 
 ### Parts of speech on numbers {#parts-of-speech-on-numbers}
-<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul b_9 oel b_17 vowurol.`). -->
+<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`). -->
 
 In Beginner the number came after a noun, on `/ɡ/` (*three cats*). The same number word also works on its own in another role: as the subject, as the object, or as the extra noun under a host.
 

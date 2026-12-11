@@ -43,7 +43,7 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
 }
 
 /**
- * A SHARED extra-noun hook (`ul banaham` after `zual`): `[from | b-town]`, the landmark on the ending its new-member
+ * A SHARED extra-noun hook (`ul banaham` after `zual`): `[from | bl-town]`, the landmark on the ending its new-member
  * frame records (`style.hostedEndings`). A hook on the left, on -n, or the second of *from X to Y* has no rule here.
  */
 function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
@@ -59,7 +59,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
     degree: (degree) => plainWord(degree, "w", degree.values["root"], tables),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
-  return unit([hookWord(detail, EXTRA_NOUN, writers), roleTerm(hosted, "b", style.hostedEndings?.get(hosted), tables, style)]);
+  return unit([hookWord(detail, EXTRA_NOUN, writers), roleTerm(hosted, "b", style.hostedEndings?.get(hosted), tables, style).replace(/^(\[?)b-/, "$1bl-")]);
 }
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

@@ -149,7 +149,7 @@ export const grammar = {
     judged: ["of-relations.md", "locative-relations.md"],
     noise: [
       { anchor: "of-relations.md#of-relations", quote: "With no `/b/`, the whole it was cut from is left open.", why: "what `gozowum` leaves unsaid with no landmark: the sentence is its meaning, not a rule of form" },
-      { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
+      { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om blazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
       { anchor: "locative-relations.md#locative-relations", quote: "`oel` *toward* gives only the heading.", why: "the meaning of a hook, by contrast with the relation words" },
       { anchor: "locative-relations.md#locative-relations", quote: "The hook `em` *near* says only that the person or thing is close.", why: "the meaning of a hook, by contrast with `hevam`" },
       { anchor: "locative-relations.md#locative-relations", quote: "**Compare with:** the [landmark test](/hooks#landmark-test) tells a hook's plain `/b/` landmark from the recipient.", why: "a compare-with pointer to the recipient, taught on its own page" },

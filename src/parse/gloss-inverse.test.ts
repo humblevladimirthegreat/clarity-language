@@ -321,7 +321,7 @@ describe("glossToAgeben", () => {
       // Digitless blanks: a fill-ask and some number.
       ["y-question | [d-book-x | g-how-many] | z-Alazun | v-carry", "yel danalx grar zalazun velobal"],
       ["z-Alazun | d-some-amount | v-carry", "zalazun drar velobal"],
-      ["y-question | [at | b-which-place] | z-Azozon | v-walk", "yel el blror zazozon vowurol"],
+      ["y-question | [at | bl-which-place] | z-Azozon | v-walk", "yel el blror zazozon vowurol"],
       // Viewpoint laterals: a name, the listener, a landmark.
       ["z-Alazun | v-walk | h-north-th-Azozon", "zalazun vowurol honuhothazozon"],
       ["y-command | v-run | z-listener | h-south-th-listener", "yol veruvol zawan hazuhothawan"],

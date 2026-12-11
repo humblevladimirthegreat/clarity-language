@@ -233,12 +233,13 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
   if (moods.length && (pos !== "g" || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a
-  // likeness pair (relations.md#likeness: `wewem bohahal gelazem`), its model in `/b/`.
+  // likeness pair (relations.md#likeness: `wewem blohahal gelazem`), its model a `bl-` word.
   const asOf = (detail.details ?? []).filter((d) => d.key === "slot:asOf" || d.key === "slot:likeness");
   if (asOf.length > 1 || (asOf.length && (moods.length || restrictors.length))) throw noRule(`a /w/ pair on ${detail.key} with another word before it`);
   const asOfPairs = asOf.map((d) => {
     if (!d.values["gloss"] || d.content || d.frames?.length || d.details?.length) throw noRule(`${d.key} that is not one /w/ pair`);
-    return hingePair(hingeLabel(d, "w"), d.hosted && roleTerm(d.hosted, "b", undefined, tables));
+    const model = d.hosted && roleTerm(d.hosted, "b", undefined, tables);
+    return hingePair(hingeLabel(d, "w"), d.key === "slot:likeness" ? model?.replace(/^(\[?)b-/, "$1bl-") : model);
   });
   const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
     // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
@@ -415,9 +416,9 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A `/ɡ/` span after its noun (spans-as-words.md#gl-spans: `zodozel g(gerulol)`, `zodozel g<rouge>`).
   const span = afterNounSpan(detail, tables);
   if (span) return span;
-  // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | b-←Azozon]]`).
+  // A hook on the noun before it (extra-noun-hooks.md: `zodozel om bazozor`, `[z-dog | [used-by | bl-←Azozon]]`).
   // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
-  // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | b-speaker]]`).
+  // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | bl-speaker]]`).
   // Each after its noun, the side its row names (`afterHost`): `hookJob.genitive` for a genitive, `sentence.unit.hookUnit` for the others.
   if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values["onLeft"] === "true")) {
     onlyOnSide(detail.key === "hookJob:genitive" ? "hookJob.genitive" : "sentence.unit.hookUnit", "after", `a hook ${detail.key} on a noun`);
@@ -435,11 +436,11 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   return plainWord(detail, "g", detail.values["root"], tables);
 }
 
-/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `b-` word. */
+/** A hook on a term: its label by series and ending (`EXTRA_NOUN`, details.ts) and its hosted phrase as a `bl-` word. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const label = EXTRA_NOUN[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
-  return unit([label, roleTerm(detail.hosted, "b", undefined, tables)]);
+  return unit([label, roleTerm(detail.hosted, "b", undefined, tables).replace(/^(\[?)b-/, "$1bl-")]);
 }
 
 /**

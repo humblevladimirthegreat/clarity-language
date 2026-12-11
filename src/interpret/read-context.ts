@@ -355,8 +355,8 @@ export function hostOnHead(term: Term, head: LexWord | undefined, here: Here): v
  * A role phrase or landmark that brings in a new member (joins.md#everything-ua): its frame, from the reading's scope
  * record, hosts the phrase's term.
  */
-export function memberFrame(coord: NpCoord, term: Term, here: Here): void {
-  const head = here.ctx.titled.has(coord) ? undefined : newMemberHead(coord, here.ctx.blanks);
+export function memberFrame(coord: NpCoord, term: Term, here: Here, landmark = false): void {
+  const head = here.ctx.titled.has(coord) ? undefined : newMemberHead(coord, here.ctx.blanks, landmark);
   if (!head) return;
   hostOnHead(term, head, here);
 }
@@ -367,7 +367,7 @@ export function memberFrame(coord: NpCoord, term: Term, here: Here): void {
  * (clause.md#which-covers-which, joins.md#everything-ua).
  */
 export function framedMember(coord: NpCoord, term: Term, under: Frame, here: Here): void {
-  const head = here.ctx.titled.has(coord) ? undefined : newMemberHead(coord, here.ctx.blanks);
+  const head = here.ctx.titled.has(coord) ? undefined : newMemberHead(coord, here.ctx.blanks, true);
   if (!head) return;
   nestFrame("slot:newMember", head, under, here).hosted = term;
 }

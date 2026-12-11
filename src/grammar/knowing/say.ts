@@ -33,7 +33,7 @@ export const grammar = {
         },
         {
           anchor: "permission-consent.md#consent",
-          quote: "The book is the one it's done to, and you appear only inside its phrase (`om bawan`), so `hwudam` there would say the book agreed.",
+          quote: "The book is the one it's done to, and you appear only inside its phrase (`om blawan`), so `hwudam` there would say the book agreed.",
         },
         { anchor: "permission-consent.md#consent", quote: "By the same rule, a parent's yes is never the child's." },
       ],

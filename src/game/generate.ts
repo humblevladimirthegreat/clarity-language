@@ -128,7 +128,7 @@ export function describeDrafts(gen: Generator, world: World, id: EntityId, prop:
   return [{ gloss: join([gen.mention(world, id, "z", view), gen.voice.leaf("g", prop, "l")]), english, mentions: [id] }];
 }
 
-/** Say where a thing is: `z-book | [at | b-←table]`. */
+/** Say where a thing is: `z-book | [at | bl-←table]`. */
 export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: string, landmark: EntityId, view: View, english: string): Draft[] {
   return [false, true].map((fresh) => ({
     gloss: `${gen.mention(world, id, "z", view, fresh)} | [${gen.hookLeaf(hook)} | ${gen.mention(world, landmark, "b", view, fresh)}]`,

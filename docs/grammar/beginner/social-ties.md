@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- social-ties.md
 English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a person tied to someone (*Azozon's friend*). For a thing, put `om` after the noun and then the user, which says who uses the thing, not who owns it. For a person, you can't use `om`, because a person is not something someone uses. You write the root for the tie as an adjective, with the other person right after it.
 
 ### Whose (`om`) {#genitive}
-<!-- Agent summary: thing + `om` + the user in `/b/` (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om bazozon veruvol.`). `om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om buwen` / `om bawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om bazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om bazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om buwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om bazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. Never a person on the left (nor with `gegunum`); never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol balazun.` vs `zazozon dogobal om balazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
+<!-- Agent summary: thing + `om` + the user in `/b/` (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. Never a person on the left (nor with `gegunum`); never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/core.ts)
 row hookJob.genitive | word | allowed
@@ -38,12 +38,12 @@ row hookJob.genitive | word | allowed
   reads: detail:relation | key hookJob:genitive
   prefer: slot afterHost | realizer termHook
   also cites: social-ties.md#genitive
-  accept: zodozel om bazozon veruvol.
+  accept: zodozel om blazozon veruvol.
 row genitiveHost | placement | allowed | rejects genitiveHost
   slot: hook job stray
   reads: structure | key hookJob:stray
   also cites: social-ties.md#genitive, social-ties.md#genitive
-  accept: zodozel om bazozon veruvol.
+  accept: zodozel om blazozon veruvol.
   reject: zodozel veruvol om bazozon. (genitiveHost)
 -->
 
@@ -349,7 +349,7 @@ With no `bl-` word, the tie points at the other members of the join; **`gamayam 
 
 #### Fix it {#beginner-fix-it}
 
-**1.** *Alazun is Azozon's friend.* <!-- lint: error -->`zalazun om bazozon.`
+**1.** *Alazun is Azozon's friend.* <!-- lint: error -->`zalazun om blazozon.`
 
 ::: details Show answer
 `zalazun gamayam blazozon.`
@@ -359,7 +359,7 @@ z-Alazun | [g-companionship | bl-Azozon]
 A social tie takes the tie root on `/ɡ/` with **/b/**; **`om`** is *in Azozon's use*.
 :::
 
-**2.** *Azozon's umbrella is big.* <!-- lint: error -->`zomobul om bazozon gelazem.`
+**2.** *Azozon's umbrella is big.* <!-- lint: error -->`zomobul om blazozon gelazem.`
 
 ::: details Show answer
 `zomobul gelazem om blazozon.`

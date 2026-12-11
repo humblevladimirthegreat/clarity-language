@@ -30,7 +30,7 @@ English *as of Friday* and *I was sure then* measure a sentence from a moment ot
 ### As-of (whose now) {#as-of}
 <a id="as-of-ledger"></a>
 <a id="as-of-bookmark"></a>
-<!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al bohahal.` vs `zazozon hunom bl_#22,7 vehohel al bohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume on a following `/x/` clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). A pair inside a finished inner clause can't be resumed in the main clause; write `henar` only after a clause with `henam` + `/b/`. ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't carry an as-of forward. -->
+<!-- Agent summary: whose-now = the "now" a clause is measured from; default speech-now. As-of pair = as-of word + the snapshot in `/b/` right after it. `henam` = snapshot claimed as real (a dated entry); `hunom` = placeholder you don't claim (English *would*, *if he had*): `zazozon henam bl_#22,7 vehohel al blohahal.` vs `zazozon hunom bl_#22,7 vehohel al blohahal.` A date that has come or an event already said to have happened = `henam`; a moment that didn't happen or may never come = `hunom`; unsure whether to claim the moment = `hunom` (unclaimed, not unreal). The pair covers its own clause; resume on a following `/x/` clause = same word with `-r`, no `/b/` (`henar`, `hunor`), the displaced `-r` of knowing#ending-traits (the snapshot was said earlier): `zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.` A new pair with its own `/b/` replaces whose-now. At most one pair per clause, noun or adjective. Role letter = what the snapshot applies to: `/h/` the clause; `/ɡ/` one noun (`genam`, `gunom`; resume `genar`, `gunor`); `/w/` the `/ɡ/` adjective right after the pair (`wenam`, `wunom`; resume `wenar`, `wunor`). A clause snapshot and an adjective snapshot may co-occur; a noun or adjective snapshot does not reach the verb. Snapshot = clock time or date, event noun (`bludurul`), `blarl` + the next sentence (pair goes last: `zalazun haram vudurul henam blarl zalazun vezuyol.`), or `-r` back to a time already said (`=` on a date). Never an offset from speech-now; never a bare person (a person after `hanem` = proxy). No separate `h_#22,7` for the same snapshot; a bare `h_#…` with no pair dates the event. A clock time, *before* or *after* may sit beside the pair. Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July). The pair right before `hual` is not one of the restrictor's occasions: it keeps whose-now, as after the verb. Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). A pair inside a finished inner clause can't be resumed in the main clause; write `henar` only after a clause with `henam` + `/b/`. ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't carry an as-of forward. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 23 (src/grammar/relations/as-of.ts)
 form henam / genam / wenam / thenam = as-of.ledger | set overlay.clauseHinge
@@ -74,7 +74,7 @@ row overlay.enam.h | word | allowed
   slot: h root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   also cites: as-of.md#as-of
-  accept: zazozon henam bl_#22,7 vehohel al bohahal.
+  accept: zazozon henam bl_#22,7 vehohel al blohahal.
 row overlay.enam.g | word | allowed
   slot: g root enam {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
@@ -113,7 +113,7 @@ row overlay.enar.th | word | allowed
 row overlay.unom.h | word | allowed
   slot: h root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  accept: zazozon hunom bl_#22,7 vehohel al bohahal.
+  accept: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.unom.g | word | allowed
   slot: g root unom {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
@@ -151,7 +151,7 @@ row overlay.unor.th | word | allowed
 row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -m ; h|g|w|th root uno {overlay.clauseHinge} -m
   partner: after * [required, adjacent]
-  accept: zazozon henam bl_#22,7 vehohel al bohahal.
+  accept: zazozon henam bl_#22,7 vehohel al blohahal.
   reject: zazozon henam vehohel al bohahal. (asOfIntroduceBound)
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r

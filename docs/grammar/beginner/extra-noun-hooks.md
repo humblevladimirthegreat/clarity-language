@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- extra-noun-hooks.md
 
 ### *On*, *through*, *using*, and *near* {#extra-noun-stacked-vowels-and-loose-m}
 <a id="extra-noun-intermediate"></a>
-<!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`/b/` shape as the one-vowel hooks, with the same landmark test (hooks#landmark-test, linked, not restated; a `/w/` between a recipient and the hook doesn't change it). Ending, as knowing#ending-traits: pinned `-l` = the exact contact, source, tool or opponent; open `-m` = a looser version of the `-l` relation; for a place that is a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bedohel.` at a table vs `zazozon vehohel em bedohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel, a looser *using*), `uol` against / `uom` contrary to (*despite*, a looser *against*). Memory aid, the stack rule: a pair with `u` first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*), the one hook whose `-m` is not a looser `-l`: right after a noun, with the user in `/b/` (`zazozon danal om balazun vayebel.` = sees Alazun's book). A hook + `/b/` right after a landmark describes that landmark, not the clause (`zazozon vowurol al bohahal em buwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al bohahal vowurol em buwen.`). *So that* = `thovam blarl`, not a hook. -->
+<!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`/b/` shape as the one-vowel hooks, with the same landmark test (hooks#landmark-test, linked, not restated; a `/w/` between a recipient and the hook doesn't change it). Ending, as knowing#ending-traits: pinned `-l` = the exact contact, source, tool or opponent; open `-m` = a looser version of the `-l` relation; for a place that is a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bledohel.` at a table vs `zazozon vehohel em bledohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel, a looser *using*), `uol` against / `uom` contrary to (*despite*, a looser *against*). Memory aid, the stack rule: a pair with `u` first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*), the one hook whose `-m` is not a looser `-l`: right after a noun, with the user in `/b/` (`zazozon danal om blalazun vayebel.` = sees Alazun's book). A hook + `/b/` right after a landmark describes that landmark, not the clause (`zazozon vowurol al blohahal em bluwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al blohahal vowurol em bluwen.`). *So that* = `thovam blarl`, not a hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/hooks/core.ts)
 form ael / aem / al / am / aol / aom / el / em / oel / oem / ol / om / ual / uam / uel / uem / ul / um / uol / uom | set parser.EXTRA_NOUN_HOOKS
@@ -45,33 +45,33 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   prefer: slot detailsAfter | realizer extraNounDetail
   predicate: hookJob (kept as code)
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks
-  accept: zodozel vezuvel al bohahal.
+  accept: zodozel vezuvel al blohahal.
 row hook.oel | word | allowed
   slot: root oel {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon vowurol oel bohahal.
+  accept: zazozon vowurol oel blohahal.
 row hook.oem | word | allowed
   slot: root oem {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
-  accept: zazozon vowurol oem bohahal.
+  accept: zazozon vowurol oem blohahal.
 row hook.ual | word | allowed
   slot: root ual {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon vowurol ual bohahal.
+  accept: zazozon vowurol ual blohahal.
 row hook.uam | word | allowed
   slot: root uam {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon vowurol uam buvayal.
+  accept: zazozon vowurol uam bluvayal.
 row hook.uol | word | allowed
   slot: root uol {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon uol bagayul vuvuvul.
+  accept: zazozon uol blagayul vuvuvul.
 row hook.uom | word | allowed
   slot: root uom {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon vowurol uom berulal.
+  accept: zazozon vowurol uom blerulal.
 row hook.uel | word | allowed
   slot: root uel {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  accept: zazozon vowurol uel bohahal.
+  accept: zazozon vowurol uel blohahal.
 row hook.uem | word | allowed
   slot: root uem {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
-  accept: zazozon vowurol uem bohahal.
+  accept: zazozon vowurol uem blohahal.
 -->
 
 You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `/b/` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. The same [landmark test](hooks.md#landmark-test) applies to them, and a `/w/` word between a recipient and the hook doesn't change its result.
@@ -211,7 +211,7 @@ In the second sentence the verb stands between `bohahal` and `em`, so *near me* 
 **Compare with:** not every English preposition is a hook. *So that Alazun sits*, for example, is `thovam blarl`.
 
 ### Abstract landmarks (*in a crisis*, *out of debt*) {#abstract-landmarks}
-<!-- Agent summary: abstract landmark = an extra-noun hook whose landmark takes its own ending, as on any noun: `-m` = its abstract sense; the hook keeps the meaning it has with a place, so no new word (`zalazun vavobol ual baram.` = gets out of debt; `zazozon varuyol uol bonam.` = writes against the policy). Landmark ending: `-l` = the thing, `-m` = the abstract sense (`zalazun vavobol oel babowul.` toward a bomb vs `zalazun vavobol oel babowum.` toward a catastrophe, also English *crisis*). Place: `al` in a state or condition, `ael` on a plan / rule / footing, `el` at a point of concern or a status. Path: `oel` toward a tendency, `ul` from what something comes from or owes to, `ual` out of a condition you leave, `uel` through something you last through. Then `ol` for what you favor, `aol` using = what you go by (`aol bogarem` = *by tradition*), `uol` against what you oppose. Choose the hook by its place meaning, whatever the English preposition. Zone hooks (`-m` on the hook) read the same way, landmark = the general setting: `am babowum` amid the catastrophe, `uom bonam` contrary to the policy (`zazozon varuyol uom bonam.`). Landmark `-m` and hook `-m` are separate choices; one phrase can have both. A meaning that doesn't match the hook's place meaning → no hook; its own word: *writes on policy* as *writes about policy* takes the *about* word (of-relations), not `ael`. -->
+<!-- Agent summary: abstract landmark = an extra-noun hook whose landmark takes its own ending, as on any noun: `-m` = its abstract sense; the hook keeps the meaning it has with a place, so no new word (`zalazun vavobol ual blaram.` = gets out of debt; `zazozon varuyol uol blonam.` = writes against the policy). Landmark ending: `-l` = the thing, `-m` = the abstract sense (`zalazun vavobol oel blabowul.` toward a bomb vs `zalazun vavobol oel blabowum.` toward a catastrophe, also English *crisis*). Place: `al` in a state or condition, `ael` on a plan / rule / footing, `el` at a point of concern or a status. Path: `oel` toward a tendency, `ul` from what something comes from or owes to, `ual` out of a condition you leave, `uel` through something you last through. Then `ol` for what you favor, `aol` using = what you go by (`aol blogarem` = *by tradition*), `uol` against what you oppose. Choose the hook by its place meaning, whatever the English preposition. Zone hooks (`-m` on the hook) read the same way, landmark = the general setting: `am blabowum` amid the catastrophe, `uom blonam` contrary to the policy (`zazozon varuyol uom blonam.`). Landmark `-m` and hook `-m` are separate choices; one phrase can have both. A meaning that doesn't match the hook's place meaning → no hook; its own word: *writes on policy* as *writes about policy* takes the *about* word (of-relations), not `ael`. -->
 
 English uses the same prepositions for states, plans, and conditions as for places: *in a crisis*, *on a policy*, *out of debt*. Ageben does the same, so you need no new word for *in a crisis* or *out of debt*. Use one of the hooks above, such as `ual` *out of*, and give the landmark its own ending, as on any noun: `-m` gives its [abstract sense](/word-endings#abstract-m). The hook keeps the meaning it has with a place:
 

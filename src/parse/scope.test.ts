@@ -212,7 +212,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(scopeOf("[z-Azozon | z-dog | z-and] | v-walk"), []);
     const [receiver] = scopeOf("z-Azozon | v-tell | b-dog");
     assert.deepEqual(receiver!.frames.map((f) => f.key), ["slot:newMember"]);
-    const [landmark] = scopeOf("z-Azozon | v-sleep | [in | b-house] | th-MAY");
+    const [landmark] = scopeOf("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
     assert.deepEqual(landmark!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:th"]);
     assert.deepEqual(orders(landmark!), ["binder>stance clause.md#which-covers-which"]);
   });
@@ -221,7 +221,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const [both] = scopeOf("y-question | z-wh | d-wh | v-see");
     assert.deepEqual(both!.frames.map((f) => f.key), ["edge:force"]);
     assert.deepEqual(both!.unordered, []);
-    const [landmark] = scopeOf("y-question | [in | b-wh] | z-dog | v-sleep");
+    const [landmark] = scopeOf("y-question | [in | bl-wh] | z-dog | v-sleep");
     assert.deepEqual(landmark!.frames.map((f) => `${f.key} ${f.word.raw}`), ["edge:force yel", "slot:newMember zodozel"]);
   });
 
