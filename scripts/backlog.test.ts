@@ -182,7 +182,7 @@ describe("backlog: doctor", () => {
 
   it("prints nothing and exits 0 on a clean backlog", () => {
     checkout([story("a"), story("b", { status: "done" })]);
-    assert.deepEqual(doctorLines(), { lines: [], errors: [], code: 0 });
+    assert.deepEqual(doctorLines(), { lines: [], code: 0 });
   });
 
   it("prints a note with its fix and exits 0", () => {
@@ -1302,6 +1302,7 @@ describe("backlog: done", () => {
     const head = must("rev-parse", "HEAD");
     assert.deepEqual(agentCli("done", "e1", "merged by hand"), {
       lines: ["story e1 is done, by agent: merged by hand", `  no commit: its file is in ${DONE_STORIES_DIR}/ and it has no handoff`, "  epic e.md is finished: close it with `npm run backlog -- close-epic e.md`"],
+      errors: [],
       code: 0,
     });
     assert.equal(must("rev-parse", "HEAD"), head);
