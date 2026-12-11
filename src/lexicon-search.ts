@@ -259,7 +259,7 @@ export function parseEnglishAliases(
 }
 
 export function parsePublishedCsv(text: string): PublishedRow[] {
-  const { headers, rows } = parseCsv(text);
+  const { headers, rows } = parseCsv(text, "data/lexicon-published.csv");
   if (headers.join(",") !== PUBLISHED_HEADERS.join(",")) {
     throw new Error(`Unexpected CSV header: ${headers.join(",")}`);
   }
@@ -381,7 +381,7 @@ export function validateOverlayPublishedHosts(
 }
 
 export function parseOverlayCsv(text: string): OverlayRow[] {
-  const { headers, rows } = parseCsv(text);
+  const { headers, rows } = parseCsv(text, "data/lexicon-overlays.csv");
   const expected = OVERLAY_HEADERS.join(",");
   if (headers.join(",") !== expected && headers.join(",") !== `${expected},${OVERLAY_JOB_HEADER}`) {
     throw new Error(`Unexpected overlay CSV header: ${headers.join(",")}`);

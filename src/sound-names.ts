@@ -40,7 +40,7 @@ const PAGE_ID = /^[\w-]+\.md#[\w-]+$/;
 
 /** Parse sound-names CSV text; throws on a wrong header, an empty field, an unknown group, a bad anchor, or a duplicate form. */
 export function parseSoundNamesCsv(text: string): SoundNameRow[] {
-  const { headers, rows } = parseCsv(text);
+  const { headers, rows } = parseCsv(text, "data/sound-names.csv");
   if (headers.join(",") !== SOUND_NAME_HEADERS.join(",")) throw new Error(`Unexpected sound-names CSV header: ${headers.join(",")}`);
   const seen = new Set<string>();
   return rows.map((row, index) => {

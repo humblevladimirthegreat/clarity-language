@@ -30,8 +30,8 @@ describe("lexicon-csv mergeLexicon", () => {
     const theirs = csv(row("agebe", "spectacles"), row("ugoma", "grin"), row("babe", "ball"));
     const merged = mergeLexicon(BASE, ours, theirs);
     assert.equal(merged?.conflict, false);
-    assert.equal(parseCsv(merged!.text).rows[0]!["concrete"], "spectacles");
-    assert.equal(parseCsv(merged!.text).rows[0]!["core"], "a.md#x");
+    assert.equal(parseCsv(merged!.text, "merged").rows[0]!["concrete"], "spectacles");
+    assert.equal(parseCsv(merged!.text, "merged").rows[0]!["core"], "a.md#x");
 
     const other = csv(row("agebe", "glasses", "b.md#y"), row("ugoma", "grin"), row("babe", "ball"));
     assert.deepEqual(mergeLexicon(BASE, ours, other), {

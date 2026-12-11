@@ -192,7 +192,7 @@
     ]
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "b63e312bd443",
+    "hash": "2bd750b28180",
     "reads": []
   },
   "scripts/hooks/context-threshold.test.ts": {
@@ -1644,7 +1644,7 @@
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {
-    "hash": "bc3b8d1b518f",
+    "hash": "30377c6eb1bc",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
@@ -1843,6 +1843,10 @@
       "docs/grammar/intermediate/want-and-decide.md",
       "docs/grammar/intermediate/word-reach.md"
     ]
+  },
+  "src/csv.test.ts": {
+    "hash": "36b72974823a",
+    "reads": []
   },
   "src/define-cli.test.ts": {
     "hash": "bf7c1ee53fd8",
@@ -2498,7 +2502,7 @@
     "reads": []
   },
   "src/interpret/classes.test.ts": {
-    "hash": "73a3dc8d1839",
+    "hash": "e24f27b68235",
     "reads": []
   },
   "src/interpret/cli.test.ts": {

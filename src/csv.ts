@@ -16,18 +16,43 @@ export function serializeCsv(headers: readonly string[], rows: readonly Record<s
   return `${lines.join("\n")}\n`;
 }
 
-export function parseCsv(content: string): { headers: string[]; rows: Record<string, string>[] } {
-  const lines = content.split(/\r?\n/).filter((line) => line.length > 0);
+/** What {@link parseCsv} checks beyond the field count. */
+export type ParseCsvOptions = {
+  /** Columns that must be in the header and non-empty on every row. */
+  requireCols?: readonly string[];
+};
+
+/**
+ * Header row plus one record per non-empty line. `file` names the input in errors. Throws on a row whose field count
+ * differs from the header's, and on a missing or empty `requireCols` column, naming the file and the line.
+ */
+export function parseCsv(content: string, file: string, options: ParseCsvOptions = {}): { headers: string[]; rows: Record<string, string>[] } {
+  const lines = content
+    .split(/\r?\n/)
+    .map((text, index) => ({ text, line: index + 1 }))
+    .filter(({ text }) => text.length > 0);
   if (lines.length === 0) {
-    throw new Error("Input CSV is empty");
+    throw new Error(`${file}: CSV is empty`);
   }
 
-  const headers = parseCsvLine(lines[0]!);
-  const rows = lines.slice(1).map((line) => {
-    const fields = parseCsvLine(line);
+  const headers = parseCsvLine(lines[0]!.text);
+  const required = options.requireCols ?? [];
+  const absent = required.filter((col) => !headers.includes(col));
+  if (absent.length > 0) {
+    throw new Error(`${file}: header has no required column ${absent.join(", ")}`);
+  }
+  const rows = lines.slice(1).map(({ text, line }) => {
+    const fields = parseCsvLine(text);
+    if (fields.length !== headers.length) {
+      throw new Error(`${file}:${line}: ${fields.length} fields, but the header has ${headers.length}`);
+    }
     const row: Record<string, string> = {};
     for (let i = 0; i < headers.length; i++) {
-      row[headers[i]!] = fields[i] ?? "";
+      row[headers[i]!] = fields[i]!;
+    }
+    const empty = required.filter((col) => row[col] === "");
+    if (empty.length > 0) {
+      throw new Error(`${file}:${line}: required column ${empty.join(", ")} is empty`);
     }
     return row;
   });

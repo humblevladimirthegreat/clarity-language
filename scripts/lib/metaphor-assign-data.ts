@@ -101,7 +101,7 @@ export function publishedPath(): string {
 
 export function loadPublishedRows(): PublishedRow[] {
   const content = readFileSync(publishedPath(), "utf8");
-  const { rows } = parseCsv(content);
+  const { rows } = parseCsv(content, publishedPath());
   return rows.map((row) => ({
     emoji: row["emoji"] ?? "",
     literal: (row["concrete"] ?? "").trim(),

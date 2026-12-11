@@ -37,7 +37,7 @@ const KIND_SET: ReadonlySet<string> = new Set(CLOSED_WORD_KINDS);
 
 /** Parse closed-words CSV text; throws on a wrong header, an empty field, an unknown kind, a bad anchor, or a duplicate row. */
 export function parseClosedWordsCsv(text: string): ClosedWordRow[] {
-  const { headers, rows } = parseCsv(text);
+  const { headers, rows } = parseCsv(text, "data/closed-words.csv");
   const expected = CLOSED_WORD_HEADERS.join(",");
   if (headers.join(",") !== expected && headers.join(",") !== `${expected},${CLOSED_WORD_JOB_HEADER}`) {
     throw new Error(`Unexpected closed-words CSV header: ${headers.join(",")}`);

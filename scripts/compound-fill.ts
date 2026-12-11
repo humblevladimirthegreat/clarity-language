@@ -256,7 +256,7 @@ async function candidates(
 }
 
 function draft(path: string, write: boolean, lexicon: Lexicon, json: boolean): number {
-  const { headers, rows } = parseCsv(readFileSync(path, "utf8"));
+  const { headers, rows } = parseCsv(readFileSync(path, "utf8"), path);
   if (headers.join(",") !== DRAFT_HEADERS.join(",")) {
     throw new Error(`Draft header must be ${DRAFT_HEADERS.join(",")} (got ${headers.join(",")})`);
   }

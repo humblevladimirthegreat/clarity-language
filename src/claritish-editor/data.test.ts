@@ -140,7 +140,7 @@ describe("editor data", () => {
   });
 
   it("fails on a word in two lists", () => {
-    const result = buildEditorData({ ...lean, wordsCsv: `${sources.wordsCsv}emotion-unmet,lazy\n` });
+    const result = buildEditorData({ ...lean, wordsCsv: `${sources.wordsCsv}emotion-unmet,lazy,\n` });
     assert.ok(result.problems.some((p) => /lazy is in both trait and emotion-unmet/.test(p)), result.problems.join("\n"));
   });
 

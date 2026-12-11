@@ -151,7 +151,7 @@ function pct(count: number, total: number): string {
 }
 
 async function convertLexicon(only: string[], steps?: number): Promise<void> {
-  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"));
+  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"), publishedPath);
   const overlays = parseOverlayCsv(readFileSync(overlayPath, "utf8"));
   const compoundRows = parseCompoundCsv(readFileSync(compoundsPath, "utf8"));
   const used = new Set<string>();
@@ -436,7 +436,7 @@ function onsetFor(pron: ReadonlyMap<string, string>, row: Record<string, string>
 
 /** `--onsets`: fill each empty onset cell on a five-letter tail row from CMU; list the filled cells that differ from it (a cell is kept: it may correct CMU). */
 async function fillOnsets(): Promise<void> {
-  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"));
+  const { headers, rows } = parseCsv(readFileSync(publishedPath, "utf8"), publishedPath);
   const targets = rows.filter((row) => (row["root"] ?? "").trim().length === 5 && mayTakeOnset(row));
   const pron = await pronunciationsFor(targets.map((row) => ({ concrete: (row["concrete"] ?? "").trim() })));
   let filled = 0;

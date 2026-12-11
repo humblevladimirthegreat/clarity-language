@@ -31,8 +31,8 @@ if (import.meta.main) {
     exits: { 1: 'the ratings file exists when --sample would draft it, or a needed input is missing' },
   });
   const { flags } = cli.parse(process.argv.slice(2));
-  const pron = parseCsv(readFileSync(PRON, 'utf8')).rows as PronRow[];
-  const roots = new Map(parseCsv(readFileSync('data/lexicon-published.csv', 'utf8')).rows.map((r) => [r['emoji'], r['root']]));
+  const pron = parseCsv(readFileSync(PRON, 'utf8'), PRON).rows as PronRow[];
+  const roots = new Map(parseCsv(readFileSync('data/lexicon-published.csv', 'utf8'), 'data/lexicon-published.csv').rows.map((r) => [r['emoji'], r['root']]));
   const scored = pron.map((r) => ({ ...r, root: roots.get(r.emoji)!, score: echo(roots.get(r.emoji)!, r.cmu) }))
     .sort((a, b) => a.score - b.score);
   writeFileSync(`${OUT}/metric.csv`, serializeCsv(['emoji', 'concrete', 'root', 'ageben', 'score'], scored.map((r) => ({ ...r, score: r.score.toFixed(3) }))));
@@ -65,7 +65,7 @@ if (import.meta.main) {
   }
 
   if (flags.tune) {
-    const rated = (parseCsv(readFileSync(RATINGS, 'utf8')).rows as (PronRow & { root: string; rating: string })[]).filter((r) => r.rating !== '');
+    const rated = (parseCsv(readFileSync(RATINGS, 'utf8'), RATINGS).rows as (PronRow & { root: string; rating: string })[]).filter((r) => r.rating !== '');
     const cmu = new Map(pron.map((r) => [r.concrete, r.cmu]));
     const rank = (xs: number[]) => {
       const order = xs.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0]);

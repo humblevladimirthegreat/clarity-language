@@ -48,7 +48,7 @@ function parseArgs(argv: string[]): CliOptions {
 }
 
 function loadUsedRoots(path: string): Set<string> {
-  const { rows } = parseCsv(readFileSync(path, "utf8"));
+  const { rows } = parseCsv(readFileSync(path, "utf8"), path);
   const used = new Set<string>();
 
   for (const row of rows) {

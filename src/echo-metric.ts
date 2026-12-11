@@ -141,7 +141,7 @@ export function echo(root: string, cmu: string, w: Weights = WEIGHTS): number {
 /** concrete label → CMU phonemes, from pron.csv. */
 export function loadPron(): Map<string, string> {
   if (!existsSync(PRON)) throw new Error(`${PRON} missing: run node scripts/echo-pronunciation.ts`);
-  return new Map(parseCsv(readFileSync(PRON, "utf8")).rows.flatMap((r) => (
+  return new Map(parseCsv(readFileSync(PRON, "utf8"), PRON).rows.flatMap((r) => (
     r["concrete"] && r["cmu"] ? [[r["concrete"], r["cmu"]] as const] : []
   )));
 }

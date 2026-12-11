@@ -19,7 +19,7 @@ export const SOUNDS_LIKE = "Sounds like";
 export type ClaritishKeyword = { forms: string[]; keyword: string; scene: string; line: number };
 
 export function parseClaritishKeywords(csv: string): ClaritishKeyword[] {
-  const { headers, rows } = parseCsv(csv);
+  const { headers, rows } = parseCsv(csv, "data/claritish-keywords.csv");
   if (headers.join(",") !== COLUMNS.join(",")) throw new Error(`${CLARITISH_KEYWORDS_FILE}: header is ${headers.join(",")}, expected ${COLUMNS.join(",")}`);
   return rows.map((row, i) => ({ forms: row["forms"]!.split(/\s+/).filter(Boolean), keyword: row["keyword"]!.trim(), scene: row["scene"]!.trim(), line: i + 2 }));
 }

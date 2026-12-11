@@ -176,7 +176,7 @@ function main(): void {
   );
   const seed = firstAppearance(checkpoints);
 
-  const csvs = files.map((file) => ({ ...file, ...parseCsv(readFileSync(file.path, "utf8")) }));
+  const csvs = files.map((file) => ({ ...file, ...parseCsv(readFileSync(file.path, "utf8"), file.path) }));
   const stored = storedCore();
 
   if (options.write) {
