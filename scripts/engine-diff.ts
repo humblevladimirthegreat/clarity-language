@@ -2,13 +2,6 @@
  * The engines' safety net: records what the parser, the reader and the solver give for a fixed set of
  * sentences, and compares a later run with the record.
  *
- *   npm run engine-diff -- --save [--reuse] [--only parse,sub,read,solve,realize] [--jobs N]
- *   npm run engine-diff -- --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N]
- *   npm run engine-diff -- --wait
- *   npm run engine-diff -- --help    (or -h: prints this comment and exits 0)
- *
- * `--only KINDS` runs only the kinds named, comma-separated (default: all five).
- *
  * The sentences: every doc example (`exampleBlocks` over the Markdown under docs/grammar/, `SELF` filled,
  * deduplicated by text), and every same-letter substitution over the accepted doc examples and the sentence
  * and phrase spans (`collectExamples`) of the stage pages: at each word whose chunk is its raw form,
@@ -24,45 +17,21 @@
  * realized as the round trip realizes it: the realized spelling and gloss, or the first gap's kind and key. Long
  * values are hashed.
  *
- * `--save` writes tmp/state/engine-diff.json (with `--only`, only those kinds are replaced). `--diff`
- * runs the same, prints a count per kind of difference with five examples each, and writes the full
- * list to tmp/logs/engine-diff.txt. On an unchanged tree `--diff` shows zero differences; it exits 1
- * on any difference.
- *
  * The record names the HEAD it ran on (`head`), whether the tree had no tracked change outside
  * `PLAN_ONLY_PATHS` of engine-diff-record.ts (the plans, the backlog, docs/meta/, .claude/, tmp/, TODO.md), which the engines never read
  * (`clean`), and HEAD's engine-inputs key (`inputs`, `inputsKey`: a hash of HEAD's tree without those
  * folders). Each save of a clean tree also files a copy under its key in the clone's shared store,
- * `engine-diff/` in the common git directory, which keeps the newest SHARED_KEEP. `--save --reuse` keeps
- * the record without running when it ran clean, the tree is clean now, and it ran on HEAD or on the same
- * inputs key; else it takes the shared store's record for the key when there is one, from any checkout
- * or branch. A reuse from another commit rewrites the record's `head` to HEAD. Otherwise it saves as
- * `--save` does. `--diff --save` writes the record from the same run after a zero diff, and nothing on
- * any difference.
- *
- * Inside a unit worktree, where workers never commit, `--diff` refuses (exit 2) a record that names no
- * `head` or one other than the fork commit (`tmp/state/unit-fork.json`, else HEAD): it is a stale copy.
- * Outside, it runs, and its last line says how far the record's `head` is behind HEAD.
+ * `engine-diff/` in the common git directory, which keeps the newest SHARED_KEEP.
  *
  * A unit worktree with no tmp/state/engine-diff.json of its own reads its parent checkout's (`unitRecord`
- * of engine-diff-record.ts), which the phase's start save may still be writing. `--diff` and `--save` read
- * it only under the heavy lock, the parent's, so they wait for that save; `--save --reuse` first waits for
- * the parent's lock to free, then keeps a record that is reusable on the fork by writing it to the unit's
- * own file. Every save writes the unit's own file.
- *
- * `--jobs N` splits `sub`, `solve` and `realize` over N child processes (scripts/lib/engine-diff-shard.ts): the
- * parent parses, builds the substitution list, reads, builds the round-trip corpora, and deals each kind's sentences round robin;
- * the values come back in serial order, so the record and the diff do not change. The default is 6,
- * and 2 during a wave or inside a unit worktree; `--jobs 1` runs in one process.
+ * of engine-diff-record.ts), which the phase's start save may still be writing.
  *
  * A run of the engines (not a reuse, nor a refusal) is a heavy run (scripts/lib/heavy-lock.mjs): it takes
  * its checkout's lock, shared with a unit worktree's owner, and a heavy-build slot, so it waits for a build
  * or a full `npm test` anywhere in the clone, and they wait for it. Before the heavy lock it takes this
  * checkout's harness lock `engine-diff` (holdHarnessLock) and, once it runs, records itself in
  * tmp/state/engine-diff-run.json (ENGINE_DIFF_RUN_PATH overrides it): its args and start, and on exit its
- * code and the last line it printed. `--wait` takes no heavy lock: it blocks until a run holding the harness
- * lock ends (at once when none does), prints `engine-diff exit <code> (<args>, ended <time>): <last line>`
- * from the run file, and exits 0.
+ * code and the last line it printed.
  */
 import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -71,6 +40,7 @@ import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
 import { loadClosedWords } from "../src/closed-words.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { collectExamples } from "../src/find/examples.js";
 import { flattenWords } from "../src/find/query.js";
 import { formatReadings } from "../src/interpret/cli.js";
@@ -460,39 +430,95 @@ function writeRecord(record: SavedRecords): void {
   writeShared(record);
 }
 
-const USAGE = "Usage: npm run engine-diff -- --save [--reuse] | --diff [--save] [--only parse,sub,read,solve,realize] [--jobs N] | --wait";
+/** A `check` from a reader that throws on a bad value: accepted, else `wanted`. */
+const checkWith =
+  (read: (value: string) => unknown, wanted: string) =>
+  (value: string): true | string => {
+    try {
+      read(value);
+      return true;
+    } catch {
+      return wanted;
+    }
+  };
 
-/** A flag's value, as `--flag value` or `--flag=value`. */
-function flagValue(args: string[], flag: string): string | undefined {
-  const at = args.findIndex((a) => a === flag || a.startsWith(`${flag}=`));
-  return at < 0 ? undefined : args[at]!.includes("=") ? args[at]!.split("=")[1] : args[at + 1];
-}
-
-/** The help: this file's header comment, without its comment marks. */
-export function helpText(): string {
-  return readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd();
-}
+const cli = defineCli({
+  summary:
+    "The engines' safety net: records what the parser, the reader and the solver give for a fixed set of sentences\n" +
+    "(the doc examples and their same-letter substitutions, the stage pages' spans, the round-trip corpora), and\n" +
+    "compares a later run with the record. Kinds: parse, sub, read, solve, realize. Give --save, --diff, or --wait.",
+  flags: {
+    save: {
+      type: "boolean",
+      help:
+        "run the engines and write tmp/state/engine-diff.json (with --only, only those kinds are replaced); a save of a\n" +
+        "clean tree also files a copy in the clone's shared store. With --diff, write the record from the same run after\n" +
+        "a zero diff, and nothing on any difference. Every save writes the unit worktree's own file",
+    },
+    reuse: {
+      type: "boolean",
+      help:
+        "with --save (not --diff): keep the record without running when it ran clean, the tree is clean now, and it ran on\n" +
+        "HEAD or on the same engine-inputs key; else take the shared store's record for the key when there is one, from\n" +
+        "any checkout or branch. A reuse from another commit rewrites the record's `head` to HEAD. Otherwise it saves as\n" +
+        "--save does. In a unit worktree it first waits for the parent's lock to free, then keeps a record that is\n" +
+        "reusable on the fork by writing it to the unit's own file",
+    },
+    diff: {
+      type: "boolean",
+      help:
+        "run the engines, print a count per kind of difference with five examples each, and write the full list to\n" +
+        "tmp/logs/engine-diff.txt; exit 1 on any difference (zero on an unchanged tree). Inside a unit worktree it\n" +
+        "refuses (exit 2) a record that names no `head` or one other than the fork commit (tmp/state/unit-fork.json,\n" +
+        "else HEAD): a stale copy. Outside, its last line says how far the record's `head` is behind HEAD. In a unit\n" +
+        "worktree with no record of its own, --diff and --save read the parent's only under the parent's heavy lock,\n" +
+        "so they wait for a save there",
+    },
+    only: {
+      type: "string",
+      value: "KINDS",
+      check: checkWith(parseOnly, "kinds of parse, sub, read, solve, realize, comma-separated"),
+      help: "run only the kinds named, comma-separated, of parse, sub, read, solve, realize (default: all five)",
+    },
+    jobs: {
+      type: "string",
+      value: "N",
+      check: checkWith((value) => parseJobs(value, 1), "a positive whole number"),
+      help:
+        "split `sub`, `solve` and `realize` over N child processes (scripts/lib/engine-diff-shard.ts); the values come\n" +
+        "back in serial order, so the record and the diff do not change. Default 6, and 2 during a wave or inside a\n" +
+        "unit worktree; 1 runs in one process",
+    },
+    wait: {
+      type: "boolean",
+      help:
+        "alone: take no heavy lock, block until a run holding the harness lock ends (at once when none does), print\n" +
+        "`engine-diff exit <code> (<args>, ended <time>): <last line>` from the run file, and exit 0",
+    },
+  },
+  exits: {
+    0: "the record saved or reused, the diff found no difference, or --wait ended",
+    1: "--diff found a difference",
+    2: [
+      "a bad argument",
+      "--diff with no saved record, or one that lacks a kind",
+      "--diff inside a unit worktree on a stale record",
+    ],
+  },
+});
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
-    console.log(helpText());
-    return;
-  }
-  const save = args.includes("--save");
-  const diff = args.includes("--diff");
-  const reuse = args.includes("--reuse");
-  const wait = args.includes("--wait");
-  if (wait && args.length === 1) {
+  const { flags, given } = cli.parse(process.argv.slice(2));
+  const { save, diff, reuse, wait } = flags;
+  if (wait) {
+    if (given.length > 1) cli.refuse("--wait takes no other flag");
     await waitHarnessRun(ROOT, "engine-diff", RUN_FILE);
     return;
   }
-  if (wait || (!save && !diff) || (reuse && (!save || diff))) {
-    console.error(USAGE);
-    process.exit(2);
-  }
-  const kinds = parseOnly(flagValue(args, "--only"));
-  const jobs = parseJobs(flagValue(args, "--jobs"), defaultJobs());
+  if (!save && !diff) cli.refuse("give --save, --diff or --wait");
+  if (reuse && (!save || diff)) cli.refuse("--reuse goes with --save, and not with --diff");
+  const kinds = parseOnly(flags.only);
+  const jobs = parseJobs(flags.jobs, defaultJobs());
   const tree = treeState();
   // In a unit worktree with no record of its own, the record is the parent checkout's, which a save there may
   // still be writing: a reuse waits for that save first, and any other run reads the record only under the lock.

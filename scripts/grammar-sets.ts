@@ -1,10 +1,7 @@
 /**
- * Grammar sets: `npm run grammar-sets -- --write`, or `npm run grammar-sets` to check.
- *
- * Writes `src/grammar/sets.generated.ts`: every inventory a grammar row may name as a set (`Slot.set` and the like),
- * as a string-literal union of its members and, where its rows carry jobs, of its job ids, plus `GRAMMAR_SETS`, one
- * `as const` map from set name to its members (and jobs) for tools that read them at run time. Without `--write` the
- * script fails when the file on disk differs from what it would write.
+ * Grammar sets: writes, or checks, `src/grammar/sets.generated.ts`: every inventory a grammar row may name as a set
+ * (`Slot.set` and the like), as a string-literal union of its members and, where its rows carry jobs, of its job ids,
+ * plus `GRAMMAR_SETS`, one `as const` map from set name to its members (and jobs) for tools that read them at run time.
  *
  * Sources, and the naming rule for set names (stable ids):
  * - `closed.<kind>`: each kind of `data/closed-words.csv` (`loadClosedWords()`), the kind in camelCase
@@ -21,7 +18,7 @@
  *
  * It also writes `src/grammar/ids.generated.ts`: the union `RejectionId` and the list `REJECTION_IDS` of the rejection
  * ids the row registry gives (`REJECTIONS`, src/grammar/registry.ts: one per row with a `message`), sorted by code
- * point. Without `--write` the script fails when either file is stale.
+ * point.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -30,6 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import { CLOSED_ENTRIES } from "../src/closed-roots.js";
 import { loadClosedWords } from "../src/closed-words.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { REJECTIONS as ROW_REJECTIONS } from "../src/grammar/registry.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { NESTED_KINDS } from "../src/parse/boundaries.js";
@@ -299,12 +297,17 @@ export function syncSets(root: string, text: string, write: boolean, output: str
   return false;
 }
 
+const cli = defineCli({
+  summary:
+    "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set)\n" +
+    "and src/grammar/ids.generated.ts (the rejection ids the row registry gives). With no flag it writes nothing and\n" +
+    "fails when either file on disk differs from what it would write.",
+  flags: { write: { type: "boolean", help: "write each file that is stale" } },
+  exits: { 0: "both files current, or written", 1: "a file is stale (no --write)" },
+});
+
 function main(argv: string[]): number {
-  const write = argv[0] === "--write";
-  if (argv.length > 1 || (argv.length === 1 && !write)) {
-    console.error("usage: npm run grammar-sets [-- --write]");
-    return 2;
-  }
+  const { write } = cli.parse(argv).flags;
   const sets = collectSets();
   const ids = collectRejectionIds();
   let stale = false;

@@ -3,30 +3,10 @@
  * `src/interpret/accounting.test.ts` runs, from `src/interpret/accounting-walk.ts`) and prints the readings left out by
  * reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not the reader
  * coverage sweep (`src/interpret/sweep.test.ts`).
- *
- * With no option it prints the counts.
- *
- * Options: --save  write the counts to tmp/state/sweep-accounting.json
- *          --diff  print only the keys whose count changed since the save (with --save, then save the new counts)
- *          --texts KEY …  instead of counts, the example texts behind each key: a left reason (`fragment`), a frame or
- *                  part key (`lexReading:standIn`), or a type that heads keys (`edge`); each text with its count and file
- *          --wait  block until a `--diff` under way ends (at once when none is), print `sweep exit <code> (<args>, ended
- *                  <time>): <last line>` from its run file, and exit 0
- *          --help, -h  print this comment and exit 0
- *
- * A `--diff` holds this checkout's harness lock `sweep` (scripts/lib/heavy-lock.mjs), which `--wait` waits on, and
- * records itself in tmp/state/sweep-run.json (SWEEP_RUN_PATH overrides it): its args and start, and on exit its code
- * and the last line it printed.
- *
- * Run: npm run sweep
- *      npm run sweep -- --save
- *      npm run sweep -- --diff
- *      npm run sweep -- --texts edge:hook fragment
- *      npm run sweep -- --wait
  */
-import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { readSnapshot, walkAccounting, writeSnapshot } from "../src/interpret/accounting-walk.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { TMP_ROOT, tmpPath, tmpRel } from "../src/tmp-paths.js";
@@ -34,39 +14,57 @@ import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-l
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, textsFor, type SweepCounts } from "./lib/sweep.ts";
 
 const SAVE = "sweep-accounting.json";
-const USAGE = "Usage: npm run sweep -- [--save] [--diff] | --texts KEY … | --wait";
 const ROOT = dirname(TMP_ROOT);
 /** The last `--diff`: its args and start, and once it ends its exit code and last printed line. */
 const RUN_FILE = process.env["SWEEP_RUN_PATH"] || tmpPath("state", "sweep-run.json");
 
-const argv = process.argv.slice(2);
-if (argv.includes("--help") || argv.includes("-h")) {
-  // The help is this file's header comment, without its comment marks.
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
-  process.exit(0);
-}
-if (argv.includes("--wait")) {
-  if (argv.length > 1) {
-    console.error(`--wait takes no other argument. ${USAGE}`);
-    process.exit(1);
-  }
+const cli = defineCli({
+  summary:
+    "The translation accounting sweep: walks every grammar example through `translate()` and prints the readings left\n" +
+    "out by reason and frame key, the unused parts by part key, and the examples where `translate()` threw. It is not\n" +
+    "the reader coverage sweep (`src/interpret/sweep.test.ts`). With no flag it prints the counts.",
+  flags: {
+    save: { type: "boolean", help: "write the counts to tmp/state/sweep-accounting.json" },
+    diff: {
+      type: "boolean",
+      help:
+        "print only the keys whose count changed since the save (with --save, then save the new counts). A diff holds this\n" +
+        "checkout's harness lock `sweep` (scripts/lib/heavy-lock.mjs), which --wait waits on, and records itself in\n" +
+        "tmp/state/sweep-run.json (SWEEP_RUN_PATH overrides it): its args and start, and on exit its code and the last line\n" +
+        "it printed",
+    },
+    texts: {
+      type: "string",
+      value: "KEY",
+      more: (word: string) => !word.startsWith("-"),
+      help:
+        "instead of counts, the example texts behind each key (one or more, and no other flag): a left reason\n" +
+        "(`fragment`), a frame or part key (`lexReading:standIn`), or a type that heads keys (`edge`); each text with its\n" +
+        "count and file",
+    },
+    wait: {
+      type: "boolean",
+      help:
+        "block until a --diff under way ends (at once when none is), print `sweep exit <code> (<args>, ended <time>): <last\n" +
+        "line>` from its run file, and exit 0; takes no other flag",
+    },
+  },
+  exits: { 0: "the counts, the diff or the texts printed, or --wait ended", 1: "--diff with no saved counts" },
+});
+
+const { flags, given } = cli.parse(process.argv.slice(2));
+if (flags.wait) {
+  if (given.length > 1) cli.refuse("--wait takes no other flag");
   await waitHarnessRun(ROOT, "sweep", RUN_FILE);
   process.exit(0);
 }
-const at = argv.indexOf("--texts");
-const textKeys = at >= 0 ? argv.slice(at + 1) : [];
-const args = at >= 0 ? argv.slice(0, at) : argv;
-const bad = args.filter((a) => a !== "--save" && a !== "--diff");
-if (bad.length || (at >= 0 && (!textKeys.length || args.length))) {
-  console.error(bad.length ? `Unknown argument ${bad[0]}. ${USAGE}` : `--texts takes one or more keys and no other flag. ${USAGE}`);
-  process.exit(1);
-}
-if (textKeys.length) {
+if (flags.texts) {
+  if (given.length > 1) cli.refuse("--texts takes one or more keys and no other flag");
+  const textKeys = flags.texts;
   console.log(formatTexts(textsFor(walkAccounting(loadDefaultTables()).left, textKeys), textKeys).join("\n"));
   process.exit(0);
 }
-const save = args.includes("--save");
-const diff = args.includes("--diff");
+const { save, diff } = flags;
 const before = diff ? readSnapshot<SweepCounts>(SAVE) : undefined;
 if (diff && !before) {
   console.error(`No saved counts at ${tmpRel("state", SAVE)}; run npm run sweep -- --save first.`);

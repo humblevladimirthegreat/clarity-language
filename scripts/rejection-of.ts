@@ -1,10 +1,6 @@
-// The rejection id each sentence gets: one line per sentence argument, the value `engine-diff` records for it
-// (`reject <id>`, an error's class name, or `accept <gloss>`), a tab, then the sentence. `node scripts/parse.mjs`
-// prints a failed parse's message and not its id; this prints the id, on the default tables. A word whose shape a
-// reservation row states (after-the-tables.md#words) adds that row's id after the value, as
-// `reject WordParseError numeric.reserved.onesBand`; `engine-diff` records the value without it.
-//
-//   tsx scripts/rejection-of.ts 'zwuzer vehohel.' 'zwuzor vowurol.'
+// The rejection id each sentence gets, on the default tables: `node scripts/parse.mjs` prints a failed parse's
+// message and not its id; this prints the id.
+import { defineCli } from "../src/define-cli.mjs";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
 import { errorShape } from "../src/parse/inspect.js";
@@ -22,11 +18,17 @@ function shapeId(text: string, result: unknown, tables: ClassifyTables): string 
   return undefined;
 }
 
-const texts = process.argv.slice(2);
-if (texts.length === 0) {
-  console.error("usage: npm run -s rejection-of -- '<sentence>' …");
-  process.exit(2);
-}
+const cli = defineCli({
+  summary:
+    "Prints one line per sentence: the value `engine-diff` records for it (`reject <id>`, an error's class name, or\n" +
+    "`accept <gloss>`), a tab, then the sentence. A word whose shape a reservation row states (after-the-tables.md#words)\n" +
+    "adds that row's id after the value, as `reject WordParseError numeric.reserved.onesBand`; `engine-diff` records the\n" +
+    "value without it.",
+  args: [{ name: "sentence", variadic: true, help: "an Ageben sentence, quoted (such as 'zwuzer vehohel.')" }],
+  exits: { 0: "each sentence's value printed" },
+});
+
+const texts = cli.parse(process.argv.slice(2)).args.sentence;
 const tables = loadDefaultTables();
 for (const text of texts) {
   const { value, result } = parseOne(text, tables);

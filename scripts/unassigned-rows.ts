@@ -1,23 +1,11 @@
 /**
  * The generated entries of docs/meta/unassigned-reserved.md, from the reservation rows of src/grammar/ (rows with
  * status `open` or `closed`; src/grammar/render-reserved.ts).
- *
- * Run:
- *   npm run unassigned-rows -- --render       each family's blocks under their headings, to tmp/logs/unassigned-rows-render.md
- *   npm run unassigned-rows -- --write        put the blocks on the page, between `<!-- generated:unassigned-rows FAMILY -->`
- *                                             and `<!-- /generated -->`, right after each section's `Source:` line
- *   npm run unassigned-rows -- --check        exit 1 when the page's blocks are stale (or a row has no heading);
- *                                             the default when no flag is given
- *   npm run unassigned-rows -- --taken FORM   the rows whose reject witnesses spell FORM (a word or a whole sentence),
- *                                             one line each (family, id, status, witness, parser's rejection), or
- *                                             "no row rejects it"; exits 0 either way
- *   npm run unassigned-rows -- --help         print this text
- *
- * Prints a summary. Exits 1 on a stale page, a row PLACEMENT does not place, or a heading not on the page.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { expandFiles } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { RESERVED_PAGE, reservedBlocks, takenBy, writeBlocks, type ReservedBlock } from "../src/grammar/render-reserved.js";
@@ -27,24 +15,30 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 const PAGE_PATH = join(REPO_ROOT, "docs/meta", RESERVED_PAGE);
 const RENDER_LOG = ["unassigned-rows-render.md"] as const;
 
-type Args = { render?: true; write?: true; check?: true; taken?: string };
-
-function parseArgs(argv: string[]): Args {
-  const args: Args = {};
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]!;
-    if (a === "--render") args.render = true;
-    else if (a === "--write") args.write = true;
-    else if (a === "--check") args.check = true;
-    else if (a === "--taken") {
-      const value = argv[++i];
-      if (!value) throw new Error("--taken takes a spelling (zragelxezuyel)");
-      args.taken = value;
-    } else throw new Error(`unknown argument ${a}; use --render, --write, --check, --taken FORM`);
-  }
-  if (!args.render && !args.write && !args.check && !args.taken) args.check = true;
-  return args;
-}
+const cli = defineCli({
+  summary:
+    "The generated entries of docs/meta/unassigned-reserved.md, from the reservation rows of src/grammar/ (rows with\n" +
+    "status `open` or `closed`). Prints a summary. With no flag it checks the page, as --check.",
+  flags: {
+    render: { type: "boolean", help: "each family's blocks under their headings, to tmp/logs/unassigned-rows-render.md" },
+    write: {
+      type: "boolean",
+      help: "put the blocks on the page, between `<!-- generated:unassigned-rows FAMILY -->` and `<!-- /generated -->`, right\nafter each section's `Source:` line",
+    },
+    check: { type: "boolean", help: "exit 1 when the page's blocks are stale (or a row has no heading); the default when no flag is given" },
+    taken: {
+      type: "string",
+      value: "FORM",
+      help:
+        "the rows whose reject witnesses spell FORM (a word or a whole sentence, such as zragelxezuyel), one line each\n" +
+        '(family, id, status, witness, parser\'s rejection), or "no row rejects it"; exits 0 either way',
+    },
+  },
+  exits: {
+    0: "the page is current, written, or rendered, or --taken printed",
+    1: ["the page is stale", "a reservation row has no heading (no PLACEMENT places it)"],
+  },
+});
 
 /** The blocks, or undefined (with the unplaced rows printed) when a row has no heading. */
 function blocks(): ReservedBlock[] | undefined {
@@ -92,11 +86,8 @@ function runTaken(form: string): boolean {
 }
 
 function main(): void {
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
-    return;
-  }
-  const args = parseArgs(process.argv.slice(2));
+  const args = cli.parse(process.argv.slice(2)).flags;
+  if (!args.render && !args.write && !args.check && !args.taken) args.check = true;
   let ok = true;
   if (args.render) ok = runRender() && ok;
   if (args.write) ok = runWrite(false) && ok;
