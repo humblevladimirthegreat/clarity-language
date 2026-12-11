@@ -232,6 +232,7 @@ describe("run-queue status", () => {
       spent: { usd: 3.25, unpriced: 1 },
       cloudSafe: false,
       reload: false,
+      global: false,
       skipRetro: false,
       cloudReady: true,
       cloud: null,

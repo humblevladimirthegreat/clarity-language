@@ -25,7 +25,7 @@ import {
   when,
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
-import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
+import { storyMarkList, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, type Stop, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { RunStep, Stage } from "../lib/story-stage.ts";
@@ -61,6 +61,8 @@ type RunnerSlot = {
   parkOn: "story" | "epic" | null;
   /** Whether its front matter sets `"reload": true`. */
   reload: boolean;
+  /** Whether its front matter sets `"global": true`. */
+  global: boolean;
   /** Whether its front matter sets `"skipRetro": true`. */
   skipRetro: boolean;
   /** When it entered its current stage, an ISO time; null when nothing records it. */
@@ -127,6 +129,8 @@ type BacklogStoryView = {
   cloudSafe: boolean;
   /** Whether the story is marked to reload the runner after it merges. */
   reload: boolean;
+  /** Whether the story is marked to run alone, only while `parallel` is 1. */
+  global: boolean;
   /** Whether the story is marked to skip its retro and optimize. */
   skipRetro: boolean;
   /** Ready but for its priority or its epic's, so the cloud launch may take it. */
@@ -498,7 +502,7 @@ function slotCards(status: RunnerStatus): HTMLElement {
 
 /**
  * A card for a story under way: `label` and its id, which opens it, on one line; under them its **Skip retro** and
- * **Stop after** buttons and its `reload` mark; then its epic, its stage badge as the `status` row with how long it has
+ * **Stop after** buttons and its `reload` and `global` marks; then its epic, its stage badge as the `status` row with how long it has
  * been at that stage (`storyCardView`; an `idle` one has no slot, and `running` says whether a runner runs), its park,
  * stop and hold; last, the decisions of the park it waits on, its own or its epic's, to answer there (`parkPanel`).
  */
@@ -506,10 +510,9 @@ function storyCard(slot: RunnerSlot, label: HTMLElement, idle: boolean, running:
   const { stage, rows } = storyCardView(slot, idle, running);
   const card = el("div", `slot${toneClass(stage.tone)}`);
   const [epic, ...rest] = rows.map(([name, parts]): [string, Child | Child[]] => [name, parts.map(cardText)]);
-  const reload = reloadMark(slot);
   card.append(
     el("div", "slot-head", label, storyOpen(slot.id)),
-    ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), reload && markBadge(reload)),
+    ...cardActions(skipRetroButton(slot.id, slot.skipRetro, slot.status), stopAfterButton(slot.id, slot.status), ...storyMarks(slot)),
     fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(slot.since)]], ...rest]),
   );
   if (slot.park) card.append(parkPanel(slot.parkOn === "epic" && slot.epic !== null ? epicTarget(slot.epic) : slot.id, slot.park));
@@ -826,10 +829,9 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return span;
 }
 
-/** A story's `reload` mark as a badge; none for a story without it. */
-function storyMarks(story: { reload: boolean; status: string | null }): HTMLSpanElement[] {
-  const mark = reloadMark(story);
-  return mark ? [markBadge(mark)] : [];
+/** A story's `reload` and `global` marks as badges (`storyMarkList`); none for a story without either. */
+function storyMarks(story: { reload: boolean; global: boolean; status: string | null }): HTMLSpanElement[] {
+  return storyMarkList(story).map(markBadge);
 }
 
 /**
@@ -1139,7 +1141,7 @@ function renderStory(story: StoryView): void {
 }
 
 /**
- * The shown story's actions: its `reload` mark, its cloud button, its **Skip retro** button and its **Stop after**
+ * The shown story's actions: its `reload` and `global` marks, its cloud button, its **Skip retro** button and its **Stop after**
  * button; drawn again
  * with each backlog render, since the backlog holds its state. None for a story not open in the backlog.
  */

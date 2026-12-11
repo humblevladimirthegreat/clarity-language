@@ -17,6 +17,20 @@ export function reloadMark(story: { reload: boolean; status: string | null }): S
 }
 
 /**
+ * The `global` mark for a story whose front matter sets `"global": true`, so the runner starts it only while `parallel`
+ * is 1 and starts no other story beside it; null for a story without the flag, or one already `done`.
+ */
+export function globalMark(story: { global: boolean; status: string | null }): StoryMark | null {
+  if (!story.global || story.status === "done") return null;
+  return { text: "global", title: "Runs alone: starts only while parallel is 1, with nothing else under way" };
+}
+
+/** A story's marks in the order its badges show: `reload`, then `global`. */
+export function storyMarkList(story: { reload: boolean; global: boolean; status: string | null }): StoryMark[] {
+  return [reloadMark(story), globalMark(story)].filter((m): m is StoryMark => m !== null);
+}
+
+/**
  * Whether story `id`'s **Stop after** button shows as pressed: while the settings file's `stopAfter` names it (null
  * settings, a missing or refused file, press nothing).
  */

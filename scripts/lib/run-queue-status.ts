@@ -125,6 +125,8 @@ export type BacklogStoryView = {
   cloudSafe: boolean;
   /** Whether it is marked to reload the runner after it merges (`"reload": true`). */
   reload: boolean;
+  /** Whether it is marked to run alone (`"global": true`), only while `parallel` is 1. */
+  global: boolean;
   /** Whether it is marked to skip its retro and optimize (`"skipRetro": true`). */
   skipRetro: boolean;
   /** Ready but for its priority or its epic's (`cloudReadiness`), so the cloud launch may take it if cloud-safe. */
@@ -191,6 +193,7 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
     spent: costTotal(state.spent ?? []),
     cloudSafe: story.cloud === true,
     reload: story.reload === true,
+    global: story.global === true,
     skipRetro: story.skipRetro === true,
     cloudReady: r.ready || cloudReadiness(backlog, story).ready,
     cloud: cloud === null ? null : cloud.stop !== undefined ? "stopped" : isHeld(cloud) ? "held" : "running",

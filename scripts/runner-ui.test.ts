@@ -34,7 +34,7 @@ import {
 } from "./runner-ui/cloud-view.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
-import { reloadMark, stopAfterBody, stopAfterPressed } from "./runner-ui/story-marks.ts";
+import { globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
 
 type Got = { status: number; type: string; text: string };
 
@@ -1036,6 +1036,16 @@ describe("runner-ui page", () => {
     assert.deepEqual(reloadMark({ reload: true, status: null }), { text: "reload", title: "Reloads the runner after it merges" });
     assert.equal(reloadMark({ reload: false, status: "todo" }), null);
     assert.equal(reloadMark({ reload: true, status: "done" }), null);
+  });
+
+  it("marks an open story flagged global, and no unflagged or done one, after its reload mark", () => {
+    const title = "Runs alone: starts only while parallel is 1, with nothing else under way";
+    assert.deepEqual(globalMark({ global: true, status: "todo" }), { text: "global", title });
+    assert.deepEqual(globalMark({ global: true, status: "running" }), { text: "global", title });
+    assert.equal(globalMark({ global: false, status: "todo" }), null);
+    assert.equal(globalMark({ global: true, status: "done" }), null);
+    assert.deepEqual(storyMarkList({ reload: true, global: true, status: "todo" }).map((m) => m.text), ["reload", "global"]);
+    assert.deepEqual(storyMarkList({ reload: false, global: false, status: "todo" }), []);
   });
 
   it("leaves a missing priority and the status out of a story's block row", () => {
