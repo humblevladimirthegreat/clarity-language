@@ -1869,7 +1869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `60fded129`, `tips-from_simplify-joins-endings-arity.md` #1
+- **Applied:** 2026-12-11, `a24f3242f`, `tips-from_simplify-joins-endings-arity.md` #1
 - **Cause:** OPT-065's `lookup-chain` nudge fires once per session; in `simplify-joins-endings-arity` the P1 owner's nudge fired near call 7, and its two later chains of one-lookup turns (calls 24 to 26 and 33 to 35) cost about 60k weighted tokens with no nudge, where batched they would have cost about 20k
 - **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: allow up to 2 fires per session, the second only after at least 15 more calls, keeping the fire count and call index in the marker; once promoted it goes to the user, since a second fire is outside the *Unattended* envelope (*at most once per agent*)
 - **Expected:** about 40k to 60k weighted tokens per phase whose owner makes more one-lookup chains after its first nudge
