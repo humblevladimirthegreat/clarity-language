@@ -111,7 +111,7 @@ Negation shows why. These two sentences differ by one short word at the end:
 A listener who misses `vul` has heard a complete sentence that says the opposite. MAY is like that too: take `thomam` out of `zazozon thomam vowurol.` *Azozon may be walking*, and what's left is the first sentence, which sounds certain.
 
 ### Voice and certainty {#voice-and-certainty}
-<!-- Agent summary: only the words and the written tone marks carry meaning. Asking = the act word `yel` (`yel zazozon vowurol.`); how firmly you stand behind a claim = the act word's ending, `-l` stand behind, `-m` offer (`yam zazozon vowurol.`); how sure you are = MAY (`zazozon thomam vowurol.`). Pitch carries two things only: each vowel's own pitch, and the `?` mark, which raises a word's whole range. An unwritten rise or fall adds nothing: a statement said with a rising voice is still a statement (`zazozon vowurol.`), and a firm `-l` claim said hesitantly is still firm. Listening: go by the words; a voice that rises at the end is not hedging, a confident voice is not evidence. -->
+<!-- Agent summary: only the words and the written tone marks carry meaning. Asking = the act word `yel` (`yel zazozon vowurol.`); how firmly you stand behind a claim = the act word's ending, `-l` stand behind, `-m` offer (`yam zazozon vowurol.`), the pinned and open ending traits (knowing.md#ending-traits), unlike a `/y/` root word such as the reaction `yemel`, which keeps its root's endings; how sure you are = MAY (`zazozon thomam vowurol.`). Pitch carries two things only: each vowel's own pitch, and the `?` mark, which raises a word's whole range. An unwritten rise or fall adds nothing: a statement said with a rising voice is still a statement (`zazozon vowurol.`), and a firm `-l` claim said hesitantly is still firm. Listening: go by the words; a voice that rises at the end is not hedging, a confident voice is not evidence. -->
 
 In English, how you say a sentence can change what it means: a rise at the end can turn a statement into a question, and a hesitant voice makes a claim sound like a guess. In Ageben, only the words and the written [tone marks](/tone-marks#showing-your-tone) carry meaning. Say this sentence with a rising voice, and it's still a statement:
 
@@ -121,7 +121,7 @@ In English, how you say a sentence can change what it means: a rise at the end c
 >
 > "Azozon walks."
 
-To ask, to offer the claim softly, or to guess, you change the words. A question takes the act word `yel`. How firmly you stand behind a claim is the ending on the [act word](/firm-soft#firm-or-soft-act): with `-l` you stand behind it, and with `-m` you offer it. How sure you are is [MAY](/knowing#may), the stance word that says something could be so:
+To ask, to offer the claim softly, or to guess, you change the words. A question takes the act word `yel`. How firmly you stand behind a claim is the ending on the [act word](/firm-soft#firm-or-soft-act): with `-l` you stand behind it, and with `-m` you offer it. These are the pinned and open [ending traits](/knowing#ending-traits), which a `/y/` word built on a root doesn't take: there the ending is the root's own, as in the [reaction](/speech-moves#interjections-reactions) `yemel`. How sure you are is [MAY](/knowing#may), the stance word that says something could be so:
 
 > `yel zazozon vowurol.`
 >

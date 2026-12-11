@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- proper-names.md
 This page puts the name ending from Beginner on every role letter, for titles, brands, and named events. It then shows how to mean one thing a name applies to (*an iPhone*), the four endings on a country or tradition root, names of several words (a store name or a title), and a given name with a family name.
 
 ### Proper name (`-n`) {#proper-name--n}
-<!-- Agent summary: `-n` on any role letter = the thing that bears that name, not the kind the root describes; the first letter still gives the role. `/z/` `/d/` `/b/` + `-n` = named entity (person, place, titled work, brand, product line); `/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings); `/ɡ/` + `-n` = named style, brand, family or category (`zebahel gazozon.`); `/w/` + `-n` = named scale, grade or criterion on the following adjective; `/h/` + `-n` = named standard, channel or official frame; `/y/` + `-n` always calls (`yalazun.`, a kind as a title `yagayun.`). Handle = one lexicon root + `-n` for an office with a long official title, used like any proper name, first mention included (`zanan vezuyol.` = Anan announces). A brand, product line, work or yearly event = one named thing despite many units, copies or runnings; one of those → `-ln`. -->
+<!-- Agent summary: `-n` on any role letter = the thing that bears that name, not the kind the root describes; the first letter still gives the role. `/z/` `/d/` `/b/` + `-n` = named entity (person, place, titled work, brand, product line); `/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings); `/ɡ/` + `-n` = named style, brand, family or category (`zebahel gazozon.`); `/w/` + `-n` = named scale, grade or criterion on the following adjective; `/h/` + `-n` = named standard, channel or official frame; `/y/` + `-n` always calls (`yalazun.`, a kind as a title `yagayun.`); `-n` is the designated ending trait (knowing.md#ending-traits), `/y/` + `-n` the named exception. Handle = one lexicon root + `-n` for an office with a long official title, used like any proper name, first mention included (`zanan vezuyol.` = Anan announces). A brand, product line, work or yearly event = one named thing despite many units, copies or runnings; one of those → `-ln`. -->
 
 Beginner used `-n` for a person’s or place’s name. You can also mark a title, a brand, or another established name with `-n`, and you can do it on any role letter: a named race as the verb, a named style as the adjective, a named standard as the adverb. The first letter still says the word’s role in the clause; `-n` says you mean the thing that bears that name, not the kind the root describes.
 
@@ -63,6 +63,8 @@ The table shows `-n` on each role letter:
 | `/w/` + `-n` | named scale, grade, or criterion on the following adjective | *spicy* **[Scoville]**, *large* **[King-size]** |
 | `/h/` + `-n` | named standard, channel, or official frame | *according to* **[GAAP]**, *in* **[Q3]** as the named quarter  |
 | `/y/` vocative + `-n` | address this named person, place, or title; on `/y/`, `-n` always calls | `yalazun`; a kind as a title (`yagayun`); titled group (*Team Alpha*) |
+
+On each row `-n` is the [designated](/knowing#ending-traits) ending: it takes the named thing as one unit. `/y/` is the exception, where `-n` makes a [call](/speech-moves#vocative).
 
 On `/z/`, `/d/`, and `/b/`, the name is a named entity: a person or a place as in Beginner, and now also a titled work, a brand, or a product line. On `/ɡ/`, the name is a label for the noun it describes: a style, a brand, a family, or a category that the noun falls under.
 
@@ -122,7 +124,7 @@ row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot
   reject: gazozoln
 -->
 
-English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l`, it brings a new thing into the conversation, and the `n` says which name it falls under. (cue: `l` first mention, then `n` name)
+English *an iPhone*, *a copy of the Odyssey*, and *someone named Azozon* each mean one thing the name applies to, not the named thing itself. End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section). Like `-l` on the [content scale](/word-endings#named-n-beginner), it brings a new thing into the conversation, and the `n`, the [designated](/knowing#ending-traits) ending, says which name it falls under. (cue: `l` first mention, then `n` name)
 
 Watch the ending of the second word. With `-n`, Alazun sees the named one:
 
@@ -198,15 +200,15 @@ On `/y/`, an `-ln` word [calls](/speech-moves#vocative) one bearer of the name, 
 **Compare with:** two words look close to `dazozoln` and mean something else. `gazozon` after a noun puts that noun in the brand (`zebahel gazozon` *the bed is an Azozon*), so you still say the noun; `dazozoln` is the bed by itself. `-l` on the root is the root’s own sense: `dazozol` is *a swan*.
 
 ### Countries and traditions {#countries-traditions}
-<!-- Agent summary: a country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each. `-n` = the named whole (`azabanan` Japan; Christianity); `-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian); `-l` = its flag or symbol (`dazabanal` a Japanese flag; `dugugel` a crucifix); `-ln` = one thing that bears the name (`dazabanaln`, a ship named Japan). A nationality is no special case: a person, quality or thing from that people → `-m` (`zazozon gazabanam.`); `-n` on `/ɡ/` = a named label instead (style, brand, family name), so `zazozon gazabanan.` is not *Azozon is Japanese*. -->
+<!-- Agent summary: country and tradition roots are a lexicon class read on the content scale (word-endings.md#named-n-beginner): the published concrete sense is the symbol, the abstract sense belonging to its people; `-n` and `-ln` are the ordinary name endings. A country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each. `-n` = the named whole (`azabanan` Japan; Christianity); `-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian); `-l` = its flag or symbol (`dazabanal` a Japanese flag; `dugugel` a crucifix); `-ln` = one thing that bears the name (`dazabanaln`, a ship named Japan). A nationality is no special case: a person, quality or thing from that people → `-m` (`zazozon gazabanam.`); `-n` on `/ɡ/` = a named label instead (style, brand, family name), so `zazozon gazabanan.` is not *Azozon is Japanese*. -->
 
-English uses separate words for a country, its people, and its flag (*Japan*, *Japanese*, *a Japanese flag*). In Ageben a country root or a tradition root takes all four endings, each with one job, so one root covers the country, its people, and its flag:
+English uses separate words for a country, its people, and its flag (*Japan*, *Japanese*, *a Japanese flag*). In Ageben one root covers all three, read on the ordinary [content scale](/word-endings#named-n-beginner). Country roots and tradition roots are a class of the lexicon: each one's published concrete sense is its symbol, a flag or a crucifix, and its published abstract sense is belonging to its people. So `-l` gives the symbol and `-m` belonging to its people, and `-n` and `-ln` stay the usual name endings:
 
 | Ending | Country (`azabana`) | Tradition (`uguge`) |
 |--------|-------------------|---------------------|
-| `-n` | the country as a named place: *Japan* | the tradition as a named whole: *Christianity* |
-| `-m` | belonging to its people: *Japanese* | belonging to its people: *Christian* |
 | `-l` | its flag: *a Japanese flag* | its symbol: *a crucifix* |
+| `-m` | belonging to its people: *Japanese* | belonging to its people: *Christian* |
+| `-n` | the country as a named place: *Japan* | the tradition as a named whole: *Christianity* |
 | `-ln` | one thing that bears the name (*a ship named Japan*) | one thing that bears the name |
 
 Here is the country root as the thing Azozon sees, with three of the endings. Watch the end of the second word:

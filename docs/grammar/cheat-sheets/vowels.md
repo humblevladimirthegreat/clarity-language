@@ -67,6 +67,7 @@ These families fit their series loosely. Each has either a bridge (a memory aid 
 | [Pointer vowels](/pronouns#role-pointers) | `a` the other one, `o` this sentence, `e` latest, `u` unsaid: not ordered by distance, so not the size series. On the join series they read *add another*, *own*, *pick the one*, *not said*. | B |
 | [Extra-noun hooks](/hooks#extra-noun) | `al` *in* and `ul` *from* bridge from the join series as included and taken out; `el` *at* as the join's one point; `ol` *for* as ranked first, meant for. | B |
 | [Extra-noun stacks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) | `ual` not in → *out of*, `uol` not for → *against*, `uel` not stopping at → *through*; `oel` for + at → *toward*, `ael` in + at → *on*, `aol` in + for → *using*. | B |
+| [Stacked reach](/label-seams#reach-stacks) | `thua`, `thue`, `thuo`: a pair with `u` first follows the stack rule, not the size series, so its `u` inverts the other vowel (*everything but*) instead of naming the narrowest reach. | I |
 | [Range](/ranges#ranges) `uol` | *strictly between*: the reading left over, one cell to learn by heart. | I |
 | [Sake stance middle](/for-a-sake) | `tho` motive and `the` prescription: the ends fit the size series (`tha` met, `thu` unmet), and the middle two are not clearly ordered. | I |
 

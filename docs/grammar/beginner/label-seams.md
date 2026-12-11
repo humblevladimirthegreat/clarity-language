@@ -109,7 +109,7 @@ The place where the reach vowel goes is the **label-reach slot**. On most words 
 Learn the four in the table's order: `tha` is the widest claim, and each row under it covers less. The parts below show each vowel in a sentence, from the narrowest up.
 
 <a id="size-series"></a>
-That order is the **size series**: `a` is the widest or the most, then `o`, then `e`, and `u` is the narrowest or none. The reach vowels follow it, and you've already met it in two other places. A root's [middle vowel](root-tails.md#root-tails) goes from about your size or bigger at `a` down to nothing you could measure at `u`. A [sake word](sakes.md#word-shape), a word that names something good for a person, goes from `tha`, where the sake is met, to `thu`, where it's unmet. Later you'll meet the same order in how long a talk you're asking for and in what you can do.
+That order is the **size series**: `a` is the widest or the most, then `o`, then `e`, and `u` is the narrowest or none, the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings. The reach vowels follow it, and you've already met it in two other places. A root's [middle vowel](root-tails.md#root-tails) goes from about your size or bigger at `a` down to nothing you could measure at `u`. A [sake word](sakes.md#word-shape), a word that names something good for a person, goes from `tha`, where the sake is met, to `thu`, where it's unmet. Later you'll meet the same order in how long a talk you're asking for and in what you can do.
 
 Where can a reach vowel go? Mid-word `th` with a reach vowel goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, and `/h/`, on a content root. Three kinds of word are different:
 
@@ -298,7 +298,7 @@ row role.scope.uo | word | allowed
   accept: zazozon gwuozeduyol.
 -->
 
-The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. A pair with `u` first inverts the other vowel, as a join's *everything but* does; any other pair combines its two vowels the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*). So don't read a pair as one reach followed by another.
+The four reach vowels also combine in pairs. They're the pairs used by [joins](joins.md), the words that close a list, and by [hooks](hooks.md#extra-noun), the words that do a preposition's work. Pairs follow the [stack rule](joins.md#join-series), not the size series: a pair with `u` first inverts the other vowel, as a join's *everything but* does, so a `u` that comes first doesn't mean the narrowest; any other pair combines its two vowels the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*). So don't read a pair as one reach followed by another.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English | Cue |

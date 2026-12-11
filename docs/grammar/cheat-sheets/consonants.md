@@ -65,12 +65,12 @@ On a grammar word, such as a stance word, a pointer or a pronoun, each ending br
 
 | Trait | Ending | What it predicts | Example | Stage |
 |-------|--------|------------------|---------|-------|
-| [pinned](/knowing#ending-traits) | `-l` | fixed and exact: the settled end on a [stance word](/knowing#settled-to-passing), [a new one](/pronouns#a-new-one) on a pointer; later also a closed list, lasting, binding | `thomal` *may, I'll find out*, `dwudel` *one* (a new one) | B |
-| [open](/knowing#ending-traits) | `-m` | loose: the middle, approximate, maybe more; the one to say [when unsure](/knowing#when-unsure) | `thomam` *may, we'll see* | B |
+| [pinned](/knowing#ending-traits) | `-l` | fixed and exact: the settled end on a [stance word](/knowing#settled-to-passing), [a new one](/pronouns#a-new-one) on a pointer; later also a closed list, lasting, binding | `thomal` *may, I'll find out*, `dwudel` *one* (a new one), [`gorel`](/label-reach#identity-endings) *is the same as* | B |
+| [open](/knowing#ending-traits) | `-m` | loose: the middle, approximate, maybe more; the one to say [when unsure](/knowing#when-unsure) | `thomam` *may, we'll see*, [`gorem`](/label-reach#identity-endings) *is basically the same as* | B–I |
 | [displaced](/knowing#ending-traits), on a stance or act word | `-r` | held only for now: the passing end of the [settled-to-passing scale](/knowing#settled-to-passing) | `thomar` *may, who knows* | B |
 | [displaced](/knowing#ending-traits), on a word that refers | `-r` | the content is not in this word: said earlier ([resume](/pronouns#resume-r)) or left unsaid ([role pointer](/pronouns#role-pointers)) | `zodozer` *the dog* (again), `zwuzur` *whoever did it* | B |
 | [designated](/knowing#ending-traits) | `-n` | one fixed individual or a structure taken as one unit: a [name](/word-endings#named-n-beginner) or [title](/proper-names#titled-phrases); a [special](/pronouns#special-pronouns), [generic](/pronouns#generic-pronoun) or [topic](/topic#topic-pronoun) pronoun; a [stand-in](/stand-in-roles#speech-act-verbs)'s kind of content; a join made a [list verb](/list-verbs#list-verbs) or a [join-relation](/join-relations#join-relations) | `zazozon` *Azozon*, `zuwen` *I*, `zeyen` *one*, `zalen` *the topic*, `darn` *a statement*, `van` *include*, `gan` *including* | B–A |
-| [content scale](/word-endings), not a trait | `-l` / `-m` / `-n` | on an ordinary content word, which lexicon reading: concrete, published abstract, or a name | `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon* | B |
+| [content scale](/word-endings), not a trait | `-l` / `-m` / `-n` | on an ordinary content word, which lexicon reading: concrete, published abstract, or a name; on a [country or tradition root](/proper-names#countries-traditions) the concrete sense is its symbol and the abstract belonging to its people | `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*; `dazabanal` *a Japanese flag*, `gazabanam` *Japanese* | B–I |
 
 <PageBreak />
 
