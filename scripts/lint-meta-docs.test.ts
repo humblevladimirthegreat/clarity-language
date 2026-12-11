@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
@@ -191,11 +193,28 @@ describe("the command", () => {
     assert.equal(RULES.length, 20);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
-    // No spec is read: running every script's --help=json belongs to the lint, not to this test.
-    const ctx: LintContext = { root: REPO_ROOT, pages: loadMetaPages(REPO_ROOT), specs: () => new Map() };
-    for (const rule of RULES) {
-      const other = rule.run(ctx).find((finding) => finding.rule !== rule.rule);
-      assert.equal(other, undefined, `${rule.rule} gave a finding of ${other?.rule}`);
+    // No spec is read: running every script's --help=json belongs to the lint, not to this test. The repo's own
+    // pages run against a near-empty git root, so the rules that scan the tree read a few files, not all of src/,
+    // and the rules that check pages against it (paths, identifiers) find plenty to stamp.
+    const root = mkdtempSync(join(tmpdir(), "lint-meta-docs-"));
+    try {
+      mkdirSync(join(root, "scripts/lib"), { recursive: true });
+      const records = ["meta-docs-sizes.json", "meta-docs-task-sizes.json", "meta-docs-agent-caps.json"].map((name) => `scripts/lib/${name}`);
+      for (const file of ["package.json", ...records]) copyFileSync(join(REPO_ROOT, file), join(root, file));
+      writeFileSync(join(root, "scripts/a.ts"), "// see docs/meta/glosses.md#nope\nexport const A = 1;\n");
+      execFileSync("git", ["init", "-q"], { cwd: root });
+      execFileSync("git", ["add", "."], { cwd: root });
+      const ctx: LintContext = { root, pages: loadMetaPages(REPO_ROOT), specs: () => new Map() };
+      const fired = new Set<string>();
+      for (const rule of RULES) {
+        const findings = rule.run(ctx);
+        const other = findings.find((finding) => finding.rule !== rule.rule);
+        assert.equal(other, undefined, `${rule.rule} gave a finding of ${other?.rule}`);
+        if (findings.length > 0) fired.add(rule.rule);
+      }
+      for (const rule of ["paths", "identifiers", "code-cites"]) assert.ok(fired.has(rule), `${rule} found nothing in the fixture root`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
   it("prints OK with its count of warnings and exits 0 with no failing finding", () => {
