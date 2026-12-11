@@ -195,6 +195,7 @@ const WHOLE_SITE = [
   "scripts/peel-band.ts",
   "scripts/peel-headings.ts",
   "scripts/plan-units.ts",
+  "scripts/publish-docs-extras.mjs",
   "scripts/regloss-docs.ts",
   "scripts/rename-language.ts",
   "scripts/retarget-id.ts",

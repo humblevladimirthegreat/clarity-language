@@ -1,13 +1,13 @@
 /**
  * Fail when Chromium's print PDF inserts a page that `<PageBreak />` did not
  * ask for, or splits a table. Not part of `npm test` or `npm run build`.
- * Flags: USAGE below (`npm run lint:cheat-sheet-print -- --help`).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { cheatSheetSidebar, cheatSheetSlug } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import {
   findingsFor,
@@ -35,58 +35,69 @@ type Options = {
   port: number;
 };
 
-function parseArgs(argv: string[]): Options {
-  const options: Options = { all: false, only: [], calibrate: false, report: false, json: false, url: null, port: 4173 };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--all") options.all = true;
-    else if (arg === "--calibrate") options.calibrate = true;
-    else if (arg === "--report") options.report = true;
-    else if (arg === "--json") options.json = true;
-    else if (arg === "--only") {
-      const value = argv[++i];
-      if (!value) throw new Error("--only needs a sheet id (consonants, claritish, …)");
-      options.only.push(value);
-    } else if (arg === "--url") {
-      const value = argv[++i];
-      if (!value) throw new Error("--url needs a grammar-site origin, e.g. http://127.0.0.1:5173/grammar");
-      options.url = value.replace(/\/$/, "");
-    } else if (arg === "--port") {
-      const value = argv[++i];
-      const port = Number(value);
-      if (!Number.isInteger(port) || port <= 0) throw new Error("--port needs a positive integer");
-      options.port = port;
-    } else if (arg.startsWith("-")) {
-      throw new Error(`Unknown argument: ${arg}`);
-    } else {
-      options.only.push(arg);
-    }
-  }
-  return options;
+/** Whether `id` names a sheet, else what was wanted. */
+function sheetId(id: string): true | string {
+  const ids = allSheets().map((sheet) => sheet.id);
+  return ids.includes(id) || `a sheet id (${ids.join(", ")})`;
 }
 
-const USAGE = `Usage: npm run lint:cheat-sheet-print -- [options] [ID…]
+const cli = defineCli({
+  summary: [
+    "Prints Chromium's PDF of the cheat sheets and fails on a page break that <PageBreak /> did not ask for,",
+    "or a split table. Needs Playwright's Chromium once: npx playwright install --with-deps chromium",
+    "",
+    "Examples:",
+    "  npm run lint:cheat-sheet-print",
+    "  npm run lint:cheat-sheet-print -- --only consonants --calibrate",
+    "  npm run lint:cheat-sheet-print -- --url http://127.0.0.1:5173/grammar",
+    "  npm run -s lint:cheat-sheet-print -- --only consonants --report --json > tmp/scratch/consonants-print.json",
+  ].join("\n"),
+  flags: {
+    only: {
+      type: "string",
+      value: "ID",
+      multiple: true,
+      check: sheetId,
+      help: "one sheet (a bare ID does the same); IDs are sidebar slugs or claritish",
+    },
+    all: { type: "boolean", help: "same as no sheet named: every grammar sheet plus Claritish (kept for older commands)" },
+    calibrate: { type: "boolean", help: "also write each sheet's PDF to tmp/out/cheat-sheet-print/ID.pdf (scratch: never commit them)" },
+    report: { type: "boolean", help: "print the report even when clean; exit 0 even with findings" },
+    json: {
+      type: "boolean",
+      help: "print the report as JSON: per sheet, each page slice's and each table's height\nin px, and the findings (save it to a file with --report and query that)",
+    },
+    url: { type: "string", value: "ORIGIN", help: "use a running VitePress server (…/grammar); default: start one" },
+    port: {
+      type: "string",
+      value: "N",
+      default: "4173",
+      check: (value) => /^[1-9]\d*$/.test(value) || "a positive integer",
+      help: "dev-server port when the script starts one",
+    },
+  },
+  args: [{ name: "ID", optional: true, variadic: true, check: sheetId, help: "the sheets to print (default: every grammar sheet plus Claritish)" }],
+  exits: {
+    0: ["no sheet has an unexpected page break or split table", "--report ran"],
+    1: [
+      "a sheet has an unexpected page break or split table (unless --report)",
+      "playwright is not installed, or Chromium or the dev server failed",
+    ],
+  },
+});
 
-  (no args)     every grammar sheet plus Claritish
-  --only ID     one sheet (repeatable; a bare ID does the same); IDs are sidebar slugs or claritish
-  --all         same as no args (kept for older commands)
-  --calibrate   also write each sheet's PDF to tmp/out/cheat-sheet-print/ID.pdf (scratch: never commit them)
-  --report      print the report even when clean; exit 0 even with findings
-  --json        print the report as JSON: per sheet, each page slice's and each table's height
-                in px, and the findings (save it to a file with --report and query that)
-  --url ORIGIN  use a running VitePress server (…/grammar); default: start one
-  --port N      dev-server port when the script starts one (default 4173)
-  --help, -h    print this text
-
-Exits 1 when a sheet has an unexpected page break or split table (unless --report).
-Needs Playwright's Chromium once: npx playwright install chromium
-
-Examples:
-  npm run lint:cheat-sheet-print
-  npm run lint:cheat-sheet-print -- --only consonants --calibrate
-  npm run lint:cheat-sheet-print -- --url http://127.0.0.1:5173/grammar
-  npm run -s lint:cheat-sheet-print -- --only consonants --report --json > tmp/scratch/consonants-print.json
-`;
+function readOptions(argv: string[]): Options {
+  const { flags, args } = cli.parse(argv);
+  return {
+    all: flags.all,
+    only: [...flags.only, ...args.ID],
+    calibrate: flags.calibrate,
+    report: flags.report,
+    json: flags.json,
+    url: flags.url === undefined ? null : flags.url.replace(/\/$/, ""),
+    port: Number(flags.port),
+  };
+}
 
 function allSheets(): Sheet[] {
   const grammar = cheatSheetSidebar.map((row) => {
@@ -342,18 +353,14 @@ function printReport(reports: SheetReport[]): void {
 }
 
 async function main(): Promise<void> {
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    console.log(USAGE);
-    return;
-  }
-  const options = parseArgs(process.argv.slice(2));
+  const options = readOptions(process.argv.slice(2));
   const sheets = selectedSheets(options);
 
   let chromium: typeof import("playwright").chromium;
   try {
     ({ chromium } = await import("playwright"));
   } catch {
-    throw new Error("playwright is not installed; run npm install and npx playwright install chromium");
+    throw new Error("playwright is not installed; run npm install and npx playwright install --with-deps chromium");
   }
 
   const reports: SheetReport[] = [];

@@ -1,8 +1,10 @@
-// Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks).
-// What it checks, its arguments and flags: USAGE below, which `--help` prints.
+// Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks): exact rules fail,
+// and heuristic rules fail when a page's warning count for a rule rises above the baseline (the ratchet).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { defineCli } from "../src/define-cli.mjs";
 import {
   compareWarningBaseline,
   formatWarningBaseline,
@@ -15,21 +17,34 @@ import {
   type WarningCounts,
 } from "../src/lint/prose-style.js";
 
-const USAGE = `Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks).
-Exact rules fail. Heuristic rules print one \`warning:\` count each, and fail when a page's count
-for a rule rises above src/lint/prose-style-baseline.json (the ratchet).
-
-Usage: npm run lint:prose -- [--report] [--update-baseline] [paths under docs/grammar/…]
-  paths              grammar pages only (default: every page under docs/grammar/); a path outside
-                     docs/grammar/, or one that does not exist, exits 2 before any rule runs
-  --report           list every heuristic warning with file:line (default: one count per rule)
-  --update-baseline  write the current warning counts to the baseline (only the given pages, if any)
-                     instead of comparing against it
-  --help, -h         print this help and exit`;
-if (process.argv.slice(2).some((a) => a === "--help" || a === "-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
+const cli = defineCli({
+  summary:
+    "Wording checks on learner-facing grammar pages (docs/meta/doc-style.md#what-the-build-checks).\n" +
+    "Exact rules fail. Heuristic rules print one `warning:` count each, and fail when a page's count\n" +
+    "for a rule rises above src/lint/prose-style-baseline.json (the ratchet).",
+  flags: {
+    report: { type: "boolean", help: "list every heuristic warning with file:line (default: one count per rule)" },
+    "update-baseline": {
+      type: "boolean",
+      help: "write the current warning counts to the baseline (only the given pages, if any)\ninstead of comparing against it",
+    },
+  },
+  args: [
+    {
+      name: "page",
+      optional: true,
+      variadic: true,
+      path: true,
+      help: "grammar pages only (default: every page under docs/grammar/)",
+    },
+  ],
+  exits: {
+    0: "no exact-rule issue and no warning count above the baseline (or the baseline written)",
+    1: ["an exact rule failed", "a page's warning count for a rule rose above the baseline"],
+    2: ["a bad argument (one line on stderr says which)", "a page outside docs/grammar/", "a page that does not exist"],
+  },
+});
+const { flags, args } = cli.parse(process.argv.slice(2));
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const grammarDir = join(root, "docs", "grammar");
@@ -44,22 +59,14 @@ function markdownFiles(dir: string): string[] {
   });
 }
 
-const args = process.argv.slice(2);
-const report = args.includes("--report");
-const update = args.includes("--update-baseline");
-const pathArgs = args.filter((arg) => !arg.startsWith("--"));
-for (const arg of pathArgs) {
-  const rel = relative(grammarDir, resolve(arg));
-  if (!rel || rel.startsWith("..") || isAbsolute(rel)) {
-    console.error(`lint:prose checks grammar pages only: ${arg}`);
-    process.exit(2);
-  }
-  if (!existsSync(arg)) {
-    console.error(`lint:prose: no such page: ${arg}`);
-    process.exit(2);
-  }
+const report = flags.report;
+const update = flags["update-baseline"];
+for (const path of args.page) {
+  const rel = relative(grammarDir, path);
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) cli.refuse(`grammar pages only, not ${relative(root, path)}`);
+  if (!existsSync(path)) cli.refuse(`no such page: ${relative(root, path)}`);
 }
-const paths = pathArgs.map((arg) => resolve(arg));
+const paths = args.page;
 const files = (paths.length ? paths : markdownFiles(grammarDir)).sort();
 
 type Found = ProseIssue & { file: string; page: string };

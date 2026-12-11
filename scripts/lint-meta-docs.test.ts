@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { CliRefusal } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { LINE_WIDTH } from "./lib/build-output.ts";
 import { isMetaPage, loadMetaPages, metaPageFiles, RECORD_FILES } from "./lib/meta-docs-pages.ts";
@@ -22,7 +23,8 @@ import {
   lint,
   type LintContext,
   type MetaRule,
-  parseArgs,
+  cli,
+  readOptions,
   REFERENCE_RULES,
   reportSummary,
   RULES,
@@ -58,7 +60,7 @@ const HISTORY = fakeRule("history", "content", "see");
 const ANCHOR = fakeRule("anchor-on-heading", "shape", "one");
 const REFS: MetaRule[] = [IDENTIFIERS, PATHS];
 const LISTS: MetaRule[] = [...REFS, HISTORY];
-const options = (...argv: string[]) => parseArgs(argv, "/repo", "/repo");
+const options = (...argv: string[]) => readOptions(argv, { cwd: "/repo", env: {} }, "/repo");
 
 describe("the scanned pages", () => {
   const files = metaPageFiles(REPO_ROOT);
@@ -284,12 +286,9 @@ describe("the command", () => {
       "scripts/x.ts: references 1, shape 0, tasks 0, content 0",
     ]);
   });
-  it("--help states each flag, each group and the three record files, and runs no rule", () => {
-    const result = lint(options("--help"), CTX, LISTS);
-    assert.equal(result.exitCode, 0);
-    assert.deepEqual(result.err, []);
-    const text = result.out.join("\n");
-    for (const flag of ["FILE…", "--rule NAME", "--report", "--record", "--tasks", "--help", "references", "shape", "tasks ", "content", "warning: "]) assert.ok(text.includes(flag), flag);
+  it("the help states each flag, each group and the three record files", () => {
+    const text = cli.help();
+    for (const flag of ["<FILE>…", "--rule NAME", "--report", "--record", "--tasks", "--help", "references", "shape", "tasks ", "content", "warning: "]) assert.ok(text.includes(flag), flag);
     for (const file of ["scripts/lib/meta-docs-sizes.json", "scripts/lib/meta-docs-agent-caps.json", "scripts/lib/meta-docs-task-sizes.json", "tmp/logs/meta-docs-report.txt"]) assert.ok(text.includes(file), file);
   });
 });
@@ -442,33 +441,33 @@ describe("the tasks group", () => {
   });
 });
 
-describe("parseArgs", () => {
-  it("reads the flags, and files from the repo root or the current folder", () => {
-    assert.deepEqual(parseArgs([], "/repo", "/repo"), { help: false, report: false, record: false, tasks: false, files: [] });
-    assert.deepEqual(parseArgs(["--report", "--rule", "paths", "AGENTS.md", "./docs/meta/solver.md"], "/repo", "/repo"), {
-      help: false,
+describe("readOptions", () => {
+  const read = (argv: string[], cwd = "/repo") => readOptions(argv, { cwd, env: {} }, "/repo");
+  it("reads the flags, and files from the current folder as paths from the repo root", () => {
+    assert.deepEqual(read([]), { report: false, record: false, tasks: false, files: [] });
+    assert.deepEqual(read(["--report", "--rule", "paths", "AGENTS.md", "./docs/meta/solver.md"]), {
       report: true,
       record: false,
       tasks: false,
       rule: "paths",
       files: ["AGENTS.md", "docs/meta/solver.md"],
     });
-    assert.deepEqual(parseArgs(["solver.md", "/repo/AGENTS.md"], "/repo/docs/meta", "/repo").files, ["docs/meta/solver.md", "AGENTS.md"]);
-    assert.equal(parseArgs(["-h"], "/repo", "/repo").help, true);
-    assert.deepEqual(parseArgs(["--record", "docs/meta/solver.md"], "/repo", "/repo"), { help: false, report: false, record: true, tasks: false, files: ["docs/meta/solver.md"] });
+    assert.deepEqual(read(["solver.md", "/repo/AGENTS.md"], "/repo/docs/meta").files, ["docs/meta/solver.md", "AGENTS.md"]);
+    assert.deepEqual(readOptions(["solver.md"], { cwd: "/elsewhere", env: { INIT_CWD: "/repo/docs/meta" } }, "/repo").files, ["docs/meta/solver.md"]);
+    assert.deepEqual(read(["--record", "docs/meta/solver.md"]), { report: false, record: true, tasks: false, files: ["docs/meta/solver.md"] });
   });
-  it("throws on an unknown flag, on --rule with no name, and on --record with --report or --rule", () => {
-    assert.throws(() => parseArgs(["--fix"], "/repo", "/repo"), /Unknown flag: --fix/);
-    assert.throws(() => parseArgs(["--rule"], "/repo", "/repo"), /--rule needs a rule name/);
-    assert.throws(() => parseArgs(["--rule", "--report"], "/repo", "/repo"), /--rule needs a rule name/);
-    assert.throws(() => parseArgs(["--record", "--report"], "/repo", "/repo"), /--record takes no --report and no --rule/);
-    assert.throws(() => parseArgs(["--record", "--rule", "paths"], "/repo", "/repo"), /--record takes no --report and no --rule/);
+  it("refuses an unknown flag, --rule with no name, and --record with --report or --rule", () => {
+    assert.throws(() => read(["--fix"]), CliRefusal);
+    assert.throws(() => read(["--rule"]), /--rule needs a value/);
+    assert.throws(() => read(["--rule", "--report"]), /--rule needs a value/);
+    assert.throws(() => read(["--record", "--report"]), /--record takes no --report and no --rule/);
+    assert.throws(() => read(["--record", "--rule", "paths"]), /--record takes no --report and no --rule/);
   });
   it("reads --tasks, and refuses it beside --record, --report or --rule", () => {
-    assert.deepEqual(parseArgs(["--tasks", "docs/meta/solver.md"], "/repo", "/repo"), { help: false, report: false, record: false, tasks: true, files: ["docs/meta/solver.md"] });
+    assert.deepEqual(read(["--tasks", "docs/meta/solver.md"]), { report: false, record: false, tasks: true, files: ["docs/meta/solver.md"] });
     for (const other of [["--record"], ["--report"], ["--rule", "paths"]]) {
-      assert.throws(() => parseArgs(["--tasks", ...other], "/repo", "/repo"), /--tasks takes no --record, no --report and no --rule/);
-      assert.throws(() => parseArgs([...other, "--tasks"], "/repo", "/repo"), /--tasks takes no --record, no --report and no --rule/);
+      assert.throws(() => read(["--tasks", ...other]), /--tasks takes no --record, no --report and no --rule/);
+      assert.throws(() => read([...other, "--tasks"]), /--tasks takes no --record, no --report and no --rule/);
     }
   });
 });

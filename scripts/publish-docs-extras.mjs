@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * After VitePress writes dist/grammar/, add Amplify publish extras:
+ * The published site: VitePress builds dist/grammar/, then this adds the Amplify publish extras:
  * root index (home vs 404), copy of 404.html, stubs for pageMoves, and the
  * plain-Markdown copies for AI agents (llms.txt, llms-full.txt, per-page .md), and the
  * parser bundle agents can run (tools/ageben.mjs), and the flashcard packs: Claritish
@@ -23,13 +23,30 @@ import { llmsFiles } from './lib/llms-txt.ts'
 import { claritishLessons, lessonPages, levelReviewPages } from '../docs/grammar/.vitepress/lib/reading-order.ts'
 import { AGEBEN_APKG_PATHS } from '../docs/grammar/.vitepress/lib/flashcards.data.ts'
 import { CLARITISH_APKG_PATH } from '../docs/grammar/.vitepress/lib/claritish-flashcards.data.ts'
+import { defineCli } from '../src/define-cli.mjs'
 import { claritishPackJson, loadClaritishPack } from '../src/flashcards-claritish.ts'
 import { buildNotes, loadFlashcardInputs, packJson as agebenPackJson } from '../src/flashcards.ts'
 import { buildPack, noteCards } from '../src/flashcards-packs.ts'
+import { GRAMMAR_DIR } from '../src/repo-paths.ts'
 import { tmpPath } from '../src/tmp-paths.ts'
+
+defineCli({
+  summary:
+    'Builds the published site into dist/: runs VitePress on the grammar site, then adds the Amplify extras\n' +
+    '(root index, 404 copy, page-move stubs, redirects, llms.txt and the Markdown copies, the agent parser\n' +
+    'bundle) and packages the Claritish and Ageben flashcard packs with .venv/bin/python.',
+  exits: {
+    0: 'the site built and packaged',
+    1: ['vitepress build failed (with its own exit code)', 'no .venv/bin/python', 'packaging a flashcard pack failed'],
+  },
+}).parse(process.argv.slice(2))
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DIST = join(ROOT, 'dist')
+
+// VitePress writes dist/grammar/; a failed build fails the script with its exit code.
+const vitepress = spawnSync(join(ROOT, 'node_modules', '.bin', 'vitepress'), ['build', GRAMMAR_DIR], { cwd: ROOT, stdio: 'inherit' })
+if (vitepress.status !== 0) process.exit(vitepress.status ?? 1)
 
 const map = loadSiteRedirects()
 mkdirSync(DIST, { recursive: true })

@@ -5,13 +5,14 @@
  * one of four groups. A finding of the references, the shape or the tasks group fails the lint, and so does a content
  * finding on `AGENTS.md` or an agent definition ({@link failsBuild}); a content finding on any other page is a warning.
  * Each finding prints as `file:line: rule: span`, which `npm run verify` and the build footer read as a path line. The
- * shape group reads two record files: the size records, which `--record` writes, and the agent caps, which no command
- * writes. The tasks group reads the task size records, which `--record` writes too.
+ * shape group reads two record files: the size records, which the lint's record mode writes, and the agent caps, which
+ * no command writes. The tasks group reads the task size records, which the record mode writes too.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
@@ -230,40 +231,57 @@ export const FIX_LINES: Record<RuleGroup, string> = {
 };
 const REPORT_NAME = "meta-docs-report.txt";
 
-const USAGE = [
-  "Usage: npm run lint:meta-docs -- [--report | --record | --tasks] [--rule NAME] [FILE…]",
-  "",
-  "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
-  "Prints one line per finding, `file:line: rule: span`. The four groups of rules:",
-  "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
-  "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
-  `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
-  `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
-  `              agent definition, to ${CAPS_FILE}`,
-  "  tasks       task-names, tag-targets, tag-shape, task-size, procedure-calls: a finding fails. The first four read the",
-  `              pages whose sections carry a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each`,
-  `              task's load are held to ${TASK_SIZES_FILE} (pages: page to (core) and each task to`,
-  "              tokens). procedure-calls reads every page: each `npm run -s procedure -- …` call in a code span or a fenced",
-  "              block names a page, and tasks or ids, that exist; a call with a placeholder or a flag is skipped",
-  "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
-  "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
-  "",
-  "  FILE…        keep only the findings in these files (paths from the repo root or from the current folder)",
-  "  --rule NAME  run one rule only",
-  `  --report     print one line per page with its count per group, write every finding to ${tmpRel("logs", REPORT_NAME)}, and exit 0 whatever is found`,
-  `  --record     set the files record of each FILE (of every page no cap holds, when none is named) to its tokens times 1.1,`,
-  `               rounded up to the next 50; drop the files entries of pages not scanned; lower each sections entry to its`,
-  `               count and drop one gone or under the cap. It writes ${SIZES_FILE}, never adds or raises a sections entry,`,
-  `               and never writes ${CAPS_FILE}. It also sets, in ${TASK_SIZES_FILE}, the records of the core`,
-  "               and of each task of each tagged FILE (of every tagged page, when none is named) the same way, and drops",
-  "               there a record for a page that is not tagged or a task that is gone",
-  "  --tasks      print, for each tagged page (each tagged FILE, when any is named), its size, its core's size and each task's load,",
-  "               each with its share of the page, and exit 0; no rule runs",
-  "  --help, -h   print this text",
-];
+export const cli = defineCli({
+  summary: [
+    "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
+    "Prints one line per finding, `file:line: rule: span`. The four groups of rules:",
+    "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
+    "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
+    `  shape       anchor-on-heading, section-size, file-size: a finding fails. The sizes are held to ${SIZES_FILE}`,
+    `              (files: page to tokens; sections: page to heading to tokens) and, for AGENTS.md and each`,
+    `              agent definition, to ${CAPS_FILE}`,
+    "  tasks       task-names, tag-targets, tag-shape, task-size, procedure-calls: a finding fails. The first four read the",
+    `              pages whose sections carry a \`when:\` tag: each tag's tasks, scripts and globs exist, and the core and each`,
+    `              task's load are held to ${TASK_SIZES_FILE} (pages: page to (core) and each task to`,
+    "              tokens). procedure-calls reads every page: each `npm run -s procedure -- …` call in a code span or a fenced",
+    "              block names a page, and tasks or ids, that exist; a call with a placeholder or a flag is skipped",
+    "  content     history, tool-output, restated: a finding fails on AGENTS.md and .claude/agents/, and on any other",
+    "              page prints to stdout as `warning: ` plus its line and leaves the exit code alone",
+  ].join("\n"),
+  flags: {
+    rule: { type: "string", value: "NAME", help: "run one rule only" },
+    report: {
+      type: "boolean",
+      help: `print one line per page with its count per group, write every finding to ${tmpRel("logs", REPORT_NAME)}, and exit 0 whatever is found`,
+    },
+    record: {
+      type: "boolean",
+      help: [
+        "set the files record of each FILE (of every page no cap holds, when none is named) to its tokens times 1.1,",
+        "rounded up to the next 50; drop the files entries of pages not scanned; lower each sections entry to its",
+        `count and drop one gone or under the cap. It writes ${SIZES_FILE}, never adds or raises a sections entry,`,
+        `and never writes ${CAPS_FILE}. It also sets, in ${TASK_SIZES_FILE}, the records of the core`,
+        "and of each task of each tagged FILE (of every tagged page, when none is named) the same way, and drops",
+        "there a record for a page that is not tagged or a task that is gone; no --report, no --rule",
+      ].join("\n"),
+    },
+    tasks: {
+      type: "boolean",
+      help: [
+        "print, for each tagged page (each tagged FILE, when any is named), its size, its core's size and each task's load,",
+        "each with its share of the page, and exit 0; no rule runs; no --record, no --report, no --rule",
+      ].join("\n"),
+    },
+  },
+  args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "keep only the findings in these files" }],
+  exits: {
+    0: ["no finding fails (content warnings may print)", "--report, --record or --tasks ran"],
+    1: "a finding fails",
+    2: ["a bad argument (one line on stderr says which)", "an unknown --rule name", "--record or --tasks beside a flag it does not combine with"],
+  },
+});
 
 export interface LintOptions {
-  help: boolean;
   report: boolean;
   record: boolean;
   tasks: boolean;
@@ -272,27 +290,20 @@ export interface LintOptions {
   files: string[];
 }
 
-/** A file argument as a path from the repo root with forward slashes. */
-export function repoPath(arg: string, cwd: string, root: string): string {
-  return relative(root, resolve(cwd, arg)).split(sep).join("/");
-}
-
-/** The options of a command line. Throws on an unknown flag, on `--rule` with no name, and on `--record` or `--tasks` with each other, `--report` or `--rule`. */
-export function parseArgs(argv: readonly string[], cwd = process.cwd(), root = REPO_ROOT): LintOptions {
-  const options: LintOptions = { help: false, report: false, record: false, tasks: false, files: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--help" || arg === "-h") options.help = true;
-    else if (arg === "--report") options.report = true;
-    else if (arg === "--record") options.record = true;
-    else if (arg === "--tasks") options.tasks = true;
-    else if (arg === "--rule" || arg.startsWith("--rule=")) {
-      const name = arg === "--rule" ? argv[++i] : arg.slice("--rule=".length);
-      if (!name || name.startsWith("-")) throw new Error("--rule needs a rule name");
-      options.rule = name;
-    } else if (arg.startsWith("-")) throw new Error(`Unknown flag: ${arg}`);
-    else options.files.push(repoPath(arg, cwd, root));
-  }
+/**
+ * The options of a command line, read through {@link cli}: file arguments become paths from `root` with forward
+ * slashes. Throws a `CliRefusal` on a bad argument, and an `Error` on `--record` or `--tasks` with each other,
+ * `--report` or `--rule`.
+ */
+export function readOptions(argv: readonly string[], io: CliIo = {}, root = REPO_ROOT): LintOptions {
+  const { flags, args } = cli.read(argv, io);
+  const options: LintOptions = {
+    report: flags.report,
+    record: flags.record,
+    tasks: flags.tasks,
+    ...(flags.rule !== undefined ? { rule: flags.rule } : {}),
+    files: args.FILE.map((file) => relative(root, file).split(sep).join("/")),
+  };
   if (options.record && (options.report || options.rule !== undefined)) throw new Error("--record takes no --report and no --rule");
   if (options.tasks && (options.record || options.report || options.rule !== undefined)) throw new Error("--tasks takes no --record, no --report and no --rule");
   return options;
@@ -363,7 +374,6 @@ export interface LintResult {
 
 /** One run of the command, with nothing printed or written: {@link main} does both. */
 export function lint(options: LintOptions, ctx: LintContext, rules: readonly MetaRule[] = RULES): LintResult {
-  if (options.help) return { exitCode: 0, out: USAGE, err: [] };
   if (options.record) {
     const { records, changes } = recordSizes(ctx.pages, sizesOf(ctx), options.files);
     const tasks = recordTaskSizes(ctx.pages, taskSizesOf(ctx), options.files);
@@ -399,15 +409,14 @@ export function lint(options: LintOptions, ctx: LintContext, rules: readonly Met
 }
 
 function main(): void {
-  let options: LintOptions;
-  try {
-    options = parseArgs(process.argv.slice(2));
-  } catch (error) {
-    console.error(`${(error as Error).message}\n${USAGE[0]}`);
-    process.exitCode = 2;
-    return;
-  }
-  const pages = options.help ? [] : loadMetaPages(REPO_ROOT);
+  const options = ((): LintOptions => {
+    try {
+      return readOptions(process.argv.slice(2));
+    } catch (error) {
+      return cli.refuse((error as Error).message);
+    }
+  })();
+  const pages = loadMetaPages(REPO_ROOT);
   const result = lint(options, { root: REPO_ROOT, pages, allPages: options.files.length === 0 });
   if (result.report) {
     const file = tmpPath("logs", REPORT_NAME);
