@@ -1600,3 +1600,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /(preflight|work map|map).{0,60}(read|slices|context)/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-062 Thread a type change in one pass
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `08459b17c`, `tips-from_backlog-store-types.md` #1
+- **Cause:** in `backlog-store-types.md` the owners of phases 2 to 4 threaded a brand type one level per root `tsc` round, about 14 to 16 type-check calls a phase at 100k to 200k of context each, each with its own scratch error filter; about 300k weighted avoidable
+- **Change:** `docs/meta/procedures/conducting.md`, *Script bulk mechanical work*: a rippling type change is bulk work; list every declaration with `grep` and every error with one saved `npm run -s typecheck`, convert them with one script, never one level per round
+- **Expected:** about 300k weighted tokens per run that threads a new type through many files
+- **Watch:** phase owners that thread a type change: how many type-check rounds they ran, and whether they listed declarations and errors first and converted them with one script
+- **Harm:** an owner whose one-pass script over-converts and spends more rounds undoing it than it saved
+- **Probe:** `phase-owner: report /tsc.? rounds?/i`
+- **Status:** trial
+- **Runs:**
