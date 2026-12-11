@@ -35,7 +35,7 @@ None yet.
 3. **C3** (leaf): `docs/grammar/intermediate/tag-pronouns.md` (35-323), `src/grammar/pronouns/tags.ts`. D1, D2 host row, D3 cite, D6.
 4. **C4** (leaf): `docs/grammar/intermediate/topic.md` (35-343), `src/grammar/topic.ts`, `docs/grammar/intermediate/sentence-linkers.md` (171-351), `src/grammar/dependents/linkers.ts`, `docs/grammar/intermediate/resume-sense.md` (141-157). D1, D2 host row, D5.
 5. **C5** (leaf): `docs/grammar/beginner/dependents.md` (63-370, not the `bagayul` line), `docs/grammar/intermediate/stand-in-vowels.md` (27-390), `docs/grammar/intermediate/more-hinges.md` (36-108), `docs/grammar/advanced/stand-in-roles.md` (160-197), `docs/grammar/advanced/nested-dependents.md` (28-67), `src/grammar/dependents/stand-ins.ts`, `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/dependents/hinges.ts`. D1 (stand-in), D3 cite, D4.
-6. **C6** (owner): post-merge generators (`grammar-rows --render --write` and the rest), round-trip, style tail (`style-editor` over `npm run changed-sections`), `lint:forward-links`, `npm run build`, full `verify`. D7 to D11.
+6. **C6** (owner): post-merge generators (`grammar-rows --render --write` and the rest), round-trip, style tail (`style-editor` over `npm run changed-sections`), `lint:forward-links`, `npm run build`, full `verify`. D7, D8, D9, D10, D11.
 
 ## Open files
 
