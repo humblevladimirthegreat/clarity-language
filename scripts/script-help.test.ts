@@ -86,6 +86,28 @@ const MOVED = [
   "class-row",
   "solve-rows",
   "rejection-of",
+  // run and build tooling
+  "backlog",
+  "run-queue",
+  "run-story",
+  "runner-ui",
+  "conduct",
+  "optimize",
+  "optimization-ledger",
+  "unit-worktree",
+  "verify",
+  "token-report",
+  "usage-window",
+  "run-stats",
+  "fold-run-state",
+  "handoff-check",
+  "build",
+  "test",
+  "release",
+  "test-times",
+  "test-doc-reads",
+  "deps",
+  "move-decl",
 ];
 
 /** How long one `--help` may take, start-up included, on a machine busy with the rest of the test run. */
