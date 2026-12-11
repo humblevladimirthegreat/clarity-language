@@ -11,9 +11,9 @@ import { readParse } from "../interpret/read.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossContexts } from "../parse/morph-gloss.js";
-import { parseWithTables } from "../parse/parse-core.js";
 import { lowerNative } from "../parse/span-scan.js";
 import { segmentUtterance } from "../parse/tokenize.js";
+import { tryParseWithTables } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { buildMap } from "./build.js";
 import { linkLayer } from "./links.js";
@@ -33,19 +33,19 @@ export function mindMap(text: string, parsed: ParseResult | undefined, options: 
   const { tables } = options;
   if (parsed) return place(text, parsed, [], tables);
   if (!tables) return buildMap([], sentences(text).map((s) => ({ at: 0, text: s }))).root;
-  const whole = tryParse(text, tables);
+  const whole = tryParseWithTables(text, tables);
   if (whole) return place(text, whole, [], tables);
 
   // Each sentence alone: a failure becomes a leaf; the rest are parsed together, in text order.
-  const alone = sentences(text).map((s) => ({ text: s, result: tryParse(s, tables) }));
+  const alone = sentences(text).map((s) => ({ text: s, result: tryParseWithTables(s, tables) }));
   const join = (list: typeof alone): string => list.map((s) => s.text).join(" ");
   let kept = alone.filter((s) => s.result);
-  let rest = kept.length ? tryParse(join(kept), tables) : undefined;
+  let rest = kept.length ? tryParseWithTables(join(kept), tables) : undefined;
   if (kept.length && !rest) {
     // Sentences that parse alone but not together: keep each that still parses after the ones kept before it.
     const grown: typeof kept = [];
     for (const sentence of kept) {
-      const result = tryParse(join([...grown, sentence]), tables);
+      const result = tryParseWithTables(join([...grown, sentence]), tables);
       if (!result) continue;
       grown.push(sentence);
       rest = result;
@@ -56,7 +56,7 @@ export function mindMap(text: string, parsed: ParseResult | undefined, options: 
   for (const sentence of alone) {
     if (sentence.result || !rest) continue;
     const candidate = alone.filter((s) => s === sentence || kept.includes(s));
-    const result = tryParse(join(candidate), tables);
+    const result = tryParseWithTables(join(candidate), tables);
     if (!result) continue;
     kept = candidate;
     rest = result;
@@ -78,14 +78,6 @@ function place(text: string, parsed: ParseResult, unparsed: Unparsed[], tables: 
   const readings = readParse(parsed, tables ? { tables } : {});
   const contexts = tables && text ? morphGlossContexts(text, tables, parsed) : [];
   return placeLinks(buildMap(topicStretches(readings), unparsed, tables, contexts), linkLayer(readings));
-}
-
-function tryParse(text: string, tables: ClassifyTables): ParseResult | undefined {
-  try {
-    return parseWithTables(text, tables);
-  } catch {
-    return undefined;
-  }
 }
 
 /** How many top-level readings a parse reads to: one per sentence body, and one for an utterance with none. */

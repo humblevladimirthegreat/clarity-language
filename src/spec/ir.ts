@@ -4,13 +4,14 @@
  * spec needs that no reading carries is a finding for the interpreter, never a lookup here.
  */
 import { statementKind, type StatementKind } from "../interpret/kinds.js";
+import { buildLog } from "../interpret/log.js";
 import type { Link, Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { rootSense } from "../parse/morph-gloss-labels.js";
 import type { Ending } from "../parse/types.js";
-import { project, type MeaningReading } from "../realize/meaning.js";
-import { readTurn } from "../round-trip/corpus.js";
+import { project } from "../realize/meaning.js";
 import { NO_KEY, tripEntry, type Trip } from "../round-trip/round-trip.js";
 import type { SpecFile, SpecRecord, SpecSentence, SpecTopic } from "./types.js";
 
@@ -35,11 +36,13 @@ function kindsOf(readings: readonly Reading[]): StatementKind[] {
   return [...new Set(readings.flatMap(statementKind))];
 }
 
-/** The gloss line, or the first line of why there is none. */
+/** The gloss line, or the first line of why there is none when the parser rejects the sentence. */
 function glossOf(text: string, tables: ClassifyTables): string {
   try {
     return morphGlossLine(text, tables);
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
+    // fallback: a spec sentence is user input, and the record reports why it has no gloss.
     return `(none: ${firstLine(error)})`;
   }
 }
@@ -48,26 +51,19 @@ function glossOf(text: string, tables: ClassifyTables): string {
 const closed = (text: string): string => (/[.?!]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
 /**
- * The sentence's round trip, read on its own as `readTurn` reads a doc example: a sentence that does not read is
- * `skipped:noParse`, readings that do not project `skipped:project`, as `roundTrip` files them.
+ * The sentence's round trip, read on its own in a one-turn log as `readTurn` reads a closed doc example: a sentence the
+ * log rejects is `skipped:noParse`, as `roundTrip` files it. The rejection is read from the log, never caught, so a
+ * throw from the log or from `project` (readings always project) is a bug and stays one.
  */
 function tripOf(spec: SpecFile, sentence: SpecSentence): Trip {
   const ageben = closed(sentence.text);
   const source = `${spec.path}:${sentence.line}`;
   const skipped = (verdict: Trip["verdict"], detail?: string): Trip => ({ source, ageben, verdict, key: NO_KEY, partKeys: [], ...(detail ? { detail } : {}) });
-  let readings: Reading[];
-  try {
-    readings = readTurn(ageben, spec.tables);
-  } catch (error) {
-    return skipped("skipped:noParse", firstLine(error));
-  }
-  let meanings: MeaningReading[];
-  try {
-    meanings = project(readings, spec.tables);
-  } catch (error) {
-    return skipped("skipped:project", firstLine(error));
-  }
-  return tripEntry({ ageben, source, readings, meanings }, spec.tables);
+  const log = buildLog([{ speaker: "A", at: 0, text: ageben }], spec.tables);
+  const rejected = log.rejected[0];
+  if (rejected) return skipped("skipped:noParse", firstLine(rejected.error));
+  const readings = log.readings;
+  return tripEntry({ ageben, source, readings, meanings: project(readings, spec.tables) }, spec.tables);
 }
 
 /** The spec's IR: one record per sentence, in file order, those the log rejected included (no kind, no meaning). */
@@ -77,12 +73,7 @@ export function specRecords(spec: SpecFile): SpecRecord[] {
   return spec.sentences.map((sentence) => {
     const readings = byTurn.get(sentence.turn)?.readings ?? [];
     for (const reading of readings) for (const link of reading.links) topic = topicOf(link, spec.tables) ?? topic;
-    let meaning: MeaningReading[] = [];
-    try {
-      meaning = project(readings, spec.tables);
-    } catch {
-      // The trip files it as `skipped:project`.
-    }
+    const meaning = project(readings, spec.tables);
     return {
       id: sentence.id,
       line: sentence.line,

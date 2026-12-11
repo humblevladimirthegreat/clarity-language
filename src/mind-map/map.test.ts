@@ -22,6 +22,13 @@ function outline(node: MapNode, indent = ""): string[] {
   return [`${indent}${node.kind} ${role}${node.label}${links}`, ...node.children.flatMap((c) => outline(c, `${indent}  `))];
 }
 
+/** Tables whose every read throws a `TypeError`: a parse that fails through a bug, not a rejection. */
+const brokenTables = new Proxy(tables, {
+  get() {
+    throw new TypeError("broken tables");
+  },
+});
+
 describe("mindMap", () => {
   it("maps a passage under its topic, with a pronoun worded as its antecedent in an earlier sentence", () => {
     const text = "xodozel zalen vowurol. zodozel zwal dugedel dwol vayebel. zwar vowurol.";
@@ -55,6 +62,10 @@ describe("mindMap", () => {
       "    role z zodozel -> zodozel",
     ]);
     assert.equal(map.children[1]!.gloss, "doesn't parse");
+  });
+
+  it("throws when the parse fails through a bug, never mapping the passage as unparsed", () => {
+    assert.throws(() => mindMap("zodozel zwal vowurol.", undefined, { tables: brokenTables }), TypeError);
   });
 
   it("maps each sentence as an unparsed leaf when it has no tables to parse with", () => {

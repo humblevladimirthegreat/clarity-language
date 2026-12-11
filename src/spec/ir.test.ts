@@ -77,6 +77,14 @@ describe("specRecords", () => {
     assert.match(bad.trip.detail ?? "", /topic/);
   });
 
+  it("throws when a reading does not project, never giving it an empty meaning", () => {
+    const broken = parseSpec("zalazun veruvol.\n", "x.ab", tables);
+    const reading = broken.log.entries[0]!.readings[0]!;
+    const stray = { ...reading.frames[0]!, key: "stray" };
+    reading.order.push({ over: stray, under: stray, kind: "rule", anchors: [] });
+    assert.throws(() => specRecords(broken), /not among the reading's frames/);
+  });
+
   it("reads an unclosed sentence closed, as the log does", () => {
     const [only] = specRecords(parseSpec("zalazun veruvol\n", "x.ab", tables));
     assert.equal(only?.trip.ageben, "zalazun veruvol.");
