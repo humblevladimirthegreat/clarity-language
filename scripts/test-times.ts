@@ -2,18 +2,21 @@
  * Refreshes the recorded test-file times that `npm test` packs its shards by (scripts/lib/test-shards.ts), or lists
  * the slowest single tests of the last full run.
  *
+ * `--compare FILE` times FILE at a revision against the working copy instead, back to back.
+ *
  * Reads the per-file seconds the last full `npm test` (or full build) left in tmp/logs/test-times-*.json.
  * A row changes only when its file's time moved by more than about a third, so a run on a busy
  * machine rewrites little. Nothing needs this run for tests to pass: a stale file costs only balance.
  */
-import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
-import { formatTimes, packShards, parseTimes, readRunTimes, readShardGroups, updateTimes } from "./lib/test-shards.ts";
+import { addCompareRun, compareLines, formatTimes, packShards, parseTimes, readRunTimes, readShardGroups, updateTimes, type CompareSide } from "./lib/test-shards.ts";
 
 const TIMES_FILE = join(REPO_ROOT, "scripts", "lib", "test-times.tsv");
 const SHARDS = 4;
@@ -34,17 +37,64 @@ const cli = defineCli({
       check: isCount,
       help: "instead list the N slowest single tests of the last full run (default 30); N may also follow as <count>",
     },
+    compare: {
+      type: "string",
+      value: "FILE",
+      help:
+        "instead time test FILE at --rev against the working copy, alone, --runs times each in alternation: each test's median old\n" +
+        "and new ms, and the file's seconds in the last full run, so a target is set from that. The old copy sits beside FILE\n" +
+        "(FILE.compare-old.ts) so its relative imports resolve, and is deleted after; a test that reads its own path sees that name",
+    },
+    rev: { type: "string", value: "REV", help: "with --compare: the revision of the old copy (default HEAD)" },
+    runs: { type: "string", value: "N", check: isCount, help: "with --compare: the runs of each side (default 3)" },
   },
   args: [{ name: "count", optional: true, check: isCount, help: "with --tests: how many tests to list" }],
   exits: {
     0: "the changes printed (or written), or the slowest tests listed",
-    1: "no times in tmp/logs: no full `npm test` has run",
+    1: ["no times in tmp/logs: no full `npm test` has run", "a --compare run whose test file left no times"],
   },
 });
+
+function compare(file: string, rev: string, runs: number): void {
+  const shown = spawnSync("git", ["show", `${rev}:${file}`], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
+  if (shown.status !== 0) cli.refuse(`git show ${rev}:${file}: ${shown.stderr.trim()}`);
+  // A name no test pattern matches, so a full run never picks the copy up.
+  const copy = file.replace(/(\.[cm]?[jt]s)$/, ".compare-old$1");
+  const out = tmpPath("logs", "compare-times.json");
+  const remove = () => rmSync(join(REPO_ROOT, copy), { force: true });
+  process.on("SIGINT", () => {
+    remove();
+    process.exit(130);
+  });
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(join(REPO_ROOT, copy), shown.stdout);
+  const sides: Record<"old" | "new", CompareSide> = { old: { file: [], tests: new Map() }, new: { file: [], tests: new Map() } };
+  try {
+    for (let run = 0; run < runs; run++) {
+      for (const side of run % 2 ? (["new", "old"] as const) : (["old", "new"] as const)) {
+        const path = side === "old" ? copy : file;
+        rmSync(out, { force: true });
+        const reporter = join(REPO_ROOT, "scripts", "lib", "test-times-reporter.mjs");
+        spawnSync(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", `--test-reporter=${reporter}`, `--test-reporter-destination=${out}`, path], { cwd: REPO_ROOT, stdio: "ignore", env: { ...process.env, CLAUDE_CODE_REMOTE: undefined } });
+        if (!existsSync(out)) {
+          remove();
+          console.error(`${path} left no times: run it with npm test -- ${path}`);
+          process.exit(1);
+        }
+        addCompareRun(sides[side], path, JSON.parse(readFileSync(out, "utf8")));
+      }
+    }
+  } finally {
+    remove();
+  }
+  for (const line of compareLines(sides.old, sides.new, readRunTimes(tmpPath("logs")).files.get(file))) console.log(line);
+}
 
 function main(): void {
   const { flags, args } = cli.parse(process.argv.slice(2));
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
+  if ((flags.rev ?? flags.runs) !== undefined && flags.compare === undefined) cli.refuse(`--rev and --runs go with --compare`);
+  if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3));
   const write = flags.write;
   const run = readRunTimes(tmpPath("logs"));
   if (run.logs === 0) {

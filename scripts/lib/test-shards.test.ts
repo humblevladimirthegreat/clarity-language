@@ -4,7 +4,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { DEFAULT_SECONDS, formatTimes, packShards, parseTimes, readRunTimes, shardGroupOf, slowestTestLines, updateTimes } from "./test-shards.js";
+import {
+  DEFAULT_SECONDS,
+  addCompareRun,
+  compareLines,
+  formatTimes,
+  packShards,
+  parseTimes,
+  readRunTimes,
+  shardGroupOf,
+  slowestTestLines,
+  updateTimes,
+  type CompareSide,
+} from "./test-shards.js";
 
 describe("test shards", () => {
   it("packs the slow files apart and fills up with the rest, every file exactly once", () => {
@@ -60,5 +72,20 @@ describe("test shards", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("--compare takes each test's median per side, slowest old first, and sets the full run beside the alone time", () => {
+    const old: CompareSide = { file: [], tests: new Map() };
+    const next: CompareSide = { file: [], tests: new Map() };
+    for (const [slow, file] of [[3, 3.1], [1, 1.1], [2, 2.1]] as const) addCompareRun(old, "a.compare-old.ts", { files: { "a.compare-old.ts": file }, tests: { "a.compare-old.ts :: slow": slow, "a.compare-old.ts :: gone": 0.1, "b.test.ts :: other": 9 } });
+    for (const file of [0.5, 0.7]) addCompareRun(next, "a.test.ts", { files: { "a.test.ts": file }, tests: { "a.test.ts :: slow": file - 0.1 } });
+    assert.deepEqual(compareLines(old, next, 2.4), [
+      "  old ms   new ms  test",
+      "    2000      500  slow",
+      "     100        -  gone",
+      "file: 2.10 s old, 0.60 s new, alone (median of 2 runs each, alternating)",
+      "last full npm test: 2.40 s, 4.0× the new alone time: set a target from it",
+    ]);
+    assert.match(compareLines(old, next, undefined).at(-1)!, /^not in the last full npm test's times/);
   });
 });

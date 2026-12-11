@@ -58,6 +58,38 @@ export function slowestTestLines(tests: ReadonlyMap<string, number>): string[] {
   return sorted.map(([key, seconds]) => `${String(Math.round(seconds * 1000)).padStart(7)} ms  ${key}`);
 }
 
+/** One side of `npm run test-times -- --compare`: the file's seconds in each run, and each test's, by name. */
+export type CompareSide = { file: number[]; tests: Map<string, number[]> };
+
+/** Adds one run's report from test-times-reporter.mjs for the test file at `path` to `side`. */
+export function addCompareRun(side: CompareSide, path: string, report: { files: Record<string, number>; tests: Record<string, number> }): void {
+  side.file.push(report.files[path] ?? 0);
+  for (const [key, seconds] of Object.entries(report.tests)) {
+    if (!key.startsWith(`${path} :: `)) continue;
+    const name = key.slice(path.length + 4);
+    side.tests.set(name, [...(side.tests.get(name) ?? []), seconds]);
+  }
+}
+
+const median = (values: readonly number[]): number => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+};
+
+/** The lines `--compare` prints: each test's median old and new milliseconds, slowest old first, the file's medians, and its last full run. */
+export function compareLines(old: CompareSide, next: CompareSide, fullSeconds: number | undefined): string[] {
+  const ms = (values: readonly number[] | undefined) => (values?.length ? String(Math.round(median(values) * 1000)) : "-").padStart(8);
+  const names = [...new Set([...old.tests.keys(), ...next.tests.keys()])];
+  const key = (name: string) => (old.tests.has(name) ? median(old.tests.get(name)!) : 0);
+  const lines = ["  old ms   new ms  test", ...names.sort((a, b) => key(b) - key(a)).map((name) => `${ms(old.tests.get(name))} ${ms(next.tests.get(name))}  ${name}`)];
+  const alone = median(next.file);
+  lines.push(`file: ${median(old.file).toFixed(2)} s old, ${alone.toFixed(2)} s new, alone (median of ${next.file.length} runs each, alternating)`);
+  if (fullSeconds === undefined) lines.push("not in the last full npm test's times: set a target from a full run's seconds, not from alone times");
+  else lines.push(`last full npm test: ${fullSeconds.toFixed(2)} s, ${(fullSeconds / Math.max(alone, 0.001)).toFixed(1)}× the new alone time: set a target from it`);
+  return lines;
+}
+
 /** The rows of test-times.tsv: path → seconds. Of two rows for one path the slower wins. */
 export function parseTimes(text: string): Map<string, number> {
   const times = new Map<string, number>();
