@@ -107,7 +107,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `gerol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `gerom` | WHILE clause hinge (concurrent) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
 | `gevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
-| `gewel` | likeness exactly like (type match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | I |
+| `gewel` | likeness exactly like (type match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
 | `gewem` | likeness like (type resemblance) | [Likeness (like)](/relations#likeness) | B |
 | `gewum` | IFF clause hinge (biconditional) | [Choosing the hinge](/because-and-iff#choosing-a-hinge) | I |
 | `gezem` | ALTHOUGH clause hinge (concession; NP despite) | [Time hinges on a noun](/more-hinges#time-hinge-on-noun) | I |
@@ -181,7 +181,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `herol` | WHILE clause hinge closed (during B and at no other time: only while) | [Closed hinges](/because-and-iff#closed-hinges) | I |
 | `herom` | WHILE clause hinge (concurrent) | [Because, although (hinges)](/dependents#hinges) | B |
 | `hevam` | locative around (figure on all sides of one landmark) | [Between, across, around](/locative-relations#locative-relations) | I |
-| `hewel` | likeness exactly like (manner match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | I |
+| `hewel` | likeness exactly like (manner match) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
 | `hewem` | likeness like (manner resemblance) | [Extra nouns (/b/)](/clause#extra-nouns) | B |
 | `hezem` | WHEREAS clause hinge (contrast; no expectation) | [Because, although (hinges)](/dependents#hinges) | B |
 | `hobom` | of-relation part-of (constitutive piece) | [Of relations (part of, cup of, made of, from)](/of-relations#of-relations) | I |
@@ -359,7 +359,7 @@ The pronouns are shown without a role letter: add the one for their role (`zuwen
 | `wevul` | memory evidential with strong evidence (vivid memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevum` | memory evidential with fair evidence (remembered firsthand / reconstructive) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
 | `wevur` | memory evidential with weak evidence (hazy memory) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
-| `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/relations#exactly-like) | I |
+| `wewel` | likeness exactly like (exact degree match on the adjective after it) | [Exactly like (hewel / gewel)](/relations#exactly-like) | B |
 | `wewem` | likeness like (degree match on the adjective after it) | [Likeness (like)](/relations#likeness) | B |
 | `wewom` | CAUSE mood (mechanism framing) | [What makes it happen](/cause#mechanism) | I |
 | `weyol` | clues evidential with strong evidence (strong clues) | [Mood on one adjective](/universality#mood-on-one-adjective) | A |
