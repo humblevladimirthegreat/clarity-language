@@ -295,7 +295,7 @@ The phase owner commits its own work as it goes, and only the owner commits, nev
 3. `npm run round-trip -- --lower`. When the only question is whether anything rose, run `npm run round-trip -- --check` first: it makes the same comparison and writes no ratchet, only its log, `tmp/logs/round-trip-check.log`, with the failed trips behind each key that rose or is new. When `--lower` names a key that rose, sort the rise now, from that log or `npm run round-trip -- --texts KEY`. A failing text on a page this story changed and new in its diff is coverage: record it with `npm run round-trip -- --lower --accept KEY … --reason "coverage: PAGE"`, which refuses a key that is new or at 0. A text that was there before and now fails is a regression: fix it, or send it back to the leaf that caused it. `npm run round-trip` names its saved log on its last line: grep that log, and never rerun round-trip with no edit to see another part of its output.
 4. a style tail, if the phase has one
 5. outside a run, the [rebase onto `main`](#rebasing-onto-main); in a run the runner rebases between phases instead
-6. the phase's one full `verify`. When it fails, fix every error it prints, check them with its `rerun: npm test -- …` line, and run the full `verify` once more.
+6. the phase's one full `verify`. When it fails, fix every error it prints and check them with its `rerun: npm test -- …` line and `npm run verify -- --changed`. Run the full `verify` once more only when no later step runs one: in a run the runner's gate or merge does, and in an [interactive build](interactive-implementation.md#landing) `--land` does.
 
 Then `npm run unit-worktree -- remove <ID>…` deletes the worktrees and their branches.
 
