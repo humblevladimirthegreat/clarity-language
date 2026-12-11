@@ -304,7 +304,7 @@
     "reads": []
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "120fb05e9537",
+    "hash": "93af9ed6a710",
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
@@ -1279,7 +1279,7 @@
     "reads": []
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "3539b1a5440c",
+    "hash": "97ee7722a665",
     "reads": []
   },
   "scripts/lib/runner-stops.test.ts": {
@@ -1651,7 +1651,7 @@
     "reads": []
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "41d6fc8c92c2",
+    "hash": "c8a420bec8f7",
     "reads": []
   },
   "scripts/script-help.test.ts": {
