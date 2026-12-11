@@ -586,7 +586,7 @@ Page shape read on every page or every stage page:
 - H1 (every page): the first H1 is the page's title in the grammar map (the filename when there is none) (`scripts/grammar-map.ts`)
 - H3 headings (stage pages): each H3 heading outside code fences, Practice aside, is listed as a section in the grammar map (`scripts/grammar-map.ts`)
 - cheat-sheet markers (stage pages, where present; counted in each page's block): each marker names a sheet id and sits right before a table whose forms are on that sheet (`scripts/lint-cheat-sheets.ts`)
-- checkpoint front matter (every page, where present; counted in each page's block): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (`src/lint/allowlist.ts`)
+- checkpoint front matter (every page, where present; counted in each page's block): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (`scripts/lib/peel-band.ts`, `src/lint/allowlist.ts`)
 - movedFrom entries (every page, where present; counted in each page's block): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (`src/lint/moved-from.ts`)
 
 Tools that read or rewrite every page alike, with no page contract:
@@ -603,6 +603,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/changed-scope.ts`
 - `scripts/lib/git-line-stats.ts`
 - `scripts/lib/grammar-git.ts`
+- `scripts/lib/hash-rows.ts`
 - `scripts/lib/ipa-clips.ts`
 - `scripts/lib/link-rewrite.ts`
 - `scripts/lib/llms-txt.ts`

@@ -16,7 +16,8 @@ movedFrom:
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
-- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (src/lint/allowlist.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
 - #naming-a-holder: 2 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 16 grammar row cites (src/grammar/)

@@ -9,6 +9,7 @@ movedFrom:
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - tables: each table is a paradigm block whose rows hold code-span forms, italic English and section links, for the English helper (src/english-helper/load.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- cheat-sheets/joins-hooks.md
 -->
 

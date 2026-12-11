@@ -9,6 +9,8 @@ movedFrom:
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- claritish/learn.md
 -->
 
