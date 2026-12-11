@@ -425,9 +425,8 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
  */
 export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   await mergePrep(tr, id);
-  // Logged before the flush, so the story's cloud log file ends with it.
+  // Logged before the push, which flushes the story's log itself (`CloudMode.push`), so the pushed log ends with it.
   tr.deps.log(`run-queue: ${id} reached finishing in the cloud; the landing merges it`);
-  tr.flush(id);
   tr.mode.push(tr, id, true);
 }
 

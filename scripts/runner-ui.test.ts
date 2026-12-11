@@ -77,7 +77,7 @@ async function setUp(): Promise<void> {
   cloudLaunches = [];
   cloudAnswer = { code: 0, out: "run-story: fired lone: https://claude.ai/code/session_1" };
   cloudCancels = [];
-  cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud record is removed" };
+  cancelAnswer = { code: 0, out: "run-story: lone cancelled: its cloud entry in the store is removed" };
   watchers = [];
   commits = [];
   logged = [];
@@ -1105,15 +1105,6 @@ describe("runner-ui page", () => {
     assert.equal(backlogWhere(null, null), null);
     assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: true }, "running"), "in cloud");
     assert.equal(backlogWhere({ id: "live", status: "running", step: null, phase: "P1", rest: false, stop: null, held: null, cloud: false }, null), null);
-  });
-
-  it("reads a backlog row whose cloud record is not usable as cloud record unusable, and offers it what no record gets", () => {
-    assert.equal(backlogWhere(null, "unusable"), "cloud record unusable");
-    assert.equal(statusCellText(statusCell({ status: "todo" }, null, "unusable")), "todo (cloud record unusable)");
-    const lone: CloudStory = { id: "lone", cloudReady: true, cloudSafe: true, cloud: "unusable", cloudBlock: null };
-    assert.deepEqual(cloudAction(lone), cloudAction({ ...lone, cloud: null }));
-    assert.equal(cloudAction({ ...lone, cloudReady: false }), null);
-    assert.equal(cloudAction({ ...lone, cloudSafe: false }), null);
   });
 
   it("a card's stage age and the Runner card's units row", () => {

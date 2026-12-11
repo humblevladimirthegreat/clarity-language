@@ -237,7 +237,6 @@ describe("run-queue status", () => {
       skipRetro: false,
       cloudReady: true,
       cloud: null,
-      cloudError: null,
       cloudBlock: null,
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null]);
@@ -418,8 +417,8 @@ describe("run-queue status", () => {
     seedCloud(root, "x", { held: { by: ["z"], why: "z is in the cloud", since: "2026-12-01T00:00:00Z", ceiling: null }, stop: "the routine did not fire" });
     const stories = new Map(backlogView(load(), noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     assert.deepEqual(
-      ["z", "h", "w", "x", "a"].map((id) => [stories.get(id)!.cloud, stories.get(id)!.cloudError, stories.get(id)!.cloudBlock]),
-      [["running", null, null], ["held", null, null], ["stopped", null, null], ["stopped", null, null], [null, null, null]],
+      ["z", "h", "w", "x", "a"].map((id) => [stories.get(id)!.cloud, stories.get(id)!.cloudBlock]),
+      [["running", null], ["held", null], ["stopped", null], ["stopped", null], [null, null]],
     );
   });
 
@@ -443,7 +442,7 @@ describe("run-queue status", () => {
     );
   });
 
-  it("throws the store's error for a record whose `cloud` does not parse, and never shows a cloud story as unusable", () => {
+  it("throws the store's error for a record whose `cloud` does not parse, rather than showing the story", () => {
     checkout();
     const good = seedRoot(root, world.stories, world.states, world.epics).dump();
     seedDump(root, { stories: { ...good.stories, z: { ...(good.stories["z"] as object), cloud: { session: 1 } } }, epics: good.epics });

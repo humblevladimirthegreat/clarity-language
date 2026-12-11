@@ -114,7 +114,7 @@ describe("run-story watcher", () => {
     const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => seedCloud(root, "w", null) });
     assert.equal(await watchStory(root, "w", w.deps), 0);
     assert.deepEqual([w.fires, w.gitCalls], [[], []]);
-    assert.ok(w.lines.some((l) => /no cloud record any more/.test(l)));
+    assert.ok(w.lines.some((l) => /no cloud entry in the store any more/.test(l)));
   });
 
   it("--land refuses a held launch: not fired yet", async () => {

@@ -101,7 +101,8 @@ function runShard(index) {
     const child = spawn(tsx, shardArgs, {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, FORCE_COLOR: process.stdout.isTTY ? "1" : "0" },
+      // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
+      env: { ...process.env, CLAUDE_CODE_REMOTE: undefined, FORCE_COLOR: process.stdout.isTTY ? "1" : "0" },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

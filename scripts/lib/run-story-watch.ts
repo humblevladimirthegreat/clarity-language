@@ -105,7 +105,7 @@ async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promi
   for (;; await deps.pause(deps.heldPollMs)) {
     const cloud = cloudOf(root, id);
     if (!cloud) {
-      deps.log(`watch: ${id} has no cloud record any more (cancelled); the watcher ends`);
+      deps.log(`watch: ${id} has no cloud entry in the store any more (cancelled); the watcher ends`);
       return 0;
     }
     const held = cloud.held;
@@ -225,7 +225,7 @@ export async function watchStory(root: Checkout, id: string, deps: WatchDeps): P
 async function watch(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
   const start = cloudOf(root, id);
   if (!start) {
-    deps.log(`watch: ${id} has no cloud record`);
+    deps.log(`watch: ${id} has no cloud entry in the store`);
     return 2;
   }
   writeWatcherPid(root, id, deps.pid);
@@ -251,7 +251,7 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
   for (;; await deps.pause(deps.pollMs)) {
     const cloud: Cloud | null = cloudOf(root, id);
     if (!cloud) {
-      deps.log(`watch: ${id} has no cloud record any more; the watcher ends`);
+      deps.log(`watch: ${id} has no cloud entry in the store any more; the watcher ends`);
       return 0;
     }
     let tip: string | null;

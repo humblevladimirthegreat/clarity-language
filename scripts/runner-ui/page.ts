@@ -862,9 +862,7 @@ function renderBacklog(view: BacklogView): void {
       const cell = statusCell(story, live, story.cloud);
       const word = badge(cell.word, cell.tone ?? undefined);
       if (cell.title !== null) word.title = cell.title;
-      // A cloud record that is not usable shows as an error, titled with why.
-      const where = cell.where !== null && el("span", story.cloud === "unusable" ? "error" : "muted", ` (${cell.where})`);
-      if (where && story.cloudError !== null) where.title = story.cloudError;
+      const where = cell.where !== null && el("span", "muted", ` (${cell.where})`);
       const status = el("span", "story-status", word, where);
       for (const mark of storyMarks(story)) status.append(" ", mark);
       // The shown story and a story under way are highlighted on each of their lines.

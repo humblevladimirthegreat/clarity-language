@@ -284,11 +284,11 @@ export function sizedNext(backlog: Backlog, exclude: (s: Story) => string | null
 }
 
 /**
- * `underWay` without each story whose held cloud record (`cloudHeld`, each held record's id to its `by`; the cloud
- * record's `held`, not the story record's) names `candidate`: a held record keeps its epic's place for the slot checks,
- * but never holds back a story it waits for itself (`cloud-runs.md#a-held-launch`). Without the exception, a
- * parked blocker resumed through `pick`'s `back` path would meet the held record in `slotBlock`, and would wait
- * forever on the record that waits for it.
+ * `underWay` without each story held in the cloud (`cloudHeld`, each held story's id to its `by`: the `held` of its
+ * cloud entry in the store, not the story's own) whose `by` names `candidate`: a held story keeps its epic's place for
+ * the slot checks, but never holds back a story it waits for itself (`cloud-runs.md#a-held-launch`). Without the
+ * exception, a parked blocker resumed through `pick`'s `back` path would meet the held story in `slotBlock`, and would
+ * wait forever on the story that waits for it.
  */
 export function exceptCloudHolders(underWay: readonly Story[], cloudHeld: ReadonlyMap<string, readonly string[]>, candidate: Story): Story[] {
   return underWay.filter((s) => !cloudHeld.get(s.id)?.includes(candidate.id));

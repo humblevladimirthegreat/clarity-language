@@ -26,12 +26,13 @@ const MIGRATE = "npm run backlog -- migrate --write";
 const RESTORE = "npm run backlog -- restore";
 
 /**
- * Why the clone's store could not be opened. The first three are a clone with no database: its story files still hold
- * their state (`unmigrated`), a snapshot can rebuild it (`snapshot`), or there is neither (`empty`). The last three are
+ * Why the clone's store could not be opened. The first four are a clone with no database: its story files still hold
+ * their state (`unmigrated`), a snapshot can rebuild it (`snapshot`), there is neither (`empty`), or the clone is a
+ * cloud session's, whose store is the record file on its branch (`cloud`). The last three are
  * a database at another version than the code: above it (`newer`), or below it with a runner alive (`older-runner`)
  * or with none (`older`).
  */
-export type CloneStoreProblem = "unmigrated" | "snapshot" | "empty" | "newer" | "older-runner" | "older";
+export type CloneStoreProblem = "unmigrated" | "snapshot" | "empty" | "cloud" | "newer" | "older-runner" | "older";
 
 /** Thrown by {@link openClone}. The message is one line that names what to run; `cause` is the store's own error. */
 export class CloneStoreError extends Error {
@@ -49,10 +50,11 @@ export type BusyOptions = { tries?: number; pauseMs?: number; pause?: (ms: numbe
 /**
  * What a caller may set when it opens the clone's store: the clock (and, in tests, the version this code speaks), the
  * git calls, the tries and the wait of a locked write, and whether a runner is alive in the main checkout at `root`.
+ * `cloud` says the clone is a cloud session's (`CLAUDE_CODE_REMOTE` set, as `scripts/hooks/deny-run-queue.mjs` tells one).
  * `readOnly` is for a caller that only reads: a store older than the code is then read from an upgraded copy
  * (`openUpgradedCopy`, with `steps` in tests), whose `apply` refuses.
  */
-export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean; readOnly?: boolean; steps?: UpgradeSteps };
+export type CloneStoreOptions = StoreOptions & BusyOptions & { git?: SnapshotGit; running?: (root: string) => boolean; cloud?: boolean; readOnly?: boolean; steps?: UpgradeSteps };
 
 const REAL_GIT: SnapshotGit = { run: gitRaw, input: gitInput };
 
@@ -118,9 +120,16 @@ function oldFormat(root: string, git: SnapshotGit): boolean {
   return tracked.out.length > 0;
 }
 
-/** The error of a clone with no database at `file`. Looks at the story files first, then for a snapshot here, then on `origin`. */
-function missing(root: string, file: string, git: SnapshotGit, cause: unknown): CloneStoreError {
+/**
+ * The error of a clone with no database at `file`. In a cloud session's clone it says where that session's store is,
+ * and names no command: a migrate would make a second, real store there. Else it looks at the story files first, then
+ * for a snapshot here, then on `origin`.
+ */
+function missing(root: string, file: string, git: SnapshotGit, cloud: boolean, cause: unknown): CloneStoreError {
   const none = `there is no backlog store at ${file}`;
+  if (cloud) {
+    return new CloneStoreError("cloud", `${none}: this is a cloud session's clone, whose store is the story's record file on its run branch, which only the runner (\`npm run run-story -- --in-cloud\`) reads and writes`, cause);
+  }
   if (oldFormat(root, git)) {
     return new CloneStoreError("unmigrated", `${none}, and the story files still hold their state: run \`${MIGRATE}\` to make the store from them`, cause);
   }
@@ -157,7 +166,7 @@ export function openClone(root: string, opts: CloneStoreOptions = {}): Store<Sto
   try {
     return retryLocked(openStore(file, backlogRules, opts), opts);
   } catch (e) {
-    if (e instanceof StoreMissingError) throw missing(root, file, git, e);
+    if (e instanceof StoreMissingError) throw missing(root, file, git, opts.cloud ?? !!process.env["CLAUDE_CODE_REMOTE"], e);
     // The runner's lock is in the main checkout, the folder that holds the shared git folder, whichever worktree asks.
     if (e instanceof StoreVersionError && opts.readOnly && e.stored < e.expected) {
       try {

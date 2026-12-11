@@ -699,7 +699,7 @@ export class QueueRun {
  * no ready story reaches it or unblocks one that does (`sizedNext`). A parked story is never under way.
    * A held story that waits (`waitingStories`) is never taken up, and counts as under way for the slot checks; among
    * the stories under way, one with no hold comes first, so a held one finds the story it is held for in its slot.
-   * A held cloud record (the cloud record's `held`, not the story record's) counts as under way too, but never holds back a
+   * A story held in the cloud (the `held` of its cloud entry in the store, not the story's own) counts as under way too, but never holds back a
    * story named in its own `by` (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed.
    * Null when no story is ready. The local runner's `pick` (`LocalMode`). The carried and resumed stories are taken
    * up; any other, a refill story included, is a start, which `fill` holds back while a stop holds (`takenUp`).
@@ -755,8 +755,8 @@ export class QueueRun {
 
   /**
    * With no ready story: exits 3 printing each parked or stopped story and why each open story waits, or 0 when none is open or
-   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`). A held cloud record (the
-   * record's `held`) holds back each story beside it but those named in its own `by` (`exceptCloudHolders`), as in `pick`.
+   * each open one is in the cloud or, ready otherwise, held back beside one (`slotBlock`). A story held in the cloud (the
+   * `held` of its cloud entry in the store) holds back each story beside it but those named in its own `by` (`exceptCloudHolders`), as in `pick`.
    */
   noneReady(backlog: Backlog): number {
     if (!backlog.stories.some((s) => s.status !== "done")) {

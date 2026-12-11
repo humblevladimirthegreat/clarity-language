@@ -113,6 +113,19 @@ describe("opening a clone's store", () => {
   });
 
   describe("with no database", () => {
+    it("says in a cloud session's clone that its store is the record file on its branch, and names no migration", () => {
+      const root = repo("a");
+      // Story files with state, which elsewhere would name the migration.
+      write(root, "docs/backlog/stories/tidy-up.md", `---\n${JSON.stringify({ status: "todo", size: 1 }, null, 2)}\n---\n\nTidy up.\n`);
+      const e = refused(root, "cloud", { cloud: true });
+      assert.equal(
+        e.message,
+        `there is no backlog store at ${storeFile(root)}: this is a cloud session's clone, whose store is the story's record file on its run branch, which only the runner (\`npm run run-story -- --in-cloud\`) reads and writes`,
+      );
+      assert.ok(!e.message.includes("migrate"));
+      assert.equal(existsSync(storeFile(root)), false);
+    });
+
     it("names the migration when a story file has a status in its frontmatter", () => {
       const root = repo("a");
       // A snapshot too: the story files are looked at first.

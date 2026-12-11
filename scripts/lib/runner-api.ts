@@ -135,14 +135,14 @@ export type StatusBody = z.infer<typeof statusBodySchema>;
 
 // ---- GET /api/backlog ----
 
-/** A story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, a record that is not usable, or none. */
-export const cloudStateSchema = z.enum(["running", "stopped", "held", "unusable"]).nullable();
+/** A story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, or none. */
+export const cloudStateSchema = z.enum(["running", "stopped", "held"]).nullable();
 export type CloudState = z.infer<typeof cloudStateSchema>;
 
 /**
  * One open story of the backlog: `park` the park on the story itself (its epic's is on the epic's item); `cloudSafe`
  * whether the cloud launch may take it, `cloudReady` whether it is ready but for its priority or its epic's;
- * `cloudError` why its cloud record is not usable when `cloud` is `unusable`; `cloudBlock` the slot check's reason a
+ * `cloudBlock` the slot check's reason a
  * cloud launch would hold on now, or null when it would fire at once.
  */
 export const backlogStorySchema = z.object({
@@ -163,7 +163,6 @@ export const backlogStorySchema = z.object({
   skipRetro: z.boolean(),
   cloudReady: z.boolean(),
   cloud: cloudStateSchema,
-  cloudError: z.string().nullable(),
   cloudBlock: z.string().nullable(),
 });
 export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
