@@ -115,6 +115,6 @@ The [loop](interpreter.md#the-host) may await a job through a host's verdict: `H
 
 ## CLI
 
-`node scripts/reading.mjs` runs the jobs over a log file, with the subcommands `solve`, `clashes`, `stands`, `probe`, `ask` and `view`; the usage text in `src/interpret/cli.ts` lists each one's flags.
+`node scripts/reading.mjs` runs the jobs over a log file, with the subcommands `solve`, `clashes`, `stands`, `probe`, `ask` and `view`; `node scripts/reading.mjs <command> --help` lists each one's flags.
 
 `npm run sweep` is the translation accounting sweep: it prints the readings left by reason and key and the unused parts by part key, and `npm run sweep -- --save` writes the counts to `tmp/state/sweep-accounting.json`. `npm run class-row -- KEY` prints a part key's classification row with the grammar file and line that state it.
