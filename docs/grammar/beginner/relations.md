@@ -20,8 +20,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 19 grammar row cites (src/grammar/)
-- #exchange: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
-- #proxy: 2 overlay rows, 2 interpreter classes, 4 grammar row cites (src/grammar/)
+- #exchange: 2 overlay rows, 2 interpreter classes, 2 grammar row cites (src/grammar/)
+- #proxy: 2 overlay rows, 2 interpreter classes, 3 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- relations.md
 -->
