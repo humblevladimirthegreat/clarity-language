@@ -6,11 +6,14 @@
 import { existsSync, readdirSync } from "node:fs";
 import { dirname } from "node:path";
 
+import { type CheckoutSteps, upgradeCheckout } from "./backlog-checkout-steps.ts";
 import { backlogRules } from "./backlog-commands.ts";
 import { LEGACY_CLOUD_DIR, legacyCloudIds } from "./backlog-legacy.ts";
 import type { MigrateOutcome } from "./backlog-migrate.ts";
 import { openStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
 import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
+import { mainCheckout } from "./checkouts.ts";
+import { git } from "./run-queue-procs.ts";
 import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
 /** What `prepareStore` is given by the runner. */
@@ -22,6 +25,8 @@ export type PrepareDeps = {
   /** For a test of the upgrade: the steps to run in place of the code's, and the version this code speaks. */
   steps?: UpgradeSteps;
   version?: number;
+  /** For a test of the upgrade: the checkout steps to run in place of the code's (`CHECKOUT_STEPS`). */
+  checkoutSteps?: CheckoutSteps;
 };
 
 /** The statuses of a story the runner has taken and not finished. */
@@ -75,7 +80,7 @@ function migrationLine(outcome: MigrateOutcome): string {
  * Returns null when the runner may go on, else the one line it stops with. What it did goes to `deps.log`.
  *
  * - A store at the code's version: nothing.
- * - An older store: upgraded, unless a story is under way, a cloud story's watcher is alive (its pid file) or a
+ * - An older store: its checkout steps run on `root` and the store is upgraded, unless a story is under way, a cloud story's watcher is alive (its pid file) or a
  *   landing lock is held, which the line names. A store from before it held the cloud records is not upgraded while
  *   a cloud record's file of that time is there: the line names the file.
  * - A newer store: the line with both versions.
@@ -126,6 +131,7 @@ export function prepareStore(root: string, deps: PrepareDeps): string | null {
   ];
   if (waits.length) return `${versions}, and the store is upgraded only with no story in flight (${waits.join("; ")})`;
   try {
+    for (const line of upgradeCheckout({ root: mainCheckout(root), git }, stored, expected, deps.checkoutSteps)) deps.log(line);
     const { from, to } = upgradeStore(file, { ...(deps.steps ? { steps: deps.steps } : {}), version: expected });
     deps.log(`upgraded the backlog store at ${file} from version ${from} to ${to}`);
     return null;

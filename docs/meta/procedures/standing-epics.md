@@ -2,7 +2,7 @@
 
 Read this page to write a refill, to audit the stories a refill wrote, or to write or edit a standing epic. The rest of the backlog, its story files and its order, is [backlog.md](backlog.md)'s; running a refill story is [the loop](queues.md#the-loop)'s.
 
-A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its own stories: a [refill](#refill), a research story written on demand, finds work in its charter and writes it as stories of the epic. It carries a **Standing:** header line, and it is never done and never deleted. With no priority it does nothing, as any epic ([what an epic holds](planning.md#what-an-epic-holds)). The backlog loads every epic in `ready/` with a **Standing:** line, even one no story names yet.
+A **standing epic** is an epic in `docs/backlog/epics/` whose **Status:** keyword is `READY` that writes its own stories: a [refill](#refill), a research story written on demand, finds work in its charter and writes it as stories of the epic. It carries a **Standing:** header line, and it is never done and never deleted. With no priority it does nothing, as any epic ([what an epic holds](planning.md#what-an-epic-holds)). The backlog loads every `READY` epic with a **Standing:** line, even one no story names yet.
 
 | Task | Load it with `npm run -s procedure -- standing-epics <task>` when you |
 |------|------|
@@ -13,7 +13,7 @@ A **standing epic** is an epic in `docs/backlog/epics/ready/` that writes its ow
 
 ## The epic's file
 <a id="the-epic-file"></a>
-<!-- when: task=write-standing-epic, write-refill-plan; edits=docs/backlog/epics/ready/optimization.md, docs/backlog/epics/ready/follow-ups.md -->
+<!-- when: task=write-standing-epic, write-refill-plan; edits=docs/backlog/epics/**/optimization.md, docs/backlog/epics/**/follow-ups.md -->
 
 A standing epic's header carries its **Standing:** line:
 
@@ -47,7 +47,7 @@ Either way, the writer adds the lone story `<epic stem>-refill-<date>`, dated th
 
 It writes nothing, and says why, when the first of these holds:
 
-1. `not a standing epic`: the epic is missing, is not in `docs/backlog/epics/ready/`, or has no **Standing:** line;
+1. `not a standing epic`: the epic is missing, is not `READY`, or has no **Standing:** line;
 2. `open refill <id>`: the epic already has a refill story that is not `done`;
 3. `no follow-up items`: the epic has a **Source:** line and the source file's `## Items` holds no item.
 

@@ -24,15 +24,14 @@ How a **phase owner** builds a story: each phase is one session that maps what i
 | Folder | Holds | Status keyword |
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | loose specs ([ideas.md](ideas.md)) | `IDEA` |
-| `docs/backlog/epics/refining/` | epics with a decision open that the user settles; a runner's blocking decision moves no epic here, but parks it in the [store](backlog.md#story-state-files) | `REFINING` |
-| `docs/backlog/epics/ready/` | epics with no such decision open (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` |
+| `docs/backlog/epics/<name>.md` | epics: `REFINING` has a decision open that the user settles (a runner's blocking decision changes no keyword, but parks the epic in the [store](backlog.md#story-state-files)), `READY` has none (the [Definition of Ready](planning.md#definition-of-ready)) | `READY` or `REFINING` |
 | `docs/backlog/rejected/` | ideas and epics turned down | `REJECTED` |
 | `docs/backlog/stories/<id>.md` | stories not done, each a part of an epic or a lone story ([backlog.md](backlog.md)) | none |
 | `docs/backlog/done/<id>.md` | done stories ([Definition of Done](planning.md#definition-of-done)) | none |
 | `docs/plans/active/<id>.md` | a story's handoff, from its first phase's preflight until its Definition of Done holds ([the handoff](#consolidate)) | `IN PROGRESS` |
 | `docs/plans/run-state/<id>/` | a story's run state, kept between sessions ([runs.md](runs.md)) | none |
 
-A story's status and priority, an epic's priority, and a run's state are in no tracked file: they are in the [store](backlog.md#story-state-files), written only by its commands. A file's Status keyword matches its folder. Move a file between folders with `git mv`, never by copying. An epic moves from `refining/` to `epics/ready/` when the user settles its last open decision, and back to `refining/` when a phase finds a new one outside a run ([stop and alert](#stop-and-alert)).
+A story's status and priority, an epic's priority, and a run's state are in no tracked file: they are in the [store](backlog.md#story-state-files), written only by its commands. Move a file between folders with `git mv`, never by copying. An epic's Status keyword changes from `REFINING` to `READY` when the user settles its last open decision, and back to `REFINING` when a phase finds a new one outside a run ([stop and alert](#stop-and-alert)).
 
 **Do not link to epics, stories or handoffs.** Files move between these folders; a markdown link to one will break. If another editor note must name one, use a backtick filename (`diphone-tts.md`), never a markdown link whose target is a file under `docs/backlog/` or `docs/plans/`. The same rule applies in grammar, meta, examples, `AGENTS.md`, `TODO.md`, and **other epics, stories and handoffs**. A story or handoff cites its epic's design as a backtick file and anchor, `` `name.md#id` ``, which names the file and not its folder.
 
@@ -116,7 +115,7 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
   - **Low:** a slight lean only, because the options are close or the agent lacks something that would settle it. Name what that is.
 - A settled reading goes on its grammar page. A rejection with a reason beyond *no reading yet* also gets an entry in [design-decisions.md](../design-decisions.md).
 - **Applying recommendations.** When the user says to apply or accept the recommendations (*apply the recs*, *do what you recommend*), the instruction covers the recommendation of **every** open decision in the epic and the story, blocking ones included, even when the conversation just discussed only one. It is narrower only when the user names the decisions to apply or to leave out. What the agent does depends on where the decisions sit:
-  - **In an epic or story still being written or refined** (no phase started): it only records them. Each goes on the epic's Status line as the user's decision, naming the story that will carry it out, and leaves **Open decisions**. It makes no code, parser, data or grammar change and runs no build or `verify`. When that settles the epic's last open decision, it moves the epic to `docs/backlog/epics/ready/`.
+  - **In an epic or story still being written or refined** (no phase started): it only records them. Each goes on the epic's Status line as the user's decision, naming the story that will carry it out, and leaves **Open decisions**. It makes no code, parser, data or grammar change and runs no build or `verify`. When that settles the epic's last open decision, it changes the epic's Status keyword to `READY`.
   - **In a park:** `npm run backlog -- decide <id|epic file> --accept-all`, or `<n> --accept` for each one named.
   - **In a story being built** (a handoff exists): it carries them all out in one pass, with one full `verify`, and records each under the handoff's **Decisions settled** as the user's.
 - **Settling a parked story.** A story or epic the runner parked waits on decisions its park in the [store](backlog.md#story-state-files) holds (`npm run backlog -- show <id>`). Answer each with `npm run backlog -- decide`, never a hand edit: it commits the answer into the story or epic file on `main` and records it in the store, and the last answer lifts the park. While a decision is open, say which one in the reply ([lifting a park](queues.md#lifting-a-park)).
@@ -129,7 +128,7 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 |-------|----------------|--------|
 | **Autonomous** | the phase owner | the cluster's commit, the handoff's **Decisions settled** with its reason, and the grammar page or `design-decisions.md` entry |
 | **Review later** | the phase owner; the user looks it over afterwards | its own commit and a *Decided by agent* entry ([settling a decision](#settling-a-decision)) |
-| **Blocking** | the user only | outside a run, the write-up under Open decisions in the epic, which moves to `docs/backlog/epics/refining/`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
+| **Blocking** | the user only | outside a run, the write-up under Open decisions in the epic, after which the epic's Status keyword is `REFINING`; in a run, under **Open decisions** in the phase report, which the runner records as the story's park in the [store](backlog.md#story-state-files), committing nothing on `main` ([settling a parked story](#open-decisions)) |
 
 The handoff holds the first two classes; the epic holds only blocking ones. The class comes from what the decision touches, not from the confidence. A blocking decision stays blocking however sure the agent is, and an autonomous one is still settled when confidence is low. A story from an [audited epic](#audited-runs) moves most blocking and review-later decisions to the phase owner.
 

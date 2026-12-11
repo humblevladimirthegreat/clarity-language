@@ -39,7 +39,7 @@ The spans and causation families.
 The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner both write a story with) writes the block as JSON indented two spaces. Write it the same way by hand, so that a field the script changes shows in a diff as that one line.
 
 - **The id** is the file name without `.md`. It also names the handoff, `docs/plans/active/<id>.md`, the run branch `run/<id>` and the run worktree, so it is unique across the backlog.
-- **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic, in `docs/backlog/epics/ready/`; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
+- **`epic`** is the file name of the epic the story is a part of, which nests the story in that epic. A story in an epic is a part of a ready epic; an idea never gets stories. `null` makes a lone story, which sits at the queue's top level beside the epics ([the top level](#the-top-level)).
 - **`size`** is the forecast in phases, and `null` reads as one. No check reads it ([the window](queues.md#the-window)); refinement compares it with the phases the story ran, a rest phase's again.
 - **`defer_until`** is a date, or `null`. Before that date the story is not ready.
 - **`reload`** is `true` to have the runner reload on its new code after this story merges ([starting, stopping, resuming](queues.md#starting-stopping-resuming)); it is left out otherwise. A merge that changes the runner's code does not reload it by itself, at any `parallel`, so the flag is how a story gets the runner onto its new code; the runner UI marks such a story with a `reload` badge until it is done.
@@ -73,7 +73,7 @@ A story in an epic also waits on each epic named on its epic's **Depends on:** l
 
 **The store** holds what no tracked file does: each story's record (its status, its priority with who set it and when, `skipRetro`, and what the runner records while the story runs: its phases, each step's cost, its sessions, a hold, a stop, a park) and each epic's priority and park. `scripts/lib/backlog-record.ts` has the record's fields.
 
-- **Parks.** A park's decisions and their answers are in the store. The runner parks a story on a phase's `PARKED` or at the phase cap ([a parked story](queues.md#a-parked-story)). An epic with a park stays in `ready/`, and none of its stories is ready while the park has an open decision. No park writes a file. `decide` writes each answer into the story file, or the epic with a clause on its **Status:** line, commits that file alone on `main`, and then records the answer in the store; the last answer lifts a story's park and removes an epic's ([lifting a park](queues.md#lifting-a-park)).
+- **Parks.** A park's decisions and their answers are in the store. The runner parks a story on a phase's `PARKED` or at the phase cap ([a parked story](queues.md#a-parked-story)). An epic with a park stays `READY`, and none of its stories is ready while the park has an open decision. No park writes a file. `decide` writes each answer into the story file, or the epic with a clause on its **Status:** line, commits that file alone on `main`, and then records the answer in the store; the last answer lifts a story's park and removes an epic's ([lifting a park](queues.md#lifting-a-park)).
 
 - **Where.** It is one database, `backlog/store.db` under the folder `git rev-parse --git-common-dir` prints. That folder is outside every working tree, so git tracks none of it, and the main checkout and every worktree of the clone share the one store.
 - **One module.** Only `scripts/lib/backlog-store.ts` opens the database, and every reader and writer gets the store from `storeFor(root)` (`scripts/lib/backlog-store-for.ts`). A write is a command that names who made it, is checked by the backlog's rules, and is logged as one event. Never change the database any other way.
@@ -96,7 +96,7 @@ The repo has no stories until the first refinement writes them; with none, the b
 
 ## The top level
 <a id="the-top-level"></a>
-<!-- when: task=set-priority, ask-next, refine; edits=docs/backlog/epics/ready/** -->
+<!-- when: task=set-priority, ask-next, refine; edits=docs/backlog/epics/** -->
 
 The queue's top level holds epics and lone stories together, each with a priority. Both priorities are in [the store](#story-state-files), an epic's set by its file name. Lower goes first, and items tied on priority go oldest first (the file's first commit), then by name.
 
@@ -104,7 +104,7 @@ An epic nests its stories. While an epic is the next item, every story in it ran
 
 ### No priority, not ready
 <a id="no-priority-not-ready"></a>
-<!-- when: task=set-priority, ask-next, refine, write-story; edits=docs/backlog/epics/ready/**, docs/backlog/stories/** -->
+<!-- when: task=set-priority, ask-next, refine, write-story; edits=docs/backlog/epics/**, docs/backlog/stories/** -->
 
 An epic or a story with no priority is not ready to run yet. That is never an error. You can write stories for such an epic, `npm test` passes, and refinement lists it; `npm run backlog -- next` passes it by until it gets a priority ([ready and next](#ready-and-next)). Leave a priority out when the work is written down but its turn has not been decided.
 
@@ -131,7 +131,7 @@ A story is **ready** when all of these hold ([Definition of Ready](planning.md#d
 
 - its status is `todo`, it has a priority, every `after` story is `done`, `defer_until` has passed, neither it nor its epic has a park in [the store](#story-state-files) with a decision still open, and its own **Open decisions** has no item without a **User decision** line ([stories](#stories));
 - it has a Done list ([stories](#stories)): at least one bullet under its top-level `## Definition of Done` (an inline `**Definition of Done:**` paragraph or a `###` section does not count), or, for a [refill](standing-epics.md#refill) story, under its standing epic's `### Definition of Done` in `## Refill`. Without one, `next --explain`, the refinement report and the runner UI name the block *no Definition of Done*. It is a readiness block, as a missing priority is, not a test failure;
-- in an epic: the epic is in `docs/backlog/epics/ready/` and has a priority, and every epic on its **Depends on:** line has landed;
+- in an epic: the epic is `READY` and has a priority, and every epic on its **Depends on:** line has landed;
 - a lone story: it meets a lone story's [Definition of Ready](planning.md#definition-of-ready).
 
 A story whose record has a cloud part is not ready for `next` either, since it is already running in a [cloud session](cloud-runs.md#a-story-in-the-cloud) or waits for one: a [held launch](cloud-runs.md#a-held-launch) writes the cloud part too, before it fires. `next` passes either over.
@@ -141,7 +141,7 @@ A story whose record has a cloud part is not ready for `next` either, since it i
 1. It takes the highest-priority open item at the top level: a lone story that is not `done`, an epic that holds one, or a [standing epic](standing-epics.md), which is never done.
 2. For an epic, it returns the epic's highest-priority ready story. Ties go to a story with a `from` ([links](#links)), then to the story that unblocks the most (counting stories reached through others), then to the oldest file. A lone story is returned when it is ready.
 3. A standing epic ranks by its stories, as any epic; with none ready, it is passed over. `next` never writes a story: a [refill](standing-epics.md#refill) is a lone story someone wrote, and it ranks by its own priority.
-4. When the item has nothing to return, `next` passes it over for the next item by priority and logs it with each story's block, or, for a standing epic, that nothing is ready; `--explain` prints that walk. A block that waits on the user, such as an epic in `refining/`, then shows in the log and in the runner's `--status` instead of holding the queue.
+4. When the item has nothing to return, `next` passes it over for the next item by priority and logs it with each story's block, or, for a standing epic, that nothing is ready; `--explain` prints that walk. A block that waits on the user, such as an epic refining, then shows in the log and in the runner's `--status` instead of holding the queue.
 
 With no ready story anywhere, `next` names none, and the runner exits with the blocks it found ([stops](queues.md#stops)).
 
@@ -208,7 +208,7 @@ The runner runs it at each start and resume, before it takes a story (`runDoctor
 <a id="story-checks"></a>
 <!-- when: task=write-story, refine; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
 
-The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a standing epic in `docs/backlog/epics/ready/` in `standing`, no other story has `standing`, and a standing epic has at most one refill story. A missing priority is not a check, since it only keeps a story from being ready.
+The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. `npm test` checks every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story. A missing priority is not a check, since it only keeps a story from being ready.
 
 ## Definition of Done
 <a id="definition-of-done"></a>
@@ -224,9 +224,9 @@ A story built outside the runner, by hand or in a trial, is marked done with `np
 
 ## Finished epics
 <a id="finished-epics"></a>
-<!-- when: task=close-epic, refine; edits=docs/backlog/epics/ready/** -->
+<!-- when: task=close-epic, refine; edits=docs/backlog/epics/** -->
 
-An epic is **finished** when it is in `docs/backlog/epics/ready/`, is not a [standing epic](standing-epics.md), and at least one story names it and every story that names it is done (`finishedEpic`, `scripts/lib/backlog.ts`). A finished epic is **closed**: the *Decided by agent* part of its **Status:** paragraph, if it has one, moves to the [agent decisions](#agent-decisions) log, and its file and its record are deleted. It then counts as landed for each **Depends on:** line that names it. Unreviewed agent decisions never hold an epic back.
+An epic is **finished** when it is `READY`, is not a [standing epic](standing-epics.md), and at least one story names it and every story that names it is done (`finishedEpic`, `scripts/lib/backlog.ts`). A finished epic is **closed**: the *Decided by agent* part of its **Status:** paragraph, if it has one, moves to the [agent decisions](#agent-decisions) log, and its file and its record are deleted. It then counts as landed for each **Depends on:** line that names it. Unreviewed agent decisions never hold an epic back.
 
 When the runner lands an epic's last story, it closes the epic on the story's run branch, so the deletion reaches `main` with the merge. An epic finished outside the runner shows up under *finished epics* at the next [refinement](#refinement), and `npm run backlog -- close-epic <name>` closes it.
 
@@ -247,7 +247,7 @@ The entries are copied word for word, with their confidence, flag and commit has
 
 `npm run backlog -- refine` prints one report:
 
-- stories whose epic changed after the story's last edit (by git dates, passing over the commit of `migrate --write`), or whose epic is in `refining/` or `rejected/`;
+- stories whose epic changed after the story's last edit (by git dates, passing over the commit of `migrate --write`), or whose epic is `REFINING` or in `rejected/`;
 - epics and lone stories with no priority, which wait until they get one;
 - **no Definition of Done**: each `todo` story with no Done list ([ready and next](#ready-and-next)), with its epic's file name or `lone`, which waits until it gets one;
 - ready epics with no story, and ideas past an age (`IDEA_AGE_DAYS`, `scripts/lib/backlog-refine.ts`) with no epic;

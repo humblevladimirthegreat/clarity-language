@@ -106,7 +106,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print. Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
 
-No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/epics/ready/`, or a lone story) has a priority and is next in the product backlog, **phase owners** build it, each phase one session. Each owner works from the story and its **handoff** (`docs/plans/active/<id>.md`), the one file a phase passes to the next ([how a story is built](docs/meta/procedures/planning.md#what-a-plan-holds)).
+No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/epics/`, or a lone story) has a priority and is next in the product backlog, **phase owners** build it, each phase one session. Each owner works from the story and its **handoff** (`docs/plans/active/<id>.md`), the one file a phase passes to the next ([how a story is built](docs/meta/procedures/planning.md#what-a-plan-holds)).
 
 | Task | Page |
 |------|------|

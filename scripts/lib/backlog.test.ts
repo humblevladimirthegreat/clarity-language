@@ -30,7 +30,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFront } from "./backlog-standing.ts";
 
@@ -47,7 +47,7 @@ function story(id: string, spec: StorySpec = {}): Story {
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
 
 function epic(name: string, header: string): [string, string] {
-  return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
+  return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n${header}\n## Problem\n`];
 }
 
 /** `s` as the file it is written as: none of its state, and `done` for a story that is done. */
@@ -188,9 +188,9 @@ describe("backlog: story files", () => {
       ],
       [
         epic("e.md", "**Priority:** 1\n"),
-        [`${EPICS_READY_DIR}/d.md`, "# d.md\n\n**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02.\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n## Problem\n"],
+        [`${EPICS_DIR}/d.md`, "# d.md\n\n**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02.\n*Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).\n\n## Problem\n"],
         epic("s.md", "**Standing:** stories 1\n"),
-        [`${EPICS_REFINING_DIR}/r.md`, "# r.md\n\n**Status:** REFINING\n\n## Problem\n"],
+        [`${EPICS_DIR}/r.md`, "# r.md\n\n**Status:** REFINING\n\n## Problem\n"],
         epic("n.md", "**Priority:** 1\n"),
       ],
     );
@@ -206,9 +206,9 @@ describe("backlog: story files", () => {
 
   it("closes a finished epic: its Decided by agent entries go to the audit log, its file is deleted, and it has landed", () => {
     const status = "**Status:** READY, 2026-12-01. Plan `d.md` landed 2026-12-02. *Decided by agent* (`d.md`): 2026-12-02, a choice (high, not flagged, `abc123`).";
-    const b = checkout([], [[`${EPICS_READY_DIR}/d.md`, `# d.md\n\n${status}\n**Priority:** 1\n\n## Problem\n`], epic("e.md", "**Priority:** 1\n")]);
-    assert.deepEqual(closeFinishedEpic(b.root, "d.md", "2026-12-03"), { files: [AGENT_DECISIONS_FILE, `${EPICS_READY_DIR}/d.md`], moved: true });
-    assert.deepEqual(closeFinishedEpic(b.root, "e", "2026-12-04"), { files: [`${EPICS_READY_DIR}/e.md`], moved: false });
+    const b = checkout([], [[`${EPICS_DIR}/d.md`, `# d.md\n\n${status}\n**Priority:** 1\n\n## Problem\n`], epic("e.md", "**Priority:** 1\n")]);
+    assert.deepEqual(closeFinishedEpic(b.root, "d.md", "2026-12-03"), { files: [AGENT_DECISIONS_FILE, `${EPICS_DIR}/d.md`], moved: true });
+    assert.deepEqual(closeFinishedEpic(b.root, "e", "2026-12-04"), { files: [`${EPICS_DIR}/e.md`], moved: false });
     assert.equal(landed(b.root, "d.md"), true);
     assert.equal(landed(b.root, "e.md"), true);
     const log = readFileSync(join(b.root, AGENT_DECISIONS_FILE), "utf8");
@@ -259,6 +259,7 @@ describe("backlog: readiness", () => {
         story("waits", { epic: "w.md" }),
         story("lifted", { epic: "x.md" }),
         story("missing", { epic: "m.md" }),
+        story("nostatus", { epic: "q.md" }),
         story("partdecision", { body: "The part.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n1. Which rewrite?\n" }),
         lone("noauth", { body: "The spec.\n" }),
         lone("decision", { body: "**Design authority:** *none*.\n\n## Definition of Done\n\n- Done.\n\n## Open decisions\n\n1. Which one?\n" }),
@@ -266,7 +267,8 @@ describe("backlog: readiness", () => {
       ],
       [
         epic("e.md", "**Priority:** 1\n"),
-        [`${EPICS_REFINING_DIR}/r.md`, "# r\n\n**Priority:** 1\n"],
+        [`${EPICS_DIR}/r.md`, "# r\n\n**Status:** REFINING\n**Priority:** 1\n"],
+        [`${EPICS_DIR}/q.md`, "# q\n\n**Priority:** 1\n"],
         epic("n.md", "**Depends on:** none\n"),
         epic("w.md", "**Priority:** 1\n**Depends on:** `e.md`\n"),
         epic("x.md", "**Priority:** 1\n**Depends on:** `landed-long-ago.md`\n"),
@@ -277,11 +279,12 @@ describe("backlog: readiness", () => {
     assert.deepEqual(blocksOf(b, "after"), ["after planned (planned)", "after gone (no such story)"]);
     assert.deepEqual(blocksOf(b, "later"), ["deferred until 2026-12-06"]);
     assert.deepEqual(blocksOf(b, "past"), []);
-    assert.deepEqual(blocksOf(b, "refining"), ["epic in refining/"]);
+    assert.deepEqual(blocksOf(b, "refining"), ["epic refining"]);
     assert.deepEqual(blocksOf(b, "nopri"), ["epic has no priority"]);
     assert.deepEqual(blocksOf(b, "waits"), ["epic depends on e.md (not landed)"]);
     assert.deepEqual(blocksOf(b, "lifted"), []);
     assert.deepEqual(blocksOf(b, "missing"), ["epic m.md not found"]);
+    assert.deepEqual(blocksOf(b, "nostatus"), ["epic q.md has no **Status:** keyword"]);
     assert.deepEqual(blocksOf(b, "partdecision"), ["user decision open"]);
     assert.deepEqual(blocksOf(b, "noauth"), [NO_DONE, "no **Design authority:** line"]);
     assert.deepEqual(blocksOf(b, "decision"), ["user decision open"]);
@@ -333,12 +336,12 @@ describe("backlog: readiness", () => {
 
   const PARK: Park = { at: SEED_AT, by: "planner", decisions: [{ n: 1, text: "Which one?", recommendation: null, confidence: null }, { n: 2, text: "And then?", recommendation: "this", confidence: "high" }] };
 
-  it("holds every story of a parked epic back while the epic is in ready/, and none once the park goes", () => {
+  it("holds every story of a parked epic back while the epic is READY, and none once the park goes", () => {
     const b = checkout([story("a"), story("b"), story("c", { epic: "f.md" }), lone("l")], [epic("e.md", "**Priority:** 1\n"), epic("f.md", "**Priority:** 1\n")]);
     const parked = reseeded(b, (records) => {
       records.epics["e.md"] = { ...records.epics["e.md"]!, park: PARK };
     });
-    assert.deepEqual(parked.epics.get("e.md")?.folder, "ready");
+    assert.deepEqual(parked.epics.get("e.md")?.status, "READY");
     assert.deepEqual(blocksOf(parked, "a"), ["epic e.md parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(parked, "b"), ["epic e.md parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(parked, "c"), []);
@@ -386,7 +389,7 @@ describe("backlog: next", () => {
         story("gloss", { epic: "glossary.md" }),
         story("finished", { epic: "later.md", status: "done" }),
       ],
-      [[`${EPICS_REFINING_DIR}/feelings.md`, "# f\n\n**Priority:** 1\n"], epic("later.md", "**Priority:** 2\n"), epic("glossary.md", "")],
+      [[`${EPICS_DIR}/feelings.md`, "# f\n\n**Status:** REFINING\n**Priority:** 1\n"], epic("later.md", "**Priority:** 2\n"), epic("glossary.md", "")],
     );
     const n = next(b);
     assert.equal(n.story?.id, "spans");
@@ -402,7 +405,7 @@ describe("backlog: next", () => {
       explainNext(n),
       [
         "epic feelings.md (p1): 1 open, passed over",
-        "  feelings                         blocked epic in refining/",
+        "  feelings                         blocked epic refining",
         "story cite (p1.5): passed over",
         "  cite                             blocked after numbers (todo)",
         "epic later.md (p2): 3 open",
@@ -448,7 +451,7 @@ describe("backlog: next", () => {
     const git = (date: string, ...args: string[]) =>
       spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: b.root, env: { ...process.env, GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date } });
     git("", "init", "-q");
-    git("", "add", `${EPICS_READY_DIR}/z.md`);
+    git("", "add", `${EPICS_DIR}/z.md`);
     git("2026-01-01T00:00:00Z", "commit", "-q", "-m", "z");
     git("", "add", "-A");
     git("2026-02-01T00:00:00Z", "commit", "-q", "-m", "a");
@@ -629,10 +632,10 @@ describe("backlog: validate", () => {
     assert.deepEqual(validate(b), ["story `r`: a refill story has no epic", "story `s`: a refill story names its standing epic"]);
   });
 
-  it("reports a refill story whose standing names no standing epic in ready/", () => {
-    const refining: [string, string] = [`${EPICS_REFINING_DIR}/ref.md`, "# ref.md\n\n**Status:** REFINING\n**Standing:** stories 5\n\n## Problem\n"];
+  it("reports a refill story whose standing names no standing epic that is READY", () => {
+    const refining: [string, string] = [`${EPICS_DIR}/ref.md`, "# ref.md\n\n**Status:** REFINING\n**Standing:** stories 5\n\n## Problem\n"];
     const b = checkout([refill("a", { standing: "e.md" }), refill("b", { standing: "ref.md" }), refill("c", { standing: "gone.md" })], [opt, epic("e.md", "**Priority:** 1\n"), refining]);
-    assert.deepEqual(validate(b), ["a", "b", "c"].map((id) => `story \`${id}\`: standing names no standing epic in ready/`));
+    assert.deepEqual(validate(b), ["a", "b", "c"].map((id) => `story \`${id}\`: standing names no standing epic that is READY`));
   });
 
   it("reports standing on a story that is not a refill, unless it is done", () => {
@@ -694,7 +697,7 @@ describe("backlog: loadBacklog over a store", () => {
         ["d", "done", 7, null, SEED_AT],
       ],
     );
-    assert.deepEqual([...backlog.epics.values()].map((e) => [e.name, e.folder, e.priority, e.created]), [["e.md", "ready", 2, SEED_AT]]);
+    assert.deepEqual([...backlog.epics.values()].map((e) => [e.name, e.status, e.priority, e.created]), [["e.md", "READY", 2, SEED_AT]]);
     assert.deepEqual(validate(backlog), []);
     assert.equal(next(backlog).story?.id, "a");
   });
@@ -709,7 +712,7 @@ describe("backlog: loadBacklog over a store", () => {
     const backlog = loadBacklog(root);
     assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null]), [["a", "todo", 2, null], ["b", "todo", null, null]]);
     assert.equal(backlog.epics.get("e.md")?.priority, null);
-    assert.deepEqual(backlog.problems.map((p) => p.replace(/: holds state .*$/, "")), ["`docs/backlog/stories/a.md`", "`docs/backlog/epics/ready/e.md`"]);
+    assert.deepEqual(backlog.problems.map((p) => p.replace(/: holds state .*$/, "")), ["`docs/backlog/stories/a.md`", "`docs/backlog/epics/e.md`"]);
     assert.deepEqual(validate(backlog), backlog.problems);
   });
 

@@ -12,7 +12,7 @@ import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/run-queue-procs.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
@@ -495,8 +495,8 @@ describe("runner-ui server", () => {
   });
 
   it("sets an epic's priority on its record, as a command from ui, leaving its file as it is", async () => {
-    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    const file = join(root, EPICS_READY_DIR, "e.md");
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    const file = join(root, EPICS_DIR, "e.md");
     const bare = "# E\n\n**Status:** READY.\nMore status.\n\n**Related:** none.\n";
     writeFileSync(file, bare);
     const store = put([]);
@@ -516,10 +516,10 @@ describe("runner-ui server", () => {
   });
 
   it("writes a standing epic's refill story, commits it alone, and refuses a second while it is open", async () => {
-    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), "# Opt\n\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
-    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), "# Plain\n\n**Design authority:** none\n\n## Stories\n");
+    writeFileSync(join(root, EPICS_DIR, "opt.md"), "# Opt\n\n**Status:** READY\n**Standing:** stories 3\n\n**Design authority:** none\n\n## Refill\n\nWrite stories.\n");
+    writeFileSync(join(root, EPICS_DIR, "plain.md"), "# Plain\n\n**Status:** READY\n\n**Design authority:** none\n\n## Stories\n");
     gitRepo();
     const refill = (epic: unknown): Promise<Got> => send("POST", "/api/control/refill", JSON.stringify({ epic }));
     const first = await refill("opt.md");
@@ -566,8 +566,8 @@ describe("runner-ui server", () => {
 
     /** Story `pick` and epic `e.md`, each parked, and story `free`, not parked, in a git repo; returns the store. */
     function parked(): BacklogStore {
-      mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-      writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
+      mkdirSync(join(root, EPICS_DIR), { recursive: true });
+      writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
       const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
       const story = (id: string, text: string): Story => ({ id, status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
       const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
@@ -714,8 +714,8 @@ describe("runner-ui server", () => {
   });
 
   it("gives a cloud-safe story with no record the reason a launch would hold on, beside a sibling in the cloud", async () => {
-    mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
+    mkdirSync(join(root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
     put([part("a", true), part("b", false), part("sib", true)], {}, { "e.md": 1 });

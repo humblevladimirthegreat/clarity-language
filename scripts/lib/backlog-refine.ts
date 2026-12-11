@@ -11,10 +11,10 @@ import { join } from "node:path";
 import { opportunitySummary } from "../run-queue.ts";
 import { agentDecisionSections, type Backlog, epicDependencies, finishedEpic, hasDone, NO_DONE, readiness, type Story } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
-import { MIGRATION_SUBJECT } from "./backlog-files.ts";
+import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, EPIC_DIRS, EPICS_READY_DIR, EPICS_REFINING_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, epicFiles as listEpics, epicPaths, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
 const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
@@ -49,7 +49,7 @@ function commits(out: string): { time: number; lines: string[] }[] {
 export function lastEdits(root: string, dirs: readonly string[]): Map<string, number> {
   const out = new Map<string, number>();
   if (!dirs.length) return out;
-  const log = ["log", "--relative", "--format=%x00%ct", "--name-only", "--fixed-strings", "--invert-grep", `--grep=${MIGRATION_SUBJECT}`];
+  const log = ["log", "--relative", "--format=%x00%ct", "--name-only", "--fixed-strings", "--invert-grep", `--grep=${MIGRATION_SUBJECT}`, `--grep=${EPIC_MOVE_SUBJECT}`];
   for (const c of commits(git(root, [...log, "--", ...dirs])))
     for (const file of c.lines) if (!out.has(file)) out.set(file, c.time);
   return out;
@@ -182,20 +182,25 @@ function agentSetLines(records: BacklogRecords, open: Story[]): string[] {
 export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   const { root } = backlog;
   const open = backlog.stories.filter((s) => s.status !== "done");
-  const epicFiles = EPIC_DIRS.flatMap((dir) => mdFiles(root, dir).map((name) => ({ name, dir, rel: `${dir}/${name}` })));
+  const epicFiles = listEpics(root).map((e) => ({ ...e, status: readEpicFile(root, e.name).status }));
   const epicAt = new Map(epicFiles.map((e) => [e.name, e]));
   const storyEdits = lastEdits(root, [STORIES_DIR]);
-  const epicEdits = lastEdits(root, EPIC_DIRS);
+  // An epic's last edit in any epic folder, by its name: one that moved between folders keeps the edits made before.
+  const epicEdits = new Map<string, number>();
+  for (const [file, time] of lastEdits(root, epicFiles.flatMap((e) => epicPaths("", e.name)))) {
+    const name = file.split("/").pop()!;
+    if ((epicEdits.get(name) ?? -1) < time) epicEdits.set(name, time);
+  }
 
   const recheck: string[] = [];
   for (const s of open) {
     if (s.epic === null) continue;
     const epic = epicAt.get(md(s.epic));
-    if (epic?.dir === EPICS_REFINING_DIR) recheck.push(`${s.id}: epic ${epic.name} in ${folderName(EPICS_REFINING_DIR)}`);
+    if (epic?.status === "REFINING") recheck.push(`${s.id}: epic ${epic.name} refining`);
     else if (!epic && rejected(root, s.epic)) recheck.push(`${s.id}: epic ${md(s.epic)} in ${folderName(REJECTED_DIR)}`);
     if (!epic) continue;
     const storyDate = storyEdits.get(`${STORIES_DIR}/${s.id}.md`);
-    const epicDate = epicEdits.get(epic.rel);
+    const epicDate = epicEdits.get(epic.name);
     if (storyDate !== undefined && epicDate !== undefined && epicDate > storyDate) recheck.push(`${s.id}: epic ${epic.name} changed ${day(epicDate)}, after the story (${day(storyDate)})`);
   }
 
@@ -208,13 +213,13 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
   };
 
   const noPriority = [
-    ...epicFiles.filter((e) => epicPriority(e.name) === null).map((e) => `epic ${e.name} (${folderName(e.dir)})`),
+    ...epicFiles.filter((e) => epicPriority(e.name) === null).map((e) => `epic ${e.name} (${e.status ?? "no Status keyword"})`),
     ...open.filter((s) => s.epic === null && s.priority === null).map((s) => `story ${s.id}`),
   ];
 
   const named = new Set(backlog.stories.flatMap((s) => (s.epic === null ? [] : [md(s.epic)])));
-  const emptyEpics = epicFiles.filter((e) => e.dir === EPICS_READY_DIR && !named.has(e.name)).map((e) => e.name);
-  const finished = epicFiles.filter((e) => e.dir === EPICS_READY_DIR && finishedEpic(backlog, e.name)).map((e) => e.name);
+  const emptyEpics = epicFiles.filter((e) => e.status === "READY" && !named.has(e.name)).map((e) => e.name);
+  const finished = epicFiles.filter((e) => e.status === "READY" && finishedEpic(backlog, e.name)).map((e) => e.name);
   const ideas = mdFiles(root, IDEAS_DIR).filter((name) => !epicAt.has(name));
   const added = firstAdded(root, ideas.map((name) => `${IDEAS_DIR}/${name}`));
   const now = Date.parse(`${backlog.today}T00:00:00Z`) / 1000;

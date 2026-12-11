@@ -16,8 +16,7 @@ Work passes through three documents. An **idea** holds a problem and a sketch. A
 |--------|-------|----------------|
 | `docs/backlog/ideas/` | ideas: a problem, a sketch, open questions | `IDEA` |
 | `docs/backlog/ideas/optimization/` | token or time waste found at the end of a run ([runs.md](runs.md)), applied and trimmed per [optimizations.md](optimizations.md) | `IDEA` |
-| `docs/backlog/epics/refining/` | epics with a user decision still open ([Definition of Ready](planning.md#definition-of-ready)) | `REFINING` |
-| `docs/backlog/epics/ready/` | epics with no user decision open | `READY` |
+| `docs/backlog/epics/<name>.md` | epics: `REFINING` has a user decision still open ([Definition of Ready](planning.md#definition-of-ready)), `READY` has none | `READY` or `REFINING` |
 | `docs/backlog/rejected/` | ideas and epics turned down, kept as they were | `REJECTED` |
 | `docs/backlog/stories/` | stories not done, `<id>.md`; a story's status, priority and run state are in the [store](backlog.md#story-state-files) | none |
 | `docs/backlog/done/` | done stories ([Definition of Done](backlog.md#definition-of-done)) | none |
@@ -60,7 +59,7 @@ Add **Non-goals** or **Not yet** only when they head off a likely misreading. Ke
 <!-- when: task=write-idea; edits=docs/backlog/ideas/*.md -->
 
 - Grammar decisions belong to the user. An idea may leave them open; it never settles one by writing it into a grammar page.
-- Do not write a design or an implementation plan into an idea. When the user wants it built, it becomes an epic per [planning.md](planning.md#what-an-epic-holds): it moves with `git mv` to `docs/backlog/epics/ready/` when no user decision is open, otherwise to `docs/backlog/epics/refining/`. Its stories and their plans follow only once it is ready.
+- Do not write a design or an implementation plan into an idea. When the user wants it built, it becomes an epic per [planning.md](planning.md#what-an-epic-holds): it becomes `docs/backlog/epics/<name>.md`, with Status `READY` when no user decision is open and `REFINING` otherwise. Its stories and their plans follow only once it is ready.
 
 ### Dropping and cutting back
 <a id="dropping-and-cutting-back"></a>

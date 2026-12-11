@@ -872,6 +872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, `npm run run-queue` ran the story, so there was no runner session
   - done-sections 2026-12-10: not exercised, a run-queue run has no runner session
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, a queue run with no runner transcript among the story's sessions
+  - backlog-store-folders 2026-12-10: not exercised, no runner transcript among the run's sessions
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1351,6 +1352,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
+  - backlog-store-folders 2026-12-10: not exercised, no `lint:cheat-sheet-print` call
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1370,6 +1372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
+  - backlog-store-folders 2026-12-10: not exercised, no search of `verify-last.log` and no unbaselined note
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1423,7 +1426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** an agent that pipes `npm test` through `tail` and then fixes failures in two rounds with a commit between, or reruns the tests to see a failure the tail cut
 - **Harm:** a tool or agent that reads the footer's last line as a failure name or a rerun line
 - **Probe:** `phase-owner: bash /npm test\b[^|\n]*\|\s*tail\b/` or `worker: bash /npm test\b[^|\n]*\|\s*tail\b/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - backlog-store-cloud 2026-12-10: helped, 37 `npm test | tail` calls; sampled G1 and B1 reran tests only after edits, and the P1 conductor took the footer's "15 failing tests in 6 files" and read the names from the log in 1 call (13k), no rerun
   - backlog-store-parks 2026-12-10: helped, about 73 `npm test | tail` runs. After a failing run, the phase 3 and 4 conductors grepped `tmp/logs/test-last.log` (calls 39 to 40 and 62) instead of running the tests again, and no worker reran a failure the tail cut
@@ -1431,6 +1434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, 5 scoped `npm test | tail` runs (owner, writers 2 to 5), each passed on its first run, so no failure footer was read
+  - backlog-store-folders 2026-12-10: helped, 3 `npm test | tail` runs (phase 2 call 31, leaf adcc7c7e calls 25 and 43), each failure fixed in one round, with no rerun to see a cut-off failure
 
 ### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
 
@@ -1450,6 +1454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, 71 heredoc Bash calls across the phase owner and its ten leaves; no `deny-stdin-read` or `diagnose-background` fire, and no call ran to its timeout
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, about 10 heredoc Bash calls by writers 2, 4 and 5, none timed out or moved to the background, 0 hook fires
+  - backlog-store-folders 2026-12-10: helped, 4 `diagnose-background` fires (2 per phase owner, on verify calls moved to the background), each followed by a single `verify -- --wait` with no rerun or timeout; 0 `deny-stdin-read` fires; every heredoc call (the python edits and scratch scripts of both owners and the leaf) ran without a hang
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1509,6 +1514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
+  - backlog-store-folders 2026-12-10: not exercised, `backlog-schemas.ts` not edited (the version raise came from a new checkout step)
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1551,6 +1557,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
+  - backlog-store-folders 2026-12-10: helped, each wait was one `verify -- --wait` call (phase 1 call 82, phase 2 calls 28 and 43), with one extra `tail` of the task output (phase 2 call 27, ~12k) and no `ps` or `flock`
 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
@@ -1565,6 +1572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
+  - backlog-store-folders 2026-12-10: not exercised, no meta-docs key failed
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1576,5 +1584,19 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** follow-ups refill phase owners: whether they run `follow-ups-prune --stale` and mark the listed items, and how many calls the writers spend proving a marked item stale against an unmarked one
 - **Harm:** a writer that drops a live item because it was marked (an item that names a deleted file and a page that still cites it), or an owner that spends more calls on the listing than the writers save
 - **Probe:** `phase-owner: read docs/backlog/follow-ups.md` or `phase-owner: bash /follow-ups-prune/`
+- **Status:** trial
+- **Runs:**
+  - backlog-store-folders 2026-12-10: not exercised, no follow-ups refill
+
+### OPT-061 Size a cluster you may not finish without reading its bodies
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `90593edf4`, `tips-from_backlog-store-folders.md` #1
+- **Cause:** in `backlog-store-folders.md` the phase 1 owner read slices of C2's files (about 9k tokens) only to size it, carried them for 66 calls (about 76k carry), then handed C2 off; the phase 2 owner read the same files again to edit them, about 80k weighted avoidable
+- **Change:** `.claude/agents/phase-owner.md`, *Choosing your work*: size a cluster you may not finish this phase from `grep` and `outline --cluster` alone, and read its bodies only when you start it
+- **Expected:** about 80k weighted tokens per run whose phase owner hands off a cluster it mapped
+- **Watch:** phase owners that hand off a cluster: whether they read slices of its files during preflight, and how much context they carried before the first edit
+- **Harm:** an owner that misjudges a cluster's size for lack of a read and overruns or needs a continuation, or reads the same bodies twice when it does take the cluster
+- **Probe:** `phase-owner: report /(preflight|work map|map).{0,60}(read|slices|context)/i`
 - **Status:** trial
 - **Runs:**

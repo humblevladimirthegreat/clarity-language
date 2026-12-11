@@ -3,8 +3,9 @@
  * (`workflow-terminology.md`, P1). Every tool that builds or tests such a path reads it from here,
  * so moving the folders is a change to the constants below and nothing else.
  *
- * The backlog lives under `docs/backlog/`: ideas, rejected files, epics (in `epics/refining/` while
- * a user decision is open, in `epics/ready/` when none is), stories in `stories/` until they are done, then in `done/`.
+ * The backlog lives under `docs/backlog/`: ideas, rejected files, epics in `epics/` (each one's **Status:** keyword,
+ * not its folder, says whether a user decision is open), stories in `stories/` until they are done, then in `done/`.
+ * Only this module names an epic folder (`epic-folders.test.ts`); other code asks `epicFile`, `epicFiles` or `newEpicFile`.
  * Plans live under `docs/plans/` (`ready/`, then `active/` once a
  * phase starts), with run state in `docs/plans/run-state/<plan>/`. Both roots are editor-note and no-link folders.
  *
@@ -12,7 +13,7 @@
  * prefixes end in `/`. Helpers that return a file take the checkout's root (a run or unit
  * worktree is a checkout of its own) and return an absolute path.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 /** Ideas, including `ideas/optimization/`. */
@@ -30,12 +31,16 @@ export const RUN_STATE_DIR = "docs/plans/run-state";
 
 /** The folder that holds the backlog: ideas, epics, rejected files and stories. */
 export const BACKLOG_ROOT = "docs/backlog/";
-/** An epic with a user decision open. */
+/** Every epic, `<EPICS_DIR>/<name>.md`, ready or refining by its **Status:** keyword (`epic-status.ts`). */
+export const EPICS_DIR = "docs/backlog/epics";
+/** The old folder of an epic with a user decision open: read until Part 5, written by nothing. */
 export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
-/** An epic with no user decision open. */
+/** The old folder of an epic with no user decision open: read until Part 5, written by nothing. */
 export const EPICS_READY_DIR = "docs/backlog/epics/ready";
-/** Epic folders, in the order `epicFile` tries them. */
-export const EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
+/** The old epic folders, which the store's upgrade to version 5 empties (`backlog-epic-move.ts`). */
+export const OLD_EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
+/** Epic folders, in the order `epicFile` tries them: the one folder, then the old ones, so a run branch cut before the move still finds its epic. */
+export const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 /** Stories not done, `<STORIES_DIR>/<id>.md`. */
 export const STORIES_DIR = "docs/backlog/stories";
 /** Done stories: a story's file moves here when its status becomes `done`. */
@@ -72,13 +77,32 @@ export function newPlanFile(root: string, name: string): string {
   return join(root, PLANS_READY_DIR, md(name));
 }
 
-/** The epic `name` (with or without `.md`) in the checkout at `root`: ready first, then refining; null when neither has it. */
+/** Where epic `name` (with or without `.md`) may be in the checkout at `root`, in the order `epicFile` tries them: absolute, or from the root when `root` is `""`. */
+export function epicPaths(root: string, name: string): string[] {
+  return EPIC_DIRS.map((dir) => join(root, dir, md(name)));
+}
+
+/** The epic `name` (with or without `.md`) in the checkout at `root`: the first of `epicPaths` that exists; null when none does. */
 export function epicFile(root: string, name: string): string | null {
+  return epicPaths(root, name).find((file) => existsSync(file)) ?? null;
+}
+
+/** Where a new epic `name` (with or without `.md`) is written: the one epic folder. */
+export function newEpicFile(root: string, name: string): string {
+  return join(root, EPICS_DIR, md(name));
+}
+
+/** Every epic file in the checkout at `root`, sorted by name (with `.md`): the file `epicFile` finds for each, as a path from `root`. */
+export function epicFiles(root: string): { name: string; rel: string }[] {
+  const found = new Map<string, string>();
   for (const dir of EPIC_DIRS) {
-    const file = join(root, dir, md(name));
-    if (existsSync(file)) return file;
+    const abs = join(root, dir);
+    if (!existsSync(abs)) continue;
+    for (const entry of readdirSync(abs, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith(".md") && !found.has(entry.name)) found.set(entry.name, `${dir}/${entry.name}`);
+    }
   }
-  return null;
+  return [...found].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([name, rel]) => ({ name, rel }));
 }
 
 /** The folder a story's file is in: `done/` for a done story, else `stories/`. */

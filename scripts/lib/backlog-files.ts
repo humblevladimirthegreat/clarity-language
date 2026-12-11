@@ -9,13 +9,14 @@
  * a **Priority:** line. Those are read past, and `loadFiles` lists each such file under `legacy`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Story, type StoryAudit } from "./backlog.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, type Standing } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPIC_DIRS, epicFile, EPICS_READY_DIR, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { epicStatus } from "./epic-status.ts";
+import { DONE_STORIES_DIR, epicFile, epicFiles, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,6 +73,12 @@ export const LEGACY_KEYS = ["status", "priority", "skipRetro"] as const;
  * last worked on, and a reader of last-edit dates passes it over (`lastEdits`, `backlog-refine.ts`).
  */
 export const MIGRATION_SUBJECT = "backlog: migrate --write, the stories' state and the epics' priorities are in the store";
+
+/**
+ * The subject of the one commit the store's upgrade to version 5 makes (`backlog-epic-move.ts`), moving every epic into
+ * the one epic folder. Like the migration's, it says nothing of when an epic was last worked on.
+ */
+export const EPIC_MOVE_SUBJECT = "backlog: every epic in one folder, ready or refining by its Status keyword";
 
 /** The keys in the order a story file writes them; the optional ones only when set. */
 const FRONT_KEYS = ["epic", "after", "related", "supersedes", "from", "size", "defer_until", "reload", "cloud", "global", "kind", "standing", "audit", "opportunity"] as const satisfies readonly FrontKey[];
@@ -185,14 +192,14 @@ export type BacklogFiles = {
   legacy: string[];
 };
 
-const slash = (path: string): string => path.replace(/\\/g, "/");
-
-function readEpicFile(root: string, epic: string): EpicFile {
+/** Epic `epic`'s file in the checkout at `root`, read as `loadFiles` reads it: its **Status:** keyword, not its folder, says whether it is ready. */
+export function readEpicFile(root: string, epic: string): EpicFile {
   const name = md(epic);
   const file = epicFile(root, name);
-  const folder = !file ? null : slash(relative(root, dirname(file))) === EPICS_READY_DIR ? "ready" : "refining";
-  const standing = folder === "ready" ? epicStanding(readFileSync(file!, "utf8")) : null;
-  return { name, folder, dependsOn: epicDependencies(root, name), standing };
+  const text = file === null ? null : readFileSync(file, "utf8");
+  const status = text === null ? null : epicStatus(text);
+  const standing = text !== null && status === "READY" ? epicStanding(text) : null;
+  return { name, found: file !== null, status, dependsOn: epicDependencies(root, name), standing };
 }
 
 const mdFiles = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : []);
@@ -231,13 +238,14 @@ export function loadFiles(root: string): BacklogFiles {
     const name = md(story.epic);
     if (!files.epics.has(name)) files.epics.set(name, readEpicFile(root, name));
   }
-  for (const name of mdFiles(join(root, EPICS_READY_DIR))) {
+  const epics = epicFiles(root);
+  for (const { name } of epics) {
     if (files.epics.has(name)) continue;
     const info = readEpicFile(root, name);
     if (info.standing) files.epics.set(name, info);
   }
   // Every epic file is asked for its old-format line, whether or not a story names it.
-  for (const folder of EPIC_DIRS) for (const name of mdFiles(join(root, folder))) if (/^\*\*Priority:\*\*/m.test(readFileSync(join(root, folder, name), "utf8"))) files.legacy.push(`${folder}/${name}`);
+  for (const { rel } of epics) if (/^\*\*Priority:\*\*/m.test(readFileSync(join(root, rel), "utf8"))) files.legacy.push(rel);
   return files;
 }
 
@@ -296,7 +304,11 @@ export function validateFiles(files: BacklogFiles): string[] {
       ["from", s.from ? [s.from] : []],
     ];
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
-    if (!s.done && s.epic !== null && epicOf(s.epic).folder === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
+    if (!s.done && s.epic !== null) {
+      const epic = epicOf(s.epic);
+      if (!epic.found) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` is in no epic folder`);
+      else if (epic.status === null) out.push(`story \`${s.id}\`: epic \`${md(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);
+    }
   }
   out.push(...refillChecks(files, epicOf));
   out.push(...afterCycles(files));
@@ -304,7 +316,7 @@ export function validateFiles(files: BacklogFiles): string[] {
 }
 
 /**
- * The refill rules on each story that is not done: a refill story has no epic and names a standing epic in `ready/`, no
+ * The refill rules on each story that is not done: a refill story has no epic and names a standing epic that is `READY`, no
  * other story has `standing`, and a standing epic has at most one refill story (`standing-epics.md#refill`).
  */
 function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicFile): string[] {
@@ -317,7 +329,7 @@ function refillChecks(files: BacklogFiles, epicOf: (name: string) => EpicFile): 
     }
     if (s.epic !== null) out.push(`story \`${s.id}\`: a refill story has no epic`);
     if (s.standing === undefined) out.push(`story \`${s.id}\`: a refill story names its standing epic`);
-    else if (!epicOf(s.standing).standing) out.push(`story \`${s.id}\`: standing names no standing epic in ready/`);
+    else if (!epicOf(s.standing).standing) out.push(`story \`${s.id}\`: standing names no standing epic that is READY`);
   }
   const openRefills = open.filter((s) => s.kind === "refill" && s.standing !== undefined);
   for (const epic of [...new Set(openRefills.map((s) => s.standing!))]) {

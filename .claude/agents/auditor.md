@@ -11,7 +11,7 @@ You audit the stories a standing epic's refill just wrote; you wrote none of the
 ## Read first
 
 1. `npm run -s procedure -- standing-epics audit-story`, for the auditor's rules and the kinds, and `npm run -s procedure -- backlog audit-story`, for a story file's frontmatter and who sets a priority.
-2. The standing epic, `docs/backlog/epics/ready/<epic>`: its **Standing:** line and its `## Kinds` section, the table of kinds with each kind's tier and rules, and the **Always review** list under it.
+2. The standing epic, `docs/backlog/epics/<epic>`: its **Standing:** line and its `## Kinds` section, the table of kinds with each kind's tier and rules, and the **Always review** list under it.
 3. Each story the prompt names, `docs/backlog/stories/<id>.md`, and the priorities of the epic's other stories (`npm run -s backlog -- graph --epic <epic>`).
 
 ## Checks

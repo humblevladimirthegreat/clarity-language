@@ -21,7 +21,7 @@ import {
 } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 let root = mainCheckout("");
 
@@ -70,12 +70,12 @@ const REFILL = [
   "",
 ].join("\n");
 
-/** The text of standing epic `name`, with `header` lines after its **Status:** line. */
-function epicText(name: string, header: string): string {
+/** The text of standing epic `name` with **Status:** keyword `status`, with `header` lines after its **Status:** line. */
+function epicText(name: string, header: string, status = "READY"): string {
   return [
     `# ${name}`,
     "",
-    "**Status:** READY, 2026-12-01.",
+    `**Status:** ${status}, 2026-12-01.`,
     header,
     "**Design authority:** none",
     "",
@@ -125,8 +125,8 @@ function put(s: Story): void {
 function checkout(stories: Story[], priority: number | null = 9, refills: Record<string, { at: string; written: number; auto: number }> = {}): Backlog {
   cleanup();
   root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-standing-")));
-  mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-  writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", STANDING));
+  mkdirSync(join(root, EPICS_DIR), { recursive: true });
+  writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", STANDING));
   seeded = new Map();
   states = Object.fromEntries(Object.entries(refills).map(([id, refill]) => [id, { refill }]));
   epics = { "opt.md": priority };
@@ -223,13 +223,12 @@ describe("backlog-standing: next passes a standing epic over", () => {
   it("refuses a new refill in order: not a standing epic, an open refill, no follow-up items", () => {
     const source = "docs/backlog/follow-ups.md";
     checkout([]);
-    mkdirSync(join(root, EPICS_REFINING_DIR), { recursive: true });
-    writeFileSync(join(root, EPICS_READY_DIR, "plain.md"), epicText("plain.md", "**Depends on:** none"));
-    writeFileSync(join(root, EPICS_REFINING_DIR, "early.md"), epicText("early.md", STANDING));
+    writeFileSync(join(root, EPICS_DIR, "plain.md"), epicText("plain.md", "**Depends on:** none"));
+    writeFileSync(join(root, EPICS_DIR, "early.md"), epicText("early.md", STANDING, "REFINING"));
     const load = (): Backlog => loadBacklog(root);
     for (const epic of ["missing.md", "plain.md", "early.md"]) assert.equal(refillRefusal(load(), epic), "not a standing epic", epic);
     assert.equal(refillRefusal(load(), "opt"), null);
-    writeFileSync(join(root, EPICS_READY_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));
+    writeFileSync(join(root, EPICS_DIR, "opt.md"), epicText("opt.md", `${STANDING}\n**Source:** \`${source}\``));
     assert.equal(refillRefusal(load(), "opt.md"), "no follow-up items", "a missing Source file holds no items");
     put(story("opt-refill-2026-12-05", refillFront("opt.md")));
     assert.equal(refillRefusal(load(), "opt.md"), "open refill opt-refill-2026-12-05", "an open refill is named before the empty Source");

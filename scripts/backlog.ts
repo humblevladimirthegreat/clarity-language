@@ -112,6 +112,7 @@ import {
 } from "./lib/backlog.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import { loadFiles, type StoryFile, writeStoryFile } from "./lib/backlog-files.ts";
+import { epicStatus } from "./lib/epic-status.ts";
 import { migrateDryRun, type MigrateOutcome, migrateWrite, type MigrateWriteOptions } from "./lib/backlog-migrate.ts";
 import { fillSlots, isRefillPick, queueAhead, type QueuePick, type SlotPick, type UnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { type DecideAnswer, decide } from "./lib/backlog-decide.ts";
@@ -126,7 +127,7 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, PLANS_ACTIVE_DIR, RUN_STATE_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git, worktreePath } from "./lib/run-queue-procs.ts";
@@ -566,8 +567,8 @@ function graphLines(backlog: Backlog, epic: string | null, mermaid: boolean): st
       continue;
     }
     const info = backlog.epics.get(item.name);
-    const folder = info?.folder ? `${info.folder}/` : "no epic folder";
-    out.push(`epic ${item.name} (${p(item.priority)}, ${folder})`);
+    const state = !info?.found ? "no epic file" : (info.status ?? "no Status keyword");
+    out.push(`epic ${item.name} (${p(item.priority)}, ${state})`);
     item.stories.forEach((s, i) => {
       const branch = i === item.stories.length - 1 ? "└─" : "├─";
       out.push(`  ${branch} ${s.id.padEnd(32)} ${storyMark(backlog, s).padEnd(7)} ${p(s.priority).padEnd(5)}${s.after.length ? ` after ${s.after.join(", ")}` : ""}`.trimEnd());
@@ -646,8 +647,9 @@ function newStory(root: string, backlog: Backlog, args: Extract<BacklogArgs, { c
   if (args.epic !== null) {
     const found = epicFile(root, args.epic);
     if (!found) throw new Error(`no epic \`${args.epic}\` in an epic folder`);
-    if (relative(root, found).replace(/\\/g, "/") !== `${EPICS_READY_DIR}/${args.epic}`) throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
-    checkKind(args, epicKinds(readFileSync(found, "utf8")));
+    const text = readFileSync(found, "utf8");
+    if (epicStatus(text) !== "READY") throw new Error(`epic \`${args.epic}\` is not ready: a story is a part of a ready epic`);
+    checkKind(args, epicKinds(text));
   }
   const known = new Set([...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const missing = args.after.filter((id) => !known.has(id));
@@ -863,7 +865,7 @@ function cleanUpRun(root: string, id: string): string[] {
 /** Closes finished epic `epic` (`closeFinishedEpic`, `backlog.md#finished-epics`), its record with its file; refuses one that is not finished. */
 function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): string[] {
   if (epicFile(root, epic) === null) throw new Error(`no epic \`${epic}\` in an epic folder`);
-  if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not in \`${EPICS_READY_DIR}/\`, is standing, has no story, or has a story not done`);
+  if (!finishedEpic(backlog, epic)) throw new Error(`epic \`${epic}\` is not finished: it is not \`READY\`, is standing, has no story, or has a story not done`);
   send(root, removed("epic", epic), by);
   const { files, moved } = closeFinishedEpic(root, epic, backlog.today);
   return [moved ? `moved ${epic}'s Decided by agent entries to ${files[0]}` : `${epic} held no Decided by agent entries`, `deleted ${files.at(-1)}`];
@@ -872,7 +874,7 @@ function closeEpic(root: string, backlog: Backlog, epic: string, by: Who): strin
 /** The `follow-ups.md` epic's **Source:** items a story already quotes, one line each, and their count; `write` removes them. */
 function followUpsPrune(root: string, backlog: Backlog, write: boolean): string[] {
   const epic = backlog.epics.get(FOLLOW_UPS_EPIC);
-  if (!epic?.standing) return [`no standing epic \`${FOLLOW_UPS_EPIC}\` in \`${EPICS_READY_DIR}/\``];
+  if (!epic?.standing) return [`no standing epic \`${FOLLOW_UPS_EPIC}\` that is \`READY\``];
   const source = epic.standing.source;
   if (source === undefined) return [`epic \`${FOLLOW_UPS_EPIC}\` has no **Source:** line`];
   const { quoted, text } = pruneQuotedItems(root, source);

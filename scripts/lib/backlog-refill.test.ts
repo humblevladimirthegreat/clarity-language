@@ -11,7 +11,7 @@ import { writeRefill } from "./backlog-refill.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR } from "./plan-paths.ts";
 
 const TODAY = "2026-12-08";
 const AUTHORITY = "**Design authority:** `docs/meta/procedures/backlog.md`";
@@ -35,13 +35,13 @@ describe("backlog-refill: writeRefill", () => {
   function repo(): string {
     const root = mkdtempSync(join(tmpdir(), "backlog-refill-"));
     roots.push(root);
-    const ready = join(root, EPICS_READY_DIR);
-    mkdirSync(ready, { recursive: true });
+    const epics = join(root, EPICS_DIR);
+    mkdirSync(epics, { recursive: true });
     mkdirSync(join(root, "docs/backlog/stories"), { recursive: true });
-    writeFileSync(join(ready, "opt.md"), `# Opt\n\n**Standing:** stories 3\n\n${AUTHORITY}\n\n## Refill\n\nWrite stories.\n`);
-    writeFileSync(join(ready, "fu.md"), "# Fu\n\n**Standing:** stories 5\n**Source:** `docs/backlog/fu-items.md`\n\n**Design authority:** none\n\n## Refill\n\nGroup items.\n");
+    writeFileSync(join(epics, "opt.md"), `# Opt\n\n**Status:** READY\n**Standing:** stories 3\n\n${AUTHORITY}\n\n## Refill\n\nWrite stories.\n`);
+    writeFileSync(join(epics, "fu.md"), "# Fu\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** `docs/backlog/fu-items.md`\n\n**Design authority:** none\n\n## Refill\n\nGroup items.\n");
     writeFileSync(join(root, "docs/backlog/fu-items.md"), "# Items\n\n## Items\n\nNone yet.\n");
-    writeFileSync(join(ready, "plain.md"), "# Plain\n\n**Design authority:** none\n\n## Stories\n");
+    writeFileSync(join(epics, "plain.md"), "# Plain\n\n**Status:** READY\n\n**Design authority:** none\n\n## Stories\n");
     git(root, "init", "-q", "-b", "main");
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) git(root, "config", k!, v!);
     git(root, "add", "-A");

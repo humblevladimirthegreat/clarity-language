@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
-import { loadBacklog, next } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFiles, newEpicFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -31,6 +31,15 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
     return null;
   };
   return commits;
+}
+
+/** Sets the keyword on epic `name`'s **Status:** line in the checkout at `root` to `keyword`, moving no file. */
+function setEpicStatus(root: string, name: string, keyword: "READY" | "REFINING"): void {
+  const file = newEpicFile(root, name);
+  const text = readFileSync(file, "utf8");
+  const changed = text.replace(/^\*\*Status:\*\* [A-Z]+/m, `**Status:** ${keyword}`);
+  assert.notEqual(changed, text, `${name} had another keyword`);
+  writeFileSync(file, changed);
 }
 
 /** A step's two readings as its `spent` entry keeps them: the world's readings all reset at epoch second 1. */
@@ -697,20 +706,25 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue: 3 stories merged, no story left in the stories limit; gamma is next"));
   });
 
-  it("with one epic in refining/, exits 3 with no stop, saying why its story waits, and runs it once the epic is ready", async () => {
+  it("with one epic REFINING, exits 3 with no stop, saying why its story waits, and runs it once its keyword is READY, with no file moved", async () => {
     const w = world(["alpha"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
-    mkdirSync(join(w.root, EPICS_REFINING_DIR), { recursive: true });
-    renameSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md"), join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"));
+    const files = epicFiles(w.root);
+    setEpicStatus(w.root, "alpha-epic.md", "REFINING");
+    const refining = next(loadBacklog(w.root));
+    assert.equal(refining.story, null, "a REFINING epic's story is not ready");
+    assert.match(explainNext(refining), /^ {2}alpha +blocked epic refining$/m);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.equal(w.story("alpha").stop, undefined);
     assert.deepEqual([w.agents, w.owners], [[], []]);
     assert.ok(lines.includes("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):"));
     assert.ok(lines.includes("run-queue:   epic alpha-epic.md (p1): 1 open, passed over"));
-    assert.ok(lines.some((l) => /^run-queue: {3} {2}alpha +blocked epic in refining\/$/.test(l)));
-    renameSync(join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"), join(w.root, EPICS_READY_DIR, "alpha-epic.md"));
+    assert.ok(lines.some((l) => /^run-queue: {3} {2}alpha +blocked epic refining$/.test(l)));
+    setEpicStatus(w.root, "alpha-epic.md", "READY");
+    assert.equal(next(loadBacklog(w.root)).story?.id, "alpha", "READY makes it ready");
+    assert.deepEqual(epicFiles(w.root), files, "no epic file moved");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
   });
@@ -720,8 +734,7 @@ describe("run-queue loop", () => {
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
     w.usage = [10];
-    mkdirSync(join(w.root, EPICS_REFINING_DIR), { recursive: true });
-    renameSync(join(w.root, EPICS_READY_DIR, "alpha-epic.md"), join(w.root, EPICS_REFINING_DIR, "alpha-epic.md"));
+    setEpicStatus(w.root, "alpha-epic.md", "REFINING");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
     assert.deepEqual(
       w.stories().map((s) => `${s.id}:${s.status}:${s.stop ? "stopped" : "-"}`),
@@ -729,7 +742,7 @@ describe("run-queue loop", () => {
     );
     const passed = lines.indexOf("run-queue: epic alpha-epic.md (p1): 1 open, passed over");
     assert.ok(passed >= 0, "logged when beta is chosen");
-    assert.match(lines[passed + 1]!, /^run-queue: {3}alpha +blocked epic in refining\/$/);
+    assert.match(lines[passed + 1]!, /^run-queue: {3}alpha +blocked epic refining$/);
     assert.ok(passed < lines.findIndex((l) => l.startsWith("run-queue: beta taken up")));
     assert.ok(lines.includes("run-queue: open stories, but none ready; settle their blocks and launch again (no --resume needed):"));
   });
@@ -779,7 +792,7 @@ describe("run-queue loop", () => {
     const statuses = ["planned", "run-started", "finishing", "done"];
     assert.deepEqual(w.store.events().flatMap((e) => (statuses.includes(e.command.kind) ? [`${e.by} ${e.command.kind}`] : [])), statuses.map((kind) => `runner ${kind}`));
     const done = "alpha: done, its story file moved to docs/backlog/done/";
-    assert.deepEqual(branch, [{ message: done, paths: [`${STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.md`, `${EPICS_READY_DIR}/alpha-epic.md`] }]);
+    assert.deepEqual(branch, [{ message: done, paths: [`${STORIES_DIR}/alpha.md`, `${DONE_STORIES_DIR}/alpha.md`, `${EPICS_DIR}/alpha-epic.md`] }]);
     assert.deepEqual(w.commits.slice(-2), [done, "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha"], "committed before the merge");
     assert.ok(!existsSync(join(w.root, STORIES_DIR, "alpha.state.json")), "the store holds the state, in no file");
     assert.equal(storyFile(w.root, "alpha"), join(w.root, DONE_STORIES_DIR, "alpha.md"));

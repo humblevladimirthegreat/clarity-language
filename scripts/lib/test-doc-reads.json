@@ -301,6 +301,10 @@
     "hash": "b0cef060f823",
     "reads": []
   },
+  "scripts/lib/backlog-epic-move.test.ts": {
+    "hash": "6d0ae92c90e5",
+    "reads": []
+  },
   "scripts/lib/backlog-files.test.ts": {
     "hash": "3272969022b8",
     "reads": [
@@ -331,7 +335,7 @@
     "reads": []
   },
   "scripts/lib/backlog-migrate.test.ts": {
-    "hash": "e5fcd858a612",
+    "hash": "3fac39a40cdb",
     "reads": []
   },
   "scripts/lib/backlog-queue.test.ts": {
@@ -412,7 +416,7 @@
     "reads": []
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "a43f6ceb6b4e",
+    "hash": "61cc999337bb",
     "reads": []
   },
   "scripts/lib/backlog-store-wiring.test.ts": {
