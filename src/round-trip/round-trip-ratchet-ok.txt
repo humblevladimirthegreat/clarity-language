@@ -652,7 +652,6 @@ hook-compounds.md c9519b6d57 zazozon vowurol ul blezahol.
 hook-compounds.md e36c668811 zalazun guoxuvuvuthul.
 hook-compounds.md e6dcff7e13 zazozon gexohahal.
 hook-compounds.md f3507a0d9a zazozon dabowum vowuroluol.
-hooked-joins.md 0097a7b2c6 zodozel vezuvel al baexar bledohel.
 hooked-joins.md 054aac2a4d zexual blohahal
 hooked-joins.md 0b6e830798 zazozon vowurol hoexual blozulul.
 hooked-joins.md 2ea144489c zexual blohahal vezuvel.
@@ -677,6 +676,7 @@ hooked-joins.md a9efcf5721 hamxual blozulul
 hooked-joins.md acf30f1204 zaxual bluzahal vezuvel el blohahal.
 hooked-joins.md ad2666671f huxal blozulul
 hooked-joins.md b8c74578c9 zexar bledohel vehohel.
+hooked-joins.md bba6ea5840 zodozel vezuvel al blaexar bledohel.
 hooked-joins.md bdaeee6899 zazozon vozuyel hemxual blozulul.
 hooked-joins.md c11c106553 zazozon vozuyel huexual blozulul.
 hooked-joins.md c7e3c50024 doxar bluwen vuzuvem.
@@ -1672,6 +1672,7 @@ say-people-places.md 6ad44ec7fe zazozon danal vewal balazun bahelan bal.
 say-people-places.md 6d32e19a2c zazozon vemowul. zemowur gelazem.
 say-people-places.md 6ee2b5087a zarowel welazem gerulol. zalazun delazer vayebel.
 say-people-places.md 7462fa2530 zazozon vemowul. zarowel wemowur gelazem.
+say-people-places.md 74687b26c2 zobol om blodozel blazozon baol
 say-people-places.md 78fe7cbff7 zodozel vowurol. zazozon gowuror.
 say-people-places.md 7b8da852d1 zazozon gewem blalazun gul.
 say-people-places.md 7e8962e157 zazozon dagayul gwuzehohel vayebel.
@@ -1710,7 +1711,6 @@ say-people-places.md e11d278ae6 zarowel gerulol. zalazun derulor vayebel.
 say-people-places.md e350579e64 zalazun hewem blazozon vemowul. zarowel wewer gelazem.
 say-people-places.md e37f85dd0c zazozon derulal vegewom.
 say-people-places.md e58d1ae211 zazozon vemowul. zalazun dazozor vayebel.
-say-people-places.md e74e91eed4 zobol om blodozel bazozon baol
 say-people-places.md e7ee0886b9 zazozon danal vewal balazun.
 say-people-places.md f2d1fc247a zazozon dalazun vevum vul. zevur gubedem.
 say-people-places.md f3bc331736 zazozon danal von.
