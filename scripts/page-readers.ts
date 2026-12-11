@@ -103,8 +103,9 @@ const READ_FILES = new Set([
   ...GRAMMAR_FILES.map((f) => f.file),
   // Not a registry: it reads the pages that grammar-row cites name, to check each quote (src/grammar/check.ts).
   "scripts/grammar-rows.ts",
-  // Not a registry: the headings that carry a trait badge come from the rows' anchors, and BADGE_SKIP names the one
-  // left out; `grammar-rows --render` fails on an anchor no heading holds.
+  // Not a registry: the headings that carry a trait badge come from the rows' anchors, BADGE_SKIP names the ones
+  // left out, and BADGE_OMIT the trait keys a heading's badge leaves out; `grammar-rows --render` fails on an anchor
+  // no heading holds.
   "src/grammar/trait-badge.ts",
 ]);
 

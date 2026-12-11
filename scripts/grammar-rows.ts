@@ -415,7 +415,7 @@ function runRender(args: string[], write: boolean): boolean {
   lostBadges.push(...offBadges.filter((a) => !names.length || names.includes(blockSite(a).page)));
   if (lostBadges.length) {
     console.error(
-      `Trait badges under no heading (${lostBadges.length}): ${lostBadges.join(", ")}; fix the row's anchor in src/grammar/, or name the heading in BADGE_SKIP (src/grammar/trait-badge.ts)`,
+      `Trait badges under no heading (${lostBadges.length}): ${lostBadges.join(", ")}; fix the row's anchor in src/grammar/, or name the heading in BADGE_SKIP (src/grammar/trait-badge.ts); a trait a heading's badge leaves out is in BADGE_OMIT there`,
     );
     return false;
   }

@@ -463,8 +463,8 @@ export function unblocks(backlog: Backlog, id: string): string[] {
 
 /**
  * The time of a file's first commit, in seconds; null when git has none (an untracked file, or no repository).
- * `follow` follows renames, for an epic that moved between folders; a story file never moves, and following a small
- * file can mistake a similar story for its origin.
+ * `follow` follows renames, for an epic that moved between folders; an open story's file does not move (a done one
+ * moves to `docs/backlog/done/`), and following a small file can mistake a similar story for its origin.
  */
 export function firstCommit(root: string, file: string, follow = false): number | null {
   const args = ["log", ...(follow ? ["--follow"] : []), "--format=%ct", "--", relative(root, file)];
