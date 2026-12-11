@@ -1669,7 +1669,7 @@
     "reads": []
   },
   "src/claritish-editor/data.test.ts": {
-    "hash": "a41a6edc0b12",
+    "hash": "bc3b8d1b518f",
     "reads": [
       "docs/grammar/claritish/allowed-required-agreed.md",
       "docs/grammar/claritish/can-and-cant.md",
