@@ -18,6 +18,8 @@ import { DONE_STORIES_DIR, epicPaths, STORIES_DIR, STORY_DIRS } from "./plan-pat
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
+import { isRunning, readLock } from "./runner-lock.ts";
+import type { RunStep } from "./story-stage.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
@@ -36,8 +38,9 @@ export type DoctorLine = { check: DoctorCheck; subject: string; problem: string;
 
 /**
  * What the doctor reads: git (trimmed stdout), whether a path exists, a file's text (null when it cannot be read), the
- * store's records, the watchers alive, whether a story's landing is under way, the store's last event number (0 with
- * none), and the backup's files (null when the clone has no snapshot).
+ * store's records, the watchers alive, whether a story's landing is under way, the step a live runner's lock names for
+ * a story (null with no live runner or no step), the store's last event number (0 with none), and the backup's files
+ * (null when the clone has no snapshot).
  */
 export type DoctorDeps = {
   git: GitRun;
@@ -46,6 +49,7 @@ export type DoctorDeps = {
   records: () => BacklogRecords;
   watchers: () => { id: string; pid: number }[];
   landing: (id: string) => boolean;
+  runnerStep: (id: string) => RunStep | null;
   lastEvent: () => number;
   snapshot: () => ReadonlyMap<string, string> | null;
 };
@@ -139,6 +143,9 @@ function underWay(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
   return out;
 }
 
+/** The step the runner lock records while the journal names `step`: the lock's `merge` spans the rebase to the merge. */
+const lockStep = (step: JournalStep): RunStep => (step === "audit" || step === "retro" || step === "optimize" ? step : "merge");
+
 /** A finishing story's journal entry against git: whether main holds the merge, and where the branch is. */
 function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
   const branch = `run/${id}`;
@@ -156,6 +163,8 @@ function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
   if (tip === null) {
     return [{ check: "journal", subject: id, problem: `${began}, and there is no branch ${branch}, nor does main hold its tip ${short(end.tip)}`, fix: `git branch ${branch} ${end.tip}`, severity: "stop" }];
   }
+  // A live runner in the step has moved the branch and not ended it yet: its commits come before the journal's end.
+  if (tip !== end.tip && ctx.deps.runnerStep(id) === lockStep(end.step)) return [];
   if (tip !== end.tip) {
     return [{ check: "journal", subject: id, problem: `${began} with ${branch} at ${short(end.tip)}, and it is at ${short(tip)}: the step moved the branch and did not end`, fix: "npm run run-queue", severity: "note" }];
   }
@@ -285,6 +294,7 @@ export function doctorDeps(root: string): DoctorDeps {
     records: () => storeFor(root).all(),
     watchers: () => liveWatchers(root),
     landing: (id) => landingLive(root, id),
+    runnerStep: (id) => (isRunning(root).running ? (readLock(root)?.steps?.[id] ?? null) : null),
     lastEvent: () => storeFor(root).events().at(-1)?.seq ?? 0,
     snapshot: () => readSnapshot(root),
   };

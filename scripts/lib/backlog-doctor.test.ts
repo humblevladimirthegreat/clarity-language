@@ -11,6 +11,7 @@ import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts"
 import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
+import type { RunStep } from "./story-stage.ts";
 
 const ROOT = "/checkout";
 
@@ -41,6 +42,8 @@ type World = {
   origin: Record<string, string>;
   watchers: string[];
   landing: string[];
+  /** The step a live runner's lock names, by story id. */
+  steps: Record<string, RunStep>;
   /** The store's last event, and the backup's (null with no backup). */
   last: number;
   backed: number | null;
@@ -82,6 +85,7 @@ function depsOf(w: World): DoctorDeps {
     records: () => records,
     watchers: () => w.watchers.map((id, i) => ({ id, pid: 100 + i })),
     landing: (id) => w.landing.includes(id),
+    runnerStep: (id) => w.steps[id] ?? null,
     lastEvent: () => w.last,
     snapshot: () => (w.backed === null ? null : dumpToFiles({ version: 3, stories: {}, epics: {}, events: events(w.backed) })),
   };
@@ -108,6 +112,7 @@ function clean(): World {
     origin: {},
     watchers: ["cloud1"],
     landing: [],
+    steps: {},
     last: 4,
     backed: 4,
   };
@@ -266,6 +271,23 @@ describe("backlog doctor", () => {
         ["journal", "lost", "stop", "git branch run/lost t-lost"],
         ["journal", "moved", "note", "npm run run-queue"],
       ],
+    );
+  });
+
+  it("stays quiet on a moved branch while a live runner is in the journal's step, the lock's merge spanning the rebase", () => {
+    const w = clean();
+    Object.assign(w.stories, {
+      optimizing: rec(finishing(entry("optimize", "t-opt"))),
+      rebasing: rec(finishing(entry("rebase", "t-reb"))),
+      other: rec(finishing(entry("optimize", "t-oth"))),
+    });
+    Object.assign(w.files, { optimizing: "open", rebasing: "open", other: "open" });
+    w.worktrees.push("optimizing", "rebasing", "other");
+    Object.assign(w.branches, { optimizing: "t-opt2", rebasing: "t-reb2", other: "t-oth2" });
+    Object.assign(w.steps, { optimizing: "optimize", rebasing: "merge", other: "retro" });
+    assert.deepEqual(
+      doctor(ROOT, depsOf(w)).map((l) => [l.check, l.subject]),
+      [["journal", "other"]],
     );
   });
 });
