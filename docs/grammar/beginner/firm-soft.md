@@ -9,6 +9,11 @@ checkpoint:
   notes: >-
     Sidebar currently last Beginner (Phase 5 will cluster). Recycle = all earlier Beginner sittings. Not tone marks,
     stacking, or manner
+movedFrom:
+  - from: /firm-soft.html#speech-act
+    to: firm-or-soft-act
+  - from: /firm-soft.html#act-r
+    to: act-for-now
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

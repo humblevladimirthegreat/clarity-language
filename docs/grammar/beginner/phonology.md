@@ -4,6 +4,14 @@ checkpoint:
   path: 3
   status: skip
   notes: not translation
+movedFrom:
+  - from: /phonology.html#beginner
+  - from: /singability.html#thinking-sounds
+    to: thinking-sounds
+  - from: /speech-moves.html#thinking-sounds
+    to: thinking-sounds
+  - from: /singability.html#rhythm-and-stress
+    to: rhythm-and-stress
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

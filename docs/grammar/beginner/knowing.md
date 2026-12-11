@@ -10,6 +10,28 @@ checkpoint:
   notes: >-
     Not strength, source, forecast, holder, or the other channels. Not other evidentiality / NOTIONAL (Intermediate).
     Not **`yem`** (core Intermediate) unless you only recycle **`yel`** from core/questions Beginner
+movedFrom:
+  - from: /commentary.html
+    note: Public URL after renaming commentary.md to knowing.md.
+  - from: /live-and-memory.html
+    note: Public URL after merging live-and-memory.md into knowing.md.
+  - from: /knowing.html#beginner
+  - from: /live-and-memory.html#live-vs-memory
+    to: live-vs-memory
+  - from: /live-and-memory.html#memory-record
+    to: memory-record
+  - from: /live-and-memory.html#memory
+    to: memory
+  - from: /live-and-memory.html#record-past
+    to: record-past
+  - from: /live-and-memory.html#live
+    to: live
+  - from: /live-and-memory.html#reconstructive-catch
+    to: reconstructive-catch
+  - from: /live-and-memory.html#live-and-memory
+    to: live-vs-memory
+  - from: /sakes.html#settled-to-passing
+    to: settled-to-passing
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

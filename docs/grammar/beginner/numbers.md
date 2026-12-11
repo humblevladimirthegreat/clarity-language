@@ -10,6 +10,8 @@ checkpoint:
   notes: >-
     No `/v/` `/h/` `/y/` `/x/` number uses, exponents, ranges, percent, measures (later). **-x** from plurality is
     recycle
+movedFrom:
+  - from: /numbers.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

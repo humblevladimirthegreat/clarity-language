@@ -9,6 +9,8 @@ checkpoint:
     evidence clause (`blarl`); carrying a channel forward; deduction (`thanam`)
   notes: >-
     LIVE/MEMORY are Beginner on `knowing.md`. Holder is Intermediate on `holder.md`
+movedFrom:
+  - from: /knowing.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

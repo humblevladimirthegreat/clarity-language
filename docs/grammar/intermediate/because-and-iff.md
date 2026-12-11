@@ -10,6 +10,16 @@ checkpoint:
   notes: >-
     Fault endings are Beginner on `fault.md`. CAUSE is Intermediate on `cause.md`. Recycle Beginner *if* / *only if*,
     following-sentence **`blarl`**, and `/h/` vs `/ɡ/`
+movedFrom:
+  - from: /iff-fault.html
+    note: Public URL after renaming iff-fault.md to because-and-iff.md.
+  - from: /causation.html#intermediate
+  - from: /because-and-iff.html#only-because
+    to: choosing-a-hinge
+  - from: /because-and-iff.html#because
+    to: choosing-a-hinge
+  - from: /because-and-iff.html#hinges
+    to: choosing-a-hinge
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

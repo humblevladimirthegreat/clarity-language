@@ -8,6 +8,8 @@ checkpoint:
     Associative **-x** (`-lx` / `-nx` / `-rx`); not agreement; person-role **-x** (address set vs name…**-x**)
   notes: >-
     **`aya`** as the *not this* for inclusive *we*. **`uwe`/`awa`** only on person-role items
+movedFrom:
+  - from: /plurality.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

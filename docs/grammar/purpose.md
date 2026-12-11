@@ -2,6 +2,15 @@
 checkpoint:
   status: skip
   notes: orientation
+movedFrom:
+  - from: /why-agelan.html
+    note: Public URL after renaming why-agelan.md through why-agazan.md to why-agebon.md.
+  - from: /why-agazan.html
+    note: Public URL after renaming the language Agazan to Agebon (root tails respelled 👓).
+  - from: /why-egabon.html
+    note: Public URL after the language was renamed Egabon → Agebon.
+  - from: /why-agebon.html
+    note: Public URL after renaming why-agebon.md to purpose.md so the slug does not track the language name.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

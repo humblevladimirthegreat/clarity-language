@@ -9,6 +9,10 @@ checkpoint:
     coin them. Live **`x`** from parts (not a pre-joined bank row)
   notes: >-
     Not parser-family inventory as drills; not coining new dictionary compounds. Greeting bid is Intermediate
+movedFrom:
+  - from: /x-compounds.html
+    note: Public URL after renaming x-compounds.md to compounds.md.
+  - from: /compounds.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

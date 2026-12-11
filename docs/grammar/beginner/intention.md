@@ -10,6 +10,10 @@ checkpoint:
     `/y/`). Ability **`xa`/`xe`/`xo`/`xu`** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
     Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
     them
+movedFrom:
+  - from: /plan-decision.html
+    note: Public URL after renaming plan-decision.md to intention.md.
+  - from: /intention.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

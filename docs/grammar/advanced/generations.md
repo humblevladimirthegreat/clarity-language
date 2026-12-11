@@ -8,6 +8,9 @@ checkpoint:
     Ordinal generations: digitful exponent **`eK`** / **`e-K`** on **`#`** / **`#-`**; kin cohorts (parents, siblings,
     children) with a `bl-` anchor; nested anchor for a side branch
   notes: Recycle end-relative **`#-`** from `stacked-markers.md`
+movedFrom:
+  - from: /generations.html#ordinal-generation
+    to: generation-counting
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

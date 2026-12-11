@@ -8,6 +8,8 @@ checkpoint:
     Rank **`o`** (**`zol`**) + SHARED scale `/ɡ/`; single-item superlative; equative **`oe`**
   notes: >-
     **Needs:** joins Beginner rank joins. No measure phrases (Intermediate). No numbers Intermediate
+movedFrom:
+  - from: /comparatives.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

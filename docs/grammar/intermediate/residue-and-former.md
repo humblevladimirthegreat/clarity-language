@@ -13,6 +13,12 @@ checkpoint:
     sitting. already / still / not yet / no longer are Beginner on `already-still-yet.md`. Recycle = all Beginner +
     earlier Intermediate including knowing Intermediate (channels, holder). MIRATIVE is Intermediate on `mirative.md`.
     NOTIONAL is Intermediate on `notional.md`
+movedFrom:
+  - from: /notional-standing.html
+    note: Public URL after renaming notional-standing.md to residue-and-former.md.
+  - from: /residue-and-former.html#intermediate
+  - from: /residue-and-former.html#residue-and-former-climate
+    to: residue
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

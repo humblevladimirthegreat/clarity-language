@@ -5,6 +5,8 @@ checkpoint:
   status: exists
   setting: a parking garage
   introduces: From the end (`#-` / `uo`); stacked markers (`_-` / `+-`)
+movedFrom:
+  - from: /numbers.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

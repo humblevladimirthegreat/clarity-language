@@ -6,6 +6,9 @@ checkpoint:
   setting: a roster desk
   introduces: List verbs `van` / `ven` / …
   notes: Stance joins are Intermediate on `verb-and-stance-joins.md`
+movedFrom:
+  - from: /join-acts.html
+    note: Public URL after renaming join-acts.md to list-verbs.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

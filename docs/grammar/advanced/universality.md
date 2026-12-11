@@ -8,6 +8,8 @@ checkpoint:
   notes: >-
     Recycle the dated channel from `dated-channel.md` (Intermediate). Channels on a generalization are Advanced on
     `usually-vs-must.md`
+movedFrom:
+  - from: /knowing.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

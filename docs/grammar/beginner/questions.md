@@ -10,6 +10,8 @@ checkpoint:
   notes: >-
     **`yem`** is taught here as soft *ask* — allowed on this page even though full speech-act twins live later on
     `firm-soft.md`. Circumstance *when?* **`har`** is later Beginner on fill-ask-jobs.md — do not use
+movedFrom:
+  - from: /questions.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

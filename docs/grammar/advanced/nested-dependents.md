@@ -7,6 +7,9 @@ checkpoint:
   introduces: >-
     Nested **`blarl`**: a dependent clause that ends in its own stand-in, with the further sentence on the right
   notes: Recycle Beginner hinges and **`darl`/`barl`**
+movedFrom:
+  - from: /stand-in-roles.html#nested-dependents
+    to: nested-dependents
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

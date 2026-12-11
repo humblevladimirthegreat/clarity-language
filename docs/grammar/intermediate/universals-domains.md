@@ -8,6 +8,16 @@ checkpoint:
     Universals/domains (every and none, by set); kind-reference; not-every; bound tags
   notes: >-
     Rank joins are Intermediate on `rank-joins.md`; SHARED after the join on `list-structure.md`
+movedFrom:
+  - from: /rank-joins.html#universals-domains-generics
+  - from: /rank-joins.html#not-every
+  - from: /rank-joins.html#kind-reference
+  - from: /rank-joins.html#generic-neighbors
+  - from: /rank-joins.html#kind-domains
+  - from: /rank-joins.html#generics
+  - from: /rank-joins.html#every-k
+  - from: /universals-domains.html#every-and-none
+    to: talking-about-a-whole-kind
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

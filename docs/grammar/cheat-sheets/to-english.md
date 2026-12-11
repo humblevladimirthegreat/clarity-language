@@ -1,6 +1,15 @@
 ---
 pageClass: cheat-sheet
 outline: false
+movedFrom:
+  - from: /agazan-english-cheatsheet.html
+    note: Public URL after moving agazan-english-cheatsheet.md into cheat-sheets/ and renaming it agebon-english.md.
+  - from: /cheat-sheets/agazan-english.html
+    note: Public URL after renaming the language Agazan to Agebon.
+  - from: /cheat-sheets/egabon-english.html
+    note: Public URL after the language was renamed Egabon → Agebon.
+  - from: /cheat-sheets/agebon-english.html
+    note: Public URL after renaming agebon-english.md to to-english.md so the slug does not track the language name.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

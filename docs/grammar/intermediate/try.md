@@ -11,6 +11,11 @@ checkpoint:
     (its DECISION item now links `want-and-decide.md`): add one for ATTEMPT. Ability **`xa`/`xe`/`xo`/`xu`** is
     Beginner on `can-and-cant.md`. Recycle Beginner PLAN. WANT and DECISION are Intermediate on `want-and-decide.md`,
     after this sitting. List verb **`ven`** only if already taught in this stage
+movedFrom:
+  - from: /ability.html
+    note: Public URL after renaming ability.md to try.md.
+  - from: /try.html#try
+    to: trying
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

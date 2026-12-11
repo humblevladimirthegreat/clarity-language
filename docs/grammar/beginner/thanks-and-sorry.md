@@ -8,6 +8,9 @@ checkpoint:
   notes: >-
     Recycle = all earlier Beginner. Not feeling words (sake word + urge), which are Beginner on `how-you-feel.md`,
     after this sitting; not speaker attitude or say words
+movedFrom:
+  - from: /thanks-and-sorry.html#thanks-sorry
+    to: saying-thanks
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

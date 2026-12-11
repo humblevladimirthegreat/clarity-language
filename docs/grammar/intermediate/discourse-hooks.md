@@ -12,6 +12,10 @@ checkpoint:
     discourse items came here from it, so it is short of English → Ageben items and **New words** *elevator* has no
     item. Somewhere / here and there are Beginner on `here-there.md`. Recycle = all Beginner + hooks Intermediate
     (`in-clause-hooks.md`, abstract landmarks)
+movedFrom:
+  - from: /discourse-hooks.html#intermediate
+  - from: /in-clause-hooks.html#discourse
+    to: discourse
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

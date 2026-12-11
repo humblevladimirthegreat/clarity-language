@@ -8,6 +8,11 @@ checkpoint:
     Ranges **`oel`** / **`uel`** / **`ual`** / **`uol`** / **`aol`**; **-m** soft ends; range **-r** (`oer` / `uer` /
     `uar` / `uor` / `aor`, *whose turn?*); ranges of numbers (counted noun, `uel` with numbers)
   notes: Number ends of one kind (counts, ordinals, or labels)
+movedFrom:
+  - from: /ordered-ranges.html
+    note: Public URL after renaming ordered-ranges.md to ranges.md.
+  - from: /measures-and-percent.html#number-ranges
+    to: number-ranges
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

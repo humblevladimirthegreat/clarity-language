@@ -10,6 +10,12 @@ checkpoint:
   notes: >-
     Prefer `…thazawan` over silent speaker default. **`awa`/`uwe`** only when testing role-anchor. Include at least
     one bare cardinal and one gravity item
+movedFrom:
+  - from: /roles.html#intermediate
+  - from: /viewpoint.html#viewpoint-laterals
+    to: a-side-of-a-facing-person
+  - from: /viewpoint.html#arrow-rose-compass-vs-face
+    to: the-eight-arrow-roots
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

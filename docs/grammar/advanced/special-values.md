@@ -11,6 +11,8 @@ checkpoint:
     Recycle sibling Intermediate. Just-short time offsets (*just* / *about to* / *soon* / *recently*: `blruwul`,
     `blrawul`, `blrawum`, `blruwum` on a channel) now live here; the dated channel is Intermediate on
     `dated-channel.md`
+movedFrom:
+  - from: /digitless-exponents.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

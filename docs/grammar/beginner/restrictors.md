@@ -11,6 +11,8 @@ checkpoint:
     Not sibling hooks. Not join **`zam`** as a restrictor. *Again* moved here from `very-and-slightly.md` without
     items: add an English → Ageben, an Ageben → English, and a What changes item for it, list **`herugom`** under
     **New words**, and set its `core` cell to this checkpoint
+movedFrom:
+  - from: /restrictors.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

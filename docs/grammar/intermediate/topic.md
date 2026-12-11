@@ -9,6 +9,8 @@ checkpoint:
     about the topic
   notes: >-
     No Beginner slot. Recycle = all Beginner + `tag-pronouns.md` (tags) and pronouns Beginner (role pointers)
+movedFrom:
+  - from: /topic.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

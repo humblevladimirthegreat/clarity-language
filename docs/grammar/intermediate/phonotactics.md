@@ -4,6 +4,8 @@ checkpoint:
   path: 3
   status: skip
   notes: "Not translation: word shape, like `phonology.md`"
+movedFrom:
+  - from: /phonology.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

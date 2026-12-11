@@ -4,6 +4,11 @@ checkpoint:
   status: exists
   setting: a treaty table
   introduces: Named phrase **-n**
+movedFrom:
+  - from: /join-limits.html#named-phrase-n
+    to: named-phrase-n
+  - from: /join-limits.html#named-list
+    to: named-list
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

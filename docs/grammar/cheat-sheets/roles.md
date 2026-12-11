@@ -1,6 +1,9 @@
 ---
 pageClass: cheat-sheet
 outline: false
+movedFrom:
+  - from: /cheat-sheets/roles-comparing.html
+    note: Public URL after splitting Roles and comparing into Roles and Comparing.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -11,6 +11,17 @@ checkpoint:
     Split off `rank-joins.md`: pick a new setting. Its wedding items (*not both kiss and walk*, `zahelan zaem`,
     *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
     **`ue`**
+movedFrom:
+  - from: /rank-joins.html#exclusivity-and-denying-a-whole-list
+    to: and-or-and-denying-a-whole-list
+  - from: /rank-joins.html#full-single-item-and-standalone-inventories
+    to: set-joins-with-one-item-or-none
+  - from: /set-joins.html#and-or-and-the-full-set-map
+    to: set-joins
+  - from: /set-joins.html#exclusivity-and-denying-a-whole-list
+    to: and-or-and-denying-a-whole-list
+  - from: /set-joins.html#full-single-item-and-standalone-inventories
+    to: set-joins-with-one-item-or-none
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

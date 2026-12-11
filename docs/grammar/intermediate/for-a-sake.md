@@ -11,6 +11,10 @@ checkpoint:
     there: no setting yet), so it is short of Ageben → English items, and Review lost *sleep* and PLAN, so check the
     review count. Contrary to a stance is Intermediate on `contrary-to.md`, after this sitting. Prescription **`the`**
     is Beginner on `ought-for-a-sake.md`. Sake bars are Intermediate on `bars.md`
+movedFrom:
+  - from: /prescription.html
+    note: Public URL after renaming prescription.md to for-a-sake.md.
+  - from: /sakes.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

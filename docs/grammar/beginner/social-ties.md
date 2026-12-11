@@ -8,6 +8,9 @@ checkpoint:
   notes: >-
     Top up: place the `om` items moved from `extra-noun-hooks.md`. Recycle = all earlier Beginner. Not locative /
     of-relations
+movedFrom:
+  - from: /extra-noun-hooks.html#genitive
+    to: genitive
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

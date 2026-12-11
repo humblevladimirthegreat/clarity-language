@@ -6,6 +6,9 @@ checkpoint:
   setting: a news ticker
   introduces: "**`{ … }`** scope islands"
   notes: Mention is Intermediate on `spans-as-words.md`
+movedFrom:
+  - from: /join-limits.html#scope-islands-join
+    to: scope-islands
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

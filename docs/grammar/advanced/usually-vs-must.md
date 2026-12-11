@@ -6,6 +6,11 @@ checkpoint:
   setting: a lecture hall
   introduces: Channel on a generalization; fence vs warrant
   notes: Mood on one adjective is Advanced on `universality.md`
+movedFrom:
+  - from: /usually-vs-must.html#universality
+    to: general-claims
+  - from: /usually-vs-must.html#generalization
+    to: general-claims
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -7,6 +7,9 @@ checkpoint:
   introduces: Label reach seams (`tha` / `the` / `tho` / `thu` and stacks)
   notes: >-
     Recycle = all earlier Beginner. Not packaging, commands to be ADJ, or IDENTITY endings
+movedFrom:
+  - from: /label-seams.html#label-reach
+    to: reach-vowels
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

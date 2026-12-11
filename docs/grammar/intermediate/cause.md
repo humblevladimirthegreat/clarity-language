@@ -7,6 +7,9 @@ checkpoint:
   introduces: >-
     **CAUSE** **`ewo`** **-m** before a hinge; *make* (causer in `/b/` after **`thewom`**)
   notes: Recycle *because* / *if* hinges from `because-and-iff.md`
+movedFrom:
+  - from: /cause.html#cause
+    to: mechanism
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

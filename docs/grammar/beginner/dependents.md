@@ -10,6 +10,8 @@ checkpoint:
   notes: >-
     Do not use nested **`blarl`**, letter **-r** mechanism. Recycle speech-moves **`yel`/`yol`/`yul`** and `/x/`
     linkers
+movedFrom:
+  - from: /dependents.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

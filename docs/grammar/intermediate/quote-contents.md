@@ -11,6 +11,11 @@ checkpoint:
     Split off `spans-as-words.md`: pick a new setting. Its courtroom items (*Does Alazun lie?*, *about the word
     “alede”*, `x@[onuren alazun]`, the act-word Fix it) were dropped with the split. Recycle `spans-as-words.md`
     (mention marker, `@`) and `topic.md`
+movedFrom:
+  - from: /spans-as-words.html#quote-acts
+    to: quote-acts
+  - from: /spans-as-words.html#topic-quotes
+    to: topic-quotes
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

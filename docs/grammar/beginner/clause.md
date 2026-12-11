@@ -7,6 +7,11 @@ checkpoint:
   introduces: PoS letters; SVO; `/ɡ/` after noun; `/w/`; `/h/`; hosted `/ɡ
   notes: >-
     h/`+`/b/` (*like*); unhosted `/b/` recipient/addressee; house names; **-l** / **-m** / **-n** as used in examples
+movedFrom:
+  - from: /core.html
+    note: Public URL after renaming core.md to clause.md. Keep hash fragments; browsers preserve them on 301 and on the
+      build stub.
+  - from: /clause.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

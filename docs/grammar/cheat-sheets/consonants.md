@@ -1,6 +1,11 @@
 ---
 pageClass: cheat-sheet
 outline: false
+movedFrom:
+  - from: /exceptions-cheatsheet.html
+    note: Public URL after moving exceptions-cheatsheet.md into cheat-sheets/, then folding Exceptions into consonants.md.
+  - from: /cheat-sheets/exceptions.html
+    note: Public URL after folding the Exceptions cheat sheet into consonants.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

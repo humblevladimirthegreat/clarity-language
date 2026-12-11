@@ -12,6 +12,13 @@ checkpoint:
     Top up the existing checkpoint: the PLAN bar (from `comparative-arity.md`) and channel bars (from
     `residue-and-former.md`) joined this sitting, and their items did not fit a candle shop, so add at least one item
     for each. Recycle sakes Beginner, rank joins, comparative-arity scales, channels, holder, and FORMER
+movedFrom:
+  - from: /sake-bars.html
+    note: Public URL after renaming sake-bars.md to bars.md.
+  - from: /comparative-arity.html#bars
+    to: bars
+  - from: /residue-and-former.html#channel-bars
+    to: channel-bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

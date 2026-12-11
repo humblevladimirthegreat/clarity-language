@@ -12,6 +12,17 @@ checkpoint:
     the same with*) were dropped with the split; none covered **-rl** / **-rm**, so cover it too.
     `review-intermediate.md` already has an item for this page (*How English approximates -r*). Recycle Beginner
     whole-stem **-r** and role pointers, and Intermediate stand-in vowels
+movedFrom:
+  - from: /tag-pronouns.html#how-english-approximates-r
+    to: how-english-approximates-r
+  - from: /tag-pronouns.html#resume-sense
+    to: resume-sense
+  - from: /tag-pronouns.html#cross-role-recast
+    to: resuming-in-a-different-role
+  - from: /resume-sense.html#resume-one-sense
+    to: resume-further
+  - from: /resume-sense.html#cross-role-recast
+    to: resuming-in-a-different-role
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

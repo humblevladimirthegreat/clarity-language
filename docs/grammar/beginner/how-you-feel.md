@@ -11,6 +11,9 @@ checkpoint:
   notes: >-
     Recycle = all earlier Beginner. Not the six two-vowel urges, **-l** / **-r** duration, whose stake after a
     feeling, strength, holder, or speaker attitude
+movedFrom:
+  - from: /feelings.html#feeling-no-object
+    to: feeling-no-object
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

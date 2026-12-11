@@ -14,6 +14,10 @@ checkpoint:
     Recycle from Beginner `how-you-feel.md`. Thanks and sorry are Beginner on `thanks-and-sorry.md`. Recycle = all
     Beginner + `for-a-sake.md` (whose stake, prescription contrast). Say words are Intermediate on
     `permission-consent.md`
+movedFrom:
+  - from: /feelings-permission.html
+    note: Public URL after renaming feelings-permission.md to feelings.md.
+  - from: /feelings.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

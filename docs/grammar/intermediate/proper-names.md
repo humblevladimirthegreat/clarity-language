@@ -9,6 +9,8 @@ checkpoint:
     (given + `/ɡ/` family **-n**) and hyphenated names `ROOTxROOT`+**-n**; [titled
     phrases](/proper-names#titled-phrases) (hook / join / span **-n**, inner **-l** / **-m**)
   notes: Not value/ability/plan ending tables
+movedFrom:
+  - from: /word-endings.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

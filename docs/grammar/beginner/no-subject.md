@@ -10,6 +10,9 @@ checkpoint:
     Split off `longer-chains.md` (Intermediate) as a Beginner sitting: pick a new setting (a short *who did it?*
     scene). Its waiting-room items were dropped with the split. Recycle `clause.md` only: no pronouns, specials, or
     topic
+movedFrom:
+  - from: /longer-chains.html#no-subject
+    to: no-subject
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -10,6 +10,8 @@ checkpoint:
   notes: >-
     No sentences with role letters. No **-r**. Pointers to **-x** / **`gl-`**: do **not** make those the item. No
     vocative `/y/`
+movedFrom:
+  - from: /word-endings.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

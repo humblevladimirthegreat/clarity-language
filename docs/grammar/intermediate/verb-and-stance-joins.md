@@ -12,6 +12,19 @@ checkpoint:
     decision items to 3 (Pick one, Fix it, and What changes now hold 4). Sequence `xan` is Beginner on
     `clause-sequence.md`. List verbs are Intermediate on `list-verbs.md`. Join-relations are Intermediate on
     `join-relations.md`. Recycle = all Beginner + earlier Intermediate (path before 17)
+movedFrom:
+  - from: /join-extras.html
+    note: Public URL after renaming join-extras.md to join-across-roles.md.
+  - from: /join-derived-forms.html
+    note: Public URL after renaming join-derived-forms.md to join-across-roles.md.
+  - from: /join-across-roles.html
+    note: Public URL after merging join-across-roles.md into vp-clause-forms.md.
+  - from: /vp-clause-forms.html
+    note: Public URL after renaming vp-clause-forms.md to verb-and-stance-joins.md.
+  - from: /verb-and-stance-joins.html#intermediate
+  - from: /verb-and-stance-joins.html#vp-clause-forms
+  - from: /verb-and-stance-joins.html#vowels--endings
+  - from: /verb-and-stance-joins.html#ending-senses-clause-joins
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

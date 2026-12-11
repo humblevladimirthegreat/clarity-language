@@ -8,6 +8,10 @@ checkpoint:
     Allowed joins by role letter; constraints; one rare-arity or reserved contrast from this stage
   notes: >-
     Named phrases are on `named-phrases.md`; scope islands on `scope-islands.md`
+movedFrom:
+  - from: /join-islands.html
+    note: Public URL after renaming join-islands.md to join-limits.md.
+  - from: /joins.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

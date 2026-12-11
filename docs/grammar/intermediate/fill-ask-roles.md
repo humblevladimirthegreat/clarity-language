@@ -8,6 +8,8 @@ checkpoint:
   notes: >-
     Kind / when / where / whose / how / why are Beginner on `fill-ask-jobs.md`. Recycle = all Beginner +
     `polar-inventory.md` (polar, check-backs, `derl` / `darl`)
+movedFrom:
+  - from: /fill-ask-roles.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -11,6 +11,10 @@ checkpoint:
     `resume-sense.md` and `collectives.md`, so it has no Ageben → English items and is short of English → Ageben
     items, and **New words** *red* has no item. `review-intermediate.md` has no item for this page (its *How English
     approximates -r* item now links `resume-sense.md`): add one for tags
+movedFrom:
+  - from: /pronouns.html#intermediate
+  - from: /tag-pronouns.html#tag-pronouns
+    to: naming-with-a-tag
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

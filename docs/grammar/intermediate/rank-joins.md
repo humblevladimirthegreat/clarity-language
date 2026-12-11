@@ -14,6 +14,8 @@ checkpoint:
     *beer*, *walk*, *punch*, *see* are unused. `review-intermediate.md` has no item for this page (its *SHARED after
     the join* item now links `list-structure.md`): add one. Universals/domains are Intermediate on
     `universals-domains.md`. Sample **decisions**, not every H3
+movedFrom:
+  - from: /joins.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

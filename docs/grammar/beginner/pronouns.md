@@ -10,6 +10,10 @@ checkpoint:
   notes: >-
     Do **not** test associative **-x** here (plurality Beginner). Default people still house names; specials only when
     testing specials
+movedFrom:
+  - from: /pronouns.html#beginner
+  - from: /roles.html#role-pointers-family
+    to: role-pointers
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

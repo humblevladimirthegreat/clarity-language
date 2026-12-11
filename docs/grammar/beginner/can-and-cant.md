@@ -7,6 +7,9 @@ checkpoint:
   introduces: >-
     Ability **`xa`/`xe`/`xo`/`xu`** on a verb or adjective; hostless **`oda`**; role + ability
   notes: Recycle = all earlier Beginner. Not DECISION / try / want
+movedFrom:
+  - from: /clause.html#intention-adverbs
+    to: intention-adverbs
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

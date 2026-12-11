@@ -9,6 +9,18 @@ checkpoint:
     / PLAN / DECISION
   notes: >-
     ATTEMPT is Intermediate on `try.md`. Recycle Beginner PLAN and Intermediate holder
+movedFrom:
+  - from: /want.html
+    note: Public URL after renaming want.md to want-and-decide.md.
+  - from: /intention.html#intermediate
+  - from: /try.html#decision-revisability
+    to: decision-revisability
+  - from: /try.html#decision
+    to: decision
+  - from: /try.html#decision-mood
+    to: decision-mood
+  - from: /try.html#decision-changeability
+    to: decision-changeability
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

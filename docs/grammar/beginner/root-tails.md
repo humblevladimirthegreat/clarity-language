@@ -13,6 +13,8 @@ checkpoint:
     tail; contrast real published roots (**What changes** on two roots). **Pick one** does not fit (its two forms must
     share content roots). Recycle = all earlier Beginner sittings of the first unit (phonology through dependents).
     Not tail suffixes (Advanced), not compounds
+movedFrom:
+  - from: /compounds.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

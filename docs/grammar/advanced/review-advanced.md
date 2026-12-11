@@ -1,5 +1,7 @@
 ---
 band: advanced
+movedFrom:
+  - from: /review.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

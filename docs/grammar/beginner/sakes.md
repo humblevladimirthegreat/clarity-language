@@ -10,6 +10,12 @@ checkpoint:
   notes: >-
     **Not** prescription **`the`** or motive **`tho`** (Intermediate). Not ability (non-sake + `x` vowel). Not MAY.
     Not bare need-as-topic
+movedFrom:
+  - from: /values.html
+    note: Public URL after renaming values.md through interests.md to sakes.md.
+  - from: /interests.html
+    note: Public URL after renaming interests.md to sakes.md.
+  - from: /sakes.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

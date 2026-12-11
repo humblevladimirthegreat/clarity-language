@@ -11,6 +11,8 @@ checkpoint:
   notes: >-
     **Needs:** core extra nouns + dependents **`darl`** / **`blarl`**. *Because* / **CAUSE** are Intermediate — do not
     use
+movedFrom:
+  - from: /causation.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

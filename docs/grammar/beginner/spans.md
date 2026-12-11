@@ -10,6 +10,10 @@ checkpoint:
   notes: >-
     `<>` loans **allowed** (this stage teaches them). Prefer one-token cites. The mention marker (`glegol`) is
     Intermediate
+movedFrom:
+  - from: /spans.html#beginner
+  - from: /spans.html#exact-paraphrase-proper
+    to: exact-approximate-proper
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

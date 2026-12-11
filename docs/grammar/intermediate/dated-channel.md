@@ -10,6 +10,9 @@ checkpoint:
     `blrawul`, `blrawum`, `blruwum`) are Advanced on `special-values.md`. Top up the existing checkpoint: its four
     hair-amount items moved off with the text to `special-values.md` (not placed yet), so it is short of English →
     Ageben and Ageben → English items and has no Pick one; Review keeps *camera* and *see*, now unused
+movedFrom:
+  - from: /dated-channel.html#dated-channel
+    to: counting-from-now
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

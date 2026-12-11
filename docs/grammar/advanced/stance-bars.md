@@ -9,6 +9,10 @@ checkpoint:
     vs stance after the fence
   notes: >-
     Vague amounts are Intermediate on `vague-amounts.md`. Channel bars are Intermediate on `bars.md`
+movedFrom:
+  - from: /comparatives.html#advanced
+  - from: /stance-bars.html#stance-bars
+    to: which-bar
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

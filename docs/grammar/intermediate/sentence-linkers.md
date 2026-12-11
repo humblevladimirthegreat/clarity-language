@@ -11,6 +11,12 @@ checkpoint:
     Top up the existing checkpoint: result and noun time-hinge items moved off with `more-hinges.md`, so it is short
     of English → Ageben and decision items, and **New words** `vozuyul` has no item. Stand-in vowels and pointing back
     are Intermediate on `stand-in-vowels.md`. Recycle Beginner **`darl`/`barl`**
+movedFrom:
+  - from: /dependents.html#intermediate
+  - from: /proper-names.html#continue-x
+    to: continue-x
+  - from: /sentence-linkers.html#orthography-and-prosody-periods
+    to: past-a-period
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

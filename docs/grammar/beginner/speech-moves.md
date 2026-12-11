@@ -11,6 +11,10 @@ checkpoint:
     Top up the existing checkpoint with a `/x/` continue item: it moved here from `dependents.md`, and `xahom`'s core
     cell now names this checkpoint, so list it under **New words**. Recycle clause bodies and house names; no hooks,
     polar particle, soft forms, or numbers
+movedFrom:
+  - from: /speech-moves.html#beginner
+  - from: /dependents.html#continue-x
+    to: continue-x
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,7 @@
 ---
 band: intermediate
+movedFrom:
+  - from: /review.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

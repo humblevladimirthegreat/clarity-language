@@ -7,6 +7,10 @@ checkpoint:
   introduces: >-
     Lexicalized stand-ins in other roles (`varn` / `vaern` / `vuorn` / `darn` / …)
   notes: Recycle Beginner **`darl`/`barl`** and Intermediate stand-ins
+movedFrom:
+  - from: /dependents.html#advanced
+  - from: /stand-in-roles.html#stand-in-roles
+    to: speech-act-verbs
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -11,6 +11,14 @@ checkpoint:
     Top up the existing checkpoint: *Each other* and *Addressing several people* moved here from `tag-pronouns.md`.
     The *each other* item came with them; the *you all* items did not fit a choir loft, so add at least one `zawanx`
     item (not the vocative `yawanx`). English → Ageben now has 7 items: trim it to 6
+movedFrom:
+  - from: /plurality.html#intermediate
+  - from: /tag-pronouns.html#reciprocal
+    to: reciprocal
+  - from: /tag-pronouns.html#addressing-several-people
+    to: addressing-several-people
+  - from: /collectives.html#the-group-as-one
+    to: groups-further
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

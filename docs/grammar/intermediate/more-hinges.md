@@ -10,6 +10,11 @@ checkpoint:
   notes: >-
     Split off `sentence-linkers.md`: pick a new setting. Recycle `/x/` linkers from `sentence-linkers.md` and Beginner
     hinges from `dependents.md`
+movedFrom:
+  - from: /sentence-linkers.html#result-hinge
+    to: result-hinge
+  - from: /sentence-linkers.html#time-hinge-on-noun
+    to: time-hinge-on-noun
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

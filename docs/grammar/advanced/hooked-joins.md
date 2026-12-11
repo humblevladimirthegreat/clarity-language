@@ -8,6 +8,13 @@ checkpoint:
     **Hooked joins** (hook vowels + **`x`** + a join, `bl-` landmark; `/h/` time bounds)
   notes: >-
     Recycle extra-noun grid and abstract landmarks. Hooked join vs a free hook after the verb (who counts vs where)
+movedFrom:
+  - from: /hook-compounds.html#hooked-joins
+  - from: /hook-compounds.html#hooked-joins-hooks
+  - from: /hook-compounds.html#hooked-joins-endings
+  - from: /hook-compounds.html#hooked-joins-point-back
+  - from: /hook-compounds.html#hooked-joins-time
+  - from: /hook-compounds.html#hooked-joins-clause
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

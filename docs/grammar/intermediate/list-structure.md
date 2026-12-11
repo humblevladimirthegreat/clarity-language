@@ -12,6 +12,17 @@ checkpoint:
     ring*, the *respectively* items) were dropped with the split. List **`wubam`** under **New words** (its overlay
     anchor now names this page). `review-intermediate.md` already has an item for this page (*SHARED after the join*).
     Recycle Beginner joins and comparatives (shared scale)
+movedFrom:
+  - from: /rank-joins.html#shared-after-the-join
+    to: a-word-for-the-whole-list
+  - from: /rank-joins.html#scope-fence-p-join
+    to: scope-fence-p-join
+  - from: /rank-joins.html#respectively
+    to: respectively
+  - from: /rank-joins.html#fence-nesting
+    to: fence-nesting
+  - from: /list-structure.html#shared-after-the-join
+    to: a-word-for-the-whole-list
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

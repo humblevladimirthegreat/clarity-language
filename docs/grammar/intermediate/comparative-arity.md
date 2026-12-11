@@ -8,6 +8,10 @@ checkpoint:
     Ranking on any scale: full comparative arity; place (`w#N`), manner `/h/`, amount `gral`, frequency `hral`, and
     time `bral` scales; covarying clauses; factor (*twice as … as*)
   notes: The PLAN bar is Intermediate on `bars.md`
+movedFrom:
+  - from: /comparatives.html#intermediate
+  - from: /comparative-arity.html#place-on-a-scale-sitting
+    to: ranking-on-any-scale
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -13,6 +13,14 @@ checkpoint:
     stacked **-r** item. `review-intermediate.md` has no item for this page (both hook items now link
     `discourse-hooks.md`): add one. Abstract landmarks are Intermediate on `abstract-landmarks.md`; ranges on
     `ranges.md`. Extra-noun stacks are Beginner on `extra-noun-hooks.md`, and whose (`om`) on `social-ties.md`
+movedFrom:
+  - from: /ending-grids.html
+    note: Public URL after renaming ending-grids.md to in-clause-hooks.md.
+  - from: /hooks.html#intermediate
+  - from: /discourse-hooks.html#parallel-chains
+    to: parallel-chains
+  - from: /discourse-hooks.html#hook-resume
+    to: hook-resume
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

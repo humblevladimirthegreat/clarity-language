@@ -9,6 +9,9 @@ checkpoint:
     content-rule parts (manner **`h`** pointer or compound)
   notes: >-
     Viewpoint laterals are Intermediate on `viewpoint.md`. Include at least one content part and one acting-as item
+movedFrom:
+  - from: /role-scope.html
+    note: Public URL after renaming role-scope.md to role-parts.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

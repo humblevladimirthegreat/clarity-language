@@ -9,6 +9,8 @@ checkpoint:
   notes: >-
     Not viewpoint laterals (Intermediate). Not values/try (vowel *right* of `x`). Not join-relations. Not label reach
     seams (`label-seams.md` Beginner)
+movedFrom:
+  - from: /roles.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

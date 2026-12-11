@@ -8,6 +8,10 @@ checkpoint:
     Fuller polar inventory; confirming a negative; yes/no with single-item/standalone; check-backs
   notes: >-
     Rhetorical questions, quizzes, and stacked questions are Intermediate on `more-turn-words.md`
+movedFrom:
+  - from: /questions.html#intermediate
+  - from: /polar-inventory.html#polar-particle-fuller-inventory
+    to: the-six-polar-words
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

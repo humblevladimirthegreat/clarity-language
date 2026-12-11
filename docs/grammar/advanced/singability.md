@@ -4,6 +4,10 @@ checkpoint:
   path: 3
   status: skip
   notes: "Not translation: voicing, pitch and speech edges, like `phonology.md`"
+movedFrom:
+  - from: /phonology.html#advanced
+  - from: /singability.html#singability-constraints
+    to: word-shapes-that-are-easy-to-sing
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

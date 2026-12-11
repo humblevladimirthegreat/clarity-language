@@ -11,6 +11,12 @@ checkpoint:
   notes: >-
     Do not dump the whole Intermediate. Digitless, exponents, bare OoM, and the spoken comma live on
     **`digitless-exponents.md`**
+movedFrom:
+  - from: /numbers.html#intermediate
+  - from: /proper-names.html#number-word-exception
+    to: number-endings
+  - from: /measures-and-percent.html#letter-codes
+    to: letter-codes
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

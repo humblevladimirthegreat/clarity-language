@@ -9,6 +9,11 @@ checkpoint:
     **`u`**; unspecified **-r** as *something* (not fill-ask), and **-rx** as *some of them*
   notes: >-
     No hooks, no restrictor `/h/` join readings, no comparatives SHARED scale as the point (that is comparatives)
+movedFrom:
+  - from: /coordination.html
+    note: Public URL after renaming coordination.md to joins.md. Keep hash fragments; browsers preserve them on 301 and on
+      the build stub.
+  - from: /joins.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

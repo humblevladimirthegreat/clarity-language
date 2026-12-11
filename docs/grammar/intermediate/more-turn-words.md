@@ -11,6 +11,23 @@ checkpoint:
   notes: >-
     Speech manner is Intermediate on `speech-manner.md`. Soft/firm twins and **-r** acts are Beginner on
     `firm-soft.md`. Tone marks are Intermediate on `tone-marks.md`. Do not require numbers Intermediate readings
+movedFrom:
+  - from: /speech-acts.html
+    note: Public URL after renaming speech-acts.md to more-turn-words.md.
+  - from: /rhetorical-questions.html
+    note: Public URL after merging rhetorical-questions.md into more-turn-words.md.
+  - from: /speech-moves.html#intermediate
+  - from: /more-turn-words.html#speech-acts-and-tone-marks
+  - from: /label-reach.html#command-property
+    to: command-property
+  - from: /rhetorical-questions.html#rhetorical
+    to: rhetorical
+  - from: /rhetorical-questions.html#quiz
+    to: quiz
+  - from: /rhetorical-questions.html#stacked-questions
+    to: stacked-questions
+  - from: /rhetorical-questions.html#rhetorical-questions
+    to: rhetorical
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -13,6 +13,11 @@ checkpoint:
     dropped (no setting yet): pick a new setting. A noun after **`uom`** (*despite the rain*) is Beginner on
     `extra-noun-hooks.md`. WANT and DECISION after **`uom`** are Intermediate on `want-and-decide.md`, after this
     sitting. Recycle = all Beginner + earlier Intermediate (PLAN, say words, channels, holder)
+movedFrom:
+  - from: /for-a-sake.html#contrary-to-stance
+    to: contrary-to-stance
+  - from: /residue-and-former.html#channel-zone
+    to: channel-zone
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

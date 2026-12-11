@@ -10,6 +10,22 @@ checkpoint:
     the end, `rue` below zero) — only assigned readings
   notes: >-
     No `+e0`; no unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md)
+movedFrom:
+  - from: /more-numeric-prefixes.html
+    note: Public URL after merging more-numeric-prefixes.md into numeric-derivation.md.
+  - from: /numeric-derivation.html#advanced
+  - from: /more-numeric-prefixes.html#longer-part-count
+    to: longer-part-count
+  - from: /more-numeric-prefixes.html#part-count-with-exponent
+    to: part-count-with-exponent
+  - from: /more-numeric-prefixes.html#thousands-of-a-kind
+    to: thousands-of-a-kind
+  - from: /more-numeric-prefixes.html#portion-of-a-kind
+    to: portion-of-a-kind
+  - from: /more-numeric-prefixes.html#rank-from-the-end
+    to: rank-from-the-end
+  - from: /more-numeric-prefixes.html#label-below-zero
+    to: label-below-zero
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

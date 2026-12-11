@@ -9,6 +9,20 @@ checkpoint:
     group separator
   notes: >-
     No Beginner slot. Recycle = all Beginner + numbers Intermediate (markers, endings, PoS, number as verb)
+movedFrom:
+  - from: /digitless-exponents.html#intermediate
+  - from: /stacked-markers.html#ambient-magnitude-casual
+    to: exponents
+  - from: /stacked-markers.html#ambient-magnitude
+    to: exponents
+  - from: /digitless-exponents.html#digitless
+    to: a-number-with-no-digits
+  - from: /digitless-exponents.html#ambient-magnitude-casual
+    to: exponents
+  - from: /digitless-exponents.html#exponent-the-conversation-sets
+    to: exponents
+  - from: /digitless-exponents.html#ambient-magnitude
+    to: exponents
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

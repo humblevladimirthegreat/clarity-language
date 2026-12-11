@@ -1,6 +1,9 @@
 ---
 pageClass: cheat-sheet
 outline: false
+movedFrom:
+  - from: /joins-hooks-cheatsheet.html
+    note: Public URL after moving joins-hooks-cheatsheet.md into cheat-sheets/.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

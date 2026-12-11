@@ -11,6 +11,10 @@ checkpoint:
     Top up the existing checkpoint: its quoted-question, topic-span, and act-word Fix it items moved off with their
     H3s to `quote-contents.md` and were dropped, so it is one decision item short, and Review *topic*, *lie*, and
     *walk* are unused. Scope islands are Intermediate on `scope-islands.md`
+movedFrom:
+  - from: /span-mention.html
+    note: Public URL after renaming span-mention.md to spans-as-words.md.
+  - from: /spans.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

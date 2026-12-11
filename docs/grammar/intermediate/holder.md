@@ -6,6 +6,12 @@ checkpoint:
   setting: a witness stand
   introduces: "**Holder** seam (someone else's view)"
   notes: Channels are Intermediate on `evidentiality.md`
+movedFrom:
+  - from: /evidentiality.html#holder
+    to: naming-a-holder
+  - from: /evidentiality.html#holder-seam
+  - from: /holder.html#holder
+    to: naming-a-holder
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -9,6 +9,10 @@ checkpoint:
     Top up the existing checkpoint: its degree-word, *again*, and no-subject items moved off with their H3s to
     `very-and-slightly.md` and Beginner `no-subject.md`, so it is short of English → Ageben, Ageben → English, and
     decision items. **`gl-`** is Beginner on `left-bound-adjectives.md`
+movedFrom:
+  - from: /left-bound.html
+    note: Public URL after renaming left-bound.md to longer-chains.md.
+  - from: /clause.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

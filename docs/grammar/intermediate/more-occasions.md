@@ -5,6 +5,8 @@ checkpoint:
   status: exists
   setting: a mountain trail
   introduces: Defined core (full); conjuncts; dependent *when*
+movedFrom:
+  - from: /restrictors.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

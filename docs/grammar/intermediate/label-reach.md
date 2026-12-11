@@ -8,6 +8,14 @@ checkpoint:
   notes: >-
     Top up the existing checkpoint: its *be ADJ!* items moved with the H3 to `more-turn-words.md`, so it is short of
     English → Ageben and Ageben → English items. Label reach seams are Beginner on `label-seams.md`
+movedFrom:
+  - from: /label-scope.html
+    note: Public URL after renaming label-scope.md to label-reach.md.
+  - from: /predication.html#intermediate
+  - from: /label-reach.html#how-a-kind-holds
+    to: how-a-label-holds
+  - from: /label-reach.html#classification-packaging
+    to: how-firmly-a-kind-holds
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

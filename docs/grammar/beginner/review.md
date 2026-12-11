@@ -1,5 +1,7 @@
 ---
 band: beginner
+movedFrom:
+  - from: /review.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -9,6 +9,10 @@ checkpoint:
     extra-noun **`al`/`el`/`ul`/`ol`** + `/b/` (**in** / **at** / **from** / **for**)
   notes: >-
     Not a join (`zam` vs `am`). Not stacked extra-noun (`ael` / `aol`). Not **`xrowul` / `xrowal`**
+movedFrom:
+  - from: /revisers.html
+    note: Public URL after renaming revisers.md to hooks.md.
+  - from: /hooks.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

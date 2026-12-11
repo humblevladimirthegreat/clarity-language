@@ -9,6 +9,8 @@ checkpoint:
     **`=_`**
   notes: >-
     Recycle letter codes from `number-markers.md` and hyphenated names from `proper-names.md`
+movedFrom:
+  - from: /measures-and-percent.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

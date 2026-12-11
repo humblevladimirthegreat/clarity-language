@@ -10,6 +10,8 @@ checkpoint:
   notes: >-
     Recycle extra-noun grid and abstract landmarks. Not same-role *including*. Not two-word `vowurol ul …`. Hooked
     joins are Advanced on `hooked-joins.md`
+movedFrom:
+  - from: /hooks.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

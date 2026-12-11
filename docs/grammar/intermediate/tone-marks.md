@@ -8,6 +8,19 @@ checkpoint:
     Tone marks (`!` / `?` / `%` / `&` / `;`, stacks, word vs sentence scope); emphasis and clefts (`&` vs plain order)
   notes: >-
     Doubled / stacked act words and speech manner are Intermediate on `more-turn-words.md`
+movedFrom:
+  - from: /emphasis.html
+    note: Public URL after folding emphasis.md into tone-marks.md.
+  - from: /clause.html#advanced
+    to: emphasis-and-clefts
+  - from: /more-turn-words.html#tone-marks
+    to: showing-your-tone
+  - from: /emphasis.html#emphasis-and-clefts
+    to: emphasis-and-clefts
+  - from: /emphasis.html#english-emphasis
+    to: emphasis-and-clefts
+  - from: /tone-marks.html#tone-marks
+    to: showing-your-tone
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

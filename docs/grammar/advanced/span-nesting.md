@@ -6,6 +6,8 @@ checkpoint:
   setting: a code review
   introduces: Close forms (editorial `#]` / close-all `\
   notes: "]`); nesting"
+movedFrom:
+  - from: /spans.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -9,6 +9,8 @@ checkpoint:
   notes: >-
     Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
     **`hewem`**, for an event model. Not **`hahebam`**
+movedFrom:
+  - from: /relations.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

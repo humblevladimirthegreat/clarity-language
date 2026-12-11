@@ -9,6 +9,9 @@ checkpoint:
     **`hal`**
   notes: >-
     Recycle = all earlier Beginner. Not MIRATIVE / RESIDUE / FORMER / NOTIONAL
+movedFrom:
+  - from: /already-still-yet.html#phasal
+    to: stage-of-change
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

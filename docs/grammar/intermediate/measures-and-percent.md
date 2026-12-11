@@ -10,6 +10,10 @@ checkpoint:
     Top up the existing checkpoint: its letter-code and range items moved off, so it is short of Ageben → English and
     decision items and of review roots. Digit-string labels and clock / calendar time are Beginner on
     `digit-strings.md`. One topic per item
+movedFrom:
+  - from: /numbers-applied.html
+    note: Public URL after renaming numbers-applied.md to measures-and-percent.md.
+  - from: /measures-and-percent.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

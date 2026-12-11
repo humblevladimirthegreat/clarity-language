@@ -9,6 +9,8 @@ checkpoint:
   notes: >-
     No general *to-be* `/v/`. Prefer house names + **IDENTITY**; page-example roots (`azawdavraga` / `uzuda`) OK if
     already taught in this stage
+movedFrom:
+  - from: /predication.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -11,6 +11,11 @@ checkpoint:
     Moved from Intermediate to sit before `comparatives.md`. Recycle Beginner **`welazem`** and **`herugom`**. Of its
     three short-reply items, *very sleepy* → *slightly* replaced a `fill-ask-jobs.md` item (that page's directions
     were full) and the other two were dropped, so top up English → Ageben and Ageben → English.
+movedFrom:
+  - from: /longer-chains.html#degree-w
+    to: grading-a-quality
+  - from: /very-and-slightly.html#degree-w
+    to: grading-a-quality
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
