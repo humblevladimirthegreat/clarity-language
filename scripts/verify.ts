@@ -16,7 +16,8 @@
  * of its jobs, so tests run once). Keys come from the build's full log, tmp/logs/build-last.log, not
  * its stdout. Output stays under about 30 lines; the full log is in tmp/logs/verify-last.log. Exit
  * code 0 means no new errors. A failed run lists at most about 22 lines of new keys, then one
- * `rerun: npm test -- …` line naming every test file behind its new test keys; the full list of new
+ * `rerun: npm test -- …` line naming every test file behind its new test keys, and for new `lint meta docs`
+ * keys a `rerun: npm run lint:meta-docs -- …` line naming the files they were printed at; the full list of new
  * keys goes at the end of tmp/logs/verify-last.log, and `--last` prints it again without building.
  * A full run prints a start line at once and, while it runs, the log
  * gains the cheat-sheet step's output and then the build's status lines, one per job as it
@@ -71,7 +72,7 @@ import { allowlistRows } from "../src/lint/checkpoint-inventory.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { keysWithAssertions, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
+import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
@@ -441,11 +442,11 @@ function main(): void {
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
   if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; all of them: npm run verify -- --last`);
-  const rerun = rerunLine(ordered, testFiles);
-  if (rerun) console.log(`  ${rerun}`);
+  const reruns = [rerunLine(ordered, testFiles), metaDocsRerunLine(ordered, locations)].filter((line): line is string => line !== null);
+  for (const line of reruns) console.log(`  ${line}`);
   // The whole list, uncapped, closes the log; --last prints it again.
   const all = keyLines(ordered, assertions, locations, Infinity).lines;
-  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...(rerun ? [rerun] : []), ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...reruns, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
   for (const line of unbaselinedNotes) console.log(`  ${line}`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);
