@@ -188,6 +188,12 @@ The table gives the route with one item and with none.
 
 <!-- cheat-sheet: joins-hooks -->
 <!-- generated: join-arity series=ao -->
+| Ageben | Items | English |
+|--------|-------|---------|
+| `zaom` | one | *maybe start with X* |
+| `zaol` | one | *start with X* / *from X on* |
+| `zaom` | none | *not sure where to start* |
+| `zaol` | none | *in no particular order* / *any order* |
 <!-- /generated -->
 
 
@@ -223,6 +229,19 @@ Both tables below hold the same eleven join words, and you can learn them as fou
 **Rank: single-item**
 
 <!-- generated: join-arity series=o|oe|ao|uo items=1 -->
+| Ageben | Use | English |
+|--------|-----|---------|
+| `zol` | closed rank of one | *only X matters* / *X, period*; + SHARED scale → superlative ([comparatives](/comparatives)) |
+| `zom` | open rank of one | *X first* / *mainly X*; + SHARED scale → open superlative |
+| `zoel` | closed tie of one | *X tied for* / equal priority to X |
+| `zoem` | open tie of one | *X about tied for* / soft equal priority |
+| `zoen` | fixed tie of one | *X tied for* (a fixed, conventional draw label) |
+| `zaom` | open route start | *maybe start with X* |
+| `zaol` | closed route start | *start with X* / *from X on* |
+| `zuol` | closed last place | *X last*; + SHARED scale → least |
+| `zuom` | open last place | *mainly leave X for last* |
+| `zon` | fixed first | *X first* (fixed phrase) / *X, as usual* |
+| `zor` | unspecified ranked member | *preferably some X* / *X as a priority* |
 <!-- /generated -->
 
 
@@ -257,6 +276,19 @@ The `-n` forms are fixed phrases. `zazozon zon` is *Azozon first* as a set expre
 Standalone `o` says nothing is on top (no favorite; with a SHARED scale, *there is no biggest*). Standalone `uo` says nothing is at the bottom (no least, no veto). Neither says the items are tied (that is `oe`), and neither picks out *whichever is on top* (that is `zor`). Closed `-l` states it as a fact about the set; open `-m` says only that you know of none.
 
 <!-- generated: join-arity series=o|oe|ao|uo items=0 -->
+| Ageben | Use | English |
+|--------|-----|---------|
+| `zol` | closed empty rank | *no favorite* / *nobody's first*; + SHARED scale → *there is no biggest* |
+| `zom` | open empty rank | *no favorite, as far as I know*; + SHARED scale → *no biggest comes to mind* |
+| `zoel` | closed empty tie | *it's a draw* / *tie* |
+| `zoem` | open empty tie | *probably a tie* / *looks even* |
+| `zoen` | fixed empty tie | *it's a draw* (fixed phrase) |
+| `zaom` | open empty route | *not sure where to start* |
+| `zaol` | closed empty route | *in no particular order* / *any order* |
+| `zuol` | closed empty last | *no least-favorite* / *nobody's last*; + SHARED scale → *there is no smallest* |
+| `zuom` | open empty last | *no objection* (not naming a veto) |
+| `zon` | fixed empty rank | *no favorite* (fixed phrase) |
+| `zor` | unspecified empty rank | *whatever's most important* |
 <!-- /generated -->
 
 

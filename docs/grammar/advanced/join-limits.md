@@ -218,6 +218,37 @@ Lookup grids that restate forms taught above; nothing here is new.
 Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase)). The grid gives each join word's reading with one item and with none, as the set and rank pages give them; *(idiom)* marks the four standalone fixed phrases of [the limits above](#constraints).
 
 <!-- generated: join-arity layout=grid -->
+| Ageben | One item | No items |
+|--------|----------|----------|
+| `zal` | *just X* / *only X* | *nothing* / *nobody* |
+| `zam` | *X, for one* / *X (and possibly more)* | *nothing, as far as I know* |
+| `zel` | *the only option is X* | *no options* / *we're stuck* |
+| `zem` | *X (optional)* | *no pick, as far as I know* |
+| `zual` | *everything but X* | *everything* / *everyone* |
+| `zuam` | *everything but X (and possibly more)* | *everything, as far as I know* |
+| `zuel` | *anything but X* | *anything (goes)* |
+| `zuem` | *anything but X (and possibly more)* | *anything offered* |
+| `zael` | *X is enough* / *X'll do* | *all set* / *nothing more needed* (idiom) |
+| `zaem` | *at least X* / *X would work* | *nothing needed, as far as I know* |
+| `zar` | *some (unknown) X* | *something* / *someone* |
+| `zer` | *any X* | *anything* / *anyone* |
+| `zul` | *not X* | *no* |
+| `zum` | *not X (and possibly more)* | *no, as far as I know* |
+| `zun` | *not X* (fixed / conventional) | *No* (fixed phrase) (idiom) |
+| `zur` | *something other than X* | *something else* / *someone else* |
+| `zan` | — | *null* / *void* (with items, `-n` instead names the bundle) (idiom) |
+| `zuan` | — | *everyone* / *everything* (fixed phrase); + SHARED kind → the kind itself |
+| `zol` | *only X matters* / *X, period*; + SHARED scale → superlative ([comparatives](/comparatives)) | *no favorite* / *nobody's first*; + SHARED scale → *there is no biggest* |
+| `zom` | *X first* / *mainly X*; + SHARED scale → open superlative | *no favorite, as far as I know*; + SHARED scale → *no biggest comes to mind* |
+| `zoel` | *X tied for* / equal priority to X | *it's a draw* / *tie* |
+| `zoem` | *X about tied for* / soft equal priority | *probably a tie* / *looks even* |
+| `zoen` | *X tied for* (a fixed, conventional draw label) | *it's a draw* (fixed phrase) |
+| `zaom` | *maybe start with X* | *not sure where to start* |
+| `zaol` | *start with X* / *from X on* | *in no particular order* / *any order* (idiom) |
+| `zuol` | *X last*; + SHARED scale → least | *no least-favorite* / *nobody's last*; + SHARED scale → *there is no smallest* |
+| `zuom` | *mainly leave X for last* | *no objection* (not naming a veto) |
+| `zon` | *X first* (fixed phrase) / *X, as usual* | *no favorite* (fixed phrase) |
+| `zor` | *preferably some X* / *X as a priority* | *whatever's most important* |
 <!-- /generated -->
 
 Two kinds of join keep one sense with any number of items. A join on `u` alone denies: standalone it's *no*, with one item *not X*, and with several *none of*. An `-r` join stands for a member you aren't naming ([unspecified `-r`](/joins#unspecified-member-r-phrase)), however many items come before it.

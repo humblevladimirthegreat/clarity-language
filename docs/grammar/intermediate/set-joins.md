@@ -108,6 +108,24 @@ Both tables are built from six vowel groups and four endings, and that's the way
 **Set: single-item**
 
 <!-- generated: join-arity series=a|e|ua|ue|ae|u items=1 -->
+| Ageben | Use | English |
+|--------|-----|---------|
+| `zal` | closed add of one | *just X* / *only X* |
+| `zam` | open add of one | *X, for one* / *X (and possibly more)* |
+| `zel` | closed menu of one | *the only option is X* |
+| `zem` | open menu of one | *X (optional)* |
+| `zual` | closed invert-add of one | *everything but X* |
+| `zuam` | open invert-add of one | *everything but X (and possibly more)* |
+| `zuel` | closed invert-menu of one | *anything but X* |
+| `zuem` | open invert-menu of one | *anything but X (and possibly more)* |
+| `zael` | closed inclusive of one | *X is enough* / *X'll do* |
+| `zaem` | open inclusive of one | *at least X* / *X would work* |
+| `zar` | unspecified add | *some (unknown) X* |
+| `zer` | unspecified menu | *any X* |
+| `zul` | closed deny of one | *not X* |
+| `zum` | open deny of one | *not X (and possibly more)* |
+| `zun` | fixed denial of one | *not X* (fixed / conventional) |
+| `zur` | unspecified leftover | *something other than X* |
 <!-- /generated -->
 
 
@@ -146,6 +164,26 @@ With `-r`, the join stands for a member you aren't naming: `zar` is *some X*, `z
 **Set: standalone**
 
 <!-- generated: join-arity series=a|e|ua|ue|ae|u items=0 -->
+| Ageben | Use | English |
+|--------|-----|---------|
+| `zal` | closed empty add | *nothing* / *nobody* |
+| `zam` | open empty add | *nothing, as far as I know* |
+| `zan` | named empty add | *null* / *void* (with items, `-n` instead names the bundle) |
+| `zel` | closed empty menu | *no options* / *we're stuck* |
+| `zem` | open empty menu | *no pick, as far as I know* |
+| `zual` | closed empty invert-add | *everything* / *everyone* |
+| `zuam` | open empty invert-add | *everything, as far as I know* |
+| `zuan` | fixed empty invert-add | *everyone* / *everything* (fixed phrase); + SHARED kind → the kind itself |
+| `zuel` | closed empty invert-menu | *anything (goes)* |
+| `zuem` | open empty invert-menu | *anything offered* |
+| `zael` | closed empty inclusive | *all set* / *nothing more needed* |
+| `zaem` | open empty inclusive | *nothing needed, as far as I know* |
+| `zul` | closed empty deny | *no* |
+| `zum` | open empty deny | *no, as far as I know* |
+| `zun` | fixed empty deny | *No* (fixed phrase) |
+| `zar` | unspecified empty add | *something* / *someone* |
+| `zer` | unspecified empty menu | *anything* / *anyone* |
+| `zur` | unspecified empty leftover | *something else* / *someone else* |
 <!-- /generated -->
 
 
