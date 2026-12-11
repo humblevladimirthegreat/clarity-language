@@ -94,19 +94,19 @@ Notified is none until the first notice.
 ### gate-reruns-owner-verify
 
 - **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
-- **Estimate:** about 7 to 24 critical-path minutes per run, 2 retros, about 31 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7)
+- **Estimate:** about 7 to 24 critical-path minutes per run, 3 retros, about 40 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7, interactive-claims 9)
 - **Fix size:** small to medium, `phaseGate` skips both runs when `tmp/state/verify-last-full.json` passed with no failing test and the changes since its `head` touch only `docs/backlog/`, `docs/plans/` and `tmp/` (the rule of `scripts/lib/verify-reuse.ts`), and logs the reuse; it is the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`
 - **Notified:** 2026-12-10, about 24 critical-path minutes
 - **Status:** open
 
 ### heavy-lock-outside-queue
 
 - **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper`; and the other way round, in `runner-and-cloud-fixes.md` the interactive session's start baseline waited 10.4 minutes, and a later full verify 2.7, behind the queue runs `simplify-clause-words-attachment` and `drift-guards`, while the no-edits-before-baseline rule held the session (low confidence on a fix)
-- **Estimate:** about 7 to 13 critical-path minutes per run, 2 retros, about 20 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13)
+- **Estimate:** about 7 to 23 critical-path minutes per run, 3 retros, about 43 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13, interactive-claims 23)
 - **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name, or `verify -- --baseline --snapshot` runs a session's start baseline in a detached worktree of `HEAD` so it can edit while the baseline waits (medium-low confidence: generated files must land in the snapshot); the first two touch the heavy lock and the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`
-- **Notified:** 2026-12-11, about 20 critical-path minutes
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`, `tips-from_interactive-claims.md`
+- **Notified:** 2026-12-11, about 43 critical-path minutes
 - **Status:** open
 
 ## Entries
