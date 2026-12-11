@@ -244,7 +244,7 @@ The ending of the landmark says whether you mean the thing or its abstract sense
 >
 > "Alazun goes toward a catastrophe."
 
-The table gives the abstract landmark for each hook. To learn it, take the hooks in three groups. `al`, `ael`, and `el` say where something is: inside a state, on a plan or rule, at a point of concern. `oel`, `ul`, `ual`, and `uel` are paths: toward a tendency, from what something comes from, out of a condition, through something you last through. `ol`, `aol`, and `uol` name what you favor, what you go by, and what you oppose.
+The table gives the abstract landmark for each hook, in the same three groups as above: place, path, and then purpose, means, and opposition.
 
 | Hook | Abstract landmark | Example | English |
 |------|-------------------|---------|---------|
@@ -269,7 +269,7 @@ You read the zone hooks the same way. A zone hook ends in `-m`, and its landmark
 >
 > "Azozon writes contrary to the policy."
 
-With `uom`, the policy is no longer what Azozon opposes. It's something the writing is contrary to, which English often says with *despite*.
+With `uom`, the policy is no longer what Azozon opposes.
 
 **Compare with:** the two `-m` endings do different jobs. On the landmark, `-m` means its abstract sense (`babowum` *catastrophe*, where `babowul` is *bomb*). On the hook (`am`, `uom`), `-m` means the landmark is the setting. You choose each one separately, and one phrase can have both, as `am babowum` does.
 
