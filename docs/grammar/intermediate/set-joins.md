@@ -49,7 +49,7 @@ Inbound links: npm run page-refs -- set-joins.md
 
 # Set joins {#set-joins}
 
-A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none. With `-n`, a set join also names a familiar set phrase as one unit.
+A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none. With `-n`, a set join also names a familiar set phrase, such as *bread and butter*, as one unit.
 
 ### And/or, and denying a whole list {#and-or-and-denying-a-whole-list}
 <!-- Agent summary: *and/or* (several listed items at once) = stack `a` then `e`: `ae` (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e` alone = at most one: closed `-l` = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m` = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`, open `-m` leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it; the inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u` join: `vowurol veruvol vul.` -->
@@ -236,7 +236,7 @@ Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone
 <a id="named-list"></a>
 <!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
 
-Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
+Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). With items before it, the `-n` makes the whole list one name, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
 
 > `zobodel zubudal zal`
 >
@@ -250,9 +250,9 @@ Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Ro
 >
 > "bread and butter" (the familiar bundle)
 
-A list that isn't a set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
+A list that isn't a set phrase keeps its usual join ending. Each item keeps its usual ending unless it is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both items are names and end in `-n` already.
 
-**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; a named phrase is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
+**Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; here the list is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
 
 ### Practice {#intermediate-practice}
 
