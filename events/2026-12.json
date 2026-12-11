@@ -11802,5 +11802,77 @@
       "id": "fail-loudly-helpers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T22:53:19.083Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-helpers",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 666,
+    "subject": {
+      "id": "fail-loudly-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:53:19.227Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T22:53:19.216Z",
+      "id": "fail-loudly-helpers",
+      "kind": "here-landing-begun",
+      "main": "e448b6b5ea94fd4ff92251a2de3a93ccaea01388",
+      "step": "pushed",
+      "tip": "a9a65d9d8b894f6299ea0c5539eea45e6b508409"
+    },
+    "seq": 667,
+    "subject": {
+      "id": "fail-loudly-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:53:19.797Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-helpers",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 668,
+    "subject": {
+      "id": "fail-loudly-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:53:20.087Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-helpers",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 669,
+    "subject": {
+      "id": "fail-loudly-helpers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T22:53:20.120Z",
+    "by": "here",
+    "command": {
+      "id": "fail-loudly-helpers",
+      "kind": "here-ended"
+    },
+    "seq": 670,
+    "subject": {
+      "id": "fail-loudly-helpers",
+      "kind": "story"
+    }
   }
 ]
