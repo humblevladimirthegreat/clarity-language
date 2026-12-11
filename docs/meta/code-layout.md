@@ -25,6 +25,19 @@ Editors only. How large hand-written source files stay small, and how to split o
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
 - **The run-queue rules** in the same lint: a statement that drops the unawaited promise of a `QueueRun` method, `runPhases` or `merge` is a finding, and outside tests a call of `stop`, `halt`, `yieldSlot` or `blocked` is returned (`return tr.stop(...)`), since each ends the step.
 
+## Fail loudly
+<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/** -->
+
+Code that meets a state it was not written for throws, naming the state, and never carries on with a placeholder: a fallback that hides a bug comes out as wrong output (a gloss, a generated table, a passing check) far from its cause.
+
+- **Catch only what you expect.** Narrow by class or code and rethrow the rest. A parse rejection is a `WordParseError`, a `SentenceParseError` (with its `ConstructionError`) or an `UnknownWordError`; a missing file is `code === "ENOENT"`. A bare `catch {}` around a call that can also fail through a bug is never right.
+- **A lookup that must hit throws on a miss.** A key from a closed table or set, a CSV row, or a map built from the same data gets no `?? ""`, `?? []`, `?? 0` or placeholder (`"?"`, `"unknown"`, a raw form standing in for an English label). `??` is for a value whose type and meaning are optional, and for accumulators (`map.get(k) ?? []` before a push).
+- **A switch over a union ends in `default: return assertNever(x)`** (`scripts/lib/assert-never.ts`), never in a default value.
+- **Required input is required.** A file, folder, column or field the code needs is read so that a miss throws, and a row with the wrong field count or a required pattern that does not match throws too. `existsSync` and skip-on-error are for what may truly be absent: a cache, a lock, an optional report.
+- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call.
+- **An error is an error.** A state that means bad data or a bug throws or exits non-zero. `console.warn` is for what the run can still finish correctly without.
+- **An intended fallback is marked** `// fallback: <reason>` on its line or the line above, and the reason says which case it is: optional data, user or model input that is reported, best-effort cleanup, a stale lock or a process already gone, or a page showing a user what it lacks.
+
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/script-help.test.ts -->
 
