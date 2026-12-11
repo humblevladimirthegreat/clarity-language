@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a tool crib
   introduces: >-
-    Hosted pair for likeness **`hewem`**, exchange **`heham`**, proxy **`hanem`**
+    Hosted pair for likeness **`hewem`**, exactly like **`hewel`** / **`gewel`**, exchange **`heham`**, proxy **`hanem`**
   notes: >-
     Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
     **`hewem`**, for an event model. Not **`hahebam`**
@@ -370,7 +370,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 |---------|--------|-----|
 | *hammer* | `ohowel` | 🔨 |
 | *duck* | `adozal` | 🦆 |
-| *like* | `hewem` | 🪞 from *mirror*: the image is of the model |
+| *mirror* / *like* / *exactly-like* | `ewel` / `hewem` / `hewel` | 🪞: the image is of the model; `-l` is locked, a line-for-line match |
 | *in-exchange-for* | `heham` | 💱 from *currency-exchange*: the arrows swap one side for the other |
 | *on-behalf-of* | `hanem` | 🪪 from *id*: the card stands as their face |
 
@@ -396,14 +396,14 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 
 #### English → Ageben {#beginner-english-to-ageben}
 
-**1.** *Alazun walks like a guard.*
+**1.** *Ahelan runs exactly like a guard.*
 
 ::: details Show answer
-`zalazun hewem blagayul vowurol.`
+`zahelan hewel blagayul veruvol.`
 
-z-Alazun | [h-like | bl-guard] | v-walk
+z-Ahelan | [h-exactly-like | bl-guard] | v-run
 
-**Also correct:** `zalazun vowurol hewem blagayul.`
+**Also correct:** `zahelan veruvol hewel blagayul.`
 :::
 
 **2.** *Ahelan pays money for a knife.*
@@ -430,16 +430,16 @@ z-Alazun | [h-on-behalf-of | bl-Azozon] | v-write
 z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 :::
 
-**5.** *Ahelan finds a knife about as big as a hammer.*
+**5.** *Ahelan finds a mirror exactly as big as a hammer.*
 
 ::: details Show answer
-`zahelan danewul wewem bohowel gelazem vumewel.`
+`zahelan dewel wewel bohowel gelazem vumewel.`
 
-z-Ahelan | [d-knife | [[w-like | b-hammer] | g-big]] | v-find
+z-Ahelan | [d-mirror | [[w-exactly-like | b-hammer] | g-big]] | v-find
 
-**`wewem`** grades *big* against the model; the `/b/` word right after it is the hammer, not a recipient.
+**`wewel`** says the sizes match exactly (`wewem` would be *about as big*); the model after it is a plain `/b/` word, not `bl-`.
 
-**Also correct:** `zahelan vumewel danewul wewem bohowel gelazem.`
+**Also correct:** `zahelan vumewel dewel wewel bohowel gelazem.`
 :::
 
 **6.** *Azozon and Ahelan walk alike.*
@@ -478,12 +478,12 @@ z-Azozon | h-haste | v-walk | [h-like | bl-that-clause] | z-duck | v-run
 *Ahelan and Alazun are alike.*
 :::
 
-**4.** `zagayul hewem blazozon vezuyol bahelan.`
+**4.** `zagayul dewel gewel blahelan vumewel.`
 
 ::: details Show answer
-z-guard | [h-like | bl-Azozon] | v-tell | b-Ahelan
+z-guard | [d-mirror | [g-exactly-like | bl-Ahelan]] | v-find
 
-*The guard talks to Ahelan, like Azozon does.*
+*The guard finds a mirror just like Ahelan's.*
 :::
 
 **5.** `zazozon welazem gewem bladozal.`
@@ -514,14 +514,14 @@ z-Azozon | [h-on-behalf-of | bl-Alazun] | v-tell | b-Ahelan
 The `bl-` word right after **`hanem`** is the one acted for; the plain `/b/` is who hears it.
 :::
 
-**2.** *Ahelan walks like a duck.* `zahelan hewem bladozal vowurol.` or `zahelan hewem badozal vowurol.`
+**2.** *Alazun walks like a guard.* (resembles it) `zalazun hewem blagayul vowurol.` or `zalazun hewel blagayul vowurol.`
 
 ::: details Show answer
-`zahelan hewem bladozal vowurol.`
+`zalazun hewem blagayul vowurol.`
 
-z-Ahelan | [h-like | bl-duck] | v-walk
+z-Alazun | [h-like | bl-guard] | v-walk
 
-The model is the relation word's extra noun, so it takes a `bl-` word right after **`hewem`**; a plain `badozal` is a recipient.
+**`hewem`** (`-m`) says the walk resembles the guard's; **`hewel`** (`-l`) would claim it matches exactly.
 :::
 
 #### Fix it {#beginner-fix-it}
