@@ -7,16 +7,8 @@
 //   - one bullet per rule that names the agent, in file order
 //   <!-- /generated -->
 //
-// Run: npm run agent-rules
-//        a check: exits 1 and names each definition whose block differs from the
-//        rules file, each agent the file names whose definition has no markers
-//        (or no file), each definition with markers that no rule names, and each
-//        malformed rule; writes nothing
-//      npm run agent-rules -- --write
-//        rewrites every stale block in place, touching nothing outside the markers;
-//        still exits 1 on missing or unnamed markers and malformed rules
-//      npm run agent-rules -- --help
-//        prints this text
+// Run as a check, it writes nothing; it can also rewrite every stale block in place, touching
+// nothing outside the markers. Markers are added by hand.
 //
 // A changed `AGENTS.md` rule is changed in the rules file; a new agent gets its
 // rules by being named there.
@@ -24,6 +16,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
 export type AgentRule = { id: string; text: string; agents: string[] };
@@ -117,18 +110,30 @@ export function agentRules(paths: AgentRulesPaths, write: boolean): AgentRulesRe
   return { problems, written };
 }
 
+const cli = defineCli({
+  summary:
+    "Check or refresh the generated *Repo rules* blocks in the agent definitions under .claude/agents/\n" +
+    "(`<!-- generated: agent-rules -->` … `<!-- /generated -->`) against scripts/agent-rules.json.\n" +
+    "A check by default: writes nothing. Markers are added by hand.",
+  flags: {
+    write: {
+      type: "boolean",
+      help: "rewrite every stale block in place, touching nothing outside the markers;\nstill exits 1 on missing or unnamed markers and malformed rules",
+    },
+  },
+  exits: {
+    0: "every block is up to date (or written)",
+    1: [
+      "a definition's block differs from the rules file (without --write)",
+      "an agent the rules file names has no markers (or no definition)",
+      "a definition has markers that no rule names, or more than one block",
+      "a rule is malformed",
+    ],
+  },
+});
+
 function main(): void {
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    const header = readFileSync(new URL(import.meta.url), "utf8").split("\n");
-    console.log(
-      header
-        .slice(0, header.findIndex((line) => !line.startsWith("//")))
-        .map((line) => line.replace(/^\/\/ ?/, ""))
-        .join("\n"),
-    );
-    return;
-  }
-  const write = process.argv.includes("--write");
+  const { write } = cli.parse(process.argv.slice(2)).flags;
   const { problems, written } = agentRules(REPO_PATHS, write);
   for (const file of written) console.log(`refreshed ${relative(REPO_ROOT, join(REPO_PATHS.agentsDir, file))}`);
   if (problems.length) {

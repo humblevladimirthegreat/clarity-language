@@ -119,7 +119,7 @@ describe("agent-rules", () => {
   it("--help prints both modes", () => {
     const run = spawnSync(process.execPath, ["--import", "tsx", join(repo, "scripts", "agent-rules.ts"), "--help"], { cwd: repo, encoding: "utf8" });
     assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /npm run agent-rules\n/);
-    assert.match(run.stdout, /npm run agent-rules -- --write/);
+    assert.match(run.stdout, /A check by default: writes nothing/);
+    assert.match(run.stdout, /--write +rewrite every stale block/);
   });
 });

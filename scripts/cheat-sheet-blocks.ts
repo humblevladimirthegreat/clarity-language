@@ -6,17 +6,10 @@
 //   …table…
 //   <!-- /generated -->
 //
-// and this script rebuilds the table from the data.
+// and this script rebuilds the table from the data. Run as a check (the build runs it), it writes
+// nothing; it can also rewrite every stale block in place, or print one source's table.
 //
-// Run: npm run cheat-sheet-blocks
-//        a check (the build runs it): exits 1 when a block is stale, names an
-//        unknown source, or its source fails; writes nothing
-//      npm run cheat-sheet-blocks -- --write
-//        rewrites every stale block in place on each sheet that has one; still
-//        exits 1 on an unknown source or a failing source
-//      npm run cheat-sheet-blocks -- --help
-//        prints this text
-//
+// Sources:
 // Sources:
 // - `overlays` — rows of data/lexicon-overlays.csv, filtered by `pos=` and
 //   `kind=` (`|`-separated). Sake rows are left out unless `kind=` names them;
@@ -33,12 +26,11 @@
 // - `discourse-slots` — what carries past a period and what ends it, from the
 //   discourse slot table (src/parse/discourse-slots.ts).
 //
-// `--print SOURCE [key=value …]` prints one source's table and writes nothing.
-//
 // Every row links to the section that teaches it, with that section's stage.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
@@ -390,19 +382,31 @@ function sheetFiles(): string[] {
   return readdirSync(sheetsDir).filter((f) => f.endsWith(".md"));
 }
 
+const cli = defineCli({
+  summary:
+    "Check or refresh the generated blocks on the cheat sheets, each rebuilt from the data its source names\n" +
+    "(`<!-- generated: SOURCE [key=value …] -->` … `<!-- /generated -->`). A check by default (the build runs it): writes nothing.",
+  flags: {
+    write: { type: "boolean", help: "rewrite every stale block in place on each sheet that has one" },
+    print: {
+      type: "string",
+      value: "SOURCE",
+      help: `print one source's table on stdout and write nothing; \`key=value\` words after SOURCE are its parameters,\nas in a block's marker. Sources: ${Object.keys(SOURCES).join(", ")}`,
+      more: (word) => /^[\w-]+=/.test(word),
+    },
+  },
+  exits: {
+    0: "every block is up to date (or written), or the table printed",
+    1: ["a block is stale (without --write)", "a block names an unknown source", "a block's source fails"],
+  },
+});
+
 /** `--print SOURCE [key=value …]`: one source's table on stdout; nothing is written. */
-function printSource(source: string | undefined, paramText: string): void {
-  const make = source ? SOURCES[source] : undefined;
-  if (!make) {
-    console.error(`--print needs a source (known: ${Object.keys(SOURCES).join(", ")})`);
-    process.exitCode = 1;
-    return;
-  }
-  process.stdout.write(make(parseParams(paramText)));
+function printSource(source: string, paramText: string): void {
+  process.stdout.write(SOURCES[source]!(parseParams(paramText)));
 }
 
-function refreshSheets(): void {
-  const write = process.argv.includes("--write");
+function refreshSheets(write: boolean): void {
   const problems: string[] = [];
   let blocks = 0;
 
@@ -447,9 +451,9 @@ function refreshSheets(): void {
   }
 }
 
-const printAt = process.argv.indexOf("--print");
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  const header = readFileSync(new URL(import.meta.url), "utf8").split("\n");
-  console.log(header.slice(0, header.findIndex((line) => !line.startsWith("//"))).map((line) => line.replace(/^\/\/ ?/, "")).join("\n"));
-} else if (printAt >= 0) printSource(process.argv[printAt + 1], process.argv.slice(printAt + 2).join(" "));
-else refreshSheets();
+const { flags } = cli.parse(process.argv.slice(2));
+if (flags.print) {
+  const [source, ...params] = flags.print;
+  if (!(source! in SOURCES)) cli.refuse(`--print wants a source (${Object.keys(SOURCES).join(", ")}), not "${source}"`);
+  printSource(source!, params.join(" "));
+} else refreshSheets(flags.write);

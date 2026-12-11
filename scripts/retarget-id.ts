@@ -2,36 +2,26 @@
  * Retarget links to an id that left its page: an H3 split in place into new H3s on the same page,
  * or an anchor moved by hand to another page (no heading cluster to cut, so not move-heading).
  *
- * Run: npm run retarget-id -- --page beginner/a.md --id old --to new|b.md#new [--except file:line=id|b.md#id,…] [--list] [--write]
- *
- * --page <page>     required: the page the id left, as its path under docs/grammar/ (see below).
- * --id <old>        required: the id that left; it must no longer exist on --page.
- * --to <id|b.md#id> required: the default target, an id on --page or on another page; it must exist.
- * --except <list>   comma-separated `file:line=id|b.md#id`: that line's references go there, not to --to.
- * --list            print every reference to the old id and stop; does not combine with --write.
- * --write           apply the changes; default a dry run that only prints them.
- * -h, --help        print this help.
- *
  * A page is a stage page by its filename (any band folder is dropped) or a lesson as
  * `claritish/a.md`; `b.md` in a target is keyed the same way. Links resolve by folder (link-rewrite.ts).
- * An `--except` file is a path from the repo root.
  *
- * `--list` prints each reference to `a.md#old` repo-wide (also `.html`, `/a#old` and same-page
+ * Listing prints each reference to `a.md#old` repo-wide (also `.html`, `/a#old` and same-page
  * `](#old)` links), one per line: `file:line`, link text, and the text around it. The scan is
  * link-rewrite.ts's (proposals get link rewrites only).
- * The dry run prints every rewrite and the hash row. `--write` rewrites each reference to its
+ * The dry run prints every rewrite and the hash row. Applied, it rewrites each reference to its
  * target and adds one hash row `a.html#old` → `b.html#to` as a `movedFrom` entry on `b.md`,
  * repointing older rows so no chain forms.
  * A same-page `](#old)` on `a.md` becomes a link to `b.md`; a link on `b.md` becomes `](#to)`.
  * A rewrite on a stage page that now points to a later stage page is flagged as a possible
  * forward link; the build's `lint:forward-links` decides.
  *
- * A line holding two references that mean different H3s is fixed by hand after `--write`.
+ * A line holding two references that mean different H3s is fixed by hand afterwards.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { lessonPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { planHashMoves, writeMovedPages } from "./lib/hash-rows.ts";
 import { idsIn } from "./lib/heading-clusters.ts";
 import { pageKeyArg, pageKeyFile, pageKeyOf, rewriteTargets } from "./lib/link-rewrite.ts";
@@ -45,37 +35,49 @@ import {
 } from "./lib/retarget-id.ts";
 import { REPO_ROOT } from "../src/repo-paths.js";
 
-const USAGE =
-  "Usage: npm run retarget-id -- --page beginner/a.md --id old --to new|b.md#new [--except file:line=id|b.md#id,…] [--list] [--write]";
+const cli = defineCli({
+  summary:
+    "Retarget links to an id that left its page: an H3 split in place into new H3s on the same page,\n" +
+    "or an anchor moved by hand to another page (no heading cluster to cut, so not move-heading).\n" +
+    "A page is a stage page by its filename (any band folder is dropped) or a lesson as `claritish/a.md`.\n" +
+    "A dry run by default: prints every rewrite, possible forward links, and the hash row (a movedFrom entry on the target page).\n" +
+    "A line holding two references that mean different H3s is fixed by hand after --write.",
+  flags: {
+    page: { type: "string", value: "PAGE", help: "required: the page the id left, as its path under docs/grammar/" },
+    id: { type: "string", value: "OLD", help: "required: the id that left; it must no longer exist on --page" },
+    to: { type: "string", value: "ID|B.md#ID", help: "required: the default target, an id on --page or on another page; it must exist" },
+    except: {
+      type: "string",
+      value: "LIST",
+      help: "comma-separated `file:line=id|b.md#id` (file from the repo root): that line's references go there, not to --to",
+    },
+    list: {
+      type: "boolean",
+      help: "print every reference to the old id repo-wide (`file:line`, link text, the text around it) and stop;\ndoes not combine with --write",
+    },
+    write: { type: "boolean", help: "apply: rewrite each reference and add the movedFrom row; default a dry run that only prints them" },
+  },
+  exits: {
+    0: "the references were listed, the dry run printed, or the changes were written",
+    1: ["a page or target id is missing", "--page still has the old id", "an --except line holds no reference"],
+  },
+});
 
 type Options = { page: string; id: string; to: Target; except: Map<string, Target>; list: boolean; write: boolean };
 
-function parseArgs(argv: string[]): Options {
-  let page = "";
-  let id = "";
-  let to = "";
-  let except = "";
-  let list = false;
-  let write = false;
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    const value = () => {
-      const next = argv[++i];
-      if (!next || next.startsWith("--")) throw new Error(`${arg} needs a value\n${USAGE}`);
-      return next;
-    };
-    if (arg === "--write") write = true;
-    else if (arg === "--list") list = true;
-    else if (arg === "--page") page = pageKeyArg(value());
-    else if (arg === "--id") id = value().replace(/^#/, "");
-    else if (arg === "--to") to = value();
-    else if (arg === "--except") except = value();
-    else throw new Error(`Unknown argument: ${arg}\n${USAGE}`);
+function readOptions(argv: string[]): Options {
+  const { flags } = cli.parse(argv);
+  if (!flags.page || !flags.id || !flags.to) return cli.refuse("--page, --id and --to are required");
+  if (flags.list && flags.write) return cli.refuse("--list and --write do not combine");
+  const page = pageKeyArg(flags.page);
+  const id = flags.id.replace(/^#/, "");
+  let options: Options;
+  try {
+    options = { page, id, to: parseTarget(flags.to, page), except: parseExceptions(flags.except ?? "", page), list: flags.list, write: flags.write };
+  } catch (err) {
+    return cli.refuse(err instanceof Error ? err.message : String(err));
   }
-  if (!page || !id || !to) throw new Error(USAGE);
-  if (list && write) throw new Error("--list and --write do not combine");
-  const options: Options = { page, id, to: parseTarget(to, page), except: parseExceptions(except, page), list, write };
-  if (options.to.page === page && options.to.id === id) throw new Error("--id and --to must differ");
+  if (options.to.page === page && options.to.id === id) return cli.refuse("--id and --to must differ");
   return options;
 }
 
@@ -173,13 +175,8 @@ function main(options: Options): void {
   console.log(`Wrote ${total} reference(s) in ${writes.length} file(s), and movedFrom in ${moved.join(", ") || "no page"}.`);
 }
 
-if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd());
-  process.exit(0);
-}
-
 try {
-  main(parseArgs(process.argv.slice(2)));
+  main(readOptions(process.argv.slice(2)));
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);

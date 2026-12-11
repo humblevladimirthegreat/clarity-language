@@ -1,42 +1,50 @@
 /**
  * Move H3 clusters from one existing sitting into another existing sitting.
  *
- * Run: npm run move-heading -- --from intermediate/a.md --ids x,y --into intermediate/b.md (--after <id> | --before <id> | --end) [--write]
- *      npm run move-heading -- --record-only --from a.md --ids x,old:new --into b.md [--write]
+ * The dry run prints the cut clusters, where they land, the hash rows, and every link it would
+ * rewrite. Applied, it writes the two pages, `page.md#id` links repo-wide (see
+ * scripts/lib/link-rewrite.ts), and one hash row per moved id (`a.html#x` → `b.html#x`) as a
+ * `movedFrom` entry on the page it lands on, repointing older rows so no chain forms.
  *
- * --from <page>     required: the sitting the H3s leave (any folder or .md/.html is dropped).
- * --into <page>     required: the existing sitting they land on.
- * --ids <x,y>       required: the H3 ids to move, comma-separated; with --record-only, `old:new` renames one.
- * --after <id>      land the clusters right after that H3's cluster on --into.
- * --before <id>     land them right before that H3.
- * --end             land them just before `### Practice`, or at the page's end when it has none.
- * --record-only     write only the hash rows (`movedFrom`), for a move already made by hand; takes no placement.
- * --write           apply the changes; default a dry run that only prints them.
- * -h, --help        print this help.
- *
- * A move takes exactly one of --after, --before, --end. The dry run prints the cut clusters, where
- * they land, the hash rows, and every link it would rewrite. `--write` writes the two pages,
- * `page.md#id` links repo-wide (see scripts/lib/link-rewrite.ts), and one hash row per moved id
- * (`a.html#x` → `b.html#x`) as a `movedFrom` entry on the page it lands on, repointing older
- * rows so no chain forms.
- *
- * `--record-only` does no cut and no link rewrite. Every new id must exist on `--into`, and no old
- * id may still exist on `--from`.
+ * Recording a move already made by hand writes only the hash rows: no cut and no link rewrite.
+ * Every new id must exist on the page moved into, and no old id may still exist on the page left.
  *
  * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { idsIn } from "./lib/heading-clusters.ts";
 import { planHashMoves, writeMovedPages, type HashMove } from "./lib/hash-rows.ts";
 import { rewriteRepo } from "./lib/link-rewrite.ts";
 import { moveHeadings, type Placement } from "./lib/move-heading.ts";
 import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 
-const USAGE =
-  "Usage: npm run move-heading -- --from intermediate/a.md --ids x,y --into intermediate/b.md (--after <id> | --before <id> | --end) [--write]\n" +
-  "       npm run move-heading -- --record-only --from a.md --ids x,old:new --into b.md [--write]";
+const cli = defineCli({
+  summary:
+    "Move H3 clusters from one existing sitting into another existing sitting. A dry run by default: prints the cut\n" +
+    "clusters, where they land, the hash rows (movedFrom entries) and every link it would rewrite.\n" +
+    "A move takes exactly one of --after, --before, --end; --record-only takes none.\n" +
+    "Never touches Practice, the allowlist, the sidebar or level reviews.",
+  flags: {
+    from: { type: "string", value: "PAGE", help: "required: the sitting the H3s leave (any folder or .md/.html is dropped)" },
+    into: { type: "string", value: "PAGE", help: "required: the existing sitting they land on" },
+    ids: { type: "string", value: "X,Y", help: "required: the H3 ids to move, comma-separated; with --record-only, `old:new` renames one" },
+    after: { type: "string", value: "ID", help: "land the clusters right after that H3's cluster on --into" },
+    before: { type: "string", value: "ID", help: "land them right before that H3" },
+    end: { type: "boolean", help: "land them just before `### Practice`, or at the page's end when it has none" },
+    "record-only": {
+      type: "boolean",
+      help: "write only the hash rows (`movedFrom`), for a move already made by hand; no cut, no link rewrite.\nEvery new id must exist on --into, and no old id may still exist on --from",
+    },
+    write: { type: "boolean", help: "apply: write the pages, the links repo-wide and the movedFrom rows; default a dry run that only prints them" },
+  },
+  exits: {
+    0: "the dry run printed, or the changes were written",
+    1: ["a page is missing", "an id is missing or still live", "the move failed (its message on stderr)"],
+  },
+});
 
 type Options = {
   from: string;
@@ -47,43 +55,25 @@ type Options = {
   write: boolean;
 };
 
-function parseArgs(argv: string[]): Options {
-  let from = "";
-  let into = "";
-  let ids: { id: string; toId: string }[] = [];
-  const placements: Placement[] = [];
-  let recordOnly = false;
-  let write = false;
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    const value = () => {
-      const next = argv[++i];
-      if (!next || next.startsWith("--")) throw new Error(`${arg} needs a value\n${USAGE}`);
-      return next;
-    };
-    if (arg === "--write") write = true;
-    else if (arg === "--record-only") recordOnly = true;
-    else if (arg === "--end") placements.push({ end: true });
-    else if (arg === "--from") from = normalizePage(value());
-    else if (arg === "--into") into = normalizePage(value());
-    else if (arg === "--after") placements.push({ after: value() });
-    else if (arg === "--before") placements.push({ before: value() });
-    else if (arg === "--ids") {
-      ids = value()
-        .split(",")
-        .map((s) => s.trim().replace(/^#/, ""))
-        .filter(Boolean)
-        .map((pair) => {
-          const [id, toId] = pair.split(":");
-          return { id: id!, toId: toId || id! };
-        });
-    } else throw new Error(`Unknown argument: ${arg}\n${USAGE}`);
-  }
-  if (!from || !into || ids.length === 0) throw new Error(USAGE);
-  if (!recordOnly && ids.some((p) => p.id !== p.toId)) throw new Error("old:new id renames need --record-only");
-  if (!recordOnly && placements.length !== 1) throw new Error(`pass exactly one of --after, --before, --end\n${USAGE}`);
-  if (recordOnly && placements.length) throw new Error("--record-only takes no placement");
-  return { from, into, ids, placement: placements[0], recordOnly, write };
+function readOptions(argv: string[]): Options {
+  const { flags, given } = cli.parse(argv);
+  const recordOnly = flags["record-only"];
+  const ids = (flags.ids ?? "")
+    .split(",")
+    .map((s) => s.trim().replace(/^#/, ""))
+    .filter(Boolean)
+    .map((pair) => {
+      const [id, toId] = pair.split(":");
+      return { id: id!, toId: toId || id! };
+    });
+  const placements: Placement[] = given.flatMap(({ name, value }): Placement[] =>
+    name === "end" ? [{ end: true }] : name === "after" ? [{ after: String(value) }] : name === "before" ? [{ before: String(value) }] : [],
+  );
+  if (!flags.from || !flags.into || ids.length === 0) return cli.refuse("--from, --into and --ids are required");
+  if (!recordOnly && ids.some((p) => p.id !== p.toId)) return cli.refuse("old:new id renames need --record-only");
+  if (!recordOnly && placements.length !== 1) return cli.refuse("pass exactly one of --after, --before, --end");
+  if (recordOnly && placements.length) return cli.refuse("--record-only takes no placement");
+  return { from: normalizePage(flags.from), into: normalizePage(flags.into), ids, placement: placements[0], recordOnly, write: flags.write };
 }
 
 function normalizePage(value: string): string {
@@ -169,13 +159,8 @@ function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n|^ \* ?/gm, "").trimEnd());
-  process.exit(0);
-}
-
 try {
-  const options = parseArgs(process.argv.slice(2));
+  const options = readOptions(process.argv.slice(2));
   if (options.recordOnly) recordOnly(options);
   else move(options);
 } catch (err) {
