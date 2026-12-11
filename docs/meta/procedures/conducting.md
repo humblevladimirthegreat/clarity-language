@@ -59,6 +59,16 @@ The owner checks each cluster with `npm run verify -- --changed`, plus `npm test
 
 Each owner runs one heavy run (a full `verify`, `npm run build`, or a full `npm test`) at a time, and a second one in its checkout waits for it. A scoped check in that checkout or one of its unit worktrees takes the same lock shared: scoped checks run side by side, a heavy run waits for the ones in progress, and a scoped check started during a heavy run waits for it. A heavy run also takes one of the `HEAVY_SLOTS` slots shared by every checkout of the clone, so a full verify in a [run worktree](runs.md#running-in-a-worktree) can wait for a slot that another run's heavy build holds ([the leaf cap](planning.md#the-unit-cap), [overload](queues.md#overload)). A heavy run refuses to start inside a unit worktree, so only the owner runs one, in its own checkout.
 
+#### A docs-only story
+<a id="docs-only"></a>
+<!-- when: task=own-phase -->
+
+A story is **docs-only** when every file it changes is Markdown outside `docs/grammar/`. Nothing it changes reaches the site build, and `npm run verify -- --since main` runs every check that reads it (`lint meta docs` and the tests that read a changed doc). So its owner starts no baseline and edits at once:
+
+- **No full verify.** Wherever a step calls for the full `verify` (a phase's end, a landing, after a rebase onto `main`), it runs `npm run verify -- --since main`.
+- **A FAIL.** With no baseline, every error counts as new. When one is outside the lines the story changed, the owner runs `npm run verify -- --baseline --reuse` then and checks again, so an error already on `main` drops out.
+- **Leaving it.** Before its first other edit (code, data, a grammar page), the owner commits the checked docs work and runs the baseline, and the rules above hold from then on.
+
 A leaf runs each long check (`verify`, `grammar-check`, `round-trip`, `npm test`) in its own Bash call. Its prompt cache lasts five minutes, and a call that runs past that makes the next call write the whole context again; `guard-long-output.mjs` blocks a chain in any subagent. A leaf has no safe way to wait on a background run: it cannot end its turn for the completion notice, and a wait loop on `pgrep -f` matches its own command line and runs to its timeout, so `guard-wait-loop.mjs` denies one.
 
 Nobody pastes raw build output into their context. When verify reports a new error, read only that line of `tmp/logs/verify-last.log`. A failed verify ends with a `rerun: npm test -- …` line naming every test file behind its new test errors; fix them all and check with that rerun before the next verify. `npm run verify -- --last` prints every new error of the last run again without building; never start another verify to see them. A job under *baseline only* failed before the phase began and has no new error. A raw `npm run build` or `npm test` ends with a failure footer that names each issue's `file:line` and fix; read that, not the full log, and never rerun a failed check before editing.

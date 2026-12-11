@@ -49,17 +49,17 @@
     },
     "docs/meta/procedures/conducting.md": {
       "(core)": 750,
-      "apply-user-decision": 2300,
+      "apply-user-decision": 2250,
       "audited-epic": 3650,
       "commit": 1750,
-      "hand-off": 2050,
-      "in-session": 1650,
+      "hand-off": 2150,
+      "in-session": 1800,
       "land-story": 1750,
       "log-decision": 2000,
-      "own-phase": 4550,
+      "own-phase": 5150,
       "rebase": 1500,
-      "resume": 2250,
-      "run-leaf": 4450,
+      "resume": 2300,
+      "run-leaf": 4300,
       "settle-decision": 4100
     },
     "docs/meta/procedures/drill-generation.md": {
