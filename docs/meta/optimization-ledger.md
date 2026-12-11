@@ -1949,7 +1949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the interactive session's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the interactive session had no flagged chain after its fire
-  - simplify-hooks-relations-landmarks 2026-12-11: promote, P3's one-lookup chains after its 21:57 `lookup-chain` fire cost 159k weighted (calls 65 to 69, 107 to 109, 144 to 146), over the 50k trigger
+  - simplify-hooks-relations-landmarks 2026-12-11: promote, P3's one-lookup chains after its 21:57 `lookup-chain` fire cost 159k weighted (calls 65 to 69, 107 to 109, 144 to 146), over the 50k trigger; not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
