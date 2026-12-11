@@ -2733,7 +2733,7 @@
     "reads": []
   },
   "src/interpret/translate.test.ts": {
-    "hash": "1aa9255f83a8",
+    "hash": "f0a45fd0fff6",
     "reads": []
   },
   "src/interpret/value.test.ts": {
@@ -2765,7 +2765,7 @@
     "reads": []
   },
   "src/lexicon-published-lint.test.ts": {
-    "hash": "769c32922e61",
+    "hash": "0fe2d1e1c078",
     "reads": []
   },
   "src/lexicon-search.test.ts": {
