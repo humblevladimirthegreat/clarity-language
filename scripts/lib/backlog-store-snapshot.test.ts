@@ -9,7 +9,7 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord, Who } from "./backlog-record.ts";
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, SNAPSHOT_REF } from "./backlog-snapshot.ts";
 import { createStore, type Store, type StoreDump, storePath, STORE_VERSION } from "./backlog-store.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 // The store and the snapshot together, on real files: a database in one clone's git folder is written to the
@@ -130,7 +130,7 @@ describe("a store's snapshot, pushed and rebuilt in a second clone", () => {
     assert.deepEqual(second.all(), first.all());
     assert.deepEqual(second.events(), first.events());
     assert.deepEqual(second.dump(), first.dump());
-    assert.deepEqual(second.events({ kind: "story", id: "tidy-up" }), first.events({ kind: "story", id: "tidy-up" }));
+    assert.deepEqual(second.events({ kind: "story", id: storyId("tidy-up") }), first.events({ kind: "story", id: storyId("tidy-up") }));
 
     // The rebuilt database goes on from where the first stood.
     const result = second.apply({ kind: "phase-started", id: "walk", session: "sess-2" }, "runner");
@@ -138,7 +138,7 @@ describe("a store's snapshot, pushed and rebuilt in a second clone", () => {
     assert.equal(result.event.seq, first.events().at(-1)!.seq + 1);
     assert.equal(result.event.at, "2026-12-20T09:00:00.000Z");
     assert.deepEqual(second.events(), [...first.events(), result.event]);
-    assert.deepEqual(second.story("walk")?.life.sessions, ["sess-1", "sess-2"]);
+    assert.deepEqual(second.story(storyId("walk"))?.life.sessions, ["sess-1", "sess-2"]);
 
     const secondCommit = snapshot(two, second, "backlog snapshot 2");
     assert.equal(must(two, "rev-parse", `${SNAPSHOT_REF}^`), firstCommit, "the second snapshot is built on the first");

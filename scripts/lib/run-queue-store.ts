@@ -11,7 +11,7 @@ import type { Command } from "./backlog-commands.ts";
 import { parseStoryFile } from "./backlog-files.ts";
 import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
 import { RunError, type StoryRun } from "./run-queue-life.ts";
 import type { GitRun } from "./run-queue-procs.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
@@ -25,7 +25,7 @@ import type { Checkout, RunCheckout } from "./checkouts.ts";
 export function sendCommand(root: Checkout, command: Command, by: Who): StoryRecord | null {
   const store = storeFor(root);
   const result = store.apply(command, by);
-  if (result.ok) return "id" in command ? store.story(command.id) : null;
+  if (result.ok) return result.event.subject.kind === "story" && "id" in command ? store.story(result.event.subject.id) : null;
   const subject = "id" in command ? { kind: "story", id: command.id } : command.subject;
   throw new RunError({ file: subject.kind === "story" ? relative(root, storyFile(root, subject.id)) : subject.id, issues: [result.refusal] });
 }
@@ -96,8 +96,9 @@ export function versionClash(e: unknown): VersionClash | null {
 export function runOf(root: Checkout, id: string): StoryRun {
   const path = storyFile(root, id);
   try {
-    const { done: _done, ...front } = parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
-    const record = storeFor(root).story(id);
+    const key = storyId(id);
+    const { done: _done, ...front } = parseStoryFile(key, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
+    const record = storeFor(root).story(key);
     const spec = { ...front, priority: record?.priority?.value ?? null, created: record?.created ?? null, ...(record?.skipRetro ? { skipRetro: true as const } : {}) };
     return { id, spec, life: record?.life ?? { status: "todo" } };
   } catch (e) {

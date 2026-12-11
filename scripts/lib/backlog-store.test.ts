@@ -24,6 +24,7 @@ import {
   upgradeStore,
 } from "./backlog-store.ts";
 import { git } from "./run-queue-procs.ts";
+import { storyId, epicFile } from "./plan-paths.ts";
 
 // --- Toy rules: every record is a counter, and the counters of the whole set may not sum past a ceiling. ---
 
@@ -52,12 +53,13 @@ const rules: StoreRules<Counter, Counter, Command> = {
     const next: Records<Counter, Counter> = { stories: { ...records.stories }, epics: { ...records.epics } };
     if (command.type === "boom") throw new Error("boom");
     if (command.type === "spoil") {
-      next.stories[command.good] = { n: (records.stories[command.good]?.n ?? 0) + 1 };
-      next.stories[command.bad] = { n: "not a number" } as unknown as Counter;
-      return { ok: true, records: next, subject: { kind: "story", id: command.good } };
+      const good = storyId(command.good);
+      next.stories[good] = { n: (records.stories[good]?.n ?? 0) + 1 };
+      next.stories[storyId(command.bad)] = { n: "not a number" } as unknown as Counter;
+      return { ok: true, records: next, subject: { kind: "story", id: good } };
     }
-    const group = next[GROUP[command.kind]];
-    const subject: Subject = { kind: command.kind, id: command.id };
+    const group: Record<string, Counter> = next[GROUP[command.kind]];
+    const subject: Subject = command.kind === "story" ? { kind: "story", id: storyId(command.id) } : { kind: "epic", id: epicFile(command.id) };
     if (command.type === "remove") {
       if (!group[command.id]) return { ok: false, refusal: `there is no ${command.kind} ${command.id}` };
       delete group[command.id];
@@ -131,18 +133,18 @@ for (const { name, make } of implementations) {
     it("lands a command with one event whose seq rises by one", () => {
       const store = make(null);
       assert.deepEqual(store.all(), { stories: {}, epics: {} });
-      assert.equal(store.story("a"), null);
+      assert.equal(store.story(storyId("a")), null);
       const first = store.apply(add("a", 2), "user");
-      const event: StoreEvent<Command> = { seq: 1, at: "2026-01-01T00:00:00.000Z", by: "user", subject: { kind: "story", id: "a" }, command: add("a", 2) };
+      const event: StoreEvent<Command> = { seq: 1, at: "2026-01-01T00:00:00.000Z", by: "user", subject: { kind: "story", id: storyId("a") }, command: add("a", 2) };
       assert.deepEqual(first, { ok: true, event });
-      assert.deepEqual(store.story("a"), { n: 2 });
+      assert.deepEqual(store.story(storyId("a")), { n: 2 });
       assert.deepEqual(store.events(), [event]);
       const second = store.apply(add("e.md", 1, "epic"), "agent");
       assert.ok(second.ok);
       assert.equal(second.event.seq, 2);
       assert.equal(second.event.at, "2026-01-01T00:00:01.000Z");
-      assert.deepEqual(store.epic("e.md"), { n: 1 });
-      assert.equal(store.epic("a"), null);
+      assert.deepEqual(store.epic(epicFile("e.md")), { n: 1 });
+      assert.equal(store.epic(epicFile("a")), null);
       assert.deepEqual(store.all(), { stories: { a: { n: 2 } }, epics: { "e.md": { n: 1 } } });
       assert.deepEqual(store.events().map((e) => e.seq), [1, 2]);
     });
@@ -181,19 +183,19 @@ for (const { name, make } of implementations) {
         (e: unknown) => e instanceof StoreRecordError && e.subject.kind === "story" && e.subject.id === "z",
       );
       assert.deepEqual(store.dump(), before);
-      assert.deepEqual(store.story("a"), { n: 2 });
+      assert.deepEqual(store.story(storyId("a")), { n: 2 });
     });
 
     it("deletes a record whose key the command dropped", () => {
       const store = make(sampleDump());
       const removed = store.apply({ type: "remove", kind: "story", id: "a" }, "user");
       assert.ok(removed.ok);
-      assert.equal(store.story("a"), null);
+      assert.equal(store.story(storyId("a")), null);
       assert.deepEqual(Object.keys(store.all().stories), ["b"]);
       assert.deepEqual(Object.keys(store.dump().stories), ["b"]);
       // The epic the command did not name is untouched, and the deleted record keeps its events.
-      assert.deepEqual(store.epic("e.md"), { n: 3 });
-      assert.deepEqual(store.events({ kind: "story", id: "a" }).map((e) => e.seq), [3, 8]);
+      assert.deepEqual(store.epic(epicFile("e.md")), { n: 3 });
+      assert.deepEqual(store.events({ kind: "story", id: storyId("a") }).map((e) => e.seq), [3, 8]);
     });
 
     it("gives back the dump it was made from, and numbers the next event after its last", () => {
@@ -208,11 +210,11 @@ for (const { name, make } of implementations) {
       const store = make(sampleDump());
       assert.ok(store.apply(add("a", 1), "ui").ok);
       assert.deepEqual(store.events().map((e) => e.seq), [3, 4, 7, 8]);
-      assert.deepEqual(store.events({ kind: "story", id: "a" }).map((e) => e.seq), [3, 8]);
-      assert.deepEqual(store.events({ kind: "epic", id: "e.md" }), [sampleDump().events[1]]);
+      assert.deepEqual(store.events({ kind: "story", id: storyId("a") }).map((e) => e.seq), [3, 8]);
+      assert.deepEqual(store.events({ kind: "epic", id: epicFile("e.md") }), [sampleDump().events[1]]);
       // A story and an epic of the same id are different subjects.
-      assert.deepEqual(store.events({ kind: "epic", id: "a" }), []);
-      assert.deepEqual(store.events({ kind: "story", id: "none" }), []);
+      assert.deepEqual(store.events({ kind: "epic", id: epicFile("a") }), []);
+      assert.deepEqual(store.events({ kind: "story", id: storyId("none") }), []);
     });
   });
 }
@@ -272,12 +274,12 @@ describe("a store's file", () => {
     const dump: StoreDump = { ...emptyDump(), stories: { a: { n: 1 }, bad: { n: "one" } }, epics: { "e.md": { count: 1 } } };
     createStore(file, laxRules, dump).close();
     const store = track(openStore(file, rules));
-    assert.deepEqual(store.story("a"), { n: 1 });
+    assert.deepEqual(store.story(storyId("a")), { n: 1 });
     assert.throws(
-      () => store.story("bad"),
+      () => store.story(storyId("bad")),
       (e: unknown) => e instanceof StoreRecordError && e.subject.kind === "story" && e.subject.id === "bad" && /story bad/.test(e.message),
     );
-    assert.throws(() => store.epic("e.md"), (e: unknown) => e instanceof StoreRecordError && e.subject.kind === "epic" && e.subject.id === "e.md");
+    assert.throws(() => store.epic(epicFile("e.md")), (e: unknown) => e instanceof StoreRecordError && e.subject.kind === "epic" && e.subject.id === "e.md");
     assert.throws(() => store.all(), StoreRecordError);
     // A command reads every record first, so it is refused the same way and writes nothing.
     assert.throws(() => store.apply(add("a", 1), "user"), StoreRecordError);
@@ -289,11 +291,11 @@ describe("a store's file", () => {
     const one = track(createStore(file, rules, emptyDump(), { now: ticking() }));
     const two = track(openStore(file, rules, { now: ticking() }));
     assert.ok(one.apply(add("a", 1), "user").ok);
-    assert.deepEqual(two.story("a"), { n: 1 });
+    assert.deepEqual(two.story(storyId("a")), { n: 1 });
     const second = two.apply(add("a", 2), "agent");
     assert.ok(second.ok);
     assert.equal(second.event.seq, 2);
-    assert.deepEqual(one.story("a"), { n: 3 });
+    assert.deepEqual(one.story(storyId("a")), { n: 3 });
     assert.deepEqual(one.events().map((e) => [e.seq, e.by]), [[1, "user"], [2, "agent"]]);
   });
 
@@ -359,7 +361,7 @@ describe("a store's version", () => {
     assert.deepEqual(second.dump(), before);
     // The handle on the new version writes, and the old one still reads.
     assert.ok(second.apply(add("a", 1), "user").ok);
-    assert.deepEqual(first.story("a"), second.story("a"));
+    assert.deepEqual(first.story(storyId("a")), second.story(storyId("a")));
   });
 
   it("is raised by an upgrade that lands every step", () => {

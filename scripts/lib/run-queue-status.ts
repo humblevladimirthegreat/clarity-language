@@ -92,7 +92,7 @@ export type RefillView = { open: string | null; refusal: string | null; last: { 
 
 /** Standing epic `item`'s refill view (`standing-epics.md#refill`); null for an item that is not a standing epic. */
 function refillView(backlog: Backlog, item: Item): RefillView | null {
-  if (item.kind !== "epic" || !backlog.epics.get(item.name)?.standing) return null;
+  if (item.kind !== "epic" || !backlog.epics.get(epicFile(item.name))?.standing) return null;
   const last = lastRefill(backlog, item.name);
   return {
     open: openRefill(backlog, item.name)?.id ?? null,
@@ -239,7 +239,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       kind: item.kind,
       name: item.name,
       priority: item.priority,
-      standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
+      standing: item.kind === "epic" && !!backlog.epics.get(epicFile(item.name))?.standing,
       refill: refillView(backlog, item),
       notReady: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
@@ -306,7 +306,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   const read = readSettings(settingsPath(backlog.root));
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
   const cap = phaseCapOf(read);
-  const stories = new Map(backlog.stories.map((s) => [s.id, s]));
+  const stories = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   const step = (id: string): EndStep | null => {
     const story = stories.get(id);
     return story ? endStep(story, stateOf(id), skipRetro) : null;

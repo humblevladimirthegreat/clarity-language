@@ -14,7 +14,7 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS, storyId } from "./plan-paths.ts";
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
@@ -333,7 +333,7 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
   const watchers = ctx.deps.watchers();
   const watching = new Set(watchers.map((w) => w.id));
   const out: DoctorLine[] = [];
-  for (const id of Object.keys(stories).sort()) {
+  for (const id of Object.keys(stories).sort().map(storyId)) {
     const record = stories[id]!;
     out.push(...storyFiles(ctx, id, record));
     const park = parkOf(record.life);
@@ -346,12 +346,12 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
     out.push(...underWay(ctx, id, record));
     if (record.life.status === "finishing" && record.life.end) out.push(...journal(ctx, id, record.life.end));
   }
-  for (const file of Object.keys(epics).sort()) {
+  for (const file of Object.keys(epics).sort().map(epicFile)) {
     const park = epics[file]!.park;
     if (park !== undefined) out.push(...decisions(ctx, { kind: "epic", id: file }, park));
   }
   for (const w of watchers) {
-    if (stories[w.id]?.cloud) continue;
+    if (Object.hasOwn(stories, w.id) && stories[storyId(w.id)]!.cloud) continue;
     out.push({ check: "watcher", subject: w.id, problem: `a watcher (pid ${w.pid}) is alive for ${w.id}, which is not in the cloud`, fix: `kill ${w.pid}`, severity: "note" });
   }
   out.push(...backupDistance(ctx));

@@ -17,7 +17,7 @@ import { type Backlog, epicDependencies, type EpicInfo, parseStoryText, type Sto
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, type Standing } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
-import { DONE_STORIES_DIR, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
 import { PLAN_ID } from "./run-queue-state.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,7 +63,7 @@ type StoryFileFront = z.infer<typeof storyFileSchema>;
 type FrontKey = keyof StoryFileFront;
 
 /** A story file: its frontmatter, its id (the file name without `.md`), its body, and whether it sits in `done/`. */
-export type StoryFile = StoryFileFront & { id: string; body: string; done: boolean };
+export type StoryFile = StoryFileFront & { id: StoryId; body: string; done: boolean };
 
 /** The keys a story file held before the store did, which are read past. */
 export const LEGACY_KEYS = ["status", "priority", "skipRetro"] as const;
@@ -130,7 +130,7 @@ function checkedFront(front: Record<string, unknown>): StoryFileFront {
  * an Error naming the problems: text that is not a frontmatter block and a body, a value the schema refuses, or a key a
  * story file does not hold.
  */
-export function parseStoryFile(id: string, text: string, done: boolean): { file: StoryFile; legacy: string[] } {
+export function parseStoryFile(id: StoryId, text: string, done: boolean): { file: StoryFile; legacy: string[] } {
   const { front, body } = parseStoryText(text);
   const legacy = LEGACY_KEYS.filter((key) => Object.hasOwn(front, key));
   const skipped: readonly string[] = [...LEGACY_KEYS, "id"];
@@ -181,7 +181,7 @@ export type BacklogFiles = {
   root: Checkout;
   stories: StoryFile[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
-  epics: Map<string, EpicDoc>;
+  epics: Map<EpicFile, EpicDoc>;
   /** Story files that did not parse, as `validateFiles` messages. */
   problems: string[];
   /** Ids of story files that did not parse, so links to them are not reported twice. */
@@ -220,8 +220,16 @@ export function loadFiles(root: Checkout, now: Date): BacklogFiles {
         continue;
       }
       seen.set(id, folder);
+      // A file name `storyId` refuses has no story; `validateFiles` names it as an id that is no plan file name.
+      let key: StoryId;
       try {
-        const { file, legacy } = parseStoryFile(id, readFileSync(join(root, folder, name), "utf8"), folder === DONE_STORIES_DIR);
+        key = storyId(id);
+      } catch {
+        files.unparsed.push(id);
+        continue;
+      }
+      try {
+        const { file, legacy } = parseStoryFile(key, readFileSync(join(root, folder, name), "utf8"), folder === DONE_STORIES_DIR);
         files.stories.push(file);
         if (legacy.length) files.legacy.push(`${folder}/${name}`);
       } catch (e) {
@@ -266,7 +274,7 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
     if (record?.skipRetro) story.skipRetro = true;
     return story;
   });
-  const epics = new Map<string, EpicInfo>();
+  const epics = new Map<EpicFile, EpicInfo>();
   for (const [name, epic] of files.epics) {
     const record = Object.hasOwn(records.epics, name) ? records.epics[name]! : null;
     epics.set(name, { ...epic, priority: record?.priority?.value ?? null, created: record?.created ?? null });
@@ -350,7 +358,7 @@ function readFrontId(root: Checkout, file: StoryFile): unknown {
 
 /** One message per cycle of `after` links, naming its stories in order. */
 function afterCycles(files: BacklogFiles): string[] {
-  const after = new Map(files.stories.map((s) => [s.id, s.after]));
+  const after = new Map<string, string[]>(files.stories.map((s) => [s.id, s.after]));
   const state = new Map<string, "open" | "closed">();
   const out: string[] = [];
   const visit = (id: string, path: string[]): void => {

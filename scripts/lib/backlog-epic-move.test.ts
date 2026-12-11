@@ -13,6 +13,7 @@ import { seedRoot } from "./backlog-store-seed.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { git } from "./run-queue-procs.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { storyId } from "./plan-paths.ts";
 
 // The fixture builds the old layout on purpose: epics in `epics/ready/` and `epics/refining/`, in a temp repository.
 const READY = "docs/backlog/epics/ready";
@@ -52,7 +53,7 @@ describe("the epics' move", () => {
     related: [],
     size: 1,
     defer_until: null,
-    id,
+    id: storyId(id),
     body: "The part.\n\n## Definition of Done\n\n- The part is done.\n",
   });
 

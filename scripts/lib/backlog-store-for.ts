@@ -8,7 +8,8 @@ import { resolve } from "node:path";
 import type { StoryState } from "./backlog.ts";
 import type { BacklogRecords, Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { type Store, StoreRecordError, type Subject } from "./backlog-store.ts";
+import { type Store, StoreRecordError, type StoredSubject } from "./backlog-store.ts";
+import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { openClone } from "./backlog-store-clone.ts";
 import { saveParts, type StorySpec } from "./run-queue-life.ts";
 
@@ -65,14 +66,14 @@ export function forgetStore(root?: string): void {
 }
 
 /** A record the store holds and its rules refuse: what it is the record of, and why. */
-export type BadRecord = { subject: Subject; problem: string };
+export type BadRecord = { subject: StoredSubject; problem: string };
 
 /**
  * The records of `root`'s store for a reader that never throws on content. Every record, when all of them parse.
  * When one does not, the record of each story in `stories` and of each epic in `epics` (file names with `.md`) that
  * does, and each one that does not under `bad`.
  */
-export function recordsOf(root: string, stories: readonly string[], epics: readonly string[]): { records: BacklogRecords; bad: BadRecord[] } {
+export function recordsOf(root: string, stories: readonly StoryId[], epics: readonly EpicFile[]): { records: BacklogRecords; bad: BadRecord[] } {
   const store = storeFor(root);
   try {
     return { records: store.all(), bad: [] };
@@ -81,7 +82,7 @@ export function recordsOf(root: string, stories: readonly string[], epics: reado
   }
   const records: BacklogRecords = { stories: {}, epics: {} };
   const bad: BadRecord[] = [];
-  const read = <R>(into: Record<string, R>, id: string, get: (id: string) => R | null): void => {
+  const read = <K extends string, R>(into: Record<K, R>, id: K, get: (id: K) => R | null): void => {
     try {
       const record = get(id);
       if (record) into[id] = record;
@@ -102,7 +103,7 @@ const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
  * Story `id`'s lifecycle in the store of `root`, flat and without its status, as a state file held it; `{}` for a
  * story with no record. A record that does not parse throws the store's `StoreRecordError`.
  */
-export function stateOf(root: string, id: string): StoryState {
+export function stateOf(root: string, id: StoryId): StoryState {
   const record = storeFor(root).story(id);
   return record ? saveParts({ id, spec: NO_SPEC, life: record.life }).state : {};
 }

@@ -11,7 +11,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
-import { DONE_STORIES_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
@@ -32,7 +32,7 @@ const PLAN = { phases: ["1"], phase: "1" };
 const SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2 };
 
 function story(id: string, status: Story["status"], epic: string | null): Story {
-  return { id, status, epic, priority: 1, size: 3, defer_until: null, after: [], related: [], body: "" };
+  return { id: storyId(id), status, epic, priority: 1, size: 3, defer_until: null, after: [], related: [], body: "" };
 }
 
 function write(file: string, text: string): void {
@@ -99,7 +99,7 @@ function setUp(): void {
 function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
   const dump = storeFor(root).dump();
   if ("id" in subject) {
-    const record = storeFor(root).story(subject.id)!;
+    const record = storeFor(root).story(storyId(subject.id))!;
     dump.stories[subject.id] = { ...record, life: { ...record.life, park } };
   } else dump.epics[subject.epic] = { ...(dump.epics[subject.epic] ?? { priority: null, created: null }), park };
   seedDump(root, dump);
@@ -191,7 +191,7 @@ describe("runner-status", () => {
     it("gives a story's stage time: its last command that moves it on, or the lock's later step time", () => {
       const store = storeFor(root);
       assert.equal(store.apply({ kind: "held", id: "s-run", for: "s-stop", paths: ["a.ts"], why: "drift" }, "runner").ok, true);
-      const heldAt = store.events({ kind: "story", id: "s-run" }).at(-1)!.at;
+      const heldAt = store.events({ kind: "story", id: storyId("s-run") }).at(-1)!.at;
       assert.equal(store.apply({ kind: "skip-retro-set", id: "s-run", on: true }, "ui").ok, true);
       assert.equal(runnerStatus(root, {}, 0).stories[0]!.since, heldAt, "the skip-retro mark leaves the stage as it was");
       writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" }, stepAt: { "s-run": "2999-01-01T00:00:00.000Z" } });

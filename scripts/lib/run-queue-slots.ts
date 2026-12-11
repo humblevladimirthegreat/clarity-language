@@ -316,7 +316,7 @@ function holdWaits(status: StoryStatus, why: NonNullable<StoryState["held"]>["wh
  * waits takes no slot, and the runner takes it up again once the story it is held for merges.
  */
 export function waitingStories(backlog: Backlog, inSlot: ReadonlySet<string>, stateOf: (s: Story) => BlockedState): Map<string, string> {
-  const open = new Map(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
+  const open = new Map<string, Story>(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
   const out = new Map<string, string>();
   for (const s of open.values()) {
     if (inSlot.has(s.id)) continue;

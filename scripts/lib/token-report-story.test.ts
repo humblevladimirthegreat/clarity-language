@@ -27,7 +27,7 @@ import {
 import type { Reading } from "./usage-window-deltas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 const ID = "demo";
@@ -48,7 +48,7 @@ const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") 
 
 /** A story for `seedRoot`, which reads its id, its status and its priority. */
 function story(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
+  return { id: storyId(id), status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
 }
 
 /** Writes story `id`'s file in `folder` (`stories` or `done`) of `at`'s backlog, with `epic`, and returns the folder's path. */

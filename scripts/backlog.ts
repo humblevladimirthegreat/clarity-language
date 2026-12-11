@@ -122,12 +122,13 @@ import { refineReport } from "./lib/backlog-refine.ts";
 import { type Park, priorityProblem } from "./lib/backlog-schemas.ts";
 import { epicKinds, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
+import type { Subject as StoreSubject } from "./lib/backlog-store.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git, worktreePath } from "./lib/run-queue-procs.ts";
@@ -164,6 +165,8 @@ export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--
 
 /** A story or an epic, as a command names it. */
 type Subject = Extract<Command, { kind: "removed" }>["subject"];
+/** A subject as the store keys it: what a command line names, parsed. */
+type Key = StoreSubject;
 
 export type BacklogArgs =
   | { command: "next"; explain: boolean; count: number | null; slots: boolean; parallel: Parallel | null }
@@ -195,7 +198,7 @@ export type BacklogArgs =
   | { command: "priority"; subject: Subject; value: number | null; by: Who | null }
   | { command: "skip-retro"; id: string; on: boolean }
   | { command: "decide"; target: string; n: number | "all"; answer: DecideAnswer; by: Who | null }
-  | { command: "state-log"; of: Subject | null }
+  | { command: "state-log"; of: Key | null }
   | { command: "backup" }
   | { command: "restore" }
   | { command: "doctor" };
@@ -203,7 +206,7 @@ export type BacklogArgs =
 const md =(name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /** The standing epic of small fixes, whose **Source:** file `follow-ups-prune` prunes. */
-const FOLLOW_UPS_EPIC = "follow-ups.md";
+const FOLLOW_UPS_EPIC = epicFile("follow-ups.md");
 
 /** `text` as the priority `what` takes: a plain decimal number. Throws an Error naming `what` for any other text. */
 function priorityArg(what: string, text: string): number {
@@ -213,7 +216,7 @@ function priorityArg(what: string, text: string): number {
 }
 
 /** The story or epic a command line names: an epic by its file name, which ends `.md`, and a story by its id. */
-const subjectArg = (name: string): Subject => ({ kind: name.endsWith(".md") ? "epic" : "story", id: name });
+const subjectArg = (name: string): Key => (name.endsWith(".md") ? { kind: "epic", id: epicFile(name) } : { kind: "story", id: storyId(name) });
 
 /** Parses the command line; throws an Error whose message names the problem. */
 export function parseArgs(argv: string[]): BacklogArgs {
@@ -498,7 +501,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
   const store = storeFor(backlog.root);
-  const epicPark = s.epic ? store.epic(s.epic)?.park : undefined;
+  const epicPark = s.epic ? store.epic(epicFile(s.epic))?.park : undefined;
   const epicLines = epicPark ? parkLines(`epic ${s.epic} parked`, epicPark) : [];
   const record = store.story(s.id);
   if (!record) return [...out, "  record   none: a story with no record is todo, with no priority", ...epicLines];
@@ -529,7 +532,7 @@ function showJson(root: Checkout, id: string): string[] {
   const file = files.stories.find((s) => s.id === id);
   if (!file) throw new Error(files.unparsed.includes(id) ? files.problems.find((m) => m.startsWith(`story \`${id}\``)) ?? `story \`${id}\` does not parse` : `no story \`${id}\``);
   const store = storeFor(root);
-  return [JSON.stringify({ file, record: store.story(id), events: store.events({ kind: "story", id }) }, null, 2)];
+  return [JSON.stringify({ file, record: store.story(file.id), events: store.events({ kind: "story", id: file.id }) }, null, 2)];
 }
 
 /** The top-level items: each epic a story names, and each lone story, by priority, then name. */
@@ -542,7 +545,7 @@ function topLevel(backlog: Backlog): { name: string; priority: number | null; st
     }
     const name = md(s.epic);
     const key = `epic:${name}`;
-    if (!items.has(key)) items.set(key, { name, priority: backlog.epics.get(name)?.priority ?? null, stories: [], lone: false });
+    if (!items.has(key)) items.set(key, { name, priority: backlog.epics.get(epicFile(name))?.priority ?? null, stories: [], lone: false });
     items.get(key)!.stories.push(s);
   }
   const order = (a: { priority: number | null; name: string }, b: { priority: number | null; name: string }) =>
@@ -569,7 +572,7 @@ function graphLines(backlog: Backlog, epic: string | null, mermaid: boolean): st
       out.push(`story ${s.id} (${p(s.priority)}): ${storyMark(backlog, s)}${s.after.length ? `, after ${s.after.join(", ")}` : ""}`);
       continue;
     }
-    const info = backlog.epics.get(item.name);
+    const info = backlog.epics.get(epicFile(item.name));
     const state = !info?.found ? "no epic file" : (info.status ?? "no Status keyword");
     out.push(`epic ${item.name} (${p(item.priority)}, ${state})`);
     item.stories.forEach((s, i) => {
@@ -583,7 +586,7 @@ function graphLines(backlog: Backlog, epic: string | null, mermaid: boolean): st
 /** A Mermaid flowchart: one subgraph per epic, lone stories outside, an edge from each `after` story to the story it blocks. */
 function mermaidLines(backlog: Backlog, items: ReturnType<typeof topLevel>): string[] {
   const node = (id: string): string => `s_${id.replace(/[^A-Za-z0-9_]/g, "_")}`;
-  const shown = new Set(items.flatMap((i) => i.stories.map((s) => s.id)));
+  const shown = new Set<string>(items.flatMap((i) => i.stories.map((s) => s.id)));
   const out = ["```mermaid", "flowchart TD"];
   const label = (s: Story) => `  ${node(s.id)}["${s.id}<br/>${storyMark(backlog, s)}"]`;
   items.forEach((item, n) => {
@@ -658,7 +661,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
   const missing = args.after.filter((id) => !known.has(id));
   if (missing.length) throw new Error(`\`--after\` names no story: ${missing.join(", ")}`);
   const story: StoryFile = {
-    id: args.id,
+    id: storyId(args.id),
     body: args.part,
     done: false,
     epic: args.epic,
@@ -947,7 +950,7 @@ function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
 /** Has story `id` skip its retro and optimize, or run them. Refused once its retro is in what it spent, since the choice is then made. */
 function setSkipRetro(root: Checkout, id: string, on: boolean, by: Who): string[] {
   if (!hasStory(root, id)) throw new Error(`no story \`${id}\``);
-  if ((stateOf(root, id).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
+  if ((stateOf(root, storyId(id)).spent ?? []).some((e) => e.step === "retro")) throw new Error(`story \`${id}\`'s retro has run, so \`skip-retro\` no longer changes it`);
   send(root, { kind: "skip-retro-set", id, on }, by);
   return [`story ${id} ${on ? "skips" : "runs"} its retro and optimize, by ${by}`];
 }
@@ -964,7 +967,7 @@ function eventLine(e: { seq: number; at: string; by: string; subject: Subject; c
 }
 
 /** The store's events, or those about `of`, oldest first and each line clipped. A long log is cut to its newest lines, with every line whole in a file under `root`'s `tmp/logs/`. */
-function stateLog(root: Checkout, of: Subject | null): string[] {
+function stateLog(root: Checkout, of: Key | null): string[] {
   const lines = storeFor(root).events(of ?? undefined).map(eventLine);
   const about = of ? ` about ${of.kind} ${of.id}` : "";
   if (!lines.length) return [`no events${about}`];

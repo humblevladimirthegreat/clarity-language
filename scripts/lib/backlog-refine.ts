@@ -14,7 +14,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { EPIC_MOVE_SUBJECT, MIGRATION_SUBJECT, readEpicFile } from "./backlog-files.ts";
 import { awaitingReview, lastRefill, openRefill, REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, stateOf } from "./backlog-store-for.ts";
-import { AGENT_DECISIONS_FILE, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, epicFiles as listEpics, epicPath, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 
 const folderName = (dir: string): string => `${dir.split("/").pop()}/`;
@@ -90,7 +90,7 @@ const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
 /** The not-done stories in or behind a cycle of `after` links: they wait on a story that waits on them. */
 function behindCycle(backlog: Backlog): Set<string> {
-  const open = new Map(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
+  const open = new Map<string, Story>(backlog.stories.filter((s) => s.status !== "done").map((s) => [s.id, s]));
   const reach = (id: string): Set<string> => {
     const seen = new Set<string>();
     const todo = [...(open.get(id)?.after ?? [])];
@@ -205,7 +205,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
 
   // The backlog holds the epics a story names and the standing ones; the store's record gives the priority of any other.
   const { records } = recordsOf(root, open.map((s) => s.id), epicFiles.map((e) => e.name));
-  const epicPriority = (name: string): number | null => {
+  const epicPriority = (name: EpicFile): number | null => {
     const info = backlog.epics.get(name);
     if (info) return info.priority;
     return Object.hasOwn(records.epics, name) ? (records.epics[name]!.priority?.value ?? null) : null;
@@ -216,7 +216,7 @@ export function refineReport(backlog: Backlog, ledgerFile?: string): string[] {
     ...open.filter((s) => s.epic === null && s.priority === null).map((s) => `story ${s.id}`),
   ];
 
-  const named = new Set<string>(backlog.stories.flatMap((s) => (s.epic === null ? [] : [epicFile(s.epic)])));
+  const named = new Set<EpicFile>(backlog.stories.flatMap((s) => (s.epic === null ? [] : [epicFile(s.epic)])));
   const emptyEpics = epicFiles.filter((e) => e.status === "READY" && !named.has(e.name)).map((e) => e.name);
   const finished = epicFiles.filter((e) => e.status === "READY" && finishedEpic(backlog, e.name)).map((e) => e.name);
   const ideas = mdFiles(root, IDEAS_DIR).filter((name) => !epicAt.has(name));

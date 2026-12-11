@@ -5,7 +5,7 @@ import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, C
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type NewPark, type Park, phaseStep, type StoredStep } from "./backlog-schemas.ts";
 import { type Life, parkOf } from "./run-queue-life.ts";
-import { phaseName } from "./plan-paths.ts";
+import { epicFile, phaseName, storyId } from "./plan-paths.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
 const AT = "2026-12-07T10:00:00.000Z";
@@ -38,7 +38,7 @@ function refusal(records: BacklogRecords, command: Command, by = "runner", at = 
   return r.ok ? "" : r.refusal;
 }
 
-const lifeOf = (records: BacklogRecords, id: string): Life => records.stories[id]!.life;
+const lifeOf = (records: BacklogRecords, id: string): Life => records.stories[storyId(id)]!.life;
 
 describe("a story's walk through the commands", () => {
   it("goes from no record to done, one checked record per step", () => {
@@ -164,8 +164,8 @@ describe("each command", () => {
     assert.equal(WHOS.length, 7);
     for (const by of WHOS) {
       const at = apply(apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 1 }, by), { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 2 }, by);
-      assert.equal(at.stories.s!.priority?.by, by);
-      assert.equal(at.epics["e.md"]!.priority?.by, by);
+      assert.equal(at.stories[storyId("s")]!.priority?.by, by);
+      assert.equal(at.epics[epicFile("e.md")]!.priority?.by, by);
     }
   });
 
@@ -345,7 +345,7 @@ describe("parks", () => {
     for (const subject of [story, epic]) {
       const from = of({ s: rec({ ...running, park: parkSet }) }, { "e.md": { priority: null, created: T0, park: parkSet } });
       const once = apply(from, answer(subject, 1, answer1), "user");
-      const park = subject.kind === "story" ? parkOf(lifeOf(once, "s")) : once.epics["e.md"]!.park;
+      const park = subject.kind === "story" ? parkOf(lifeOf(once, "s")) : once.epics[epicFile("e.md")]!.park;
       assert.deepEqual(park, { ...parkSet, decisions: [{ ...parkSet.decisions[0]!, answer: answer1 }, parkSet.decisions[1]] }, `${subject.kind}: the answer is on its decision, the park not lifted`);
       assert.equal(refusal(once, answer(subject, 1, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: decision 1 is answered already`);
       assert.equal(refusal(once, answer(subject, 3, answer2), "user"), `${subject.kind} ${subject.id}: decision-answered refused: the park has no decision 3`);
@@ -363,9 +363,9 @@ describe("parks", () => {
     at = apply(at, answer(story, 2, answer2), "user");
     assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark, "the story's park is lifted at its last answer's time");
     at = apply(at, answer(epic, 2, answer2), "user");
-    assert.deepEqual(at.epics["e.md"]!.park?.decisions[1]?.answer, answer2);
+    assert.deepEqual(at.epics[epicFile("e.md")]!.park?.decisions[1]?.answer, answer2);
     at = apply(at, answer(epic, 1, answer1), "user");
-    assert.deepEqual(at.epics["e.md"], { priority: null, created: T0 }, "the epic's park is gone");
+    assert.deepEqual(at.epics[epicFile("e.md")], { priority: null, created: T0 }, "the epic's park is gone");
   });
 
   it("are cleared only once lifted", () => {
@@ -508,7 +508,7 @@ const RUN_KINDS = [
 
 describe("a story in the cloud", () => {
   /** `records` with story `s` in the cloud, its session running. */
-  const cloudy = (records: BacklogRecords): BacklogRecords => of({ ...records.stories, s: { ...records.stories.s!, cloud: fired } }, records.epics);
+  const cloudy = (records: BacklogRecords): BacklogRecords => of({ ...records.stories, s: { ...records.stories[storyId("s")]!, cloud: fired } }, records.epics);
   /** `records` with no story in the cloud. */
   const grounded = (records: BacklogRecords): BacklogRecords => of(Object.fromEntries(Object.entries(records.stories).map(([name, { cloud: _cloud, ...record }]) => [name, record])), records.epics);
 
@@ -522,7 +522,7 @@ describe("a story in the cloud", () => {
       }
       const after = apply(inCloud, command, "watcher");
       assert.notDeepEqual(after, inCloud, `${kind} by the watcher`);
-      if (kind !== "removed") assert.deepEqual(after.stories.s!.cloud, fired, `${kind} leaves the cloud part`);
+      if (kind !== "removed") assert.deepEqual(after.stories[storyId("s")]!.cloud, fired, `${kind} leaves the cloud part`);
       assert.deepEqual(grounded(after), apply(from, command, "watcher"), `${kind} does to the life what it does to a story not in the cloud`);
     }
   });
@@ -545,7 +545,7 @@ describe("a story in the cloud", () => {
 
   it("is launched held, fired, stopped, landed step by step, and ended", () => {
     const held = { by: ["b"], why: "footprint", since: T0, ceiling: 40 };
-    const cloudOf = (records: BacklogRecords): Cloud | undefined => records.stories.s!.cloud;
+    const cloudOf = (records: BacklogRecords): Cloud | undefined => records.stories[storyId("s")]!.cloud;
 
     let at = apply(NONE, { kind: "cloud-launched", id: "s", held }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, cloud: { ...launched, held } }) }), "a story with no record gets one");
@@ -567,7 +567,7 @@ describe("a story in the cloud", () => {
     const landingBegun = { step: "pushed" as const, main: "m1", tip: "t1", at: LATER };
     const beforeBegun = at;
     at = apply(at, { kind: "cloud-landing-begun", id: "s", ...landingBegun }, "watcher");
-    assert.deepEqual(at, of({ s: { ...beforeBegun.stories.s!, cloud: { ...cloudOf(beforeBegun)!, landingBegun } } }), "`cloud-landing-begun` sets only `landingBegun`");
+    assert.deepEqual(at, of({ s: { ...beforeBegun.stories[storyId("s")]!, cloud: { ...cloudOf(beforeBegun)!, landingBegun } } }), "`cloud-landing-begun` sets only `landingBegun`");
 
     at = apply(at, { kind: "cloud-ended", id: "s" }, "watcher");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }), "no `cloud` key is left");
@@ -579,9 +579,9 @@ describe("a story in the cloud", () => {
     const before: Cloud = { ...fired, tip: "abc123", copied: T0, stop: "a decision is open", landing: "merged", landingBegun: { step: "pushed", main: "m1", tip: "t1", at: T0 } };
     const held = { by: ["b"], why: "footprint", since: AT, ceiling: null };
     let at = apply(of({ s: rec(running, { cloud: before }) }), { kind: "cloud-launched", id: "s", held }, "user");
-    assert.deepEqual(at.stories.s!.cloud, { ...launched, tip: "abc123", copied: T0, held });
+    assert.deepEqual(at.stories[storyId("s")]!.cloud, { ...launched, tip: "abc123", copied: T0, held });
     at = apply(of({ s: rec(running, { cloud: { ...before, held } }) }), { kind: "cloud-fired", id: "s", session: "sess-d", url: "https://claude.ai/code/sess-d", fired: LATER }, "user");
-    assert.deepEqual(at.stories.s!.cloud, { session: "sess-d", url: "https://claude.ai/code/sess-d", fired: LATER, tip: "abc123", copied: T0 });
+    assert.deepEqual(at.stories[storyId("s")]!.cloud, { session: "sess-d", url: "https://claude.ai/code/sess-d", fired: LATER, tip: "abc123", copied: T0 });
   });
 
   it("refuses a fire, a stop, a landing step and a copy for a story that is not there", () => {
@@ -616,8 +616,8 @@ describe("the copy of a cloud story's branch", () => {
     const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, spent: [step("planning", "runner-1")] };
     const cloud: Cloud = { ...fired, tip: "old111", copied: T0, stop: "a stop", landing: "merged" };
     const at = apply(of({ s: rec(store, { priority, skipRetro: true, staged, cloud }), b: rec(planned) }), copy("new222", branch), "watcher", LATER);
-    assert.deepEqual(at.stories.s, rec(branch, { priority, skipRetro: true, staged, cloud: { ...cloud, tip: "new222", copied: LATER } }));
-    assert.deepEqual(at.stories.b, rec(planned));
+    assert.deepEqual(at.stories[storyId("s")], rec(branch, { priority, skipRetro: true, staged, cloud: { ...cloud, tip: "new222", copied: LATER } }));
+    assert.deepEqual(at.stories[storyId("b")], rec(planned));
   });
 
   it("keeps the store's own spent entries, after the branch's", () => {

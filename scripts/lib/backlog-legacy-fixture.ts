@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { type Story, storyText } from "./backlog.ts";
 import { LEGACY_CLOUD_DIR } from "./backlog-legacy.ts";
 import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -58,7 +58,7 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
     writeFileSync(join(root, rel), text);
   };
   const story = (dir: string, id: string, front: Partial<Story>): void => {
-    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id, body: BODY }));
+    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: BODY }));
   };
   const state = (dir: string, id: string, value: unknown): void => write(`${dir}/${id}.state.json`, `${JSON.stringify(value, null, 2)}\n`);
   const epic = (dir: string, name: string, priority: number | null): void => {

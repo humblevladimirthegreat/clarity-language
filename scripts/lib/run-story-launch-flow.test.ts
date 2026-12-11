@@ -20,6 +20,7 @@ import { cloudLogPath, removeWatcherPid, watcherPid, writeWatcherPid } from "./r
 import { inEpic, type Known, lone, put, putEpic, ROUTINE } from "./run-story-watch-fakes.ts";
 import { writeLock } from "./runner-lock.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { storyId } from "./plan-paths.ts";
 
 type World = {
   deps: LaunchDeps;
@@ -312,7 +313,7 @@ describe("run-story launch", () => {
     assert.deepEqual(w.seeds.map((s) => [s.base, s.path]), [["sha-main", "docs/plans/run-state/a/record.json"]]);
     const seeded = recordOfBranchFile(w.seeds[0]!.text, "a");
     assert.ok(seeded.ok, "the branch file parses as the story's record");
-    const { cloud: _cloud, ...record } = storeFor(root).story("a")!;
+    const { cloud: _cloud, ...record } = storeFor(root).story(storyId("a"))!;
     assert.deepEqual(seeded.record, record, "the store's record, without its cloud part");
   });
 
@@ -342,7 +343,7 @@ describe("run-story launch", () => {
   it("--again puts the record as the store holds it now onto the branch's tip: a stop cleared since is gone from the branch file", async () => {
     put(root, known, [lone("a")], { a: { stop: { reason: "the usage window", at: "2026-12-06T09:30:00.000Z" } } });
     seedCloud(root, "a", { tip: "tip9", copied: "2026-12-06T09:31:00.000Z" });
-    assert.equal(stopOf(storeFor(root).story("a")!.life)?.reason, "the usage window", "the stop as the last copy left it");
+    assert.equal(stopOf(storeFor(root).story(storyId("a"))!.life)?.reason, "the usage window", "the stop as the last copy left it");
     seedState(root, "a", {});
     const w = fakes({ branch: { tip: "tip9" } });
     assert.equal(await launch(root, launchArgs("a", { again: true }), w.deps), 0, w.lines.join("\n"));
@@ -363,7 +364,7 @@ describe("run-story launch", () => {
     const later = recordOfBranchFile(bare.seeds[0]!.text, "a");
     assert.ok(later.ok);
     assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "2"]);
-    assert.deepEqual(later.record.life, storeFor(root).story("a")!.life);
+    assert.deepEqual(later.record.life, storeFor(root).story(storyId("a"))!.life);
   });
 
   it("refuses the launch with git's message when a push fails, before any fire, and leaves the story out of the cloud", async () => {

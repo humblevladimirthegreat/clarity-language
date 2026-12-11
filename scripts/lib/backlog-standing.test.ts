@@ -21,7 +21,7 @@ import {
 } from "./backlog-standing.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 let root: MainCheckout;
@@ -99,7 +99,7 @@ function epicText(name: string, header: string, status = "READY"): string {
 }
 
 function story(id: string, spec: Partial<Story> = {}): Story {
-  return { status: "todo", epic: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec };
+  return { status: "todo", epic: "opt.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec };
 }
 
 /** What the store of `root` is seeded from: the stories put so far, the refills' states, and `opt.md`'s priority. */
@@ -161,7 +161,7 @@ describe("backlog-standing: the epic", () => {
 
   it("loads a standing epic no story names", () => {
     const b = checkout([]);
-    assert.deepEqual(b.epics.get("opt.md")?.standing, { stories: 5 });
+    assert.deepEqual(b.epics.get(epicFile("opt.md"))?.standing, { stories: 5 });
   });
 
   it("builds the refill story's id", () => {

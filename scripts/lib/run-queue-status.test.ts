@@ -11,7 +11,7 @@ import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
@@ -26,7 +26,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
@@ -95,7 +95,7 @@ const noLedger = (): string => join(root, "no-ledger.md");
 function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
   const dump = storeFor(root).dump();
   if ("id" in subject) {
-    const record = storeFor(root).story(subject.id)!;
+    const record = storeFor(root).story(storyId(subject.id))!;
     dump.stories[subject.id] = { ...record, life: { ...record.life, park } };
   } else dump.epics[subject.epic] = { ...(dump.epics[subject.epic] ?? { priority: null, created: null }), park };
   seedDump(root, dump);

@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { memoryStore, type Records, type Store, type StoreDump, type StoreEvent, StoreMissingError, type StoreOptions, StoreVersionError, STORE_VERSION, type Subject } from "./backlog-store.ts";
+import type { EpicFile, StoryId } from "./plan-paths.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
@@ -60,11 +61,11 @@ class BranchStore implements BacklogStore {
     this.opts = opts;
   }
 
-  story(id: string): StoryRecord | null {
+  story(id: StoryId): StoryRecord | null {
     return this.inner.story(id);
   }
 
-  epic(file: string): EpicRecord | null {
+  epic(file: EpicFile): EpicRecord | null {
     return this.inner.epic(file);
   }
 

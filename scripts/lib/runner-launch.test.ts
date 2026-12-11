@@ -10,7 +10,7 @@ import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
 import { setRunKeys } from "./run-queue-settings.ts";
@@ -30,7 +30,7 @@ function stubSpawn(): { spawn: typeof spawn; calls: Call[]; unrefs: () => number
 }
 
 function story(id: string, status: StoryStatus): Story {
-  return { id, body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] };
+  return { id: storyId(id), body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] };
 }
 
 /**

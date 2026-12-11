@@ -33,12 +33,12 @@ import {
   toRunning,
   type Todo,
 } from "./run-queue-life.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 
 const ROOT = checkoutAt(fileURLToPath(new URL("../..", import.meta.url)));
 const NOW = new Date("2026-12-07T10:00:00.000Z");
 
-const spec = (id: string): StoryRun["spec"] => ({ id, after: [], related: [], epic: null, priority: null, size: null, defer_until: null, body: "Body.\n" });
+const spec = (id: string): StoryRun["spec"] => ({ id: storyId(id), after: [], related: [], epic: null, priority: null, size: null, defer_until: null, body: "Body.\n" });
 const run = <L extends Life>(id: string, life: L): StoryRun<L> => ({ id, spec: spec(id), life });
 /** A run with a life no variant may allow, to show the parse refusing it. */
 const raw = (id: string, life: Record<string, unknown>): unknown => ({ id, spec: spec(id), life });

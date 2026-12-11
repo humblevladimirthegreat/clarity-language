@@ -19,7 +19,7 @@ import { watcherPid } from "./run-story-record.ts";
 import { FAKE_COMMIT, inEpic, type Known, PHASES, put, putEpic, RETRO, type StorySpec, watchFakes } from "./run-story-watch-fakes.ts";
 import { watchStory } from "./run-story-watch.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
 describe("run-story watcher", () => {
@@ -143,7 +143,7 @@ describe("run-story watcher", () => {
     assert.equal(w.gitCalls.filter((a) => a[0] === "fetch").length, 1);
     assert.deepEqual(pids, [777, 777, 777, 777]);
     assert.equal(watcherPid(root, "w"), null, "the pid file goes when the watcher ends");
-    const record = storeFor(root).story("w")!;
+    const record = storeFor(root).story(storyId("w"))!;
     assert.deepEqual(record.cloud, { ...SESSION, fired: "2026-12-07T11:45:00.000Z", tip: "aaa", copied: SEED_AT });
     assert.deepEqual(record.life, { status: "running", phases: PHASES, phase: "1", rest: false, finished: [] });
     const events = storeFor(root).events().slice(before);
@@ -176,7 +176,7 @@ describe("run-story watcher", () => {
     const P2 = { id: "runner-2", step: phaseStep(phaseName("2")), points: 3 };
     const w = watchFakes({ tips: ["bbb"], branches: { bbb: { tip: "bbb", status: "running", state: { phases: PHASES, phase: "2", spent: [P1, P2] } } }, ends: 2 });
     await assert.rejects(watchStory(root, "w", w.deps), /end/);
-    const record = storeFor(root).story("w")!;
+    const record = storeFor(root).story(storyId("w"))!;
     assert.equal(record.cloud?.tip, "bbb");
     assert.deepEqual(record.life.spent, [P1, P2, landing]);
   });
@@ -229,7 +229,7 @@ describe("run-story watcher", () => {
     assert.match(logged, /[ ;.]phase: /);
     assert.match(logged, /; session https:\/\/claude.ai\/code\/session_w$/);
     assert.equal(w.merged.length, 0);
-    const record = storeFor(root).story("w")!;
+    const record = storeFor(root).story(storyId("w"))!;
     assert.deepEqual([record.cloud?.tip, record.life], [undefined, { status: "todo" }]);
     const stop = record.cloud?.stop ?? "";
     assert.match(stop, /origin\/run\/w at aaa: docs\/plans\/run-state\/w\/record\.json is not the story's record: /);
@@ -281,7 +281,7 @@ describe("run-story watcher", () => {
     assert.equal(await watchStory(root, "w", w.deps), 3);
     assert.ok(w.lines.some((l) => /STOPPED: phase P1 BLOCKED; session https:\/\/claude.ai\/code\/session_w/.test(l)));
     assert.equal(w.merged.length, 0);
-    const record = storeFor(root).story("w")!;
+    const record = storeFor(root).story(storyId("w"))!;
     assert.deepEqual([record.cloud?.tip, record.life], ["aaa", { status: "running", phases: PHASES, phase: "1", rest: false, finished: [], stop }]);
     assert.equal(cloudViews(root)[0]?.seen?.stop, "phase P1 BLOCKED");
     assert.match(record.cloud?.stop ?? "", /^stopped on run\/w: phase P1 BLOCKED$/);

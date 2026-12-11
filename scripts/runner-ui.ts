@@ -55,7 +55,8 @@ import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { writeRefill } from "./lib/backlog-refill.ts";
-import { DONE_STORIES_DIR, findEpic, epicFile, storyFile } from "./lib/plan-paths.ts";
+import type { Subject } from "./lib/backlog-store.ts";
+import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/run-queue-procs.ts";
@@ -276,10 +277,10 @@ function priority(root: Checkout, body: Record<string, unknown>): Answer {
   try {
     const store = storeFor(root);
     // An epic's record is under its file name, with `.md`.
-    const id = kind === "story" ? name : basename(file);
-    const was = (kind === "story" ? store.story(id) : store.epic(id))?.priority?.value ?? null;
+    const subject: Subject = kind === "story" ? { kind, id: storyId(name) } : { kind, id: epicFile(basename(file)) };
+    const was = (subject.kind === "story" ? store.story(subject.id) : store.epic(subject.id))?.priority?.value ?? null;
     if (was === to) return replied({ ok: true, message: `runner-ui: the priority of ${kind} ${name} is already ${p(to)}; nothing to change` });
-    sendCommand(root, { kind: "priority-set", subject: { kind, id }, value: to }, "ui");
+    sendCommand(root, { kind: "priority-set", subject, value: to }, "ui");
     return replied({ ok: true, message: `runner-ui: set the priority of ${kind} ${name} to ${p(to)} (was ${p(was)})` });
   } catch (e) {
     return replied({ ok: false, message: (e as Error).message });
@@ -299,10 +300,10 @@ function skipRetro(root: Checkout, body: Record<string, unknown>): Answer {
   if (!existsSync(storyFile(root, name))) return refused(404, `no story named ${JSON.stringify(name)}`);
   const word = (b: boolean): string => (b ? "on" : "off");
   try {
-    if ((stateOf(root, name).spent ?? []).some((entry) => entry.step === "retro")) {
+    if ((stateOf(root, storyId(name)).spent ?? []).some((entry) => entry.step === "retro")) {
       return replied({ ok: false, message: `runner-ui: ${name}'s retro is already recorded, so skipRetro no longer changes it` });
     }
-    const was = storeFor(root).story(name)?.skipRetro ?? false;
+    const was = storeFor(root).story(storyId(name))?.skipRetro ?? false;
     if (was === on) return replied({ ok: true, message: `runner-ui: ${name}'s skipRetro is already ${word(on)}; nothing to change` });
     sendCommand(root, { kind: "skip-retro-set", id: name, on }, "ui");
     return replied({ ok: true, message: `runner-ui: set ${name}'s skipRetro ${word(on)} (was ${word(was)})` });
@@ -462,7 +463,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
       const id = url.searchParams.get("id") ?? "";
       const file = STORY_ID.test(id) ? storyFile(root, id) : null;
       if (file === null || !existsSync(file)) return refused(404, `no story named ${JSON.stringify(id)}`);
-      return { status: 200, body: { path: relative(root, file), ...storyParts(root, id, file) } };
+      return { status: 200, body: { path: relative(root, file), ...storyParts(root, storyId(id), file) } };
     }
     default:
       return null;
@@ -474,7 +475,7 @@ async function read(root: Checkout, url: URL, deps: Deps): Promise<Answer | null
  * `priority` and `skipRetro` from its record in the backlog's store (`todo`, none and unset for a story with no
  * record).
  */
-function storyParts(root: Checkout, id: string, file: string): { front: Record<string, unknown>; body: string } {
+function storyParts(root: Checkout, id: StoryId, file: string): { front: Record<string, unknown>; body: string } {
   let parsed: ReturnType<typeof parseStoryFile>["file"];
   try {
     parsed = parseStoryFile(id, readFileSync(file, "utf8"), relative(root, dirname(file)) === DONE_STORIES_DIR).file;

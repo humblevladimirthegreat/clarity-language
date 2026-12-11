@@ -79,7 +79,7 @@ function begun(status: StoryStatus): boolean {
  */
 export function underWayNow(backlog: Backlog, lockStories: readonly string[], stateOf: (s: Story) => StoryState, cloudIds: ReadonlySet<string>): UnderWay {
   const open = backlog.stories.filter((s) => isOpen(s.status));
-  const byId = new Map(open.map((s) => [s.id, s]));
+  const byId = new Map<string, Story>(open.map((s) => [s.id, s]));
   const lock = lockStories.map((id) => byId.get(id)).filter((s): s is Story => s !== undefined);
   const holds = waitingStories(backlog, new Set(lock.map((s) => s.id)), stateOf);
   const inSlot: Story[] = [...lock];

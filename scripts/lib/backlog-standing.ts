@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
-import { epicFile } from "./plan-paths.ts";
+import { epicFile, type StoryId } from "./plan-paths.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
@@ -233,7 +233,7 @@ const epicStories = (backlog: Backlog, epic: string): Story[] => backlog.stories
  * open story does not count, so stories blocked only on each other count once.
  */
 export function awaitingReview(backlog: Backlog, epic: string): Story[] {
-  const open = new Set(backlog.stories.filter((s) => s.status !== "done").map((s) => s.id));
+  const open = new Set<string>(backlog.stories.filter((s) => s.status !== "done").map((s) => s.id));
   return epicStories(backlog, epic).filter((s) => s.status !== "done" && s.priority === null && s.kind !== REFILL_KIND && !s.after.some((id) => open.has(id)));
 }
 
@@ -254,7 +254,7 @@ export function lastRefill(backlog: Backlog, epic: string): { id: string; at: st
     refillStoriesOf(backlog, epic)
       .filter((s) => s.status === "done")
       .map((s) => ({ id: s.id, refill: stateOf(backlog.root, s.id).refill }))
-      .filter((r): r is { id: string; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
+      .filter((r): r is { id: StoryId; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
       .map((r) => ({ id: r.id, ...r.refill }))
       .sort((a, b) => a.at.localeCompare(b.at))
       .at(-1) ?? null

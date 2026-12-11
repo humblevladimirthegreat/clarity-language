@@ -12,7 +12,7 @@ import { createStore, memoryStore, STORE_VERSION, type StoreUpgrade, storeVersio
 import { backupStore } from "./backlog-store-backup.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR, storyId } from "./plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -209,7 +209,7 @@ describe("prepareStore", () => {
     const line = prepareStore(root, deps({ migrate: migrateToStore }));
     madeStore = existsSync(db());
     assert.equal(line, null, logged.join("\n"));
-    assert.equal(storeFor(root).story("old")?.priority?.value, 3);
+    assert.equal(storeFor(root).story(storyId("old"))?.priority?.value, 3);
     assert.ok(!/"status"|"priority"/.test(readFileSync(join(root, STORIES_DIR, "old.md"), "utf8")));
     assert.equal(sh("status", "--porcelain"), "");
     assert.match(logged[0]!, /^there is no backlog store at .*, and the story files still hold their state: moving it into a store$/);

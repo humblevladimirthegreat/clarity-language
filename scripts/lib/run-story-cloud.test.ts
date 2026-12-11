@@ -9,13 +9,13 @@ import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } 
 import type { Backlog, Story, StoryState } from "./backlog.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { storyFile } from "./plan-paths.ts";
+import { storyFile, storyId } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
 import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
-const story = (id: string, front: Partial<Story> = {}): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "", ...front });
+const story = (id: string, front: Partial<Story> = {}): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "", ...front });
 
 /** A pid no process holds: a child that has already exited. */
 const deadPid = (): number => spawnSync("true").pid!;

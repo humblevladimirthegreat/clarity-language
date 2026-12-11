@@ -8,7 +8,7 @@ import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlo
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_DIR, phaseName } from "./plan-paths.ts";
+import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -29,7 +29,7 @@ describe("run-queue-slots", () => {
   /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
   function story(id: string, spec: StorySpec = {}): Story {
     const { body, ...front } = spec;
-    return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+    return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n" };
   }
 
   const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });

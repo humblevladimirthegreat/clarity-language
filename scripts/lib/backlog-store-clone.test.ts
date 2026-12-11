@@ -12,6 +12,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { commitSnapshot, dumpToFiles, pushSnapshot, SNAPSHOT_REF } from "./backlog-snapshot.ts";
 import { CloneStoreError, type CloneStoreOptions, type CloneStoreProblem, openClone, retryLocked } from "./backlog-store-clone.ts";
 import { createStore, memoryStore, type Store, type StoreDump, StoreMissingError, storePath, STORE_VERSION, storeVersion, StoreVersionError } from "./backlog-store.ts";
+import { storyId } from "./plan-paths.ts";
 
 type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
@@ -226,7 +227,7 @@ describe("opening a clone's store", () => {
     const applied = main.apply(SET, "user");
     assert.ok(applied.ok);
     assert.equal(applied.event.at, "2026-12-07T10:00:00.000Z");
-    assert.equal(side.story("tidy-up")?.priority?.value, 2);
+    assert.equal(side.story(storyId("tidy-up"))?.priority?.value, 2);
     assert.deepEqual(side.events(), [applied.event]);
   });
 });
@@ -269,7 +270,7 @@ describe("a write that finds the database locked", () => {
     assert.ok(applied.ok);
     assert.equal(calls(), 2);
     assert.deepEqual(pauses, [40]);
-    assert.equal(retried.story("tidy-up")?.priority?.value, 2);
+    assert.equal(retried.story(storyId("tidy-up"))?.priority?.value, 2);
     assert.deepEqual(retried.events(), [applied.event]);
   });
 

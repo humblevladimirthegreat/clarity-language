@@ -5,7 +5,7 @@
  * `backlog-commands.ts` can read it at load time without a module cycle.
  */
 import { z } from "zod";
-import { type PhaseName, phaseName } from "./plan-paths.ts";
+import { type EpicFile, epicFile, type PhaseName, phaseName, type StoryId, storyId } from "./plan-paths.ts";
 import { isSpentStep, OLD_STEPS, PHASE_TEXT, type SpentStep } from "./story-stage.ts";
 
 /**
@@ -16,6 +16,28 @@ export const phaseNameSchema = z
   .string()
   .regex(new RegExp(`^P?${PHASE_TEXT}$`), "a phase name is its number, such as 2")
   .transform((name) => phaseName(name));
+
+/** `make(text)`, or a parse issue with the message `make` threw. */
+function branded<T>(make: (text: string) => T, text: string, ctx: z.RefinementCtx): T {
+  try {
+    return make(text);
+  } catch (e) {
+    ctx.addIssue({ code: "custom", message: e instanceof Error ? e.message : String(e) });
+    return z.NEVER;
+  }
+}
+
+/** Text `storyId` takes: a story's id as a command names it. The command keeps the text; the store's key is the brand. */
+export const storyIdText = z
+  .string()
+  .min(1)
+  .superRefine((id, ctx): void => void branded<StoryId>(storyId, id, ctx));
+
+/** Text `epicFile` takes as it is: an epic's file name, with `.md`, as a command names it. */
+export const epicFileText = z
+  .string()
+  .regex(/\.md$/, "an epic file name ends in .md")
+  .superRefine((file, ctx): void => void branded<EpicFile>(epicFile, file, ctx));
 
 export { FIXED_STEPS, isSpentStep, OLD_STEPS, type OldStep, type SpentStep, type StoredStep } from "./story-stage.ts";
 

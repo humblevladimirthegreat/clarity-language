@@ -12,7 +12,7 @@ import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedState } from "./backlog-store-seed.ts";
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
-import { runLogFile, runRecordFile, phaseName } from "./plan-paths.ts";
+import { runLogFile, runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
@@ -252,7 +252,7 @@ describe("run-story landing", () => {
       const bad = serving(watchFakes({ tips: [tip], branches: {} }), records);
       assert.equal(await landByHand(root, "w", bad.deps), 3);
       assert.match(cloudOf(root, "w")?.stop ?? "", reason);
-      assert.deepEqual([storeFor(root).story("w")!.life.status, cloudOf(root, "w")?.tip, bad.merged, bad.worktrees], ["running", "aaa", [], []]);
+      assert.deepEqual([storeFor(root).story(storyId("w"))!.life.status, cloudOf(root, "w")?.tip, bad.merged, bad.worktrees], ["running", "aaa", [], []]);
     }
     // A branch that does not fetch: not landed, and no stop, since a later fetch may mend it.
     copied(running, "running");
@@ -278,14 +278,14 @@ describe("run-story landing", () => {
       },
     });
     assert.equal(await landStory(root, "w", first.deps), 3);
-    assert.deepEqual(storeFor(root).story("w")!.life.spent, [...session, { id: "watcher-1", ...optimize }]);
+    assert.deepEqual(storeFor(root).story(storyId("w"))!.life.spent, [...session, { id: "watcher-1", ...optimize }]);
     // The session, fired again, pushed a tip with an entry of its own: the copy keeps the watcher's after the branch's.
     const branch = [...session, { id: "runner-3", step: "retro" as const, points: 2 }];
     // The merge begun before stopped: main does not hold the tip it began with, so this landing merges.
     const again = confirming(serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch({ phase: "P2", spent: branch }) }), []);
     assert.equal(await landByHand(root, "w", again.deps), 0);
     assert.deepEqual(again.merged[0]!.life.spent, [...branch, { id: "watcher-1", ...optimize }]);
-    assert.deepEqual(storeFor(root).story("w")!.life.spent, [...branch, { id: "watcher-1", ...optimize }]);
+    assert.deepEqual(storeFor(root).story(storyId("w"))!.life.spent, [...branch, { id: "watcher-1", ...optimize }]);
   });
 
   it("bug H: lands once when a hand --land and a watcher land at once: the second refuses on the landing lock", async () => {
@@ -368,7 +368,7 @@ describe("run-story landing", () => {
     assert.deepEqual([died.merged, died.worktrees], [[], []]);
     // Only `main` and the tip are read for the steps begun; nothing is fetched or shown.
     assert.deepEqual(died.gitCalls.filter((a) => a[0] !== "rev-parse").map((a) => a.join(" ")), ["push origin main", "push origin --delete run/w"]);
-    assert.deepEqual([storeFor(root).story("w")!.life.status, cloudOf(root, "w")], ["done", null]);
+    assert.deepEqual([storeFor(root).story(storyId("w"))!.life.status, cloudOf(root, "w")], ["done", null]);
     // Pushed before: only the branch is deleted.
     seedCloud(root, "w", { tip: "aaa", landing: "pushed" });
     const pushed = watchFakes({ tips: ["aaa"], branches: {} });

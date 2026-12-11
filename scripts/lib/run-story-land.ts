@@ -12,7 +12,7 @@ import type { LandingStep } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
-import { runBranch, runRecordFile, runStateDir } from "./plan-paths.ts";
+import { runBranch, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { runOf } from "./run-queue-store.ts";
@@ -153,7 +153,7 @@ async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean):
 
 /** Whether the backlog's store says story `id` is `done`: a landing merged it before. */
 function mainSaysDone(root: Checkout, id: string): boolean {
-  return storeFor(root).story(id)?.life.status === "done";
+  return storeFor(root).story(storyId(id))?.life.status === "done";
 }
 
 /** Records the landing's last step done in story `id`'s record (`cloud-landing`), while the story is in the cloud. */
@@ -269,7 +269,7 @@ function copyTip(root: Checkout, id: string, deps: WatchDeps): number | null {
  * a stop of which is recorded (exit 3). Null once merged.
  */
 async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
-  const record = storeFor(root).story(id);
+  const record = storeFor(root).story(storyId(id));
   if (!record?.cloud) {
     deps.log(`watch: ${id} not landed: the story is not in the cloud`);
     return 2;

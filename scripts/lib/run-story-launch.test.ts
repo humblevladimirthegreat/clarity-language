@@ -11,7 +11,7 @@ import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { type GitResult, git as realGit } from "./run-queue-procs.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { FireResult } from "./run-story-fire.ts";
@@ -24,7 +24,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A lone story, ready and cloud-safe by default (todo, priority 1, `cloud: true`, a design authority line). */
 function lone(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n" };
+  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id: storyId(id), body: body ?? "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n" };
 }
 
 const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec });

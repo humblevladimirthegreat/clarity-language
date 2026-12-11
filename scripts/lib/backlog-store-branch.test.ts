@@ -8,7 +8,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { StoryRecord } from "./backlog-record.ts";
 import { branchFileText, createBranchStore, openBranchStore, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { type StoreDump, StoreMissingError, StoreRecordError, StoreVersionError, STORE_VERSION } from "./backlog-store.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId, epicFile } from "./plan-paths.ts";
 
 const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
 const START = Date.parse("2026-12-07T10:00:00.000Z");
@@ -74,15 +74,15 @@ describe("the backlog store on a branch file", () => {
     const dump = first.dump();
     first.close();
     assert.equal(events.length, COMMANDS.length);
-    assert.equal(records.stories.s?.life.status, "running");
+    assert.equal(records.stories[storyId("s")]?.life.status, "running");
 
     const again = openBranchStore(file);
     try {
       assert.deepEqual(again.all(), records);
-      assert.deepEqual(again.story("s"), records.stories.s);
-      assert.deepEqual(again.epic("big.md"), records.epics["big.md"]);
+      assert.deepEqual(again.story(storyId("s")), records.stories[storyId("s")]);
+      assert.deepEqual(again.epic(epicFile("big.md")), records.epics[epicFile("big.md")]);
       assert.deepEqual(again.events(), events);
-      assert.deepEqual(again.events({ kind: "epic", id: "big.md" }), [events[1]]);
+      assert.deepEqual(again.events({ kind: "epic", id: epicFile("big.md") }), [events[1]]);
       assert.deepEqual(again.dump(), dump);
 
       // The opened store goes on where the first one stopped.
@@ -93,7 +93,7 @@ describe("the backlog store on a branch file", () => {
     }
     const third = openBranchStore(file);
     try {
-      assert.equal(third.story("s")?.skipRetro, true);
+      assert.equal(third.story(storyId("s"))?.skipRetro, true);
       assert.equal(third.events().length, COMMANDS.length + 1);
     } finally {
       third.close();
@@ -189,7 +189,7 @@ describe("the backlog store on a branch file", () => {
     const dump: StoreDump = { ...EMPTY, stories: { s: PLANNED } };
     const store = createBranchStore(file, dump, { now: clock() });
     try {
-      assert.deepEqual(store.story("s"), PLANNED);
+      assert.deepEqual(store.story(storyId("s")), PLANNED);
       assert.deepEqual(JSON.parse(text()), dump);
     } finally {
       store.close();
@@ -225,7 +225,7 @@ describe("the backlog store on a branch file", () => {
       const landed = store.apply(COMMANDS[2]!, "runner");
       assert.equal(landed.ok && landed.event.seq, events.at(-1)!.seq + 1);
       assert.deepEqual(JSON.parse(text()), store.dump());
-      assert.equal(store.story("s")?.life.status, "running");
+      assert.equal(store.story(storyId("s"))?.life.status, "running");
     } finally {
       store.close();
     }

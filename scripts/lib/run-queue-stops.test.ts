@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Story } from "./backlog.ts";
 import { refillFront } from "./backlog-standing.ts";
-import { EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { formatSettings, launchSettings, parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
 import { QueueRun } from "../run-queue.ts";
 import { world, limitsOf, storyOf, type World, putStory, writeStoryFileOf } from "./run-queue-world.ts";
@@ -112,7 +112,7 @@ function refillWorld(): { w: World; refill: string } {
   mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
   const refill = "opt-refill-2026-12-05";
-  putStory(w.root, { ...refillFront("opt.md"), id: refill, priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+  putStory(w.root, { ...refillFront("opt.md"), id: storyId(refill), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
   w.usage = [10];
   const { makeWorktree, phase, agent } = w.deps;
   w.deps.makeWorktree = (id) => {

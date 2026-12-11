@@ -13,7 +13,7 @@ import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "./backlog-standing.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { epicFile, findEpic, STORIES_DIR } from "./plan-paths.ts";
+import { epicFile, findEpic, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 
 /** What `writeRefill` takes beyond the epic: the date of the id (the backlog's today by default), and who asked. */
@@ -42,7 +42,7 @@ export function writeRefill(root: Checkout, epic: string, opts: RefillOptions = 
   if (refusal !== null) return { ok: false, reason: refusal };
   const id = refillId(name.slice(0, -3), opts.today ?? backlog.today, [...backlog.stories.map((s) => s.id), ...backlog.unparsed]);
   const epicText = readFileSync(findEpic(root, name)!, "utf8");
-  const file: StoryFile = { ...refillFileFront(name), id, body: refillBody(name, epicText), done: false };
+  const file: StoryFile = { ...refillFileFront(name), id: storyId(id), body: refillBody(name, epicText), done: false };
   const message = `${REFILL_COMMIT_PREFIX}${id}: written for ${name}${opts.via ? ` (${opts.via})` : ""}`;
   const path = `${STORIES_DIR}/${id}.md`;
   const r = commitFiles(git, mainCheckout(root), { writes: [{ path, text: storyFileText(file) }], message });

@@ -5,7 +5,7 @@ import { dirname, join, relative } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { refillFront } from "./backlog-standing.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR, storyId } from "./plan-paths.ts";
 import { auditLogLine, changesBy, closeOpportunity, ledgerFile, refillAdded } from "./run-queue-standing.ts";
 
 describe("run-queue standing", () => {
@@ -43,7 +43,7 @@ describe("run-queue standing", () => {
 
   it("closes a story's opportunity in the checkout's ledger, and says why when the ledger refuses", () => {
     root = mkdtempSync(join(tmpdir(), "run-queue-standing-"));
-    const story = { ...refillFront("opt.md"), id: "s", body: "A story.\n", kind: undefined, opportunity: "slow-reads" };
+    const story = { ...refillFront("opt.md"), id: storyId("s"), body: "A story.\n", kind: undefined, opportunity: "slow-reads" };
     assert.deepEqual(closeOpportunity(root, { ...story, opportunity: undefined }), { changes: [], line: null });
     const refused = closeOpportunity(root, story);
     assert.deepEqual(refused.changes, []);

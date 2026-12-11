@@ -11,7 +11,7 @@ import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.t
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
@@ -42,7 +42,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
 
 /** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
 export function storyOf(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
+  return { id: storyId(id), status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
 }
 
 /** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
@@ -95,7 +95,7 @@ function writeEpic(root: Checkout, name: string, priority: number | null): void 
   const file = epicPath(root, epicFile(name));
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n`);
-  seedPriority(root, { kind: "epic", id: name }, priority, "user");
+  seedPriority(root, { kind: "epic", id: epicFile(name) }, priority, "user");
 }
 
 export type World = {

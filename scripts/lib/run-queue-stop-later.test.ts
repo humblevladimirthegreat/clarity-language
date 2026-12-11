@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
 import { refillFront } from "./backlog-standing.ts";
-import { EPICS_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, storyId } from "./plan-paths.ts";
 import { parseSettings, type RunnerSettings } from "./run-queue-settings.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { addLone, limitsOf, world, type World, putStory } from "./run-queue-world.ts";
@@ -112,7 +112,7 @@ describe("stop at a time", () => {
     const w = world([]);
     mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
     writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
-    putStory(w.root, { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
+    putStory(w.root, { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" });
     w.limits = limitsOf({ ceiling: 98, stopAt: "2026-12-04T23:00:00.000Z" });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.agents, []);

@@ -7,7 +7,7 @@ import { dirname, join, relative } from "node:path";
 
 import { loadBacklog, next, type Story } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile } from "./lib/backlog-files.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, storyId, epicFile } from "./lib/plan-paths.ts";
 import { ledgerFile } from "./lib/run-queue-standing.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
@@ -19,7 +19,7 @@ import type { Checkout } from "./lib/checkouts.ts";
 /** Story `id`'s file in the checkout at `root`, which holds none of its record. */
 function fileOf(root: Checkout, id: string): StoryFile {
   const path = storyFile(root, id);
-  return parseStoryFile(id, readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
+  return parseStoryFile(storyId(id), readFileSync(path, "utf8"), dirname(path) === join(root, DONE_STORIES_DIR)).file;
 }
 
 /** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
@@ -66,7 +66,7 @@ const STANDING_EPIC = `${STANDING_EPIC_BASE}\n### Definition of Done\n\n- The st
 type StandingWorld = World & { refill: string; lines: string[]; auditorExit: number };
 
 /** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, given priority 1. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
+const REFILL_STORY: Story = { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 1, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n" };
 
 /**
  * A world whose backlog holds standing epic `opt.md` and its written refill story (`REFILL_STORY`). The run worktree
@@ -78,7 +78,7 @@ function standingWorld(added: Story[], opts: WorldOptions = {}): StandingWorld {
   const w = world([], { phases: 1, ...opts }) as StandingWorld;
   mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
   writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
-  seedPriority(w.root, { kind: "epic", id: "opt.md" }, 1, "user");
+  seedPriority(w.root, { kind: "epic", id: epicFile("opt.md") }, 1, "user");
   putStory(w.root, REFILL_STORY);
   w.refill = REFILL_STORY.id;
   w.lines = [];
@@ -188,7 +188,7 @@ describe("run-queue standing epics", () => {
       w.agents.map((a) => a.role),
       ["auditor", "retro"],
     );
-    assert.equal(storeFor(w.root).story("opt-a")?.priority?.value ?? null, null);
+    assert.equal(storeFor(w.root).story(storyId("opt-a"))?.priority?.value ?? null, null);
     assert.deepEqual([w.story(id).status, w.story(id).refill], ["done", { at: "2026-12-05", written: 1, auto: 1 }]);
     assert.ok(w.lines.some((l) => l.startsWith(`run-queue: auditor for ${id} FAILED (exit 1`)), w.lines.join("\n"));
   });

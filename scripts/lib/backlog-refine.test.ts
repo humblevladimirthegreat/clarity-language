@@ -11,7 +11,7 @@ import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 
@@ -21,7 +21,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 function write(rel: string, text: string): void {
@@ -305,10 +305,10 @@ describe("backlog-refine: standing epics and priorities", () => {
     priorities({ "e.md": 1 });
     const writers = { user: "user", ui: "ui", agent: "agent", planner: "agent", runner: "runner", carry: "runner-carryover", audit: "auditor", watch: "watcher", done: "agent" } as const;
     for (const id of [...Object.keys(writers), "none"]) put(story(id, { priority: null, status: id === "done" ? "done" : "todo" }));
-    for (const [id, by] of Object.entries(writers)) seedPriority(root, { kind: "story", id }, id === "planner" ? 0.5 : 2, by, id === "planner" ? "2026-11-20T08:00:00.000Z" : undefined);
+    for (const [id, by] of Object.entries(writers)) seedPriority(root, { kind: "story", id: storyId(id) }, id === "planner" ? 0.5 : 2, by, id === "planner" ? "2026-11-20T08:00:00.000Z" : undefined);
     assert.deepEqual(sectionOf(report(), "agent-set priorities"), ["agent (p2): set 2026-01-02", "planner (p0.5): set 2026-11-20"]);
-    seedPriority(root, { kind: "story", id: "agent" }, 3, "user");
-    seedPriority(root, { kind: "story", id: "planner" }, null, "agent");
+    seedPriority(root, { kind: "story", id: storyId("agent") }, 3, "user");
+    seedPriority(root, { kind: "story", id: storyId("planner") }, null, "agent");
     assert.deepEqual(sectionOf(report(), "agent-set priorities"), ["none"]);
   });
 });

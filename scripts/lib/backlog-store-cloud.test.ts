@@ -7,7 +7,7 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { memoryStore } from "./backlog-store.ts";
 import type { Life } from "./run-queue-life.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 import type { StoredStep } from "./backlog-schemas.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
@@ -29,13 +29,13 @@ describe("the copy of a cloud story's branch, in a store", () => {
         const landed = store.apply(command, "watcher");
         assert.ok(landed.ok, landed.ok ? "" : landed.refusal);
       }
-      const first = { record: store.story("s"), events: store.events().length, dump: store.dump() };
+      const first = { record: store.story(storyId("s")), events: store.events().length, dump: store.dump() };
       assert.deepEqual(first.record, rec({ ...branch, spent: [...branch.spent!, step("rebase", "watcher-1")] }, { created: AT, cloud: { ...launched, tip: "new222", copied: AT } }));
       assert.equal(first.events, 3);
 
       assert.deepEqual(store.apply(copy("new222", branch), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
       assert.deepEqual(store.apply(copy("new222", { ...branch, phase: phaseName("1") }), "watcher"), { ok: false, refusal: "story s: cloud-copied refused: tip new222 is copied already" });
-      assert.deepEqual(store.story("s"), first.record);
+      assert.deepEqual(store.story(storyId("s")), first.record);
       assert.equal(store.events().length, first.events);
       assert.deepEqual(store.dump(), first.dump);
     } finally {

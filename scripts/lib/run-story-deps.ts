@@ -14,7 +14,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { openBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { lockDrift } from "./node-modules-sync.ts";
-import { runBranch, runRecordFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
@@ -88,7 +88,7 @@ export function storyExists(root: Checkout, id: string): boolean {
 /** Story `id`'s file in `root`, whatever state it holds or does not; null when there is none or it does not parse. */
 function storyFileOf(root: Checkout, id: string): StoryFile | null {
   try {
-    return parseStoryFile(id, readFileSync(storyFile(root, id), "utf8"), false).file;
+    return parseStoryFile(storyId(id), readFileSync(storyFile(root, id), "utf8"), false).file;
   } catch {
     return null;
   }

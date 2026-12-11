@@ -8,7 +8,7 @@ import { after, before, describe, it } from "node:test";
 import { firstCommit, storyText } from "./backlog.ts";
 import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -98,7 +98,7 @@ describe("readLegacy", () => {
 
   it("reads a priority no commit set as the user's, undated", () => {
     const rel = `${STORIES_DIR}/loose.md`;
-    writeFileSync(join(fixture.root, rel), storyText({ status: "todo", epic: null, priority: 9, after: [], related: [], size: 1, defer_until: null, id: "loose", body: "Not committed.\n" }));
+    writeFileSync(join(fixture.root, rel), storyText({ status: "todo", epic: null, priority: 9, after: [], related: [], size: 1, defer_until: null, id: storyId("loose"), body: "Not committed.\n" }));
     try {
       const again = readLegacy(fixture.root);
       const loose = again.stories.find((s) => s.id === "loose")!;
@@ -120,7 +120,7 @@ describe("readLegacy where git has no history", () => {
     root = tempCheckout("backlog-legacy-bare-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "todo", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: "lone", body: "A story.\n" }));
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "todo", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: storyId("lone"), body: "A story.\n" }));
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n");
   });
   after(() => {
@@ -164,10 +164,10 @@ describe("readLegacy on a file found in two folders", () => {
   before(() => {
     root = tempCheckout("backlog-legacy-twin-");
     for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
-    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
+    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: storyId("both"), body: "A story.\n" });
     writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
     writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), story("done", 8));
-    writeFileSync(join(root, STORIES_DIR, "single.md"), storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, id: "single", body: "A story.\n" }));
+    writeFileSync(join(root, STORIES_DIR, "single.md"), storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, id: storyId("single"), body: "A story.\n" }));
     const epic = (priority: number): string => `# paced.md\n\n**Priority:** ${priority}\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n`;
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), epic(2));
     writeFileSync(join(root, EPICS_REFINING_DIR, "paced.md"), epic(7));

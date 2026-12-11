@@ -9,6 +9,7 @@ import { decide } from "./backlog-decide.ts";
 import { parseStory } from "./backlog-record.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { limitsOf, quietRun, world } from "./run-queue-world.ts";
+import { storyId } from "./plan-paths.ts";
 
 describe("the events of a story's run", () => {
   it("every state the event log passed through parses, and one phase added exactly two events", async () => {
@@ -29,13 +30,13 @@ describe("the events of a story's run", () => {
       const applied = applyCommand(records, event.command, { by: event.by, at: event.at });
       assert.ok(applied.ok, applied.ok ? "" : `event ${event.seq} (${event.command.kind}): ${applied.refusal}`);
       records = applied.records;
-      const stored: unknown = JSON.parse(JSON.stringify(records.stories.alpha));
+      const stored: unknown = JSON.parse(JSON.stringify(records.stories[storyId("alpha")]));
       const record = parseStory("alpha", stored);
-      assert.deepEqual(record, records.stories.alpha, `event ${event.seq} (${event.command.kind})`);
+      assert.deepEqual(record, records.stories[storyId("alpha")], `event ${event.seq} (${event.command.kind})`);
       if (statuses.at(-1) !== record.life.status) statuses.push(record.life.status);
     }
     assert.deepEqual(statuses, ["todo", "planned", "running", "finishing", "done"]);
-    assert.deepEqual(records.stories.alpha?.life, w.store.story("alpha")?.life, "the replay ends where the store is");
+    assert.deepEqual(records.stories[storyId("alpha")]?.life, w.store.story(storyId("alpha"))?.life, "the replay ends where the store is");
 
     // A phase is its start and its end and nothing between: from the first phase's start to the last one's end the
     // log holds two events a phase.
@@ -77,7 +78,7 @@ describe("the events of a story's run", () => {
     // with the id the record gave it: the runner's, counted from 1.
     const spent = events.flatMap((event) => (event.command.kind === "spend-recorded" || event.command.kind === "phase-ended" ? [event.command.spent] : []));
     assert.deepEqual(spent.map((entry) => [entry?.step, entry?.usd]), [["phase 1", 0.8], ["retro", 0]]);
-    const done = w.store.story("alpha")!.life;
+    const done = w.store.story(storyId("alpha"))!.life;
     assert.equal(done.status, "done");
     assert.deepEqual(done.spent, spent.map((entry, i) => ({ ...entry, id: `runner-${i + 1}` })));
   });

@@ -8,7 +8,7 @@ import type { Deps } from "../run-queue.ts";
 import type { StoryRecord } from "./backlog-record.ts";
 import { branchFileText, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { runRecordFile, phaseName } from "./plan-paths.ts";
+import { runRecordFile, phaseName, storyId } from "./plan-paths.ts";
 import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
@@ -296,7 +296,7 @@ describe("run-story cloud deps", () => {
       deps.run = async (d, options) => {
         calls.runs.push({ deps: d, options });
         const store = storeFor(d.root);
-        assert.equal(store.story("s")?.life.status, "planned");
+        assert.equal(store.story(storyId("s"))?.life.status, "planned");
         assert.deepEqual(Object.keys(store.all().stories), ["s"]);
         assert.equal(store.apply({ kind: "run-started", id: "s" }, "runner").ok, true);
         return 0;
@@ -319,7 +319,7 @@ describe("run-story cloud deps", () => {
       const { calls, deps } = recording({ git });
       deps.run = async (d, options) => {
         calls.runs.push({ deps: d, options });
-        assert.equal(storeFor(d.root).story("s")?.life.status, "planned");
+        assert.equal(storeFor(d.root).story(storyId("s"))?.life.status, "planned");
         return 0;
       };
       assert.equal(await runInCloud(clone, { id: "s", ceiling: 60 }, deps), 0);

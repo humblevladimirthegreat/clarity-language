@@ -15,7 +15,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { recordsOf, storeFor } from "./backlog-store-for.ts";
-import { storyFile } from "./plan-paths.ts";
+import { storyFile, storyId } from "./plan-paths.ts";
 import { parkOf, phaseOf } from "./run-queue-life.ts";
 import { liveWatchers, watcherPid } from "./run-story-record.ts";
 import { type EndStep, nextEndStep } from "./story-stage.ts";
@@ -60,7 +60,7 @@ function storyRecords(root: Checkout): Record<string, StoryRecord> {
     // A record does not parse, or the store itself failed. The read below takes the records one by one: it skips a
     // record that does not parse, and throws the store's own failure again.
   }
-  return recordsOf(root, Object.keys(store.dump().stories), []).records.stories;
+  return recordsOf(root, Object.keys(store.dump().stories).map(storyId), []).records.stories;
 }
 
 /** The stories in the cloud under `root`, sorted by id, each with its record. */
@@ -79,7 +79,7 @@ function cloudRecords(root: Checkout): { id: string; record: CloudRecord }[] {
  * that does not parse throws the store's `StoreRecordError`.
  */
 export function cloudOf(root: Checkout, id: string): Cloud | null {
-  return storeFor(root).story(id)?.cloud ?? null;
+  return storeFor(root).story(storyId(id))?.cloud ?? null;
 }
 
 /**

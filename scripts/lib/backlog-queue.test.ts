@@ -7,11 +7,11 @@ import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { phaseName } from "./plan-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 
 /** A lone story with `status`, ready but for its status. */
 function story(id: string, status: StoryStatus): Story {
-  return { id, status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, body: "The spec.\n" };
+  return { id: storyId(id), status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, body: "The spec.\n" };
 }
 
 /** A backlog of one story per status, `s-<status>`, read from no checkout. */

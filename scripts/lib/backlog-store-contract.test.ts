@@ -8,6 +8,7 @@ import { backlogRules } from "./backlog-commands.ts";
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, storeContract } from "./backlog-store-contract.ts";
 import { createStore, memoryStore, openStore, type StoreDump, StoreRecordError, type StoreRules, STORE_VERSION } from "./backlog-store.ts";
+import { storyId } from "./plan-paths.ts";
 
 const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
 
@@ -80,7 +81,7 @@ describe("a database file that holds a record its status does not allow", () => 
 
   it("is refused when the store is opened or first read, naming the story", () => {
     assert.throws(() => withStore((store) => void store.all()), namesTheStory);
-    assert.throws(() => withStore((store) => void store.story("broken")), namesTheStory);
+    assert.throws(() => withStore((store) => void store.story(storyId("broken"))), namesTheStory);
   });
 
   it("takes no command while the record is there, and is left as it was", () => {

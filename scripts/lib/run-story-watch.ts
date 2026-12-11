@@ -21,7 +21,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { formatPhase, runBranch, runLogFile, runRecordFile } from "./plan-paths.ts";
+import { formatPhase, runBranch, runLogFile, runRecordFile, storyId } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
 import { readBranchFile } from "./run-story-branch.ts";
@@ -161,7 +161,7 @@ function copyTip(root: Checkout, id: string, git: WatchDeps["git"]): TipCopy {
   const parsed = recordOfBranchFile(read.text, id);
   if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
   const refusal = send(root, { kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life });
-  const record = storeFor(root).story(id);
+  const record = storeFor(root).story(storyId(id));
   if (!record?.cloud) return { retry: `${id} is no longer in the cloud` };
   if (refusal === null) return { tip: read.tip, record, fresh: true };
   // Another process (a landing by hand) copied this tip between the poll's read and the command.
@@ -275,7 +275,7 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     pushed = true;
     if (tip === weighed) continue;
     let record: StoryRecord | null;
-    if (tip === cloud.tip) record = storeFor(root).story(id);
+    if (tip === cloud.tip) record = storeFor(root).story(storyId(id));
     else {
       // The store does not hold this tip: copy it. A watcher started again meets the tip it copied last, and reads nothing.
       const copy = copyTip(root, id, deps.git);

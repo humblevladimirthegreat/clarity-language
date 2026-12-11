@@ -12,7 +12,7 @@ import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/run-queue-procs.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
@@ -221,7 +221,7 @@ describe("runner-ui server", () => {
   });
 
   it("reads a story by id, and only a story", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const got = await send("GET", "/api/story?id=lone");
@@ -362,7 +362,7 @@ describe("runner-ui server", () => {
 
   it("marks a story to stop after, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const story = (id: string, status: Story["status"]): Story => ({ id, status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
+    const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
     put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
     writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
     const mark = (body: unknown): Promise<Got> => send("POST", "/api/control/stop-after", JSON.stringify(body));
@@ -435,7 +435,7 @@ describe("runner-ui server", () => {
   });
 
   it("sets a story's priority as a command from ui, changing no file and committing nothing", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     const store = put([lone]);
     const file = join(root, STORIES_DIR, "lone.md");
     const text = readFileSync(file, "utf8");
@@ -444,13 +444,13 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(set.text), { ok: true, message: "runner-ui: set the priority of story lone to 1.5 (was none)" });
     const events = (): { by: string; command: unknown }[] => store.events().map((e) => ({ by: e.by, command: e.command }));
     assert.deepEqual(events(), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "story", id: "lone" }, value: 1.5 } }]);
-    assert.deepEqual({ value: store.story("lone")?.priority?.value, by: store.story("lone")?.priority?.by }, { value: 1.5, by: "ui" });
+    assert.deepEqual({ value: store.story(storyId("lone"))?.priority?.value, by: store.story(storyId("lone"))?.priority?.by }, { value: 1.5, by: "ui" });
     assert.equal(JSON.parse((await send("GET", "/api/story?id=lone")).text).front.priority, 1.5);
     const same = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1.5 }));
     assert.match(JSON.parse(same.text).message, /is already 1\.5; nothing to change$/);
     assert.equal(events().length, 1, "a value the record holds sends no command");
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: null }))).status, 200);
-    assert.equal(store.story("lone")?.priority, null);
+    assert.equal(store.story(storyId("lone"))?.priority, null);
     assert.equal(events().length, 2);
     const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
     assert.equal(bad.status, 409);
@@ -463,7 +463,7 @@ describe("runner-ui server", () => {
   });
 
   it("sets and clears a story's skipRetro as a command from ui, committing nothing, and refuses once its retro is recorded", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     const store = put([lone]);
     const file = join(root, STORIES_DIR, "lone.md");
     const text = readFileSync(file, "utf8");
@@ -473,20 +473,20 @@ describe("runner-ui server", () => {
     assert.equal(on.status, 200);
     assert.deepEqual(JSON.parse(on.text), { ok: true, message: "runner-ui: set lone's skipRetro on (was off)" });
     assert.deepEqual(events(), [{ by: "ui", command: { kind: "skip-retro-set", id: "lone", on: true } }]);
-    assert.equal(store.story("lone")?.skipRetro, true);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, true);
     assert.equal(JSON.parse((await send("GET", "/api/story?id=lone")).text).front.skipRetro, true);
     assert.match(JSON.parse((await skip({ name: "lone", on: true })).text).message, /is already on; nothing to change$/);
     assert.equal(events().length, 1, "a value the record holds sends no command");
     const off = await skip({ name: "lone", on: false });
     assert.equal(off.status, 200);
-    assert.equal(store.story("lone")?.skipRetro, false);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, false);
     assert.deepEqual(events()[1], { by: "ui", command: { kind: "skip-retro-set", id: "lone", on: false } });
     // A retro entry, recorded or skipped, ends the field's say: the write is refused and the record left as it is.
     seedState(root, "lone", { spent: [{ step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
     const late = await skip({ name: "lone", on: true });
     assert.equal(late.status, 409);
     assert.deepEqual(JSON.parse(late.text), { ok: false, message: "runner-ui: lone's retro is already recorded, so skipRetro no longer changes it" });
-    assert.equal(store.story("lone")?.skipRetro, false);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, false);
     assert.equal((await skip({ name: "missing", on: true })).status, 404);
     assert.equal((await skip({ name: "../x", on: true })).status, 400);
     assert.equal((await skip({ name: "lone", on: "yes" })).status, 400);
@@ -505,11 +505,11 @@ describe("runner-ui server", () => {
     const post = (priority: number | null, name = "e.md"): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name, priority }));
     assert.equal((await post(3)).status, 200);
     assert.deepEqual(store.events().map((e) => ({ by: e.by, command: e.command })), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 3 } }]);
-    assert.deepEqual({ value: store.epic("e.md")?.priority?.value, by: store.epic("e.md")?.priority?.by }, { value: 3, by: "ui" });
+    assert.deepEqual({ value: store.epic(epicFile("e.md"))?.priority?.value, by: store.epic(epicFile("e.md"))?.priority?.by }, { value: 3, by: "ui" });
     assert.match(JSON.parse((await post(0.5, "e")).text).message, /to 0\.5 \(was 3\)$/);
-    assert.equal(store.epic("e.md")?.priority?.value, 0.5);
+    assert.equal(store.epic(epicFile("e.md"))?.priority?.value, 0.5);
     assert.equal((await post(null)).status, 200);
-    assert.equal(store.epic("e.md")?.priority, null);
+    assert.equal(store.epic(epicFile("e.md"))?.priority, null);
     assert.equal(store.events().length, 3);
     assert.equal((await post(1, "missing.md")).status, 404);
     assert.equal(readFileSync(file, "utf8"), bare);
@@ -570,7 +570,7 @@ describe("runner-ui server", () => {
       mkdirSync(join(root, EPICS_DIR), { recursive: true });
       writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
       const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
-      const story = (id: string, text: string): Story => ({ id, status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
+      const story = (id: string, text: string): Story => ({ id: storyId(id), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
       const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
       gitRepo();
       for (const [kind, id, park] of [["story", ID, PARK], ["epic", "e.md", EPIC_PARK]] as const) {
@@ -598,7 +598,7 @@ describe("runner-ui server", () => {
       assert.match(all.message, /^runner-ui: e\.md: answered decision 1; committed [0-9a-f]{12}; the park is lifted$/);
       assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
       assert.deepEqual(answered(), [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
-      assert.equal(store.epic("e.md")?.park, undefined);
+      assert.equal(store.epic(epicFile("e.md"))?.park, undefined);
       const text = readFileSync(join(root, STORIES_DIR, `${ID}.md`), "utf8");
       assert.match(text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
       assert.ok(!text.includes("C\n"), text);
@@ -653,7 +653,7 @@ describe("runner-ui server", () => {
   });
 
   it("shows a story in the cloud in the status and the backlog", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const cloud = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z" };
@@ -702,7 +702,7 @@ describe("runner-ui server", () => {
   });
 
   it("shows a held launch as held in the backlog, and one with a stop as stopped", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
@@ -718,7 +718,7 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, EPICS_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
+    const part = (id: string, cloud: boolean): Story => ({ id: storyId(id), status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
     put([part("a", true), part("b", false), part("sib", true)], {}, { "e.md": 1 });
     seedCloud(root, "sib");
     writeWatcherPid(root, "sib", process.pid);
@@ -773,7 +773,7 @@ describe("runner-ui server", () => {
       assert.deepEqual(await doctor(), [], "a clean backlog has no lines: the first answer waits for the run");
       at += 60_000;
       // A record with no story file: the doctor names the command that brings the file back.
-      const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+      const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
       seedRoot(root, [lone]);
       assert.deepEqual(await doctor(), [], "a stale cache answers at once, with the last lines");
       const lines = await settled(1);

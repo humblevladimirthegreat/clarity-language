@@ -17,7 +17,7 @@ import { type StoryFile, storyFileSchema, storyFileText } from "./backlog-files.
 import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "./backlog-store.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_DIR, STORIES_DIR, storyDir } from "./plan-paths.ts";
+import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
@@ -57,7 +57,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">>;
 
 /** A story in epic `e.md` unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...spec, id, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...spec, id: storyId(id), body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 /** What of `s` its file holds: every field but the record's. */

@@ -11,7 +11,7 @@ import { type Cloud, type EpicRecord, newEpicRecord, newStoryRecord, parseEpic, 
 import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
-import { epicFile } from "./plan-paths.ts";
+import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The one time of a seeded store's clock: when every seeded record was created and every seeded priority set. */
@@ -21,7 +21,7 @@ export const SEED_AT = "2026-01-02T03:04:05.000Z";
 export type SeedOptions = { now?: () => Date };
 
 /** The records and events a seeded store starts from, as stored: nothing here is checked until it is read. */
-export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; events?: StoreEvent[] };
+export type SeedDump = { stories?: Record<string, unknown>; epics?: Record<string, unknown>; events?: StoreDump["events"] };
 
 
 /**
@@ -57,11 +57,11 @@ class SeededStore implements BacklogStore {
     this.inner = build(dump, this.now);
   }
 
-  story(id: string): StoryRecord | null {
+  story(id: StoryId): StoryRecord | null {
     return this.inner.story(id);
   }
 
-  epic(file: string): EpicRecord | null {
+  epic(file: EpicFile): EpicRecord | null {
     return this.inner.epic(file);
   }
 
@@ -145,7 +145,7 @@ export function seedDump(root: Checkout, dump: SeedDump, opts: SeedOptions = {})
 export function seedState(root: Checkout, id: string, state: StoryState, status?: StoryStatus): void {
   const store = seeded(root, "seedState");
   const dump = store.dump();
-  const record = store.story(id) ?? newStoryRecord(SEED_AT);
+  const record = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const life = checkedLife(root, id, { ...state, status: status ?? record.life.status });
   store.refill({ stories: { ...dump.stories, [id]: parseStory(id, { ...record, life }) }, epics: dump.epics, events: dump.events });
 }
@@ -161,7 +161,7 @@ export function seedState(root: Checkout, id: string, state: StoryState, status?
 export function seedCloud(root: Checkout, id: string, cloud: Partial<Cloud> | null = {}): void {
   const store = seeded(root, "seedCloud");
   const dump = store.dump();
-  const { cloud: _had, ...record } = store.story(id) ?? newStoryRecord(SEED_AT);
+  const { cloud: _had, ...record } = store.story(storyId(id)) ?? newStoryRecord(SEED_AT);
   const fired: Cloud = cloud?.held ? { session: null, url: null, fired: null } : { session: `session_${id}`, url: `https://claude.ai/code/session_${id}`, fired: SEED_AT };
   const next = cloud === null ? record : { ...record, cloud: { ...fired, ...cloud } };
   store.refill({ stories: { ...dump.stories, [id]: parseStory(id, next) }, epics: dump.epics, events: dump.events });

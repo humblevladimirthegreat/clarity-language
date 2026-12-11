@@ -14,7 +14,7 @@ import type { Decision, Park } from "./backlog-schemas.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { findEpic, epicFile, storyFile } from "./plan-paths.ts";
+import { findEpic, epicFile, storyFile, storyId } from "./plan-paths.ts";
 import type { GitRun } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 
@@ -45,11 +45,11 @@ function find(root: Checkout, target: string): Found | string {
   if (target.endsWith(".md")) {
     const file = findEpic(root, epicFile(target));
     if (file === null) return `no epic \`${target}\` in an epic folder`;
-    return { kind: "epic", park: store.epic(target)?.park ?? null, file };
+    return { kind: "epic", park: store.epic(epicFile(target))?.park ?? null, file };
   }
   const file = storyFile(root, target);
   if (!existsSync(file)) return `no story \`${target}\``;
-  const record = store.story(target);
+  const record = store.story(storyId(target));
   return { kind: "story", park: (record && parkOf(record.life)) ?? null, file };
 }
 

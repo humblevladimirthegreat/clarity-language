@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
-import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName } from "./lib/plan-paths.ts";
+import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -200,7 +200,7 @@ const STANDING_EPIC = [
 ].join("\n");
 
 /** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, priority 2. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
+const REFILL_STORY: Story = { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
 
 describe("run-queue parallel slots", () => {
   it("holds a gated phase until its release, then finishes the run", async () => {
@@ -770,12 +770,12 @@ describe("run-queue parallel slots", () => {
       // The lifecycle as the copy of the story's branch left it: stopped in its phase.
       seedState(w.root, "one", { phases: ["1"], phase: "1", stop: { reason: "the window is spent", at: "2026-12-07T00:00:00.000Z" } }, "running");
       const own = () => w.store.events().filter((e) => e.subject.id === "one");
-      const [before, record] = [own().length, JSON.stringify(w.store.story("one"))];
+      const [before, record] = [own().length, JSON.stringify(w.store.story(storyId("one")))];
       assert.equal(await new QueueRun(w.deps, { resume }).run(), 0, w.lines.join("\n"));
       assert.deepEqual(w.merges, ["two"], `resume ${resume}: the story beside it runs`);
       assert.ok(!w.started.some((s) => s.startsWith("one:")) && !w.agents.some((a) => a.id === "one"), `resume ${resume}: ${JSON.stringify([w.started, w.agents.map((a) => `${a.id} ${a.role}`)])}`);
       assert.equal(own().length, before, `resume ${resume}: ${JSON.stringify(own().slice(before))}`);
-      assert.equal(JSON.stringify(w.store.story("one")), record, `resume ${resume}: the record is as it was`);
+      assert.equal(JSON.stringify(w.store.story(storyId("one"))), record, `resume ${resume}: the record is as it was`);
     }
   });
 

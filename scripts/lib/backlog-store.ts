@@ -10,27 +10,31 @@ import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 
 import { isSpentStep, OLD_STEPS } from "./backlog-schemas.ts";
+import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
 import { git } from "./run-queue-procs.ts";
 
 /** What a command was about: a story by its id, an epic by its file name, with `.md`. */
-export type Subject = { kind: "story" | "epic"; id: string };
-export type Records<S, E> = { stories: Record<string, S>; epics: Record<string, E> };
+export type Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile };
+/** Every record, stories keyed by their `StoryId` and epics by their `EpicFile`. */
+/** A subject as a row holds it, its id not parsed: what an upgrade step and a record error name. */
+export type StoredSubject = { kind: Subject["kind"]; id: string };
+export type Records<S, E> = { stories: Record<StoryId, S>; epics: Record<EpicFile, E> };
 export type Applied<S, E> = { ok: true; records: Records<S, E>; subject: Subject } | { ok: false; refusal: string };
 /** What the store asks of its caller: a parser per record kind, and the pure function that applies a command. */
 export type StoreRules<S, E, C> = {
   /** Parses one stored record; throws when the value is not one. */
-  story(id: string, value: unknown): S;
-  epic(file: string, value: unknown): E;
+  story(id: StoryId, value: unknown): S;
+  epic(file: EpicFile, value: unknown): E;
   /** The records after `command`, or why it is refused. Pure: it changes nothing it is given. */
   apply(records: Records<S, E>, command: C, ctx: { by: string; at: string }): Applied<S, E>;
 };
 export type StoreEvent<C = unknown> = { seq: number; at: string; by: string; subject: Subject; command: C };
 /** A whole store as plain values: its version, every record as stored, and every event in `seq` order. */
-export type StoreDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; events: StoreEvent[] };
+export type StoreDump = { version: number; stories: Record<string, unknown>; epics: Record<string, unknown>; events: (Omit<StoreEvent, "subject"> & { subject: StoredSubject })[] };
 export interface Store<S, E, C> {
   /** One story, parsed by the rules, or `null` when the store has none of that id. */
-  story(id: string): S | null;
-  epic(file: string): E | null;
+  story(id: StoryId): S | null;
+  epic(file: EpicFile): E | null;
   /** Every record, parsed by the rules. */
   all(): Records<S, E>;
   /** Runs one command: the records it changed and its event land together, or nothing does. */
@@ -48,8 +52,8 @@ export type StoreOptions = { now?: () => Date; version?: number };
 export type StoreUpgrade = {
   /** Every record as stored, unparsed. */
   records(): { stories: Record<string, unknown>; epics: Record<string, unknown> };
-  put(subject: Subject, value: unknown): void;
-  remove(subject: Subject): void;
+  put(subject: StoredSubject, value: unknown): void;
+  remove(subject: StoredSubject): void;
   /** One or more SQL statements, for a step that changes the tables. */
   sql(text: string): void;
 };
@@ -198,8 +202,8 @@ export class StoreVersionError extends Error {
 
 /** Thrown when a record is not what the rules accept. `subject` names the record. */
 export class StoreRecordError extends Error {
-  readonly subject: Subject;
-  constructor(subject: Subject, cause: unknown) {
+  readonly subject: StoredSubject;
+  constructor(subject: StoredSubject, cause: unknown) {
     super(`the stored ${subject.kind} ${subject.id} is not valid: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
     this.name = "StoreRecordError";
     this.subject = subject;
@@ -288,8 +292,13 @@ function tuneFile(db: DatabaseSync): void {
   db.exec("PRAGMA journal_mode = WAL");
 }
 
+/** A subject from a row's kind and id, its id parsed into the kind's brand. */
+function subjectAt(kind: Kind, id: string): Subject {
+  return kind === "story" ? { kind, id: storyId(id) } : { kind, id: epicFile(id) };
+}
+
 function toEvent<C>(row: EventRow): StoreEvent<C> {
-  return { seq: row.seq, at: row.at, by: row.by, subject: { kind: row.kind, id: row.id }, command: JSON.parse(row.command) as C };
+  return { seq: row.seq, at: row.at, by: row.by, subject: subjectAt(row.kind, row.id), command: JSON.parse(row.command) as C };
 }
 
 /** A value as the JSON text the store keeps. Throws on a value JSON cannot hold. */
@@ -337,7 +346,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
   private parse(kind: Kind, id: string, json: string): S | E {
     try {
       const value: unknown = JSON.parse(json);
-      return kind === "story" ? this.rules.story(id, value) : this.rules.epic(id, value);
+      return kind === "story" ? this.rules.story(storyId(id), value) : this.rules.epic(epicFile(id), value);
     } catch (e) {
       throw new StoreRecordError({ kind, id }, e);
     }
@@ -348,19 +357,19 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
     return row ? this.parse(kind, id, row.json) : null;
   }
 
-  story(id: string): S | null {
+  story(id: StoryId): S | null {
     return this.one("story", id) as S | null;
   }
 
-  epic(file: string): E | null {
+  epic(file: EpicFile): E | null {
     return this.one("epic", file) as E | null;
   }
 
   all(): Records<S, E> {
     const records: Records<S, E> = { stories: {}, epics: {} };
     for (const row of rows<RecordRow>(this.allRecords)) {
-      if (row.kind === "story") records.stories[row.id] = this.parse("story", row.id, row.json) as S;
-      else records.epics[row.id] = this.parse("epic", row.id, row.json) as E;
+      if (row.kind === "story") records.stories[storyId(row.id)] = this.parse("story", row.id, row.json) as S;
+      else records.epics[epicFile(row.id)] = this.parse("epic", row.id, row.json) as E;
     }
     return records;
   }
@@ -401,7 +410,7 @@ class SqliteStore<S, E, C> implements Store<S, E, C> {
       const { subject } = applied;
       this.addEvent.run(seq, at, by, subject.kind, subject.id, commandJson);
       this.db.exec("COMMIT");
-      return { ok: true, event: { seq, at, by, subject: { kind: subject.kind, id: subject.id }, command } };
+      return { ok: true, event: { seq, at, by, subject: subjectAt(subject.kind, subject.id), command } };
     } catch (e) {
       if (this.db.isTransaction) this.db.exec("ROLLBACK");
       throw e;
@@ -445,8 +454,8 @@ function dumpRows<S, E, C>(rules: StoreRules<S, E, C>, dump: StoreDump, version:
   for (const kind of KINDS) {
     for (const [id, value] of Object.entries(dump[GROUP[kind]])) {
       try {
-        if (kind === "story") rules.story(id, value);
-        else rules.epic(id, value);
+        if (kind === "story") rules.story(storyId(id), value);
+        else rules.epic(epicFile(id), value);
       } catch (e) {
         throw new StoreRecordError({ kind, id }, e);
       }

@@ -11,7 +11,7 @@ import { writeRefill } from "./backlog-refill.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, storyId } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -76,7 +76,7 @@ describe("backlog-refill: writeRefill", () => {
     assert.equal(git(root, "show", "--name-only", "--format=", "HEAD"), `docs/backlog/stories/opt-refill-${TODAY}.md`);
     assert.equal(git(root, "status", "--porcelain"), "");
     assert.doesNotMatch(readFileSync(join(root, r.ok ? r.file : ""), "utf8"), /"(status|priority)"/, "the file holds no status and no priority");
-    assert.equal(storeFor(root).story(`opt-refill-${TODAY}`), null, "the writer sends the store nothing");
+    assert.equal(storeFor(root).story(storyId(`opt-refill-${TODAY}`)), null, "the writer sends the store nothing");
     assert.deepEqual(validate(loadBacklog(root, new Date())), []);
   });
 
@@ -105,7 +105,7 @@ describe("backlog-refill: writeRefill", () => {
   it("gives today's id `-2` when a done refill already has it", () => {
     const root = repo();
     const done = `opt-refill-${TODAY}`;
-    const story: Story = { ...refillFront("opt.md"), status: "done", priority: 1, id: done, body: `${AUTHORITY}\n` };
+    const story: Story = { ...refillFront("opt.md"), status: "done", priority: 1, id: storyId(done), body: `${AUTHORITY}\n` };
     const { status: _status, priority: _priority, ...file } = story;
     mkdirSync(join(root, DONE_STORIES_DIR), { recursive: true });
     writeFileSync(join(root, DONE_STORIES_DIR, `${done}.md`), storyFileText({ ...file, done: true } as StoryFile));

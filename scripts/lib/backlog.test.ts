@@ -30,7 +30,7 @@ import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFront } from "./backlog-standing.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -42,7 +42,7 @@ type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
@@ -316,7 +316,7 @@ describe("backlog: readiness", () => {
 
   it("counts a refill story's standing epic's `### Definition of Done` under `## Refill` as its Done list", () => {
     const standing = (done: string): [string, string] => epic("opt.md", `**Priority:** 1\n**Standing:** stories 5\n\n## Refill\n\nWrite stories.\n${done}`);
-    const refill = (id: string): Story => ({ ...refillFront("opt.md"), id, priority: 1, body: "Refill opt.md.\n\n**Design authority:** none\n" });
+    const refill = (id: string): Story => ({ ...refillFront("opt.md"), id: storyId(id), priority: 1, body: "Refill opt.md.\n\n**Design authority:** none\n" });
     let b = checkout([refill("opt-refill-2026-12-05")], [standing("\n### Definition of Done\n\n- The stories for `{story}` are written.\n")]);
     assert.deepEqual(blocksOf(b, "opt-refill-2026-12-05"), []);
     cleanup();
@@ -341,7 +341,7 @@ describe("backlog: readiness", () => {
     const parked = reseeded(b, (records) => {
       records.epics["e.md"] = { ...records.epics["e.md"]!, park: PARK };
     });
-    assert.deepEqual(parked.epics.get("e.md")?.status, "READY");
+    assert.deepEqual(parked.epics.get(epicFile("e.md"))?.status, "READY");
     assert.deepEqual(blocksOf(parked, "a"), ["epic e.md parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(parked, "b"), ["epic e.md parked: 2 open decisions"]);
     assert.deepEqual(blocksOf(parked, "c"), []);
@@ -495,11 +495,11 @@ describe("backlog: next", () => {
     for (const e of again.epics.values()) e.created = null;
     assert.equal(next(again).story?.id, "a1");
     // A time and a first commit are compared as one clock: z.md's time is before a.md's commit, then a.md's own is before it.
-    again.epics.get("z.md")!.created = "2026-01-15T00:00:00.000Z";
+    again.epics.get(epicFile("z.md"))!.created = "2026-01-15T00:00:00.000Z";
     assert.equal(next(again).story?.id, "z1");
-    again.epics.get("a.md")!.created = "2026-01-10T00:00:00.000Z";
+    again.epics.get(epicFile("a.md"))!.created = "2026-01-10T00:00:00.000Z";
     assert.equal(next(again).story?.id, "a1");
-    again.epics.get("a.md")!.created = "2026-02-02T00:00:00.000Z";
+    again.epics.get(epicFile("a.md"))!.created = "2026-02-02T00:00:00.000Z";
     assert.equal(next(again).story?.id, "z1");
   });
 
@@ -711,7 +711,7 @@ describe("backlog: loadBacklog over a store", () => {
     seedRoot(root, [story("a", { priority: 2 })]);
     const backlog = loadBacklog(root, new Date());
     assert.deepEqual(backlog.stories.map((s) => [s.id, s.status, s.priority, s.skipRetro ?? null]), [["a", "todo", 2, null], ["b", "todo", null, null]]);
-    assert.equal(backlog.epics.get("e.md")?.priority, null);
+    assert.equal(backlog.epics.get(epicFile("e.md"))?.priority, null);
     assert.deepEqual(backlog.problems.map((p) => p.replace(/: holds state .*$/, "")), ["`docs/backlog/stories/a.md`", "`docs/backlog/epics/e.md`"]);
     assert.deepEqual(validate(backlog), backlog.problems);
   });

@@ -27,7 +27,7 @@ import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts"
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
-import { epicFile, formatPhase } from "./plan-paths.ts";
+import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
@@ -151,7 +151,7 @@ const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-adde
 export function stageSince(root: string): (id: string, stepAt?: string) => string | null {
   const store = storeFor(root);
   return (id, stepAt) => {
-    const events = store.events({ kind: "story", id });
+    const events = store.events({ kind: "story", id: storyId(id) });
     let last: string | null = null;
     for (let i = events.length - 1; i >= 0; i--) {
       const command = events[i]!.command as { kind?: string };
@@ -203,7 +203,7 @@ export function storeReads(root: string): StoreReads {
     stateOf: (id) => {
       let state = states.get(id);
       if (!state) {
-        state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[id]!.life }).state : {};
+        state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[storyId(id)]!.life }).state : {};
         states.set(id, state);
       }
       return state;
@@ -211,7 +211,7 @@ export function storeReads(root: string): StoreReads {
     blockersOf: (id, epic) => {
       if (!Object.hasOwn(records, id)) return [];
       const file = epic === null ? null : epicFile(epic);
-      return blockers(records[id]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
+      return blockers(records[storyId(id)]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
     },
     epicPark,
     epicParks: () =>
@@ -221,7 +221,7 @@ export function storeReads(root: string): StoreReads {
           const park = epicPark(file);
           return park ? [{ file, park }] : [];
         }),
-    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[id]!.life)?.lifted !== undefined,
+    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[storyId(id)]!.life)?.lifted !== undefined,
   };
 }
 

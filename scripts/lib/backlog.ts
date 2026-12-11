@@ -14,7 +14,7 @@ import { basename, dirname, join, relative } from "node:path";
 import type { z } from "zod";
 import type { Checkout } from "./checkouts.ts";
 
-import { AGENT_DECISIONS_FILE, epicFile, findEpic, REJECTED_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, findEpic, REJECTED_DIR, storyFile, type StoryId } from "./plan-paths.ts";
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
 import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
@@ -69,7 +69,7 @@ export type StoryFront = StoryLinks & {
  * A story: its id (the file name without `.md`), its frontmatter and its body. `created` is when its file first reached
  * main (an ISO time), where a record of the story gives it; no story file holds it.
  */
-export type Story = StoryFront & { id: string; body: string; created?: string | null };
+export type Story = StoryFront & { id: StoryId; body: string; created?: string | null };
 
 // ---------------------------------------------------------------------------
 // A story's execution state
@@ -125,7 +125,7 @@ export type Backlog = {
   root: Checkout;
   stories: Story[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
-  epics: Map<string, EpicInfo>;
+  epics: Map<EpicFile, EpicInfo>;
   /** Story files that did not parse, as `validate` messages. */
   problems: string[];
   /** Ids of story files that did not parse, so links to them are not reported twice. */
@@ -410,7 +410,7 @@ function parkBlocks(backlog: Backlog, story: Story): string[] {
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: string[] = [];
-  const byId = new Map(backlog.stories.map((s) => [s.id, s]));
+  const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(`status ${story.status}`);
   if (story.priority === null) blocks.push(NO_PRIORITY);
   if (!hasDone(backlog.root, story)) blocks.push(NO_DONE);
@@ -583,7 +583,7 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
   const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };
   for (const item of items) {
-    const standing = item.kind === "epic" ? (backlog.epics.get(item.name)?.standing ?? null) : null;
+    const standing = item.kind === "epic" ? (backlog.epics.get(epicFile(item.name))?.standing ?? null) : null;
     if (item.priority === null) {
       result.noPriority.push({ ...report(item), ...(standing ? { standing: { awaiting: 0 } } : {}) });
       continue;
