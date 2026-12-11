@@ -421,6 +421,11 @@ export function pause(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+/** Settles after `ms`; its timer never keeps the process alive. */
+export function tick(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms).unref());
+}
+
 /** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */
 export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
   const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, env: childEnv(), stdio: ["ignore", "inherit", "inherit"], detached: true }));

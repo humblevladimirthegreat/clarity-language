@@ -374,6 +374,38 @@ describe("run-queue parallel slots", () => {
     assert.deepEqual([...w.merges].sort(), ["one", "three", "two"]);
   });
 
+  it("fills a new slot as soon as parallel is raised, while the story under way still runs", async () => {
+    const w = parallelWorld(["one", "two"], { settings: { parallel: 1 } });
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.ticks.length > 0);
+    w.tickNow();
+    await until(() => w.ticks.length > 1);
+    assert.deepEqual(w.started, ["one:1"], "parallel 1 still: no second story");
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 2 });
+    w.tickNow();
+    await until(() => w.started.includes("two:1"));
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("one:")), [], "one's gated phase has not ended");
+    release();
+    assert.equal(await run, 0);
+    assert.deepEqual([...w.merges].sort(), ["one", "two"]);
+  });
+
+  it("asks for no story again while parallel stays where it is, a slot left free for want of a ready one", async () => {
+    const w = parallelWorld(["one"]);
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.ticks.length > 0);
+    const lines = w.lines.length;
+    for (let i = 2; i <= 4; i++) {
+      w.tickNow();
+      await until(() => w.ticks.length >= i);
+    }
+    assert.deepEqual(w.lines.slice(lines), [], "no pick logged between the reads");
+    release();
+    assert.equal(await run, 0);
+  });
+
   it("does not reload on a merge that changes the runner's code at parallel 2, logs the skip and notes the code as stale", async () => {
     const w = parallelWorld(["one", "two", "three"]);
     let diffs = 0;

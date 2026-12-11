@@ -153,6 +153,10 @@ export type World = {
    */
   captureHook: ((cwd: string, command: string, args: string[]) => { code: number | null; stdout: string; stderr: string } | null) | null;
   pauses: number[];
+  /** Each wait the loop began for a raised `parallel`, its `ms`. */
+  ticks: number[];
+  /** Ends the waits begun so far: the loop then reads `parallel` again. A wait never ends otherwise. */
+  tickNow(): void;
   /** The retro's exit code. */
   retroExit: number;
   /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
@@ -212,7 +216,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   const root = backlogRoot(ids.map((id) => storyOf(id)));
   ids.forEach((id, i) => writeEpic(root, `${id}-epic.md`, i + 1));
   const gates = new Map<string, Promise<void>>();
-  const read = (id: string) => {
+  /** The ends of the loop's waits for a raised `parallel` still pending (`tickNow`). */
+  const waiting: (() => void)[] = [];
+  const read =(id: string) => {
     const run = runOf(root, id);
     return { ...storyOfRun(run), ...saveParts(run).state };
   };
@@ -244,6 +250,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     captured: [],
     captureHook: null,
     pauses: [],
+    ticks: [],
+    tickNow: () => {
+      for (const end of waiting.splice(0)) end();
+    },
     retroExit: 0,
     gitHook: null,
     npmHook: null,
@@ -402,6 +412,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return w.captureHook?.(cwd, command, args) ?? { code: 0, stdout: `output of ${[command, ...args].join(" ")}\n`, stderr: "" };
     },
     pause: (ms) => w.pauses.push(ms),
+    tick: (ms) => {
+      w.ticks.push(ms);
+      return new Promise((resolve) => waiting.push(resolve));
+    },
     // A fresh launch has had no signal: setting `signalAfterPhase` back to null clears it.
     stopRequested: () => stop && w.signalAfterPhase !== null,
     limits: () => w.limits,

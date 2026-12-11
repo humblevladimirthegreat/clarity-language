@@ -166,6 +166,8 @@ export type Deps = {
   capture(cwd: string, command: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }>;
   /** Waits `ms` before a retry. */
   pause(ms: number): void;
+  /** Settles after `ms` without keeping the process alive: the loop's wait between reads of a raised `parallel`. */
+  tick(ms: number): Promise<void>;
   /** True once a graceful stop was asked for by a signal. */
   stopRequested(): boolean;
   /** The settings file's text, or null when there is none. */
@@ -206,6 +208,9 @@ export type UnderWay = { story: StoryRun; seq: number };
 /** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
 export const INDEX_LOCK_RETRIES = 3;
 export const INDEX_LOCK_PAUSE_MS = 2000;
+
+/** How often the loop reads `parallel` again while every slot runs, so a raised value fills its new slots within this. */
+export const PARALLEL_POLL_MS = 15_000;
 
 // ── The loop ──
 
@@ -468,7 +473,7 @@ export class QueueRun {
    * which ends each slot at its next step boundary or the run between stories, with no stop recorded (0); it stops
    * (3), no open story is ready (3, with no stop recorded), or a reload in the settings file ends it at a phase or story
    * boundary (RELOAD_EXIT). Up to `parallel` stories run at once, one per slot (`fill`); the loop waits for whichever
-   * slot finishes first and handles its end (`settle`). Once a slot's end ends the run, no new story starts, and the
+   * slot finishes first and handles its end (`settle`), or for `parallel` to rise (`raised`), when it fills again. Once a slot's end ends the run, no new story starts, and the
    * run returns when no slot is busy. A store at another version than this code ends the run where it is, with nothing
    * recorded (`endOnVersionClash`).
    */
@@ -488,7 +493,12 @@ export class QueueRun {
         if (spent) this.deps.log(`run-queue: the backlog has used ${this.spentLine()} so far`);
         return exit!;
       }
-      const { slot, ok, error } = await Promise.race(this.busy.map((s) => s.done));
+      // While new stories may start, a raised `parallel` wakes the loop too, so its new slots fill before any slot ends.
+      const wake = exit === null ? this.raised() : null;
+      const ended = await Promise.race([...this.busy.map((s) => s.done), ...(wake ? [wake.woke] : [])]);
+      wake?.cancel();
+      if (ended === null) continue;
+      const { slot, ok, error } = ended;
       // Read while the ended story is still in its slot, so a `stopAfter` it carries fires whatever ended it.
       stopHold(this, null);
       this.busy.splice(this.busy.indexOf(slot), 1);
@@ -542,6 +552,31 @@ export class QueueRun {
         this.deps.stories(this.busy.map((s) => s.id));
       }
     }
+  }
+
+  /**
+   * Reads the settings file every `PARALLEL_POLL_MS` until `parallel` rises above the slots busy and above the lowest
+   * value read since `fill` last ran, then settles null; `cancel` ends the reads once a slot ends first. A `parallel`
+   * that does not rise never wakes the loop, so a slot left free for want of a ready story is not asked again.
+   */
+  raised(): { woke: Promise<null>; cancel(): void } {
+    let floor: number = standingOf(this.current).parallel;
+    let live = true;
+    const woke = (async (): Promise<null> => {
+      for (;;) {
+        await this.deps.tick(PARALLEL_POLL_MS);
+        if (!live) return null;
+        const parallel = this.settings.parallel;
+        if (parallel > floor && parallel > this.busy.length) return null;
+        floor = Math.min(floor, parallel);
+      }
+    })();
+    return {
+      woke,
+      cancel: () => {
+        live = false;
+      },
+    };
   }
 
   /**
