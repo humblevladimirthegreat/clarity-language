@@ -97,7 +97,7 @@ import { assertNever } from "./lib/assert-never.ts";
 import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
+import { allUnderWay, areaFirst, underWayNow } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -734,9 +734,11 @@ export class QueueRun {
     // comes through `next`.
     const back = runs.find((r) => parkOf(r.life) !== undefined && (this.resume || r.life.status !== "todo") && !stopped.includes(r) && held(storyOf(r)) === null && settled(r));
     if (back) return back.id;
-    const result = sizedNext(backlog, held, this.settings.minSize);
+    // A story whose areas are free beside the stories under way first, then any (`areaFirst`, as `next --slots`).
+    const { result, fallback } = areaFirst(backlog, underWay, held, (ex) => sizedNext(backlog, ex, this.settings.minSize));
     // With none ready and no slot busy, `noneReady` logs the whole explanation, the passed-over items included.
-    if (result.story || busy.length) for (const line of passedOverLines(result, inSlot)) this.deps.log(`run-queue: ${line}`);
+    if (result.story || busy.length) for (const line of passedOverLines(fallback?.firstPass ?? result, inSlot)) this.deps.log(`run-queue: ${line}`);
+    if (fallback && result.story) this.deps.log(`run-queue: no ready story has its areas free; taking ${result.story.id}, which shares area ${fallback.shares.area} with ${fallback.shares.with} under way`);
     if (result.why) this.deps.log(`run-queue: ${result.why}`);
     return result.story?.id ?? null;
   }

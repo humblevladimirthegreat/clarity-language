@@ -425,8 +425,27 @@ function pickText(pick: QueuePick): string {
   return `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})`;
 }
 
-/** A pick's `next --explain` walk, indented under its line. */
-const explainLines = (pick: SlotPick): string[] => ("result" in pick && pick.result ? explainNext(pick.result).split("\n").map((l) => `    ${l}`) : []);
+/** A story's areas as `show` and `next --slots` print them (`declaredAreas`): `global` for a global story, `none` with none. */
+function areasText(backlog: Backlog, s: Story): string {
+  if (s.global) return "global";
+  const areas = declaredAreas(backlog, s);
+  return areas?.length ? areas.join(", ") : "none";
+}
+
+/** A slot's story as `next --slots` prints it: `pickText` with its areas. */
+const slotText = (backlog: Backlog, pick: QueuePick): string => `${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)}, areas ${areasText(backlog, pick.story)})`;
+
+/**
+ * A pick's `next --explain` walk, indented under its line. For a pick the area preference fell back to, the first
+ * pass's walk, whose lines name each story it passed over for an area, then the fallback's line.
+ */
+function explainLines(pick: SlotPick): string[] {
+  if (!("result" in pick) || !pick.result) return [];
+  const indent = (text: string) => text.split("\n").map((l) => `    ${l}`);
+  if (pick.kind !== "story" || !pick.fallback) return indent(explainNext(pick.result));
+  const { firstPass, shares } = pick.fallback;
+  return [...indent(explainNext(firstPass)), `    fallback: ${pick.story.id}, the plain pick, shares area ${shares.area} with ${shares.with} under way`];
+}
 
 /**
  * The stories under way at `root`, as the runner counts them (`underWayNow`): the running runner's lock first, then
@@ -467,7 +486,8 @@ function queueLines(backlog: Backlog, args: { explain: boolean; count: number | 
     out.push(`parallel ${parallel} (${source})`);
     const slots = fillSlots(backlog, parallel, now.inSlot, heldOff, exclude, { stories: now.cloud, heldBy: cloudHeldBy(backlog) });
     slots.forEach((slot, i) => {
-      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${pickText(slot)} under way` : `${pickText(slot)} next`;
+      const shared = slot.kind === "story" && slot.fallback ? `, sharing area ${slot.fallback.shares.area} with ${slot.fallback.shares.with}` : "";
+      const what = slot.kind === "none" ? `free: ${slot.reason}` : slot.kind === "under-way" ? `${slotText(backlog, slot)} under way` : `${slotText(backlog, slot)} next${shared}`;
       out.push(`slot ${i + 1}: ${what}`);
       if (args.explain) out.push(...explainLines(slot));
     });
@@ -532,6 +552,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
+  out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.join("; ")}`);
   const unblocked = unblocks(backlog, s.id);
   if (unblocked.length) out.push(`  unblocks ${unblocked.join(", ")}`);
