@@ -7,7 +7,7 @@
   "defer_until": null,
   "cloud": true,
   "kind": "meta-doc",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Make five backlog files agree with the pages and the process as they now stand: two epics' sentence on a planner that no longer exists, a third epic's description of tables the interpreter page dropped, an old-style page cite, and two ideas' wording of rows and examples that changed.
@@ -37,3 +37,5 @@ Make five backlog files agree with the pages and the process as they now stand: 
 - `grep -n "planner copies\|kind twin\|choice's example\|lists only the overrides as tables" docs/backlog/epics/ready/follow-ups.md docs/backlog/epics/ready/optimization.md docs/backlog/epics/ready/trait-tables.md docs/backlog/ideas/grammar-tables-numbers-rulings.md docs/backlog/ideas/realizer-reads-rows-rulings.md` prints nothing
 - `npm test -- scripts/backlog.test.ts` passes
 - `npm run verify -- --changed` passes
+
+**Audit:** moved to review: step 4 does not reproduce: row `numeric.reserved.wipeAtScale` is gone from `src/grammar/` (it became a reading in `simplify-numbers-magnitude-and-spelling`, commit `70fec39b8`), so there is no row note to copy, and item 12 of `grammar-tables-numbers-rulings.md` may now be settled rather than reworded, which is a judgment for the user.
