@@ -15,6 +15,7 @@ import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
 import { sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
+import type { ParseResult } from "./types.js";
 import type { MorphGlossContext } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
 import { POINT_BACK_HOOKS, TIME_HOOKS, TIME_JOINS } from "./series.js";
@@ -242,11 +243,11 @@ export function indexRootForms(index: GlossIndex, root: string, tables: Classify
   }
 }
 
-/** Open-ended forms (numbers, mid-word `x`) as whole Ageben lines use them. */
-export function indexLineForms(index: GlossIndex, lines: readonly string[], tables: ClassifyTables): void {
+/** Open-ended forms (numbers, mid-word `x`) as whole Ageben lines use them; `parses` holds lines already parsed. */
+export function indexLineForms(index: GlossIndex, lines: readonly string[], tables: ClassifyTables, parses?: ReadonlyMap<string, ParseResult | undefined>): void {
   for (const line of lines) {
     try {
-      for (const { raw, gloss } of morphGlossWords(line, tables)) {
+      for (const { raw, gloss } of morphGlossWords(line, tables, parses?.get(line))) {
         if (!gloss.includes("[") && !raw.includes("[")) add(index.forms, gloss, raw);
       }
     } catch {

@@ -2,8 +2,8 @@
 // repo CLIs reads its arguments with defineCli, and answers `--help` with exit 0 within the time limit, writing no
 // file in the repo. That shows nothing the script loads does work before defineCli reads the line; what the help
 // says, and `<command> --help`, are the helper's, which src/define-cli.test.ts covers. The scripts run side by side,
-// as npm would run them but without npm's own start-up; scripts/lib/no-write-guard.mjs refuses and logs any write
-// under the repo root.
+// as npm would run them but without npm's own start-up, and a `tsx FILE` script as one node process under tsx's
+// loader rather than the tsx CLI's two; scripts/lib/no-write-guard.mjs refuses and logs any write under the repo root.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -57,7 +57,8 @@ function runScript(name: string, value: string, extra: string[]): Promise<Ran> {
   };
   const start = Date.now();
   return new Promise((done, fail) => {
-    const child = spawn("sh", ["-c", `${value} "$@"`, "sh", ...extra], { cwd: REPO_ROOT, env, timeout: LIMIT_MS * 2 });
+    const command = value.replace(/^tsx /, `"${process.execPath}" --import tsx `);
+    const child = spawn("sh", ["-c", `${command} "$@"`, "sh", ...extra], { cwd: REPO_ROOT, env, timeout: LIMIT_MS * 2 });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk: Buffer) => void (stdout += chunk.toString()));

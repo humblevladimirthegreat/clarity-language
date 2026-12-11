@@ -166,9 +166,23 @@ function lastLeafIndex(node: GlossNode): number | undefined {
   return undefined;
 }
 
-/** Each word's leaf gloss in its line context (inverse index input). */
-export function morphGlossWords(text: string, tables: ClassifyTables): { raw: string; gloss: string }[] {
-  const { words, ctxByIndex } = analyzeLine(normalizeAgeben(text), tables);
+/**
+ * The parse every morph gloss of `text` reads, or undefined when it does not parse: made once and passed as `parsed`,
+ * so a caller that glosses a line several ways parses it once.
+ */
+export function parseForGloss(text: string, tables: ClassifyTables): ParseResult | undefined {
+  return withLexiconClosedRoots(tables.published, () => {
+    try {
+      return parseWithTables(normalizeAgeben(text), tables);
+    } catch {
+      return undefined;
+    }
+  });
+}
+
+/** Each word's leaf gloss in its line context (inverse index input); `parsed`, the parse of `text`, saves parsing it again. */
+export function morphGlossWords(text: string, tables: ClassifyTables, parsed?: ParseResult): { raw: string; gloss: string }[] {
+  const { words, ctxByIndex } = analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {});
   return words.map((word, i) => ({ raw: word.raw, gloss: wordGloss(word, tables, ctxByIndex[i] ?? {}) }));
 }
 

@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, restrictorGloss } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./index.js";
-import { morphGlossLine } from "./morph-gloss.js";
+import { morphGlossLine, parseForGloss } from "./morph-gloss.js";
 
 const tables = loadDefaultTables();
 
@@ -41,7 +41,9 @@ function copySets(map: Map<string, Set<string>>): Map<string, Set<string>> {
 const lines = [...new Set(docLines("docs/grammar"))];
 const bare = buildGlossIndex(tables);
 const index: GlossIndex = { ...bare, forms: copySets(bare.forms), roots: copySets(bare.roots) };
-indexLineForms(index, lines, tables);
+/** Each doc line's parse, made once for the index and the corpus test's gloss. */
+const parses = new Map(lines.map((line) => [line, parseForGloss(line, tables)] as const));
+indexLineForms(index, lines, tables, parses);
 
 /** Doc lines the bare index (no doc lines) does not spell (`npm run spell-docs`). Only falls: lower it when a spell unit lands. */
 const SPELL_MISS_CEILING = 0;
@@ -90,7 +92,8 @@ describe("glossToAgeben", () => {
     for (const ageben of lines) {
       let gloss: string;
       try {
-        gloss = morphGlossLine(ageben, tables);
+        const parsed = parses.get(ageben);
+        gloss = morphGlossLine(ageben, tables, parsed ? { parsed } : {});
       } catch {
         continue; // Unknown words are reported by lint:ageben, not here.
       }

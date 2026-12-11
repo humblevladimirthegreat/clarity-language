@@ -10,6 +10,8 @@ import { loadDefaultTables } from "../parse/index.js";
 import { readRatchet } from "./ratchet-files.js";
 import { compareRatchet, ratchetOf, roundTrip } from "./round-trip.js";
 
+// test-shard-group: doc-example-index
+
 const tables = loadDefaultTables();
 
 describe("round trip", () => {
