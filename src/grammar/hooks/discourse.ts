@@ -409,7 +409,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse", quote: "After `al`, the sentence is a single extra point, and after `am` it is one more point among others" },
         { anchor: "discourse-hooks.md#discourse", quote: "`ol`: *In other words, …*" },
         { anchor: "discourse-hooks.md#discourse", quote: "`om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others." },
-        { anchor: "discourse-hooks.md#stacked-discourse", quote: "At the front of a sentence, with no `/b/` right after it, the two-vowel hook **`aol`** does this job." },
+        { anchor: "discourse-hooks.md#stacked-discourse", quote: "At the front of a sentence, with no `bl-` word right after it, the two-vowel hook **`aol`** does this job." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "With `-m`, `aem …` adds *among others* and `aom …` adds *in fact, and maybe more*." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said." },
         { anchor: "discourse-hooks.md#discourse", quote: "`ar …` adds to an earlier point, where `al …` adds a separate point next to the last one." },

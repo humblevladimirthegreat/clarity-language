@@ -139,7 +139,7 @@ Two hooks with the same vowel chain the same way. In the last row, each *except*
 > "The family, including Azozon and Alazun, walks."
 
 ### Detail on the hook (`/w/`) {#hook-w}
-<!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`). Extra-noun hook: `/w/` before the hook, `/b/` still right after it (`zodozel vezuvel wal al blohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `/b/` right after the hook → still an extra-noun hook. -->
+<!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`). Extra-noun hook: `/w/` before the hook, its `bl-` landmark still right after it (`zodozel vezuvel wal al blohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `bl-` right after the hook → still an extra-noun hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/hooks/in-clause.ts)
 row sentence.leftEdge.W | placement | allowed
@@ -200,7 +200,7 @@ In **`wemem al`**, the `al` adds B as usual, and `wemem`, the detail on it, says
 >
 > "Alazun walks, and even Azozon does."
 
-An extra-noun hook is the hook right before a `/b/` landmark, as in `al blohahal` *in a house*. There, `/w/` goes before the hook and `/b/` still comes right after it. A `/ɡ/` word after the landmark still describes the landmark.
+An extra-noun hook is the hook right before a `bl-` landmark, as in `al blohahal` *in a house*. There, `/w/` goes before the hook and the `bl-` word still comes right after it. A `/ɡ/` word after the landmark still describes the landmark.
 
 > `zodozel vezuvel wal al blohahal.`
 >
@@ -208,10 +208,10 @@ An extra-noun hook is the hook right before a `/b/` landmark, as in `al blohahal
 >
 > "A dog sleeps, never in a house."
 
-A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `/b/` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
+A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `bl-` word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
 
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
-<!-- Agent summary: extra-noun hook with `-r`, no `/b/` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks the kind = a landmark named on an extra-noun hook, whichever hook named it (`zodozel vezuvel al blohahal. zodozer veruvol ur.`) and whoever said it. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark named with its own vowels. Inside a quote: looks only within the quoted words. -->
+<!-- Agent summary: extra-noun hook with `-r`, no `bl-` word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r` rule (the home every later hook page links): `-r` = a member not spelled out in the hook, read like `-r` on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r` on a noun); after the verb there is no set, so it resumes the landmark. A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks the kind = a landmark named on an extra-noun hook, whichever hook named it (`zodozel vezuvel al blohahal. zodozer veruvol ur.`) and whoever said it. A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r` after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark named with its own vowels. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 6 (src/grammar/hooks/in-clause.ts)
 form aer / aor / ar / er / or / uer / ur | set parser.POINT_BACK_HOOKS
@@ -250,7 +250,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   reject: zazozon aer grazal vayebel.
 -->
 
-English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `/b/` word: after the verb, the hook points back to a landmark already named. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
+English *there*, *from there*, and *for it* point back to a place or thing already named. In Ageben, give the extra-noun hook `-r` and leave out the `bl-` word: after the verb, the hook points back to a landmark already named. A hook with `-r` has no noun on its right, and no phrase on its left to pair with (it is not a same-role hook). So you can say *there* or *from there* without naming the landmark again.
 
 `-r` on a hook follows one rule. A hook with `-r` stands for a member that isn't spelled out in the hook, as `-r` does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r` resumes what is in play, the way [resume `-r`](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r` to pick from, so it resumes the landmark in play.
 
@@ -262,7 +262,7 @@ English *there*, *from there*, and *for it* point back to a place or thing alrea
 | `ur` | the place already named, as a source | *from there* |
 | `or` | the one already named, as a goal | *for that* / *for it* |
 
-Each vowel keeps the meaning it has before a `/b/` word: `al` *in*, `el` *at*, `ul` *from*, `ol` *for*.
+Each vowel keeps the meaning it has before a `bl-` word: `al` *in*, `el` *at*, `ul` *from*, `ol` *for*.
 
 > `zazozon vehohel el blohahal. zalazun vehohel er.`
 >
@@ -304,7 +304,7 @@ Naming a new landmark replaces the one in play. In the next example the table co
 
 A written statement word such as `yal`, or a [*by the way*](sentence-linkers.md#sentence-linkers) in between, leaves the landmark in play. A [goodbye](/word-endings#greeting) ends the conversation and takes it out of play: a hook with `-r` after one never points to a landmark named before it. In the goodbye sentence itself, a hook with `-r` still points back to the landmark in play.
 
-A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `/b/` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark named with its own vowels. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
+A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-` word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r` you leave the landmark out. A stacked hook with `-r`, such as `aer`, looks first for the latest landmark named with its own vowels. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |

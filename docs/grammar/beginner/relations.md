@@ -41,7 +41,7 @@ Some English prepositions need a content root of their own (*like*, *for* in a s
 You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation word, then a `bl-` word right after it that names the other person or thing. The other prepositions on this page have the same shape, so for each one you learn its relation root and put a `bl-` word after it. A `/w/` word that grades the relation (*very much like*) goes right before the `/h/` or `/ɡ/` word.
 
 ### Likeness (*like*) {#likeness}
-<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` with no relation word before it = the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a plain `/b/` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `/b/` right after `wewem` = the model; no `/b/` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `/b/`. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
+<!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-` word, its model; no `bl-` model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`), the default with no verb; the sentence is about one thing and the other is only the measure → `wewem` + `bl-`. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. Cue: same root as `ewel` *mirror*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/relations/core.ts)
 form gewem / wewem = like | set overlay.likeness
@@ -126,7 +126,7 @@ With `gewem` and no verb, the sentence says what Azozon is like, where the first
 >
 > "Azozon is like a duck."
 
-A plain `/b/` word with no relation word before it is still the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on. One sentence can have both. Here the `bl-` word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
+A plain `/b/` word is always the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on. One sentence can have both. Here the `bl-` word after `hewem` is the model, and the plain `/b/` word is the person who hears it:
 
 > `zazozon hewem blahelan vezuyol balazun.`
 >
@@ -166,7 +166,7 @@ Put a `bl-` word after `hewem` again, and the model is that noun:
 >
 > "Azozon and Alazun walk like a duck."
 
-When English says a thing has a quality about as much as a model has it (*a dog about as big as a house*), grade the adjective with the same root on `/w/`. Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun. This `/b/` word has no `l`. It's the model all the same, because `wewem` comes right before it, so don't read it as a recipient. Leave the `/b/` model out and what's left is not a sentence.
+When English says a thing has a quality about as much as a model has it (*a dog about as big as a house*), grade the adjective with the same root on `/w/`. Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun. Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective. Leave the `bl-` model out and what's left is not a sentence.
 
 > `zodozel wewem blohahal gelazem vowurol.`
 >
@@ -184,7 +184,7 @@ With `gewem` in the same place, the dog resembles a house and no quality is name
 >
 > "A dog like a house walks."
 
-English *as … as* is about how far two things have a quality, and you already have one form for it. The [equative](comparatives.md#equatives) `zoel` / `zoem` ties two list items in a clause: both names, then the tie, then the adjective they share. Use the equative when the match is all the sentence says, as in the example below. Use `wewem` with a `/b/` word when the sentence is about one thing and the other is only what you measure it against. The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk.
+English *as … as* is about how far two things have a quality, and you already have one form for it. The [equative](comparatives.md#equatives) `zoel` / `zoem` ties two list items in a clause: both names, then the tie, then the adjective they share. Use the equative when the match is all the sentence says, as in the example below. Use `wewem` with a `bl-` word when the sentence is about one thing and the other is only what you measure it against. The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk.
 
 > `zodozel zohahal zoem gelazem.`
 >
@@ -199,7 +199,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | *in a house* | a [hook](hooks.md#extra-noun) (`al blohahal`) |
 | *using* a tool | also a [hook](hooks.md#extra-noun) |
 | giving *one* person two labels | not resemblance, so not this pair |
-| *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `/b/` word |
+| *as sleepy as* | how far two things have a quality, not whether one resembles the other: when the match is all the sentence says, use the [equative](comparatives.md#equatives) `zoel` / `zoem`; when the sentence is about one thing and the other is only what you measure it against, use `wewem` and a `bl-` word |
 | *as if they walk* | the walk may not be real, so it is not likeness; a later page covers imagined scenes |
 
 <!-- cheat-sheet: linking-clauses -->
@@ -208,7 +208,7 @@ English *as … as* is about how far two things have a quality, and you already 
 | **`hewem` / `gewem`** | resemblance to a model | *like* | `ewel` *mirror* | 🪞: the image is of the model |
 
 #### Exactly like (`hewel` / `gewel`) {#exactly-like}
-<!-- Agent summary: exact match to a model = the likeness relation word ending in `-l`: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks exactly like a duck), `gewel` on a noun (`zohahal gewel blazozon` = a house just like Azozon's). Model = the `bl-` word right after it; the event or thing is still real. `-m` (`hewem`, `gewem`) = resembles the model; `-l` = matches it exactly. *As … as* takes the same `-l`: `wewel` + model as a plain `/b/` word (no `l`) + `/ɡ/` adjective, all right after the noun = *exactly as … as* (`zodozel wewel bladozal gelazem vowurol.`), where `wewem` = *about as … as*. A degree word before `hewem` grades the match instead (`wamezem hewem bladozal` = a bit like a duck). Cue: `-l` ≈ locked. -->
+<!-- Agent summary: exact match to a model = the likeness relation word ending in `-l`: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks exactly like a duck), `gewel` on a noun (`zohahal gewel blazozon` = a house just like Azozon's). Model = the `bl-` word right after it; the event or thing is still real. `-m` (`hewem`, `gewem`) = resembles the model; `-l` = matches it exactly. *As … as* takes the same `-l`: `wewel` + model as a `bl-` word + `/ɡ/` adjective, all right after the noun = *exactly as … as* (`zodozel wewel bladozal gelazem vowurol.`), where `wewem` = *about as … as*. A degree word before `hewem` grades the match instead (`wamezem hewem bladozal` = a bit like a duck). Cue: `-l` ≈ locked. -->
 
 The likeness words above, `hewem` and `gewem`, end in `-m`: the event or thing resembles the model. When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), end the same relation word in `-l` instead: **`hewel`** on the event, **`gewel`** on a noun. The model still sits in a `bl-` word right after it, and the event or thing is still real, but now it matches the model exactly. (cue: think of `-l` as *locked*: the reflection matches the model line for line)
 
@@ -254,7 +254,7 @@ The form for *as … as* takes the same `-l`. Above, `wewem` says *about as … 
 >
 > "A dog exactly as big as a duck walks."
 
-The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`. After `hewel` and `gewel` it's a `bl-` word.
+The model after `wewel` is `bladozal`, a `bl-` word, as it is after `wewem`, `hewel` and `gewel`.
 
 **Related form:** a degree word before `hewem` grades the match instead (`wamezem hewem bladozal` *a bit like a duck*). It says how close the resemblance is, where `-l` says the match is exact.
 
@@ -437,7 +437,7 @@ z-Ahelan | [d-eraser | [g-like | bl-Azozon]] | v-find
 
 z-Ahelan | [d-mirror | [[w-exactly-like | bl-hammer] | g-big]] | v-find
 
-**`wewel`** says the sizes match exactly (`wewem` would be *about as big*); the model after it is a plain `/b/` word, not `bl-`.
+**`wewel`** says the sizes match exactly (`wewem` would be *about as big*); the model after it is a `bl-` word, as after `wewem`.
 
 **Also correct:** `zahelan vumewel dewel wewel blohowel gelazem.`
 :::

@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- extra-noun-hooks.md
 
 ### *On*, *through*, *using*, and *near* {#extra-noun-stacked-vowels-and-loose-m}
 <a id="extra-noun-intermediate"></a>
-<!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`/b/` shape as the one-vowel hooks, with the same landmark test (hooks#landmark-test, linked, not restated; a `/w/` between a recipient and the hook doesn't change it). Ending, as knowing#ending-traits: pinned `-l` = the exact contact, source, tool or opponent; open `-m` = a looser version of the `-l` relation; for a place that is a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bledohel.` at a table vs `zazozon vehohel em bledohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel, a looser *using*), `uol` against / `uom` contrary to (*despite*, a looser *against*). Memory aid, the stack rule: a pair with `u` first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*), the one hook whose `-m` is not a looser `-l`: right after a noun, with the user in `/b/` (`zazozon danal om blalazun vayebel.` = sees Alazun's book). A hook + `/b/` right after a landmark describes that landmark, not the clause (`zazozon vowurol al blohahal em bluwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al blohahal vowurol em bluwen.`). *So that* = `thovam blarl`, not a hook. -->
+<!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`bl-` shape as the one-vowel hooks, by the same landmark rule (hooks#landmark-test, linked, not restated). Ending, as knowing#ending-traits: pinned `-l` = the exact contact, source, tool or opponent; open `-m` = a looser version of the `-l` relation; for a place that is a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l` extra (`zazozon vehohel el bledohel.` at a table vs `zazozon vehohel em bledohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel, a looser *using*), `uol` against / `uom` contrary to (*despite*, a looser *against*). Memory aid, the stack rule: a pair with `u` first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*), the one hook whose `-m` is not a looser `-l`: right after a noun, with the user in a `bl-` word (`zazozon danal om blalazun vayebel.` = sees Alazun's book). A hook + `bl-` right after a `/b/` noun (a landmark or the recipient) describes that noun, not the clause (`zazozon vowurol al blohahal em bluwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al blohahal vowurol em bluwen.`). *So that* = `thovam blarl`, not a hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 9 (src/grammar/hooks/core.ts)
 form ael / aem / al / am / aol / aom / el / em / oel / oem / ol / om / ual / uam / uel / uem / ul / um / uol / uom | set parser.EXTRA_NOUN_HOOKS
@@ -74,7 +74,7 @@ row hook.uem | word | allowed
   accept: zazozon vowurol uem blohahal.
 -->
 
-You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `/b/` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`/b/` shape. The same [landmark test](hooks.md#landmark-test) applies to them, and a `/w/` word between a recipient and the hook doesn't change its result.
+You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `bl-` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`bl-` shape, and their landmark is a `bl-` word by the same [landmark rule](hooks.md#landmark-test).
 
 > `zazozon vehohel ael blehohel.`
 >
@@ -184,7 +184,7 @@ Their `-m` forms are looser too. `aom` is a looser *using*: it names the channel
 >
 > "Azozon walks despite the rain."
 
-`om` is the one hook whose `-m` isn't a looser version of its `-l` relation. It goes right after a noun, and its `/b/` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
+`om` is the one hook whose `-m` isn't a looser version of its `-l` relation. It goes right after a noun, and its `bl-` noun is whoever uses that thing, which English says with *'s*. (cue: what was meant *for* B with `ol` is now in B's use)
 
 > `zazozon danal om blalazun vayebel.`
 >
@@ -192,7 +192,7 @@ Their `-m` forms are looser too. `aom` is a looser *using*: it names the channel
 >
 > "Azozon sees Alazun's book."
 
-Where you put a second hook matters. A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*. Several extra-noun hooks on one clause are several extras, so to keep the second one on the clause, put a non-`/b/` word between the first landmark and the next hook. Compare what *near me* describes:
+Where you put a second hook matters. A hook and its `bl-` word right after a `/b/` noun (another landmark, or the recipient) describe that noun and no longer the clause, as in *the house near me*. Several extra-noun hooks on one clause are several extras, so to keep the second one on the clause, put a non-`/b/` word between the first landmark and the next hook. Compare what *near me* describes:
 
 > `zazozon vowurol al blohahal em bluwen.`
 >

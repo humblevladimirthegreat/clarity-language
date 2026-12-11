@@ -37,7 +37,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
       accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [],
@@ -85,7 +85,7 @@ export const grammar = {
       reads: { class: "detail:likeness", classKey: "slot:likeness" },
       status: "allowed",
       cite: [
-        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
       ],
       accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [],
@@ -104,9 +104,8 @@ export const grammar = {
       reads: { class: "detail:likeness", classKey: "slot:likeness" },
       status: "allowed",
       cite: [
-        { anchor: "relations.md#likeness", quote: "This `/b/` word has no `l`." },
-        { anchor: "relations.md#likeness", quote: "It's the model all the same, because `wewem` comes right before it, so don't read it as a recipient." },
-        { anchor: "relations.md#exactly-like", quote: "The model after `wewel` is `badozal`, a plain `/b/` word with no `l`, as it is after `wewem`." },
+        { anchor: "relations.md#likeness", quote: "Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective." },
+        { anchor: "relations.md#exactly-like", quote: "The model after `wewel` is `bladozal`, a `bl-` word, as it is after `wewem`, `hewel` and `gewel`." },
       ],
       accept: ["zodozel wewem blohahal gelazem vowurol.", "zodozel wewel bladozal gelazem vowurol."],
       reject: [],
@@ -121,7 +120,7 @@ export const grammar = {
       partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a bl- word (wewem blohahal gelazem)",
-      cite: [{ anchor: "relations.md#likeness", quote: "Leave the `/b/` model out and what's left is not a sentence." }],
+      cite: [{ anchor: "relations.md#likeness", quote: "Leave the `bl-` model out and what's left is not a sentence." }],
       accept: ["zodozel wewem blohahal gelazem vowurol."],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
@@ -242,7 +241,7 @@ export const grammar = {
       reads: { class: "detail:likeness", classKey: "overlay:likeness:w" },
       status: "allowed",
       cite: [
-        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a plain `/b/` word, then the `/ɡ/` adjective, all right after the noun." },
+        { anchor: "relations.md#likeness", quote: "Write **`wewem`**, then the model as a `bl-` word, then the `/ɡ/` adjective, all right after the noun." },
         { anchor: "relations.md#exactly-like", quote: "**`wewel`** in the same place says *exactly as … as*." },
       ],
       accept: ["zodozel wewel bladozal gelazem vowurol."],
@@ -266,7 +265,7 @@ export const grammar = {
       prefer: { preferSlot: "afterHost", realize: "termHook" },
       status: "allowed",
       cite: [
-        { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `/b/` word (call that person B)." },
+        { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `bl-` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
       ],
       accept: ["zodozel om blazozon veruvol.", "zodozel gelazem om bluwen vezuvel.", "zodozel gelazem om bluwen.", "zodozel om blazozor zal vowurol."],
@@ -284,8 +283,8 @@ export const grammar = {
       message: "`om` + its `bl-` word follows the noun B uses",
       cite: [
         { anchor: "social-ties.md#genitive", quote: "`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words)." },
-        { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all." },
-        { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence." },
+        { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all." },
+        { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence." },
       ],
       accept: ["zodozel om blazozon veruvol."],
       reject: [
@@ -301,12 +300,12 @@ export const grammar = {
     noise: [
       {
         anchor: "relations.md#likeness",
-        quote: "A plain `/b/` word with no relation word before it is still the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on.",
+        quote: "A plain `/b/` word is always the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on.",
         why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {
         anchor: "relations.md#likeness",
-        quote: "Use `wewem` with a `/b/` word when the sentence is about one thing and the other is only what you measure it against.",
+        quote: "Use `wewem` with a `bl-` word when the sentence is about one thing and the other is only what you measure it against.",
         why: "It is advice on choosing between two forms; it states no rule on forms.",
       },
       {

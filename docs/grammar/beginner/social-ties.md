@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- social-ties.md
 English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a person tied to someone (*Azozon's friend*). For a thing, put `om` after the noun and then the user, which says who uses the thing, not who owns it. For a person, you can't use `om`, because a person is not something someone uses. You write the root for the tie as an adjective, with the other person right after it.
 
 ### Whose (`om`) {#genitive}
-<!-- Agent summary: thing + `om` + the user in `/b/` (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. Never a person on the left (nor with `gegunum`); never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
+<!-- Agent summary: thing + `om` + the user in a `bl-` word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. Never a person on the left (nor with `gegunum`); never a feeling or trait (trait = `/ɡ/` word on B). *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/relations/core.ts)
 row hookJob.genitive | word | allowed
@@ -47,7 +47,7 @@ row genitiveHost | placement | allowed | rejects genitiveHost
   reject: zodozel veruvol om blazozon. (genitiveHost)
 -->
 
-English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `/b/` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
+English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `bl-` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
 
 `om` is the one hook whose `-m` isn't a looser version of its `-l` relation ([extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m)): it has a job of its own, *B's*, and its own rules for where it goes, which the rest of this section gives.
 
@@ -63,7 +63,7 @@ English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it
 >
 > "Azozon sees Alazun's house." (the house Alazun lives in)
 
-For *my* and *your*, the user is the [speaker or listener](pronouns.md#special-pronouns), `uwen` *I* or `awan` *you*, in `/b/`: `om bluwen` is *my*, `om blawan` is *your*.
+For *my* and *your*, the user is the [speaker or listener](pronouns.md#special-pronouns), `uwen` *I* or `awan` *you*, in a `bl-` word: `om bluwen` is *my*, `om blawan` is *your*.
 
 > `zodozel om bluwen vezuvel.`
 >
@@ -79,7 +79,7 @@ To describe the thing, put its `/ɡ/` word *between* the noun and `om`. The adje
 >
 > "My big dog sleeps."
 
-A `/ɡ/` word *after* the `/b/` word describes B instead. Here is one sentence with *big* in each place:
+A `/ɡ/` word *after* the `bl-` word describes B instead. Here is one sentence with *big* in each place:
 
 > `zodozel gelazem om blazozon vezuvel.`
 >
@@ -139,7 +139,7 @@ For something B made, use a role compound, a word built on an event's root that 
 >
 > "Alazun builds. Azozon sees what Alazun built."
 
-`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `/b/` can't go there: what you get is not a sentence at all. In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `bazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`, the way two sentences do the work of an English *who* clause:
+`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all. In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`, the way two sentences do the work of an English *who* clause:
 
 > `zazozon vowurol. zalazun dowuror vayebel.`
 >
@@ -151,7 +151,7 @@ For something B made, use a role compound, a word built on an event's root that 
 
 `om` never names a feeling or trait either: a feeling or trait is something B has, not something B uses. A trait is a `/ɡ/` word on B, as in `zazozon gelazem.` *Azozon is big.*
 
-**Compare with:** *for Azozon* is `ol`. `ol` and its `/b/` word go with the act and name who the act is meant to benefit, while `om` and its `/b/` word go with a noun. Watch which hook each sentence has and where it sits:
+**Compare with:** *for Azozon* is `ol`. `ol` and its `bl-` word go with the act and name who the act is meant to benefit, while `om` and its `bl-` word go with a noun. Watch which hook each sentence has and where it sits:
 
 > `zazozon dogobal om blalazun vuruyel.`
 >
@@ -366,6 +366,6 @@ A social tie takes the tie root on `/ɡ/` with **/b/**; **`om`** is *in Azozon's
 
 [z-umbrella | g-big | [used-by | bl-Azozon]]
 
-Put the umbrella's `/ɡ/` word before **`om`**; after the `/b/` it describes Azozon.
+Put the umbrella's `/ɡ/` word before **`om`**; after the `bl-` word it describes Azozon.
 :::
 

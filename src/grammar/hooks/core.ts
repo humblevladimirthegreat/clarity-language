@@ -31,7 +31,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "hooks.md#including-am-al", quote: "A hook starts with a vowel" },
-        { anchor: "hooks.md#hooks", quote: "You tell them apart by what comes right *after* the hook, and by whether a `/b/` word comes right *before* it." },
+        { anchor: "hooks.md#hooks", quote: "You tell them apart by what comes right *after* the hook, and by whether the hook starts the sentence." },
       ],
       accept: ["zuvayal al zazozon vowurol.", "zodozel vezuvel al blohahal.", "al zalazun vowurol."],
       reject: [],
@@ -47,8 +47,8 @@ export const grammar = {
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
       status: "allowed",
       cite: [
-        { anchor: "hooks.md#discourse-hooks", quote: "With a `/b/` word right after it, even the stand-in `barl`, it is an extra-noun hook instead." },
-        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#discourse-hooks", quote: "With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead." },
+        { anchor: "hooks.md#extra-noun", quote: "So an extra-noun hook's landmark is always a `bl-` word." },
       ],
       accept: ["zodozel vezuvel al blohahal.", "al blohahal zazozon vowurol.", "zazozon vowurol ul blarl zalazun vezuvel.", "zazozon vowurol el blar."],
       reject: [],
@@ -123,8 +123,8 @@ export const grammar = {
       advice: "For *contrary to* an event, use `thezem blarl`.",
       message: "the only hook that takes a stand-in is `ul blarl` (since); contrary to an event is `thezem blarl`",
       cite: [
-        { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes `barl`." },
-        { anchor: "hooks.md#since", quote: "Every other hook takes a noun in `/b/`, or `bar` when you ask (`el blar` *where?*), and never a sentence." },
+        { anchor: "hooks.md#since", quote: "`ul` is the only hook that takes the stand-in `blarl`." },
+        { anchor: "hooks.md#since", quote: "Every other hook takes a `bl-` noun, or `blar` when you ask (`el blar` *where?*), and never a sentence." },
       ],
       accept: ["zazozon vowurol ul blarl zalazun vezuvel.", "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
       reject: [
@@ -179,20 +179,20 @@ export const grammar = {
       cite: [
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "a `/w/` word between a recipient and the hook doesn't change its result",
+          quote: "their landmark is a `bl-` word by the same [landmark rule](hooks.md#landmark-test)",
         },
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*.",
+          quote: "A hook and its `bl-` word right after a `/b/` noun (another landmark, or the recipient) describe that noun and no longer the clause, as in *the house near me*.",
         },
-        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "The hook hosts it by position, the way a relation word such as *like* hosts its `bl-` word, and a plain `/b/` word is only ever the recipient." },
         { anchor: "hooks.md#extra-noun", quote: "A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*)." },
         {
           anchor: "hooks.md#extra-noun",
-          quote: "The hook already marks its landmark, so the landmark is a plain `/b/` word, never a [`bl-` word](clause.md#extra-nouns), which completes a relation word such as *like*.",
+          quote: "Anywhere else inside a clause, a hook with a plain `/b/` word after it isn't well formed: spell the landmark with `bl-` (`al blohahal` *in a house*).",
         },
-        { anchor: "hooks.md#extra-noun", quote: "To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `/b/`." },
-        { anchor: "hooks.md#discourse-hooks", quote: "A hook at the front is glue only when the next word is not a `/b/` word." },
+        { anchor: "hooks.md#extra-noun", quote: "To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `bl-` word." },
+        { anchor: "hooks.md#discourse-hooks", quote: "A hook at the front is glue only when the next word is not a `bl-` word." },
       ],
       accept: [
         "zodozel vezuvel al blohahal.",
