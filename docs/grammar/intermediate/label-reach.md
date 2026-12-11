@@ -37,7 +37,7 @@ Inbound links: npm run page-refs -- label-reach.md
 This page adds two choices about how firmly a label fits. In the first section, one added word softens a kind, holds it at every time, or denies it, and the kind word doesn't change. In the second, you use the ending of the *is the same as* word to claim a match outright or leave it open.
 
 ### How firmly a kind holds {#how-firmly-a-kind-holds}
-<!-- Agent summary: the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds. Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog). `hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog). `gul` after the kind word = the kind is denied (`zazozon godozel gul.` = not a dog). Order when combined: `/w/` word, kind word, `gul`, `hual` (`zazozon godozel gul hual.` = never a dog, a second way to say `hal`). English can put all three before *a dog*; here the `/w/` word goes before the kind word, `hual` and `gul` after it. -->
+<!-- Agent summary: the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds. Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog). `hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog). `gul` after the kind word = the kind is denied (`zazozon godozel gul.` = not a dog). Placement follows attachment (clause.md#role-letters): `/w/` binds right (just before the kind word), `gul` is `/ɡ/` and binds left (right after the kind word), `hual` is a free `/h/` word (`zazozon hual godozel.` = `zazozon godozel hual.`). `gul` has operand reach (clause.md#which-covers-which), so `hual` covers it wherever it sits: `zazozon godozel gul hual.` = `zazozon hual godozel gul.` = never a dog, a second way to say `hal`. English can put all three before *a dog*; here the `/w/` word goes before the kind word, `gul` right after it, `hual` on either side. -->
 
 You already say what kind something is by putting the kind on `/ɡ/` after the name. English can also say how firmly that kind holds: *sort of a dog*, *always a dog*, *not a dog*. In Ageben the kind word stays on `/ɡ/` unchanged, and one more word softens the label, holds it at every time, or denies it. Start from the plain sentence:
 
@@ -71,7 +71,9 @@ To deny the kind, add `gul` (*not*) after the kind word:
 >
 > "Azozon is not a dog."
 
-The words combine in one order: the `/w/` word, the kind word, `gul`, then `hual`, the same order as on a verb. `hual` after the denied kind says it is denied at every time, a second way to say `hal` (*never*):
+Each word sits where its [attachment](/clause#role-letters) puts it. The `/w/` word binds right, so it goes just before the kind word. `gul` is a `/ɡ/` word, so it binds left, right after the kind word it denies. `hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`
+
+`gul` is about the kind word alone, with [operand reach](/clause#which-covers-which), so `hual` covers it wherever `hual` sits. Either order says the kind is denied at every time, a second way to say `hal` (*never*):
 
 > `zazozon godozel gul hual.`
 >
@@ -79,7 +81,13 @@ The words combine in one order: the `/w/` word, the kind word, `gul`, then `hual
 >
 > "Azozon is never a dog."
 
-In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben the `/w/` word goes before the kind word, and `gul` and `hual` come after it:
+> `zazozon hual godozel gul.`
+>
+> z-Azozon | h-always | [g-dog | g-not]
+>
+> "Azozon is never a dog."
+
+In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben the `/w/` word goes before the kind word, `gul` right after it, and `hual` on either side:
 
 <!-- cheat-sheet: word-shape-clause -->
 | Ageben | Use | English |
