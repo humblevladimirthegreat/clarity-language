@@ -4,12 +4,12 @@
     "costs": [
       {
         "delta": 0,
-        "phase": "P1",
+        "phase": "1",
         "units": 1
       }
     ],
     "phases": [
-      "P1"
+      "1"
     ],
     "sessions": [
       "39850672-70f3-49dd-acfb-ade18e546632",
@@ -25,12 +25,12 @@
       {
         "id": "runner-2",
         "points": 0,
-        "step": "rebase before phase P1"
+        "step": "rebase before phase 1"
       },
       {
         "id": "runner-3",
         "points": 0,
-        "step": "phase P1"
+        "step": "phase 1"
       },
       {
         "id": "runner-4",

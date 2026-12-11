@@ -4,36 +4,36 @@
     "costs": [
       {
         "delta": 2,
-        "phase": "P1",
+        "phase": "1",
         "units": 4
       },
       {
         "delta": 1,
-        "phase": "P2",
+        "phase": "2",
         "units": 4
       },
       {
         "delta": 1,
-        "phase": "P3",
+        "phase": "3",
         "units": 2
       },
       {
         "delta": 2,
-        "phase": "P4",
+        "phase": "4",
         "units": 2
       }
     ],
     "finished": [
-      "P1",
-      "P2",
-      "P3",
-      "P4"
+      "1",
+      "2",
+      "3",
+      "4"
     ],
     "phases": [
-      "P1",
-      "P2",
-      "P3",
-      "P4"
+      "1",
+      "2",
+      "3",
+      "4"
     ],
     "sessions": [
       "d5c03538-7278-47a2-a346-e36f27bdc510",
@@ -58,22 +58,22 @@
       {
         "id": "runner-3",
         "points": 2,
-        "step": "phase P1"
+        "step": "phase 1"
       },
       {
         "id": "runner-4",
         "points": 1,
-        "step": "phase P2"
+        "step": "phase 2"
       },
       {
         "id": "runner-5",
         "points": 1,
-        "step": "phase P3"
+        "step": "phase 3"
       },
       {
         "id": "runner-6",
         "points": 2,
-        "step": "phase P4"
+        "step": "phase 4"
       },
       {
         "id": "runner-7",

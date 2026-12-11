@@ -4,30 +4,30 @@
     "costs": [
       {
         "delta": 0,
-        "phase": "P1",
+        "phase": "1",
         "units": 5
       },
       {
         "delta": 0,
-        "phase": "P2",
+        "phase": "2",
         "units": 3
       },
       {
         "delta": 1,
-        "phase": "P3",
+        "phase": "3",
         "units": 2
       },
       {
         "delta": 0,
-        "phase": "P4",
+        "phase": "4",
         "units": 2
       }
     ],
     "phases": [
-      "P1",
-      "P2",
-      "P3",
-      "P4"
+      "1",
+      "2",
+      "3",
+      "4"
     ],
     "sessions": [
       "f5b56706-f646-4047-949f-971360682c5c",
@@ -45,37 +45,37 @@
       {
         "id": "runner-2",
         "points": 0,
-        "step": "rebase before phase P1"
+        "step": "rebase before phase 1"
       },
       {
         "id": "runner-3",
         "points": 0,
-        "step": "phase P1"
+        "step": "phase 1"
       },
       {
         "id": "runner-4",
         "points": 0,
-        "step": "rebase before phase P2"
+        "step": "rebase before phase 2"
       },
       {
         "id": "runner-5",
         "points": 0,
-        "step": "phase P2"
+        "step": "phase 2"
       },
       {
         "id": "runner-6",
         "points": 0,
-        "step": "rebase before phase P3"
+        "step": "rebase before phase 3"
       },
       {
         "id": "runner-7",
         "points": 1,
-        "step": "phase P3"
+        "step": "phase 3"
       },
       {
         "id": "runner-8",
         "points": 0,
-        "step": "phase P4"
+        "step": "phase 4"
       },
       {
         "id": "runner-9",

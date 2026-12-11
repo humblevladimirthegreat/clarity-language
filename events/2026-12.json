@@ -5103,5 +5103,104 @@
       "id": "backlog-store-types",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T12:39:01.137Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "reloaded"
+    },
+    "seq": 286,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:39:03.315Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "park-cleared"
+    },
+    "seq": 287,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:39:05.069Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 288,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:45:33.618Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-lint",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 289,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:45:40.820Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lint-mover-procedure-fixes",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 290,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:52:36.782Z",
+    "by": "agent",
+    "command": {
+      "id": "meta-doc-pages-agree",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 291,
+    "subject": {
+      "id": "meta-doc-pages-agree",
+      "kind": "story"
+    }
   }
 ]
