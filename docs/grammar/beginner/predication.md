@@ -35,7 +35,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m` (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
@@ -74,7 +74,7 @@ The same holds when a noun has two `/ɡ/` words and a period. Only the last one 
 
 Here *angry* only says which dog you mean. To say that a dog is both angry and big, the two words need a join word after them, which comes with lists later.
 
-English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. Give the state its own sentence instead:
+English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. A `/ɡ/` word binds left, to a noun ([attachment](clause.md#role-letters)), and a verb isn't a noun. Give the state its own sentence instead:
 
 > `zalazun gadamul. zalazur vudurul.`
 >
