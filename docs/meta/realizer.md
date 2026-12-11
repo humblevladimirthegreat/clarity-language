@@ -49,7 +49,7 @@ A gap is filed under the key of the reading's first part: its first frame's key,
 
 A new frame family's rules go in a `src/realize/frames-<family>.ts` file that exports a `frameEntry`, and a new kind of claim detail in a `details-<family>.ts` file that exports a `detailEntry`; `npm run realizer-tables -- --write` then lists the entry for its table ([code](#code)).
 
-**The ratchet.** The ratchet holds an ok list (one line per `ok` trip), a count of failed trips per key, and the accepted notes. Its rules (`src/round-trip/round-trip.test.ts`):
+**The ratchet.** The ratchet holds an ok list (one line per `ok` trip), a count of failed trips per key, and the accepted notes. Its rules (`src/round-trip/round-trip.test.ts`; rule 2 over the whole corpus, `src/round-trip/round-trip-ratchet.test.ts`):
 
 1. A failed trip counts once under the key of every part of every one of its readings (a reading with no parts counts as `claim`), not under the key it is filed under, which moves as the realizer gets further into a trip.
 2. The test fails when a trip on the ok list is no longer `ok`, or when a key with no failures gains one.

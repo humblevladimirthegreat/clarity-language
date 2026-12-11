@@ -32,12 +32,16 @@ const named = (line: string, at: number) => {
 const logOf = (texts: string[]) => buildLog(texts.map((text, at) => named(text, at)), tables);
 const program = (...texts: string[]) => translate(logOf(texts), { lexicon: tables });
 const fromGloss = (gloss: string): string => glossToAgeben(gloss, tables, index) + ".";
+const fixtureFiles = readdirSync(fixtures).filter((f) => /^solve-.*\.txt$/.test(f));
+/** Each solver fixture's log, built once: parsing it is nearly all of a fixture test's time, and `translate()` does not change it. */
+const fixtureLogs = new Map<string, ReturnType<typeof logOf>>();
+const fixtureLog = (file: string) => fixtureLogs.get(file) ?? fixtureLogs.set(file, logOf(entries(file).map((e) => e.text))).get(file)!;
 
 describe("translate: golden program per solver fixture", () => {
-  for (const file of readdirSync(fixtures).filter((f) => /^solve-.*\.txt$/.test(f))) {
+  for (const file of fixtureFiles) {
     it(file, () => {
       const list = entries(file);
-      const log = logOf(list.map((e) => e.text));
+      const log = fixtureLog(file);
       const t = translate(log, { lexicon: tables });
       assert.deepEqual(t.left, [], "every fixture reading has a row");
       // The golden file names each reading id's fixture label, so a reader can follow it. A reading belongs to the log
@@ -125,8 +129,8 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
 
 describe("translate: encoding", () => {
   it("Clingo 5 / 6 common ground: no classical negation, no conditional literal in a body, no `_` inside `not`", () => {
-    for (const file of readdirSync(fixtures).filter((f) => /^solve-.*\.txt$/.test(f))) {
-      const { program: text } = translate(logOf(entries(file).map((e) => e.text)), { lexicon: tables, switches: { widen: true, defaults: true, closed: true } });
+    for (const file of fixtureFiles) {
+      const { program: text } = translate(fixtureLog(file), { lexicon: tables, switches: { widen: true, defaults: true, closed: true } });
       const rules = text.split("\n").filter((l) => l && !l.startsWith("%"));
       assert.ok(!rules.some((l) => /(^|[\s,(])-holds/.test(l)), `${file}: a denial is holds(neg(T))`);
       assert.ok(!rules.some((l) => /:-.*[^:]:[^-]/.test(l.replace(/"[^"]*"/g, ""))), `${file}: no conditional literal`);

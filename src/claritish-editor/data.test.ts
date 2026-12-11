@@ -13,6 +13,11 @@ import { answerPaths, indexForms, outcomeFor, presetFor } from "./types.js";
 
 const sources = readSources();
 const { data, problems } = buildEditorData(sources);
+/**
+ * The sources with no English word list, for the tests that build broken data: the list only feeds
+ * `english` (near misses), which raises no problem, and is most of a build's time.
+ */
+const lean = { ...sources, englishWords: [] };
 const lessonIds = data.lessons.map((l) => l.id);
 const scanner = createScanner(data.triggers.map(compileTrigger), lessonIds);
 const ALL = { enabled: new Set(lessonIds), never: new Set<string>(), dismissed: new Set<string>(), formsByLesson: new Map() };
@@ -43,14 +48,16 @@ const english = (line: string) =>
     .replace(/\.\./g, ".")
     .trim();
 
-/** The flow whose outcomes include `form`, or the first word of a set phrase (`thanathum` of `thanathum blewun`). */
-const flowOf = (form: string) =>
-  Object.values(data.flows).find((flow) =>
-    answerPaths(flow.questions).some((a) => {
-      const f = outcomeFor(flow, a)!.form;
-      return f === form || f.split(" ")[0] === form;
-    }),
-  );
+/** Each outcome's form, and the first word of a set phrase (`thanathum` of `thanathum blewun`), to the first flow that gives it. */
+const flowByForm = new Map<string, (typeof data.flows)[string]>();
+for (const flow of Object.values(data.flows)) {
+  for (const a of answerPaths(flow.questions)) {
+    const f = outcomeFor(flow, a)!.form;
+    for (const key of [f, f.split(" ")[0]!]) if (!flowByForm.has(key)) flowByForm.set(key, flow);
+  }
+}
+/** The flow whose outcomes include `form`, or the first word of a set phrase. */
+const flowOf = (form: string) => flowByForm.get(form);
 const outcomeOf = (form: string) => outcomes.find((o) => o.form === form || o.form.split(" ")[0] === form)!;
 
 /** `text` with the drop-in placed for `mark`, as *Use this* places it. */
@@ -128,12 +135,12 @@ describe("editor data", () => {
   it("fails on a cue that names a word list that does not exist", () => {
     const csv = sources.triggersCsv.replace("@trait", "@traits");
     assert.notEqual(csv, sources.triggersCsv);
-    const result = buildEditorData({ ...sources, triggersCsv: csv });
+    const result = buildEditorData({ ...lean, triggersCsv: csv });
     assert.ok(result.problems.some((p) => /no word list `traits`/.test(p)), result.problems.join("\n"));
   });
 
   it("fails on a word in two lists", () => {
-    const result = buildEditorData({ ...sources, wordsCsv: `${sources.wordsCsv}emotion-unmet,lazy\n` });
+    const result = buildEditorData({ ...lean, wordsCsv: `${sources.wordsCsv}emotion-unmet,lazy\n` });
     assert.ok(result.problems.some((p) => /lazy is in both trait and emotion-unmet/.test(p)), result.problems.join("\n"));
   });
 
@@ -143,29 +150,29 @@ describe("editor data", () => {
   });
 
   it("fails on a preset that names no choice, or a preset on a trait word", () => {
-    const bad = buildEditorData({ ...sources, wordsCsv: `${sources.wordsCsv}emotion-unmet,zany,sake=nonsense\n` });
+    const bad = buildEditorData({ ...lean, wordsCsv: `${sources.wordsCsv}emotion-unmet,zany,sake=nonsense\n` });
     assert.ok(bad.problems.some((p) => /zany: preset/.test(p)), bad.problems.join("\n"));
-    const trait = buildEditorData({ ...sources, wordsCsv: `${sources.wordsCsv}trait,zany,sake=purpose\n` });
+    const trait = buildEditorData({ ...lean, wordsCsv: `${sources.wordsCsv}trait,zany,sake=purpose\n` });
     assert.ok(trait.problems.some((p) => /only an emotion word has a preset/.test(p)), trait.problems.join("\n"));
   });
 
   it("fails on a flow that names a cell the sheet does not have", () => {
     const broken = sources.flowsJson.replace('"row": "could be"', '"row": "might be"');
     assert.notEqual(broken, sources.flowsJson);
-    const result = buildEditorData({ ...sources, flowsJson: broken });
+    const result = buildEditorData({ ...lean, flowsJson: broken });
     assert.ok(result.problems.some((p) => /might be/.test(p)), result.problems.join("\n"));
   });
 
   it("fails when a gap phrase has no cue", () => {
     const csv = sources.triggersCsv.split("\n").filter((line) => !line.startsWith("thanks,")).join("\n");
-    const result = buildEditorData({ ...sources, triggersCsv: csv });
+    const result = buildEditorData({ ...lean, triggersCsv: csv });
     assert.ok(result.problems.some((p) => /\*Thanks\* raises no/.test(p)), result.problems.join("\n"));
   });
 
   it("fails on a command that presets an answer its flow lacks", () => {
     const broken = sources.flowsJson.replace(/("plan": \{\s*"kind": )"planned"/, '$1"hoped"');
     assert.notEqual(broken, sources.flowsJson);
-    const result = buildEditorData({ ...sources, flowsJson: broken });
+    const result = buildEditorData({ ...lean, flowsJson: broken });
     assert.ok(result.problems.some((p) => /\/plan: `kind=hoped`/.test(p)), result.problems.join("\n"));
   });
 

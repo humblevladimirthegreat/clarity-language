@@ -78,10 +78,13 @@ describe("glossCollisions", () => {
 
   it("flags a root sense that is also a built word's front label (numeric-derivation.md)", () => {
     const tables = loadDefaultTables();
-    const published = new Map(tables.published);
+    // Only the two roots given a clashing sense, after the first root (the stem built words are glossed on): the whole
+    // lexicon is the test above, and checking it again is most of this test's time.
+    const [stem] = tables.published.keys();
+    const published = new Map([stem!, "enuro", "ohohu"].map((root) => [root, tables.published.get(root)!]));
     published.set("enuro", { ...published.get("enuro")!, concrete: "infinity" });
     published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
-    const clashes = glossCollisions({ ...tables, published }).map((c) => c.gloss);
+    const clashes = glossCollisions({ ...tables, published, compounds: new Map() }).map((c) => c.gloss);
     assert.ok(clashes.includes("infinity"), clashes.join(", "));
     assert.ok(clashes.includes("by"), clashes.join(", "));
   });
