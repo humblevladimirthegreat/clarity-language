@@ -441,8 +441,9 @@ export function checkLedger(ledger: Ledger, commitExists: (sha: string) => boole
   return problems;
 }
 
+/** An entry's status for a printed line; a dormant one as the page writes it, `dormant (was deferred: <trigger>)`. */
 function entryStatusLabel(status: EntryStatus): string {
-  if (status.kind === "dormant") return `dormant (was ${entryStatusLabel(status.was)})`;
+  if (status.kind === "dormant") return `dormant (was ${status.wasText})`;
   return status.kind === "deferred" ? `deferred (${status.trigger})` : status.kind;
 }
 
@@ -604,9 +605,10 @@ const TRIAGE_EVIDENCE = 5;
  * The `--triage` section: each trial, deferred, regressed or dormant entry the retro must judge
  * (its probe matched the story's evidence, or it has no probe) with its **Watch:** and **Harm:**
  * in full and the evidence matched (5 lines at most) or `no probe`, then a ready watch line per
- * entry its probe ruled out. A probe only rules an entry out; it judges nothing else.
+ * entry its probe ruled out. A probe only rules an entry out; it judges nothing else. When sessions of `story` have no
+ * transcript here, a line under the heading names them, since a probe could not see what they did.
  */
-export function triageLines(ledger: Ledger, evidence: ProbeEvidence): string[] {
+export function triageLines(ledger: Ledger, evidence: ProbeEvidence, story: string): string[] {
   const judge: string[] = [];
   const ruledOut: string[] = [];
   for (const e of ledger.entries) {
@@ -623,9 +625,11 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence): string[] {
       : [`- **Probe:** no probe${e.probeProblem ? ` (malformed: ${e.probeProblem})` : ""}`];
     judge.push(`### ${e.id} ${e.title}`, "", `- **Status:** ${entryStatusLabel(e.status)}`, `- **Watch:** ${e.watch}`, `- **Harm:** ${e.harm}`, ...probe, "");
   }
+  const missing = evidence.missing ?? [];
   return [
     "## Ledger triage",
     "",
+    ...(missing.length ? [`${missing.length} sessions of ${story} have no transcript on this machine (${missing.join(", ")}): a "not exercised" below may be wrong`, ""] : []),
     "Entries to judge (a probe matched, or no probe):",
     "",
     ...(judge.length ? judge : ["none", ""]),
@@ -647,11 +651,14 @@ export interface MainOptions {
   storyEvidence?: (id: string) => ProbeEvidence;
 }
 
-/** Story `id`'s evidence, read through `resolveStory` and its transcripts from the main checkout (a run worktree finds it). */
+/**
+ * Story `id`'s evidence, read through `resolveStory` and its transcripts from the main checkout (a run worktree finds it),
+ * with the run's sessions that have no transcript here.
+ */
 function readStoryEvidence(id: string): ProbeEvidence {
   const mainRoot = mainCheckoutRoot();
   const run = resolveStory(mainRoot, id);
-  return storyEvidence(run, storyAnalyses(run), mainRoot);
+  return { ...storyEvidence(run, storyAnalyses(run), mainRoot), missing: run.missing };
 }
 
 /** The `--help` text: this file's header comment. */
@@ -706,7 +713,7 @@ export function main(argv: string[], options: MainOptions = {}): number {
     }
     try {
       const evidence = (options.storyEvidence ?? readStoryEvidence)(id);
-      triageLines(parseLedger(readFileSync(file, "utf8")), evidence).forEach((line) => print(line));
+      triageLines(parseLedger(readFileSync(file, "utf8")), evidence, id).forEach((line) => print(line));
     } catch (error) {
       print((error as Error).message);
       return 1;

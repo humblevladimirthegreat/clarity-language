@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { baselineLine, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -240,5 +240,20 @@ describe("baselineLine", () => {
   it("names the run a reused baseline came from", () => {
     const text = JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys: [], head: "0123456789abcdef", reusedFrom: "fedcba9876543210" });
     assert.equal(baselineLine(text), "verify --wait: BASELINE saved 2026-12-10T00:01:00.000Z, 0 error key(s), head 0123456789ab, reused from fedcba987654");
+  });
+});
+
+describe("buildCrashed", () => {
+  const ok = { label: "tsc", ok: true, lines: [] };
+  const failed = { label: "test", ok: false, lines: ["✗ test (3.0s)"] };
+
+  it("is a crash when the build exits nonzero with no failed job line", () => {
+    assert.equal(buildCrashed(1, []), true);
+    assert.equal(buildCrashed(1, [ok]), true);
+  });
+
+  it("is no crash when a job line failed, or when the build exited 0", () => {
+    assert.equal(buildCrashed(1, [ok, failed]), false);
+    assert.equal(buildCrashed(0, [ok]), false);
   });
 });

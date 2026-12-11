@@ -277,6 +277,14 @@ export function compare(
 }
 
 /** The labels of the parallel jobs in `scripts/build.mjs`'s source (its `run("<label>", …)` calls). */
+/**
+ * Whether a build never reached its jobs: it exited nonzero with no failed job line, as when it dies spawning a
+ * tool before its test job. Such a run is a failure, never a key to save in or match against a baseline.
+ */
+export function buildCrashed(code: number, jobs: readonly JobResult[]): boolean {
+  return code !== 0 && !jobs.some((j) => !j.ok);
+}
+
 export function buildJobLabels(source: string): string[] {
   return [...source.matchAll(/\brun\("([^"]+)"/g)].map((m) => m[1]!);
 }

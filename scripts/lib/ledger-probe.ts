@@ -52,6 +52,8 @@ export type ProbeEvidence = {
   reads: { path: string; agentType: string }[];
   edits: { path: string; agentType: string }[];
   reportLines: string[];
+  /** The story's sessions with no transcript on this machine (`StoryRun.missing`); absent when none is known missing. */
+  missing?: string[];
 };
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -196,10 +198,16 @@ export function sedPrintPaths(words: string[]): string[] {
   return args.includes("-e") ? operands.slice(args.filter((a) => a === "-e").length) : operands.slice(1);
 }
 
-/** The paths a Bash command reads with `cat` or `sed -n`, as written. */
+/** A heredoc with its body: the redirect, the rest of its line, the body, and the closing word on its own line. */
+const HEREDOC = /<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1([^\n]*)\n(?:[\s\S]*?\n)?[ \t]*\2(?=\n|$)/g;
+
+/** A Bash command for `bashSimpleCommands`: heredoc bodies dropped (they are text, not operands), continued lines joined, and each line break a `;`. */
+export const oneLine = (command: string): string => command.replace(HEREDOC, "$3").replace(/\\\n/g, " ").replace(/\n/g, " ; ");
+
+/** The paths a Bash command reads with `cat` or `sed -n`, as written; a heredoc's body is text, not a read. */
 export function bashReadPaths(command: string): string[] {
   const paths: string[] = [];
-  for (const words of bashSimpleCommands(command)) {
+  for (const words of bashSimpleCommands(oneLine(command))) {
     const [head, ...args] = words;
     if (head === "cat") paths.push(...args.filter((a) => !a.startsWith("-")));
     else paths.push(...sedPrintPaths(words));

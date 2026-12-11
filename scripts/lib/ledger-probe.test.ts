@@ -149,6 +149,11 @@ describe("bashReadPaths and repoPath", () => {
     assert.deepEqual(bashReadPaths("grep -n foo scripts/a.ts && head scripts/b.ts"), []);
   });
 
+  it("reads nothing in a heredoc's body, and reads each line of a command on its own", () => {
+    assert.deepEqual(bashReadPaths("cat > tmp/scratch/s.sh <<'EOF'\ncat x.md\nsed -n 1p y.md\nEOF\nbash tmp/scratch/s.sh"), []);
+    assert.deepEqual(bashReadPaths("cat docs/meta/a.md\ncat docs/meta/b.md"), ["docs/meta/a.md", "docs/meta/b.md"]);
+  });
+
   it("splits a command into its simple commands, without their redirects", () => {
     assert.deepEqual(bashSimpleCommands("cd /wt && cat 'docs/b.md' 2>&1 | head -5; git show HEAD:a.md > tmp/x"), [["cd", "/wt"], ["cat", "docs/b.md"], ["head", "-5"], ["git", "show", "HEAD:a.md"]]);
     assert.deepEqual(sedPrintPaths(["sed", "-n", "1,40p", "docs/a.md"]), ["docs/a.md"]);

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
-import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
+import { bashSimpleCommands, oneLine, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { k, pct } from "./token-report-sections.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 
@@ -32,12 +32,6 @@ export type MetaTypeReads = { type: string; transcripts: number; cost: number; m
 
 /** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/` or `.claude/agents/`. */
 export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith(".claude/agents/");
-
-/** A heredoc with its body: the redirect, the rest of its line, the body, and the closing word on its own line. */
-const HEREDOC = /<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1([^\n]*)\n(?:[\s\S]*?\n)?[ \t]*\2(?=\n|$)/g;
-
-/** A Bash command for `bashSimpleCommands`: heredoc bodies dropped (they are text, not operands), continued lines joined, and each line break a `;`. */
-export const oneLine = (command: string): string => command.replace(HEREDOC, "$3").replace(/\\\n/g, " ").replace(/\n/g, " ; ");
 
 /**
  * One call of the resolver (scripts/procedure.ts) as written: a page alone, which prints its task table; a page

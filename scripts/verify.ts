@@ -32,6 +32,10 @@
  * tracked changes now touch only docs/backlog/, docs/plans/ and tmp/ (scripts/lib/verify-reuse.ts); otherwise
  * it prints why and runs the full baseline. --reuse needs --baseline.
  *
+ * A build that exits nonzero with no failed job line never reached its jobs (it died spawning a tool, say):
+ * verify prints FAIL whatever the baseline holds, --baseline saves nothing, and a full run removes its
+ * verify-last-full.json, so no later run can match a crash as a key.
+ *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
  * never commit, so that is the unit's whole change). It takes its orchestrator's heavy lock shared
  * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's
@@ -76,7 +80,7 @@ import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testF
 import { changedScope, partialJobs, porcelainPaths, regeneratedBlockKeys, scopedJobs, type ChangedScope } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject } from "./lib/deps.ts";
 import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
-import { folderTestIndex } from "./lib/folder-tests.ts";
+import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
@@ -84,7 +88,7 @@ import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, reuseDecision, type LastFull } from "./lib/verify-reuse.ts";
-import { baselineLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_FULL = tmpPath("state", "verify-last-full.json");
@@ -183,6 +187,8 @@ type Run = {
   assertions: Map<string, string>;
   testFiles: Map<string, string>;
   locations: Map<ErrorKey, string[]>;
+  /** The build exited nonzero with no failed job line: it never reached its jobs ({@link buildCrashed}). */
+  crashed?: string;
 };
 
 function run(fast: boolean, baseline: boolean): Run {
@@ -203,9 +209,7 @@ function run(fast: boolean, baseline: boolean): Run {
   const label = "cheat-sheet-blocks --write";
   jobs.unshift({ label, ok: blocks.code === 0, lines: blocks.out.split("\n") });
   const result = summarize(jobs, buildOut, new Set(jobs.map((j) => j.label)));
-  if (build.code !== 0 && !jobs.slice(1).some((j) => !j.ok)) {
-    result.keys.push(`build | (failed) | exit ${build.code} with no failed job line; see ${LAST_LOG_REL}`);
-  }
+  if (buildCrashed(build.code, jobs.slice(1))) result.crashed = `the build exited ${build.code} with no failed job line: it never reached its jobs`;
   return result;
 }
 
@@ -254,12 +258,15 @@ function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => str
   };
 }
 
-/** The test files that list a folder (scripts/lib/folder-tests.ts), from one scan of every test file on the first lookup. */
-function folderTestsOf(): (dir: string) => string[] {
-  let index: Map<string, string[]> | undefined;
-  return (dir) => {
+/**
+ * The test files that list a folder, or with `recursive` only those whose listing recurses into it
+ * (scripts/lib/folder-tests.ts), from one scan of every test file on the first lookup.
+ */
+function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
+  let index: FolderTestIndex | undefined;
+  return (dir, recursive) => {
     index ??= folderTestIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), (test) => readFileSync(join(REPO_ROOT, test), "utf8"));
-    return index.get(dir) ?? [];
+    return (recursive ? index.recursive : index.folders).get(dir) ?? [];
   };
 }
 
@@ -383,6 +390,14 @@ function main(): void {
   const staleBlocks = [...regenerated].filter((k) => /\| [\w.-]+\.md: /.test(k)).length;
   const secs = `${Math.round((Date.now() - started) / 1000)}s`;
   const failedNote = failedJobs.length ? `failed jobs: ${failedJobs.join(", ")}` : "every job passed";
+
+  // A build that never reached its jobs is no key: a baseline that saved one would let a later run that crashed the same way pass.
+  if (whole.crashed) {
+    if (full) rmSync(LAST_FULL, { force: true });
+    console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
+    console.log(`  full log: ${LAST_LOG_REL}`);
+    process.exit(1);
+  }
 
   if (full) {
     if (startState!.dirty.some(outsideReusable)) rmSync(LAST_FULL, { force: true });
