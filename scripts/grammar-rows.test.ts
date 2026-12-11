@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
-import { badgeDrift, driftLines, helpText, parseArgs, USAGE } from "./grammar-rows.ts";
+import { badgeDrift, cli, driftLines, parseArgs } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -95,20 +95,20 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--check", "a", "--check", "b"]), { check: ["a", "b"] });
   });
 
-  it("prints the header comment on --help and -h, even after a bad argument, and exits 0", () => {
+  it("prints the spec's help on --help and -h, even after a bad argument, and exits 0", () => {
     for (const flag of ["--help", "-h"]) {
       const run = rows("--bogus", flag);
       assert.equal(run.status, 0, run.err);
-      assert.equal(run.out.trim(), helpText());
+      assert.equal(run.out.trim(), cli.help("grammar-rows").trim());
       for (const name of ["--check", "--page", "--lint", "--statuses", "--rulings", "--prose", "--render", "--write", "--help"]) assert.ok(run.out.includes(name), name);
       assert.match(run.out, /--rulings +the agent rulings ledger/);
     }
   });
 
-  it("exits 2 on an unknown argument, with one message line and the usage, and no stack", () => {
+  it("exits 2 on an unknown argument, with one line and no stack", () => {
     const run = rows("--bogus");
     assert.equal(run.status, 2);
-    assert.equal(run.err.trim(), `grammar-rows: unknown argument --bogus\n${USAGE}`);
+    assert.equal(run.err.trim(), "grammar-rows: unknown flag --bogus (see --help)");
     assert.doesNotMatch(run.err, /^\s+at /m);
   });
 
@@ -118,7 +118,7 @@ describe("grammar-rows arguments", () => {
       assert.equal(run.status, 2);
       assert.equal(
         run.err.trim(),
-        "grammar-rows: cheat-sheets/word-reach.md is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/",
+        "grammar-rows: cheat-sheets/word-reach.md is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/ (see --help)",
       );
     }
   });

@@ -1,55 +1,13 @@
 /**
- * The grammar tables' row tool (src/grammar/). The build runs `--rulings --check --render --prose` (the `grammar rows` job).
- *
- * A row names its page through its cite: `page.md#id`, the first cite being where the row sits. A page name below
- * selects the files with a row that cites that page.
- *
- * Run (with no flag, it runs `--check` on every file):
- *   npm run grammar-rows -- --check [FILE…]   check every row of the files src/grammar/index.ts lists (or only those
- *                                             named, by file or by a page their rows cite; a file from the repo root
- *                                             or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ
- *                                             pairs, cites, solver placeholders (src/grammar/check.ts)
- *   npm run grammar-rows -- --page PAGE        coverage: every construction id, rejection id, classification row and
- *                                             pair row whose anchor is on PAGE, and whether some row names it
- *
- *   npm run grammar-rows -- --lint [FILE…]     the grammar files (or those named) hold literals only (src/lint/grammar-literals.ts)
- *
- *   npm run grammar-rows -- --statuses         the rejection ids no row gives a status (`open` or `closed`) or states
- *                                             as a taught rule (`ruled`: a cited `allowed` row): a count, never a
- *                                             failure; the list goes to tmp/logs/grammar-rows-statuses.txt
- *
- *   npm run grammar-rows -- --rulings          the agent rulings ledger (src/grammar/agent-rulings.tsv): counts of the
- *                                             unreviewed ones, the list in the audit's reading order to a log, and a
- *                                             failure on a malformed line or an unknown target
- *   npm run grammar-rows -- --prose [PAGE…]   each prose sentence with an absolute (always, never, only, every, no)
- *                                             and its verdict (src/lint/grammar-absolutes.ts): backed by a row's cite,
- *                                             or a `prose.noise` or `prose.pending` entry; with no page, the pages a
- *                                             file judges (`prose.judged`). Fails on a sentence with no verdict on a
- *                                             judged page, and on a noise or pending quote the page no longer holds;
- *                                             on a page no file judges, counts only (of the sentences in cited
- *                                             sections). The list goes to tmp/logs/grammar-rows-prose.txt
- *
- *   npm run grammar-rows -- --render [PAGE…|FILE…]  each heading's generated block (src/grammar/render.ts), beside
- *                                             its agent summary on every grammar page a row cites (or only the pages
- *                                             named), and after them a trial heading's plain-words trait badge
- *                                             (src/grammar/trait-badge.ts): fails when a page's blocks or badges are
- *                                             stale; with --write, writes them.
- *                                             A grammar file (as --check names one, `hooks/joined.ts`) prints its
- *                                             rows' blocks instead, every anchor's, a meta page's too, then its word
- *                                             rules (which no page block shows); never written
- *
- * A name after a flag that takes none (`--render --write PAGE…`) is one more name of the last flag that takes names,
- * and a flag given twice adds to its names. A page given as a path must be the stage page its name finds
- * (`docs/grammar/intermediate/word-reach.md` or `intermediate/word-reach.md`); a cheat sheet's path is refused.
- * `--help` (or `-h`) prints this comment and exits 0, before any other argument is read.
- *
- * Prints a summary; a list past about 30 lines goes to tmp/logs/grammar-rows.txt. Exits 1 on a finding or an
- * unnamed coverage id, 2 on a bad argument.
+ * The grammar tables' row tool (src/grammar/): checks the rows, lints the grammar files, reports coverage, rejection
+ * statuses, the agent rulings ledger and prose verdicts, and renders each heading's generated block. The build runs it
+ * as the `grammar rows` job. Its modes combine in one run; the spec below says what each reads and when it fails.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { checkGrammarFiles, citesIn, coverage, pairId, rejectionStatuses, splitAnchor, type CoverageItem, type CoverageRegistries, type Finding } from "../src/grammar/check.js";
 import { REJECTION_IDS } from "../src/grammar/ids.generated.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
@@ -78,45 +36,83 @@ const PROSE_LOG = ["grammar-rows-prose.txt"] as const;
 
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 
-export const USAGE = [
-  "usage: npm run grammar-rows -- [--check [FILE…]] [--page PAGE] [--lint [FILE…]] [--statuses] [--rulings] [--prose [PAGE…]] [--render [PAGE…|FILE…] [--write]]",
-  "  each flag's meaning: npm run grammar-rows -- --help",
-].join("\n");
+const cli = defineCli({
+  summary:
+    "The grammar tables' row tool (src/grammar/). A row names its page through its cite: `page.md#id`, the first cite\n" +
+    "being where the row sits; a page name selects the files with a row that cites that page. With no flag it runs\n" +
+    "--check on every file. Flags combine (the build runs --rulings --check --render --prose). A name after a flag that\n" +
+    "takes none (`--render --write PAGE…`) is one more name of the last flag that takes names, and a flag given twice\n" +
+    "adds to its names. A page given as a path must be the stage page its name finds (`docs/grammar/intermediate/word-reach.md`\n" +
+    "or `intermediate/word-reach.md`); a cheat sheet's path is refused. Prints a summary; a list past about 30 lines goes\n" +
+    "to tmp/logs/grammar-rows.txt.",
+  flags: {
+    check: {
+      type: "string",
+      value: "FILE",
+      gathers: true,
+      help:
+        "check every row of the files src/grammar/index.ts lists (or only those named, by file or by a page their rows\n" +
+        "cite; a file from the repo root or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ pairs, cites,\n" +
+        "solver placeholders (src/grammar/check.ts)",
+    },
+    page: {
+      type: "string",
+      value: "PAGE",
+      help: "coverage: every construction id, rejection id, classification row and pair row whose anchor is on PAGE, and\nwhether some row names it",
+    },
+    lint: { type: "string", value: "FILE", gathers: true, help: "the grammar files (or those named) hold literals only (src/lint/grammar-literals.ts)" },
+    statuses: {
+      type: "boolean",
+      help:
+        "the rejection ids no row gives a status (`open` or `closed`) or states as a taught rule (`ruled`: a cited\n" +
+        "`allowed` row): a count, never a failure; the list goes to tmp/logs/grammar-rows-statuses.txt",
+    },
+    rulings: {
+      type: "boolean",
+      help:
+        "the agent rulings ledger (src/grammar/agent-rulings.tsv): counts of the unreviewed ones, the list in the audit's\n" +
+        "reading order to a log, and a failure on a malformed line or an unknown target",
+    },
+    prose: {
+      type: "string",
+      value: "PAGE",
+      gathers: true,
+      help:
+        "each prose sentence with an absolute (always, never, only, every, no) and its verdict (src/lint/grammar-absolutes.ts):\n" +
+        "backed by a row's cite, or a `prose.noise` or `prose.pending` entry; with no page, the pages a file judges\n" +
+        "(`prose.judged`). Fails on a sentence with no verdict on a judged page, and on a noise or pending quote the page\n" +
+        "no longer holds; on a page no file judges, counts only (of the sentences in cited sections). The list goes to\n" +
+        "tmp/logs/grammar-rows-prose.txt",
+    },
+    render: {
+      type: "string",
+      value: "PAGE|FILE",
+      gathers: true,
+      help:
+        "each heading's generated block (src/grammar/render.ts), beside its agent summary on every grammar page a row cites\n" +
+        "(or only the pages named), and after them a trial heading's plain-words trait badge (src/grammar/trait-badge.ts):\n" +
+        "fails when a page's blocks or badges are stale. A grammar file (as --check names one, `hooks/joined.ts`) prints its\n" +
+        "rows' blocks instead, every anchor's, a meta page's too, then its word rules (which no page block shows); never written",
+    },
+    write: { type: "boolean", help: "with --render: write the stale blocks and badges of the pages (never a grammar file)" },
+  },
+  exits: { 0: "no finding", 1: ["a finding", "a coverage id no row names"] },
+});
 
-/** A bad argument: `main` prints its message (and the usage, when `usage`) to stderr and exits 2, with no stack. */
-export class ArgError extends Error {
-  constructor(
-    message: string,
-    readonly usage = true,
-  ) {
-    super(message);
-  }
-}
+/** A bad argument found after the command line is read: `main` refuses it in one line, with exit 2. */
+export class ArgError extends Error {}
 
-export type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true; help?: true };
+export type Args = { check?: string[]; page?: string; lint?: string[]; render?: string[]; write?: true; statuses?: true; prose?: string[]; rulings?: true };
 
-type ListFlag = "check" | "render" | "prose" | "lint";
-
-/** The flags and their names, by the rules in this file's header comment. */
+/** The flags and their names, by the spec's rules; a bad argument throws a `CliRefusal` or an `ArgError`. */
 export function parseArgs(argv: string[]): Args {
-  if (argv.includes("--help") || argv.includes("-h")) return { help: true };
+  const { flags } = cli.read(argv);
   const args: Args = {};
-  let last: ListFlag | undefined;
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]!;
-    if (a === "--check" || a === "--render" || a === "--prose" || a === "--lint") {
-      last = a.slice(2) as ListFlag;
-      args[last] ??= [];
-    } else if (a === "--page") {
-      const value = argv[++i];
-      if (!value) throw new ArgError(`${a} takes a page (join-relations.md)`);
-      args.page = value;
-    } else if (a === "--write") args.write = true;
-    else if (a === "--statuses") args.statuses = true;
-    else if (a === "--rulings") args.rulings = true;
-    else if (last && !a.startsWith("--")) args[last]!.push(a);
-    else throw new ArgError(`unknown argument ${a}`);
-  }
+  for (const name of ["check", "lint", "prose", "render"] as const) if (flags[name]) args[name] = flags[name];
+  if (flags.page !== undefined) args.page = flags.page;
+  if (flags.write) args.write = true;
+  if (flags.statuses) args.statuses = true;
+  if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   if (!args.check && !args.page && !args.lint && !args.render && !args.statuses && !args.prose && !args.rulings) args.check = [];
   return args;
@@ -131,11 +127,11 @@ function pageName(arg: string): string {
   const name = arg.split("/").pop()!;
   const path = name ? grammarPath(name) : undefined;
   if (!arg.includes("/")) {
-    if (!path) throw new ArgError(`not a grammar page: ${arg}`, false);
+    if (!path) throw new ArgError(`not a grammar page: ${arg}`);
     return name;
   }
   if (path && (resolve(REPO_ROOT, arg) === path || resolve(GRAMMAR_DIR, arg) === path)) return name;
-  throw new ArgError(`${arg} is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/`, false);
+  throw new ArgError(`${arg} is not a grammar stage page; give a page name (word-reach.md) or its path under docs/grammar/<band>/`);
 }
 
 /** Print up to MAX_PRINTED lines; past that, write them all to the log and print where. */
@@ -162,7 +158,7 @@ function selectFiles(names: string[]): GrammarFile[] {
   if (names.length === 0) return [...GRAMMAR_FILES];
   const named = (f: GrammarFile, n: string) => f.file === grammarFilePath(n) || citedPages(f).has(n.split("/").pop()!);
   const unknown = names.filter((n) => !GRAMMAR_FILES.some((f) => named(f, n)));
-  if (unknown.length) throw new ArgError(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`, false);
+  if (unknown.length) throw new ArgError(`no file in src/grammar/index.ts is, or has a row citing, ${unknown.join(", ")}`);
   return GRAMMAR_FILES.filter((f) => names.some((n) => named(f, n)));
 }
 
@@ -370,7 +366,7 @@ function runRender(args: string[], write: boolean): boolean {
   const inventory = loadInventory();
   const fileOf = (a: string) => GRAMMAR_FILES.find((f) => f.file === grammarFilePath(a));
   const files = args.filter(fileOf);
-  if (files.length && write) throw new ArgError(`--render --write takes pages, not grammar files (${files.join(", ")}); name the pages their rows cite`, false);
+  if (files.length && write) throw new ArgError(`--render --write takes pages, not grammar files (${files.join(", ")}); name the pages their rows cite`);
   for (const a of files) printFileBlocks(fileOf(a)!, inventory);
   const pages = args.filter((a) => !fileOf(a));
   if (files.length && !pages.length) return true;
@@ -445,28 +441,17 @@ function printFileBlocks(file: GrammarFile, inventory: Inventory): void {
   console.log(out.join("\n"));
 }
 
-/** The help: this file's header comment, without its comment marks. */
-export function helpText(): string {
-  return readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd();
-}
-
 function main(): void {
   try {
     run(process.argv.slice(2));
   } catch (e) {
-    if (!(e instanceof ArgError)) throw e;
-    console.error(`grammar-rows: ${e.message}`);
-    if (e.usage) console.error(USAGE);
-    process.exitCode = 2;
+    if (e instanceof ArgError || e instanceof CliRefusal) cli.refuse(e.message);
+    throw e;
   }
 }
 
 function run(argv: string[]): void {
   const args = parseArgs(argv);
-  if (args.help) {
-    console.log(helpText());
-    return;
-  }
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
@@ -477,5 +462,7 @@ function run(argv: string[]): void {
   if (args.render) ok = runRender(args.render, args.write === true) && ok;
   process.exitCode = ok ? 0 : 1;
 }
+
+export { cli };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();
