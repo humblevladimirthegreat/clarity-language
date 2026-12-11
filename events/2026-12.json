@@ -10375,5 +10375,77 @@
       "id": "cli-spec-lint",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T21:18:28.169Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-lint",
+      "kind": "here-landing",
+      "step": "merged"
+    },
+    "seq": 584,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:18:28.220Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T21:18:28.212Z",
+      "id": "cli-spec-lint",
+      "kind": "here-landing-begun",
+      "main": "401beaf1ba2c8af3f0ca9710269a15eb534e8f83",
+      "step": "pushed",
+      "tip": "7c4f522903fe3b6317e1f8d3fc074d74efb45cf2"
+    },
+    "seq": 585,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:18:28.555Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-lint",
+      "kind": "here-landing",
+      "step": "pushed"
+    },
+    "seq": 586,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:18:28.735Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-lint",
+      "kind": "here-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 587,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T21:18:28.753Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-lint",
+      "kind": "here-ended"
+    },
+    "seq": 588,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
   }
 ]
