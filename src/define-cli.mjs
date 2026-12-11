@@ -25,10 +25,13 @@ function checkSpec(spec, where, nested) {
       if (shorts.has(flag.short)) throw new Error(`defineCli: ${where} uses -${flag.short} twice (-h is --help)`);
       shorts.add(flag.short);
     }
-    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value || flag.bare !== undefined || flag.more)) {
-      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check, choices, bare or more`);
+    if (flag.type === "boolean" && (flag.path || flag.check || flag.choices || flag.value || flag.bare !== undefined || flag.more || flag.gathers)) {
+      throw new Error(`defineCli: ${where} --${name} is boolean, so it takes no value, path, check, choices, bare, more or gathers`);
     }
     if (flag.bare !== undefined && flag.more) throw new Error(`defineCli: ${where} --${name} has both bare and more`);
+    if (flag.gathers && (flag.bare !== undefined || flag.more || flag.multiple || flag.default !== undefined)) {
+      throw new Error(`defineCli: ${where} --${name} gathers, so it takes no bare, more, multiple or default`);
+    }
   }
   const args = spec.args ?? [];
   args.forEach((arg, i) => {
@@ -61,7 +64,7 @@ function argLabel(arg) {
 
 function flagLabel(name, flag) {
   const value = flag.value ?? "VALUE";
-  const shape = flag.type !== "string" ? "" : flag.bare !== undefined ? `[=${value}]` : ` ${value}${flag.more ? "…" : ""}`;
+  const shape = flag.type !== "string" ? "" : flag.gathers ? ` [${value}…]` : flag.bare !== undefined ? `[=${value}]` : ` ${value}${flag.more ? "…" : ""}`;
   const long = `--${name}${shape}`;
   return flag.short ? `-${flag.short}, ${long}` : `    ${long}`;
 }
@@ -71,6 +74,7 @@ function notes(what) {
   const out = [];
   if (what.choices) out.push(`one of ${what.choices.join(", ")}`);
   if (what.bare !== undefined) out.push(`alone: ${what.bare}`);
+  if (what.gathers) out.push("takes each word after it, up to the next such flag; may repeat");
   if (what.multiple) out.push("may repeat");
   if (what.path) out.push("a path from where you ran npm");
   const fallback = what.default;
@@ -173,8 +177,8 @@ function parseLeaf(spec, argv, base) {
   const declared = spec.flags ?? {};
   const options = { help: { type: "boolean", short: "h" } };
   for (const [name, flag] of Object.entries(declared)) {
-    // A flag with a bare value is a boolean to parseArgs, so it never takes the next word; `--x=v` still gives v.
-    options[name] = { type: flag.bare === undefined ? flag.type : "boolean", ...(flag.short ? { short: flag.short } : {}) };
+    // A flag with a bare value, or one that gathers, is a boolean to parseArgs, so it never takes the next word; `--x=v` still gives v.
+    options[name] = { type: flag.bare === undefined && !flag.gathers ? flag.type : "boolean", ...(flag.short ? { short: flag.short } : {}) };
   }
   const { tokens } = parseArgs({ args: [...argv], options, strict: false, allowPositionals: true, tokens: true });
   const help = tokens.find((token) => token.kind === "option" && token.name === "help");
@@ -188,10 +192,16 @@ function parseLeaf(spec, argv, base) {
   const positionals = [];
   /** The last flag given, while it has `more` and the words since it are all its own. */
   let open;
+  /** The last flag given that gathers: each word that no flag takes is one of its values. */
+  let gathering;
+  const gather = (at, value) => at.value.push(at.flag.path ? resolve(base, checked(at.flag, at.label, value)) : checked(at.flag, at.label, value));
   for (const token of tokens) {
     if (token.kind === "positional") {
       if (open?.flag.more(token.value)) open.value.push(checked(open.flag, open.label, token.value));
-      else {
+      else if (gathering) {
+        open = undefined;
+        gather(gathering, token.value);
+      } else {
         open = undefined;
         positionals.push(token.value);
       }
@@ -205,6 +215,14 @@ function parseLeaf(spec, argv, base) {
     let value = true;
     if (flag.type === "boolean") {
       if (token.inlineValue) throw new CliRefusal(`${label} takes no value, not "${token.value}"`);
+    } else if (flag.gathers) {
+      // Given again, it adds to its values; `--x=v` gives v as its first.
+      flags[token.name] ??= [];
+      gathering = { flag, label, value: flags[token.name] };
+      if (token.inlineValue) gather(gathering, token.value);
+      seen.add(token.name);
+      given.push({ name: token.name, value: flags[token.name] });
+      continue;
     } else if (flag.bare !== undefined) {
       value = token.inlineValue ? checked(flag, label, token.value) : flag.bare;
     } else {

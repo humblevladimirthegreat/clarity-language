@@ -278,6 +278,45 @@ describe("defineCli bare values, multi-word flags and order", () => {
   });
 });
 
+describe("defineCli flags that gather", () => {
+  const spec = {
+    summary: "x",
+    flags: {
+      check: { type: "string", value: "FILE", gathers: true, help: "check these files" },
+      render: { type: "string", value: "PAGE", gathers: true, check: (v: string) => v.endsWith(".md") || "a page", help: "render these pages" },
+      write: { type: "boolean", help: "write" },
+      page: { type: "string", value: "PAGE", help: "one page" },
+    },
+  } as const satisfies CliSpec;
+
+  it("gives each word to the last flag that gathers, past flags that do not, adding to a flag given again", () => {
+    const { result } = run(spec, ["--check", "a.ts", "--render", "--write", "x.md", "--page", "p.md", "y.md", "--check=b.ts", "c.ts"]);
+    assert.deepEqual(result?.flags.check, ["a.ts", "b.ts", "c.ts"]);
+    assert.deepEqual(result?.flags.render, ["x.md", "y.md"]);
+    assert.equal(result?.flags.page, "p.md");
+    assert.equal(result?.flags.write, true);
+    assert.deepEqual(
+      result?.given.map((g) => g.name),
+      ["check", "render", "write", "page", "check"],
+    );
+  });
+
+  it("is an empty list alone and undefined when not given; a word before any such flag is refused", () => {
+    const { result } = run(spec, ["--render"]);
+    assert.deepEqual(result?.flags.render, []);
+    assert.equal(result?.flags.check, undefined);
+    assert.match(run(spec, ["a.ts", "--check"]).err, /unexpected argument "a.ts"/);
+    assert.match(run(spec, ["--render", "x.ts"]).err, /--render wants a page, not "x.ts"/);
+  });
+
+  it("shows its words as optional in help and refuses gathers with bare, more, multiple, default or boolean", () => {
+    assert.match(run(spec, ["-h"]).out, /--check \[FILE…\] +check these files \(takes each word after it/);
+    assert.equal((JSON.parse(run(spec, ["--help=json"]).out) as { flags: { check: { gathers?: boolean } } }).flags.check.gathers, true);
+    assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "string", gathers: true, multiple: true, help: "a" } } }), /gathers/);
+    assert.throws(() => defineCli({ summary: "x", flags: { a: { type: "boolean", gathers: true, help: "a" } } }), /is boolean/);
+  });
+});
+
 describe("defineCli read and refuse", () => {
   it("read throws a bad argument as a CliRefusal with its bare message, naming a subcommand", () => {
     const cli = defineCli(DEMO);
