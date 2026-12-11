@@ -8,7 +8,7 @@
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
 import { type Stage, storyStage } from "../lib/story-stage.ts";
 import type { PostAction } from "./post-action.ts";
-import type { CardRow } from "./stage-view.ts";
+import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 
 // ---- The API's shapes ----
 
@@ -78,9 +78,9 @@ export function cloudStep(record: CloudView): Stage {
 export function cloudRows(record: CloudView): CardRow[] {
   const stop = effectiveStop(record);
   const rows: CardRow[] = [];
-  if (stop !== null) rows.push(["stop", { text: stop, tone: "bad" }]);
+  if (stop !== null) rows.push(stopRow(stop));
   if (record.held) {
-    rows.push(["held for", { text: `${record.held.by.join(", ")} (${record.held.why})`, tone: "warn" }]);
+    rows.push(heldRow(record.held.by, record.held.why));
     rows.push(["since", { text: when(record.held.since) }]);
   }
   if (record.url !== null) rows.push(["session", { text: record.url, link: true }]);

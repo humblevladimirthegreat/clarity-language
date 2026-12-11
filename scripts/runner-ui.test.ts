@@ -1116,9 +1116,9 @@ describe("runner-ui page", () => {
     const rows = cloudRows(held);
     assert.deepEqual(
       rows.map(([name]) => name),
-      ["held for", "since", "watcher"],
+      ["held", "since", "watcher"],
     );
-    assert.equal(rows.find(([name]) => name === "held for")?.[1].text, "sib (same epic as sib)");
+    assert.equal(rows.find(([name]) => name === "held")?.[1].text, "for sib: same epic as sib", "as a slot's held row");
     assert.ok(cloudRows(fired).some(([name, value]) => name === "session" && value.link && value.text === fired.url));
     assert.equal(cloudCardAction(held), "cancel");
     assert.equal(cloudCardAction({ ...held, stop: "the fire failed" }), "again");

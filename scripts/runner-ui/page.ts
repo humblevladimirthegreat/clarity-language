@@ -13,11 +13,12 @@
 import { Marked } from "marked";
 import { cancelAction, type CloudAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudView, when } from "./cloud-view.ts";
 import { buildHerePrompt, buildHereShown, hereRows, hereStage, type HereView, releaseAction } from "./here-view.ts";
+import type { CardRow, CardText } from "./card-row.ts";
 import { liveStories, type LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { areasMark, globalMark, reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardRow, type CardText, statusCell, stopText, storyCardView, storyFactRows, unitsText } from "./stage-view.ts";
+import { epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, stopText, storyCardView, storyFactRows, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { Stage } from "../lib/story-stage.ts";
 import { type LiveSession, liveHead, turnLine } from "./live-log-view.ts";

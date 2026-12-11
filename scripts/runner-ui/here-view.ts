@@ -9,7 +9,7 @@ import type { HereView } from "../lib/runner-api.ts";
 import { phaseWord, type Stage } from "../lib/story-stage.ts";
 import { when } from "./cloud-view.ts";
 import type { PostAction } from "./post-action.ts";
-import type { CardRow } from "./stage-view.ts";
+import { type CardRow, stopRow } from "./card-row.ts";
 
 /** A claimed story (`/api/status`'s `here`): the API's (scripts/lib/runner-api.ts). */
 export type { HereView };
@@ -66,7 +66,7 @@ export function hereRows(view: HereView, now: Date): CardRow[] {
   if (view.forced) rows.push(["forced", { text: `beside ${view.forced.by.join(", ")} (${view.forced.why})`, tone: "warn" }]);
   if (view.stopped !== undefined) rows.push(["stopped", { text: when(view.stopped), tone: "bad" }]);
   if (view.landing !== undefined) rows.push(["landing", { text: view.landing }]);
-  if (view.stop !== undefined) rows.push(["stop", { text: view.stop, tone: "bad" }]);
+  if (view.stop !== undefined) rows.push(stopRow(view.stop));
   return rows;
 }
 

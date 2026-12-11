@@ -6,6 +6,7 @@
 
 import { calculatedPoints, formatPoints } from "../lib/calculated-points.ts";
 import { type RunStep, slotStage, type Stage } from "../lib/story-stage.ts";
+import { type CardRow, heldRow, stopRow } from "./card-row.ts";
 import type { CloudState } from "./cloud-view.ts";
 import { backlogWhere, type LiveStory } from "./live-stories.ts";
 
@@ -69,15 +70,6 @@ export function doneText(done: { hold: number; total: number }): string {
   return `${done.hold} / ${done.total} hold`;
 }
 
-/**
- * A card row's value, on every card: its text, the class it shows in (`running` green, `warn` orange, `bad` red, `muted`
- * grey), if any, and whether it is a link (a cloud session's).
- */
-export type CardText = { text: string; tone?: "muted" | "warn" | "bad" | "running"; link?: true };
-
-/** A card row: its name and its value. */
-export type CardRow = [string, CardText];
-
 /** A story card: the stage its badge shows (word, tone and hover title), then its own rows. */
 export type StoryCardView = { stage: Stage; rows: CardRow[] };
 
@@ -90,8 +82,8 @@ export type StoryCardView = { stage: Stage; rows: CardRow[] };
 export function storyCardView(slot: CardSlot, idle: boolean, running: boolean): StoryCardView {
   const rows: CardRow[] = [];
   if (slot.park) rows.push(["park", { text: parkText(slot.park), tone: "warn" }]);
-  if (slot.stop) rows.push(["stop", { text: stopText(slot.stop), tone: "bad" }]);
-  if (slot.held) rows.push(["held", { text: `for ${slot.held.by}: ${slot.held.paths.join(", ")}`, tone: "warn" }]);
+  if (slot.stop) rows.push(stopRow(stopText(slot.stop)));
+  if (slot.held) rows.push(heldRow([slot.held.by], slot.held.paths.join(", ")));
   return { stage: slotStage(slot, idle, running), rows };
 }
 
