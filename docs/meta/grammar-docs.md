@@ -184,6 +184,11 @@ When a test fails, peel or move by heading ([how to apply](learning-levels.md#ho
 4. Inside each stage: **concept → English job → Ageben shape → one consequence → 1–3 examples → (optional contrast) → full table if needed**. Cue in the same block or in the **Cue** column, not as the lead. Inside **Beginner**, H3 order is **dependency order for this page’s job** ([Beginner stage shape](#beginner-stage-shape)), not inventory order. On clause pages that is building a clause; citation notes are last (or already taught on [word-endings.md](/word-endings)). Later stages: [Intermediate and Advanced stage shape](#later-stage-shape). [Explain before you slogan](doc-style.md#explain-before-you-slogan).
 5. Optional **See also** at the end — a few precise related forms only; no long link walls in the lead (and no lead preview of later peers — [teach now; don’t preview later](#teach-now-dont-preview-later)).
 
+**Page front matter.** <a id="page-front-matter"></a> A grammar page's YAML front matter holds `band` and two editor keys, which the site build drops from the page data it ships, so no learner sees them. Code reads all three with the `yaml` library (`src/lint/page-front-matter.ts`), the way VitePress reads them.
+
+- `checkpoint`: the page's checkpoint allowlist entry, with `path`, `status`, `setting`, `introduces` and `notes`; [the allowlist](procedures/drill-generation.md#allowlist) says what each holds.
+- `movedFrom`: a list of what now lands on this page. Each entry has `from`, the retired route (`/coordination.html` for a retired page, `/causation.html#intermediate` for a retired fragment), and, for a fragment, `to`, the id it lands on, or no `to` for the page top. A retired page's entry may carry a `note`. `npm run move-heading`, `npm run peel-headings` and `npm run peel-band` write the entries, and [site redirects](site-redirects.md) says what the build makes of them.
+
 Front matter that orients (psychological purpose / limits / benefit tour — [purpose.md](../grammar/purpose.md); grammar design / how to learn — [introduction.md](../grammar/introduction.md)) is not a learning stage; its wording rules are in [orientation-style.md](orientation-style.md). Reading order lives in the path / sidebar — not repeated as Prerequisites.
 
 ## Teach in this order
