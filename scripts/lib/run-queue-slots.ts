@@ -13,6 +13,7 @@ import type { Life } from "./run-queue-life.ts";
 import { formatSettings, parseSettings, storyStanding, type RunnerSettings } from "./run-queue-settings.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
+import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 
 // ── Hubs ──
 
@@ -71,13 +72,13 @@ export const MERGE_SAFE_PATHS: readonly string[] = ["AGENTS.md", "scripts/lib/te
 
 /**
  * The paths two runs may both change: `MERGE_SAFE_PATHS`, then each pattern that `.gitattributes` text `attributes`
- * gives `merge=union`, as a `globMatch` pattern (a pattern with no `/` matches the file name in any folder).
+ * gives `merge=union` or one of the repo's own merge drivers (`REPO_DRIVERS`), as a `globMatch` pattern (a pattern
+ * with no `/` matches the file name in any folder).
  */
 export function mergeSafePatterns(attributes: string): string[] {
   const out = [...MERGE_SAFE_PATHS];
-  for (const line of attributes.split("\n")) {
-    const [pattern, ...attrs] = line.trim().split(/\s+/);
-    if (!pattern || pattern.startsWith("#") || !attrs.includes("merge=union")) continue;
+  for (const { pattern, merge } of mergeAttributes(attributes)) {
+    if (merge !== "union" && !REPO_DRIVERS.has(merge)) continue;
     out.push(pattern.includes("/") ? pattern.replace(/^\//, "") : `**/${pattern}`);
   }
   return out;

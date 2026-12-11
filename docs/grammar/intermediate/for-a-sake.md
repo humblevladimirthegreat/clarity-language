@@ -1,10 +1,27 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a monastery
+  introduces: >-
+    Motive **`tho`** + time horizon; which ending table; attachment sites; whose stake
+  notes: >-
+    Top up the existing checkpoint: its contrary **`uom`** item moved off with the H3 to `contrary-to.md` (dropped
+    there: no setting yet), so it is short of Ageben → English items, and Review lost *sleep* and PLAN, so check the
+    review count. Contrary to a stance is Intermediate on `contrary-to.md`, after this sitting. Prescription **`the`**
+    is Beginner on `ought-for-a-sake.md`. Sake bars are Intermediate on `bars.md`
+movedFrom:
+  - from: /prescription.html
+    note: Public URL after renaming prescription.md to for-a-sake.md.
+  - from: /sakes.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #doing-it-for-a-sake: 1 grammar row cite (src/grammar/)
 - #motive-tho-time-horizon: 4 construction homes, 7 grammar row cites (src/grammar/)

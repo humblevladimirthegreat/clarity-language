@@ -1,8 +1,17 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a card table
+  introduces: "**MIRATIVE**"
+  notes: >-
+    Recycle = all Beginner + earlier Intermediate including knowing Intermediate (channels, holder)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #mirative: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)

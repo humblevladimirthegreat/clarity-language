@@ -1,8 +1,31 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a dam control room
+  introduces: >-
+    **`ahu`** *because* / **`ewu`** *iff*; asserted necessary **`thebem thahum`**; *unless* **`thohem blurl`**; *even
+    if*
+  notes: >-
+    Fault endings are Beginner on `fault.md`. CAUSE is Intermediate on `cause.md`. Recycle Beginner *if* / *only if*,
+    following-sentence **`blarl`**, and `/h/` vs `/ɡ/`
+movedFrom:
+  - from: /iff-fault.html
+    note: Public URL after renaming iff-fault.md to because-and-iff.md.
+  - from: /causation.html#intermediate
+  - from: /because-and-iff.html#only-because
+    to: choosing-a-hinge
+  - from: /because-and-iff.html#because
+    to: choosing-a-hinge
+  - from: /because-and-iff.html#hinges
+    to: choosing-a-hinge
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
 - #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 14 grammar row cites (src/grammar/)

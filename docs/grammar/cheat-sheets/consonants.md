@@ -1,12 +1,18 @@
 ---
 pageClass: cheat-sheet
 outline: false
+movedFrom:
+  - from: /exceptions-cheatsheet.html
+    note: Public URL after moving exceptions-cheatsheet.md into cheat-sheets/, then folding Exceptions into consonants.md.
+  - from: /cheat-sheets/exceptions.html
+    note: Public URL after folding the Exceptions cheat sheet into consonants.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - #role-letters: a table headed Letter gives each role letter in a code span and its job, wording before a colon, for flashcard letter lines (src/flashcards-letters.ts)
 - tables: each table is a paradigm block whose rows hold code-span forms, italic English and section links, for the English helper (src/english-helper/load.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- cheat-sheets/consonants.md
 -->
 

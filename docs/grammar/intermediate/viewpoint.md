@@ -1,10 +1,28 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a harbor
+  introduces: >-
+    A side of a facing person **`DIR th ANCHOR`**; bare arrow roots = compass; gravity **`abuho`/`oduho`**;
+    name/listener anchor; landmark facing
+  notes: >-
+    Prefer `…thazawan` over silent speaker default. **`awa`/`uwe`** only when testing role-anchor. Include at least
+    one bare cardinal and one gravity item
+movedFrom:
+  - from: /roles.html#intermediate
+  - from: /viewpoint.html#viewpoint-laterals
+    to: a-side-of-a-facing-person
+  - from: /viewpoint.html#arrow-rose-compass-vs-face
+    to: the-eight-arrow-roots
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 3 grammar row cites (src/grammar/)

@@ -1,8 +1,30 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a magic show
+  introduces: "**RESIDUE** / **FORMER**"
+  notes: >-
+    Top up the existing checkpoint: its channel-bar items moved off with the H3 to `bars.md`, and its
+    channels-after-**`uom`** items with the H3 to `contrary-to.md` (both dropped: the setting did not fit), so it is
+    short of English → Ageben, Ageben → English, and decision items, and Review lost *Ahelan* and *walk*. Channels
+    after **`uom`** are Intermediate on `contrary-to.md`. Channel bars are Intermediate on `bars.md`, after this
+    sitting. already / still / not yet / no longer are Beginner on `already-still-yet.md`. Recycle = all Beginner +
+    earlier Intermediate including knowing Intermediate (channels, holder). MIRATIVE is Intermediate on `mirative.md`.
+    NOTIONAL is Intermediate on `notional.md`
+movedFrom:
+  - from: /notional-standing.html
+    note: Public URL after renaming notional-standing.md to residue-and-former.md.
+  - from: /residue-and-former.html#intermediate
+  - from: /residue-and-former.html#residue-and-former-climate
+    to: residue
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
 - #residue: 1 overlay row, 1 interpreter class, 1 frame key, 7 grammar row cites (src/grammar/)

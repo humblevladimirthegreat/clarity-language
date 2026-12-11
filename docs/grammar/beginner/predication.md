@@ -1,8 +1,22 @@
 ---
 band: beginner
+checkpoint:
+  path: 9
+  status: exists
+  setting: a passport office
+  introduces: >-
+    Classification `z… g…` vs kind *noun* `zodozel`; identity **`gorel` + `/b/`**
+  notes: >-
+    No general *to-be* `/v/`. Prefer house names + **IDENTITY**; page-example roots (`azawdavraga` / `uzuda`) OK if
+    already taught in this stage
+movedFrom:
+  - from: /predication.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #property-is-adj: 1 rejection, 4 grammar row cites (src/grammar/)
 - #classification: 2 grammar row cites (src/grammar/)

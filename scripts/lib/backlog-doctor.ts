@@ -22,13 +22,15 @@ import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
+import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
  * worktree or branch (and the branch with the one epic folder), a journal entry with git, a park's answers with its file's **User decision** lines, a
- * story in the cloud with its branch on `origin` or with its watcher, and the store with its backup.
+ * story in the cloud with its branch on `origin` or with its watcher, the store with its backup, and each merge driver
+ * `.gitattributes` names with git's config.
  */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "backup";
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "backup" | "merge-driver";
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
@@ -305,6 +307,23 @@ function backedEvent(root: string, git?: SnapshotGit): number | null {
   return events === null ? null : (events.at(-1)?.seq ?? 0);
 }
 
+/**
+ * Each merge driver `.gitattributes` names that git's config lacks (`merge.<name>.driver`): without it git merges the
+ * file as text without a word, so a run's rebase may conflict where the driver would have merged clean.
+ */
+function mergeDrivers(ctx: Ctx): DoctorLine[] {
+  const attributes = ctx.deps.read(join(ctx.root, ".gitattributes"));
+  if (attributes === null) return [];
+  const out: DoctorLine[] = [];
+  for (const name of gitAttributeDrivers(attributes)) {
+    const set = ctx.deps.git(ctx.root, "config", "--get", `merge.${name}.driver`);
+    if (set.ok && set.out) continue;
+    const fix = REPO_DRIVERS.has(name) ? "node scripts/merge-drivers/install.mjs" : `git config merge.${name}.driver '<command> %O %A %B'`;
+    out.push({ check: "merge-driver", subject: name, problem: `.gitattributes names merge driver ${name}, which git's config does not define, so git merges its files as text`, fix, severity: "stop" });
+  }
+  return out;
+}
+
 /** The deps of the checkout at `root`: its git, its files, its store, its watchers and landings, and its backup. */
 export function doctorDeps(root: Checkout): DoctorDeps {
   const read = (path: string): string | null => {
@@ -329,7 +348,7 @@ export function doctorDeps(root: Checkout): DoctorDeps {
 
 /**
  * Every mismatch between the store of the checkout at `root` and its files and git, story by story in id order, then
- * each epic's park, each watcher of a story not in the cloud, and the backup; empty on a clean backlog. A deps field
+ * each epic's park, each watcher of a story not in the cloud, the backup, and the merge drivers; empty on a clean backlog. A deps field
  * not given is the checkout's own (`doctorDeps`).
  */
 export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
@@ -362,6 +381,7 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
     out.push({ check: "watcher", subject: w.id, problem: `a watcher (pid ${w.pid}) is alive for ${w.id}, which is not in the cloud`, fix: `kill ${w.pid}`, severity: "note" });
   }
   out.push(...backupDistance(ctx));
+  out.push(...mergeDrivers(ctx));
   return out;
 }
 

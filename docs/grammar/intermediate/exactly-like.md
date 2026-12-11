@@ -1,8 +1,16 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a copy shop
+  introduces: exactly like **`hewel` / `gewel`**
+  notes: Likeness **-m** is Beginner on `relations.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #exactly-like: 3 overlay rows, 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- exactly-like.md

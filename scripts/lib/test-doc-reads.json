@@ -304,7 +304,7 @@
     "reads": []
   },
   "scripts/lib/backlog-doctor.test.ts": {
-    "hash": "56bdc43e5c86",
+    "hash": "120fb05e9537",
     "reads": []
   },
   "scripts/lib/backlog-epic-move.test.ts": {
@@ -928,7 +928,7 @@
     "reads": []
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "a7eab2026e9d",
+    "hash": "eb696290f682",
     "reads": []
   },
   "scripts/lib/main-commit.test.ts": {
@@ -1016,7 +1016,7 @@
     "reads": []
   },
   "scripts/lib/move-heading.test.ts": {
-    "hash": "2989acb95f2a",
+    "hash": "260bdb8b0465",
     "reads": []
   },
   "scripts/lib/node-modules-sync.test.ts": {
@@ -1036,11 +1036,11 @@
     "reads": []
   },
   "scripts/lib/peel-band.test.ts": {
-    "hash": "ce1f1c3a15ce",
+    "hash": "b9205b94714b",
     "reads": []
   },
   "scripts/lib/peel-headings.test.ts": {
-    "hash": "109de19e1cb0",
+    "hash": "4763e93ccadd",
     "reads": []
   },
   "scripts/lib/phase-gate.test.ts": {
@@ -1159,7 +1159,7 @@
     "reads": []
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "c6479ea0e81a",
+    "hash": "b49240eb0d98",
     "reads": []
   },
   "scripts/lib/run-queue-standing.test.ts": {
@@ -1263,8 +1263,10 @@
     "reads": []
   },
   "scripts/lib/site-redirects.test.ts": {
-    "hash": "46baa9af32af",
-    "reads": []
+    "hash": "8f1b2943378e",
+    "reads": [
+      "docs/grammar/"
+    ]
   },
   "scripts/lib/step-readings.test.ts": {
     "hash": "d49b27c294f0",
@@ -1623,7 +1625,7 @@
     "reads": []
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "339db38fc131",
+    "hash": "63e66aa32f47",
     "reads": []
   },
   "scripts/verify.test.ts": {
@@ -2756,12 +2758,16 @@
       "docs/grammar/claritish/could-be.md"
     ]
   },
+  "src/lint/allowlist.test.ts": {
+    "hash": "c0dbb93e51e0",
+    "reads": []
+  },
   "src/lint/cheat-sheet-print.test.ts": {
     "hash": "0a8a01615fa4",
     "reads": []
   },
   "src/lint/checkpoint-inventory.test.ts": {
-    "hash": "1195eaed38a5",
+    "hash": "82bbc1caf2f2",
     "reads": []
   },
   "src/lint/construction-order.test.ts": {
@@ -2773,7 +2779,7 @@
     "reads": []
   },
   "src/lint/drill-coverage.test.ts": {
-    "hash": "df57f8cd7d85",
+    "hash": "1cbbf87db3d3",
     "reads": []
   },
   "src/lint/free-english.test.ts": {
@@ -2814,6 +2820,10 @@
   },
   "src/lint/morph-gloss-docs.test.ts": {
     "hash": "81f676e7302d",
+    "reads": []
+  },
+  "src/lint/moved-from.test.ts": {
+    "hash": "c3707ad225a4",
     "reads": []
   },
   "src/lint/number-speech-docs.test.ts": {

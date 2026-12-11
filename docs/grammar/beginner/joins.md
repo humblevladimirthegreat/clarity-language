@@ -1,10 +1,26 @@
 ---
 band: beginner
+checkpoint:
+  path: 10
+  status: exists
+  setting: a market stall
+  introduces: >-
+    Right-close fence; set vs rank vowels; **-l** vs **-m**; list / single-item / standalone starter forms; negation
+    **`u`**; unspecified **-r** as *something* (not fill-ask), and **-rx** as *some of them*
+  notes: >-
+    No hooks, no restrictor `/h/` join readings, no comparatives SHARED scale as the point (that is comparatives)
+movedFrom:
+  - from: /coordination.html
+    note: Public URL after renaming coordination.md to joins.md. Keep hash fragments; browsers preserve them on 301 and on
+      the build stub.
+  - from: /joins.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
 - #and-lists-a: 13 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)

@@ -1,10 +1,17 @@
 ---
 band: intermediate
+checkpoint:
+  path: 4
+  status: exists
+  setting: a stamp album
+  introduces: Place-name roots (cluster vs seven-letter `n`+vowel)
+  notes: Country **-n** / **-m** / **-l** are Intermediate on `proper-names.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #place-name-roots: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- place-name-roots.md

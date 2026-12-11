@@ -1,8 +1,18 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a locker room
+  introduces: Say words (permission, consent, reach)
+  notes: >-
+    Emotion compose is Intermediate on `feelings.md`. Say words after **`uom`** are Intermediate on `contrary-to.md`,
+    after this sitting. Recycle = all Beginner + `for-a-sake.md` (whose stake, prescription contrast)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 7 grammar row cites (src/grammar/)
 - #permission: 2 rejections, 3 grammar row cites (src/grammar/)

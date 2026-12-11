@@ -1,8 +1,17 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a depot yard
+  introduces: "**`gl-`** adjective before the noun"
+  notes: >-
+    Recycle = all earlier Beginner. Not chaining / degree / missing subject
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #left-bound-adjectives: 2 construction homes, 2 rejections, 1 interpreter class, 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md

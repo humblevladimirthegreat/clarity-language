@@ -1,10 +1,28 @@
 ---
 band: intermediate
+checkpoint:
+  path: 10
+  status: exists
+  setting: a museum gallery
+  introduces: How firmly a kind holds; **IDENTITY** endings / open **-m**
+  notes: >-
+    Top up the existing checkpoint: its *be ADJ!* items moved with the H3 to `more-turn-words.md`, so it is short of
+    English → Ageben and Ageben → English items. Label reach seams are Beginner on `label-seams.md`
+movedFrom:
+  - from: /label-scope.html
+    note: Public URL after renaming label-scope.md to label-reach.md.
+  - from: /predication.html#intermediate
+  - from: /label-reach.html#how-a-kind-holds
+    to: how-a-label-holds
+  - from: /label-reach.html#classification-packaging
+    to: how-firmly-a-kind-holds
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #how-a-label-holds: 1 grammar row cite (src/grammar/)
 - #how-firmly-a-kind-holds: 6 grammar row cites (src/grammar/)

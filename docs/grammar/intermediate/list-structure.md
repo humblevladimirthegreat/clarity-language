@@ -1,8 +1,34 @@
 ---
 band: intermediate
+checkpoint:
+  path: 11
+  status: exists
+  setting: a sweet shop
+  introduces: >-
+    A word for the whole list (adjective, `/h/`, hook on the last item, `gegunum` + `/b/`); respectively **`wubam`**;
+    fence nesting
+  notes: >-
+    Split off `rank-joins.md`: pick a new setting. Its wedding items (*both in a dress*, *either wine or beer, and a
+    ring*, the *respectively* items) were dropped with the split. List **`wubam`** under **New words** (its overlay
+    anchor now names this page). `review-intermediate.md` already has an item for this page (*SHARED after the join*).
+    Recycle Beginner joins and comparatives (shared scale)
+movedFrom:
+  - from: /rank-joins.html#shared-after-the-join
+    to: a-word-for-the-whole-list
+  - from: /rank-joins.html#scope-fence-p-join
+    to: scope-fence-p-join
+  - from: /rank-joins.html#respectively
+    to: respectively
+  - from: /rank-joins.html#fence-nesting
+    to: fence-nesting
+  - from: /list-structure.html#shared-after-the-join
+    to: a-word-for-the-whole-list
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 15 grammar row cites (src/grammar/)
 - #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 14 grammar row cites (src/grammar/)

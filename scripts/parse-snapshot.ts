@@ -41,8 +41,17 @@ async function refParser(ref: string): Promise<{ sha: string; parse: Parse }> {
   const bundle = join(dir, "parse.bundle.mjs");
   if (!existsSync(bundle)) {
     mkdirSync(dir, { recursive: true });
-    // src/repo-paths.ts imports the sidebar order from the docs, as in src/find/rev-parser.ts.
-    const paths = ["src", "data", "package.json", "docs/grammar/.vitepress/lib/reading-order.ts"];
+    // src/repo-paths.ts imports the sidebar order from the docs, as in src/find/rev-parser.ts: its functions, and the
+    // data they import (an older ref has no reading-order.json, so each path is taken only when the ref has it).
+    const order = ["reading-order.ts", "reading-order.json"].map((file) => `docs/grammar/.vitepress/lib/${file}`);
+    const paths = ["src", "data", "package.json", ...order].filter((path) => {
+      try {
+        execFileSync("git", ["cat-file", "-e", `${sha}:${path}`], { cwd: REPO_ROOT, stdio: "ignore" });
+        return true;
+      } catch {
+        return false;
+      }
+    });
     const tar = execFileSync("git", ["archive", sha, ...paths], { cwd: REPO_ROOT, maxBuffer: 1 << 30 });
     execFileSync("tar", ["-x", "-C", dir], { input: tar });
     buildSync({

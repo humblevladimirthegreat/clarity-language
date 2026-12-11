@@ -1,8 +1,26 @@
 ---
 band: intermediate
+checkpoint:
+  path: 7
+  status: exists
+  setting: a nightclub
+  introduces: >-
+    Result **`hahom blarl`** (vs **`thovam blarl`** *so that*); time hinges on a noun (`/ɡ/` **`gerom`** / **`gabam`**
+    / **`galam`** / **`garum`** / **`guvahum`** + `/b/`)
+  notes: >-
+    Split off `sentence-linkers.md`: pick a new setting. Recycle `/x/` linkers from `sentence-linkers.md` and Beginner
+    hinges from `dependents.md`
+movedFrom:
+  - from: /sentence-linkers.html#result-hinge
+    to: result-hinge
+  - from: /sentence-linkers.html#time-hinge-on-noun
+    to: time-hinge-on-noun
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #result-hinge: 1 overlay row, 3 grammar row cites (src/grammar/)
 - #time-hinge-on-noun: 7 overlay rows, 10 grammar row cites (src/grammar/)

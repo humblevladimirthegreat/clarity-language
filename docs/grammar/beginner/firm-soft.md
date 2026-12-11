@@ -1,10 +1,26 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a concert warmup
+  introduces: >-
+    **`yam`/`yem`/`yom`/`yum`**; **-r** acts **`yar`/`yer`/`yor`/`yur`**; *let's* with **`aya`**
+  notes: >-
+    Sidebar currently last Beginner (Phase 5 will cluster). Recycle = all earlier Beginner sittings. Not tone marks,
+    stacking, or manner
+movedFrom:
+  - from: /firm-soft.html#speech-act
+    to: firm-or-soft-act
+  - from: /firm-soft.html#act-r
+    to: act-for-now
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #firm-or-soft-act: 3 closed words, 6 grammar row cites (src/grammar/)
 - #act-for-now: 4 closed words, 5 grammar row cites (src/grammar/)

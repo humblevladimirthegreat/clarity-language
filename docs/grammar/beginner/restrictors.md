@@ -1,10 +1,25 @@
 ---
 band: beginner
+checkpoint:
+  path: 12
+  status: exists
+  setting: a swimming pool
+  introduces: >-
+    **`hal`/`ham`/`hual`/`huam`/`har`/`her`/`hur`** (and `/w/` twins); *only when* vs co-manner *and*; bare *never* /
+    *always*; **`herugom`** *again*, chosen against **`hur`**
+  notes: >-
+    Not sibling hooks. Not join **`zam`** as a restrictor. *Again* moved here from `very-and-slightly.md` without
+    items: add an English → Ageben, an Ageben → English, and a What changes item for it, list **`herugom`** under
+    **New words**, and set its `core` cell to this checkpoint
+movedFrom:
+  - from: /restrictors.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
 - #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 8 grammar row cites (src/grammar/)

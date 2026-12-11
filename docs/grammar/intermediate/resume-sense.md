@@ -1,8 +1,34 @@
 ---
 band: intermediate
+checkpoint:
+  path: 9
+  status: exists
+  setting: a tea ceremony
+  introduces: >-
+    English approximations of whole-stem **-r** by slot (*does too*, *so is*, *that way*); resume one sense **-rl** /
+    **-rm**; cross-role recast (`vazozor`, `dar` + `/ɡ/` resume for *one*)
+  notes: >-
+    Split off `tag-pronouns.md`: pick a new setting. Its rooftop-garden items (*does too*, *so is*, *that way*, *does
+    the same with*) were dropped with the split; none covered **-rl** / **-rm**, so cover it too.
+    `review-intermediate.md` already has an item for this page (*How English approximates -r*). Recycle Beginner
+    whole-stem **-r** and role pointers, and Intermediate stand-in vowels
+movedFrom:
+  - from: /tag-pronouns.html#how-english-approximates-r
+    to: how-english-approximates-r
+  - from: /tag-pronouns.html#resume-sense
+    to: resume-sense
+  - from: /tag-pronouns.html#cross-role-recast
+    to: resuming-in-a-different-role
+  - from: /resume-sense.html#resume-one-sense
+    to: resume-further
+  - from: /resume-sense.html#cross-role-recast
+    to: resuming-in-a-different-role
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
 - #how-english-approximates-r: 6 grammar row cites (src/grammar/)

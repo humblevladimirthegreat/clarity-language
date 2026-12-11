@@ -1,10 +1,23 @@
 ---
 band: intermediate
+checkpoint:
+  path: 4
+  status: exists
+  setting: a hospital ward
+  introduces: >-
+    **-n** on any PoS (titled verb/adjective/adverb); one of a name **-ln**; countries and traditions; full names
+    (given + `/ɡ/` family **-n**) and hyphenated names `ROOTxROOT`+**-n**; [titled
+    phrases](/proper-names#titled-phrases) (hook / join / span **-n**, inner **-l** / **-m**)
+  notes: Not value/ability/plan ending tables
+movedFrom:
+  - from: /word-endings.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
 - #proper-name--n: 1 grammar row cite (src/grammar/)

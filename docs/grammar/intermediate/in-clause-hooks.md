@@ -1,10 +1,33 @@
 ---
 band: intermediate
+checkpoint:
+  path: 12
+  status: exists
+  setting: a newsroom
+  introduces: >-
+    In-clause **-l** / **-m** grid; parallel chains; detail on the hook (`/w/`); point back (`er` / `ar` / `ur` /
+    `or`, stacked `aer` / `aor` / `uer`)
+  notes: >-
+    Top up the existing checkpoint: parallel chains and point back moved here from `discourse-hooks.md` (one item each
+    came with them), and the discourse items left with the *Discourse* H3, so it is one decision item short and has no
+    stacked **-r** item. `review-intermediate.md` has no item for this page (both hook items now link
+    `discourse-hooks.md`): add one. Abstract landmarks are Intermediate on `abstract-landmarks.md`; ranges on
+    `ranges.md`. Extra-noun stacks are Beginner on `extra-noun-hooks.md`, and whose (`om`) on `social-ties.md`
+movedFrom:
+  - from: /ending-grids.html
+    note: Public URL after renaming ending-grids.md to in-clause-hooks.md.
+  - from: /hooks.html#intermediate
+  - from: /discourse-hooks.html#parallel-chains
+    to: parallel-chains
+  - from: /discourse-hooks.html#hook-resume
+    to: hook-resume
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #in-clause: 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #parallel-chains: 1 grammar row cite (src/grammar/)

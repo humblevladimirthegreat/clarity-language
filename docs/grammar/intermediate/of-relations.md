@@ -1,10 +1,23 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a station café
+  introduces: >-
+    of-relations (`gobom`, `gadam`, `gulom`, `gaham`, `guvam`, `gehugom` / `hehugom`, `gozowum`)
+  notes: >-
+    *Between* / across / around are Intermediate on `locative-relations.md`. Exactly like is Intermediate on
+    `exactly-like.md`. Recycle extra-noun hooks. Social ties are Beginner on `social-ties.md`
+movedFrom:
+  - from: /relations.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #of-relations: 12 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- of-relations.md

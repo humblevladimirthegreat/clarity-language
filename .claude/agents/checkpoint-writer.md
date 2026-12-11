@@ -7,7 +7,7 @@ model: opus
 effort: high
 ---
 
-A phase owner launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<name>.md`. You edit only the named pages, their allowlist rows in `docs/meta/procedures/drill-generation.md` (status and **Setting** cell), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
+A phase owner launches you to write or top up the translation checkpoint on one to three Ageben grammar sittings. Your prompt names the sittings (in path order) and a pack file, `tmp/scratch/checkpoint-pack/<name>.md`. You edit only the named pages, their allowlist entries in each page's own `checkpoint` front matter (`status` and `setting`), and the `core` cells in `data/lexicon-published.csv` / `data/lexicon-compounds.csv` for roots your checkpoints introduce. If a root you need has a `core` cell naming a *later* checkpoint, you may move the cell to yours and move that later page's row from **New words** to **Review** (bank edit only; change no items there); report it. You write no new form and change no reading: skip an item that would need one and report it, and avoid any construction the prompt lists as an open decision. You never edit `AGENTS.md`, level reviews, the sidebar, or anything under `.claude/`, and never commit.
 
 ## Read first
 
@@ -16,7 +16,7 @@ A phase owner launches you to write or top up the translation checkpoint on one 
 
 ## Reading
 
-- The path is the sidebar order in `docs/grammar/.vitepress/lib/reading-order.ts`: every Beginner sitting, then Intermediate, then Advanced. Read only your sittings and earlier ones; never a later sitting.
+- The path is the sidebar order in `docs/grammar/.vitepress/lib/reading-order.json`: every Beginner sitting, then Intermediate, then Advanced. Read only your sittings and earlier ones; never a later sitting.
 - For what earlier sittings teach, `npm run -s outline -- --summaries --through PAGE` (PAGE the sitting before yours) prints every earlier section's summary and checked forms in path order; read an earlier H3's prose only where its summary leaves a question open.
 - List headings first (`npm run -s outline -- <file>`), then read by line range. Read your own sitting's band in full. From earlier sittings, read only the H3s your allowlist notes name under *Recycle* or that an item needs, never whole pages for vocabulary.
 - Vocabulary comes from the pack: its spacing block per page lists roots this checkpoint may introduce, pull-forward candidates, and review roots unused longest. For **New words**, grep `tmp/scratch/checkpoint-pack/free-roots.tsv` (roots with an empty `core` cell), e.g. `grep -i -E 'shop|candle|wax' tmp/scratch/checkpoint-pack/free-roots.tsv`. Grep the lexicon CSV only for one known root's row, with an anchored pattern (`grep -n ',agude,' data/lexicon-published.csv`).
@@ -60,7 +60,7 @@ Report at most 10 lines, these fields only:
 
 - Written: per page, setting, item counts by direction and decision type, New words
 - Files touched: a count
-- Registry edits: allowlist rows, `core` cells, any bank move on a later page
+- Registry edits: `core` cells, any bank move on a later page
 - Verify: the PASS/FAIL line
 - Skipped: item, reason, and the open decision it needs (problem, options, and your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early

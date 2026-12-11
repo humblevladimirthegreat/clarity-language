@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, describe, it } from "node:test";
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
-import { REPO_ROOT } from "../../src/repo-paths.js";
+import { allowlistRow } from "../../src/lint/allowlist.js";
+import { loadHashRows, movedFromOf } from "../../src/lint/moved-from.js";
 import {
-  addAllowlistRow,
+  addCheckpointEntry,
   addSittingToUnit,
-  appendObjectToExportedArray,
+  formatSidebar,
   pageKeyOf,
   peelBand,
   resolveLinkPage,
   rewriteAnchorRefs,
   rewriteMarkdownLinks,
   setBandFrontMatter,
+  sidebarPath,
   UNIT_EXPORT,
+  writeSitting,
 } from "./peel-band.ts";
 
 const PARENT = `# Word endings
@@ -190,93 +193,68 @@ describe("setBandFrontMatter", () => {
   });
 });
 
-describe("appendObjectToExportedArray", () => {
-  it("inserts the first item and later items", () => {
-    const empty = "export const holdingList: HoldingSitting[] = []\n";
-    const one = appendObjectToExportedArray(empty, "holdingList", {
-      parent: "joins.md",
-      page: "rank-joins.md",
-      band: "intermediate",
-      title: "Rank joins",
-    });
-    assert.match(one, /export const holdingList: HoldingSitting\[\] = \[\n  \{ parent: "joins.md"/);
-    assert.doesNotMatch(one, /HoldingSitting\[\n/);
-    const two = appendObjectToExportedArray(one, "holdingList", {
-      parent: "joins.md",
-      page: "join-limits.md",
-      band: "advanced",
-      title: "Join limits",
-    });
-    assert.match(two, /join-limits.md/);
-    assert.match(two, /Rank joins/);
-    assert.match(two, /HoldingSitting\[\] = \[/);
-  });
-});
-
 describe("addSittingToUnit", () => {
-  const source = `export const beginnerUnits: Unit[] = [
-  {
-    text: 'Sounds',
-    items: [
-      { text: 'Phonology', link: '/phonology' },
-      { text: 'Word endings', link: '/word-endings' },
+  const source = formatSidebar({
+    orientation: [{ text: "Why Ageben", link: "/" }],
+    beginnerUnits: [
+      {
+        text: "Sounds",
+        items: [
+          { text: "Phonology", link: "/phonology" },
+          { text: "Word endings", link: "/word-endings" },
+        ],
+      },
+      {
+        text: "Speaker's view",
+        items: [
+          { text: "Clause", link: "/clause" },
+          { text: "Joins", link: "/joins" },
+        ],
+      },
     ],
-  },
-  {
-    text: "Speaker's view",
-    items: [
-      { text: 'Clause', link: '/clause' },
-      { text: 'Joins', link: '/joins' }
+    intermediateUnits: [
+      { text: "Sounds", items: [{ text: "Word shape", link: "/phonotactics" }] },
+      { text: "Empty", items: [] },
     ],
-  },
-]
-
-export const beginnerLessons = beginnerUnits.flatMap((u) => u.items)
-
-export const intermediateUnits: Unit[] = [
-  {
-    text: 'Sounds',
-    items: [
-      { text: 'Word shape', link: '/phonotactics' },
-    ],
-  },
-  { text: 'Empty', items: [] },
-]
-`;
+  });
   const item = { text: "Names and titles", link: "/proper-names" };
-  const row = '      { text: "Names and titles", link: "/proper-names" },';
-
-  it("puts the row directly after the parent, in the parent's unit", () => {
-    const next = addSittingToUnit(source, { exportName: "beginnerUnits", item, parentLink: "/phonology" });
-    assert.ok(
-      next.includes(`      { text: 'Phonology', link: '/phonology' },\n${row}\n      { text: 'Word endings', link: '/word-endings' },\n    ],`),
+  /** Each unit of a list as its title and its items' links. */
+  const units = (text: string, exportName: string) =>
+    (JSON.parse(text)[exportName] as { text: string; items: { link: string }[] }[]).map(
+      (u): [string, string[]] => [u.text, u.items.map((it) => it.link)],
     );
-    assert.equal(next.length, source.length + row.length + 1);
+
+  it("puts the row directly after the parent, in the parent's unit, in the file's JSON form", () => {
+    const next = addSittingToUnit(source, { exportName: "beginnerUnits", item, parentLink: "/phonology" });
+    assert.deepEqual(units(next, "beginnerUnits"), [
+      ["Sounds", ["/phonology", "/proper-names", "/word-endings"]],
+      ["Speaker's view", ["/clause", "/joins"]],
+    ]);
+    assert.ok(next.includes('\n          "link": "/phonology"\n        },\n        {\n          "text": "Names and titles",\n          "link": "/proper-names"\n        },\n'));
+    assert.equal(next, formatSidebar(JSON.parse(next)));
+    assert.equal(next.split("\n").length, source.split("\n").length + 4);
   });
 
-  it("adds the missing comma when the parent is an unterminated last row", () => {
+  it("puts the row after a parent that ends its unit", () => {
     const next = addSittingToUnit(source, { exportName: "beginnerUnits", item, parentLink: "/joins" });
-    assert.ok(next.includes(`      { text: 'Joins', link: '/joins' },\n${row}\n    ],\n  },\n]`));
+    assert.deepEqual(units(next, "beginnerUnits")[1], ["Speaker's view", ["/clause", "/joins", "/proper-names"]]);
   });
 
   it("with a unit title, puts the row at the end of that unit of the band", () => {
-    const next = addSittingToUnit(source, {
-      exportName: "intermediateUnits",
-      item,
-      parentLink: "/word-endings",
-      unit: "Sounds",
-    });
-    assert.ok(next.includes(`      { text: 'Word shape', link: '/phonotactics' },\n${row}\n    ],`));
-    assert.ok(next.includes("{ text: 'Word endings', link: '/word-endings' },\n    ],"));
+    const next = addSittingToUnit(source, { exportName: "intermediateUnits", item, parentLink: "/word-endings", unit: "Sounds" });
+    assert.deepEqual(units(next, "intermediateUnits"), [
+      ["Sounds", ["/phonotactics", "/proper-names"]],
+      ["Empty", []],
+    ]);
+    assert.deepEqual(units(next, "beginnerUnits"), units(source, "beginnerUnits"));
   });
 
-  it("finds a unit title spelled with either quote style, and fills an empty unit", () => {
-    const quoted = addSittingToUnit(source, { exportName: "beginnerUnits", item, unit: "Speaker's view" });
-    assert.ok(
-      quoted.includes(`{ text: 'Joins', link: '/joins' },\n${row}\n    ],\n  },\n]\n\nexport const beginnerLessons`),
-    );
+  it("fills an empty unit and finds a title with a quote, leaving the other lists as they are", () => {
     const empty = addSittingToUnit(source, { exportName: "intermediateUnits", item, unit: "Empty" });
-    assert.ok(empty.includes('items: [\n    { text: "Names and titles", link: "/proper-names" },\n  ] },'));
+    assert.deepEqual(units(empty, "intermediateUnits")[1], ["Empty", ["/proper-names"]]);
+    assert.deepEqual(JSON.parse(empty).orientation, JSON.parse(source).orientation);
+    const quoted = addSittingToUnit(source, { exportName: "beginnerUnits", item, unit: "Speaker's view" });
+    assert.deepEqual(units(quoted, "beginnerUnits")[1], ["Speaker's view", ["/clause", "/joins", "/proper-names"]]);
   });
 
   it("rejects a parent in another band, an unknown unit, and a repeated sitting", () => {
@@ -300,49 +278,102 @@ export const intermediateUnits: Unit[] = [
     assert.throws(() => addSittingToUnit(source, { exportName: "advancedUnits", item, unit: "Sounds" }), /missing/);
   });
 
-  it("edits the real reading-order.ts in place", () => {
-    const real = readFileSync(join(REPO_ROOT, "docs", "grammar", ".vitepress", "lib", "reading-order.ts"), "utf8");
+  it("edits the real reading-order.json, which is in the form it writes", () => {
+    const real = readFileSync(sidebarPath(), "utf8");
+    assert.equal(real, formatSidebar(JSON.parse(real)));
+    for (const exportName of Object.values(UNIT_EXPORT)) assert.ok(Array.isArray(JSON.parse(real)[exportName]), exportName);
     const fresh = { text: "A new sitting", link: "/a-new-sitting-for-the-test" };
     const next = addSittingToUnit(real, { exportName: UNIT_EXPORT.beginner, item: fresh, parentLink: "/joins" });
-    const lines = next.split("\n");
-    const at = lines.findIndex((line) => line.includes(fresh.link));
-    assert.match(lines[at - 1]!, /link: '\/joins'/);
-    assert.equal(/^\s*/.exec(lines[at]!)![0], /^\s*/.exec(lines[at - 1]!)![0]);
-    assert.equal(lines.length, real.split("\n").length + 1);
-    for (const exportName of Object.values(UNIT_EXPORT)) assert.ok(real.includes(`export const ${exportName}`));
+    const unit = units(next, UNIT_EXPORT.beginner).find(([, links]) => links.includes("/joins"))![1];
+    assert.equal(unit[unit.indexOf("/joins") + 1], fresh.link);
+    assert.equal(next.split("\n").length, real.split("\n").length + 4);
   });
 });
 
-describe("addAllowlistRow", () => {
-  const allowlist = `### Beginner path
+describe("addCheckpointEntry", () => {
+  const page = "---\nband: intermediate\n---\n\n# Names and titles {#names-and-titles}\n";
 
-| Path | File | Status | Setting | Introduces (test these) | Sibling OK / notes |
-|------|------|--------|---------|-------------------------|--------------------|
-| 5 | \`clause.md\` | **exists** | a bank | x | y |
-| 6 | \`speech-moves.md\` | **exists** | a foyer | x | y |
-
-### Later
-
-| Path | File | Band | Status | Setting | Introduces (test these) | Notes |
-|------|------|------|--------|---------|-------------------------|-------|
-| 5 | \`longer-chains.md\` | Intermediate | **exists** | a waiting room | x | y |
-`;
-
-  it("adds a generate row after the parent in the Beginner table", () => {
-    const out = addAllowlistRow(allowlist, { page: "new.md", parent: "clause.md", band: "beginner" }).split("\n");
-    const i = out.findIndex((l) => l.includes("`new.md`"));
-    assert.ok(out[i - 1]!.includes("`clause.md`"));
-    assert.match(out[i]!, /^\| — \| `new\.md` \| \*\*generate\*\* \| — \| — \| Split off `clause\.md`/);
+  it("adds a generate entry after band, its notes naming the parent, as the allowlist reads it", () => {
+    const out = addCheckpointEntry(page, { parent: "word-endings.md" });
+    assert.match(out, /^---\nband: intermediate\ncheckpoint:\n {2}status: generate\n {2}notes: /);
+    assert.ok(out.endsWith("---\n\n# Names and titles {#names-and-titles}\n"));
+    assert.deepEqual(allowlistRow("proper-names.md", out), {
+      file: "proper-names.md",
+      band: "intermediate",
+      status: "generate",
+      setting: "",
+      introduces: "",
+      path: "",
+      notes: "Split off `word-endings.md`: fill in what to test, then write the checkpoint (or mark **skip** with a reason)",
+    });
   });
 
-  it("adds a later-band row at the end of the later table when the parent is not there", () => {
-    const out = addAllowlistRow(allowlist, { page: "new.md", parent: "clause.md", band: "advanced" }).split("\n");
-    const i = out.findIndex((l) => l.includes("`new.md`"));
-    assert.ok(out[i - 1]!.includes("`longer-chains.md`"));
-    assert.match(out[i]!, /^\| — \| `new\.md` \| Advanced \| \*\*generate\*\* \| — \| — \|/);
+  it("leaves a page that already has an entry", () => {
+    const has = "---\nband: intermediate\ncheckpoint:\n  status: skip\n---\n\n# T {#t}\n";
+    assert.equal(addCheckpointEntry(has, { parent: "word-endings.md" }), has);
   });
+});
 
-  it("leaves a page that already has a row", () => {
-    assert.equal(addAllowlistRow(allowlist, { page: "longer-chains.md", parent: "clause.md", band: "intermediate" }), allowlist);
+describe("peel-band --write (writeSitting)", () => {
+  const SIDEBAR = formatSidebar({
+    beginnerUnits: [{ text: "Endings", items: [{ text: "Word endings", link: "/word-endings" }] }],
+    intermediateUnits: [{ text: "Names", items: [{ text: "Spelling", link: "/spelling" }] }],
+  });
+  const SPELLING = "---\nband: intermediate\nmovedFrom:\n  - from: /names.html#spelling\n    to: spelling\n---\n\n# Spelling {#spelling}\n";
+  const decoys = new Map([
+    ["docs/grammar/.vitepress/lib/hash-redirect.ts", "export const hashRedirects = []\n"],
+    ["docs/meta/procedures/drill-generation.md", "# Drill generation\n"],
+  ]);
+  let root = "";
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "peel-band-"));
+    const files = new Map([
+      ...decoys,
+      ["docs/grammar/.vitepress/lib/reading-order.json", SIDEBAR],
+      ["docs/grammar/word-endings.md", PARENT],
+      ["docs/grammar/intermediate/spelling.md", SPELLING],
+    ]);
+    for (const [file, text] of files) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+    }
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it("writes the sitting with a checkpoint entry, the sidebar row, and the hash rows as movedFrom", () => {
+    const dir = join(root, "docs", "grammar");
+    const result = peelBand({
+      parentPage: "word-endings.md",
+      parentMarkdown: PARENT,
+      band: "intermediate",
+      newPage: "proper-names.md",
+      title: "Names and titles",
+    });
+    const sidebar = addSittingToUnit(readFileSync(sidebarPath(dir), "utf8"), {
+      exportName: UNIT_EXPORT.intermediate,
+      item: { text: "Names and titles", link: "/proper-names" },
+      unit: "Names",
+    });
+    const files = writeSitting({
+      grammarDir: dir,
+      parentFile: "word-endings.md",
+      parent: result.parent,
+      sittingFile: "intermediate/proper-names.md",
+      sitting: result.sitting,
+      sidebar,
+      hashRows: [...loadHashRows(dir), ...result.hashRedirects],
+    });
+    assert.deepEqual(files, [".vitepress/lib/reading-order.json", "intermediate/proper-names.md", "word-endings.md"]);
+    const read = (file: string) => readFileSync(join(dir, file), "utf8");
+    const sitting = read("intermediate/proper-names.md");
+    assert.equal(allowlistRow("proper-names.md", sitting)?.status, "generate");
+    assert.deepEqual(movedFromOf(sitting), [{ from: "/word-endings.html#intermediate" }]);
+    assert.match(sitting, /^---\nband: intermediate\ncheckpoint:\n[\s\S]*\nmovedFrom:\n {2}- from: \/word-endings\.html#intermediate\n---\n\n# Names and titles/);
+    const parent = read("word-endings.md");
+    assert.deepEqual(movedFromOf(parent), [{ from: "/word-endings.html#beginner" }]);
+    assert.equal(allowlistRow("word-endings.md", parent), undefined);
+    assert.equal(read("intermediate/spelling.md"), SPELLING);
+    assert.equal(read(".vitepress/lib/reading-order.json"), sidebar);
+    for (const [file, text] of decoys) assert.equal(readFileSync(join(root, file), "utf8"), text, file);
   });
 });

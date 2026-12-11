@@ -1,8 +1,22 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a ski slope
+  introduces: >-
+    Reading scope with forms taught earlier: how far a word reaches (one word, a phrase, a clause, the rest of the
+    sentence, past the period); earlier covers later; what gets into a join clause, dependent, island, quote, or
+    aside; whose a word is (the seam word over a sake word); what carries past a period and what ends it
+  notes: >-
+    Synthesis page closing Intermediate: it teaches no new form, so items test choosing and reading scope. Recycle =
+    all Beginner + all earlier Intermediate. Do not test whether the seam word covers holder-owned words other than a
+    sake word, or what a goodbye sentence itself reads: both are open
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 6 grammar row cites (src/grammar/)

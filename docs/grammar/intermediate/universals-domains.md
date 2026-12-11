@@ -1,10 +1,30 @@
 ---
 band: intermediate
+checkpoint:
+  path: 11
+  status: exists
+  setting: a catalog counter
+  introduces: >-
+    Universals/domains (every and none, by set); kind-reference; not-every; bound tags
+  notes: >-
+    Rank joins are Intermediate on `rank-joins.md`; SHARED after the join on `list-structure.md`
+movedFrom:
+  - from: /rank-joins.html#universals-domains-generics
+  - from: /rank-joins.html#not-every
+  - from: /rank-joins.html#kind-reference
+  - from: /rank-joins.html#generic-neighbors
+  - from: /rank-joins.html#kind-domains
+  - from: /rank-joins.html#generics
+  - from: /rank-joins.html#every-k
+  - from: /universals-domains.html#every-and-none
+    to: talking-about-a-whole-kind
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
 - #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 10 grammar row cites (src/grammar/)

@@ -1,11 +1,28 @@
 ---
 band: beginner
+checkpoint:
+  path: 7
+  status: exists
+  setting: a pet shop
+  introduces: >-
+    Root tails as a memory aid: kind consonant (second-to-last letter), job vowel (last letter; tie rule `u` then `a`
+    then `o`; outline fallback), middle vowel as size on a five-letter root; three-letter grammar roots whose tail
+    cues the seed, not the grammar meaning
+  notes: >-
+    Tails are a memory aid only: no item may make a tail decide a reading, or have the learner build a root from a
+    tail; contrast real published roots (**What changes** on two roots). **Pick one** does not fit (its two forms must
+    share content roots). Recycle = all earlier Beginner sittings of the first unit (phonology through dependents).
+    Not tail suffixes (Advanced), not compounds
+movedFrom:
+  - from: /compounds.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - tables: tables headed Second consonant, Last vowel and Middle vowel give each tail letter and size vowel, wording before a colon, for flashcard letter lines (src/flashcards-letters.ts)
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #root-tails: 9 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)

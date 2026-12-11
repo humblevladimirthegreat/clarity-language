@@ -1,10 +1,25 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a hardware store
+  introduces: >-
+    Productive **`x`** vs two words vs dictionary compound; look up listed stems (`ebaheha` / `ohelebora`); do not
+    coin them. Live **`x`** from parts (not a pre-joined bank row)
+  notes: >-
+    Not parser-family inventory as drills; not coining new dictionary compounds. Greeting bid is Intermediate
+movedFrom:
+  - from: /x-compounds.html
+    note: Public URL after renaming x-compounds.md to compounds.md.
+  - from: /compounds.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
 - #two-roots-one-word: 1 construction home, 2 interpreter classes, 5 grammar row cites (src/grammar/)

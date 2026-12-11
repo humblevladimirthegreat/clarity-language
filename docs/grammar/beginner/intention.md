@@ -1,8 +1,25 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a chess club
+  introduces: PLAN **`thago`**; map-resolution endings
+  notes: >-
+    Not values (sake roots). Not role compounds (vowel *left* of `x`). Not conversation length (named citation or
+    `/y/`). Ability **`xa`/`xe`/`xo`/`xu`** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
+    Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
+    them
+movedFrom:
+  - from: /plan-decision.html
+    note: Public URL after renaming plan-decision.md to intention.md.
+  - from: /intention.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 6 grammar row cites (src/grammar/)
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)

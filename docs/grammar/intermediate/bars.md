@@ -1,10 +1,31 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a candle shop
+  introduces: >-
+    PLAN bar right before the rank join (vs a stance after the fence); a channel as the bar (*than usual*, *than it
+    looks*), with a holder; met sake bar before a rank join: **`zoel`** *enough*, **`zol`** *too*, **`zuol`** *not
+    enough*; bar ending **-l** / **-m** / **-r**; `bl-` whose stake
+  notes: >-
+    Top up the existing checkpoint: the PLAN bar (from `comparative-arity.md`) and channel bars (from
+    `residue-and-former.md`) joined this sitting, and their items did not fit a candle shop, so add at least one item
+    for each. Recycle sakes Beginner, rank joins, comparative-arity scales, channels, holder, and FORMER
+movedFrom:
+  - from: /sake-bars.html
+    note: Public URL after renaming sake-bars.md to bars.md.
+  - from: /comparative-arity.html#bars
+    to: bars
+  - from: /residue-and-former.html#channel-bars
+    to: channel-bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #bars: 3 construction homes, 2 rejections, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
 - #channel-bars: 3 grammar row cites (src/grammar/)

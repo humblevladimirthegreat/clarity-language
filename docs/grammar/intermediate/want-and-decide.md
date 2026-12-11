@@ -1,8 +1,32 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a birthday party
+  introduces: >-
+    **WANT** **`alo`** lastingness; **DECISION** **`oge`** changeability; WANT + PLAN + DECISION stack; holder on WANT
+    / PLAN / DECISION
+  notes: >-
+    ATTEMPT is Intermediate on `try.md`. Recycle Beginner PLAN and Intermediate holder
+movedFrom:
+  - from: /want.html
+    note: Public URL after renaming want.md to want-and-decide.md.
+  - from: /intention.html#intermediate
+  - from: /try.html#decision-revisability
+    to: decision-revisability
+  - from: /try.html#decision
+    to: decision
+  - from: /try.html#decision-mood
+    to: decision-mood
+  - from: /try.html#decision-changeability
+    to: decision-changeability
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #want: 3 overlay rows, 1 interpreter class, 1 frame key, 2 grammar row cites (src/grammar/)
 - #want-endings: 1 grammar row cite (src/grammar/)

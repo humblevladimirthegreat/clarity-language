@@ -1,8 +1,23 @@
 ---
 band: advanced
+checkpoint:
+  path: 12
+  status: exists
+  setting: a ferry slip
+  introduces: >-
+    Extra-noun **hook compounds** (citation keeps **-l** / **-m**, then the extra-noun hook; lemma is the citation;
+    `/d/` landmark); **hook prefixes** (hook vowels + **`x`** / **`mx`** + stem, on `/ɡ/` `/z/` `/d/` `/b/` `/h/`)
+  notes: >-
+    Recycle extra-noun grid and abstract landmarks. Not same-role *including*. Not two-word `vowurol ul …`. Hooked
+    joins are Advanced on `hooked-joins.md`
+movedFrom:
+  - from: /hooks.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #hook-compounds: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 5 grammar row cites (src/grammar/)

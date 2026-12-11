@@ -1,8 +1,24 @@
 ---
 band: beginner
+checkpoint:
+  path: 5
+  status: exists
+  setting: a staff room
+  introduces: >-
+    Leave out the `/z/` word: the sentence names no doer (English passive: *was seen*, *got found*)
+  notes: >-
+    Split off `longer-chains.md` (Intermediate) as a Beginner sitting: pick a new setting (a short *who did it?*
+    scene). Its waiting-room items were dropped with the split. Recycle `clause.md` only: no pronouns, specials, or
+    topic
+movedFrom:
+  - from: /longer-chains.html#no-subject
+    to: no-subject
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- no-subject.md
 -->
 

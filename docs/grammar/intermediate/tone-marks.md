@@ -1,10 +1,33 @@
 ---
 band: intermediate
+checkpoint:
+  path: 6
+  status: exists
+  setting: a poetry slam
+  introduces: >-
+    Tone marks (`!` / `?` / `%` / `&` / `;`, stacks, word vs sentence scope); emphasis and clefts (`&` vs plain order)
+  notes: >-
+    Doubled / stacked act words and speech manner are Intermediate on `more-turn-words.md`
+movedFrom:
+  - from: /emphasis.html
+    note: Public URL after folding emphasis.md into tone-marks.md.
+  - from: /clause.html#advanced
+    to: emphasis-and-clefts
+  - from: /more-turn-words.html#tone-marks
+    to: showing-your-tone
+  - from: /emphasis.html#emphasis-and-clefts
+    to: emphasis-and-clefts
+  - from: /emphasis.html#english-emphasis
+    to: emphasis-and-clefts
+  - from: /tone-marks.html#tone-marks
+    to: showing-your-tone
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
 - #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 40 grammar row cites (src/grammar/)

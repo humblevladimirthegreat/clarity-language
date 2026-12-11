@@ -1,10 +1,21 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a parade
+  introduces: >-
+    Same-role words `A WORD B`: *before* / *after* **`abam`** / **`alam`**, *while* **`erom`**, *like* **`ewem`**,
+    each on **-m** and **-l**; the fronted word + blank in a fill-ask; the lone-role answer
+  notes: >-
+    Recycle the time hinges and likeness from Beginner. Ranges are Intermediate on `ranges.md`; landmark facing is
+    Intermediate on `viewpoint.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #same-role-words: 2 grammar row cites (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)

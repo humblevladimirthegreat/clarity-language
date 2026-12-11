@@ -1,8 +1,36 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a baton pass
+  introduces: >-
+    Verb-phrase and clause joins (`vam`, `xam`); stance joins (`thahum … thul`, before `blarl`, standalone `thul` /
+    `thar`)
+  notes: >-
+    Stance joins merged here from `join-across-roles.md` with their relay-race items, which fit a baton pass: trim the
+    decision items to 3 (Pick one, Fix it, and What changes now hold 4). Sequence `xan` is Beginner on
+    `clause-sequence.md`. List verbs are Intermediate on `list-verbs.md`. Join-relations are Intermediate on
+    `join-relations.md`. Recycle = all Beginner + earlier Intermediate (path before 17)
+movedFrom:
+  - from: /join-extras.html
+    note: Public URL after renaming join-extras.md to join-across-roles.md.
+  - from: /join-derived-forms.html
+    note: Public URL after renaming join-derived-forms.md to join-across-roles.md.
+  - from: /join-across-roles.html
+    note: Public URL after merging join-across-roles.md into vp-clause-forms.md.
+  - from: /vp-clause-forms.html
+    note: Public URL after renaming vp-clause-forms.md to verb-and-stance-joins.md.
+  - from: /verb-and-stance-joins.html#intermediate
+  - from: /verb-and-stance-joins.html#vp-clause-forms
+  - from: /verb-and-stance-joins.html#vowels--endings
+  - from: /verb-and-stance-joins.html#ending-senses-clause-joins
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
 - #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 22 grammar row cites (src/grammar/)

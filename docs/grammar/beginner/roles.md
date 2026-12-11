@@ -1,8 +1,22 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a construction site
+  introduces: >-
+    Role compounds **`w` + reach `u` / `o` + part `z`/`d`/`b` + ROOT**; endings on the role word
+  notes: >-
+    Not viewpoint laterals (Intermediate). Not values/try (vowel *right* of `x`). Not join-relations. Not label reach
+    seams (`label-seams.md` Beginner)
+movedFrom:
+  - from: /roles.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 5 grammar row cites (src/grammar/)

@@ -184,6 +184,11 @@ When a test fails, peel or move by heading ([how to apply](learning-levels.md#ho
 4. Inside each stage: **concept → English job → Ageben shape → one consequence → 1–3 examples → (optional contrast) → full table if needed**. Cue in the same block or in the **Cue** column, not as the lead. Inside **Beginner**, H3 order is **dependency order for this page’s job** ([Beginner stage shape](#beginner-stage-shape)), not inventory order. On clause pages that is building a clause; citation notes are last (or already taught on [word-endings.md](/word-endings)). Later stages: [Intermediate and Advanced stage shape](#later-stage-shape). [Explain before you slogan](doc-style.md#explain-before-you-slogan).
 5. Optional **See also** at the end — a few precise related forms only; no long link walls in the lead (and no lead preview of later peers — [teach now; don’t preview later](#teach-now-dont-preview-later)).
 
+**Page front matter.** A grammar page's YAML front matter holds `band` and two editor keys, which the site build drops from the page data it ships, so no learner sees them. Code reads all three with the `yaml` library (`src/lint/page-front-matter.ts`), the way VitePress reads them.
+
+- `checkpoint`: the page's checkpoint allowlist entry, with `path`, `status`, `setting`, `introduces` and `notes`; [the allowlist](procedures/drill-generation.md#allowlist) says what each holds.
+- `movedFrom`: a list of what now lands on this page. Each entry has `from`, the retired route (`/coordination.html` for a retired page, `/causation.html#intermediate` for a retired fragment), and, for a fragment, `to`, the id it lands on, or no `to` for the page top. A retired page's entry may carry a `note`. `npm run move-heading`, `npm run peel-headings` and `npm run peel-band` write the entries, and [site redirects](site-redirects.md) says what the build makes of them.
+
 Front matter that orients (psychological purpose / limits / benefit tour — [purpose.md](../grammar/purpose.md); grammar design / how to learn — [introduction.md](../grammar/introduction.md)) is not a learning stage; its wording rules are in [orientation-style.md](orientation-style.md). Reading order lives in the path / sidebar — not repeated as Prerequisites.
 
 ## Teach in this order
@@ -581,6 +586,8 @@ Page shape read on every page or every stage page:
 - H1 (every page): the first H1 is the page's title in the grammar map (the filename when there is none) (`scripts/grammar-map.ts`)
 - H3 headings (stage pages): each H3 heading outside code fences, Practice aside, is listed as a section in the grammar map (`scripts/grammar-map.ts`)
 - cheat-sheet markers (stage pages, where present; counted in each page's block): each marker names a sheet id and sits right before a table whose forms are on that sheet (`scripts/lint-cheat-sheets.ts`)
+- checkpoint front matter (every page, where present; counted in each page's block): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (`scripts/lib/peel-band.ts`, `src/lint/allowlist.ts`)
+- movedFrom entries (every page, where present; counted in each page's block): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (`src/lint/moved-from.ts`)
 
 Tools that read or rewrite every page alike, with no page contract:
 
@@ -596,6 +603,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/changed-scope.ts`
 - `scripts/lib/git-line-stats.ts`
 - `scripts/lib/grammar-git.ts`
+- `scripts/lib/hash-rows.ts`
 - `scripts/lib/ipa-clips.ts`
 - `scripts/lib/link-rewrite.ts`
 - `scripts/lib/llms-txt.ts`

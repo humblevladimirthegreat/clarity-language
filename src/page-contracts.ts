@@ -158,6 +158,28 @@ export const stageSections: PageContract = {
   requires: "each H3 heading outside code fences, Practice aside, is listed as a section in the grammar map",
 };
 
+// ---------------------------------------------------------------- editor front matter
+
+/** A page's checkpoint allowlist row (docs/meta/procedures/drill-generation.md#allowlist). Read by key (`id`). */
+export const checkpointFrontMatter: PageContract = {
+  pages: { kind: "every page" },
+  part: "marker",
+  id: "checkpoint",
+  pattern: /^checkpoint:/m,
+  label: "checkpoint front matter",
+  requires: "the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them",
+};
+
+/** The retired pages and fragments that redirect to this page (docs/meta/grammar-docs.md#page-skeleton). Read by key. */
+export const movedFromFrontMatter: PageContract = {
+  pages: { kind: "every page" },
+  part: "marker",
+  id: "movedFrom",
+  pattern: /^ {2}- from:/m,
+  label: "movedFrom entries",
+  requires: "each retired page or fragment that redirects here, as from, with to for the fragment it lands on",
+};
+
 // ---------------------------------------------------------------- stage pages
 
 export const cheatSheetMarker: PageContract = {

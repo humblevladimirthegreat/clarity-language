@@ -1,10 +1,26 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a pharmacy
+  introduces: >-
+    Percent vs points; fractions; measure phrases — as taught in this stage
+  notes: >-
+    Top up the existing checkpoint: its letter-code and range items moved off, so it is short of Ageben → English and
+    decision items and of review roots. Digit-string labels and clock / calendar time are Beginner on
+    `digit-strings.md`. One topic per item
+movedFrom:
+  - from: /numbers-applied.html
+    note: Public URL after renaming numbers-applied.md to measures-and-percent.md.
+  - from: /measures-and-percent.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #measure-phrases: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)

@@ -1,10 +1,30 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a support group
+  introduces: >-
+    Six two-vowel urges (**`oe`** TOWARD, **`uo`** RESISTING, **`ua`** RELEASING, **`ao`** PLACATING, **`ae`** HELD,
+    **`ue`** UNPLACED); duration **-l** SETTLED / **-r** FLEETING; whose stake in a `bl-` word after **`a`** /
+    **`ae`** / **`ue`**, and two sentences for someone else's stake with a landmark urge; strength by a `/w/` degree
+    word; reading what the form suggests; speaker attitude (**`theguyom`** and kin)
+  notes: >-
+    The four urges, **-m**, the `bl-` landmark, a feeling on a noun or clause or alone, and MAY beside a feeling are
+    Recycle from Beginner `how-you-feel.md`. Thanks and sorry are Beginner on `thanks-and-sorry.md`. Recycle = all
+    Beginner + `for-a-sake.md` (whose stake, prescription contrast). Say words are Intermediate on
+    `permission-consent.md`
+movedFrom:
+  - from: /feelings-permission.html
+    note: Public URL after renaming feelings-permission.md to feelings.md.
+  - from: /feelings.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #emotion-compose: 6 grammar row cites (src/grammar/)
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 3 grammar row cites (src/grammar/)

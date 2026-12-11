@@ -1,10 +1,23 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a gift table
+  introduces: Thanks (lone `/th/` met) and sorry (`thu` + `bl-` whose)
+  notes: >-
+    Recycle = all earlier Beginner. Not feeling words (sake word + urge), which are Beginner on `how-you-feel.md`,
+    after this sitting; not speaker attitude or say words
+movedFrom:
+  - from: /thanks-and-sorry.html#thanks-sorry
+    to: saying-thanks
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #saying-thanks: 1 grammar row cite (src/grammar/)
 - #saying-sorry: 2 grammar row cites (src/grammar/)

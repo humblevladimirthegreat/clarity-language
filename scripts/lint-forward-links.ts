@@ -8,6 +8,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isLevelReview, lessonPages, pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { pageSections, sectionAt, type Band, type PageSections } from "../src/lint/learning-order.js";
+import { blankEditorData } from "../src/lint/page-front-matter.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 
 const USAGE = [
@@ -35,7 +36,7 @@ type Page = { markdown: string; sections: PageSections };
 
 const pages = new Map<string, Page>();
 for (const name of stages) {
-  const markdown = readFileSync(resolve(grammarDir, pageRelPath(name)), "utf8");
+  const markdown = blankEditorData(readFileSync(resolve(grammarDir, pageRelPath(name)), "utf8"));
   pages.set(name, { markdown, sections: pageSections(name, markdown) });
 }
 

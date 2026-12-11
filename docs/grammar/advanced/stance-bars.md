@@ -1,10 +1,25 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: a talent contest
+  introduces: >-
+    Every bar (FORMER, ABIL, REQUIRE, attitudes; a channel bar's ending, `/b/`, and PATTERN populations); bar inside
+    vs stance after the fence
+  notes: >-
+    Vague amounts are Intermediate on `vague-amounts.md`. Channel bars are Intermediate on `bars.md`
+movedFrom:
+  - from: /comparatives.html#advanced
+  - from: /stance-bars.html#stance-bars
+    to: which-bar
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #which-bar: 3 grammar row cites (src/grammar/)
 - #who-sets-the-bar: 5 grammar row cites (src/grammar/)

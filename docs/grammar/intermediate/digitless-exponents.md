@@ -1,10 +1,35 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a grain elevator
+  introduces: >-
+    Digitless amounts (`gram` / `gral` / `grar`); *how many?* / *how big?*; exponents; bare OoM; `Ne0` (ones place);
+    group separator
+  notes: >-
+    No Beginner slot. Recycle = all Beginner + numbers Intermediate (markers, endings, PoS, number as verb)
+movedFrom:
+  - from: /digitless-exponents.html#intermediate
+  - from: /stacked-markers.html#ambient-magnitude-casual
+    to: exponents
+  - from: /stacked-markers.html#ambient-magnitude
+    to: exponents
+  - from: /digitless-exponents.html#digitless
+    to: a-number-with-no-digits
+  - from: /digitless-exponents.html#ambient-magnitude-casual
+    to: exponents
+  - from: /digitless-exponents.html#exponent-the-conversation-sets
+    to: exponents
+  - from: /digitless-exponents.html#ambient-magnitude
+    to: exponents
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (4): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #a-number-with-no-digits: 9 grammar row cites (src/grammar/)
 - #how-many: 1 grammar row cite (src/grammar/)

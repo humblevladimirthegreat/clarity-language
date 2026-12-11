@@ -1,10 +1,29 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a sports stadium
+  introduces: >-
+    PoS on numbers; markers; endings; letter codes (`_` with letters); **one of** measure / range / percent / time if
+    you can keep the item to that decision (ranges live on **`ranges.md`**, clock / calendar time on Beginner
+    **`digit-strings.md`**, measures and percent on **`measures-and-percent.md`**)
+  notes: >-
+    Do not dump the whole Intermediate. Digitless, exponents, bare OoM, and the spoken comma live on
+    **`digitless-exponents.md`**
+movedFrom:
+  - from: /numbers.html#intermediate
+  - from: /proper-names.html#number-word-exception
+    to: number-endings
+  - from: /measures-and-percent.html#letter-codes
+    to: letter-codes
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (6): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #word-shape: 7 grammar row cites (src/grammar/)
 - #parts-of-speech-on-numbers: 1 grammar row cite (src/grammar/)

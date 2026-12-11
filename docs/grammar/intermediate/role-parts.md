@@ -1,8 +1,23 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a film set
+  introduces: >-
+    Reach vowels on role words; acting as on `/h/` (slot-part compound); places, tools, and times as landmarks;
+    content-rule parts (manner **`h`** pointer or compound)
+  notes: >-
+    Viewpoint laterals are Intermediate on `viewpoint.md`. Include at least one content part and one acting-as item
+movedFrom:
+  - from: /role-scope.html
+    note: Public URL after renaming role-scope.md to role-parts.md.
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
 - #reach: 3 grammar row cites (src/grammar/)

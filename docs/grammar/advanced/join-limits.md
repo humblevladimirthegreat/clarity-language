@@ -1,8 +1,23 @@
 ---
 band: advanced
+checkpoint:
+  path: 11
+  status: exists
+  setting: a post office
+  introduces: >-
+    Allowed joins by role letter; constraints; one rare-arity or reserved contrast from this stage
+  notes: >-
+    Named phrases are on `named-phrases.md`; scope islands on `scope-islands.md`
+movedFrom:
+  - from: /join-islands.html
+    note: Public URL after renaming join-islands.md to join-limits.md.
+  - from: /joins.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #join-limits: 1 grammar row cite (src/grammar/)
 - #allowed-joins-by-pos: 1 rejection, 6 grammar row cites (src/grammar/)

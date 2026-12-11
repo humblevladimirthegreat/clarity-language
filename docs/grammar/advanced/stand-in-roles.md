@@ -1,10 +1,23 @@
 ---
 band: advanced
+checkpoint:
+  path: 7
+  status: exists
+  setting: a complaint desk
+  introduces: >-
+    Lexicalized stand-ins in other roles (`varn` / `vaern` / `vuorn` / `darn` / …)
+  notes: Recycle Beginner **`darl`/`barl`** and Intermediate stand-ins
+movedFrom:
+  - from: /dependents.html#advanced
+  - from: /stand-in-roles.html#stand-in-roles
+    to: speech-act-verbs
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #speech-act-verbs: 2 construction homes, 2 interpreter classes, 6 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)

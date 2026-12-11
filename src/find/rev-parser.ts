@@ -26,8 +26,14 @@ const READER_FILE = "src/interpret/read.ts";
 /** `--diff` or `--from` cannot run: printed without the usage line, exit 2. */
 export class FindDiffError extends Error {}
 
-/** Paths taken from REV when they exist there. */
-const ARCHIVE_PATHS = ["src", "data", "package.json", "docs/grammar/.vitepress/lib/reading-order.ts"];
+/** Paths taken from REV when they exist there (the sidebar order: its functions, and the data they import). */
+const ARCHIVE_PATHS = [
+  "src",
+  "data",
+  "package.json",
+  "docs/grammar/.vitepress/lib/reading-order.ts",
+  "docs/grammar/.vitepress/lib/reading-order.json",
+];
 
 function git(args: string[], cwd: string): Buffer {
   return execFileSync("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 30 });

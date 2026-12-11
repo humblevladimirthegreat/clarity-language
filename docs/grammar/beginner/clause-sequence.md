@@ -1,10 +1,18 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a stairwell
+  introduces: Clause sequence **`xan`** / **`xen`** / **`xun`**
+  notes: >-
+    Recycle = all earlier Beginner. Not VP / stance / list verb; rank **`xuon`** stays Intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #clause-sequence: 1 rejection, 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- clause-sequence.md

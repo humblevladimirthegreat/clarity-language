@@ -1,10 +1,29 @@
 ---
 band: intermediate
+checkpoint:
+  path: 7
+  status: exists
+  setting: a departure board
+  introduces: >-
+    `/x/` continue endings (linker, topic introduce / return, sequence); what carries past a period; `/x/` linkers
+    (`xahom`, `xezem`, …)
+  notes: >-
+    Top up the existing checkpoint: result and noun time-hinge items moved off with `more-hinges.md`, so it is short
+    of English → Ageben and decision items, and **New words** `vozuyul` has no item. Stand-in vowels and pointing back
+    are Intermediate on `stand-in-vowels.md`. Recycle Beginner **`darl`/`barl`**
+movedFrom:
+  - from: /dependents.html#intermediate
+  - from: /proper-names.html#continue-x
+    to: continue-x
+  - from: /sentence-linkers.html#orthography-and-prosody-periods
+    to: past-a-period
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #continue-x-overview: 1 rejection, 3 grammar row cites (src/grammar/)
 - #past-a-period: 6 discourse slot cells, 11 grammar row cites (src/grammar/)

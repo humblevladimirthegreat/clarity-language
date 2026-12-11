@@ -1,10 +1,19 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a bike rack
+  introduces: >-
+    Fault endings on *because* (`thahul` / `thahum` / `thahur`); act in `bl-`, not the person
+  notes: >-
+    Recycle = all earlier Beginner. Not iff, only-because, following-sentence **`blarl`** inventory, or CAUSE
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #fault: 2 overlay rows, 7 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)

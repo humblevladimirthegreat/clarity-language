@@ -45,6 +45,7 @@ import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "./lib/plan-paths.ts";
+import { blankEditorData } from "../src/lint/page-front-matter.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -415,7 +416,7 @@ async function main() {
   try {
     for (const file of files) {
       const rel = relative(ROOT, file);
-      const text = await readFile(file, "utf8");
+      const text = blankEditorData(await readFile(file, "utf8"));
 
       editor.commands.setContent(text, { contentType: "markdown" });
       const dups = findDuplicateMarks(editor.getJSON());

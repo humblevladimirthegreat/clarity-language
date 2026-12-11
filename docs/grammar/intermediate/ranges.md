@@ -1,10 +1,25 @@
 ---
 band: intermediate
+checkpoint:
+  path: 12
+  status: exists
+  setting: a print shop
+  introduces: >-
+    Ranges **`oel`** / **`uel`** / **`ual`** / **`uol`** / **`aol`**; **-m** soft ends; range **-r** (`oer` / `uer` /
+    `uar` / `uor` / `aor`, *whose turn?*); ranges of numbers (counted noun, `uel` with numbers)
+  notes: Number ends of one kind (counts, ordinals, or labels)
+movedFrom:
+  - from: /ordered-ranges.html
+    note: Public URL after renaming ordered-ranges.md to ranges.md.
+  - from: /measures-and-percent.html#number-ranges
+    to: number-ranges
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 13 grammar row cites (src/grammar/)
 - #number-ranges: 7 grammar row cites (src/grammar/)

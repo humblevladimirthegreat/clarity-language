@@ -1,8 +1,14 @@
 /**
- * Hash rows for H3s that changed pages (`a.md#x` → `b.md#x`), written into
- * docs/grammar/.vitepress/lib/hash-redirect.ts without chains.
+ * Hash rows for H3s that changed pages (`a.md#x` → `b.md#x`), without chains. The rows live as `movedFrom`
+ * front matter on the page each lands on (src/lint/moved-from.ts): read with `loadHashRows`, written back
+ * with `writeHashRows`.
  */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
 import type { HashRedirect } from "../../docs/grammar/.vitepress/lib/hash-redirect.js";
+import { loadHashRows, writeHashRows } from "../../src/lint/moved-from.js";
+import { GRAMMAR_DIR } from "../../src/repo-paths.js";
 
 /** One id that left `from` and now lives at `into#toId`. */
 export type HashMove = { from: string; id: string; into: string; toId: string };
@@ -59,19 +65,29 @@ export function describe(row: HashRedirect): string {
   return `${row.page}#${row.hash} → ${row.to}${row.toHash ? `#${row.toHash}` : ""}`;
 }
 
-export function formatHashRow(row: HashRedirect): string {
-  const toHash = row.toHash === undefined ? "" : `, toHash: ${JSON.stringify(row.toHash)}`;
-  return `{ page: ${JSON.stringify(row.page)}, hash: ${JSON.stringify(row.hash)}, to: ${JSON.stringify(row.to)}${toHash} },`;
+/** The site's hash rows, read from the `movedFrom` of the pages under `grammarDir`, after `moves`. */
+export function planHashMoves(
+  moves: readonly HashMove[],
+  grammarDir: string = GRAMMAR_DIR,
+): { rows: HashRedirect[]; notes: string[] } {
+  return applyHashMoves(loadHashRows(grammarDir), moves);
 }
 
-/** Replace the `hashRedirects` array body in hash-redirect.ts with `rows`, one per line. */
-export function writeHashRedirects(source: string, rows: readonly HashRedirect[]): string {
-  const marker = "export const hashRedirects";
-  const start = source.indexOf(marker);
-  if (start < 0) throw new Error(`missing ${marker}`);
-  const open = source.indexOf("[", source.indexOf("=", start));
-  const close = source.indexOf("\n]", open);
-  if (open < 0 || close < 0) throw new Error("hashRedirects is not a one-row-per-line array");
-  const body = rows.map((row) => `  ${formatHashRow(row)}`).join("\n");
-  return `${source.slice(0, open + 1)}\n${body}${source.slice(close)}`;
+/** A page to write: its path under the grammar directory and its new text. */
+export type PageWrite = { file: string; markdown: string };
+
+/**
+ * Write `pages`, then `rows` as the site's hash rows: each lands as `movedFrom` on the page it points to, so a
+ * target page in `pages` is written first. Returns the files written, under `grammarDir`, each once.
+ */
+export function writeMovedPages(
+  pages: readonly PageWrite[],
+  rows: readonly HashRedirect[],
+  grammarDir: string = GRAMMAR_DIR,
+): string[] {
+  for (const page of pages) {
+    mkdirSync(dirname(join(grammarDir, page.file)), { recursive: true });
+    writeFileSync(join(grammarDir, page.file), page.markdown);
+  }
+  return [...new Set([...pages.map((p) => p.file), ...writeHashRows(rows, grammarDir)])];
 }

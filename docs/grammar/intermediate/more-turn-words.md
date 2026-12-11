@@ -1,10 +1,40 @@
 ---
 band: intermediate
+checkpoint:
+  path: 6
+  status: exists
+  setting: a music rehearsal
+  introduces: >-
+    Doubled and stacked act words; rhetorical **`yal yel`**; quiz **`yel yal`**; stacked questions **`yel yol`** /
+    **`yel yul`**; commands to be ADJ (**`yol`** / **`yul`** + `/ɡ/`); describing a call or reaction (**`gl-`** before
+    it)
+  notes: >-
+    Speech manner is Intermediate on `speech-manner.md`. Soft/firm twins and **-r** acts are Beginner on
+    `firm-soft.md`. Tone marks are Intermediate on `tone-marks.md`. Do not require numbers Intermediate readings
+movedFrom:
+  - from: /speech-acts.html
+    note: Public URL after renaming speech-acts.md to more-turn-words.md.
+  - from: /rhetorical-questions.html
+    note: Public URL after merging rhetorical-questions.md into more-turn-words.md.
+  - from: /speech-moves.html#intermediate
+  - from: /more-turn-words.html#speech-acts-and-tone-marks
+  - from: /label-reach.html#command-property
+    to: command-property
+  - from: /rhetorical-questions.html#rhetorical
+    to: rhetorical
+  - from: /rhetorical-questions.html#quiz
+    to: quiz
+  - from: /rhetorical-questions.html#stacked-questions
+    to: stacked-questions
+  - from: /rhetorical-questions.html#rhetorical-questions
+    to: rhetorical
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (5): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #doubled-act: 1 construction home, 1 pair-table rule, 6 grammar row cites (src/grammar/)
 - #stacked-acts: 1 construction home, 1 pair-table rule, 8 grammar row cites (src/grammar/)

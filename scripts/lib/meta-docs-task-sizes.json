@@ -63,11 +63,11 @@
       "settle-decision": 4100
     },
     "docs/meta/procedures/drill-generation.md": {
-      "(core)": 350,
-      "edit-allowlist": 12700,
+      "(core)": 400,
+      "edit-allowlist": 1050,
       "review-drills": 5100,
-      "write-checkpoint": 8100,
-      "write-level-review": 2000
+      "write-checkpoint": 8200,
+      "write-level-review": 2050
     },
     "docs/meta/procedures/english-helper-eval.md": {
       "(core)": 100,
@@ -123,21 +123,21 @@
       "write-story": 850
     },
     "docs/meta/procedures/queues.md": {
-      "(core)": 150,
-      "change-runner": 2700,
+      "(core)": 200,
+      "change-runner": 2900,
       "edit-settings": 3100,
       "handle-stop": 1650,
-      "merge-run": 2100,
-      "plan-beside-slot": 1400,
-      "plan-story": 2250,
-      "read-costs": 1450,
-      "read-window": 1350,
+      "merge-run": 2150,
+      "plan-beside-slot": 1800,
+      "plan-story": 1700,
+      "read-costs": 1350,
+      "read-window": 500,
       "run-cloud-story": 250,
-      "run-retro": 1150,
+      "run-retro": 1100,
       "set-parallel": 1400,
-      "settle-park": 1400,
-      "start-runner": 2500,
-      "use-runner-ui": 850
+      "settle-park": 1300,
+      "start-runner": 2600,
+      "use-runner-ui": 950
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,

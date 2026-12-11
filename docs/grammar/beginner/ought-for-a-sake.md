@@ -1,10 +1,19 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a yoga studio
+  introduces: >-
+    Prescription **`the`** + invited / unasked / tryout endings; `/b/` whose stake on advice
+  notes: >-
+    Recycle = all earlier Beginner. Not motive **`tho`**, attachment sites, contrary, or sake bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #prescription-the-ought-this-act-for-this-sake: 4 construction homes, 1 rejection, 8 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)

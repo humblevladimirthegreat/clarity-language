@@ -1,10 +1,31 @@
 ---
 band: intermediate
+checkpoint:
+  path: 9
+  status: exists
+  setting: a choir loft
+  introduces: >-
+    Associate resolution; verb collective; each other **`hewum`**; collective `/ɡ/`…**-x**; addressing several people
+    **`awanx`**; vocative **-x**
+  notes: >-
+    Top up the existing checkpoint: *Each other* and *Addressing several people* moved here from `tag-pronouns.md`.
+    The *each other* item came with them; the *you all* items did not fit a choir loft, so add at least one `zawanx`
+    item (not the vocative `yawanx`). English → Ageben now has 7 items: trim it to 6
+movedFrom:
+  - from: /plurality.html#intermediate
+  - from: /tag-pronouns.html#reciprocal
+    to: reciprocal
+  - from: /tag-pronouns.html#addressing-several-people
+    to: addressing-several-people
+  - from: /collectives.html#the-group-as-one
+    to: groups-further
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 grammar row cite (src/grammar/)

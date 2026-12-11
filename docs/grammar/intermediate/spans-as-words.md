@@ -1,8 +1,26 @@
 ---
 band: intermediate
+checkpoint:
+  path: 14
+  status: exists
+  setting: a courtroom
+  introduces: >-
+    Written spans; mention marker **`glegol`** / **`glegon`**; a span as a noun (`dwuder` points back at it); spans
+    before the noun (`gl`); one of a title **`^@`**
+  notes: >-
+    Top up the existing checkpoint: its quoted-question, topic-span, and act-word Fix it items moved off with their
+    H3s to `quote-contents.md` and were dropped, so it is one decision item short, and Review *topic*, *lie*, and
+    *walk* are unused. Scope islands are Intermediate on `scope-islands.md`
+movedFrom:
+  - from: /span-mention.html
+    note: Public URL after renaming span-mention.md to spans-as-words.md.
+  - from: /spans.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 1 grammar row cite (src/grammar/)

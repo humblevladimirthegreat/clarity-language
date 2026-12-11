@@ -1,10 +1,28 @@
 ---
 band: intermediate
+checkpoint:
+  path: 12
+  status: exists
+  setting: a hotel lobby
+  introduces: >-
+    Discourse **-l** / **-m** / **-r** at the front (`am` *Among other things*, `er` *Anyway*); stacked discourse
+    (`aol` / `ael` at the front); discourse placements
+  notes: >-
+    Top up the existing checkpoint: its point-back and parallel-chain items moved to `in-clause-hooks.md`, and two
+    discourse items came here from it, so it is short of English → Ageben items and **New words** *elevator* has no
+    item. Somewhere / here and there are Beginner on `here-there.md`. Recycle = all Beginner + hooks Intermediate
+    (`in-clause-hooks.md`, abstract landmarks)
+movedFrom:
+  - from: /discourse-hooks.html#intermediate
+  - from: /in-clause-hooks.html#discourse
+    to: discourse
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #discourse: 1 rejection, 8 closed words, 12 grammar row cites (src/grammar/)
 - #stacked-discourse: 1 rejection, 4 closed words, 5 grammar row cites (src/grammar/)

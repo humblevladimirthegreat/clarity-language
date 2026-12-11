@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 
 import {
@@ -25,6 +28,15 @@ describe('site-redirects', () => {
     assert.equal(rules[coord]!.target, '/grammar/joins.html')
     assert.ok(catchAll > coord)
     assert.equal(rules[catchAll]!.target, '/grammar/404.html')
+  })
+
+  it('lists the pages\' movedFrom moves, then the file\'s, and refuses a page moved twice', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'site-redirects-'))
+    const file = join(dir, 'site-redirects.json')
+    writeFileSync(file, JSON.stringify({ pageMoves: [{ from: '/grammar/x.html', to: '/elsewhere/' }] }))
+    const fromPages = [{ from: '/grammar/a.html', to: '/grammar/b.html', note: 'renamed' }]
+    assert.deepEqual(loadSiteRedirects(file, fromPages).pageMoves, [fromPages[0], { from: '/grammar/x.html', to: '/elsewhere/' }])
+    assert.throws(() => loadSiteRedirects(file, [{ from: '/grammar/x.html', to: '/grammar/b.html' }]), /moves twice/)
   })
 
   it('keeps hash and query on move stubs', () => {

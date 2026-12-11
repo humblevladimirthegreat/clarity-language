@@ -1,8 +1,27 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a board meeting
+  introduces: "**ATTEMPT** **`owa`** commitment; fallback **`xen`**"
+  notes: >-
+    Top up the existing checkpoint: its DECISION items moved with the H3 to `want-and-decide.md`, so it is short of
+    English → Ageben, Ageben → English, and decision items, and `review-intermediate.md` has no item for this page
+    (its DECISION item now links `want-and-decide.md`): add one for ATTEMPT. Ability **`xa`/`xe`/`xo`/`xu`** is
+    Beginner on `can-and-cant.md`. Recycle Beginner PLAN. WANT and DECISION are Intermediate on `want-and-decide.md`,
+    after this sitting. List verb **`ven`** only if already taught in this stage
+movedFrom:
+  - from: /ability.html
+    note: Public URL after renaming ability.md to try.md.
+  - from: /try.html#try
+    to: trying
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #try-sitting: 1 grammar row cite (src/grammar/)
 - #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 3 grammar row cites (src/grammar/)

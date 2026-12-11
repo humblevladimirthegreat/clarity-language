@@ -10,31 +10,29 @@
  * --after <id>      land the clusters right after that H3's cluster on --into.
  * --before <id>     land them right before that H3.
  * --end             land them just before `### Practice`, or at the page's end when it has none.
- * --record-only     write only the hash rows, for a move already made by hand; takes no placement.
+ * --record-only     write only the hash rows (`movedFrom`), for a move already made by hand; takes no placement.
  * --write           apply the changes; default a dry run that only prints them.
  * -h, --help        print this help.
  *
  * A move takes exactly one of --after, --before, --end. The dry run prints the cut clusters, where
  * they land, the hash rows, and every link it would rewrite. `--write` writes the two pages,
- * `page.md#id` links repo-wide (see scripts/lib/link-rewrite.ts), and one hash-redirect.ts row per
- * moved id (`a.html#x` → `b.html#x`), repointing older rows so no chain forms.
+ * `page.md#id` links repo-wide (see scripts/lib/link-rewrite.ts), and one hash row per moved id
+ * (`a.html#x` → `b.html#x`) as a `movedFrom` entry on the page it lands on, repointing older
+ * rows so no chain forms.
  *
  * `--record-only` does no cut and no link rewrite. Every new id must exist on `--into`, and no old
  * id may still exist on `--from`.
  *
  * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { relative } from "node:path";
 
 import { idsIn } from "./lib/heading-clusters.ts";
-import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.js";
-import { applyHashMoves, writeHashRedirects, type HashMove } from "./lib/hash-rows.ts";
+import { planHashMoves, writeMovedPages, type HashMove } from "./lib/hash-rows.ts";
 import { rewriteRepo } from "./lib/link-rewrite.ts";
 import { moveHeadings, type Placement } from "./lib/move-heading.ts";
-import { grammarFile, REPO_ROOT } from "../src/repo-paths.js";
-
-const hashPath = join(REPO_ROOT, "docs", "grammar", ".vitepress", "lib", "hash-redirect.ts");
+import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 
 const USAGE =
   "Usage: npm run move-heading -- --from intermediate/a.md --ids x,y --into intermediate/b.md (--after <id> | --before <id> | --end) [--write]\n" +
@@ -92,9 +90,9 @@ function normalizePage(value: string): string {
   return `${value.replace(/^.*\//, "").replace(/\.(?:md|html)$/, "")}.md`;
 }
 
-function printHashRows(moves: HashMove[]): ReturnType<typeof applyHashMoves> {
-  const result = applyHashMoves(hashRedirects, moves);
-  console.log("Hash rows (hash-redirect.ts):");
+function printHashRows(moves: HashMove[]): ReturnType<typeof planHashMoves> {
+  const result = planHashMoves(moves);
+  console.log("Hash rows (movedFrom on the page each lands on):");
   for (const note of result.notes) console.log(`  ${note}`);
   return result;
 }
@@ -116,8 +114,8 @@ function recordOnly(options: Options): void {
     console.log("\nDry run. Pass --write to apply.");
     return;
   }
-  writeFileSync(hashPath, writeHashRedirects(readFileSync(hashPath, "utf8"), result.rows));
-  console.log(`Wrote ${result.notes.length} hash-row change(s).`);
+  const files = writeMovedPages([], result.rows);
+  console.log(`Wrote ${result.notes.length} hash-row change(s) in ${files.join(", ") || "no page"}.`);
 }
 
 function move(options: Options): void {
@@ -145,7 +143,7 @@ function move(options: Options): void {
   if (crossing > 0) console.log(`${options.from}: ${crossing} same-page link(s) now point to ${options.into}`);
   const hash = printHashRows(result.movedIds.map((id) => ({ from: options.from, id, into: options.into, toId: id })));
 
-  const skip = new Set([fromPath, intoPath, hashPath]);
+  const skip = new Set([fromPath, intoPath]);
   const rewrites = rewriteRepo(result.linkMap, new Map(), { skip, write: options.write });
   console.log(`Links (${rewrites.length} file(s)):`);
   for (const { file, changes } of rewrites) {
@@ -159,10 +157,12 @@ function move(options: Options): void {
     console.log("\nDry run. Pass --write to apply.");
     return;
   }
-  writeFileSync(fromPath, result.from);
-  writeFileSync(intoPath, result.into);
-  writeFileSync(hashPath, writeHashRedirects(readFileSync(hashPath, "utf8"), hash.rows));
-  console.log(`Wrote ${options.from}, ${options.into}, hash-redirect.ts, and ${rewrites.length} linked file(s).`);
+  const pages = [
+    { file: relative(GRAMMAR_DIR, fromPath), markdown: result.from },
+    { file: relative(GRAMMAR_DIR, intoPath), markdown: result.into },
+  ];
+  const files = writeMovedPages(pages, hash.rows);
+  console.log(`Wrote ${files.join(", ")} (pages and movedFrom), and ${rewrites.length} linked file(s).`);
 }
 
 function count(text: string, needle: string): number {

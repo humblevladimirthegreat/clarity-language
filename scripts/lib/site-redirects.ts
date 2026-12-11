@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadPageMoves } from '../../src/lint/moved-from.ts'
 
 export type PageMove = {
   from: string
@@ -20,12 +21,20 @@ const DEFAULT_MAP = join(
   '../site-redirects.json',
 )
 
-export function loadSiteRedirects(path = DEFAULT_MAP): SiteRedirects {
+/**
+ * Every public page move: each grammar page's `movedFrom` retired pages (src/lint/moved-from.ts), then the
+ * `pageMoves` of site-redirects.json, which keeps only moves whose target is no grammar page.
+ */
+export function loadSiteRedirects(path = DEFAULT_MAP, pageMoves: readonly PageMove[] = loadPageMoves()): SiteRedirects {
   const parsed = JSON.parse(readFileSync(path, 'utf8')) as SiteRedirects
   if (!Array.isArray(parsed.pageMoves)) {
     throw new Error('site-redirects.json: pageMoves must be an array')
   }
+  parsed.pageMoves = [...pageMoves, ...parsed.pageMoves]
+  const seen = new Set<string>()
   for (const move of parsed.pageMoves) {
+    if (seen.has(move.from)) throw new Error(`site-redirects: ${move.from} moves twice`)
+    seen.add(move.from)
     assertPublicPath(move.from, 'from')
     assertPublicPath(move.to, 'to')
     if (move.from === move.to) {

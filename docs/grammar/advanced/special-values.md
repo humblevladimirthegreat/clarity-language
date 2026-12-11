@@ -1,10 +1,25 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: an observatory
+  introduces: >-
+    Digitless exponents / hyperbole / zero×exp / special stance **as used in the stage’s teach examples** — not
+    unassigned cells
+  notes: >-
+    Recycle sibling Intermediate. Just-short time offsets (*just* / *about to* / *soon* / *recently*: `blruwul`,
+    `blrawul`, `blrawum`, `blruwum` on a channel) now live here; the dated channel is Intermediate on
+    `dated-channel.md`
+movedFrom:
+  - from: /digitless-exponents.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
 - #special-values: 1 construction home, 1 rejection, 2 grammar row cites (src/grammar/)

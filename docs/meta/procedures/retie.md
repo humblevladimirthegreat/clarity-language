@@ -23,7 +23,7 @@ Editors only. What a lexicon retie still leaves to a person, and how to find eac
 
 The name is the 👓 root + **-n**. `retie-docs` never respells it: not `ageben`, not *Ageben*, not the `ageben` fence tag, `lint:ageben`, file names or URLs. When 👓 moves, the dry run prints a language-name line. Then run **`npm run rename-language`** (dry run), then **`npm run rename-language -- --write`**, in the same change as the retie: `introduction.md` names the root beside the name, so until then it shows the new root beside the old name. The script respells the name in every tracked text file, the old root only in [language-name.md](../language-name.md), and moves every tracked path that carries the name except published grammar pages, whose slugs stay name-stable; `--help` gives the casings, the paths and each flag, including the one that catches stragglers after the rename.
 
-A moved grammar page gets a `pageMoves` row in `scripts/site-redirects.json`, retargeting older rows so redirects never chain; paste the new Amplify JSON afterward ([site redirects](../site-redirects.md)).
+Published grammar pages keep their slugs, and the script leaves each page's `movedFrom` block as written ([site redirects](../site-redirects.md)).
 
 ## Pages the retie skips {#skipped}
 <!-- when: task=retie -->

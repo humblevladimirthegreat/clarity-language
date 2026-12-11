@@ -1,10 +1,27 @@
 ---
 band: advanced
+checkpoint:
+  path: 12
+  status: exists
+  setting: a lockgate
+  introduces: >-
+    **Hooked joins** (hook vowels + **`x`** + a join, `bl-` landmark; `/h/` time bounds)
+  notes: >-
+    Recycle extra-noun grid and abstract landmarks. Hooked join vs a free hook after the verb (who counts vs where)
+movedFrom:
+  - from: /hook-compounds.html#hooked-joins
+  - from: /hook-compounds.html#hooked-joins-hooks
+  - from: /hook-compounds.html#hooked-joins-endings
+  - from: /hook-compounds.html#hooked-joins-point-back
+  - from: /hook-compounds.html#hooked-joins-time
+  - from: /hook-compounds.html#hooked-joins-clause
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #hook-plus-a-join: 1 grammar row cite (src/grammar/)
 - #hooked-joins: 3 construction homes, 2 rejections, 2 interpreter classes, 8 grammar row cites (src/grammar/)

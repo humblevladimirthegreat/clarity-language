@@ -1,10 +1,21 @@
 ---
 band: advanced
+checkpoint:
+  path: 13
+  status: exists
+  setting: a records room
+  introduces: >-
+    Hosted *as-of* **`henam` / `hunom`**; `/h/` `/ɡ/` `/w/`; resume **-r**; date in `/b/`
+  notes: Recycle RESIDUE, forecast, calendar `b_#…`. Not persist hooks
+movedFrom:
+  - from: /relations.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #as-of: 3 construction homes, 4 rejections, 12 overlay rows, 3 interpreter classes, 44 grammar row cites (src/grammar/)
 - #stance-as-of: 4 overlay rows, 11 grammar row cites (src/grammar/)

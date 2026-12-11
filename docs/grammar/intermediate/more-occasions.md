@@ -1,10 +1,19 @@
 ---
 band: intermediate
+checkpoint:
+  path: 13
+  status: exists
+  setting: a mountain trail
+  introduces: Defined core (full); conjuncts; dependent *when*
+movedFrom:
+  - from: /restrictors.html#intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #exclusive-and-ranked-times: 2 grammar row cites (src/grammar/)
 - #occasions-vs-a-dependent-when: 1 grammar row cite (src/grammar/)

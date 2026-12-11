@@ -1,8 +1,17 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a clinic clock
+  introduces: Digit-string labels; clock / calendar time
+  notes: >-
+    Recycle = all earlier Beginner. Not letter codes, measures, ranges, or percent
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
 - #digit-strings: 2 construction homes, 4 grammar row cites (src/grammar/)

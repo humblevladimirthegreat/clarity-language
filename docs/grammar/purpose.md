@@ -1,4 +1,22 @@
+---
+checkpoint:
+  status: skip
+  notes: orientation
+movedFrom:
+  - from: /why-agelan.html
+    note: Public URL after renaming why-agelan.md through why-agazan.md to why-agebon.md.
+  - from: /why-agazan.html
+    note: Public URL after renaming the language Agazan to Agebon (root tails respelled 👓).
+  - from: /why-egabon.html
+    note: Public URL after the language was renamed Egabon → Agebon.
+  - from: /why-agebon.html
+    note: Public URL after renaming why-agebon.md to purpose.md so the slug does not track the language name.
+---
+
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- purpose.md
 -->
 

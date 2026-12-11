@@ -1,8 +1,22 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: a city hall
+  introduces: >-
+    Initials: first consonant of each root of a hyphenated title as a **`@_`** code; spoken letter names; resume
+    **`=_`**
+  notes: >-
+    Recycle letter codes from `number-markers.md` and hyphenated names from `proper-names.md`
+movedFrom:
+  - from: /measures-and-percent.html#advanced
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #initials: 2 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)

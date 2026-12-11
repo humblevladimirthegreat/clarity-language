@@ -1,8 +1,37 @@
 ---
 band: advanced
+checkpoint:
+  path: 18
+  status: exists
+  setting: a foundry
+  introduces: >-
+    `NUM x ROOT`, any free number body before `x`: the limit bodies (grain, final form), `+N` and the privative `-N`,
+    quasi, the wipe, `#N`, and the folded bodies (several digits, an exponent, bare `+eN`, percent `yo`, `ruo` from
+    the end, `rue` below zero) — only assigned readings
+  notes: >-
+    No `+e0`; no unassigned cells from [unassigned-reserved.md](../unassigned-reserved.md)
+movedFrom:
+  - from: /more-numeric-prefixes.html
+    note: Public URL after merging more-numeric-prefixes.md into numeric-derivation.md.
+  - from: /numeric-derivation.html#advanced
+  - from: /more-numeric-prefixes.html#longer-part-count
+    to: longer-part-count
+  - from: /more-numeric-prefixes.html#part-count-with-exponent
+    to: part-count-with-exponent
+  - from: /more-numeric-prefixes.html#thousands-of-a-kind
+    to: thousands-of-a-kind
+  - from: /more-numeric-prefixes.html#portion-of-a-kind
+    to: portion-of-a-kind
+  - from: /more-numeric-prefixes.html#rank-from-the-end
+    to: rank-from-the-end
+  - from: /more-numeric-prefixes.html#label-below-zero
+    to: label-below-zero
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - (page): 1 interpreter class
 - #numeric-derivation-page: 1 grammar row cite (src/grammar/)

@@ -147,6 +147,16 @@ describe("run-queue-slots", () => {
     assert.deepEqual(MERGE_SAFE_PATHS, ["AGENTS.md", "scripts/lib/test-doc-reads.json"]);
   });
 
+  it("counts the paths of the repo's own merge drivers as merge-safe, and not another driver's", () => {
+    const attributes = [
+      "data/lexicon-published.csv merge=ageben-lexicon",
+      "docs/grammar/.vitepress/lib/reading-order.json merge=ageben-sidebar",
+      "data/other.csv merge=someone-else",
+      "*.lock merge=binary",
+    ].join("\n");
+    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "data/lexicon-published.csv", "docs/grammar/.vitepress/lib/reading-order.json"]);
+  });
+
   it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {
     const safe = mergeSafePatterns("docs/backlog/follow-ups.md merge=union\ntimes.tsv merge=union\n");
     const all = ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "a/times.tsv"];

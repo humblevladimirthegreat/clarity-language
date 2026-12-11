@@ -22,7 +22,7 @@
     "docs/meta/procedures/cheat-sheets.md": 2200,
     "docs/meta/procedures/cloud-runs.md": 4900,
     "docs/meta/procedures/conducting.md": 13750,
-    "docs/meta/procedures/drill-generation.md": 20900,
+    "docs/meta/procedures/drill-generation.md": 9300,
     "docs/meta/procedures/english-helper-eval.md": 850,
     "docs/meta/procedures/english-helper.md": 5950,
     "docs/meta/procedures/ideas.md": 1550,
@@ -31,7 +31,7 @@
     "docs/meta/procedures/lexicon.md": 8400,
     "docs/meta/procedures/optimizations.md": 6450,
     "docs/meta/procedures/planning.md": 4500,
-    "docs/meta/procedures/queues.md": 20950,
+    "docs/meta/procedures/queues.md": 20300,
     "docs/meta/procedures/read-ageben.md": 2300,
     "docs/meta/procedures/restructure-sittings.md": 1450,
     "docs/meta/procedures/retie.md": 2900,
@@ -39,7 +39,7 @@
     "docs/meta/procedures/standing-epics.md": 2500,
     "docs/meta/realizer.md": 4600,
     "docs/meta/releases.md": 600,
-    "docs/meta/site-redirects.md": 900,
+    "docs/meta/site-redirects.md": 1150,
     "docs/meta/solver.md": 3700,
     "docs/meta/translation-exercises.md": 7850,
     "docs/meta/wizard-game.md": 1100
@@ -49,9 +49,7 @@
       "### Grammar (learner-facing, `docs/grammar/`)": 2218
     },
     "docs/meta/procedures/drill-generation.md": {
-      "## Leak index": 1568,
-      "### Beginner path": 3318,
-      "### Intermediate then Advanced": 7525
+      "## Leak index": 1568
     }
   }
 }

@@ -1,10 +1,24 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a train platform
+  introduces: >-
+    already / still / not yet / no longer (`havem` / `hawum` / `thelom` / `huvum`); ever / never with **`har`** /
+    **`hal`**
+  notes: >-
+    Recycle = all earlier Beginner. Not MIRATIVE / RESIDUE / FORMER / NOTIONAL
+movedFrom:
+  - from: /already-still-yet.html#phasal
+    to: stage-of-change
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #already-still-not-yet-no-longer: 2 grammar row cites (src/grammar/)
 - #stage-of-change: 1 rejection, 24 overlay rows, 3 interpreter classes, 3 frame keys, 8 pair-table rules, 33 grammar row cites (src/grammar/)

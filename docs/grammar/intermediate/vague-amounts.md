@@ -1,10 +1,19 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: an open mic
+  introduces: Vague *many* / *few* / *often* / *late* with a named PATTERN bar
+  notes: >-
+    Recycle = all Beginner + comparative-arity + evidentiality + sake-bars (PLAN, channel, and sake bars). Not ABIL /
+    FORMER as bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - (page): 1 interpreter class
 - #vague-amounts: 4 grammar row cites (src/grammar/)

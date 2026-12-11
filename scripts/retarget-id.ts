@@ -20,8 +20,8 @@
  * `](#old)` links), one per line: `file:line`, link text, and the text around it. The scan is
  * link-rewrite.ts's (proposals get link rewrites only).
  * The dry run prints every rewrite and the hash row. `--write` rewrites each reference to its
- * target and adds one hash-redirect.ts row `a.html#old` → `b.html#to`, repointing older rows so
- * no chain forms.
+ * target and adds one hash row `a.html#old` → `b.html#to` as a `movedFrom` entry on `b.md`,
+ * repointing older rows so no chain forms.
  * A same-page `](#old)` on `a.md` becomes a link to `b.md`; a link on `b.md` becomes `](#to)`.
  * A rewrite on a stage page that now points to a later stage page is flagged as a possible
  * forward link; the build's `lint:forward-links` decides.
@@ -31,9 +31,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.js";
 import { lessonPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
-import { applyHashMoves, writeHashRedirects } from "./lib/hash-rows.ts";
+import { planHashMoves, writeMovedPages } from "./lib/hash-rows.ts";
 import { idsIn } from "./lib/heading-clusters.ts";
 import { pageKeyArg, pageKeyFile, pageKeyOf, rewriteTargets } from "./lib/link-rewrite.ts";
 import {
@@ -45,8 +44,6 @@ import {
   type Target,
 } from "./lib/retarget-id.ts";
 import { REPO_ROOT } from "../src/repo-paths.js";
-
-const hashPath = join(REPO_ROOT, "docs", "grammar", ".vitepress", "lib", "hash-redirect.ts");
 
 const USAGE =
   "Usage: npm run retarget-id -- --page beginner/a.md --id old --to new|b.md#new [--except file:line=id|b.md#id,…] [--list] [--write]";
@@ -101,6 +98,8 @@ function checkPreconditions(options: Options, pagePath: string): void {
 }
 
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
+/** The theme's hash-redirect code: never a file whose references move. */
+const hashPath = join(grammarDir, ".vitepress", "lib", "hash-redirect.ts");
 
 /** A stage page's place in `order` (the reading order), or -1 for any other file. */
 function stageIndex(order: readonly string[], file: string): number {
@@ -159,10 +158,10 @@ function main(options: Options): void {
     for (const line of forward) console.log(`  ${line}`);
   }
 
-  const hash = applyHashMoves(hashRedirects, [
+  const hash = planHashMoves([
     { from: options.page, id: options.id, into: options.to.page, toId: options.to.id },
   ]);
-  console.log("Hash rows (hash-redirect.ts):");
+  console.log("Hash rows (movedFrom on the page each lands on):");
   for (const note of hash.notes) console.log(`  ${note}`);
 
   if (!options.write) {
@@ -170,8 +169,8 @@ function main(options: Options): void {
     return;
   }
   for (const { file, text } of writes) writeFileSync(file, text);
-  writeFileSync(hashPath, writeHashRedirects(readFileSync(hashPath, "utf8"), hash.rows));
-  console.log(`Wrote ${total} reference(s) in ${writes.length} file(s), and hash-redirect.ts.`);
+  const moved = writeMovedPages([], hash.rows);
+  console.log(`Wrote ${total} reference(s) in ${writes.length} file(s), and movedFrom in ${moved.join(", ") || "no page"}.`);
 }
 
 if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {

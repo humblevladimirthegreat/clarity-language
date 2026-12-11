@@ -1,10 +1,28 @@
 ---
 band: beginner
+checkpoint:
+  path: 15
+  status: exists
+  setting: a wine tasting
+  introduces: >-
+    Degree words on `/w/` (**`welazem`**, **`wohalal`**, **`wamezem`**, **`wadowem`**, **`wuhuram`**) before an
+    adjective or adverb; `/h/` **`haburom`** *kind of*
+  notes: >-
+    Moved from Intermediate to sit before `comparatives.md`. Recycle Beginner **`welazem`** and **`herugom`**. Of its
+    three short-reply items, *very sleepy* → *slightly* replaced a `fill-ask-jobs.md` item (that page's directions
+    were full) and the other two were dropped, so top up English → Ageben and Ageben → English.
+movedFrom:
+  - from: /longer-chains.html#degree-w
+    to: grading-a-quality
+  - from: /very-and-slightly.html#degree-w
+    to: grading-a-quality
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #very-and-slightly: 1 grammar row cite (src/grammar/)
 - #grading-a-quality: 2 grammar row cites (src/grammar/)

@@ -229,6 +229,30 @@ describe("backlog doctor", () => {
     assert.deepEqual(doctor(ROOT, unread).map((l) => [l.check, l.problem]), [["backup", "the backup could not be read: no cat-file"]]);
   });
 
+  it("stops on each merge driver .gitattributes names that git's config lacks, and not on git's own", () => {
+    const deps = depsOf(clean());
+    const attributes = ["# drivers", "a.txt merge=union", "data/x.csv merge=ageben-lexicon", "data/y.csv merge=ageben-lexicon", "z.json merge=ageben-sidebar", "w.md merge=other", ""].join("\n");
+    const defined = new Set(["ageben-sidebar"]);
+    const withDrivers: Partial<DoctorDeps> = {
+      ...deps,
+      read: (p) => (p === join(ROOT, ".gitattributes") ? attributes : deps.read(p)),
+      git: (cwd, ...args) => {
+        if (args[0] !== "config") return deps.git(cwd, ...args);
+        const name = /^merge\.(.+)\.driver$/.exec(args[2]!)![1]!;
+        return defined.has(name) ? { ok: true, out: "npx --no-install tsx x.ts %O %A %B" } : { ok: false, out: "", reason: "other" };
+      },
+    };
+    assert.deepEqual(
+      doctor(ROOT, withDrivers).map((l) => [l.check, l.subject, l.severity, l.fix]),
+      [
+        ["merge-driver", "ageben-lexicon", "stop", "node scripts/merge-drivers/install.mjs"],
+        ["merge-driver", "other", "stop", "git config merge.other.driver '<command> %O %A %B'"],
+      ],
+    );
+    defined.add("ageben-lexicon").add("other");
+    assert.deepEqual(doctor(ROOT, withDrivers), []);
+  });
+
   it("gives one line for each mismatch, naming its check and its fix", () => {
     const w = clean();
     Object.assign(w.stories, {

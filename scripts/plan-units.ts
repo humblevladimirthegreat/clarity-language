@@ -22,7 +22,7 @@
  *
  * Units come from `--units`: Markdown tables under band headings with `Unit` and
  * `Sittings` columns, or JSON `{ "beginner": [{ "name": …, "pages": [...] }] }`.
- * Without it, `<band>Units` from reading-order.ts is used when it exists.
+ * Without it, `<band>Units` from the sidebar (reading-order.json) is used when it exists.
  * Dependencies come from `--deps` (saved `lint:ageben -- --deps` output), or the
  * script runs that report itself (about 20 s).
  */
@@ -107,7 +107,7 @@ function loadUnits(file: string | undefined): Map<string, Unit[]> {
     if (units) out.set(band, units.map((u) => ({ name: u.text, pages: u.items.map((it) => pageName(it.link)) })));
   }
   if (out.size === 0) {
-    console.error("reading-order.ts has no unit arrays yet; pass --units <table.md|table.json>.");
+    console.error("reading-order.json has no unit arrays yet; pass --units <table.md|table.json>.");
     process.exit(2);
   }
   return out;

@@ -1,4 +1,16 @@
+---
+movedFrom:
+  - from: /claritish/learn-agazan.html
+    note: Public URL after renaming the language Agazan to Agebon.
+  - from: /claritish/learn-egabon.html
+    note: Public URL after the language was renamed Egabon → Agebon.
+  - from: /claritish/learn-agebon.html
+    note: Public URL after renaming learn-agebon.md to learn.md so the slug does not track the language name.
+---
+
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Inbound links: npm run page-refs -- claritish/learn.md
 -->
 

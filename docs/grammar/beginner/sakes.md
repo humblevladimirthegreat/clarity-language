@@ -1,10 +1,28 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a shelter tent
+  introduces: >-
+    Six needs; `/ɡ/` on a belonging vs `/th/` on the clause; **`tha`** met + contact **-l / -m / -r**; **`thu`** unmet
+    changeability; unowned **`goyom`** + `/w/` need
+  notes: >-
+    **Not** prescription **`the`** or motive **`tho`** (Intermediate). Not ability (non-sake + `x` vowel). Not MAY.
+    Not bare need-as-topic
+movedFrom:
+  - from: /values.html
+    note: Public URL after renaming values.md through interests.md to sakes.md.
+  - from: /interests.html
+    note: Public URL after renaming interests.md to sakes.md.
+  - from: /sakes.html#beginner
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #sake-inventory: 1 rejection, 2 grammar row cites (src/grammar/)
 - #which-sake: 3 grammar row cites (src/grammar/)

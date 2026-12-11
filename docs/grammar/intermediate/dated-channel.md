@@ -1,8 +1,24 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a night desk
+  introduces: Dated channel; signed offset; now and today
+  notes: >-
+    Mood on one adjective is Advanced on `universality.md`. *Just* / *about to* / *soon* / *recently* (`blruwul`,
+    `blrawul`, `blrawum`, `blruwum`) are Advanced on `special-values.md`. Top up the existing checkpoint: its four
+    hair-amount items moved off with the text to `special-values.md` (not placed yet), so it is short of English →
+    Ageben and Ageben → English items and has no Pick one; Review keeps *camera* and *see*, now unused
+movedFrom:
+  - from: /dated-channel.html#dated-channel
+    to: counting-from-now
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
+Page shape read by code:
+- checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
+- movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
 - #counting-from-now: 3 rejections, 1 discourse slot cell, 16 grammar row cites (src/grammar/)

@@ -82,7 +82,7 @@ Renames and the same edit across many files go in one script, written, run and c
 - **Edit tool** when the text being replaced is short: a line, a sentence, a table row. The tool needs the exact old text, so it suits text that is cheap to quote. A script whose replacements quote the old text word for word is Edit calls in disguise, with escaping on top (backticks, `${`, `\b` in a template literal), so make those Edit calls instead, several in one response when they belong together.
 - **Script file** when whole sections are cut or replaced, or the same change repeats in many places. The script finds a section by its headings (from this heading up to that one), so it never has to reproduce the old text. Have the script assert that each anchor matches exactly once, so that a miss stops it before it writes.
 
-Moves, peels and hash rows go through `npm run move-heading` and `npm run peel-headings`, which cut the clusters, rewrite every `page.md#id` link, and write the hash rows; never retarget links by hand.
+Moves, peels and `movedFrom` entries go through `npm run move-heading` and `npm run peel-headings`, which cut the clusters, rewrite every `page.md#id` link, and write the `movedFrom` entries; never retarget links by hand.
 
 ### Probe in batches
 <a id="probe-in-batches"></a>
@@ -97,7 +97,7 @@ Research that tests many sentences (a triage of solver or parser gaps, a survey 
 <a id="running-with-subagents"></a>
 <!-- when: task=run-leaf -->
 
-A **leaf** goes to a subagent so that its files stay out of the owner's context; a cluster that shares a file with another is never split between two agents. Registry files count as shared, so a cluster that edits one is no leaf: the sidebar, redirects, the allowlist, level reviews, cheat sheets, the lexicon `core` column, the round-trip ratchet, `AGENTS.md` and `.claude/`.
+A **leaf** goes to a subagent so that its files stay out of the owner's context; a cluster that shares a file with another is never split between two agents. Registry files count as shared, so a cluster that edits one is no leaf: level reviews, cheat sheets, the round-trip ratchet, `AGENTS.md` and `.claude/`. A leaf edits the other registries as usual: git merges the sidebar and the lexicon CSVs row by row through their [merge drivers](queues.md#merge-safe-paths), and a page's redirects and allowlist entry sit in its own front matter, so the cluster that edits the page owns them.
 
 | Agent | For |
 |-------|-----|
