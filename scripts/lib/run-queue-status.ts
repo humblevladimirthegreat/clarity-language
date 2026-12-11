@@ -7,8 +7,9 @@ import { assertNever } from "./assert-never.ts";
 import { cloudReadiness, readiness, shownStop, type Backlog, type Story, type StoryState, type StoryStatus } from "./backlog.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal } from "./backlog-standing.ts";
 import { launchBlock } from "./run-story-launch.ts";
-import { cloudOf, isHeld } from "./run-story-cloud.ts";
-import { phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { cloudOf, inCloud, isHeld } from "./run-story-cloud.ts";
+import { DEFAULT_PARALLEL, phaseCapOf, readSettings, settingsPath } from "./run-queue-settings.ts";
+import { parallelBlock, sizedNext } from "./run-queue-slots.ts";
 import { costTotal } from "./run-queue-state.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
@@ -162,8 +163,11 @@ export type BacklogItemView = {
   stories: BacklogStoryView[];
 };
 
-/** The product backlog as `--status` and the runner UI show it: the open top-level items by priority, and the ledger's open opportunities. */
-export type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
+/**
+ * The product backlog as `--status` and the runner UI show it: the open top-level items by priority, the ledger's open
+ * opportunities, and `nextUp`, the story the runner takes up once the stories under way finish (`nextUp`).
+ */
+export type BacklogView = { items: BacklogItemView[]; opportunities: string[]; nextUp: string | null };
 
 /** The reason a launch of story `id` would hold on now (the slot checks'), or null when it would fire or refuse. */
 function holdWhy(backlog: Backlog, id: string): string | null {
@@ -244,7 +248,29 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       stories: item.stories.map((s) => storyView(backlog, s, reads.stateOf(s.id), reads)),
     }),
   );
-  return { items, opportunities: openOpportunities(ledgerFile) };
+  return { items, opportunities: openOpportunities(ledgerFile), nextUp: nextUp(backlog, reads) };
+}
+
+/**
+ * The story the runner takes up next once each story under way (`running` or `finishing`, with no stop and no open
+ * park) has finished: the runner's own pick (`sizedNext`, under the settings file's `minSize` and `parallel`) over the
+ * backlog with each of those stories `done`, so a story `after` one of them counts as unblocked. A stopped story, one in
+ * the cloud, and a global one while `parallel` is above 1 are passed over. Null when none would be ready. It is a
+ * forecast: it leaves out the stories the runner takes up before any new one (one carried over, held or parked and
+ * lifted), the slot checks that hold a story back beside another under way, and an epic's `dependsOn` that the
+ * finishing stories would land.
+ */
+function nextUp(backlog: Backlog, reads: StoreReads): string | null {
+  const read = readSettings(settingsPath(backlog.root));
+  const settings = read === null || typeof read === "string" ? null : read;
+  const parallel = settings?.parallel ?? DEFAULT_PARALLEL;
+  const finishing = new Set(
+    backlog.stories.filter((s) => underWay(s.status) && !reads.stateOf(s.id).stop && parkViewOf(reads.blockersOf(s.id, s.epic)) === null).map((s) => s.id),
+  );
+  const after: Backlog = { ...backlog, stories: backlog.stories.map((s) => (finishing.has(s.id) ? { ...s, status: "done" as const } : s)) };
+  const cloud = inCloud(backlog);
+  const exclude = (s: Story): string | null => (reads.stateOf(s.id).stop ? "stopped" : null) ?? cloud(s) ?? parallelBlock(s, parallel);
+  return sizedNext(after, exclude, settings?.minSize ?? null).story?.id ?? null;
 }
 
 /** Whether a story with `status` is under way: `running` or `finishing`. */

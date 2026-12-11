@@ -257,6 +257,28 @@ describe("run-queue status", () => {
     assert.deepEqual(shape("f"), [false, ["epic has no priority"], true]);
   });
 
+  it("names the runner's next pick as `nextUp`", () => {
+    assert.equal(backlogView(checkout(), noLedger()).nextUp, "z");
+  });
+
+  it("counts a story `after` one under way as unblocked in `nextUp`, but not after a stopped or parked one", () => {
+    checkout();
+    put(lone("z", { status: "done" }));
+    put(story("a", { status: "running" }), PLAN);
+    assert.equal(backlogView(load(), noLedger()).nextUp, "b");
+    setState("a", { ...PLAN, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    assert.equal(backlogView(load(), noLedger()).nextUp, null);
+    setState("a", PLAN);
+    parkIn({ id: "a" }, TWO);
+    assert.equal(backlogView(load(), noLedger()).nextUp, null);
+  });
+
+  it("passes over a stopped story that is not under way in `nextUp`", () => {
+    checkout();
+    setState("z", { stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    assert.equal(backlogView(load(), noLedger()).nextUp, "a");
+  });
+
   it("marks a story whose front matter sets `reload` and no other", () => {
     checkout();
     put(story("c", { reload: true }));

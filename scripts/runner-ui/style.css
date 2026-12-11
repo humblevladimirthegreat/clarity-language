@@ -8,6 +8,7 @@
   --raised: #20242c;
   --line: #2c313a;
   --accent: #6aa7ff;
+  --next: #9fdcff;
   --ok: #5cc27a;
   --bad: #f06b6b;
   --warn: #e0b354;
@@ -229,6 +230,11 @@ tr.shown td {
 
 tr.live td:first-child {
   box-shadow: inset 2px 0 0 var(--ok);
+  padding-left: 0.4rem;
+}
+
+tr.next-up td:first-child {
+  box-shadow: inset 3px 0 0 var(--next);
   padding-left: 0.4rem;
 }
 
@@ -600,6 +606,11 @@ button.toggle:hover .item-name {
 .badge.warn {
   color: var(--warn);
   border-color: var(--warn);
+}
+
+.badge.next-up {
+  color: var(--next);
+  border-color: var(--next);
 }
 
 .badge.ok {

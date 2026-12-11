@@ -739,6 +739,14 @@ function markBadge(mark: StoryMark): HTMLSpanElement {
   return span;
 }
 
+/** The `next` badge of the story the runner takes up once the stories under way finish (`BacklogView.nextUp`). */
+function nextBadge(): HTMLSpanElement {
+  const span = badge("next", "next-up");
+  span.title =
+    "The story the runner takes up next once the stories under way finish, counting the stories they unblock; a forecast: a story carried over, held or parked comes first, and a free slot may start another sooner";
+  return span;
+}
+
 /** A story's `reload` and `global` marks as badges (`storyMarkList`); none for a story without either. */
 function storyMarks(story: { reload: boolean; global: boolean; status: string | null }): HTMLSpanElement[] {
   return storyMarkList(story).map(markBadge);
@@ -884,9 +892,13 @@ function renderBacklog(view: BacklogView): void {
       if (cell.title !== null) word.title = cell.title;
       const where = cell.where !== null && el("span", "muted", ` (${cell.where})`);
       const status = el("span", "story-status", word, where);
+      // The story the runner takes up next once the stories under way finish (`nextUp`) has a `next` badge and a
+      // light blue edge on each of its lines.
+      const next = story.id === view.nextUp;
+      if (next) status.append(" ", nextBadge());
       for (const mark of storyMarks(story)) status.append(" ", mark);
       // The shown story and a story under way are highlighted on each of their lines.
-      const marks = [story.id === shownStory && "shown", live && "live"].filter(Boolean);
+      const marks = [story.id === shownStory && "shown", live && "live", next && "next-up"].filter(Boolean);
       const line = (kind: string, ...cells: Child[]): HTMLTableRowElement => {
         const tr = el("tr", [kind, ...marks].join(" "), ...cells);
         if (live) tr.title = "under way";

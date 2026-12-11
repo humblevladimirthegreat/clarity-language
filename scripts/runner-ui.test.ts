@@ -178,7 +178,7 @@ describe("runner-ui server", () => {
     assert.deepEqual((JSON.parse(status.text).doctor as { check: string }[]).filter((l) => l.check !== "backup"), []);
     const backlog = await send("GET", "/api/backlog");
     assert.equal(backlog.status, 200);
-    assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
+    assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [], nextUp: null });
     const logs = await send("GET", "/api/logs");
     assert.equal(logs.status, 200);
     assert.deepEqual(logsBodySchema.parse(JSON.parse(logs.text)), []);

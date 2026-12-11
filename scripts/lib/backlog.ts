@@ -487,11 +487,23 @@ export function unblocks(backlog: Backlog, id: string): string[] {
  * moves to `docs/backlog/done/`), and following a small file can mistake a similar story for its origin.
  */
 export function firstCommit(root: string, file: string, follow = false): number | null {
+  const key = `${follow}\0${root}\0${file}`;
+  const known = firstCommits.get(key);
+  if (known !== undefined) return known;
   const args = ["log", ...(follow ? ["--follow"] : []), "--format=%ct", "--", relative(root, file)];
   const run = spawnSync("git", args, { cwd: root, encoding: "utf8" });
   const lines = run.status === 0 ? run.stdout.trim().split("\n").filter(Boolean) : [];
-  return lines.length ? Number(lines[lines.length - 1]) : null;
+  const found = lines.length ? Number(lines[lines.length - 1]) : null;
+  if (found !== null) firstCommits.set(key, found);
+  return found;
 }
+
+/**
+ * Each first commit `firstCommit` has found, by `follow`, root and file, so a process that asks again (the runner UI's
+ * backlog poll, the runner's picks) runs no git for it. A file's first commit never changes once it has one; a file
+ * with none yet is asked again.
+ */
+const firstCommits = new Map<string, number>();
 
 /** Older first; a file git has no commit of counts as newest. */
 const byAge = (a: number | null, b: number | null): number => (a ?? Infinity) - (b ?? Infinity) || 0;
