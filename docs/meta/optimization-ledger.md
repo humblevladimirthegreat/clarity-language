@@ -873,6 +873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, a run-queue run has no runner session
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, a queue run with no runner transcript among the story's sessions
   - backlog-store-folders 2026-12-10: not exercised, no runner transcript among the run's sessions
+  - backlog-store-types 2026-12-10: not exercised, a queue run has no runner session; the six phase owners loaded only `conducting` and `queues` sections by id
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1353,6 +1354,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no `lint:cheat-sheet-print` call
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1373,6 +1375,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no search of `verify-last.log` and no unbaselined note
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1455,6 +1458,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, about 10 heredoc Bash calls by writers 2, 4 and 5, none timed out or moved to the background, 0 hook fires
   - backlog-store-folders 2026-12-10: helped, 4 `diagnose-background` fires (2 per phase owner, on verify calls moved to the background), each followed by a single `verify -- --wait` with no rerun or timeout; 0 `deny-stdin-read` fires; every heredoc call (the python edits and scratch scripts of both owners and the leaf) ran without a hang
+  - backlog-store-types 2026-12-10: no effect, 7 `diagnose-background` fires, one on each owner's background start baseline (P3 also once on its phase-end full verify, then one `verify -- --wait` and one task-output `tail`, about 24k); 0 `deny-stdin-read` fires; no heredoc call hung across 132 heredoc calls
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1515,6 +1519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, `backlog-schemas.ts` not edited (the version raise came from a new checkout step)
+  - backlog-store-types 2026-12-10: no effect, P3 (`4beb86cd`) changed `scripts/lib/backlog-schemas.ts` only through python and `sed -i` scripts (calls 31, 59, 66 and 113 to 115), which the edit-time hook does not see, so the `store` warning never reached it; it worked out the 5-to-6 raise by hand from commit `da777fd33` and `backlog.md` (calls 20 to 22, about 30k) and did raise it
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1558,6 +1563,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: helped, each wait was one `verify -- --wait` call (phase 1 call 82, phase 2 calls 28 and 43), with one extra `tail` of the task output (phase 2 call 27, ~12k) and no `ps` or `flock`
+  - backlog-store-types 2026-12-10: helped, each of the six owners waited once with `verify -- --wait` (P1 call 26, P2 12, P3 109, P4 16, P5 22, P6 10), with no `ps` or `flock`; two task-output `tail`s rode along with other reads (P3 call 7, P4 call 12) and one followed a wait (P3 call 110, about 24k)
 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
@@ -1573,6 +1579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no meta-docs key failed
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1587,6 +1594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - backlog-store-folders 2026-12-10: not exercised, no follow-ups refill
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1600,6 +1608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /(preflight|work map|map).{0,60}(read|slices|context)/i`
 - **Status:** trial
 - **Runs:**
+  - backlog-store-types 2026-12-10: helped, P1 sized the 10 clusters it handed off with `grep`, `wc` and one exploratory `tsc`, and read only about 2k of their bodies (`backlog-schemas.ts` 1-60, two tsconfigs); P2 to P4 read only their own clusters' slices before editing; P5's reread was by a leaf, outside this entry's rule (finding 2)
 
 ### OPT-062 Thread a type change in one pass
 
