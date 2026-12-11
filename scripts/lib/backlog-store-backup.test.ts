@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord, Who } from "./backlog-record.ts";
@@ -21,6 +21,8 @@ const DAY = 24 * 60 * 60 * 1000;
 const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
 
 describe("a store's backup and restore", () => {
+  /** A folder holding a bare origin with one commit on `main`, built once and copied into each test's `dir`. */
+  let template: string;
   let dir: string;
   let origin: string;
   const open: BacklogStore[] = [];
@@ -34,8 +36,9 @@ describe("a store's backup and restore", () => {
   /** A clone of `origin` under the test's folder, with a local identity and no hooks. */
   function cloneOrigin(name: string): string {
     const root = join(dir, name);
-    must(dir, "clone", "-q", origin, root);
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
+    // `--config` writes each setting into the new clone's own config, as `git config` there would; no sample hooks to copy.
+    const config = [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]].flatMap(([k, v]) => ["--config", `${k}=${v}`]);
+    must(dir, "clone", "-q", "--template=", ...config, origin, root);
     return root;
   }
 
@@ -97,16 +100,26 @@ describe("a store's backup and restore", () => {
 
   const clean = (clone: string): string => must(clone, "status", "--porcelain=v1", "--untracked-files=all");
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "backlog-store-backup-test-"));
+  before(() => {
+    dir = template = mkdtempSync(join(tmpdir(), "backlog-store-backup-template-"));
     origin = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
+    must(dir, "init", "-q", "--bare", "-b", "main", "--template=", origin);
     const seed = cloneOrigin("seed");
     must(seed, "checkout", "-q", "-B", "main");
     writeFileSync(join(seed, "a.txt"), "a\n");
     must(seed, "add", "-A");
     must(seed, "commit", "-q", "-m", "fixture");
     must(seed, "push", "-q", "origin", "main");
+    // No test uses the seed: the copies need only the origin.
+    rmSync(seed, { recursive: true, force: true });
+  });
+
+  after(() => rmSync(template, { recursive: true, force: true }));
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "backlog-store-backup-test-"));
+    cpSync(template, dir, { recursive: true });
+    origin = join(dir, "origin.git");
   });
 
   afterEach(() => {
