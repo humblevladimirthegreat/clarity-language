@@ -1384,7 +1384,7 @@
     "reads": []
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "f0211fb98bd3",
+    "hash": "5620dbef020c",
     "reads": []
   },
   "scripts/lib/verify.test.ts": {
@@ -1624,7 +1624,7 @@
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "10e1a25f74b1",
+    "hash": "b1374ca105f7",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
