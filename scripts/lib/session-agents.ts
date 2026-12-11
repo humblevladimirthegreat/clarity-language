@@ -1,6 +1,5 @@
 // One session's subagents, from its transcripts in this repo's project folders, grouped by type (how many ran, their
 // dollars and output tokens, the model most of them used) and, for an old run, by the plan unit each worker ran.
-// Imports only modules plain node can load, as scripts/token-report.mjs does, so a script run from there can use it.
 import fs from "node:fs";
 import path from "node:path";
 
