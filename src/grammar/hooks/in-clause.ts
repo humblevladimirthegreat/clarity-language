@@ -346,9 +346,9 @@ export const grammar = {
       { anchor: "ranges.md#number-ranges", quote: "`zragel zrazal zaol` is *3, then 5*, two values in order with no range between them.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of people puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#ranges; no new rule" },
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of numbers puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#number-ranges; no new rule" },
-      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
-      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },
-      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "With `uom`, the policy is no longer what Azozon opposes.", why: "the reading of `uom` against `uol`; no form is ruled out" },
+      { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
+      { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },
+      { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "With `uom`, the policy is no longer what Azozon opposes.", why: "the reading of `uom` against `uol`; no form is ruled out" },
     ],
     pending: [
       { anchor: "in-clause-hooks.md#hook-w", quote: "With a `/b/` word right after it, a hook at the front is still an extra-noun hook", why: "the engines agree (`wal al bohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },

@@ -748,7 +748,7 @@ z-Alazun | v-walk | [out-of | b-catastrophe]
 
 The landmark's **`-m`** picks the abstract sense; **`-l`** would be a real bomb.
 
-**Rule:** [Abstract landmarks](abstract-landmarks.md#abstract-landmarks)
+**Rule:** [Abstract landmarks](extra-noun-hooks.md#abstract-landmarks)
 :::
 
 **35.** *Frankly, Azozon cooks.* `thavewom zazozon vuguyol.` or `zazozon vuguyol havewom.`

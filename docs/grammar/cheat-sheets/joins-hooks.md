@@ -174,7 +174,7 @@ More: [parallel chains](/in-clause-hooks#parallel-chains) `zuvayal am zazozon ul
 
 Hook, then the landmark in `/b/`. `-m` makes the landmark the general setting. `-r` drops the landmark and [points back](/in-clause-hooks#hook-resume).
 
-Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/abstract-landmarks#abstract-landmarks) the hook keeps its place meaning: `al babowum` *in a crisis*, `ual baram` *out of debt*.
+Fused onto a citation, the hook makes a [verb](/hook-compounds#hook-compounds) (shown from *walk*). Its vowels before `x` (or `mx` for the `-m` setting) and a stem make a [hook prefix](/hook-compounds#hook-prefixes). With an [abstract landmark](/extra-noun-hooks#abstract-landmarks) the hook keeps its place meaning: `al babowum` *in a crisis*, `ual baram` *out of debt*.
 
 | `-l` | `-m` | `-r` | Fused `-l` | Prefix `-l` | Prefix `-m` |
 |--------|--------|--------|--------------|---------------|---------------|

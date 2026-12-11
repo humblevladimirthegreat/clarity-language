@@ -104,7 +104,7 @@ The table shows each hook fused onto *walk*. Its rows run in the grid's three gr
 | `aol` / `aom` | *using* / *by* | *wield* | *wield a tradition* | *channel* | `owurolael` / `owurolaem` |
 | `uol` / `uom` | *against* / *contrary to* | *oppose* | *oppose a policy* | *defy* | `owuroluel` / `owuroluem` |
 
-The fourth column pairs the `-l` verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/abstract-landmarks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m` sense:
+The fourth column pairs the `-l` verb with an abstract object. An abstract object keeps the hook's picture, as on the [free hook](/extra-noun-hooks#abstract-landmarks), where the hook keeps the meaning it has with a place and the noun takes its abstract `-m` sense:
 
 > `zazozon dabowum vowuroluol.`
 >
@@ -178,7 +178,7 @@ The same `m` makes `guomxawulol` *contrary to the wind*, headed into it:
 >
 > "Azozon is headed into the wind."
 
-The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the abstract one. Read it the way an [abstract landmark](/abstract-landmarks#abstract-landmarks) reads after a free hook, where the hook keeps the meaning it has with a place. `gomxegayal` is *group-owned*, and the same root with `-m` gives `gomxegayam` *community-held*.
+The stem keeps its own sense choice: `-l` for the concrete sense, `-m` for the abstract one. Read it the way an [abstract landmark](/extra-noun-hooks#abstract-landmarks) reads after a free hook, where the hook keeps the meaning it has with a place. `gomxegayal` is *group-owned*, and the same root with `-m` gives `gomxegayam` *community-held*.
 
 The two tables list the prefixes with a concrete and an abstract stem each, first with plain `x` and then with `mx`. To spell a prefix, take the free hook, leave its `-l` unwritten or keep its `m`, and add `x`. Both tables run in the hook grid's order: the place hooks first (`al`, `ael`, `el`, or their `-m` partners), then the path hooks (`oel`, `ul`, `ual`, `uel`), then purpose, means and opposition (`ol`, `aol`, `uol`).
 
