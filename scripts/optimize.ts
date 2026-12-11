@@ -33,7 +33,8 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
-import { git, killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun, type GitResult } from "./lib/run-queue-procs.ts";
+import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
+import { git, type GitResult } from "./lib/git-run.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;

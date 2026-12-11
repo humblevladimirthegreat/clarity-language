@@ -7,7 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { backupStore, type BackupOutcome } from "./backlog-store-backup.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { git as realGit, type GitRun } from "./run-queue-procs.ts";
+import { git as realGit, type GitRun } from "./git-run.ts";
 
 /** The backup a push of `main` is followed by: the store of `root` to its snapshot, and the snapshot to `origin`. */
 export type MainBackup = (root: string) => BackupOutcome;

@@ -8,7 +8,7 @@
  */
 import { moveEpics } from "./backlog-epic-move.ts";
 import type { MainCheckout } from "./checkouts.ts";
-import type { GitRun } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 
 /** What a checkout step is given: the main checkout's root and the git runner it commits through. */
 export type CheckoutUpgrade = { root: MainCheckout; git: GitRun };

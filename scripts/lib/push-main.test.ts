@@ -10,7 +10,7 @@ import { backupBehind, type BackupOutcome } from "./backlog-store-backup.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { backupLine, pushMain } from "./push-main.ts";
-import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { git, type GitResult, type GitRun } from "./git-run.ts";
 import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 
 const PUSHED: BackupOutcome = { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "" };

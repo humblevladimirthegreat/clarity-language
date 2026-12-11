@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { resultJsonPath } from "../conduct.ts";
-import { type AgentLaunch, changedFiles, classifyGit, git, makeWorktree, remoteTip, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { type AgentLaunch, changedFiles, makeWorktree, remoteTip, runAgent, statusEntries, subagentSpans } from "./run-queue-procs.ts";
+import { classifyGit, git } from "./git-run.ts";
 
 /** Runs git in `cwd` and returns its stdout, failing the test when git fails. */
 function must(cwd: string, ...args: string[]): string {

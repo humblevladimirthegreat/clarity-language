@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
-import { type GitRun, gitRaw } from "./run-queue-procs.ts";
+import { type GitRun, gitRaw } from "./git-run.ts";
 
 describe("run-queue-branch-files: commitChanges", () => {
   const roots: string[] = [];

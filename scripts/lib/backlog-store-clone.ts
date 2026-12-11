@@ -10,7 +10,8 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { fetchSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { openStore, type Store, StoreMissingError, type StoreOptions, storePath, StoreVersionError } from "./backlog-store.ts";
-import { gitInput, gitRaw, pause } from "./run-queue-procs.ts";
+import { pause } from "./run-queue-procs.ts";
+import { gitInput, gitRaw } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
 /** How often a write is tried while the database is locked, and how long it waits between two tries. */

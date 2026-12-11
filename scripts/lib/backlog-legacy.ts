@@ -17,7 +17,7 @@ import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } f
 /** Every folder an epic sat in before the store's upgrade to version 5: the one folder first, then the old ones. */
 const EPIC_DIRS = [EPICS_DIR, ...OLD_EPIC_DIRS] as const;
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The folder, from the checkout's root, where a cloud story's record was once a file: `<id>.json`. */

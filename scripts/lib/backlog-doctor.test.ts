@@ -8,7 +8,7 @@ import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { dumpToFiles } from "./backlog-snapshot.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
 import type { RunStep } from "./story-stage.ts";

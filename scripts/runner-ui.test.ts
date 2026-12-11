@@ -13,7 +13,7 @@ import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-stor
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
-import { git as realGit } from "./lib/run-queue-procs.ts";
+import { git as realGit } from "./lib/git-run.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";

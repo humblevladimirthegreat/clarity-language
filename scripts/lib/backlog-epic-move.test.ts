@@ -11,7 +11,7 @@ import { EPIC_MOVE_SUBJECT, type StoryFile, writeStoryFile } from "./backlog-fil
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { storyId } from "./plan-paths.ts";
 

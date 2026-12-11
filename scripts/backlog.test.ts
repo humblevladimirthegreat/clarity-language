@@ -12,7 +12,7 @@ import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "
 import { forgetStore, provideStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
-import { git } from "./lib/run-queue-procs.ts";
+import { git } from "./lib/git-run.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";

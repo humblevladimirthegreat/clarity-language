@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { git, gitRaw } from "./run-queue-procs.ts";
+import { git, gitRaw } from "./git-run.ts";
 import { type BranchGit, pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
 
 const RECORD = "docs/plans/run-state/s/record.json";

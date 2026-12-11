@@ -12,7 +12,7 @@ import type { MainCheckout } from "./checkouts.ts";
 import type { EpicStatus } from "./epic-status.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR } from "./plan-paths.ts";
-import type { GitRun } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 
 /** Each old epic folder and the keyword its epics had by being there. */
 const OLD_FOLDERS: readonly { dir: string; status: EpicStatus }[] = [

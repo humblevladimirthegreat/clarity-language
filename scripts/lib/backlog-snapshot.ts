@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { gitInput, gitRaw, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { gitInput, gitRaw, type GitResult, type GitRun } from "./git-run.ts";
 
 /** The ref that holds the snapshots, in the clone and on `origin`. */
 export const SNAPSHOT_REF = "refs/backlog/state";

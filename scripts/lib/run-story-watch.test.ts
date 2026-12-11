@@ -12,7 +12,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedState } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import type { Life } from "./run-queue-life.ts";
-import { git as realGit } from "./run-queue-procs.ts";
+import { git as realGit } from "./git-run.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand } from "./run-story-land.ts";
 import { watcherPid } from "./run-story-record.ts";

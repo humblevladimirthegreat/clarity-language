@@ -15,7 +15,8 @@ import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from ".
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS, storyId } from "./plan-paths.ts";
-import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
+import { remoteTip, worktreePath } from "./run-queue-procs.ts";
+import { git, gitInput, type GitRun } from "./git-run.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";

@@ -13,7 +13,7 @@ import type { MigrateOutcome } from "./backlog-migrate.ts";
 import { openStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
 import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
 /** What `prepareStore` is given by the runner. */

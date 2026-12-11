@@ -110,11 +110,11 @@ import {
   readUsage,
   type AgentLaunch,
   type AgentRun,
-  type GitResult,
   type PhaseRun,
   type Reading,
   type SubagentSpan,
 } from "./lib/run-queue-procs.ts";
+import { type GitResult } from "./lib/git-run.ts";
 import {
   DEFAULT_CEILING_HEADROOM,
   DEFAULT_CEILING_MAX,

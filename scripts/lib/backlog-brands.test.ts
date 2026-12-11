@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { stepCostSchema } from "./backlog-schemas.ts";
 import type { RunCheckout } from "./checkouts.ts";
-import type { GitRun } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, findEpic, storyFile, storyId } from "./plan-paths.ts";
 import type { NewStepCost } from "./run-queue-state.ts";

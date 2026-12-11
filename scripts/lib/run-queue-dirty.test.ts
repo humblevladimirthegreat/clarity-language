@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { awaitClean, mergeOverlap } from "./run-queue-dirty.ts";
-import { gitRaw } from "./run-queue-procs.ts";
+import { gitRaw } from "./git-run.ts";
 
 describe("run-queue-dirty: main's dirty files the branch changes", () => {
   let root = "";

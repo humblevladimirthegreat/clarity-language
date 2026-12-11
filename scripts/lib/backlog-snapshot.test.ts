@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
-import { gitInput, gitRaw } from "./run-queue-procs.ts";
+import { gitInput, gitRaw } from "./git-run.ts";
 
 /** A dump with its keys out of order, text outside ASCII, and events in two months. */
 const DUMP: SnapshotDump = {

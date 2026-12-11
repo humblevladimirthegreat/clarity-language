@@ -25,7 +25,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { runBranch, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
-import type { GitResult, GitRun } from "./run-queue-procs.ts";
+import type { GitResult, GitRun } from "./git-run.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
 import { pushBranchFiles, readBranchFile } from "./run-story-branch.ts";
 import { cloudHeldBy, cloudIds, cloudOf, isHeld } from "./run-story-cloud.ts";

@@ -16,7 +16,7 @@ import { type Checkout, runCheckout } from "./checkouts.ts";
 import { phaseStep } from "./backlog-schemas.ts";
 import { DONE_STORIES_DIR, epicFile, epicPath, phaseName, STORIES_DIR, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
 import type { WatchDeps } from "./run-story-land.ts";
 

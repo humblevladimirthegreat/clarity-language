@@ -14,7 +14,7 @@ import { REFILL_COMMIT_PREFIX, refillFileFront, refillId, refillRefusal } from "
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, findEpic, STORIES_DIR, storyId } from "./plan-paths.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 
 /** What `writeRefill` takes beyond the epic: the date of the id (the backlog's today by default), and who asked. */
 export type RefillOptions = { today?: string; via?: string };

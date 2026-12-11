@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { mainCheckout, type MainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { git, type GitResult, type GitRun } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /** git's output in `cwd`, or a throw when it fails. */

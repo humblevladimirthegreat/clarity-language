@@ -7,7 +7,7 @@ import type { DoctorDeps } from "./lib/backlog-doctor.ts";
 import type { StoryRecord } from "./lib/backlog-record.ts";
 import type { Park } from "./lib/backlog-schemas.ts";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
-import type { GitResult } from "./lib/run-queue-procs.ts";
+import type { GitResult } from "./lib/git-run.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 

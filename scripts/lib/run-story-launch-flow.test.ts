@@ -12,7 +12,7 @@ import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedState } from "./backlog-store-seed.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { phaseOf, stopOf } from "./run-queue-life.ts";
-import type { GitResult } from "./run-queue-procs.ts";
+import type { GitResult } from "./git-run.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import { type FireResult, fireRoutine, type Routine } from "./run-story-fire.ts";
 import { cancel, fireStory, launch, type LaunchDeps } from "./run-story-launch.ts";

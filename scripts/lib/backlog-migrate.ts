@@ -21,7 +21,7 @@ import { clip } from "./build-output.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
 /** The clock the migration reads once: a priority git has no commit for is dated by it. */

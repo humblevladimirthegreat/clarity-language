@@ -13,7 +13,7 @@ import type { StoryRecord, Who } from "./backlog-record.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
 import { RunError, type StoryRun } from "./run-queue-life.ts";
-import type { GitRun } from "./run-queue-procs.ts";
+import type { GitRun } from "./git-run.ts";
 import { writeAtomic } from "./run-queue-settings.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 

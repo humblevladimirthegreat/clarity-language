@@ -60,7 +60,7 @@ import type { Subject } from "./lib/backlog-store-for.ts";
 import { DONE_STORIES_DIR, findEpic, epicFile, storyFile, type StoryId, storyId } from "./lib/plan-paths.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { backlogView } from "./lib/run-queue-status.ts";
-import { git, type GitRun } from "./lib/run-queue-procs.ts";
+import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import {
   DEFAULT_PARALLEL,

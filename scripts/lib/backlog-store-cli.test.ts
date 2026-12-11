@@ -18,7 +18,7 @@ import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, STORIES_DIR, storyDir, storyId } from "./plan-paths.ts";
-import { git } from "./run-queue-procs.ts";
+import { git } from "./git-run.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
