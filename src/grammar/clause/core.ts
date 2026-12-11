@@ -235,6 +235,8 @@ export const grammar = {
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
         { anchor: "clause.md#beginner-fix-it", quote: "After the verb there is no host, so the one paid takes plain `/b/`." },
+        { anchor: "clause.md#role-letters", quote: "A noun never hosts." },
+        { anchor: "clause.md#role-letters", quote: "A verb relates its own nouns, so it names no relation for a `bl-` word to complete: after a verb, the one paid is a plain `/b/`." },
       ],
       accept: [],
       reject: ["zazozon varal blazozon.", "zodozel blazozon vowurol.", "zodozel dogozel blazozon vayebel.", "zodozel vowurol blazozon.", "zodozel welazem blazozon vowurol."],

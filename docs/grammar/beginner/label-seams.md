@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- label-seams.md
 English *Alazun is angry* can mean one outburst or the kind of person Alazun is, and a single act easily turns into a claim about someone's nature. To say what kind of claim a label is, write the root, then mid-word `th`, then a reach vowel, then the ending. Two reach vowels can also stack in a pair, for a reach like *every time but this one*.
 
 ### Four reach vowels {#reach-vowels}
-<!-- Agent summary: reach vowel = how much of a person's scenes a label covers. Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter. Biggest to smallest: `tha` a type across scenes, `tho` a practiced role, `the` this pair (one relationship), `thu` this episode. This order is the size series: `a` widest or most, `o`, `e`, `u` narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha` met … `thu` unmet). `zalazun gonumuthul.` = angry this time; `zalazun gonumuthal.` = an angry type; no reach vowel (`zalazun gonumul.`) says nothing about reach, so add one only when the reach matters. Goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, `/h/`, on a content root; the seam labels what the word says: the quality on `/ɡ/`, the act on a verb, how far the manner reaches on `/h/` (`hadurothul` = hastily, this time), and on a noun how far the noun's label holds of the thing (`zodozethul` = a dog, this time, acting as one; an act root names the act at that reach, `zenumuthal` = misstating as a type). None on a special pronoun with `-n`; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w` and takes no `th` seam after its stem (`gwozeduyol` = is a teacher). `the`: the other party on `bl-` right after the word, on `/ɡ/`, `/h/`, `/v/`; a verb's recipient stays plain `/b/`; on a noun `the` stands alone; no `bl-` word → party unstated. When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence. `hual` / `wual` = at every time; `tha` = that type across scenes, exceptions possible. -->
+<!-- Agent summary: reach vowel = how much of a person's scenes a label covers. Shape: root + mid-word `th` + reach vowel + ending (`onumul` → `onumuthul`); the word keeps its role letter. Biggest to smallest: `tha` a type across scenes, `tho` a practiced role, `the` this pair (one relationship), `thu` this episode. This order is the size series: `a` widest or most, `o`, `e`, `u` narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha` met … `thu` unmet). `zalazun gonumuthul.` = angry this time; `zalazun gonumuthal.` = an angry type; no reach vowel (`zalazun gonumul.`) says nothing about reach, so add one only when the reach matters. Goes on `/ɡ/`, `/z/`, `/d/`, `/b/`, `/v/`, `/h/`, on a content root; the seam labels what the word says: the quality on `/ɡ/`, the act on a verb, how far the manner reaches on `/h/` (`hadurothul` = hastily, this time), and on a noun how far the noun's label holds of the thing (`zodozethul` = a dog, this time, acting as one; an act root names the act at that reach, `zenumuthal` = misstating as a type). None on a special pronoun with `-n`; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w` and takes no `th` seam after its stem (`gwozeduyol` = is a teacher). `the`: the other party on `bl-` right after the word, on `/ɡ/`, `/h/`, `/v/` (pair reach makes the word relational, so it hosts by the hosting rule, clause.md#role-letters); a verb's recipient stays plain `/b/`; on a noun `the` stands alone (a noun doesn't host); no `bl-` word → party unstated. When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence. `hual` / `wual` = at every time; `tha` = that type across scenes, exceptions possible. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 7 (src/grammar/predication/reach.ts)
 form scope | set parser.WORD_XFAMILY_CONSTRUCTIONS
@@ -171,7 +171,7 @@ row sentence.vpCoordPart.B | placement | allowed
   accept: zazozon venumuthel blalazun.
 -->
 
-`the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike.
+`the` says the label holds in one relationship: toward one other party. Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike. Pair reach gives the word a relation of its own, so it hosts by the [hosting rule](clause.md#role-letters), even on a verb.
 
 > `zazozon gulayethem blalazun.`
 >
@@ -195,7 +195,7 @@ On a verb, the `bl-` word is still the other party of the relationship. The verb
 >
 > "With Alazun, Azozon says untrue things." (in that relationship)
 
-On a noun, `the` stands alone. To name the party, say the label on `/ɡ/` instead.
+On a noun, `the` stands alone, since by the same rule a noun doesn't host. To name the party, say the label on `/ɡ/` instead.
 
 On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after `w`: `gwezeduyol blalazun` is *is a teacher to Alazun*.
 
