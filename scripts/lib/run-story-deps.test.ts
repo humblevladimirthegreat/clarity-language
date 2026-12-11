@@ -8,7 +8,7 @@ import type { Deps } from "../run-queue.ts";
 import type { StoryRecord } from "./backlog-record.ts";
 import { branchFileText, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { runRecordFile } from "./plan-paths.ts";
+import { runRecordFile, phaseName } from "./plan-paths.ts";
 import { git, type Reading } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
@@ -23,7 +23,7 @@ function addStory(root: string, id: string, cloud = true, kind?: string): void {
 
 /** A planned story's record, as the launch writes it into the branch's record file. */
 const PLANNED: StoryRecord = {
-  life: { status: "planned", phases: ["1", "2"], phase: "1", rest: false },
+  life: { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false },
   priority: { value: 3, by: "user", at: "2026-12-01T08:00:00.000Z" },
   skipRetro: false,
   created: "2026-12-01T08:00:00.000Z",

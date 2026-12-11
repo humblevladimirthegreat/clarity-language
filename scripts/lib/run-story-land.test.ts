@@ -12,7 +12,7 @@ import { branchFileText } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedState } from "./backlog-store-seed.ts";
 import { type MainCheckout, runCheckout } from "./checkouts.ts";
-import { runLogFile, runRecordFile } from "./plan-paths.ts";
+import { runLogFile, runRecordFile, phaseName } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { git as realGit, gitRaw as realGitRaw } from "./run-queue-procs.ts";
 import { parseSettings } from "./run-queue-settings.ts";
@@ -23,6 +23,7 @@ import { type Known, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } fro
 import { watchStory } from "./run-story-watch.ts";
 import { LANDING_SETTINGS } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 describe("run-story landing", () => {
   let root: MainCheckout;
@@ -111,7 +112,7 @@ describe("run-story landing", () => {
     const record = () => void steps.push(seenStep());
     const branches = {
       aaa: { tip: "aaa", status: "running" as const, state: { phases: PHASES, phase: "P2" } },
-      ccc: { tip: "ccc", status: "finishing" as const, state: { phase: "P2", spent: [{ step: "P1", points: 2 }] } },
+      ccc: { tip: "ccc", status: "finishing" as const, state: { phase: "P2", spent: [{ step: phaseStep(phaseName("1")), points: 2 }] } },
       bbb: { tip: "bbb", status: "finishing" as const, state: RETRO },
     };
     const records = { aaa: onBranch(branches.aaa.state, "running"), ccc: onBranch(branches.ccc.state), bbb: onBranch(RETRO) };
@@ -129,7 +130,7 @@ describe("run-story landing", () => {
 
   it("lands at finishing with a skipped retro recorded: seen.step reads merge, and the merge gets the skipped entry", async () => {
     // A skipped retro entry has no exit: the runner's merge runs no retro agent and no optimize for it.
-    const skipped: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] };
+    const skipped: StoryState = { phase: "P2", spent: [{ step: phaseStep(phaseName("1")), points: 2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] };
     const steps: (string | null | undefined)[] = [];
     const record = () => void steps.push(seenStep());
     const branches = {
@@ -233,7 +234,7 @@ describe("run-story landing", () => {
 
   it("--land copies the branch's tip into the record first, and stops on a tip with no record file a runner can read", async () => {
     const running: StoryState = { phases: PHASES, phase: "P2" };
-    const spent = [{ id: "runner-1", step: "P1", points: 2 }, { id: "runner-2", step: "retro", points: 1 }];
+    const spent = [{ id: "runner-1", step: phaseStep(phaseName("1")), points: 2 }, { id: "runner-2", step: "retro" as const, points: 1 }];
     copied(running, "running");
     const w = serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch({ phase: "P2", spent }) });
     const before = count();
@@ -264,8 +265,8 @@ describe("run-story landing", () => {
   });
 
   it("keeps a spent entry the landing's merge added as watcher in the record after a later copy of the branch", async () => {
-    const session = [{ id: "runner-1", step: "P1", points: 2 }, { id: "runner-2", step: "retro", points: 1 }];
-    const optimize = { step: "optimize", points: 1 };
+    const session = [{ id: "runner-1", step: phaseStep(phaseName("1")), points: 2 }, { id: "runner-2", step: "retro" as const, points: 1 }];
+    const optimize = { step: "optimize" as const, points: 1 };
     copied({ phase: "P2", spent: session });
     // The landing's merge records usage of its own, as the runner's does, and then stops.
     const first = watchFakes({
@@ -279,7 +280,7 @@ describe("run-story landing", () => {
     assert.equal(await landStory(root, "w", first.deps), 3);
     assert.deepEqual(storeFor(root).story("w")!.life.spent, [...session, { id: "watcher-1", ...optimize }]);
     // The session, fired again, pushed a tip with an entry of its own: the copy keeps the watcher's after the branch's.
-    const branch = [...session, { id: "runner-3", step: "retro", points: 2 }];
+    const branch = [...session, { id: "runner-3", step: "retro" as const, points: 2 }];
     // The merge begun before stopped: main does not hold the tip it began with, so this landing merges.
     const again = confirming(serving(watchFakes({ tips: ["bbb"], branches: {} }), { bbb: onBranch({ phase: "P2", spent: branch }) }), []);
     assert.equal(await landByHand(root, "w", again.deps), 0);

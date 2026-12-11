@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, stepCostSchema } from "./backlog-schemas.ts";
 import {
   type Cloud,
   cloudHeldSchema,
@@ -72,7 +72,7 @@ export type BacklogSubject = z.infer<typeof subjectSchema>;
 /** The story a command is about, by its id. */
 const id = z.string().min(1);
 /** The phase a running story runs next, as a fresh phase; null leaves its phase as it is, to be resumed. */
-const next = z.string().nullable();
+const next = phaseNameSchema.nullable();
 
 /**
  * Every change to the backlog's records, one variant per step. A time a step records is the time the command is
@@ -80,7 +80,7 @@ const next = z.string().nullable();
  */
 export const commandSchema = z.discriminatedUnion("kind", [
   /** A todo story planned, or a planned one planned again: its phases, whether the plan is small, the carryover story handed back. */
-  z.strictObject({ kind: z.literal("planned"), id, phases: z.array(z.string()), small: z.boolean(), carryover: z.string().optional() }),
+  z.strictObject({ kind: z.literal("planned"), id, phases: z.array(phaseNameSchema), small: z.boolean(), carryover: z.string().optional() }),
   /** A planned story's plan cut by an older runner's plan budget check. */
   z.strictObject({ kind: z.literal("plan-trimmed"), id }),
   /** A planned story started. */
@@ -91,9 +91,9 @@ export const commandSchema = z.discriminatedUnion("kind", [
    * A running story's phase ended: the step's whole usage entry, the phase's cost when the window measured it, the
    * phase's name when it ended finished, and the phase to run next.
    */
-  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: z.string().optional(), next }),
+  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next }),
   /** A phase the plan no longer lists counted as finished, and the phase to run next. */
-  z.strictObject({ kind: z.literal("phase-skipped"), id, finished: z.string(), next }),
+  z.strictObject({ kind: z.literal("phase-skipped"), id, finished: phaseNameSchema, next }),
   /** A running story's phases done, its merge to start. */
   z.strictObject({ kind: z.literal("finishing"), id }),
   /**

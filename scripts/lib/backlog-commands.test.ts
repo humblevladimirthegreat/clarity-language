@@ -3,8 +3,9 @@ import { describe, it } from "node:test";
 
 import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
 import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
-import { JOURNAL_STEPS, type NewPark, type Park } from "./backlog-schemas.ts";
+import { JOURNAL_STEPS, type NewPark, type Park, phaseStep, type StoredStep } from "./backlog-schemas.ts";
 import { type Life, parkOf } from "./run-queue-life.ts";
+import { phaseName } from "./plan-paths.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
 const AT = "2026-12-07T10:00:00.000Z";
@@ -15,10 +16,10 @@ const rec = (life: Life, more: Partial<StoryRecord> = {}): StoryRecord => ({ lif
 const of = (stories: Record<string, StoryRecord>, epics: Record<string, EpicRecord> = {}): BacklogRecords => ({ stories, epics });
 
 const todo: Life = { status: "todo" };
-const planned: Life = { status: "planned", phases: ["1", "2"], phase: "1", rest: false };
-const running: Life = { status: "running", phases: ["1", "2"], phase: "1", rest: false, finished: [] };
-const finishing: Life = { status: "finishing", phases: ["1", "2"], phase: "2", rest: false, finished: ["1", "2"] };
-const done: Life = { status: "done", phases: ["1", "2"], finished: ["1", "2"] };
+const planned: Life = { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false };
+const running: Life = { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] };
+const finishing: Life = { status: "finishing", phases: [phaseName("1"), phaseName("2")], phase: phaseName("2"), rest: false, finished: [phaseName("1"), phaseName("2")] };
+const done: Life = { status: "done", phases: [phaseName("1"), phaseName("2")], finished: [phaseName("1"), phaseName("2")] };
 
 /** `records` after `command`, which must apply; checks the subject it reports. */
 function apply(records: BacklogRecords, command: Command, by = "runner", at = AT): BacklogRecords {
@@ -41,34 +42,34 @@ const lifeOf = (records: BacklogRecords, id: string): Life => records.stories[id
 
 describe("a story's walk through the commands", () => {
   it("goes from no record to done, one checked record per step", () => {
-    const spent1 = { step: "phase 1", points: 1.5, usd: 2, model: "opus", exit: 0 };
-    const spent2 = { step: "phase 2", points: null, usd: 1, model: "opus" };
-    const cost1 = { phase: "1", units: 3, delta: 1.5, model: "opus" };
+    const spent1 = { step: phaseStep(phaseName("1")), points: 1.5, usd: 2, model: "opus", exit: 0 };
+    const spent2 = { step: phaseStep(phaseName("2")), points: null, usd: 1, model: "opus" };
+    const cost1 = { phase: phaseName("1"), units: 3, delta: 1.5, model: "opus" };
     const record = (life: Life): BacklogRecords => of({ s: rec(life, { created: AT }) });
 
     let at = NONE;
-    at = apply(at, { kind: "planned", id: "s", phases: ["1", "2"], small: false });
-    assert.deepEqual(at, record({ status: "planned", phases: ["1", "2"], phase: "1", rest: false }), "its record is made at its first write");
+    at = apply(at, { kind: "planned", id: "s", phases: [phaseName("1"), phaseName("2")], small: false });
+    assert.deepEqual(at, record({ status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false }), "its record is made at its first write");
 
     at = apply(at, { kind: "run-started", id: "s" }, "runner", LATER);
-    assert.deepEqual(at, record({ status: "running", phases: ["1", "2"], phase: "1", rest: false, finished: [] }), "`created` stays the first write's");
+    assert.deepEqual(at, record({ status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] }), "`created` stays the first write's");
 
     at = apply(at, { kind: "phase-started", id: "s", session: "sess-1" });
-    assert.deepEqual(at, record({ status: "running", phases: ["1", "2"], phase: "1", rest: true, finished: [], sessions: ["sess-1"] }));
+    assert.deepEqual(at, record({ status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: true, finished: [], sessions: ["sess-1"] }));
 
-    at = apply(at, { kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: "1", next: "2" });
-    const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
-    assert.deepEqual(at, record({ status: "running", ...afterOne, phase: "2", rest: false }));
+    at = apply(at, { kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: phaseName("1"), next: phaseName("2") });
+    const afterOne = { phases: [phaseName("1"), phaseName("2")], finished: [phaseName("1")], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
+    assert.deepEqual(at, record({ status: "running", ...afterOne, phase: phaseName("2"), rest: false }));
 
     at = apply(at, { kind: "phase-started", id: "s" });
-    assert.deepEqual(at, record({ status: "running", ...afterOne, phase: "2", rest: true }));
+    assert.deepEqual(at, record({ status: "running", ...afterOne, phase: phaseName("2"), rest: true }));
 
-    at = apply(at, { kind: "phase-ended", id: "s", spent: spent2, finished: "2", next: "2" });
-    const history = { ...afterOne, finished: ["1", "2"], spent: [...afterOne.spent, { ...spent2, id: "runner-2" }] };
-    assert.deepEqual(at, record({ status: "running", ...history, phase: "2", rest: false }));
+    at = apply(at, { kind: "phase-ended", id: "s", spent: spent2, finished: phaseName("2"), next: phaseName("2") });
+    const history = { ...afterOne, finished: [phaseName("1"), phaseName("2")], spent: [...afterOne.spent, { ...spent2, id: "runner-2" }] };
+    assert.deepEqual(at, record({ status: "running", ...history, phase: phaseName("2"), rest: false }));
 
     at = apply(at, { kind: "finishing", id: "s" });
-    assert.deepEqual(at, record({ status: "finishing", ...history, phase: "2", rest: false }));
+    assert.deepEqual(at, record({ status: "finishing", ...history, phase: phaseName("2"), rest: false }));
 
     at = apply(at, { kind: "done", id: "s" });
     assert.deepEqual(at, record({ status: "done", ...history }));
@@ -76,29 +77,29 @@ describe("a story's walk through the commands", () => {
 
   it("leaves a phase that ended unfinished to be resumed", () => {
     const started = of({ s: rec({ ...running, rest: true }) });
-    const spent = { step: "phase 1", points: 0.5, model: "sonnet" };
+    const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
     assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
   });
 });
 
 describe("each command", () => {
   it("plans again, keeping a trim and the carryover handed back before", () => {
-    let at = apply(of({ s: rec(todo) }), { kind: "planned", id: "s", phases: ["1"], small: true, carryover: "s-rest" });
+    let at = apply(of({ s: rec(todo) }), { kind: "planned", id: "s", phases: [phaseName("1")], small: true, carryover: "s-rest" });
     assert.deepEqual(lifeOf(at, "s"), { status: "planned", phases: ["1"], phase: "1", rest: false, small: true, carryover: "s-rest" });
     at = apply(at, { kind: "plan-trimmed", id: "s" });
     assert.deepEqual(lifeOf(at, "s"), { status: "planned", phases: ["1"], phase: "1", rest: false, small: true, carryover: "s-rest", trimmed: true });
-    at = apply(at, { kind: "planned", id: "s", phases: ["a", "b"], small: false });
-    assert.deepEqual(lifeOf(at, "s"), { status: "planned", phases: ["a", "b"], phase: "a", rest: false, carryover: "s-rest", trimmed: true });
+    at = apply(at, { kind: "planned", id: "s", phases: [phaseName("2"), phaseName("3")], small: false });
+    assert.deepEqual(lifeOf(at, "s"), { status: "planned", phases: ["2", "3"], phase: "2", rest: false, carryover: "s-rest", trimmed: true });
   });
 
   it("skips a phase the plan no longer lists", () => {
     const at = of({ s: rec({ ...running, rest: true }) });
-    assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: "1", next: "2" }), "s"), { ...running, finished: ["1"], phase: "2", rest: false });
-    assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: "1", next: null }), "s"), { ...running, finished: ["1"], rest: true });
+    assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s"), { ...running, finished: ["1"], phase: "2", rest: false });
+    assert.deepEqual(lifeOf(apply(at, { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: null }), "s"), { ...running, finished: ["1"], rest: true });
   });
 
   it("records a step's spend in any status, and a session once", () => {
-    const retro = { step: "retro", points: 0, usd: 0, skipped: "skipRetro", exit: 0 };
+    const retro = { step: "retro" as const, points: 0, usd: 0, skipped: "skipRetro", exit: 0 };
     let at = apply(of({ s: rec(done) }), { kind: "spend-recorded", id: "s", spent: retro });
     assert.deepEqual(lifeOf(at, "s"), { ...done, spent: [{ ...retro, id: "runner-1" }] });
     at = apply(at, { kind: "session-added", id: "s", session: "sess-9" });
@@ -107,7 +108,7 @@ describe("each command", () => {
   });
 
   it("names each spent entry after its writer, one above that writer's highest, and keeps an id an entry comes with", () => {
-    const step = { step: "rebase", points: 1 };
+    const step = { step: "rebase" as const, points: 1 };
     let at = of({ s: rec({ ...running, spent: [{ ...step, id: "runner-4" }, { ...step, id: "watcher-1" }, { ...step, id: "runner-carryover-9" }, step] }) });
     at = apply(at, { kind: "spend-recorded", id: "s", spent: step }, "runner");
     at = apply(at, { kind: "phase-ended", id: "s", spent: step, next: null }, "watcher");
@@ -208,19 +209,19 @@ describe("staged priorities", () => {
 });
 
 describe("a story marked done by hand", () => {
-  const stopped: Life = { ...running, stops: 1, stop: { reason: "r", at: T0 }, spent: [{ step: "phase 1", points: 1, id: "runner-1" }], sessions: ["x"] };
+  const stopped: Life = { ...running, stops: 1, stop: { reason: "r", at: T0 }, spent: [{ step: phaseStep(phaseName("1")), points: 1, id: "runner-1" }], sessions: ["x"] };
   const mark = (id = "s"): Command => ({ kind: "marked-done", id, reason: "built by hand" });
 
   it("is done from any open status, its history and phases kept and its stop, park and phase gone", () => {
     assert.deepEqual(apply(NONE, mark(), "user"), of({ s: rec({ status: "done" }, { created: AT }) }), "a story with no record");
-    assert.deepEqual(apply(of({ s: rec(planned) }), mark(), "agent"), of({ s: rec({ status: "done", phases: ["1", "2"] }) }));
-    assert.deepEqual(apply(of({ s: rec(stopped) }), mark(), "user"), of({ s: rec({ status: "done", phases: ["1", "2"], finished: [], stops: 1, spent: stopped.spent, sessions: ["x"] }) }));
+    assert.deepEqual(apply(of({ s: rec(planned) }), mark(), "agent"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")] }) }));
+    assert.deepEqual(apply(of({ s: rec(stopped) }), mark(), "user"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")], finished: [], stops: 1, spent: stopped.spent, sessions: ["x"] }) }));
     assert.deepEqual(apply(of({ s: rec(finishing) }), mark(), "user"), of({ s: rec(done) }));
   });
 
   it("gives each priority it staged to its story, as `done` does", () => {
     const staged = { carry: { value: 3, by: "agent" as const, at: T0 } };
-    assert.deepEqual(apply(of({ s: rec(running, { staged }) }), mark(), "user"), of({ s: rec({ status: "done", phases: ["1", "2"], finished: [] }), carry: rec(todo, { created: AT, priority: staged.carry }) }));
+    assert.deepEqual(apply(of({ s: rec(running, { staged }) }), mark(), "user"), of({ s: rec({ status: "done", phases: [phaseName("1"), phaseName("2")], finished: [] }), carry: rec(todo, { created: AT, priority: staged.carry }) }));
   });
 
   it("is refused on a done story and with no reason", () => {
@@ -234,7 +235,7 @@ describe("a refused command", () => {
     assert.equal(refusal(NONE, { kind: "run-started", id: "s" }), "story s: run-started refused: s is todo, not planned");
     assert.equal(refusal(of({ s: rec(running) }), { kind: "done", id: "s" }), "story s: done refused: s is running, not finishing");
     assert.equal(refusal(of({ s: rec(done) }), { kind: "stopped", id: "s", reason: "late" }), "story s: stopped refused: s is done, not todo or planned or running or finishing");
-    assert.equal(refusal(of({ s: rec(planned) }), { kind: "phase-ended", id: "s", spent: { step: "phase 1", points: 1 }, next: null }), "story s: phase-ended refused: s is planned, not running");
+    assert.equal(refusal(of({ s: rec(planned) }), { kind: "phase-ended", id: "s", spent: { step: phaseStep(phaseName("1")), points: 1 }, next: null }), "story s: phase-ended refused: s is planned, not running");
   });
 
   it("is a transition that throws for another reason: a plan with no phase, a hold for the story itself", () => {
@@ -287,7 +288,7 @@ describe("a refused command", () => {
 const newPark: NewPark = {
   at: T0,
   by: "phase",
-  phase: "2",
+  phase: phaseName("2"),
   decisions: [
     { n: 1, text: "1. **Which store?** Recommendation: sqlite (high).", recommendation: "sqlite", confidence: "high" },
     { n: 2, text: "2. **Which name?**", recommendation: null, confidence: null },
@@ -319,7 +320,7 @@ describe("parks", () => {
 
   it("stay through a plan, a start and the phases' end, and go when the story is done", () => {
     let at = of({ s: rec({ ...todo, park: liftedPark }) });
-    at = apply(at, { kind: "planned", id: "s", phases: ["1"], small: false });
+    at = apply(at, { kind: "planned", id: "s", phases: [phaseName("1")], small: false });
     at = apply(at, { kind: "run-started", id: "s" });
     at = apply(at, { kind: "finishing", id: "s" });
     assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark);
@@ -440,14 +441,14 @@ const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", 
 type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject; by?: Who } };
 const samples: Sample = (() => {
   const story = (life: Life, more: Partial<StoryRecord> = {}): BacklogRecords => of({ s: rec(life, more), b: rec(planned) });
-  const spent = { step: "phase 1", points: 1 };
+  const spent = { step: phaseStep(phaseName("1")), points: 1 };
   return {
-    planned: { from: story(todo), command: { kind: "planned", id: "s", phases: ["1"], small: false } },
+    planned: { from: story(todo), command: { kind: "planned", id: "s", phases: [phaseName("1")], small: false } },
     "plan-trimmed": { from: story(planned), command: { kind: "plan-trimmed", id: "s" } },
     "run-started": { from: story(planned), command: { kind: "run-started", id: "s" } },
     "phase-started": { from: story(running), command: { kind: "phase-started", id: "s" } },
     "phase-ended": { from: story(running), command: { kind: "phase-ended", id: "s", spent, next: null } },
-    "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: "1", next: "2" } },
+    "phase-skipped": { from: story(running), command: { kind: "phase-skipped", id: "s", finished: phaseName("1"), next: phaseName("2") } },
     finishing: { from: story(running), command: { kind: "finishing", id: "s" } },
     "step-begun": { from: story(finishing), command: { kind: "step-begun", id: "s", step: "audit", main: "m1", tip: "t1", at: AT } },
     "reload-owed": { from: story(done), command: { kind: "reload-owed", id: "s", why: "w", at: AT } },
@@ -591,6 +592,12 @@ describe("a story in the cloud", () => {
     }
   });
 
+  it("refuses a spent entry whose step no runner writes today, an older planner's included", () => {
+    for (const step of ["phse 1", "planning", "phase P1"]) {
+      assert.throws(() => commandSchema.parse({ kind: "spend-recorded", id: "s", spent: { step, points: 1 } }), /not a step the runner writes/, step);
+    }
+  });
+
   it("refuses a `cloud` part no command writes", () => {
     const bad = { ...fired, watcher: 12 } as unknown as Cloud;
     assert.match(refusal(of({ s: rec(todo, { cloud: bad }) }), { kind: "cloud-stopped", id: "s", reason: "r" }, "watcher"), /^story s: cloud-stopped refused: cloud: Unrecognized key: "watcher"/);
@@ -600,13 +607,13 @@ describe("a story in the cloud", () => {
 describe("the copy of a cloud story's branch", () => {
   const priority = { value: 2, by: "user" as const, at: T0 };
   const staged = { carry: { value: 3, by: "agent" as const, at: T0 } };
-  const step = (name: string, id: string): { step: string; points: number; id: string } => ({ step: name, points: 1, id });
+  const step = (name: StoredStep, id: string): { step: StoredStep; points: number; id: string } => ({ step: name, points: 1, id });
   /** The run on the branch: two phases in, with the session's entries. */
-  const branch: Life = { ...running, phase: "2", finished: ["1"], sessions: ["sess-c"], takenUp: T0, spent: [step("plan", "runner-1"), step("phase 1", "runner-2")], stops: 1 };
+  const branch: Life = { ...running, phase: phaseName("2"), finished: [phaseName("1")], sessions: ["sess-c"], takenUp: T0, spent: [step("planning", "runner-1"), step("phase 1", "runner-2")], stops: 1 };
   const copy = (tip: string, life: Life): Command => ({ kind: "cloud-copied", id: "s", tip, life });
 
   it("sets the run fields whole, and keeps the priority, `skipRetro`, the staged priorities and the rest of `cloud`", () => {
-    const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, spent: [step("plan", "runner-1")] };
+    const store: Life = { ...planned, held: { by: "b", paths: ["x.ts"], why: "footprint", at: "2026-12-01" }, stop: { reason: "old", at: T0 }, stops: 4, spent: [step("planning", "runner-1")] };
     const cloud: Cloud = { ...fired, tip: "old111", copied: T0, stop: "a stop", landing: "merged" };
     const at = apply(of({ s: rec(store, { priority, skipRetro: true, staged, cloud }), b: rec(planned) }), copy("new222", branch), "watcher", LATER);
     assert.deepEqual(at.stories.s, rec(branch, { priority, skipRetro: true, staged, cloud: { ...cloud, tip: "new222", copied: LATER } }));
@@ -615,18 +622,18 @@ describe("the copy of a cloud story's branch", () => {
 
   it("keeps the store's own spent entries, after the branch's", () => {
     const landing = { ...step("rebase", "watcher-1"), usd: 0.5 };
-    const store: Life = { ...running, spent: [step("plan", "runner-1"), landing, step("verify", "watcher-2")] };
+    const store: Life = { ...running, spent: [step("planning", "runner-1"), landing, step("optimize", "watcher-2")] };
     let at = apply(of({ s: rec(store, { cloud: fired }) }), copy("new222", branch), "watcher");
-    assert.deepEqual(lifeOf(at, "s"), { ...branch, spent: [step("plan", "runner-1"), step("phase 1", "runner-2"), landing, step("verify", "watcher-2")] });
+    assert.deepEqual(lifeOf(at, "s"), { ...branch, spent: [step("planning", "runner-1"), step("phase 1", "runner-2"), landing, step("optimize", "watcher-2")] });
 
-    at = apply(at, { kind: "spend-recorded", id: "s", spent: { step: "merge", points: 2 } }, "watcher");
+    at = apply(at, { kind: "spend-recorded", id: "s", spent: { step: "rebase", points: 2 } }, "watcher");
     const next: Life = { ...branch, spent: [...branch.spent!, step("phase 2", "runner-3")] };
     at = apply(at, copy("new333", next), "watcher");
     assert.deepEqual(
       lifeOf(at, "s").spent?.map((entry) => entry.id),
       ["runner-1", "runner-2", "runner-3", "watcher-1", "watcher-2", "watcher-3"],
     );
-    assert.deepEqual(lifeOf(at, "s").spent?.at(-1), { step: "merge", points: 2, id: "watcher-3" });
+    assert.deepEqual(lifeOf(at, "s").spent?.at(-1), { step: "rebase", points: 2, id: "watcher-3" });
   });
 
   it("is refused for a tip copied before, whatever run the second copy carries, leaving the record as after the first", () => {
@@ -635,7 +642,7 @@ describe("the copy of a cloud story's branch", () => {
     at = apply(at, copy("new222", branch), "watcher");
     assert.deepEqual(at, of({ s: rec({ ...branch, spent: [...branch.spent!, step("rebase", "watcher-1")] }, { created: AT, cloud: { ...launched, tip: "new222", copied: AT } }) }));
 
-    const again: Life[] = [branch, { ...branch, phase: "1" }];
+    const again: Life[] = [branch, { ...branch, phase: phaseName("1") }];
     for (const life of again) assert.equal(refusal(at, copy("new222", life), "watcher"), "story s: cloud-copied refused: tip new222 is copied already");
   });
 
@@ -650,7 +657,7 @@ describe("the copy of a cloud story's branch", () => {
     at = apply(at, copy("new333", { ...branch, park: parkSet }), "watcher");
     assert.deepEqual(parkOf(lifeOf(at, "s")), liftedPark, "the answers and `lifted` stay");
 
-    const fresh: Park = { ...parkSet, at: LATER, phase: "2" };
+    const fresh: Park = { ...parkSet, at: LATER, phase: phaseName("2") };
     at = apply(at, copy("new444", { ...branch, park: fresh }), "watcher");
     assert.deepEqual(parkOf(lifeOf(at, "s")), fresh, "a new park replaces the answered one");
   });

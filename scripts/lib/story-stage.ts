@@ -1,6 +1,8 @@
 // A story's stage: the one word every view shows for where a story is (`taking up`, `P2 of ~3`, `retro`, `stopped at P2`), its
 // badge tone, and a hover title that names the story file's status. The runner UI page bundles this module for the
-// browser, and the `--status` lines call it, so it imports nothing at all: no Node API, not even as a type.
+// browser, and the `--status` lines call it, so it imports no Node API and no value: only the type of a `spent` step.
+
+import type { StoredStep } from "./backlog-schemas.ts";
 
 /** The steps after a story's last phase, in the order they run: a refill's audit, the retro, the optimize, the merge. */
 export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
@@ -37,8 +39,8 @@ export const END_STEP_WORDS: Record<EndStep, string> = { audit: "auditing", retr
  * skipped under `skipRetro`) that `spent` does not record, else the merge. `spent` is the story state's record of the
  * end steps done; a `retro` entry with `skipped` (the retro gate skipped it) counts as the retro and the optimize done.
  */
-export function nextEndStep(refill: boolean, spent: readonly { step: string; skipped?: string | undefined }[], skipRetro: boolean): EndStep {
-  const done = new Set(spent.flatMap((e) => (e.step === "retro" && e.skipped !== undefined ? ["retro", "optimize"] : [e.step])));
+export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep; skipped?: string | undefined }[], skipRetro: boolean): EndStep {
+  const done = new Set<string>(spent.flatMap((e) => (e.step === "retro" && e.skipped !== undefined ? ["retro", "optimize"] : [e.step])));
   const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", "optimize"] as const))];
   return steps.find((s) => !done.has(s)) ?? "merge";
 }

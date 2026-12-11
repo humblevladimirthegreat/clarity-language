@@ -27,6 +27,8 @@ import {
 import type { Reading } from "./usage-window-deltas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
+import { phaseName } from "./plan-paths.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 const ID = "demo";
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
@@ -71,7 +73,7 @@ before(() => {
   for (const d of [mainDir, runDir, otherDir]) mkdirSync(d, { recursive: true });
 
   storyFileIn(root, "done", ID, "big.md");
-  const spent = ["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"].map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
+  const spent = (["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"] as const).map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
   seedRoot(root, [story(ID, { status: "done", epic: "big.md", priority: 1 })], { [ID]: { phases: ["1"], spent, sessions: [S.plan, S.trim, S.crashed, S.c1] } });
 
   const state = join(root, "tmp", "state");
@@ -154,7 +156,7 @@ describe("resolveStory", () => {
     const wt = mkdtempSync(join(tmpdir(), "story-worktree-"));
     try {
       storyFileIn(root4, "stories", "four", null);
-      seedRoot(root4, [story("four", { status: "running", priority: 1 })], { four: { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }], sessions: [] } });
+      seedRoot(root4, [story("four", { status: "running", priority: 1 })], { four: { phases: ["1"], phase: "1", spent: [{ step: phaseStep(phaseName("1")), points: 1 }], sessions: [] } });
       mkdirSync(join(wt, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(join(wt, "tmp", "state", "full-runs", "four-phase-1.md"), "DONE\n");
       writeFileSync(
@@ -213,7 +215,7 @@ describe("resolveStory", () => {
 
 describe("resolveStory's state", () => {
   /** What a state file left in the folder says, which no store here agrees with. */
-  const FILED = { phases: ["1", "2"], spent: [{ step: "phase 1", points: 3 }], sessions: ["f0000000-3"] };
+  const FILED = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 3 }], sessions: ["f0000000-3"] };
   let root3: MainCheckout;
 
   /** A folder with the story `three`, in `stories/`, and no store. */
@@ -367,8 +369,8 @@ describe("steps", () => {
   it("derives a step's points from its readings when the entry keeps no points", () => {
     const resets = "2033-05-18T03:33:20.000Z";
     const spent = [
-      { step: "planning", before: { used: 10, resets_at: resets }, after: { used: 11.5, resets_at: resets } },
-      { step: "phase 1", before: { used: 90, resets_at: resets }, after: { used: 2, resets_at: "2033-05-25T03:33:20.000Z" } },
+      { step: "planning" as const, before: { used: 10, resets_at: resets }, after: { used: 11.5, resets_at: resets } },
+      { step: phaseStep(phaseName("1")), before: { used: 90, resets_at: resets }, after: { used: 2, resets_at: "2033-05-25T03:33:20.000Z" } },
     ];
     const lines = stepLines({ ...run, state: { ...run.state, spent } }, storyAnalyses(run));
     assert.ok(lines.includes("planning: 1.5 pts"));
@@ -415,7 +417,7 @@ describe("sessionGapLines", () => {
     const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "phase-owner", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null });
     const analysis = (sessionId: string, sub: boolean, start: string, lastAt: string) =>
       ({ session: sessionId, sub, depth: sub ? 1 : 0, type: sub ? "worker" : "", desc: sub ? "unit" : "", start: at(start), lastAt: at(lastAt), cost: 0, usd: 0, model: "claude-opus-5-5" }) as unknown as StoryAnalysis;
-    const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: "phase 1", points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
+    const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: phaseStep(phaseName("1")), points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
     const analyses = [analysis("k0000000-1", false, "10:00", "10:04"), analysis("k0000000-1", true, "10:01", "10:12"), analysis("c2000000-1", false, "10:20", "10:30")];
     assert.deepEqual(sessionGapLines(killed, analyses, 2).slice(1), ["  8.0 min  2026-01-01 10:12  after k0000000 phase-owner 1, before c2000000 phase-owner 1"]);
     const steps = stepLines(killed, analyses);

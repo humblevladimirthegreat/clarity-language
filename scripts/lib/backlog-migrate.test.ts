@@ -132,7 +132,7 @@ describe("migrateDryRun on the fixture backlog", () => {
 
 describe("migrateDryRun where git has no history", () => {
   let root: MainCheckout;
-  const spent = [{ step: "plan", points: 3 }];
+  const spent = [{ step: "planning", points: 3 }];
 
   before(() => {
     root = tempCheckout("backlog-migrate-bare-");

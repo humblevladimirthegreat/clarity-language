@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import { type Cloud, LANDING_STEPS, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, WHOS } from "./backlog-record.ts";
 import type { Life } from "./run-queue-life.ts";
+import { phaseName } from "./plan-paths.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 const AT = "2026-12-07T10:00:00.000Z";
 const priority: Priority = { value: 2, by: "user", at: AT };
@@ -19,10 +21,10 @@ const refusal = (parse: () => unknown): string => {
 describe("a story's record", () => {
   const lives: Life[] = [
     { status: "todo" },
-    { status: "planned", phases: ["1", "2"], phase: "1", rest: false, small: true },
-    { status: "running", phases: ["1", "2"], phase: "2", rest: true, finished: ["1"], costs: [{ phase: "1", units: 2, delta: 1.5, model: "opus" }] },
-    { status: "finishing", phases: ["1"], phase: "1", finished: ["1"], spent: [{ step: "phase 1", points: 1.2, usd: 3 }] },
-    { status: "done", phases: ["1"], finished: ["1"], sessions: ["s1"], takenUp: AT },
+    { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, small: true },
+    { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("2"), rest: true, finished: [phaseName("1")], costs: [{ phase: phaseName("1"), units: 2, delta: 1.5, model: "opus" }] },
+    { status: "finishing", phases: [phaseName("1")], phase: phaseName("1"), finished: [phaseName("1")], spent: [{ step: phaseStep(phaseName("1")), points: 1.2, usd: 3 }] },
+    { status: "done", phases: [phaseName("1")], finished: [phaseName("1")], sessions: ["s1"], takenUp: AT },
   ];
 
   for (const life of lives) {
@@ -45,6 +47,13 @@ describe("a story's record", () => {
   it("refuses a planned life with no phases, naming the record", () => {
     const message = refusal(() => parseStory("the-story", record({ status: "planned", phase: "1" })));
     assert.match(message, /^story the-story: life\.phases: /);
+  });
+
+  it("refuses a spent entry whose step no runner writes, and reads an older runner's `P2` as phase `2`", () => {
+    const message = refusal(() => parseStory("s", record({ status: "todo", spent: [{ id: "runner-1", step: "phse 1" }] })));
+    assert.match(message, /^story s: life\.spent\.0\.step: /);
+    const parsed = parseStory("s", record({ status: "running", phases: ["P1", "P2"], phase: "P2", finished: ["P1"], spent: [{ id: "runner-1", step: "planning" }] }));
+    assert.deepEqual([parsed.life.status === "running" && parsed.life.phases, "phase" in parsed.life && parsed.life.phase], [["1", "2"], "2"]);
   });
 
   it("lists every issue as `path: message`", () => {
@@ -109,8 +118,8 @@ describe("a story's record", () => {
 
   it("parses a record whose spent entries carry ids and whose life has no cloud log, as an upgraded store holds it", () => {
     const spent = [
-      { id: "runner-1", step: "plan", points: 2, usd: 1.5 },
-      { id: "runner-2", step: "phase 1", points: null, shared: true, model: "opus" },
+      { id: "runner-1", step: "planning", points: 2, usd: 1.5 },
+      { id: "runner-2", step: phaseStep(phaseName("1")), points: null, shared: true, model: "opus" },
       { id: "runner-3", step: "retro", points: 0, usd: 0, skipped: "skipRetro", exit: 0 },
     ];
     const life = { status: "done", phases: ["1"], finished: ["1"], sessions: ["s1"], takenUp: AT, spent };

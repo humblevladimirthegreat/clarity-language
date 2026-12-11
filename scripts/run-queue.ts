@@ -101,7 +101,7 @@ import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { runLogFile } from "./lib/plan-paths.ts";
+import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
@@ -124,12 +124,13 @@ import {
   dollars,
   stepCost,
   stepReading,
+  type NewStepCost,
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import type { NewPark } from "./lib/backlog-schemas.ts";
+import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import { clearOwedReloads, owedReload, owedReloads } from "./lib/run-queue-reload.ts";
@@ -191,7 +192,7 @@ export type Deps = {
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   /** Runs phase `phase`'s owner as `launch` says (`conduct.ts`, `--agent phase-owner`). */
-  phase(cwd: RunCheckout, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun>;
+  phase(cwd: RunCheckout, id: string, phase: PhaseName, launch: PhaseLaunch): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
@@ -266,7 +267,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: SpentStep; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
   readonly slot = new AsyncLocalStorage<string>();
   /** The one lock every write in the main checkout takes (`onMain`), so no two slots write there at once. */
@@ -778,7 +779,7 @@ export class QueueRun {
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
-  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
+  begin(id: string, cwd: string, step: SpentStep, before?: Reading | null, since = this.deps.now()): void {
     this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0 });
   }
 
@@ -883,7 +884,7 @@ export class QueueRun {
    * (`stepCost`). A step during which another slot was busy, at its begin or now, is
    * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
    */
-  spend(id: string, write = true): { after: Reading | null; entry: StepCost | null } {
+  spend(id: string, write = true): { after: Reading | null; entry: NewStepCost | null } {
     const o = this.open.get(id);
     if (!o) return { after: null, entry: null };
     this.open.delete(id);

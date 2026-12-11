@@ -11,10 +11,11 @@ import type { Story, StoryState } from "./lib/backlog.ts";
 import { parseStoryFile, type StoryFile, storyFileSchema, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, provideStore, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName } from "./lib/plan-paths.ts";
 import { git } from "./lib/run-queue-procs.ts";
 import { LEDGER_PATH } from "./optimization-ledger.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
+import { phaseStep } from "./lib/backlog-schemas.ts";
 
 let root: MainCheckout;
 
@@ -38,7 +39,7 @@ function fileOf(s: Story): StoryFile {
 }
 
 /** The least a record of a planned or a running story holds. */
-const STARTED: StoryState = { phases: ["P1"], phase: "P1" };
+const STARTED: StoryState = { phases: ["1"], phase: "1" };
 
 /**
  * A checkout with epics `e.md` (p1) and `f.md` (p2) READY, `r.md` REFINING (p3), and the stories: each one's
@@ -296,7 +297,7 @@ describe("backlog: next, ready, show", () => {
   });
 
   it("shows one story's fields, blocks, unblocks and record", () => {
-    const state: StoryState = { phase: "P2", rest: true, phases: ["P1", "P2"], costs: [{ phase: "P1", units: 2, delta: 3 }], stop: { reason: "window", at: "2026-12-05" } };
+    const state: StoryState = { phase: "2", rest: true, phases: ["1", "2"], costs: [{ phase: phaseName("1"), units: 2, delta: 3 }], stop: { reason: "window", at: "2026-12-05" } };
     checkout([story("a"), story("b", { after: ["a"], size: 3, status: "running", skipRetro: true })], { b: state });
     const out = cli("show", "b").lines.join("\n");
     assert.match(out, /^b: running, e\.md, p1, size 3/);
@@ -1003,8 +1004,8 @@ describe("backlog: skip-retro", () => {
 
   it("refuses a story whose retro has run, and one with no file, and writes nothing", () => {
     checkout([story("a", { status: "running" }), story("b", { status: "running" })], {
-      a: { ...STARTED, spent: [{ step: "P1", points: 1 }, { step: "retro", points: 0.5 }] },
-      b: { ...STARTED, spent: [{ step: "P1", points: 1 }] },
+      a: { ...STARTED, spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: "retro", points: 0.5 }] },
+      b: { ...STARTED, spent: [{ step: phaseStep(phaseName("1")), points: 1 }] },
     });
     for (const word of ["on", "off"]) {
       assert.deepEqual(cli("skip-retro", "a", word), { lines: ["backlog: story `a`'s retro has run, so `skip-retro` no longer changes it"], code: 2 });
@@ -1023,7 +1024,7 @@ describe("backlog: decide", () => {
   const PARK = {
     at: "2026-12-09T09:00:00.000Z",
     by: "phase" as const,
-    phase: "P1",
+    phase: phaseName("1"),
     decisions: [
       { n: 1, text: FIRST, recommendation: "A.", confidence: "high" as const },
       { n: 2, text: "Name the flag.", recommendation: null, confidence: null },

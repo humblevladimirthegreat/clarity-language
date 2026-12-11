@@ -14,7 +14,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
-import { epicFile } from "./plan-paths.ts";
+import { epicFile, formatPhase, phaseName } from "./plan-paths.ts";
 
 /** The ledger's open opportunities, one line each. */
 function openOpportunities(ledgerFile: string): string[] {
@@ -288,7 +288,7 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): stri
     const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
   }
-  const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
+  const phase = s.phase ? ` at phase ${formatPhase(phaseName(s.phase))}${s.rest ? " (rest)" : ""}` : "";
   const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
 }

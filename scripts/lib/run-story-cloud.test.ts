@@ -195,8 +195,8 @@ describe("run-story-cloud", () => {
   it("a story mid-landing: the landing's step, and the end step its `spent` leaves next", () => {
     const backlog = seed(story("a"), story("b"));
     const spent = [
-      { id: "runner-1", step: "retro", points: 1 },
-      { id: "runner-2", step: "optimize", points: 1 },
+      { id: "runner-1", step: "retro" as const, points: 1 },
+      { id: "runner-2", step: "optimize" as const, points: 1 },
     ];
     seedState(root, "a", { ...ENDING, spent }, "finishing");
     seedCloud(root, "a", { ...copied, landing: "merged" });

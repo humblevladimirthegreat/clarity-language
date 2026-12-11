@@ -10,7 +10,7 @@ import { join, relative } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { loadBacklog } from "./backlog.ts";
-import { epicFile, findEpic, planFile, runBranch } from "./plan-paths.ts";
+import { epicFile, findEpic, phaseName, planFile, runBranch } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
@@ -47,7 +47,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
   await syncWorktree(tr, id, cwd);
   if (spec.kind === REFILL_KIND) await pruneRefill(tr, id, cwd);
-  tr.apply({ kind: "planned", id, phases: ["1"], small: false });
+  tr.apply({ kind: "planned", id, phases: [phaseName(1)], small: false });
   tr.deps.log(`run-queue: ${id} taken up; run worktree ${relative(tr.deps.root, cwd)}; phase 1 maps the story`);
   // A cloud run pushes the take-up before the first phase.
   tr.mode.push(tr, id);

@@ -4,12 +4,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { runStateDir } from "./plan-paths.ts";
+import { runStateDir, phaseName } from "./plan-paths.ts";
 import { putRun, world, type World } from "./run-queue-world.ts";
 
 /** Story `id` of the world set as the runner holds it while its first phase runs; returns its id. */
 function running(w: World, id: string): string {
-  putRun(w.root, id, { status: "running", phases: ["P1", "P2", "P3"], phase: "P1", rest: false, finished: [] });
+  putRun(w.root, id, { status: "running", phases: [phaseName("1"), phaseName("2"), phaseName("3")], phase: phaseName("1"), rest: false, finished: [] });
   return id;
 }
 

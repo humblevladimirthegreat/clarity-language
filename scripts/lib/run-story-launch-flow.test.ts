@@ -362,7 +362,7 @@ describe("run-story launch", () => {
     assert.equal(bare.seeds[0]!.base, "tip10", "a branch whose tip holds no record file is built on all the same");
     const later = recordOfBranchFile(bare.seeds[0]!.text, "a");
     assert.ok(later.ok);
-    assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "P2"]);
+    assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "2"]);
     assert.deepEqual(later.record.life, storeFor(root).story("a")!.life);
   });
 

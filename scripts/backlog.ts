@@ -127,7 +127,7 @@ import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
-import { DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, findEpic, formatPhase, phaseName, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
 import { LEDGER_PATH, setOpportunityStatus } from "./optimization-ledger.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { git, worktreePath } from "./lib/run-queue-procs.ts";
@@ -138,6 +138,9 @@ import { isParallel, parallelRefusal, parallelWord, readSettings, settingsPath, 
 import { isRunning, readLock } from "./lib/runner-lock.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
+
+/** Phase `name` as a view shows it, `P2`. */
+const shownPhase = (name: string): string => formatPhase(phaseName(name));
 
 export const USAGE = `Usage: npm run backlog -- next [--explain] [--count N] [--slots] [--parallel N]
        npm run backlog -- ready [--epic E]
@@ -460,7 +463,7 @@ const setBy = (priority: { by: string; at: string }): string => `${priority.by},
 
 /** A park as `show` prints it under `label`: who raised it and when, whether it is lifted, then each decision's first line with its recommendation, confidence and answer. */
 function parkLines(label: string, park: Park): string[] {
-  const head = `  ${label} by ${park.by}${park.phase ? ` (${park.phase})` : ""}, ${park.at}${park.lifted ? `, lifted ${park.lifted}` : ""}`;
+  const head = `  ${label} by ${park.by}${park.phase ? ` (${formatPhase(park.phase)})` : ""}, ${park.at}${park.lifted ? `, lifted ${park.lifted}` : ""}`;
   return [
     head,
     ...park.decisions.flatMap((d) => {
@@ -505,7 +508,7 @@ function showLines(backlog: Backlog, id: string): string[] {
   if (record.skipRetro) out.push("  retro    skipped");
   for (const [story, staged] of Object.entries(record.staged)) out.push(`  staged   ${story} ${p(staged.value)}, set by ${setBy(staged)}`);
   if (state.takenUp) out.push(`  taken up ${state.takenUp}`);
-  if (state.phase) out.push(`  phase    ${state.phase}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.join(", ")}` : ""}`);
+  if (state.phase) out.push(`  phase    ${shownPhase(state.phase)}${state.rest ? " (rest)" : ""}${state.phases ? ` of ${state.phases.map(shownPhase).join(", ")}` : ""}`);
   if (state.costs?.length) {
     const units = state.costs.reduce((sum, c) => sum + c.units, 0);
     const phases = new Set(state.costs.map((c) => c.phase)).size;

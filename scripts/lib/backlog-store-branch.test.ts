@@ -8,6 +8,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { StoryRecord } from "./backlog-record.ts";
 import { branchFileText, createBranchStore, openBranchStore, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { type StoreDump, StoreMissingError, StoreRecordError, StoreVersionError, STORE_VERSION } from "./backlog-store.ts";
+import { phaseName } from "./plan-paths.ts";
 
 const EMPTY: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
 const START = Date.parse("2026-12-07T10:00:00.000Z");
@@ -20,7 +21,7 @@ function clock(): () => Date {
 
 /** A run's first commands on story `s`, and one on an epic. */
 const COMMANDS: readonly Command[] = [
-  { kind: "planned", id: "s", phases: ["1", "2"], small: false },
+  { kind: "planned", id: "s", phases: [phaseName("1"), phaseName("2")], small: false },
   { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 2 },
   { kind: "run-started", id: "s" },
   { kind: "phase-started", id: "s", session: "sess-1" },
@@ -28,7 +29,7 @@ const COMMANDS: readonly Command[] = [
 
 /** A planned story's record, as the local store holds it when the story is sent to a session. */
 const PLANNED: StoryRecord = {
-  life: { status: "planned", phases: ["1", "2"], phase: "1", rest: false },
+  life: { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false },
   priority: { value: 3, by: "user", at: "2026-12-01T08:00:00.000Z" },
   skipRetro: false,
   created: "2026-12-01T08:00:00.000Z",

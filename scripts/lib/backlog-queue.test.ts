@@ -7,6 +7,7 @@ import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { phaseName } from "./plan-paths.ts";
 
 /** A lone story with `status`, ready but for its status. */
 function story(id: string, status: StoryStatus): Story {
@@ -25,7 +26,7 @@ const stopped = (): StoryState => ({ stop: { reason: "a failed verify", at: "202
 function park(lifted: boolean): Park {
   const answer = { text: "yes", accepted: true, at: "2026-12-02T00:00:00Z" };
   const decision = { n: 1, text: "Which way?", recommendation: "this way", confidence: "high" as const };
-  return { at: "2026-12-01T00:00:00Z", by: "phase", phase: "1", decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
+  return { at: "2026-12-01T00:00:00Z", by: "phase", phase: phaseName("1"), decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
 }
 const parked = (lifted: boolean): BlockedState => ({ park: park(lifted) });
 const every = (state: StoryState): Record<string, StoryState> => Object.fromEntries(STORY_STATUSES.map((s) => [`s-${s}`, state]));

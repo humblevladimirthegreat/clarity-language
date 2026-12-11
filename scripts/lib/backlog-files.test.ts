@@ -8,7 +8,7 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { type BacklogFiles, joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, type StoryFile, storyFileSchema, storyFileText, validateFiles, writeStoryFile } from "./backlog-files.ts";
 import { newEpicRecord, newStoryRecord } from "./backlog-record.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { checkoutAt, type MainCheckout } from "./checkouts.ts";
 
@@ -214,7 +214,7 @@ describe("backlog files: the join", () => {
     const files = checkout([file("a"), file("b"), file("c", { done: true })]);
     const records: BacklogRecords = {
       stories: {
-        a: { ...newStoryRecord(at), life: { status: "planned", phases: ["1"], phase: "1" }, priority: { value: 1.5, by: "user", at }, skipRetro: true },
+        a: { ...newStoryRecord(at), life: { status: "planned", phases: [phaseName("1")], phase: phaseName("1") }, priority: { value: 1.5, by: "user", at }, skipRetro: true },
         b: { ...newStoryRecord(at), created: null },
         gone: newStoryRecord(at),
       },

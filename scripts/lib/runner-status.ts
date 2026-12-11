@@ -27,7 +27,7 @@ import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts"
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
-import { epicFile } from "./plan-paths.ts";
+import { epicFile, formatPhase } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
@@ -247,7 +247,7 @@ export function parkHead(park: Park): string {
 
 /** What raised a park: `<by>`, or `phase, phase <p>` for one a phase raised. */
 function parkWhy(park: Park): string {
-  return `${park.by}${park.phase !== undefined ? `, phase ${park.phase}` : ""}`;
+  return `${park.by}${park.phase !== undefined ? `, phase ${formatPhase(park.phase)}` : ""}`;
 }
 
 const firstLine = (text: string): string => text.trim().split("\n")[0]!.trim();

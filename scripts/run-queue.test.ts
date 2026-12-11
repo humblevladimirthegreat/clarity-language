@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicFiles, epicPath, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicFiles, epicPath, runStateDir, STORIES_DIR, storyFile, phaseName } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -24,6 +24,7 @@ import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import type { Checkout } from "./lib/checkouts.ts";
+import { phaseStep } from "./lib/backlog-schemas.ts";
 
 /** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
 function branchCommits(w: World): { message: string; paths: string[] }[] {
@@ -58,8 +59,8 @@ describe("run-queue state", () => {
   });
 
   it("sums a story's and the backlog's cost, counting steps with no cost recorded apart", () => {
-    const alpha = { id: "alpha", spent: [{ step: "phase 1", points: 2, usd: 1.5 }, { step: "phase 2", points: 3.25, usd: 4.25 }] };
-    const beta = { id: "beta", spent: [{ step: "phase 1", points: 1, usd: 0.75 }, { step: "phase 2", points: null }] };
+    const alpha = { id: "alpha", spent: [{ step: phaseStep(phaseName("1")), points: 2, usd: 1.5 }, { step: phaseStep(phaseName("2")), points: 3.25, usd: 4.25 }] };
+    const beta = { id: "beta", spent: [{ step: phaseStep(phaseName("1")), points: 1, usd: 0.75 }, { step: phaseStep(phaseName("2")), points: null }] };
     assert.equal(storySpentLine(alpha), "alpha cost $5.75: phase 1 $1.50, phase 2 $4.25");
     assert.equal(storySpentLine(beta), "beta cost $0.75 (1 step(s) with no cost recorded, so at least that): phase 1 $0.75, phase 2 ?");
     assert.equal(storySpentLine({ id: "gamma" }), "gamma has no cost recorded");
@@ -293,8 +294,8 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "phase 1", ...readings(12, 15), usd: 2, model: "opus" },
-      { id: "runner-2", step: "phase 2", ...readings(15, 20), usd: 2, model: "opus" },
+      { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 2, model: "opus" },
+      { id: "runner-2", step: phaseStep(phaseName("2")), ...readings(15, 20), usd: 2, model: "opus" },
       { id: "runner-3", step: "retro", ...readings(20, 21), usd: 0.25, exit: 0 },
       { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
     ]);
@@ -321,8 +322,8 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "phase 1", ...readings(12, 15), usd: 0, model: "opus" },
-      { id: "runner-2", step: "phase 2", ...readings(15, 20), usd: 0, model: "opus" },
+      { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 0, model: "opus" },
+      { id: "runner-2", step: phaseStep(phaseName("2")), ...readings(15, 20), usd: 0, model: "opus" },
       { id: "runner-3", step: "retro", ...readings(20, 21), usd: 0, exit: 0 },
       { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
       { id: "runner-5", step: "rebase", ...readings(21, 23), usd: 0 },
@@ -1226,9 +1227,9 @@ describe("run-queue commands", () => {
     const w = world(["alpha"]);
     const tr = new QueueRun(w.deps, { resume: false });
     w.usage = [10, 12.5];
-    tr.begin("alpha", w.root, "plan");
+    tr.begin("alpha", w.root, "audit");
     const { entry } = tr.spend("alpha", false);
-    assert.equal(entry?.step, "plan");
+    assert.equal(entry?.step, "audit");
     assert.deepEqual([entry?.before?.used, entry?.after?.used], [10, 12.5]);
     assert.ok(!("points" in entry!), "a step keeps its readings, never a delta");
     assert.equal(w.story("alpha").spent, undefined);

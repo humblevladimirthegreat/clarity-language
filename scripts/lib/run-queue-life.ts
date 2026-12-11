@@ -23,13 +23,15 @@ import {
   type Park,
   parkSchema,
   phaseCostSchema,
+  phaseNameSchema,
   refillSchema,
   type ReloadOwed,
   reloadOwedSchema,
   stepCostSchema,
   stopSchema,
+  storedStepCostSchema,
 } from "./backlog-schemas.ts";
-import { storyFile, storyStateFile } from "./plan-paths.ts";
+import { type PhaseName, storyFile, storyStateFile } from "./plan-paths.ts";
 import type { PhaseCost, StepCost } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
 
@@ -43,7 +45,7 @@ type Refill = z.infer<typeof refillSchema>;
  * many stops were recorded, and, on an older story, the carryover story its planner handed back.
  */
 const history = {
-  spent: z.array(stepCostSchema).optional(),
+  spent: z.array(storedStepCostSchema).optional(),
   sessions: z.array(z.string()).optional(),
   takenUp: z.string().optional(),
   stops: z.number().optional(),
@@ -60,8 +62,8 @@ const todoSchema = z.strictObject({ status: z.literal("todo"), ...history, stop:
 const plannedSchema = z.strictObject({
   status: z.literal("planned"),
   ...history,
-  phases: z.array(z.string()),
-  phase: z.string(),
+  phases: z.array(phaseNameSchema),
+  phase: phaseNameSchema,
   rest: z.boolean().optional(),
   small: z.boolean().optional(),
   trimmed: z.boolean().optional(),
@@ -74,10 +76,10 @@ const plannedSchema = z.strictObject({
 const runningSchema = z.strictObject({
   status: z.literal("running"),
   ...history,
-  phases: z.array(z.string()),
-  phase: z.string(),
+  phases: z.array(phaseNameSchema),
+  phase: phaseNameSchema,
   rest: z.boolean().default(false),
-  finished: z.array(z.string()).default([]),
+  finished: z.array(phaseNameSchema).default([]),
   small: z.boolean().optional(),
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
@@ -95,10 +97,10 @@ const runningSchema = z.strictObject({
 const finishingSchema = z.strictObject({
   status: z.literal("finishing"),
   ...history,
-  phases: z.array(z.string()).optional(),
-  phase: z.string().optional(),
+  phases: z.array(phaseNameSchema).optional(),
+  phase: phaseNameSchema.optional(),
   rest: z.boolean().optional(),
-  finished: z.array(z.string()).optional(),
+  finished: z.array(phaseNameSchema).optional(),
   small: z.boolean().optional(),
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
@@ -117,8 +119,8 @@ const finishingSchema = z.strictObject({
 const doneSchema = z.strictObject({
   status: z.literal("done"),
   ...history,
-  phases: z.array(z.string()).optional(),
-  finished: z.array(z.string()).optional(),
+  phases: z.array(phaseNameSchema).optional(),
+  finished: z.array(phaseNameSchema).optional(),
   small: z.boolean().optional(),
   trimmed: z.boolean().optional(),
   costs: z.array(phaseCostSchema).optional(),
@@ -231,12 +233,12 @@ export function heldOf(life: Life): Open["held"] {
 }
 
 /** The phase `life` runs next, or ran last while it merges; none before it is planned or once it is done. */
-export function phaseOf(life: Life): string | undefined {
+export function phaseOf(life: Life): PhaseName | undefined {
   return life.status === "todo" || life.status === "done" ? undefined : life.phase;
 }
 
 /** The phases `life` finished; none before it runs. */
-export function finishedOf(life: Life): string[] {
+export function finishedOf(life: Life): PhaseName[] {
   return life.status === "todo" || life.status === "planned" ? [] : (life.finished ?? []);
 }
 
@@ -262,7 +264,7 @@ function defined<T extends object>(value: T): T {
  * phase. Its history, stop, park and hold stay. `small` and `carryover` are an older planner's, which old events
  * still replay: a carryover recorded before is kept, and a plan trimmed before stays trimmed.
  */
-export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: string[]; small: boolean; carryover?: string | undefined }): StoryRun<Planned> {
+export function toPlanned(run: StoryRun<Todo | Planned>, plan: { phases: PhaseName[]; small: boolean; carryover?: string | undefined }): StoryRun<Planned> {
   const first = plan.phases[0];
   if (first === undefined) throw new Error(`${run.id}: a plan with no phase`);
   const { spent, sessions, takenUp, stops, stop, park, held } = run.life;
@@ -368,13 +370,13 @@ export function clearPark<L extends Open>(run: StoryRun<L>): StoryRun<L> {
 }
 
 /** Phase `name` counted among the phases `run` has finished, once. */
-export function addFinished(run: StoryRun<Running>, name: string): StoryRun<Running> {
+export function addFinished(run: StoryRun<Running>, name: PhaseName): StoryRun<Running> {
   if (run.life.finished.includes(name)) return run;
   return withLife(run, { ...run.life, finished: [...run.life.finished, name] });
 }
 
 /** Story `run` to run phase `name` next, as a fresh phase: a name not yet in its `phases` is appended there (the next phase after a handoff). */
-export function toPhase(run: StoryRun<Running>, name: string): StoryRun<Running> {
+export function toPhase(run: StoryRun<Running>, name: PhaseName): StoryRun<Running> {
   const phases = run.life.phases.includes(name) ? run.life.phases : [...run.life.phases, name];
   return withLife(run, { ...run.life, phases, phase: name, rest: false });
 }
@@ -428,7 +430,7 @@ export function takeUp<L extends Open>(run: StoryRun<L>, at: string): StoryRun<L
 }
 
 /** One step's usage as a story keeps it: a `StepCost` with the id its writer gave it. */
-export type SpentEntry = z.infer<typeof stepCostSchema>;
+export type SpentEntry = z.infer<typeof storedStepCostSchema>;
 
 /** The id `writer`'s next entry in `spent` takes: `<writer>-<n>`, `n` one above the highest that writer has there, from 1. */
 export function nextSpentId(spent: readonly SpentEntry[], writer: string): string {
@@ -441,7 +443,7 @@ export function nextSpentId(spent: readonly SpentEntry[], writer: string): strin
  * One step's usage added to `run`'s, after the steps before it. An entry that comes with no `id` gets `writer`'s next
  * one (`nextSpentId`), so the entries two writers add apart, a cloud session and the store's side, never share an id.
  */
-export function addSpent<L extends Life>(run: StoryRun<L>, entry: SpentEntry, writer: string): StoryRun<L> {
+export function addSpent<L extends Life>(run: StoryRun<L>, entry: z.infer<typeof stepCostSchema>, writer: string): StoryRun<L> {
   const spent = run.life.spent ?? [];
   return withLife(run, { ...run.life, spent: [...spent, { ...entry, id: entry.id ?? nextSpentId(spent, writer) }] });
 }

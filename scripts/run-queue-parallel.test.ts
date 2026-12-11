@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
-import { EPICS_DIR, PLANS_ACTIVE_DIR } from "./lib/plan-paths.ts";
+import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -14,6 +14,7 @@ import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { handoffWith, limitsOf, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
+import { phaseStep } from "./lib/backlog-schemas.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -634,7 +635,7 @@ describe("run-queue parallel slots", () => {
 
   it("refuses a hold that would close a loop of holds, and logs the loop", () => {
     const w = parallelWorld(["one", "two", "three"]);
-    const running = { status: "running" as const, phases: ["1"], phase: "1", rest: false, finished: [] };
+    const running = { status: "running" as const, phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [] };
     putRun(w.root, "one", { ...running, held: { by: "two", paths: ["a.ts"], why: "drift", at: "2026-12-05" } });
     putRun(w.root, "two", { ...running, held: { by: "three", paths: ["b.ts"], why: "drift", at: "2026-12-05" } });
     const tr = new QueueRun(w.deps, { resume: false });
@@ -717,7 +718,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0);
     // The world's readings stay at 10% and all reset at epoch second 1.
     const reading = { used: 10, resets_at: "1970-01-01T00:00:01.000Z" };
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase 1"), { id: "runner-1", step: "phase 1", before: reading, after: reading, usd: 0, shared: true, model: "opus" });
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase 1"), { id: "runner-1", step: phaseStep(phaseName("1")), before: reading, after: reading, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);

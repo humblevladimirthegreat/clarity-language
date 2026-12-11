@@ -11,8 +11,9 @@ import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 let root: MainCheckout;
 
@@ -242,14 +243,14 @@ describe("backlog-refine: the report", () => {
     put(story("c", { status: "done", epic: null, size: null }));
     put(story("a", { status: "done", size: 2 }), {
       costs: [
-        { phase: "P1", units: 1, delta: 2 },
-        { phase: "P2", units: 1, delta: 2 },
-        { phase: "P2", units: 1, delta: 1 },
+        { phase: phaseName("1"), units: 1, delta: 2 },
+        { phase: phaseName("2"), units: 1, delta: 2 },
+        { phase: phaseName("2"), units: 1, delta: 1 },
       ],
       spent: [
-        { step: "plan", points: 1.5 },
-        { step: "P1", points: 2 },
-        { step: "P2", points: null },
+        { step: "planning", points: 1.5 },
+        { step: phaseStep(phaseName("1")), points: 2 },
+        { step: phaseStep(phaseName("2")), points: null },
         { step: "retro", before: { used: 20, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 21.2, resets_at: "2026-12-14T00:00:00.000Z" } },
         { step: "optimize", before: { used: 90, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 1, resets_at: "2026-12-21T00:00:00.000Z" } },
       ],

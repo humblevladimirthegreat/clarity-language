@@ -11,7 +11,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
-import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING, settingsPath, type RunnerSettings } from "./run-queue-settings.ts";
 import { workersLine } from "./run-queue-slots.ts";
@@ -19,6 +19,7 @@ import { lockPath, optimizeLogPath, runnerLogPath, writeLock } from "./runner-lo
 import { cloudLogPath, writeWatcherPid } from "./run-story-record.ts";
 import { listLogs, readLog, runnerLine, runnerStatus } from "./runner-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 let root: MainCheckout;
 
@@ -26,7 +27,7 @@ let root: MainCheckout;
 let world: { stories: Story[]; states: Record<string, StoryState> } = { stories: [], states: {} };
 
 /** A plan of one phase with that phase to run, which a `planned` or `running` story's state must hold. */
-const PLAN = { phases: ["P1"], phase: "P1" };
+const PLAN = { phases: ["1"], phase: "1" };
 
 const SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2 };
 
@@ -70,7 +71,7 @@ function setState(id: string, state: StoryState): void {
 }
 
 /** The state `s-run` is put with: the second of three phases, started before. */
-const RUN = { phases: ["P1", "P2", "P3"], phase: "P2", rest: true };
+const RUN = { phases: ["1", "2", "3"], phase: "2", rest: true };
 
 function setUp(): void {
   root = tempCheckout("runner-status-");
@@ -108,7 +109,7 @@ function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
 const TWO: Park = {
   at: "2026-12-04T00:00:00Z",
   by: "phase",
-  phase: "P2",
+  phase: phaseName("2"),
   decisions: [
     { n: 1, text: "Which form?", recommendation: "the short one", confidence: "medium" },
     { n: 2, text: "Keep the old name?", recommendation: "keep it", confidence: "high", answer: { text: "", accepted: true, at: "2026-12-04T01:00:00Z" } },
@@ -144,8 +145,8 @@ describe("runner-status", () => {
       assert.equal(s.started, "2026-12-06T10:00:00.000Z");
       assert.deepEqual(s.merged, ["a", "b"]);
       assert.deepEqual(s.stories, [
-        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "P2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, skipRetro: false, since: null },
-        { id: "s-stop", epic: null, status: "planned", step: null, phase: "P1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, skipRetro: false, since: null },
+        { id: "s-run", epic: "e.md", status: "running", step: null, phase: "2", size: 3, cap: 6, done: null, rest: true, stop: null, held: null, park: null, reload: false, global: false, skipRetro: false, since: null },
+        { id: "s-stop", epic: null, status: "planned", step: null, phase: "1", size: 3, cap: 6, done: null, rest: false, stop: { reason: "a failed check" }, held: null, park: null, reload: false, global: false, skipRetro: false, since: null },
       ]);
       assert.match(runnerLine(s), new RegExp(`^running, pid ${process.pid} since .+, at s-run \\(P2 of ~3 \\(rest\\)\\), at s-stop \\(stopped at taking up\\), 2 stories merged in this run$`));
       assert.deepEqual(s.settings, SETTINGS);
@@ -164,7 +165,7 @@ describe("runner-status", () => {
       seedState(root, "s-lost", PLAN, "running");
       const s = runnerStatus(root, {}, 0);
       assert.deepEqual(s.cloud.map((v) => [v.id, v.watcher, v.watching]), [["s-cloud", process.pid, true], ["s-lost", null, false]]);
-      assert.deepEqual(s.cloud[1]!.seen, { tip: "abc", status: "running", step: null, phase: "P1", stop: null, at: "2026-12-06T09:40:00Z" });
+      assert.deepEqual(s.cloud[1]!.seen, { tip: "abc", status: "running", step: null, phase: "1", stop: null, at: "2026-12-06T09:40:00Z" });
       const lines = runnerLine(s).split("\n");
       assert.equal(lines.length, 3);
       assert.match(lines[0]!, /^running, pid /);
@@ -205,7 +206,7 @@ describe("runner-status", () => {
       writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], steps: { "s-run": "retro" } });
       put(story("s-idle", "finishing", null), { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }] });
       seedCloud(root, "s-cloud", { session: "s3", url: "https://example.invalid/c", fired: "2026-12-06T09:00:00Z", tip: "abc", copied: "2026-12-06T09:40:00Z" });
-      seedState(root, "s-cloud", { phases: ["P1", "P2", "P3"], phase: "P3", spent: [{ step: "retro", points: 0 }] }, "finishing");
+      seedState(root, "s-cloud", { phases: ["1", "2", "3"], phase: "3", spent: [{ step: "retro", points: 0 }] }, "finishing");
       const s = runnerStatus(root, {}, 0);
       const off = { ...s.stories[0]!, id: "s-off", status: "planned" as const, step: null, phase: null, held: { by: "s-run", paths: ["src/"] } };
       const line = runnerLine({ ...s, held: [off] });
@@ -215,11 +216,11 @@ describe("runner-status", () => {
     });
 
     it("lists a story set down between steps with no stop as idle, at the end step it goes on at", () => {
-      put(story("s-idle", "finishing", "e.md"), { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }] });
-      put(story("s-later", "running", null), { phases: ["P1", "P2"], phase: "P2" });
+      put(story("s-idle", "finishing", "e.md"), { phases: ["1"], phase: "1", spent: [{ step: phaseStep(phaseName("1")), points: 1 }] });
+      put(story("s-later", "running", null), { phases: ["1", "2"], phase: "2" });
       put(story("s-gone", "finishing", null), { stop: { reason: "a failed verify", at: "2026-12-01T00:00:00Z" } });
       const s = runnerStatus(root, {}, 0);
-      assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "P2"]]);
+      assert.deepEqual(s.idle.map((x) => [x.id, x.step, x.phase]), [["s-idle", "retro", "1"], ["s-later", null, "2"]]);
       assert.match(runnerLine(s), /, idle with no slot: s-idle \(goes on at retro\), s-later \(goes on at P2\), 2 stories merged/);
       setState("s-idle", { phases: ["1"], phase: "1", spent: [{ step: "retro", points: 0 }, { step: "optimize", points: 0 }] });
       writeLock(root, { pid: 0, started: null, merged: [], stories: [] });
@@ -229,7 +230,7 @@ describe("runner-status", () => {
     });
 
     it("lists an idle finishing story with a skipped retro entry at merge, not retro or optimize", () => {
-      put(story("s-small", "finishing", "e.md"), { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+      put(story("s-small", "finishing", "e.md"), { phases: ["1"], phase: "1", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
       const s = runnerStatus(root, {}, 0);
       assert.deepEqual(s.idle.map((x) => [x.id, x.step]), [["s-small", "merge"]]);
       assert.match(runnerLine(s), /idle with no slot: s-small \(goes on at merge\)/);
@@ -253,7 +254,7 @@ describe("runner-status", () => {
     });
 
     it("shows a parked story's park on its slot and in the parked list, and an idle parked story not as idle", () => {
-      put(story("s-idle", "running", null), { phases: ["P1", "P2"], phase: "P2" });
+      put(story("s-idle", "running", null), { phases: ["1", "2"], phase: "2" });
       parkIn({ id: "s-run" }, TWO);
       parkIn({ id: "s-idle" }, TWO);
       const s = runnerStatus(root, {}, 0);

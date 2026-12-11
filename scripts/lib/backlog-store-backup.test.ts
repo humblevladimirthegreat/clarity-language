@@ -10,6 +10,7 @@ import type { EpicRecord, StoryRecord, Who } from "./backlog-record.ts";
 import { commitSnapshot, dumpToFiles, SNAPSHOT_REF } from "./backlog-snapshot.ts";
 import { backupBehind, backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "./backlog-store-backup.ts";
 import { createStore, openStore, type Store, type StoreDump, storePath, STORE_VERSION } from "./backlog-store.ts";
+import { phaseName } from "./plan-paths.ts";
 
 // Backup and restore on real files: clones of one bare origin under a temp folder, each with its database in its own
 // git folder.
@@ -75,7 +76,7 @@ describe("a store's backup and restore", () => {
 
   /** A few commands by several writers, on stories and an epic, over more than one month. */
   function fill(store: BacklogStore): void {
-    land(store, { kind: "planned", id: "walk", phases: ["1", "2"], small: false, carryover: "walk-rest" });
+    land(store, { kind: "planned", id: "walk", phases: [phaseName("1"), phaseName("2")], small: false, carryover: "walk-rest" });
     land(store, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
     land(store, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
     land(store, { kind: "run-started", id: "walk" });

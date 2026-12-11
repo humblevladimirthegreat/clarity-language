@@ -11,9 +11,10 @@ import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { type BacklogStoryView, backlogView, statusLines } from "./run-queue-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 let root: MainCheckout;
 
@@ -31,7 +32,7 @@ function story(id: string, spec: StorySpec = {}): Story {
 const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n", ...spec });
 
 /** A plan of two phases with the first to run, which a `planned` or `running` story's state must hold. */
-const PLAN = { phases: ["P1", "P2"], phase: "P1" };
+const PLAN = { phases: ["1", "2"], phase: "1" };
 
 /**
  * Puts story `s` in the backlog of `root`: its file, with no state in it and in `done/` for a done story, and its
@@ -75,9 +76,9 @@ function checkout(): Backlog {
   putEpic("e.md", 2);
   put(story("a"), {
     spent: [
-      { step: "plan", points: 1.5, usd: 2.5 },
-      { step: "P1", points: null },
-      { step: "check", points: 0.25, usd: 0.75 },
+      { step: "planning", points: 1.5, usd: 2.5 },
+      { step: phaseStep(phaseName("1")), points: null },
+      { step: "plan check", points: 0.25, usd: 0.75 },
     ],
   });
   put(story("b", { priority: 2, after: ["a"], size: null }));
@@ -104,7 +105,7 @@ function parkIn(subject: { id: string } | { epic: string }, park: Park): void {
 const TWO: Park = {
   at: "2026-12-04T00:00:00Z",
   by: "phase",
-  phase: "P1",
+  phase: phaseName("1"),
   decisions: [
     { n: 1, text: "Which form does the list take?\n\nMore on it.", recommendation: "the short one\nwhy", confidence: "high" },
     { n: 2, text: "Keep the old name?", recommendation: null, confidence: null, answer: { text: "yes, keep it", accepted: false, at: "2026-12-04T01:00:00Z" } },
@@ -115,7 +116,7 @@ const TWO: Park = {
 const LIFTED: Park = {
   at: "2026-12-01T00:00:00Z",
   by: "phase",
-  phase: "P1",
+  phase: phaseName("1"),
   decisions: [{ n: 1, text: "Which form?", recommendation: null, confidence: null, answer: { text: "the short one", accepted: false, at: "2026-12-02T00:00:00Z" } }],
   lifted: "2026-12-02T00:00:00Z",
 };
@@ -241,7 +242,7 @@ describe("run-queue status", () => {
     });
     assert.deepEqual([b.ready, b.blocks, b.phase, b.rest, b.spent, b.size], [false, ["after a (todo)"], null, false, { usd: 0, unpriced: 0 }, null]);
     assert.equal(b.cloudReady, false);
-    assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "P1", true, false, ["status planned"]]);
+    assert.deepEqual([c.status, c.phase, c.rest, c.ready, c.blocks], ["planned", "1", true, false, ["status planned"]]);
   });
 
   it("counts a story held back only by its priority or its epic's as cloud-ready", () => {
@@ -340,7 +341,7 @@ describe("run-queue status", () => {
 
   it("sums an epic's spend over its open and its done stories, and gives a lone story none", () => {
     checkout();
-    put(story("d", { status: "done" }), { spent: [{ step: "plan", points: 1, usd: 1 }, { step: "P1", points: 0.5, usd: 0.5 }] });
+    put(story("d", { status: "done" }), { spent: [{ step: "planning", points: 1, usd: 1 }, { step: phaseStep(phaseName("1")), points: 0.5, usd: 0.5 }] });
     const [z, e] = backlogView(load(), noLedger()).items;
     assert.deepEqual(e!.stories.map((s) => s.id), ["a", "b"]);
     assert.deepEqual(e!.spent, { usd: 4.75, unpriced: 1 });
@@ -390,9 +391,9 @@ describe("run-queue status", () => {
 
   it("prints a story under way by its stage: a finishing one at its next end step, a stopped running one with the reason", () => {
     checkout();
-    put(lone("f", { status: "finishing", priority: 3 }), { phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] });
-    put(lone("r", { status: "running", priority: 4 }), { phases: ["P1", "P2"], phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
-    put(lone("q", { status: "running", priority: 5, size: 4 }), { phases: ["P1", "P2", "P3"], phase: "P3", rest: true });
+    put(lone("f", { status: "finishing", priority: 3 }), { phase: "2", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: phaseStep(phaseName("2")), points: 1 }] });
+    put(lone("r", { status: "running", priority: 4 }), { phases: ["1", "2"], phase: "2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T00:00:00Z" } });
+    put(lone("q", { status: "running", priority: 5, size: 4 }), { phases: ["1", "2", "3"], phase: "3", rest: true });
     const lines = statusLines(load(), noLedger());
     assert.deepEqual(
       lines.filter((l) => /^ {2}[frq]:/.test(l)),
@@ -402,7 +403,7 @@ describe("run-queue status", () => {
 
   it("prints a finishing story with a skipped retro entry as merging", () => {
     checkout();
-    put(lone("f", { status: "finishing", priority: 3 }), { phase: "P2", spent: [{ step: "P2", points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
+    put(lone("f", { status: "finishing", priority: 3 }), { phase: "2", spent: [{ step: phaseStep(phaseName("2")), points: 1 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
     assert.deepEqual(statusLines(load(), noLedger()).filter((l) => /^ {2}f:/.test(l)), ["  f: merging; blocked status finishing"]);
   });
 
@@ -429,13 +430,13 @@ describe("run-queue status", () => {
     seedCloud(root, "c", { tip: "abc", copied: "2026-12-02T00:00:00Z" });
     seedCloud(root, "f", { tip: "def", copied: "2026-12-02T00:00:00Z" });
     // The copy of a branch replaces the lifecycle and leaves the record's `cloud` as it was.
-    seedState(root, "c", { phases: ["P1", "P2"], phase: "P2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T12:00:00Z" } });
-    seedState(root, "f", { phases: ["P1", "P2"], phase: "P2", spent: [{ step: "P1", points: 1 }, { step: "P2", points: 1 }] }, "finishing");
+    seedState(root, "c", { phases: ["1", "2"], phase: "2", rest: true, stop: { reason: "the verify failed", at: "2026-12-01T12:00:00Z" } });
+    seedState(root, "f", { phases: ["1", "2"], phase: "2", spent: [{ step: phaseStep(phaseName("1")), points: 1 }, { step: phaseStep(phaseName("2")), points: 1 }] }, "finishing");
     const backlog = load();
     const stories = new Map(backlogView(backlog, noLedger()).items.flatMap((i) => i.stories.map((s) => [s.id, s] as const)));
     const shape = (id: string) => [stories.get(id)!.status, stories.get(id)!.phase, stories.get(id)!.rest, stories.get(id)!.stop, stories.get(id)!.cloud];
-    assert.deepEqual(shape("c"), ["running", "P2", true, { reason: "the verify failed" }, "running"]);
-    assert.deepEqual(shape("f"), ["finishing", "P2", false, null, "running"]);
+    assert.deepEqual(shape("c"), ["running", "2", true, { reason: "the verify failed" }, "running"]);
+    assert.deepEqual(shape("f"), ["finishing", "2", false, null, "running"]);
     assert.deepEqual(
       statusLines(backlog, noLedger()).filter((l) => /^ {2}[cf]:/.test(l)),
       ["  c: stopped at P2: the verify failed; blocked status running", "  f: retro; blocked status finishing"],

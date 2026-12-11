@@ -8,7 +8,7 @@ import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlo
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, phaseName } from "./plan-paths.ts";
 import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
@@ -18,7 +18,7 @@ import type { MainCheckout } from "./checkouts.ts";
 function phasePark(lifted: boolean): Park {
   const answer = { text: "yes", accepted: true, at: "2026-12-08T00:00:00Z" };
   const decision = { n: 1, text: "Which way?", recommendation: "this way", confidence: "high" as const };
-  return { at: "2026-12-07T00:00:00Z", by: "phase", phase: "1", decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
+  return { at: "2026-12-07T00:00:00Z", by: "phase", phase: phaseName("1"), decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
 }
 
 describe("run-queue-slots", () => {

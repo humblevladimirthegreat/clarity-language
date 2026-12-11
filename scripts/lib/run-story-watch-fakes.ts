@@ -13,7 +13,8 @@ import { storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
-import { DONE_STORIES_DIR, epicFile, epicPath, STORIES_DIR } from "./plan-paths.ts";
+import { phaseStep } from "./backlog-schemas.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, phaseName, STORIES_DIR } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
@@ -232,6 +233,6 @@ export function watchFakes(o: {
 }
 
 /** The phases of the plan a branch's state names. */
-export const PHASES = ["P1", "P2"];
+export const PHASES = [phaseName("1"), phaseName("2")];
 
-export const RETRO: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 1 }] };
+export const RETRO: StoryState = { phase: "2", spent: [{ step: phaseStep(phaseName(1)), points: 2 }, { step: "retro", points: 1 }] };

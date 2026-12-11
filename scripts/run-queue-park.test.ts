@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { epicStatus } from "./lib/epic-status.ts";
-import { epicFile, epicPath, OLD_EPIC_DIRS, runStateDir } from "./lib/plan-paths.ts";
+import { epicFile, epicPath, OLD_EPIC_DIRS, runStateDir, phaseName } from "./lib/plan-paths.ts";
 import { parseSettings } from "./lib/run-queue-settings.ts";
 import { parkOf, stopOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
@@ -105,7 +105,7 @@ describe("run-queue parked stories", () => {
   it("a park on a held story leaves the hold", async () => {
     const w = world(["alpha"]);
     sendCommand(w.root, { kind: "held", id: "alpha", for: "beta", paths: ["scripts/x.ts"], why: "footprint" }, "runner");
-    sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park: { at: "2026-12-05T10:00:00.000Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which?", recommendation: null, confidence: null }] } }, "runner");
+    sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park: { at: "2026-12-05T10:00:00.000Z", by: "phase", phase: phaseName("1"), decisions: [{ n: 1, text: "Which?", recommendation: null, confidence: null }] } }, "runner");
     assert.ok(parkIn(w, "alpha"));
     const { life } = w.run("alpha");
     assert.equal(life.status === "done" ? undefined : life.held?.by, "beta", "the park leaves the hold");

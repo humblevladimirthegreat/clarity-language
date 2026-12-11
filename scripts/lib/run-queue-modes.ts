@@ -7,7 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
 import { rebaseBeforePhase, merge, cloudFinish } from "./run-queue-phases.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
-import { runBranch } from "./plan-paths.ts";
+import { type PhaseName, runBranch } from "./plan-paths.ts";
 
 /**
  * How a slot ends other than by merging, thrown as a `SlotEnd`:
@@ -64,7 +64,7 @@ export interface RunMode {
   /** Whether a resumed story's run branch is rebased onto main (`startRun`, `carryDecision`). */
   readonly rebasesOnResume: boolean;
   /** The rebase onto main before phase `phase` starts. */
-  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void>;
+  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
   /** Commits the run's record and log on `run/<id>` and pushes it; a `final` push is the push at the end or a stop's. True when both went through. */
@@ -94,7 +94,7 @@ export class LocalMode implements RunMode {
   logStory(): null {
     return null;
   }
-  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
+  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
     return rebaseBeforePhase(tr, id, cwd, phase);
   }
   async phaseEnded(): Promise<void> {}

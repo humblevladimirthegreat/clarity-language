@@ -10,14 +10,14 @@ import type { QueueRun } from "../run-queue.ts";
 import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { heldOf, narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
-import { JOURNAL_STEPS, type JournalStep } from "./backlog-schemas.ts";
+import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
@@ -73,7 +73,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // Resolved once, so the launch and the phase's records agree on the owner's model.
     const s = tr.settings;
     const model = resolveModel(s.owner.model, s);
-    tr.begin(id, cwd, `phase ${phase}`, before);
+    tr.begin(id, cwd, phaseStep(phase), before);
     const launch: PhaseLaunch = { rest, model, effort: s.owner.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
@@ -93,7 +93,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}) } as const;
     // A handoff fix's step, recorded after the phase's own.
     const fixes: (typeof spent)[] = [];
-    const record = (end: { finished?: string; next: string | null }): void => {
+    const record = (end: { finished?: PhaseName; next: PhaseName | null }): void => {
       tr.apply({ ...ended, ...end });
       for (const fix of fixes) tr.apply({ kind: "spend-recorded", id, spent: fix });
     };
@@ -131,7 +131,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const first = handsOff(outcome) ? await check() : null;
     if (first?.issues.length) {
       tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
-      tr.begin(id, cwd, `phase ${phase} fix`);
+      tr.begin(id, cwd, phaseStep(phase, true));
       tr.deps.step(id, "fix");
       const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
       const fix = await tr.deps.phase(cwd, id, phase, fixLaunch);
@@ -146,7 +146,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.deps.step(id, null);
     const done = outcome === "DONE";
     // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
-    record({ finished: phase, next: done ? null : String(phaseNumber(phase) + 1) });
+    record({ finished: phase, next: done ? null : phaseName(phaseNumber(phase) + 1) });
     tr.deps.log(`run-queue: ${id} phase ${phase} ${outcome}`);
     driftCheck(tr, id);
     if (!done) holdOnFootprint(tr, id);
@@ -176,7 +176,7 @@ export type PhaseLaunch = {
 };
 
 /** A phase's number: `3` for `3` (or an older plan's `P3`); 0 when it names none. */
-export function phaseNumber(phase: string): number {
+export function phaseNumber(phase: PhaseName): number {
   return Number(/\d+/.exec(phase)?.[0] ?? 0);
 }
 
@@ -213,7 +213,7 @@ async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<st
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held. It
  * parks with its handoff for the user, one decision naming what to do.
  */
-async function capPark(tr: QueueRun, id: string, phase: string, cap: number): Promise<never> {
+async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
   const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
@@ -315,7 +315,7 @@ function liftDriftHold(tr: QueueRun, id: string): void {
  * worktree lacks, or an epic with no Status line) the plan is removed with no clause, and the log says so; the plan's
  * entries, if any, then move to the audit log (`logAgentDecisions`) in the same commit.
  */
-export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string): Promise<void> {
+export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseName): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const file = planFile(cwd, id);
   if (file === null) return;
@@ -638,7 +638,7 @@ function mainMoved(tr: QueueRun, id: string): boolean {
  * lockfile (`syncWorktree`), before any verify. Returns the paths main changed since the branch's old base. The caller
  * ends the step.
  */
-export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string): Promise<string[]> {
+export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<string[]> {
   const branch = runBranch(id);
   tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
   tr.begin(id, cwd, step);
@@ -689,7 +689,7 @@ export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promi
  * The local runner's (`LocalMode`): a cloud run never rebases here, since it never rewrites the branch it pushed, and
  * the landing's rebase takes main in.
  */
-export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
+export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
   if (narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;
   let entries: { code: string; path: string }[];
   try {
@@ -703,7 +703,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
     return;
   }
   tr.deps.step(id, "rebase");
-  await rebaseOntoMain(tr, id, cwd, `rebase before phase ${phase}`);
+  await rebaseOntoMain(tr, id, cwd, rebaseStep(phase));
   tr.deps.step(id, null);
   tr.spend(id);
 }

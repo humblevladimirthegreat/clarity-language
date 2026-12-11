@@ -624,3 +624,47 @@ describe("the upgrade from version 3 to 4", () => {
     }
   });
 });
+
+describe("the upgrade from version 5 to 6", () => {
+  afterEach(cleanup);
+
+  const story = (life: Record<string, unknown>): Record<string, unknown> => ({ life, priority: null, skipRetro: false, created: "2026-01-01T00:00:00.000Z", staged: {} });
+  const park = (phase: string): Record<string, unknown> => ({ at: "2026-01-02T00:00:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "d", recommendation: null, confidence: null }] });
+  const oldStore = (stories: Record<string, unknown>): { file: string; dump: StoreDump } => {
+    const dump: StoreDump = { ...sampleDump(), version: 5, stories };
+    const file = join(tempDir(), "store.db");
+    createStore(file, laxRules, dump, { version: 5 }).close();
+    return { file, dump };
+  };
+  const dumpOf = (file: string, version: number): StoreDump => {
+    const store = openStore(file, laxRules, { version });
+    try {
+      return store.dump();
+    } finally {
+      store.close();
+    }
+  };
+
+  it("writes each older `P2` as `2`, in the phase fields, the costs, the park and the steps, and keeps every other value", () => {
+    const spent = (p: string) => [
+      { id: "runner-1", step: "planning", points: 1 },
+      { id: "runner-2", step: `rebase before phase ${p}1`, points: 0 },
+      { id: "runner-3", step: `phase ${p}1`, points: 2 },
+      { id: "runner-4", step: `phase ${p}1 fix`, points: 1 },
+      { id: "runner-5", step: `rebase before phase ${p}2, the user's decisions`, points: 0 },
+      { id: "runner-6", step: "retro", points: 1 },
+    ];
+    const life = (p: string) => ({ status: "running", phases: [`${p}1`, `${p}2`], phase: `${p}2`, rest: true, finished: [`${p}1`], costs: [{ phase: `${p}1`, units: 0 }], park: park(`${p}2`), spent: spent(p) });
+    const { file, dump } = oldStore({ old: story(life("P")), new: story(life("")), plain: story({ status: "todo" }) });
+    assert.deepEqual(upgradeStore(file, { version: 6 }), { from: 5, to: 6 });
+    assert.deepEqual(dumpOf(file, 6), { ...dump, version: 6, stories: { old: story(life("")), new: story(life("")), plain: story({ status: "todo" }) } });
+  });
+
+  it("leaves the store at version 5, with every record, when a spent entry names a step no runner writes", () => {
+    const stories = { a: story({ status: "todo", spent: [{ id: "runner-1", step: "phase P1" }] }), b: story({ status: "todo", spent: [{ id: "runner-1", step: "phse 1" }] }) };
+    const { file, dump } = oldStore(stories);
+    assert.throws(() => upgradeStore(file, { version: 6 }), /the stored story b: a spent entry names the step "phse 1", which no runner writes/);
+    assert.equal(storeVersion(file), 5);
+    assert.deepEqual(dumpOf(file, 5), dump);
+  });
+});

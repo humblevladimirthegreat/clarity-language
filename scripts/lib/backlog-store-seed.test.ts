@@ -12,6 +12,7 @@ import { SEED_AT, seedCloud, seedDump, seedPriority, seedRoot, seedState } from 
 import { RunError } from "./run-queue-life.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
+import { phaseName } from "./plan-paths.ts";
 
 let root: MainCheckout;
 const makeRoot = (): void => {
@@ -62,7 +63,7 @@ describe("seedRoot", () => {
 
   it("runs commands on a fixed clock", () => {
     const store = seedRoot(root, [story("alpha")]);
-    const command: Command = { kind: "planned", id: "alpha", phases: ["1"], small: true };
+    const command: Command = { kind: "planned", id: "alpha", phases: [phaseName("1")], small: true };
     const result = store.apply(command, "runner");
     assert.ok(result.ok, result.ok ? "" : result.refusal);
     assert.deepEqual(store.events(), [{ seq: 1, at: SEED_AT, by: "runner", subject: { kind: "story", id: "alpha" }, command }]);
@@ -129,7 +130,7 @@ describe("seedState", () => {
 
   it("replaces one story's lifecycle and keeps the rest", () => {
     const store = seedRoot(root, [story("alpha", { priority: 2 }), story("beta", { status: "running", priority: 1 })], { beta: RUNNING });
-    const planned = store.apply({ kind: "planned", id: "alpha", phases: ["1"], small: false }, "runner");
+    const planned = store.apply({ kind: "planned", id: "alpha", phases: [phaseName("1")], small: false }, "runner");
     assert.ok(planned.ok);
     const state: StoryState = { ...RUNNING, finished: ["1"], stop: { reason: "a decision", at: SEED_AT }, stops: 1 };
     seedState(root, "beta", state);
@@ -204,7 +205,7 @@ describe("seedCloud", () => {
   it("leaves a story the store's rules treat as in the cloud, until it is taken out", () => {
     const store = seedRoot(root, [story("alpha")]);
     seedCloud(root, "alpha");
-    const local = store.apply({ kind: "planned", id: "alpha", phases: ["1"], small: false }, "runner");
+    const local = store.apply({ kind: "planned", id: "alpha", phases: [phaseName("1")], small: false }, "runner");
     assert.deepEqual(local, { ok: false, refusal: "story alpha: planned refused: the story is in the cloud, and its session owns its run" });
     seedState(root, "alpha", RUNNING, "running");
     assert.equal(store.story("alpha")?.cloud?.session, "session_alpha", "seeding its state keeps it in the cloud");

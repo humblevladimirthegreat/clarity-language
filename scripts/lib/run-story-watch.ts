@@ -21,7 +21,7 @@ import type { Command } from "./backlog-commands.ts";
 import type { Cloud, CloudHeld, StoryRecord } from "./backlog-record.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { runBranch, runLogFile, runRecordFile } from "./plan-paths.ts";
+import { formatPhase, runBranch, runLogFile, runRecordFile } from "./plan-paths.ts";
 import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
 import { readBranchFile } from "./run-story-branch.ts";
@@ -67,7 +67,7 @@ function waitOf(record: StoryRecord): Wait | null {
   for (const b of found) {
     if (b.kind !== "parked") continue;
     const open = b.park.decisions.filter((d) => d.answer === undefined).map((d) => d.n);
-    const phase = b.park.phase !== undefined ? ` in phase ${b.park.phase}` : "";
+    const phase = b.park.phase !== undefined ? ` in phase ${formatPhase(b.park.phase)}` : "";
     return { reason: `parked by ${b.park.by}${phase}, decisions open: ${open.length > 0 ? open.join(", ") : "none"}`, at: b.park.at, parked: true };
   }
   return null;
@@ -81,7 +81,8 @@ function landable(life: Life): boolean {
 /** The copied lifecycle's status, phase and counted stop (null for none, or one older than the fire), for the log. */
 function seenLine(id: string, tip: string, life: Life, counted: Wait | null): string {
   const stop = counted ? `, ${counted.parked ? "parked" : "stop"}: ${counted.reason}` : "";
-  const phase = ("phase" in life ? life.phase : undefined) ?? "-";
+  const named = "phase" in life ? life.phase : undefined;
+  const phase = named === undefined ? "-" : formatPhase(named);
   return `watch: ${id} ${runBranch(id)} at ${tip.slice(0, 12)}: status ${life.status}, phase ${phase}${stop}`;
 }
 

@@ -23,7 +23,7 @@ import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
-import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
+import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -96,7 +96,7 @@ export type StoryState = {
    */
   finished?: string[] | undefined;
   /** Every step's usage, in the order the steps ran. */
-  spent?: z.infer<typeof stepCostSchema>[] | undefined;
+  spent?: z.infer<typeof storedStepCostSchema>[] | undefined;
   /** Every claude session the story started. */
   sessions?: string[] | undefined;
   stop?: z.infer<typeof stopSchema> | undefined;

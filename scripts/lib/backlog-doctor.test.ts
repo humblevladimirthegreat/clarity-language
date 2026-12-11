@@ -7,7 +7,7 @@ import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
 import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { dumpToFiles } from "./backlog-snapshot.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
@@ -21,9 +21,9 @@ const rec = (life: Life, more: Partial<StoryRecord> = {}): StoryRecord => ({ lif
 
 const todo = (): Life => ({ status: "todo" });
 const done = (): Life => ({ status: "done" });
-const planned = (): Life => ({ status: "planned", phases: ["P1"], phase: "P1" });
-const running = (): Life => ({ status: "running", phases: ["P1"], phase: "P1", rest: false, finished: [] });
-const finishing = (end?: JournalEntry): Life => ({ status: "finishing", phases: ["P1"], finished: ["P1"], ...(end ? { end } : {}) });
+const planned = (): Life => ({ status: "planned", phases: [phaseName("1")], phase: phaseName("1") });
+const running = (): Life => ({ status: "running", phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [] });
+const finishing = (end?: JournalEntry): Life => ({ status: "finishing", phases: [phaseName("1")], finished: [phaseName("1")], ...(end ? { end } : {}) });
 const entry = (step: JournalEntry["step"], tip: string): JournalEntry => ({ step, main: "m0", tip, at: "2026-12-01T10:00:00Z" });
 
 /**
@@ -161,7 +161,7 @@ describe("backlog doctor", () => {
 
   it("settles a park's answer the file has and the store lacks, and stops on one the file lacks", () => {
     const w = clean();
-    Object.assign(w.stories, { filed: rec({ status: "todo", park: park() }), stored: rec({ status: "running", phases: ["P1"], phase: "P1", rest: false, finished: [], park: park({ 2: "later" }) }) });
+    Object.assign(w.stories, { filed: rec({ status: "todo", park: park() }), stored: rec({ status: "running", phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [], park: park({ 2: "later" }) }) });
     Object.assign(w.files, { filed: "open", stored: "open" });
     w.worktrees.push("stored");
     Object.assign(w.branches, { stored: "t-stored" });

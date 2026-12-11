@@ -11,7 +11,7 @@ import { createStore, memoryStore, storePath, StoreRecordError } from "./backlog
 import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type BacklogStore, forgetStore, provideStore, recordsOf, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR, phaseName } from "./plan-paths.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
 
@@ -219,7 +219,7 @@ describe("stateOf", () => {
     const store = memory();
     provideStore(root, store);
     for (const command of [
-      { kind: "planned", id: "alpha", phases: ["1", "2"], small: true },
+      { kind: "planned", id: "alpha", phases: [phaseName("1"), phaseName("2")], small: true },
       { kind: "run-started", id: "alpha" },
       { kind: "stopped", id: "alpha", reason: "the window ran out" },
     ] satisfies Command[]) {

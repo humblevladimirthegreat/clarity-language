@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 
+import { isSpentStep, OLD_STEPS } from "./backlog-schemas.ts";
 import { git } from "./run-queue-procs.ts";
 
 /** What a command was about: a story by its id, an epic by its file name, with `.md`. */
@@ -70,7 +71,7 @@ function readVersionFile(): number {
 export const STORE_VERSION: number = readVersionFile();
 
 /** The steps `upgradeStore` runs. A change to the tables or the record shape adds one and raises the version file. */
-const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd, 4: epicsInOneFolder };
+const UPGRADE_STEPS: UpgradeSteps = { 1: spentIdsAndNoCloudLog, 2: parkedStopsToParks, 3: stepReadingsAndPhaseUsd, 4: epicsInOneFolder, 5: phaseNamesAndClosedSteps };
 
 /**
  * The step from version 3: a `spent` entry may carry its `before` and `after` readings and a phase's cost its `usd`,
@@ -85,6 +86,40 @@ function stepReadingsAndPhaseUsd(): void {}
  * runner drains and reloads first, and code that reads only the old folders stops at the new version.
  */
 function epicsInOneFolder(): void {}
+
+/** An older record's phase name, `P2`, as the record now holds it, `2`; any other value as it was. */
+const barePhase = (value: unknown): unknown => (typeof value === "string" ? value.replace(/^P(?=\d)/, "") : value);
+
+/** An older `spent` step's phase, `phase P2` or `rebase before phase P2, …`, as `phase 2`; any other step as it was. */
+const bareStep = (step: unknown): unknown => (typeof step === "string" ? step.replace(/(^phase |^rebase before phase )P(?=\d)/, "$1") : step);
+
+/**
+ * The step from version 5: in each story's `life`, a phase name an older runner wrote as `P2` (in `phase`, `phases`,
+ * `finished`, a cost's `phase` and a park's) becomes `2`, and so does the phase in a `spent` step (`phase P2`,
+ * `rebase before phase P2`), so each reads as a `PhaseName` and a `SpentStep`. Throws on a step that is neither one
+ * the runner writes nor an older planner's (`OLD_STEPS`), so the upgrade leaves such a store as it was.
+ */
+function phaseNamesAndClosedSteps(store: StoreUpgrade): void {
+  for (const [id, record] of Object.entries(store.records().stories)) {
+    if (!isObject(record) || !isObject(record.life)) continue;
+    const life: Record<string, unknown> = { ...record.life };
+    if ("phase" in life) life.phase = barePhase(life.phase);
+    for (const key of ["phases", "finished"]) if (Array.isArray(life[key])) life[key] = (life[key] as unknown[]).map(barePhase);
+    if (Array.isArray(life.costs)) life.costs = life.costs.map((c: unknown) => (isObject(c) ? { ...c, phase: barePhase(c.phase) } : c));
+    if (isObject(life.park) && "phase" in life.park) life.park = { ...life.park, phase: barePhase(life.park.phase) };
+    if (Array.isArray(life.spent)) {
+      life.spent = life.spent.map((e: unknown) => {
+        if (!isObject(e)) return e;
+        const step = bareStep(e.step);
+        if (typeof step !== "string" || !(isSpentStep(step) || (OLD_STEPS as readonly string[]).includes(step))) {
+          throw new Error(`the stored story ${id}: a spent entry names the step ${JSON.stringify(e.step)}, which no runner writes`);
+        }
+        return { ...e, step };
+      });
+    }
+    if (JSON.stringify(life) !== JSON.stringify(record.life)) store.put({ kind: "story", id }, { ...record, life });
+  }
+}
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
