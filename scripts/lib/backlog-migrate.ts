@@ -24,13 +24,18 @@ import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from 
 import { git } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
 
-/** The clock the migration reads once: a priority git has no commit for is dated by it. */
-export type MigrateOptions = { now?: () => Date };
+/**
+ * The clock the migration reads once: a priority git has no commit for is dated by it. `read` reads today's files in
+ * place of `readLegacy`, for a test that needs a value no file gives.
+ */
+export type MigrateOptions = { now?: () => Date; read?: (root: Checkout) => Legacy };
 
 /** What a dry run gives: the store in memory (the caller closes it), the report's lines, and the exit code. */
 export type Migration = {
   store: Store<StoryRecord, EpicRecord, Command>;
   lines: string[];
+  /** The report's lines that name a value not carried over, as they stand in `lines`: what the CLI prints on stderr. */
+  errors: string[];
   /** 1 when a value could not be carried over, else 0. */
   code: number;
 };
@@ -59,8 +64,8 @@ type Survey = Migration & { legacy: Legacy; lost: string[]; report: string[] };
 
 /** The dry run of the migration on the checkout at `root` ({@link survey}). */
 export function migrateDryRun(root: Checkout, opts: MigrateOptions = {}): Migration {
-  const { store, lines, code } = survey(root, opts);
-  return { store, lines, code };
+  const { store, lines, errors, code } = survey(root, opts);
+  return { store, lines, errors, code };
 }
 
 /**
@@ -73,7 +78,7 @@ export function migrateDryRun(root: Checkout, opts: MigrateOptions = {}): Migrat
  */
 function survey(root: Checkout, opts: MigrateOptions): Survey {
   const now = (opts.now ?? (() => new Date()))().toISOString();
-  const legacy = readLegacy(root);
+  const legacy = (opts.read ?? readLegacy)(root);
   const dump: StoreDump = { version: STORE_VERSION, stories: {}, epics: {}, events: [] };
   const lost: string[] = [];
   const priority = (p: LegacyPriority | null): Priority | null => (p === null ? null : { value: p.value, by: p.by, at: p.at ?? now });
@@ -141,6 +146,7 @@ function survey(root: Checkout, opts: MigrateOptions): Survey {
 
   const store = memoryStore(backlogRules, dump, { now: () => new Date(now) });
   const subjects = (list: readonly LegacySubject[]): string[] => list.map((s) => `${s.kind} ${s.id}`);
+  const errors = lost.map((line) => `  ${clip(line)}`);
   const storyPriorities = legacy.stories.length - unprioritized;
   const withPriority = legacy.epics.length - bare;
   const { cloud, branches } = legacy.blocking;
@@ -157,7 +163,7 @@ function survey(root: Checkout, opts: MigrateOptions): Survey {
     `created, epics with a priority: filled ${epicCreated.filled}, missing ${epicCreated.missing}`,
     `records: ${Object.keys(dump.stories).length} stories, ${Object.keys(dump.epics).length} epics`,
     `could not carry over: ${lost.length}`,
-    ...lost.map((line) => `  ${clip(line)}`),
+    ...errors,
     `backlog problems, not counted above: ${problems.length}`,
     ...problems.map((line) => `  ${clip(line)}`),
   ];
@@ -166,7 +172,7 @@ function survey(root: Checkout, opts: MigrateOptions): Survey {
     `migrate --write would refuse on: ${cloud.length} cloud record(s)${paren(cloud.join(", "))}, ${branches.length} origin/run/* branch(es)${paren(branches.join(", "))}`,
     "dry run: no database was written and no file changed",
   ];
-  return { store, lines, code: lost.length ? 1 : 0, legacy, lost, report };
+  return { store, lines, errors, code: lost.length ? 1 : 0, legacy, lost, report };
 }
 
 // ---------------------------------------------------------------------------

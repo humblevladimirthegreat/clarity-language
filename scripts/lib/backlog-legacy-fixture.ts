@@ -85,9 +85,9 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
   epic(EPICS_REFINING_DIR, "open.md", null);
   commit(DAY(5), "backlog: the first stories");
 
-  // Day 6, an agent: a planned story with its state file, and a new priority for the epic.
+  // Day 6, an agent: a planned story with its state file, which has spent points, and a new priority for the epic.
   story(STORIES_DIR, "planned", { status: "planned", priority: 1 });
-  state(STORIES_DIR, "planned", { phases: ["1", "2"], phase: "1" });
+  state(STORIES_DIR, "planned", { phases: ["1", "2"], phase: "1", spent: [{ step: "planning", points: 3 }] });
   epic(EPICS_READY_DIR, "paced.md", 1.5);
   commit(DAY(6), "refine the backlog", true);
 

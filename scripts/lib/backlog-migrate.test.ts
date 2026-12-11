@@ -8,6 +8,7 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { loadBacklog, storyText } from "./backlog.ts";
 import { backlogRules } from "./backlog-commands.ts";
 import { loadFiles, parseStoryFile } from "./backlog-files.ts";
+import { type Legacy, readLegacy } from "./backlog-legacy.ts";
 import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
 import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, type Migration, migrateDryRun, migrateWrite } from "./backlog-migrate.ts";
 import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
@@ -70,6 +71,7 @@ describe("migrateDryRun on the fixture backlog", () => {
     assert.ok(planned.status === "planned");
     assert.deepEqual(planned.phases, ["1", "2"]);
     assert.equal(planned.phase, "1");
+    assert.deepEqual(planned.spent, [{ step: "planning", points: 3 }]);
     const done = result.store.story(storyId("finished"))!.life;
     assert.ok(done.status === "done");
     assert.deepEqual([done.phases, done.finished, done.sessions], [["1"], ["1"], ["s1"]]);
@@ -132,14 +134,13 @@ describe("migrateDryRun on the fixture backlog", () => {
 
 describe("migrateDryRun where git has no history", () => {
   let root: MainCheckout;
-  const spent = [{ step: "planning", points: 3 }];
 
   before(() => {
     root = tempCheckout("backlog-migrate-bare-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
     writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "planned", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: storyId("lone"), body: "A story.\n" }));
-    writeFileSync(join(root, STORIES_DIR, "lone.state.json"), `${JSON.stringify({ phases: ["1"], phase: "1", spent })}\n`);
+    writeFileSync(join(root, STORIES_DIR, "lone.state.json"), `${JSON.stringify({ phases: ["1"], phase: "1" })}\n`);
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n");
   });
   after(() => {
@@ -150,7 +151,7 @@ describe("migrateDryRun where git has no history", () => {
   it("dates each priority by its clock, still counts it as undated, and exits 0", () => {
     const { store, lines, code } = migrateDryRun(root, { now });
     try {
-      assert.deepEqual(store.story(storyId("lone")), { life: { status: "planned", phases: ["1"], phase: "1", spent }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
+      assert.deepEqual(store.story(storyId("lone")), { life: { status: "planned", phases: ["1"], phase: "1" }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
       assert.deepEqual(store.epic(epicFile("paced.md")), { priority: { value: 2, by: "user", at: NOW }, created: null });
       assert.ok(lines.includes("undated priorities, given the time of this run: 2 (story lone, epic paced.md)"), lines.join("\n"));
       assert.ok(lines.includes("created, stories: filled 0, missing 1"), lines.join("\n"));
@@ -175,6 +176,38 @@ describe("migrateDryRun where git has no history", () => {
       assert.equal(code, 1);
     } finally {
       store.close();
+    }
+  });
+});
+
+describe("migrateDryRun on a record the rules refuse", () => {
+  it("lists each story and epic whose record the rules refuse by its file, gives it no record, and exits 1", () => {
+    const fixture = legacyFixture({ misfit: false, blocking: false });
+    try {
+      const legacy = readLegacy(fixture.root);
+      // No file gives such a priority, since the file's reader refuses it first: the read is given here.
+      const bad = { value: Number.NaN, by: "user", at: NOW } as const;
+      const read = (): Legacy => ({
+        ...legacy,
+        stories: legacy.stories.map((s) => (s.id === "alpha" ? { ...s, priority: bad } : s)),
+        epics: legacy.epics.map((e) => (e.file === "paced.md" ? { ...e, priority: bad } : e)),
+      });
+      const { store, lines, errors, code } = migrateDryRun(fixture.root, { now, read });
+      try {
+        assert.equal(store.story(storyId("alpha")), null);
+        assert.equal(store.epic(epicFile("paced.md")), null);
+        assert.ok(store.story(storyId("bare")));
+        assert.equal(errors.length, 2, lines.join("\n"));
+        assert.match(errors[0]!, new RegExp(`^ {2}${STORIES_DIR}/alpha\\.md: .*priority`));
+        assert.match(errors[1]!, new RegExp(`^ {2}${EPICS_READY_DIR}/paced\\.md: .*priority`));
+        const at = lines.indexOf("could not carry over: 2");
+        assert.deepEqual(lines.slice(at + 1, at + 3), errors);
+        assert.equal(code, 1);
+      } finally {
+        store.close();
+      }
+    } finally {
+      rmSync(fixture.root, { recursive: true, force: true });
     }
   });
 });
@@ -245,6 +278,17 @@ const storyView: MigrateViews = (root) => {
 
 /** A story file as `new` writes it: no status, no priority and no `skipRetro`. */
 const NEW_FILE = `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null }, null, 2)}\n---\nA story written after the store.\n`;
+
+/** A state file of the fixture's story `bare`, which has none in git. */
+const UNTRACKED = `${STORIES_DIR}/bare.state.json`;
+
+/** Gives the checkout at `root` a pre-commit hook that refuses every commit. */
+function refuseCommits(root: string): void {
+  const hooks = join(root, ".git", "refusing-hooks");
+  mkdirSync(hooks, { recursive: true });
+  writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\necho refused >&2\nexit 1\n", { mode: 0o755 });
+  sh(root, "config", "core.hooksPath", hooks);
+}
 
 /** Closes and forgets the store a migration left provided for `root`, then removes the folder. */
 function drop(root: string, made: boolean): void {
@@ -412,13 +456,14 @@ describe("migrateWrite undoes a move that went wrong", () => {
     try {
       prepare(fixture.root);
       const head = sh(fixture.root, "rev-parse", "HEAD");
+      const status = sh(fixture.root, "status", "--porcelain");
       const before = backlogTexts(fixture.root);
       const outcome = migrateWrite(fixture.root, { now, views });
       assert.deepEqual([outcome.did, outcome.code], ["failed", 1], outcome.lines.join("\n"));
       assert.equal(outcome.lines.at(-1), "migrate --write failed: the database was deleted and every file put back as it was");
       assert.deepEqual(dbFiles(fixture.root), []);
       assert.equal(sh(fixture.root, "rev-parse", "HEAD"), head);
-      assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+      assert.equal(sh(fixture.root, "status", "--porcelain"), status);
       assert.deepEqual(backlogTexts(fixture.root), before);
       return outcome;
     } finally {
@@ -445,13 +490,36 @@ describe("migrateWrite undoes a move that went wrong", () => {
   });
 
   it("when git refuses the commit, leaving no staged path and no new file", () => {
+    const outcome = undone(storyView, refuseCommits);
+    assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
+  });
+
+  it("when git refuses the commit, putting back a state file git does not track", () => {
     const outcome = undone(storyView, (root) => {
-      const hooks = join(root, ".git", "refusing-hooks");
-      mkdirSync(hooks, { recursive: true });
-      writeFileSync(join(hooks, "pre-commit"), "#!/bin/sh\necho refused >&2\nexit 1\n", { mode: 0o755 });
-      sh(root, "config", "core.hooksPath", hooks);
+      writeFileSync(join(root, UNTRACKED), "{}\n");
+      refuseCommits(root);
     });
     assert.match(outcome.lines[0]!, /^committing the files failed: git commit failed/);
+  });
+});
+
+describe("migrateWrite with a state file git does not track", () => {
+  it("deletes it on disk and commits the rest", () => {
+    const fixture = legacyFixture({ misfit: false, blocking: false });
+    let outcome: MigrateOutcome | undefined;
+    try {
+      writeFileSync(join(fixture.root, UNTRACKED), "{}\n");
+      assert.equal(sh(fixture.root, "status", "--porcelain"), `?? ${UNTRACKED}`);
+      const head = sh(fixture.root, "rev-parse", "HEAD");
+      outcome = migrateWrite(fixture.root, { now, views: storyView });
+      assert.equal(outcome.did, "migrated", outcome.lines.join("\n"));
+      assert.match(outcome.lines.at(-2)!, /deleted 3 state file\(s\)/);
+      assert.equal(existsSync(join(fixture.root, UNTRACKED)), false);
+      assert.equal(sh(fixture.root, "status", "--porcelain"), "");
+      assert.ok(!sh(fixture.root, "diff", "--name-only", head, "HEAD").split("\n").includes(UNTRACKED));
+    } finally {
+      drop(fixture.root, outcome?.did === "migrated");
+    }
   });
 });
 
