@@ -8,15 +8,12 @@
  *
  * Output goes to `tmp/state/llm-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per pair; a rerun with the
  * same settings reuses rows whose prompt is unchanged), `report.md`, and `report.json`.
- *
- * Run: npm run llm-eval -- [--n 200] [--seed 1] [--concurrency 4]
- *      [--translator claude-haiku-5-5] [--judge claude-opus-5-5] [--fresh]
- *      npm run llm-eval -- --only page.md:line[,page.md:line …]   (spot check those pairs, no sampling)
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { buildTestSet, docExamples, loadPromptContext } from "../src/parse/llm-examples.js";
 import { buildPrompt, featureWeights, normalizeGloss, type ExamplePair } from "../src/parse/llm-prompt.js";
@@ -28,18 +25,39 @@ import { tmpPath } from "../src/tmp-paths.js";
 // ---------------------------------------------------------------------------------------------
 // Options
 
-function flag(name: string, fallback: string): string {
-  const at = process.argv.indexOf(`--${name}`);
-  return at >= 0 && process.argv[at + 1] ? process.argv[at + 1]! : fallback;
-}
-const N = Number(flag("n", "200"));
-const SEED = Number(flag("seed", "1"));
-const CONCURRENCY = Number(flag("concurrency", "4"));
-// Full model IDs: the CLI's `haiku` alias can resolve to an older model.
-const TRANSLATOR = flag("translator", "claude-haiku-5-5");
-const JUDGE = flag("judge", "claude-opus-5-5");
-const FRESH = process.argv.includes("--fresh");
-const ONLY = flag("only", "").split(",").filter(Boolean);
+const wholeNumber = (value: string) => /^\d+$/.test(value) || "a whole number";
+
+const cli = defineCli({
+  summary:
+    "Phase 3 of the translation prompt (llm-gloss-prompt.md): samples doc pairs (example blocks, table rows, checkpoint\n" +
+    "answers), builds the real prompt for each with its own gloss held out of the example pool, translates with an\n" +
+    "isolated small model, judges the reply against the doc English with a stronger model, and reports the miss rate per\n" +
+    "construction ID and per label. Calls `claude -p`, so it costs money. Writes tmp/state/llm-eval/: results.jsonl (one\n" +
+    "row per pair; a rerun with the same settings reuses rows whose prompt is unchanged), report.md and report.json.",
+  flags: {
+    n: { type: "string", value: "N", default: "200", check: wholeNumber, help: "pairs to sample, shared across the kinds by pool size" },
+    seed: { type: "string", value: "N", default: "1", check: wholeNumber, help: "the sampling seed" },
+    concurrency: { type: "string", value: "N", default: "4", check: wholeNumber, help: "model calls at a time" },
+    // Full model IDs: the CLI's `haiku` alias can resolve to an older model.
+    translator: { type: "string", value: "MODEL", default: "claude-haiku-5-5", help: "the translating model (a full model ID)" },
+    judge: { type: "string", value: "MODEL", default: "claude-opus-5-5", help: "the judging model (a full model ID)" },
+    fresh: { type: "boolean", help: "reuse no stored row: translate and judge every pair again" },
+    only: {
+      type: "string",
+      value: "PAGE:LINE,…",
+      help: "spot check those pairs (page.md:line, comma-separated), no sampling",
+    },
+  },
+  exits: { 0: "every pair scored; the report written", 1: "a pair failed (listed under Errors in report.md)" },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const N = Number(flags.n);
+const SEED = Number(flags.seed);
+const CONCURRENCY = Number(flags.concurrency);
+const TRANSLATOR = flags.translator;
+const JUDGE = flags.judge;
+const FRESH = flags.fresh;
+const ONLY = (flags.only ?? "").split(",").filter(Boolean);
 
 const OUT = tmpPath("state", "llm-eval");
 const EMPTY = join(OUT, "empty");
@@ -85,7 +103,7 @@ const sample: Item[] = ONLY.length
   : sampled;
 if (ONLY.length && sample.length !== ONLY.length) {
   const found = new Set(sample.map((item) => item.pair.source));
-  throw new Error(`--only: no pair at ${ONLY.filter((source) => !found.has(source)).join(", ")}`);
+  cli.refuse(`--only: no pair at ${ONLY.filter((source) => !found.has(source)).join(", ")}`);
 }
 
 // ---------------------------------------------------------------------------------------------

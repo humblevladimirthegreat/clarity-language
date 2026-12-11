@@ -1,12 +1,9 @@
 /**
  * Report legal 2- and 3-syllable Ageben roots not yet used in lexicon-published.csv.
- *
- * Run: npm run unused-roots
- *      npm run unused-roots -- --syllables 2
- *      npm run unused-roots -- --summary
- *      npm run unused-roots -- --json
  */
 import { readFileSync } from "node:fs";
+
+import { defineCli } from "../src/define-cli.mjs";
 
 import { parseCsv } from "../src/csv.js";
 import { allAgebenRoots, isAgebenRootShape } from "../src/word-converter.js";
@@ -29,54 +26,25 @@ type BandReport = {
   unused: string[];
 };
 
+const cli = defineCli({
+  summary:
+    "Reports V(CV)+ roots from the phonology inventory that are absent from data/lexicon-published.csv\n" +
+    "(2-syllable = VCV, 3-syllable = VCVCV).",
+  flags: {
+    syllables: { type: "string", value: "N", choices: ["2", "3"], help: "only this band; default both" },
+    summary: { type: "boolean", help: "print only each band's counts, not the unused roots" },
+    json: { type: "boolean", help: "print the report as JSON" },
+  },
+  exits: { 0: "the report printed", 1: "data/lexicon-published.csv could not be read" },
+});
+
 function parseArgs(argv: string[]): CliOptions {
-  let summary = false;
-  let json = false;
-  let syllables: SyllableBand[] | null = null;
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--summary") {
-      summary = true;
-      continue;
-    }
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--syllables") {
-      const value = argv[++i];
-      if (value !== "2" && value !== "3") {
-        throw new Error('Missing or invalid value for --syllables (use "2" or "3")');
-      }
-      syllables = [Number(value) as SyllableBand];
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
-    }
-    throw new Error(`Unknown argument: ${arg}`);
-  }
-
+  const { flags } = cli.parse(argv);
   return {
-    syllables: syllables ?? [2, 3],
-    summary,
-    json,
+    syllables: flags.syllables ? [Number(flags.syllables) as SyllableBand] : [2, 3],
+    summary: flags.summary,
+    json: flags.json,
   };
-}
-
-function printUsage(): void {
-  console.error(`Usage: npm run unused-roots -- [--syllables 2|3] [--summary] [--json]
-
-Reports V(CV)+ roots from the phonology inventory that are absent from
-data/lexicon-published.csv (2-syllable = VCV, 3-syllable = VCVCV).
-
-Examples:
-  npm run unused-roots
-  npm run unused-roots -- --syllables 2
-  npm run unused-roots -- --summary
-  npm run unused-roots -- --json`);
 }
 
 function loadUsedRoots(path: string): Set<string> {

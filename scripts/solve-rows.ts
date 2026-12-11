@@ -2,12 +2,10 @@
 // every-program rule carries is one row of it, with its number and its four other cells. No page holds the table: the
 // rows are its only copy, and this prints it. The rows are read as written, so a set row gives its rows once, not once
 // per member.
-//
-//   tsx scripts/solve-rows.ts                  one line per row, in number order: number | title | owner (file) | solve
-//   tsx scripts/solve-rows.ts 17 23            those rows whole, the program cell included
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { solvesOf } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { ruleString, solveString } from "../src/grammar/render.js";
@@ -57,7 +55,25 @@ export function wholeLines(entry: TableEntry): string[] {
   ];
 }
 
-function main(args: string[]): number {
+const cli = defineCli({
+  summary:
+    "Prints the translation table (`solver.md#translation-table`) from the grammar rows: each `table` a `solve` entry or\n" +
+    "an every-program rule carries is one row of it. With no row named, one line per row, in number order:\n" +
+    "number | title | owner (file) | solve.",
+  args: [
+    {
+      name: "row",
+      optional: true,
+      variadic: true,
+      check: (value: string) => /^\d+$/.test(value) || "a row number",
+      help: "print these rows whole, the program cell included",
+    },
+  ],
+  exits: { 0: "the table or the rows printed", 1: "no grammar row gives a row named" },
+});
+
+function main(argv: string[]): number {
+  const args = cli.parse(argv).args.row;
   const entries = tableEntries(GRAMMAR_FILES);
   if (args.length === 0) {
     for (const line of listLines(entries)) console.log(line);
@@ -66,7 +82,7 @@ function main(args: string[]): number {
   }
   let missing = false;
   for (const arg of args) {
-    const entry = /^\d+$/.test(arg) ? entries.find((e) => e.table.row === Number(arg)) : undefined;
+    const entry = entries.find((e) => e.table.row === Number(arg));
     if (!entry) {
       console.error(`solve-rows: no grammar row gives row ${arg}`);
       missing = true;

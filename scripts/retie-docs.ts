@@ -1,8 +1,6 @@
 /**
  * Retie Ageben in the docs, AGENTS.md / README.md, source string literals, and solver and Spec fixtures
- * from the map dumped by convert-word --lexicon (which already retied the lexicon CSVs).
- *
- * Run and flags: printUsage below (`npm run retie-docs -- --help`).
+ * from the map convert-word writes when it respells the lexicon (which already retied the lexicon CSVs).
  *
  * Only spans the doc lint reads as Ageben are rewritten (plus emphasised prose runs that parse
  * as an Ageben sentence or phrase); other hits are listed for review. English copies follow
@@ -12,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../src/claritish-keywords.js";
 import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/closed-roots.js";
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
@@ -76,6 +75,42 @@ const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
 /** Frequency rank below which a word counts as common English for review. */
 const COMMON_ENGLISH_RANK = 30000;
 
+const cli = defineCli({
+  summary:
+    "Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs; this only checks them)\n" +
+    `in docs/grammar/, docs/meta/, ${BACKLOG_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals\n` +
+    "under src/ (tests included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt), Spec\n" +
+    "fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.\n" +
+    "Without --write, a dry run: prints each retie (file:line old → new, and english, morph and anchor lines), each\n" +
+    "review, warning and blocking line, a language-name line when 👓 moves (then run rename-language), and a summary;\n" +
+    "writes nothing.",
+  flags: {
+    map: { type: "string", value: "PATH", path: true, help: `the retie map (default ${RETIE_MAP_RELATIVE_PATH})` },
+    write: {
+      type: "boolean",
+      help:
+        "writes the reties and stamps the map as applied, then rebuilds the solve-*.lp golden of each retied solver\n" +
+        "fixture and regenerates the cheat-sheet blocks, the English-helper WordNet index and the row blocks\n" +
+        "(grammar-rows --render --write)",
+    },
+    force: {
+      type: "boolean",
+      help:
+        "writes despite blocking findings: a rewrite that stops parsing, moves an unmapped root, rebinds a resume or\n" +
+        "splits a marked shared short cut, a map collision, an old spelling the word grammar cannot read, a lint finding\n" +
+        "the retie would add, or a map already applied (which, without --force, also stops the dry run)",
+    },
+  },
+  exits: {
+    0: ["the dry run printed, or the reties written", "a dry run on a map already applied (nothing to retie)"],
+    1: [
+      "the map was not found",
+      "--write on a map already applied, or with a blocking finding (without --force)",
+      "a step after the write failed",
+    ],
+  },
+});
+
 type CliOptions = {
   mapPath: string;
   write: boolean;
@@ -83,60 +118,8 @@ type CliOptions = {
 };
 
 function parseArgs(argv: string[]): CliOptions {
-  let mapPath = join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH);
-  let write = false;
-  let force = false;
-  if (argv.includes("--help") || argv.includes("-h")) {
-    printUsage();
-    process.exit(0);
-  }
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--write") {
-      write = true;
-      continue;
-    }
-    if (arg === "--force") {
-      force = true;
-      continue;
-    }
-    if (arg === "--map") {
-      const value = argv[++i];
-      if (!value) {
-        throw new Error("Missing value for --map");
-      }
-      mapPath = value;
-      continue;
-    }
-    throw new Error(`Unknown argument: ${arg}`);
-  }
-
-  return { mapPath, write, force };
-}
-
-function printUsage(): void {
-  console.log(`Usage: npm run retie-docs -- [--map PATH] [--write] [--force]
-
-Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs;
-this only checks them) in docs/grammar/, docs/meta/, ${BACKLOG_ROOT} (not
-${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals under src/ (tests
-included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt), Spec
-fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.
-
-  (no flag)    dry run: prints each retie (file:line old → new, and english, morph and anchor
-               lines), each review, warning and blocking line, a language-name line when 👓
-               moves (then run rename-language), and a summary; writes nothing
-  --map PATH   the retie map (default ${RETIE_MAP_RELATIVE_PATH})
-  --write      writes the reties and stamps the map as applied, then rebuilds the solve-*.lp
-               golden of each retied solver fixture and regenerates the cheat-sheet blocks, the
-               English-helper WordNet index and the row blocks (grammar-rows --render --write)
-  --force      writes despite blocking findings: a rewrite that stops parsing, moves an
-               unmapped root, rebinds a resume or splits a marked shared short cut, a map
-               collision, an old spelling the word grammar cannot read, a lint finding the
-               retie would add, or a map already applied (which, without --force, also stops
-               the dry run)
-  --help, -h   print this help`);
+  const { flags } = cli.parse(argv);
+  return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), write: flags.write, force: flags.force };
 }
 
 function listSource(dir: string): string[] {

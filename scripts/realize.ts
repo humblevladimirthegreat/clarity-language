@@ -1,21 +1,7 @@
 /**
  * Probes for realizer work (docs/meta/realizer.md#probes): one text's round trip, or one gloss spelled.
- *
- *   view TEXT …   each text read as one turn: the parser's own morph gloss, each reading's meaning view (one JSON line per
- *                 reading), what the realizer writes for it (gloss and spelling, or its gap; each spelled after the turn's earlier realized lines, as the round trip spells it), and the trip's verdict with
- *                 its key, path and detail, as the round trip would judge it; each gap also names where it was raised
- *                 (`at …`, `gapSite`: the first src/realize/ frames that threw it)
- *   view --key KEY [--has TEXT]
- *                 the same for every text behind a round-trip key (as `npm run round-trip -- --texts KEY` lists them);
- *                 with --has, only the readings whose meaning-view JSON contains TEXT, and only texts with one. Prints a
- *                 count line and the first 10 texts, clipped; saves all to tmp/logs/realize-view.txt
- *   spell GLOSS … each morph gloss spelled as the realizer spells it (`spellGloss`): the Ageben line, or the
- *                 `noSpell` / `noParse` gap with its detail
- *
- * Run: npm run realize -- view 'zazozon gadamul.' 'herulor.'
- *      npm run realize -- view --key edge:polar --has '"blank"'
- *      npm run realize -- spell 'g-episode-agent-authorship-able' 'bl-role-agent-learn-x'
  */
+import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { project } from "../src/realize/meaning.js";
@@ -27,15 +13,54 @@ import { roundTrip, tripEntry } from "../src/round-trip/round-trip.js";
 import { tripTexts } from "./lib/sweep.ts";
 import { shortLines, writeLog } from "./lib/trip-triage.ts";
 
-const USAGE = "Usage: npm run realize -- view TEXT … | view --key KEY [--has TEXT] | spell GLOSS …";
-const [mode, ...items] = process.argv.slice(2);
-const usage = (): never => {
-  console.error(USAGE);
-  process.exit(1);
-};
-if ((mode !== "view" && mode !== "spell") || items.length === 0) usage();
-const byKey = mode === "view" && items[0] === "--key";
-if (byKey && !((items.length === 2 && items[1]) || (items.length === 4 && items[2] === "--has" && items[3]))) usage();
+const cli = defineCli({
+  summary: "Probes for realizer work (docs/meta/realizer.md#probes): one text's round trip, or one gloss spelled.",
+  commands: {
+    view: {
+      summary:
+        "Each text read as one turn, through the round trip: its morph gloss, meaning views, realization and verdict.\n" +
+        "Prints the parser's own morph gloss, each reading's meaning view (one JSON line per reading), what the realizer\n" +
+        "writes for it (gloss and spelling, or its gap; each spelled after the turn's earlier realized lines, as the round\n" +
+        "trip spells it), and the trip's verdict with its key, path and detail, as the round trip would judge it; each gap\n" +
+        "also names where it was raised (`at …`, `gapSite`: the first src/realize/ frames that threw it).\n" +
+        "Give texts, or --key.",
+      flags: {
+        key: {
+          type: "string",
+          value: "KEY",
+          help:
+            "the same for every text behind a round-trip key (as `npm run round-trip -- --texts KEY` lists them); prints a\n" +
+            "count line and the first 10 texts, clipped; saves all to tmp/logs/realize-view.txt",
+        },
+        has: {
+          type: "string",
+          value: "TEXT",
+          help: "with --key: only the readings whose meaning-view JSON contains TEXT, and only texts with one",
+        },
+      },
+      args: [{ name: "text", optional: true, variadic: true, help: "an Ageben text, read as one turn" }],
+      exits: { 0: "the probes printed" },
+    },
+    spell: {
+      summary: "Each morph gloss spelled as the realizer spells it (`spellGloss`): the Ageben line, or the `noSpell` / `noParse` gap with its detail.",
+      args: [{ name: "gloss", variadic: true, help: "a morph gloss" }],
+      exits: { 0: "the spellings printed" },
+    },
+  },
+});
+const parsed = cli.parse(process.argv.slice(2));
+if (!parsed.command) cli.refuse("name a command: view or spell");
+const mode = parsed.command;
+const viewFlags = parsed.command === "view" ? parsed.flags : { key: undefined, has: undefined };
+const items = parsed.command === "view" ? parsed.args.text : parsed.args.gloss;
+const byKey = viewFlags.key !== undefined;
+if (mode === "view") {
+  if (byKey && items.length) cli.refuse("view takes texts or --key, not both");
+  if (!byKey && !items.length) cli.refuse("view wants a text or --key");
+  if (viewFlags.has !== undefined && !byKey) cli.refuse("--has works only with --key");
+  if (byKey && !viewFlags.key) cli.refuse("--key wants a key");
+  if (viewFlags.has === "") cli.refuse("--has wants a text");
+}
 // A deep `term()` recursion can fill V8's default 10 frames before the frame that threw.
 if (mode === "view") Error.stackTraceLimit = 50;
 const tables = loadDefaultTables();
@@ -55,7 +80,7 @@ if (mode === "spell") {
 }
 
 if (byKey) {
-  const [, key, , has] = items as [string, string, string?, string?];
+  const { key, has } = viewFlags as { key: string; has?: string };
   const texts = [...new Set(tripTexts(roundTrip(tables), [key]).map((row) => row.text))];
   const blocks = texts.map((text) => viewLines(text, has)).filter((lines) => lines.length);
   const file = writeLog("realize-view.txt", blocks.flat());

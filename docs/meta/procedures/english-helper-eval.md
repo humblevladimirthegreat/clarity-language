@@ -23,7 +23,7 @@ The batches led to the prompt's *common mistakes* block, which stopped drafts pu
 
 ### Oracle ablations {#oracle-ablations}
 
-An ablation shows which kind of fix to build next. Each oracle variant adds one section to the prompt, built from the item's first accepted answer, and changes nothing else; `summaries` measures the section rules rather than finding the fix. Run the variants on the items of a stored plain run (`--only`), so the plain run is not paid for twice.
+An ablation shows which kind of fix to build next. Each oracle variant adds one section to the prompt, built from the item's first accepted answer, and changes nothing else; `summaries` measures the section rules rather than finding the fix. Run a variant on a stored plain run's items (`--only`, each a `source` in its `results.jsonl`); `--n` and `--seed` repeat a sample only while no checkpoint changes.
 
 What the oracle ablations found, and what was built from it:
 

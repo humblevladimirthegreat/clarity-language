@@ -2,16 +2,26 @@
 /**
  * Regenerate documented morph glosses from the parser emitter
  * ([glosses.md § Phrase brackets](../docs/meta/glosses.md#phrase-brackets)).
- *
- * Dry-run by default; `--write` saves. Covers blockquote lines, `Morph` table
- * cells, and translation-exercise gloss lines — the same pairs `lint:ageben` checks.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+
+import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/index.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { reglossMarkdown } from "../src/regloss.js";
 
-const write = process.argv.includes("--write");
+const cli = defineCli({
+  summary:
+    "Regenerates documented morph glosses under docs/grammar from the parser emitter: blockquote lines, Morph table\n" +
+    "cells, and translation-exercise gloss lines (the same pairs lint:ageben checks). A dry run by default: it prints\n" +
+    "each edit it would make.",
+  flags: {
+    write: { type: "boolean", help: "save the regenerated glosses to the pages instead of printing them" },
+  },
+  exits: { 0: "the glosses printed or saved" },
+});
+
+const write = cli.parse(process.argv.slice(2)).flags.write;
 // docs/meta examples omit antecedents on purpose; bracket those by hand.
 const roots = ["docs/grammar"].filter((root) => existsSync(root));
 const tables = loadDefaultTables();

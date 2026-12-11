@@ -1,27 +1,22 @@
 /**
- * Inventory jobs: `npm run inventory-jobs [-- --write]`.
- *
- * Writes `src/interpret/inventory-jobs.generated.ts` from the job ids on the inventory rows: the `job` column of
- * `data/closed-words.csv` (the discourse hooks, kind `discourse-hook`) and of `data/lexicon-overlays.csv` (the
+ * Inventory jobs: writes `src/interpret/inventory-jobs.generated.ts` from the job ids on the inventory rows: the `job`
+ * column of `data/closed-words.csv` (the discourse hooks, kind `discourse-hook`) and of `data/lexicon-overlays.csv` (the
  * join-relations, kind `join_relation`, one job per sense form, shared by `/ɡ/` and `/h/`). The reader gives a hook or a
  * join-relation by its job, the solver reads the job, and the realizer goes back from the job to the row's form or
  * gloss; all three import the generated file, since the reader is bundled for the docs site and may not load a CSV.
  * Keys are sorted, so the output depends only on the rows.
- *
- * - no flag: writes nothing; exits 1 when the file is missing or stale.
- * - `--write`: writes the file when it would change.
  */
-import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords, type ClosedWordRow } from "../src/closed-words.ts";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.ts";
+import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { readData } from "../src/repo-paths.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const USAGE = "usage: npm run inventory-jobs [-- --write]";
 /** The generated file, from the repo root. */
 export const INVENTORY_JOBS_FILE = "src/interpret/inventory-jobs.generated.ts";
 
@@ -88,12 +83,16 @@ export function renderFromData(): string {
   return renderInventoryJobs(loadClosedWords(), parseOverlayCsv(readData("lexicon-overlays.csv")));
 }
 
+const cli = defineCli({
+  summary:
+    "Inventory jobs: writes src/interpret/inventory-jobs.generated.ts from the job ids on the inventory rows (the `job`\n" +
+    "column of data/closed-words.csv and data/lexicon-overlays.csv). With no flag it writes nothing and checks the file.",
+  flags: { write: { type: "boolean", help: "write the file when it would change" } },
+  exits: { 0: "the file is current, or written", 1: "the file is missing or stale (no --write)" },
+});
+
 function main(argv: string[]): number {
-  const write = argv[0] === "--write";
-  if (argv.length > 1 || (argv.length === 1 && !write)) {
-    console.error(USAGE);
-    return 2;
-  }
+  const { write } = cli.parse(argv).flags;
   const file = join(ROOT, INVENTORY_JOBS_FILE);
   const text = renderFromData();
   const current = existsSync(file) ? readFileSync(file, "utf8") : "";

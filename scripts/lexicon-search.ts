@@ -1,12 +1,10 @@
 /**
  * Search data/lexicon-published.csv and data/lexicon-overlays.csv from the command line.
- *
- * Run: npm run lexicon-search -- happy
- *      npm run lexicon-search -- uhunum --limit 10
- *      npm run lexicon-search -- --json uze
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
+import { defineCli } from "../src/define-cli.mjs";
 
 import {
   parseCompoundCsv,
@@ -26,6 +24,24 @@ const publishedPath = dataPath("lexicon-published.csv");
 const overlayPath = dataPath("lexicon-overlays.csv");
 const compoundsPath = dataPath("lexicon-compounds.csv");
 
+const cli = defineCli({
+  summary:
+    "Searches data/lexicon-published.csv, data/lexicon-overlays.csv and data/lexicon-compounds.csv by English or\n" +
+    "Ageben and prints the best matches as a table.",
+  flags: {
+    limit: {
+      type: "string",
+      value: "N",
+      default: "20",
+      check: (value) => (value.trim() !== "" && !Number.isNaN(Number(value))) || "a number",
+      help: "print at most N matches",
+    },
+    json: { type: "boolean", help: "print the matches as JSON instead of a table" },
+  },
+  args: [{ name: "query", variadic: true, help: "the words to search for, joined with spaces (happy, uhunum)" }],
+  exits: { 0: "the matches printed (or No matches.)", 1: "a data file could not be read" },
+});
+
 type CliOptions = {
   query: string;
   json: boolean;
@@ -33,47 +49,10 @@ type CliOptions = {
 };
 
 function parseArgs(argv: string[]): CliOptions {
-  let json = false;
-  let limit = 20;
-  const queryParts: string[] = [];
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--json") {
-      json = true;
-      continue;
-    }
-    if (arg === "--limit") {
-      const value = argv[++i];
-      if (!value || Number.isNaN(Number(value))) {
-        throw new Error("Missing or invalid value for --limit");
-      }
-      limit = Number(value);
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
-    }
-    queryParts.push(arg);
-  }
-
-  const query = queryParts.join(" ").trim();
-  if (!query) {
-    printUsage();
-    throw new Error("Missing search query");
-  }
-
-  return { query, json, limit };
-}
-
-function printUsage(): void {
-  console.error(`Usage: npm run lexicon-search -- <query> [--limit N] [--json]
-
-Examples:
-  npm run lexicon-search -- happy
-  npm run lexicon-search -- uhunum --limit 10
-  npm run lexicon-search -- --json ezo`);
+  const { flags, args } = cli.parse(argv);
+  const query = args.query.join(" ").trim();
+  if (!query) cli.refuse("the query is empty");
+  return { query, json: flags.json, limit: Number(flags.limit) };
 }
 
 function formatOverlayList(result: LexiconSearchResult): string {

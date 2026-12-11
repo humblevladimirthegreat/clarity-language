@@ -22,6 +22,12 @@ export interface FlagSpec {
   bare?: string;
   /** String flags only: after its value the flag also takes each next word this accepts (`--seq a=1 b=2`); its value is then the list of its words. */
   more?: (word: string) => boolean;
+  /**
+   * String flags only: the flag takes no word of its own; each word after it that no other flag takes, up to the next
+   * flag that gathers, is one of its values (`--render --write a.md`: a.md is --render's). Given again, it adds to
+   * them. Its value is the list, empty when given alone, `undefined` when not given.
+   */
+  gathers?: boolean;
 }
 
 export interface ArgSpec {
@@ -48,6 +54,7 @@ export interface CliSpec {
 
 type FlagValue<F extends FlagSpec> = F["type"] extends "boolean"
   ? F["multiple"] extends true ? boolean[] : boolean
+  : F["gathers"] extends true ? string[] | undefined
   : F["more"] extends (word: string) => boolean ? (F["multiple"] extends true ? string[][] : string[] | undefined)
   : F["multiple"] extends true ? string[]
   : F extends { default: string } ? string

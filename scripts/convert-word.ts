@@ -1,21 +1,11 @@
 /**
- * Place Ageben roots: published rows (--lexicon), or one English word.
- *
- * Run: npm run convert-word -- fishing                          (three-letter root by English echo)
- *      npm run convert-word -- fishing --kind doing --shape one (five-letter root-tails root)
- *      npm run convert-word -- peru --kind named               (place-name root)
- *      npm run convert-word -- --lexicon --only breaker
- *      npm run convert-word -- --lexicon --all
- *      npm run convert-word -- --report
- *      npm run convert-word -- --onsets
- *
- * --lexicon requires --only or --all (never re-places the whole lexicon by default).
- * --lexicon also writes tmp/state/lexicon-retie-map.json for npm run retie-docs.
+ * Place Ageben roots: published rows, or one English word; also the root-tails report and the onset cells.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { parseCsv, serializeCsv } from "../src/csv.js";
+import { defineCli } from "../src/define-cli.mjs";
 import {
   parseCompoundCsv,
   remapTailSuffixVowels,
@@ -60,6 +50,61 @@ const closedRootsPath = join(REPO_ROOT, "src", "closed-roots.ts");
 
 const OVERLAY_HEADERS = ["sense_form", "pos", "emoji", "kind", "gloss", "definition", "mnemonic", "anchor", "job"];
 
+const cli = defineCli({
+  summary:
+    "Places Ageben roots. <english> alone prints the best three-letter root by English echo. With --kind and --shape\n" +
+    "(and --size where the kind takes one) it prints the five-letter root-tails root that word would take beside the\n" +
+    "published lexicon; with --kind named alone, the place-name root.\n" +
+    "--lexicon (with --only or --all) rewrites the published/overlay/compound CSVs and dumps\n" +
+    `${RETIE_MAP_RELATIVE_PATH} for npm run retie-docs. A row keeps its root's length; a new row takes an\n` +
+    "annealed three-letter root when it is overlay-backed (or a marked pronoun), a place-name root when its kind is\n" +
+    "named, and a root-tails five-letter root from its kind and shape otherwise, its middle vowel steered by its size.\n" +
+    "A three-letter row also takes its tail from kind and shape (the first vowel is free).\n" +
+    "Examples: fishing; knife --kind tool --shape takes-away --size medium; --lexicon --only breaker.",
+  flags: {
+    kind: { type: "string", value: "KIND", help: "with one English word: the row kind for a five-letter root-tails root (named: a place-name root)" },
+    shape: { type: "string", value: "SHAPE", help: "with one English word and --kind: the row shape" },
+    size: { type: "string", value: "SIZE", help: "with one English word and --kind: the row size, where the kind takes one" },
+    lexicon: {
+      type: "boolean",
+      help: `re-place published rows, rewriting the published/overlay/compound CSVs and writing ${RETIE_MAP_RELATIVE_PATH}; needs --only or --all`,
+    },
+    only: {
+      type: "string",
+      value: "ROWS",
+      multiple: true,
+      help:
+        "limit --lexicon to matching published rows (LITERAL, EMOJI or ROOT; repeatable or comma-separated); every\n" +
+        "other root stays put",
+    },
+    all: {
+      type: "boolean",
+      help:
+        "with --lexicon, re-place every five-letter and place-name row, and rewrite three-letter last vowels and\n" +
+        "tail-suffix vowels from kind and shape while keeping the first vowel",
+    },
+    steps: {
+      type: "string",
+      value: "N",
+      check: (value) => (Number.isInteger(Number(value)) && Number(value) >= 0) || "a whole number",
+      help: "with --lexicon, the five-letter annealing steps",
+    },
+    report: { type: "boolean", help: "print the root-tails report for the published lexicon" },
+    onsets: {
+      type: "boolean",
+      help:
+        "fill each empty onset cell (the English label's first consonant, from CMU) on a five-letter tail row, and\n" +
+        "list the cells that differ from CMU; --lexicon fills them on the rows it places before placing, and clears\n" +
+        "them on a row that lands on another length",
+    },
+  },
+  args: [{ name: "english", optional: true, variadic: true, help: "the English word (several words are joined with spaces)" }],
+  exits: {
+    0: "the root, report or placement printed (and written, with --lexicon or --onsets)",
+    1: ["a kind, shape or size the root tails do not take", "a placement or validation failed"],
+  },
+});
+
 type CliOptions = {
   lexicon: boolean;
   report: boolean;
@@ -74,135 +119,28 @@ type CliOptions = {
 };
 
 function parseArgs(argv: string[]): CliOptions {
-  let lexicon = false;
-  let report = false;
-  let onsets = false;
-  let steps: number | undefined;
-  let all = false;
-  let kind = "";
-  let shape = "";
-  let size = "";
-  const only: string[] = [];
-  const parts: string[] = [];
+  const { flags, args } = cli.parse(argv);
+  const { lexicon, report, onsets, all } = flags;
+  const steps = flags.steps === undefined ? undefined : Number(flags.steps);
+  const kind = flags.kind ?? "";
+  const shape = flags.shape ?? "";
+  const size = flags.size ?? "";
+  const only = flags.only.flatMap((value) => value.split(",").map((part) => part.trim()).filter(Boolean));
+  const input = args.english.join(" ").trim();
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--lexicon") {
-      lexicon = true;
-      continue;
-    }
-    if (arg === "--report") {
-      report = true;
-      continue;
-    }
-    if (arg === "--onsets") {
-      onsets = true;
-      continue;
-    }
-    if (arg === "--kind" || arg === "--shape" || arg === "--size") {
-      const value = argv[++i];
-      if (!value) throw new Error(`Missing value for ${arg}`);
-      if (arg === "--kind") kind = value;
-      else if (arg === "--shape") shape = value;
-      else size = value;
-      continue;
-    }
-    if (arg === "--steps") {
-      const value = argv[++i];
-      if (!value || !Number.isInteger(Number(value)) || Number(value) < 0) {
-        throw new Error("Missing or invalid value for --steps");
-      }
-      steps = Number(value);
-      continue;
-    }
-    if (arg === "--all") {
-      all = true;
-      continue;
-    }
-    if (arg === "--only") {
-      const value = argv[++i];
-      if (!value) {
-        throw new Error("Missing value for --only");
-      }
-      for (const part of value.split(",")) {
-        const trimmed = part.trim();
-        if (trimmed) {
-          only.push(trimmed);
-        }
-      }
-      continue;
-    }
-    if (arg === "--help" || arg === "-h") {
-      printUsage();
-      process.exit(0);
-    }
-    parts.push(arg);
-  }
-
-  const input = parts.join(" ").trim();
   if (report || onsets) {
-    if (lexicon || input || (report && onsets)) {
-      throw new Error("--report and --onsets take no other mode or input");
-    }
+    if (lexicon || input || (report && onsets)) cli.refuse("--report and --onsets take no other mode or input");
     return { lexicon, report, onsets, all, only, input, kind, shape, size };
   }
-  if (steps !== undefined && !lexicon) {
-    throw new Error("--steps requires --lexicon");
-  }
-  if ((kind || shape || size) && (lexicon || !input)) {
-    throw new Error("--kind, --shape and --size go with one English word");
-  }
-  if (!lexicon && !input) {
-    printUsage();
-    throw new Error("Missing input text");
-  }
-  if (only.length > 0 && !lexicon) {
-    throw new Error("--only requires --lexicon");
-  }
-  if (all && !lexicon) {
-    throw new Error("--all requires --lexicon");
-  }
-  if (all && only.length > 0) {
-    throw new Error("--all and --only are mutually exclusive");
-  }
-  if (lexicon && !all && only.length === 0) {
-    printUsage();
-    throw new Error("--lexicon requires --only <row> or --all (re-places the whole lexicon)");
-  }
+  if (steps !== undefined && !lexicon) cli.refuse("--steps requires --lexicon");
+  if ((kind || shape || size) && (lexicon || !input)) cli.refuse("--kind, --shape and --size go with one English word");
+  if (!lexicon && !input) cli.refuse("missing <english> (or --lexicon, --report, --onsets)");
+  if (only.length > 0 && !lexicon) cli.refuse("--only requires --lexicon");
+  if (all && !lexicon) cli.refuse("--all requires --lexicon");
+  if (all && only.length > 0) cli.refuse("--all and --only are mutually exclusive");
+  if (lexicon && !all && only.length === 0) cli.refuse("--lexicon requires --only <row> or --all (re-places the whole lexicon)");
 
   return { lexicon, report, onsets, steps, all, only, input, kind, shape, size };
-}
-
-function printUsage(): void {
-  console.error(`Usage: npm run convert-word -- <english> [--kind KIND [--shape SHAPE] [--size SIZE]]
-       npm run convert-word -- --lexicon (--only LITERAL|EMOJI|ROOT | --all) [--steps N]
-       npm run convert-word -- --report
-       npm run convert-word -- --onsets
-
-<english> alone prints the best three-letter root by English echo. With --kind and --shape (and
---size where the kind takes one) it prints the five-letter root-tails root that word would take
-beside the published lexicon; with
---kind named alone, the place-name root.
---lexicon rewrites the published/overlay/compound CSVs and dumps tmp/state/lexicon-retie-map.json.
-A row keeps its root's length; a new row takes an annealed three-letter root when it is
-overlay-backed (or a marked pronoun), a place-name root when its kind is named, and a root-tails
-five-letter root from its kind and shape otherwise, its middle vowel steered by its size. A
-three-letter row also takes its tail from kind and shape (the first vowel is free).
---only limits --lexicon to matching published rows (repeatable or comma-separated); every other
-root stays put.
---all re-places every five-letter and place-name row, and rewrites three-letter last vowels and
-tail-suffix vowels from kind and shape while keeping the first vowel; --lexicon needs one of
---only or --all. --steps sets the five-letter annealing steps.
---report prints the root-tails report for the published lexicon.
---onsets fills each empty onset cell (the English label's first consonant, from CMU) on a
-five-letter tail row, and lists the cells that differ from CMU; --lexicon fills them on the rows it
-places before placing, and clears them on a row that lands on another length.
-
-Examples:
-  npm run convert-word -- fishing
-  npm run convert-word -- knife --kind tool --shape takes-away --size medium
-  npm run convert-word -- --lexicon --only breaker
-  npm run convert-word -- --lexicon --all`);
 }
 
 function pct(count: number, total: number): string {

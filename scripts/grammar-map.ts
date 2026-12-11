@@ -2,14 +2,10 @@
  * Grammar map: which grammar page owns which topic, generated from the sidebar
  * (`reading-order.ts`) and each page's H3 headings. The page + H3 map groups
  * each band's sittings by unit, with the level review after the units.
- *
- *   npm run grammar-map                 print the AGENTS.md block (dry run)
- *   npm run grammar-map -- --headings   print the page + H3 map instead
- *   npm run grammar-map -- --write      write both: AGENTS.md between its markers, and docs/meta/grammar-map.md
- *   npm run grammar-map -- --check      exit 1 when either is stale
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { defineCli } from "../src/define-cli.mjs";
 import { pageTitle, stageSections } from "../src/page-contracts.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import {
@@ -41,6 +37,20 @@ type BandEntry = { name: string; dir: string; pages: Page[]; groups: Group[] };
 
 /** The heading over a band's level review, which sits after the units and outside them. */
 const REVIEW_GROUP = "Level review";
+
+const cli = defineCli({
+  summary:
+    "Grammar map: which grammar page owns which topic, generated from the sidebar (`reading-order.ts`) and each page's\n" +
+    "H3 headings. With no flag it prints the AGENTS.md block (a dry run); the byte count goes to stderr.",
+  flags: {
+    headings: { type: "boolean", help: "print the page + H3 map instead of the AGENTS.md block" },
+    write: { type: "boolean", help: "write both: AGENTS.md between its markers, and docs/meta/grammar-map.md" },
+    check: { type: "boolean", help: "exit 1 when either is stale" },
+  },
+  exits: { 0: "the block or map printed, or both current or written", 1: "--check found AGENTS.md or the map stale" },
+});
+
+const args = cli.parse(process.argv.slice(2)).flags;
 
 const bands: BandEntry[] = [
   flat("Orientation", lessonPages(orientation).map(toPage)),
@@ -165,17 +175,10 @@ function withBlock(agents: string, block: string): string | undefined {
   return agents.slice(0, start) + block + agents.slice(end + END.length);
 }
 
-const args = new Set(process.argv.slice(2));
-const unknown = [...args].filter((a) => !["--write", "--check", "--headings"].includes(a));
-if (unknown.length) {
-  console.error(`unknown flag(s): ${unknown.join(", ")}`);
-  process.exit(2);
-}
-
 const block = agentsBlock();
 const map = headingMap();
 
-if (args.has("--write") || args.has("--check")) {
+if (args.write || args.check) {
   const agents = readFileSync(AGENTS, "utf8");
   const nextAgents = withBlock(agents, block);
   const stale: string[] = [];
@@ -183,19 +186,19 @@ if (args.has("--write") || args.has("--check")) {
     console.warn(`AGENTS.md has no grammar-map markers; add ${BEGIN} … ${END} where the block belongs.`);
   } else if (nextAgents !== agents) {
     stale.push("AGENTS.md");
-    if (args.has("--write")) writeFileSync(AGENTS, nextAgents);
+    if (args.write) writeFileSync(AGENTS, nextAgents);
   }
   const oldMap = existsSync(MAP) ? readFileSync(MAP, "utf8") : "";
   if (oldMap !== map) {
     stale.push("docs/meta/grammar-map.md");
-    if (args.has("--write")) writeFileSync(MAP, map);
+    if (args.write) writeFileSync(MAP, map);
   }
-  if (args.has("--check") && stale.length) {
+  if (args.check && stale.length) {
     console.error(`grammar map stale: ${stale.join(", ")}. Run npm run grammar-map -- --write.`);
     process.exit(1);
   }
-  if (args.has("--write")) console.log(stale.length ? `wrote ${stale.join(", ")}` : "grammar map up to date");
+  if (args.write) console.log(stale.length ? `wrote ${stale.join(", ")}` : "grammar map up to date");
 } else {
-  console.log(args.has("--headings") ? map : block);
-  console.error(`(${Buffer.byteLength(args.has("--headings") ? map : block)} bytes)`);
+  console.log(args.headings ? map : block);
+  console.error(`(${Buffer.byteLength(args.headings ? map : block)} bytes)`);
 }

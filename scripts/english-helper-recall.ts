@@ -1,18 +1,10 @@
 /**
  * Recall and self-containment of the English helper (free, deterministic). Runs the analyzer
- * and the `--llm-prompt` prompt on English with a reference translation, and checks how much of
+ * and the helper's LLM prompt on English with a reference translation, and checks how much of
  * the reference the helper suggests and how much of it the prompt actually shows.
  *
- * Run: npm run english-helper-recall
- *      npm run english-helper-recall -- --set doc|checkpoint|wild|all   (score only that set; default all)
- *      npm run english-helper-recall -- --json             (print the per-set summary as JSON on stdout)
- *      npm run english-helper-recall -- --check            (fail when a headline metric fell past tolerance)
- *      npm run english-helper-recall -- --write-baseline   (save this run's headline metrics)
- *      npm run english-helper-recall -- --wait             (wait for a running --check or --write-baseline, then exit 0)
- *      npm run english-helper-recall -- --help             (print this comment and exit)
- *
- * `--check` and `--write-baseline` hold the checkout's recall lock (scripts/lib/heavy-lock.mjs), so
- * two of them never overlap and `unit-worktree merge` waits for them; `--wait` takes it shared.
+ * The baseline check and the baseline write hold the checkout's recall lock (scripts/lib/heavy-lock.mjs),
+ * so two of them never overlap and `unit-worktree merge` waits for them; a wait takes it shared.
  *
  * Sets, scored apart:
  *   doc         doc example pairs the translation prompt can show (llm-examples.ts); in-sample,
@@ -38,7 +30,7 @@
  * (coverage.ts). A sentence is self-contained when no word is missing. With several accepted
  * answers, the one with the fewest missing words is scored.
  *
- * Verify (checkpoint only): `--verify` on every accepted answer, where each *check* flag is a false
+ * Verify (checkpoint only): the helper's verify checks on every accepted answer, where each *check* flag is a false
  * alarm (precision: the share of content words with no flag), and on drafts with one planted
  * error each (plant.ts: a word on the other side's ending, an alias on its other side, a grammar
  * row's word with the other ending), where each flag is a catch (recall: the share flagged).
@@ -49,7 +41,7 @@
  * only as a closed row (overlay, stand-in, join, sake…) that some slot's first grammar or overlay
  * row spells. The all-roots top-1 stays in the report.
  *
- * Checkpoint items are also scored on the prompt for their own band (`--stage`, from the page's
+ * Checkpoint items are also scored on the prompt for their own band (the staged prompt, from the page's
  * folder): staged self-contained, guarded on the checkpoint set beside the full-prompt score.
  *
  * Worklist classes found mechanically: missing cue, link without form, pattern read as spelling
@@ -59,18 +51,14 @@
  *
  * Baseline: src/generated/english-helper-baseline.json holds each set's headline metrics, and
  * src/generated/english-helper-baseline-items.json each sentence's share of them, keyed by its
- * English. `--check` compares the sentences both runs have, so a new, moved or deleted item never
+ * English. The check compares the sentences both runs have, so a new, moved or deleted item never
  * moves a guarded number, and fails when a metric is worse on those sentences by more than its
  * tolerance; each metric names the sets it guards (the in-sample doc set guards only root recall
  * anywhere, gap rate and prompt size). Under each metric that moved it lists the sentences that
  * moved it: for *self-contained*, the words now missing, their worklist class, and whether the
  * item's answers were edited since the baseline. Prompt size is a median, compared over all
- * sentences. The check is not part of `npm test`, since doc edits move the numbers. Under
- * `--check` the per-set printout is skipped (the report file holds it): stdout carries only the
- * check's summary, each metric that moved with the first few sentences of each one past
- * tolerance, and a closing line naming the failing metrics; the full check, every sentence
- * included, goes to tmp/logs/english-helper-check.log. With `--json` the summary goes to stderr.
- * `--write-baseline` updates both files for the sets it ran.
+ * sentences. The check is not part of `npm test`, since doc edits move the numbers. Writing the
+ * baseline updates both files for the sets it ran.
  *
  * Writes tmp/out/english-helper-recall.csv (one row per sentence), tmp/out/english-helper-worklist.csv
  * (one row per missing word, and for the wild set per gap and per guess ranked above a grammar
@@ -81,6 +69,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import { analyzeEnglish, patternForm, suggestionLinks, TIERS, type Analysis, type Slot, type Suggestion } from "../src/english-helper/analyze.js";
 import { coverWord, familyRoots, promptShows, treeWords, type Coverage, type PromptShows, type TreeWord } from "../src/english-helper/coverage.js";
@@ -114,22 +103,43 @@ type SetName = (typeof SETS)[number];
 const REFERENCE_SETS: readonly SetName[] = ["doc", "checkpoint"];
 const WILD_TSV = join(REPO_ROOT, "src", "english-helper", "wild.tsv");
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, ""));
-  process.exit(0);
-}
-const json = args.includes("--json");
-const check = args.includes("--check");
-const writeBaseline = args.includes("--write-baseline");
-const wait = args.includes("--wait");
+const cli = defineCli({
+  summary:
+    "Recall and self-containment of the English helper (free, deterministic): runs the analyzer and the helper's LLM\n" +
+    "prompt on English with a reference translation (sets doc, checkpoint and wild), and checks how much of the\n" +
+    "reference the helper suggests and how much of it the prompt shows. Writes tmp/out/english-helper-recall.csv,\n" +
+    "tmp/out/english-helper-worklist.csv and tmp/out/english-helper-report.md.",
+  flags: {
+    set: {
+      type: "string",
+      value: "SET",
+      default: "all",
+      choices: [...SETS, "all"],
+      help: "score only that set",
+    },
+    json: { type: "boolean", help: "print the per-set summary as JSON on stdout (with --check, the check's summary goes to stderr)" },
+    check: {
+      type: "boolean",
+      help:
+        "fail when a headline metric fell past tolerance against the baseline (src/generated/english-helper-baseline*.json),\n" +
+        "on the sentences both runs have. The per-set printout is skipped (the report file holds it): stdout carries only\n" +
+        "the check's summary, each metric that moved with the first few sentences of each one past tolerance, and a closing\n" +
+        "line naming the failing metrics; the full check, every sentence included, goes to tmp/logs/english-helper-check.log.\n" +
+        "Holds the checkout's recall lock",
+    },
+    "write-baseline": { type: "boolean", help: "save this run's headline metrics, and each sentence's share, for the sets it ran. Holds the recall lock" },
+    wait: { type: "boolean", help: "wait for a running --check or --write-baseline (taking the recall lock shared), then exit 0" },
+  },
+  exits: { 0: "the run scored and wrote its files (or --wait waited)", 1: "--check: a headline metric fell past tolerance" },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const json = flags.json;
+const check = flags.check;
+const writeBaseline = flags["write-baseline"];
+const wait = flags.wait;
 if (wait || check || writeBaseline) await holdRecallLock(REPO_ROOT, { shared: wait });
 if (wait) process.exit(0);
-const setArg = args.includes("--set") ? args[args.indexOf("--set") + 1] : "all";
-if (setArg !== "all" && !SETS.includes(setArg as SetName)) {
-  console.error(`--set needs one of ${[...SETS, "all"].join(", ")}`);
-  process.exit(2);
-}
+const setArg = flags.set;
 const sets: readonly SetName[] = setArg === "all" ? SETS : [setArg as SetName];
 
 const tables = loadDefaultTables();

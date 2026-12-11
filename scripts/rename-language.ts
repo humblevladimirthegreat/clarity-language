@@ -1,31 +1,14 @@
 /**
  * Rename the language everywhere: the name is the 👓 root + -n (docs/meta/language-name.md),
  * and `retie-docs` never respells it, so after a retie that moves 👓 this pass catches the name up.
- *
- * Run: npm run rename-language -- [flags]   (without --write, a dry run that lists what --write would change)
- *   --from <old>   the old name (default: the package.json name)
- *   --to <new>     the new name (default: the 👓 root + n)
- *   --write        rewrite the files and `git mv` the paths
- *   --force        go on although the new name already occurs (any run) or the tree is dirty
- *                  (`--write`); after a rename, `--from <old> --force` catches stragglers, such as
- *                  edits merged later
- *   --help, -h     print this comment and exit
- *
- * Every tracked text file: `Ageben` / `ageben` / `AGEBEN` take the same casing of the new name;
- * any other casing is listed for review and left as is. The old root (name minus -n) is respelled
- * only in docs/meta/language-name.md, since elsewhere it may now be another row's root.
- * Tracked paths carrying the name are `git mv`ed, except published grammar pages
- * (Markdown under docs/grammar/ outside .vitepress/), whose slugs must stay
- * name-stable (`purpose.md`, `claritish/learn.md`, `cheat-sheets/to-english.md`).
- * A grammar page whose path still carries the name is a block: rename it first.
- * If a published page were moved, it would get a redirect row; `from` URLs
- * and existing notes are never rewritten, in site-redirects.json or in a page's `movedFrom`.
+ * The casings it rewrites and the paths it moves are in the spec's summary below.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { CLOSED } from "../src/closed-roots.js";
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { movedFromSpan } from "../src/lint/moved-from.js";
 
@@ -41,19 +24,48 @@ function isPublishedGrammarPage(file: string): boolean {
   return file.startsWith(GRAMMAR_PREFIX) && file.endsWith(".md") && !file.includes("/.vitepress/");
 }
 
+const name = (value: string) => /^[a-z]+$/i.test(value) || "a name of letters only";
+
+const cli = defineCli({
+  summary:
+    "Renames the language everywhere; without --write, a dry run that lists what --write would change.\n" +
+    "Every tracked text file: `Ageben` / `ageben` / `AGEBEN` take the same casing of the new name; any other casing is\n" +
+    "listed for review and left as is. The old root (name minus -n) is respelled only in docs/meta/language-name.md,\n" +
+    "since elsewhere it may now be another row's root. Tracked paths carrying the name are `git mv`ed, except published\n" +
+    "grammar pages (Markdown under docs/grammar/ outside .vitepress/), whose slugs must stay name-stable (`purpose.md`,\n" +
+    "`claritish/learn.md`, `cheat-sheets/to-english.md`). A grammar page whose path still carries the name is a block:\n" +
+    "rename it first. If a published page were moved, it would get a redirect row; `from` URLs and existing notes are\n" +
+    "never rewritten, in site-redirects.json or in a page's `movedFrom`.",
+  flags: {
+    from: { type: "string", value: "OLD", check: name, help: "the old name (default: the package.json name)" },
+    to: { type: "string", value: "NEW", check: name, help: "the new name (default: the 👓 root + n)" },
+    write: { type: "boolean", help: "rewrite the files and `git mv` the paths" },
+    force: {
+      type: "boolean",
+      help:
+        "go on although the new name already occurs (any run) or the tree is dirty (--write); after a rename,\n" +
+        "--from OLD --force catches stragglers, such as edits merged later",
+    },
+  },
+  exits: {
+    0: ["the dry run listed the changes", "the rename was written", "the name is already current"],
+    1: [
+      "the new name already occurs (without --force)",
+      "a grammar page slug still carries the language name",
+      "--write on a dirty tree (without --force)",
+      "the default old or new name is not letters only",
+    ],
+  },
+});
+
 function parseArgs(argv: string[]) {
-  const options = { write: false, force: false, from: "", to: "" };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--write") options.write = true;
-    else if (arg === "--force") options.force = true;
-    else if (arg === "--from" || arg === "--to") {
-      const value = argv[++i];
-      if (!value) throw new Error(`${arg} needs a name`);
-      options[arg === "--from" ? "from" : "to"] = value.toLowerCase();
-    } else throw new Error(`Unknown option: ${arg}`);
-  }
-  return options;
+  const { flags } = cli.parse(argv);
+  return {
+    write: flags.write,
+    force: flags.force,
+    from: flags.from?.toLowerCase() ?? "",
+    to: flags.to?.toLowerCase() ?? "",
+  };
 }
 
 const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" });
@@ -68,10 +80,6 @@ function recase(match: string, to: string): string | undefined {
   return undefined;
 }
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*|^ \* ?/gm, ""));
-  process.exit(0);
-}
 const options = parseArgs(process.argv.slice(2));
 const packageName = (JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { name: string }).name;
 const from = options.from || packageName.toLowerCase();
