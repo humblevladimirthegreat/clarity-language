@@ -503,6 +503,10 @@
       "docs/grammar/"
     ]
   },
+  "scripts/lib/jsonl.test.ts": {
+    "hash": "a4cdc277442b",
+    "reads": []
+  },
   "scripts/lib/ledger-probe.test.ts": {
     "hash": "b047bbf7ea2d",
     "reads": []
@@ -2145,6 +2149,10 @@
       "docs/grammar/intermediate/word-reach.md",
       "docs/grammar/introduction.md"
     ]
+  },
+  "src/fs-required.test.ts": {
+    "hash": "5138d9519d02",
+    "reads": []
   },
   "src/game/build.test.ts": {
     "hash": "91e8901faf83",
