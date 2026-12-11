@@ -1952,3 +1952,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /git show HEAD:scripts\/\S+\.test\.ts >/` or `bash /test-times -- --compare/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-074 Size a respelling cluster by where the old form occurs
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `bfa1a340a`, `tips-from_simplify-hooks-relations-landmarks.md` #1
+- **Cause:** in `simplify-hooks-relations-landmarks` a cluster that respelled a landmark was sized from the files it changes, while the old spelling also sat in tests and fixtures across six `src` areas; C3 grew 6.4 times its size, P3 ran calls 96 to 169 at 205k to 272k of context, and P2's C2 overran the same way
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: list every file that holds the old form with one `grep -rlE` before sizing, and make their respell its own cluster when they are not the cluster's own files)
+- **Expected:** about 1.0M weighted tokens per run that respells a form across many files
+- **Watch:** phase owners whose cluster changes a spelling or form: whether they grep for the old form before sizing, and whether the cluster still grows past its plan or tests holding the old form are found late
+- **Harm:** an owner that splits a small respell into its own cluster and phase for no saving, or spends many calls grepping before it edits
+- **Probe:** `phase-owner: report /grew (well )?past its (plan|size)|had not mapped|found late/i`
+- **Status:** trial
+- **Runs:**
