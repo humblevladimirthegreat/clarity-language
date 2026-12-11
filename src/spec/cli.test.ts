@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import { format } from "node:util";
 
+import { cli } from "./cli-args.js";
 import { main } from "./cli.js";
 
 const fixture = join(dirname(fileURLToPath(import.meta.url)), "fixtures", "ir.spec.ab");
@@ -28,7 +29,7 @@ async function run(...args: string[]): Promise<{ status: number; stdout: string;
   process.exitCode = undefined;
   let status: number;
   try {
-    await main(args);
+    await main(args, { env: {}, argv1: "scripts/spec.mjs", err: (text) => void (stderr += text) });
     status = Number(process.exitCode ?? 0);
   } catch (error) {
     if (!(error instanceof Exit)) throw error;
@@ -97,13 +98,13 @@ describe("spec CLI", () => {
     assert.match(html, /ir\.spec\.ab/);
   });
 
-  it("prints the usage and exits 1 on a bad call", async () => {
-    const usage = await run();
-    assert.equal(usage.status, 1);
-    assert.match(usage.stderr, /npm run spec -- prompt FILE/);
-    assert.match(usage.stderr, /npm run spec -- render FILE/);
-    assert.doesNotMatch(usage.stderr, /Coming/);
-    for (const args of [["prompt"], ["render", fixture, fixture], ["render", "--json", fixture], ["check"], ["check", "--bogus", fixture]])
-      assert.equal((await run(...args)).status, 1, args.join(" "));
+  it("lists its four commands in --help and refuses a bad call with exit 2", async () => {
+    const help = cli.help("npm run spec --");
+    for (const command of ["check", "readback", "prompt", "render"]) assert.match(help, new RegExp(`^ +${command} `, "m"));
+    for (const args of [[], ["prompt"], ["render", fixture, fixture], ["render", "--json", fixture], ["check"], ["check", "--bogus", fixture]]) {
+      const { status, stderr } = await run(...args);
+      assert.equal(status, 2, args.join(" "));
+      assert.match(stderr, /^spec( \w+)?: .+ \(see --help\)\n$/, args.join(" "));
+    }
   });
 });

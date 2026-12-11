@@ -1,77 +1,31 @@
 /**
- * Search the docs by English phrase and print the taught Ageben form.
- *
- *   node scripts/find-english.mjs 'anyway'
- *   node scripts/find-english.mjs 'last time' 'late' --stage intermediate
- *   node scripts/find-english.mjs 'should have' --json
- *
- * Indexes example English, per-word glosses, table rows with an Ageben and an
- * English column, and translation practice (src/find/english.ts), plus the
- * English cues of published roots (senses and `english_aliases` synonyms).
- * Hits are grouped by section, best first. The flags are in USAGE below (`--help`).
+ * Search the docs by English phrase and print the taught Ageben form: the English-side index is
+ * src/find/english.ts, the spec is ./cli-args.ts.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 
 import { loadDefaultTables } from "../parse/index.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
 import { loadEnglishEntries } from "../find/entries-cache.js";
 import { listMarkdown } from "../markdown-files.js";
-import { BANDS, type Band } from "../lint/learning-order.js";
-import { collectEnglishEntries, collectRootEntries, ENTRY_KINDS, plainText, searchEnglish, type EntryKind, type SectionHit } from "../find/english.js";
+import type { Band } from "../lint/learning-order.js";
+import { collectEnglishEntries, collectRootEntries, plainText, searchEnglish, type EntryKind, type SectionHit } from "../find/english.js";
+import { cli } from "./cli-args.js";
 
-const USAGE = `usage: find-english.mjs <phrase> [<phrase>…] [flags] [paths…]
-Search the docs by English phrase and print the taught Ageben form, grouped by section, best first.
-  paths…              search these files or folders instead of docs/grammar (the default); the
-                      published roots are searched only with no path
-  --include-examples  add docs/examples to the default docs/grammar
-  --stage BAND        only sections of one stage: ${BANDS.join(", ")}
-  --kind KIND         only one entry kind: ${ENTRY_KINDS.join(", ")} (root: a published root's
-                      senses and english_aliases synonyms)
-  --limit N           sections shown per phrase (default 8)
-  --json              print the hits as JSON
-  --count             print only the number of sections per phrase
-  --help, -h          print this help`;
-
-function usage(message: string): never {
-  console.error(`${message}\n${USAGE}`);
-  process.exit(2);
-}
-
-const phrases: string[] = [];
-const paths: string[] = [];
-let output: "text" | "json" | "count" = "text";
-let stage: Band | undefined;
-let kind: EntryKind | undefined;
-let limit = 8;
-let includeExamples = false;
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(USAGE);
-  process.exit(0);
-}
-for (let i = 0; i < args.length; i++) {
-  const arg = args[i]!;
-  if (arg === "--json") output = "json";
-  else if (arg === "--count") output = "count";
-  else if (arg === "--include-examples") includeExamples = true;
-  else if (arg === "--stage") {
-    const value = args[++i];
-    if (!BANDS.includes(value as Band)) usage(`--stage needs one of ${BANDS.join(", ")}`);
-    stage = value as Band;
-  } else if (arg === "--kind") {
-    const value = args[++i];
-    if (!ENTRY_KINDS.includes(value as EntryKind)) usage(`--kind needs one of ${ENTRY_KINDS.join(", ")}`);
-    kind = value as EntryKind;
-  } else if (arg === "--limit") {
-    limit = Number(args[++i]);
-    if (!Number.isInteger(limit) || limit < 1) usage("--limit needs a positive integer");
-  } else if (arg.startsWith("--")) usage(`unknown flag ${arg}`);
-  else if (existsSync(arg)) paths.push(arg);
-  else phrases.push(arg);
-}
-if (phrases.length === 0) usage("give at least one English phrase");
+const { flags, given, args } = cli.parse(process.argv.slice(2));
+/** The last of `--json` and `--count` wins, as each sets the output. */
+const output: "text" | "json" | "count" = (given.filter((g) => g.name === "json" || g.name === "count").at(-1)?.name as "json" | "count" | undefined) ?? "text";
+const stage = flags.stage as Band | undefined;
+const kind = flags.kind as EntryKind | undefined;
+const limit = Number(flags.limit);
+const includeExamples = flags["include-examples"];
+// A word that names a file or folder, from where the user ran npm, is a path; any other word is a phrase.
+const base = process.env.INIT_CWD || process.cwd();
+const phrases = args.phrase.filter((word) => !existsSync(resolve(base, word)));
+const paths = args.phrase.filter((word) => existsSync(resolve(base, word))).map((word) => resolve(base, word));
+if (phrases.length === 0) cli.refuse("give at least one English phrase");
 
 // The default folders come from the shared cache; explicit paths are read fresh.
 const entries = paths.length
