@@ -37,7 +37,7 @@ English names many things by putting two words together (*peanut butter*, *doorb
 
 
 ### Two roots, one word
-<!-- Agent summary: two roots in one word with `x` between them = one thing: one role letter in front, one ending for the whole word, no ending on the root before `x` (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x` specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`, a reach vowel and a part consonant; only a noun inside its stem takes `x`, before the event: `zwuzodozexowurol veruvol.` = someone who walks dogs runs, `zwozodozexowurol` = a dog walker; the noun's part in the event is open, exact part → a hook or a second sentence); a word that starts with `x` (continues the speech move); mid-word `th` (the second piece is your view: `guwathal`). Cue: `x` ≈ plus. -->
+<!-- Agent summary: two roots in one word with `x` between them = one thing: one role letter in front, one ending for the whole word, on the last root, as in any word of several roots; no ending on the root before `x` (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x` specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`, a reach vowel and a part consonant; only a noun inside its stem takes `x`, before the event: `zwuzodozexowurol veruvol.` = someone who walks dogs runs, `zwozodozexowurol` = a dog walker; the noun's part in the event is open, exact part → a hook or a second sentence); a word that starts with `x` (continues the speech move); mid-word `th` (the second piece is your view: `guwathal`). Cue: `x` ≈ plus. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/compounds.ts)
 row word.family.x | word | allowed
@@ -53,7 +53,7 @@ row word.xFamily.compound | word | allowed
   reject: zuwedalxubudal
 -->
 
-English often names one thing with two words (*peanut butter*), or joins two names with a hyphen. In Ageben you write both roots in one word and put `x` between them. The word still has one [role letter](clause.md) at the front, for its part in the sentence, and one [ending](word-endings.md) at the end, for the whole word. The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`. (cue: `x` ≈ plus: two pieces make one word)
+English often names one thing with two words (*peanut butter*), or joins two names with a hyphen. In Ageben you write both roots in one word and put `x` between them. The word still has one [role letter](clause.md) at the front, for its part in the sentence, and one [ending](word-endings.md) for the whole word: **the ending goes on the last root**, as on any word with more than one root. The root before `x` is written without an ending: `uwedal` *peanut* and `ubudal` *butter* make `uwedaxubudal`. (cue: `x` ≈ plus: two pieces make one word)
 
 > `zuwedaxubudal`
 >
@@ -115,7 +115,7 @@ A [role compound](roles.md#role-compounds) is not built with `x`, but a noun tha
 
 ### Words you look up, not build
 <a id="dictionary-compounds"></a>
-<!-- Agent summary: dictionary word = a word of two full roots listed as one entry: look it up; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology). Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A few entries end in a bare tail in place of a second root and have no join letter (`zebahehal` = bedroom: `ebahe` *bed* + `ha`). A dictionary word exists → prefer it: the entry names the familiar kind; a hand-built `x` word is correct too and says only the literal pairing (`zohexeboral` = a bell on a door); pairing not in the dictionary → join with `x` or use two words. Cue: `m` ≈ meaning. -->
+<!-- Agent summary: dictionary word = a word of two full roots listed as one entry: look it up; role letter + the entry's ending, as on any word (`zoheleboral` = a doorbell). Inside, the left root keeps its own ending, and that ending is the join: `-l` everyday sense (`ohel` + `eboral` → `oheleboral`; `anal` + `ayebel` → `analayebel` = read), `-m` abstract sense (`anam` + `urewel` → `anamurewel` = technology). Last letter = ending of the whole entry. Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`). A few entries end in a bare tail in place of a second root and have no join letter (`zebahehal` = bedroom: `ebahe` *bed* + `ha`). A dictionary word exists → prefer it: the entry names the familiar kind; a hand-built `x` word is correct too and says only the literal pairing (`zohexeboral` = a bell on a door); pairing not in the dictionary → join with `x` or use two words. Dictionary words (join letter, bare tail) are looked up, never built: `x` is the one way to build a compound. Cue: `m` ≈ meaning. -->
 
 English *doorbell*, *raincoat* and *textbook* are each one word made from two. Ageben has each of them as a **dictionary word**, a word of two full roots that the dictionary lists as one entry. You look the word up rather than making it on the spot by putting `x` between *door* and *bell*. In a sentence you add a role letter in front and keep the entry's ending, the same way you do for *dog* or *hammer*.
 
@@ -142,6 +142,8 @@ A few dictionary words end in a bare tail in place of a second root, and those h
 | `…m…` | left root in its [abstract](word-endings.md#abstract-m) sense | same two roots, join `-m` | `m` ≈ meaning |
 
 When the dictionary has the word, prefer it. The entry names the familiar kind, while a word you build with `x` says only the literal pairing: `zohexeboral` is *a bell on a door*, any bell that happens to hang there. That word is correct too, and it's the one to use when the literal pairing is what you mean. If the pairing is not in the dictionary, either join the roots with `x` (`zuwedaxubudal` *peanut butter*) or use two words.
+
+A dictionary word is looked up, never built. Its join letter and its bare tail come with the entry, and you can't use them to make a word of your own, so `x` is the one way to build a compound yourself.
 
 ### One thing or two?
 <a id="compound-vs-separate"></a>
