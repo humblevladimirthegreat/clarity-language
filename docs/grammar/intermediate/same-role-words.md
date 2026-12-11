@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- same-role-words.md
 English *ahead of*, *while*, and *like* can relate two people or two acts that share the rest of one sentence: *Azozon walks ahead of Ahelan*, *walks while singing*, *Azozon, like Ahelan, walks*. Ageben puts one word between the two, and the first section gives the shape all four such words share. *Before* and *after* then put one of the two first, *while* puts them at the same time, and *like* holds one up as the case the other matches.
 
 ### Same-role words {#same-role-words}
-<!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. B, right after the word, keeps A's role letter and is a second member of A's role in the same event. A = the nearest phrase before the word with B's role letter; B a verb → A is the verb before it, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. No role letter, like a hook, but a whole root + ending (four letters or more). Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Ending as on the same-role hooks: `-m` = B may not be the only one, `-l` = B is the whole of it; unsure → `-m`. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. -->
+<!-- Agent summary: same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B. Shares the box of hooks#closed-open: no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event; the ending reads as on that box (`-l` B the whole of it, `-m` maybe more; unsure → `-m`). A = the nearest phrase before the word with B's role letter, even past a phrase of another role; B a verb → A is the verb before it, not the subject. The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead. Tell from a hook by length: a whole root + ending (four letters or more). Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*. Alone as a one-word reply the word is its root's citation (`abal` = *backpack*). A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A. A rules differ (today's rule, not unified): a hook's A is the phrase right before it, and in a chain each later hook applies to the first A (in-clause-hooks#parallel-chains); a same-role word's A is the nearest phrase of B's letter, so in `A WORD₁ B WORD₂ C` the second word's A is B (a line: A to B, B to C). -->
 
 English *Azozon walks ahead of Ahelan* says that two people walk and puts one ahead of the other. For that, Ageben has the **same-role word**: one word between two phrases that play the same role in one sentence (two subjects, two objects, or two verbs). It's a relation word you already know with its role letter dropped, so `habam` *before* becomes `abam`. The part the two phrases share is said once. A [hinge](/dependents#hinges) such as `habam blarl` relates two whole events instead, so the walking would be said twice, once in each sentence.
 
@@ -41,8 +41,8 @@ English *Azozon walks ahead of Ahelan* says that two people walk and puts one ah
 A WORD B
 ```
 
-- **B**, the phrase right after the word, keeps A's role letter. B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too.
-- **A** is the nearest phrase before the word that has B's role letter. When B is a verb, A is the verb before it, not the subject.
+- **B**, the phrase right after the word, keeps A's role letter, as after a [hook between two phrases](/hooks#closed-open). B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too.
+- **A** is the nearest phrase before the word that has B's role letter, even past a phrase of another role. When B is a verb, A is the verb before it, not the subject.
 - The word itself has no role letter, like a hook. You can still tell the two apart by length: a same-role word is a whole root plus an ending, four letters or more, and a hook is two or three letters.
 
 Four relation words have a same-role form. To make one, take the relation word in the **From** column and drop its `h`:
@@ -55,11 +55,13 @@ Four relation words have a same-role form. To make one, take the relation word i
 | `erom` | `erol` | `herom` | *while*, *at the same time as* |
 | `ewem` | `ewel` | `hewem` | *like* |
 
-The ending says whether B is the whole of it, as it does on the [same-role hooks](/hooks#closed-open). `-m` says B may not be the only one (*and maybe others*). `-l` says B is the whole of it. When you're unsure, prefer `-m`.
+The ending says whether B is the whole of it, and reads as it does on a [hook between two phrases](/hooks#closed-open). When you're unsure, prefer `-m`.
 
 A same-role word said on its own, as a one-word reply, is its root's citation: `abal` is *backpack*.
 
 **Related form:** the [same-role hooks](/hooks#including) sit in the same place, between two phrases of one role (`zuvayal am zazozon` *the family, including Azozon*). A hook changes who fills the role. A same-role word keeps both members and says how B relates to A: earlier, later, at the same time, or alike.
+
+The two also find A differently. A hook's A is the phrase right before it, and in a chain `A HOOK₁ B HOOK₂ C` each later hook still applies to A ([parallel chains](/in-clause-hooks#parallel-chains)). A same-role word looks back for the nearest phrase with B's role letter, so in a chain `A WORD₁ B WORD₂ C` the second word's A is B. A chain of hooks therefore adds notes about one A, while a chain of same-role words reads as a line: A relates to B, and B to C.
 
 <!-- Examples of the four words start in the next section: the learning-order check homes each word in its own section, so none can appear here first. -->
 
