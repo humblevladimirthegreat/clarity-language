@@ -16,6 +16,7 @@
  * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { ask, type Match } from "./ask.js";
 import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
 import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
@@ -381,7 +382,8 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   try {
     read = readQuestion(session.log, text, tables, { speaker: session.speaker });
   } catch (error) {
-    return { outcome: "parse", error: error instanceof Error ? error.message : String(error), ...empty };
+    if (!isParseRejection(error)) throw error;
+    return { outcome: "parse", error: error.message, ...empty };
   }
   if (!read.length) return { outcome: "parse", error: "the turn holds no sentence", ...empty };
   const grounded = groundedConditions(read);

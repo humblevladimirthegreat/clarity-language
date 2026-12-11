@@ -10,6 +10,7 @@ import { reportInput } from "../parse/cli-report.js";
 import { promptForPassage } from "../parse/llm-passage.js";
 import type { PromptContext } from "../parse/llm-prompt.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { unknownWordsWith, type UnknownWord } from "../parse/unknown-words.js";
 // Resolved by the bundle build: the three lexicon CSVs and the prompt context as JSON-safe data.
@@ -42,12 +43,14 @@ export function check(input: string): CheckResult {
   try {
     result = parseWithTables(input, tables);
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     return { input, ok: false, error: firstLine(error), unknown: [] };
   }
   const unknown = unknownWordsWith(result, tables);
   try {
     return { input, ok: true, gloss: morphGlossLine(input, tables, { strict: true }), unknown };
   } catch (error) {
+    if (!isParseRejection(error)) throw error;
     return { input, ok: true, error: `no gloss: ${firstLine(error)}`, unknown };
   }
 }
@@ -157,6 +160,7 @@ async function cli(proc: NodeProcess): Promise<void> {
     try {
       proc.stdout.write(translationPrompt(inputs, { loose, ...(examples !== undefined && { examples }) }));
     } catch (error) {
+      if (!isParseRejection(error)) throw error;
       proc.stderr.write(`${firstLine(error)}\n`);
       proc.exitCode = 1;
     }

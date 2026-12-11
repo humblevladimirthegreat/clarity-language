@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import { readActions, type ActionRecord } from "./actions.js";
 import type { CommandLine } from "./cli-args.js";
 import { buildLog, readQuestion, type Log } from "./log.js";
@@ -77,6 +78,7 @@ function viewCase(c: ProbeCase, parties: string[], tables: ClassifyTables, actio
       const question = readQuestion(log, q.text, tables)[0];
       return question ? { q, question } : { q, error: "holds no sentence" };
     } catch (error) {
+      if (!isParseRejection(error)) throw error;
       return { q, error: firstLine(error) };
     }
   });
@@ -84,11 +86,7 @@ function viewCase(c: ProbeCase, parties: string[], tables: ClassifyTables, actio
     const v = partyView(log, party, actions ? { actions } : {});
     const answers = questions.map(({ q, question, error }) => {
       if (!question) return { text: q.text, line: q.line, error: error! };
-      try {
-        return { text: q.text, line: q.line, matches: (askView(question, v, log, { lexicon: tables }) as Marked[]).map(matchJson) };
-      } catch (e) {
-        return { text: q.text, line: q.line, error: firstLine(e) };
-      }
+      return { text: q.text, line: q.line, matches: (askView(question, v, log, { lexicon: tables }) as Marked[]).map(matchJson) };
     });
     result.parties.push({ party, entries: v.entries.map((e) => ({ turn: e.turn, access: e.access, from: e.from, ...(e.reading ? { reading: e.reading.id } : {}) })), questions: answers });
     text.push(`party ${party}`, ...formatView(v, log));

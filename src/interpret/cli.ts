@@ -6,6 +6,7 @@ import { basename } from "node:path";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/index.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
+import { isParseRejection } from "../parse/try-parse.js";
 import type { LexWord } from "../parse/types.js";
 import { ask, type Match } from "./ask.js";
 import { cli, type CommandLine } from "./cli-args.js";
@@ -243,7 +244,8 @@ const glossOf = (text: string, tables: ClassifyTables): string => {
   try {
     return morphGlossLine(text, tables, { strict: true });
   } catch (error) {
-    return `no gloss: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`;
+    if (!isParseRejection(error)) throw error;
+    return `no gloss: ${error.message.split("\n")[0]}`;
   }
 };
 
@@ -553,8 +555,9 @@ export async function main(raw: string[] = process.argv.slice(2)): Promise<void>
     try {
       return { input, readings: readText(input, tables), error: undefined };
     } catch (error) {
+      if (!isParseRejection(error)) throw error;
       failed = true;
-      return { input, readings: undefined, error: error instanceof Error ? error.message : String(error) };
+      return { input, readings: undefined, error: error.message };
     }
   });
   if (json) {

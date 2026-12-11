@@ -72,6 +72,15 @@ describe("log", () => {
     assert.equal(appendTurn(log, { speaker: "A", at: 3, text: "  " }, tables).rejected.length, 1);
   });
 
+  it("a parse that fails through a bug throws instead of rejecting the turn", () => {
+    const broken = new Proxy(tables, {
+      get() {
+        throw new TypeError("stub tables");
+      },
+    });
+    assert.throws(() => appendTurn(buildLog(TURNS, tables), { speaker: "A", at: 2, text: "zzz qq." }, broken), TypeError);
+  });
+
   it("a host window reads only the last turns; earlier turns keep their text", () => {
     const log = buildLog([...TURNS, { speaker: "A", at: 2, text: spell("z-Ahelan | v-sing") }], tables, { window: 1 });
     assert.deepEqual(
