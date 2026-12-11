@@ -5,12 +5,12 @@
  * JSON array: the runner UI runs it so in a child process, which keeps its git calls off the server's event loop. Each check reads git and files only through its deps, so a test builds its fixture from fakes.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { BacklogRecords, BacklogSubject, Command } from "./backlog-commands.ts";
 import { hasAnswer } from "./backlog-decisions.ts";
-import type { Cloud, StoryRecord } from "./backlog-record.ts";
+import type { Cloud, Interactive, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { readSnapshotEvents, type SnapshotGit } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
@@ -18,6 +18,7 @@ import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, ru
 import { remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { git, gitInput, type GitRun } from "./git-run.ts";
 import { parkOf } from "./run-queue-life.ts";
+import { activityText, CLAIMED, claimActivity, type ClaimReadOptions, isStale } from "./run-story-claim.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
@@ -27,10 +28,11 @@ import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.t
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
  * worktree or branch (and the branch with the one epic folder), a journal entry with git, a park's answers with its file's **User decision** lines, a
- * story in the cloud with its branch on `origin` or with its watcher, the store with its backup, and each merge driver
- * `.gitattributes` names with git's config.
+ * story in the cloud with its branch on `origin` or with its watcher, a story claimed by an interactive session with its
+ * worktree, its branch and its sessions' activity, the store with its backup, and each merge driver `.gitattributes`
+ * names with git's config.
  */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "backup" | "merge-driver";
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "claim" | "backup" | "merge-driver";
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
@@ -43,8 +45,9 @@ export type DoctorLine = { check: DoctorCheck; subject: string; problem: string;
 /**
  * What the doctor reads: git (trimmed stdout), whether a path exists, a file's text (null when it cannot be read), the
  * store's records, the watchers alive, whether a story's landing is under way, the step a live runner's lock names for
- * a story (null with no live runner or no step), the store's last event number (0 with none), and the backup's last
- * event number (0 with no event, null when the clone has no snapshot).
+ * a story (null with no live runner or no step), the store's last event number (0 with none), the backup's last
+ * event number (0 with no event, null when the clone has no snapshot), and the clock and transcripts' root folder a
+ * claim's activity is read with (`claims`, the real ones when not given).
  */
 export type DoctorDeps = {
   git: GitRun;
@@ -56,6 +59,7 @@ export type DoctorDeps = {
   runnerStep: (id: string) => RunStep | null;
   lastEvent: () => number;
   backedEvent: () => number | null;
+  claims: Omit<ClaimReadOptions, "git">;
 };
 
 /** The steps of a story's end that come before its merge commit. */
@@ -284,6 +288,38 @@ function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<stri
   return out;
 }
 
+/** The main checkout of the clone `ctx.root` is in, read from git's common folder; `ctx.root` itself when git cannot say. */
+function mainRoot(ctx: Ctx): string {
+  const r = ctx.deps.git(ctx.root, "rev-parse", "--path-format=absolute", "--git-common-dir");
+  return r.ok && r.out ? dirname(r.out) : ctx.root;
+}
+
+/**
+ * A story claimed by an interactive session against its worktree (`claim.worktree`, under the main checkout) and its
+ * branch `run/<id>`, a stop when either is missing, until its landing has merged, past which both may be gone; and
+ * against its sessions' transcripts, a note when the claim is stale (no activity for `STALE_MS`).
+ */
+function claimRun(ctx: Ctx, id: string, claim: Interactive): DoctorLine[] {
+  const out: DoctorLine[] = [];
+  const main = mainRoot(ctx);
+  const branch = runBranch(id);
+  const release = `npm run run-story -- ${id} --release`;
+  if (claim.landing === undefined) {
+    const hasWorktree = ctx.deps.exists(join(main, claim.worktree));
+    if (branchTip(ctx, id) === null) {
+      const fix = hasWorktree ? `git -C ${claim.worktree} switch -c ${branch}` : `git branch ${branch} <commit> (the claim's last commit, from \`git reflog\`), or ${release}`;
+      out.push({ check: "branch", subject: id, problem: `${id} is ${CLAIMED}, and there is no branch ${branch}`, fix, severity: "stop" });
+    }
+    if (!hasWorktree) out.push({ check: "worktree", subject: id, problem: `${id} is ${CLAIMED}, and its worktree ${claim.worktree} is missing`, fix: `git worktree add ${claim.worktree} ${branch}`, severity: "stop" });
+  }
+  const now = ctx.deps.claims.now ?? new Date();
+  const active = claimActivity(main, claim.sessions, ctx.deps.claims.projects);
+  if (isStale(claim.claimed, active, now)) {
+    out.push({ check: "claim", subject: id, problem: `${id} is ${CLAIMED} since ${claim.claimed}, and its sessions are stale (${activityText({ active, stale: true }, now)})`, fix: `resume one of its sessions (${claim.sessions.join(", ")}), or ${release}`, severity: "note" });
+  }
+  return out;
+}
+
 /** The store's last event against the backup's: a note when the backup is missing, behind or ahead. */
 function backupDistance(ctx: Ctx): DoctorLine[] {
   const line = (problem: string, fix: string, behind?: number): DoctorLine[] => [{ check: "backup", subject: "store", problem, fix, severity: "note", ...(behind === undefined ? {} : { behind }) }];
@@ -343,6 +379,7 @@ export function doctorDeps(root: Checkout): DoctorDeps {
     runnerStep: (id) => (isRunning(root).running ? (readLock(root)?.steps?.[id] ?? null) : null),
     lastEvent: () => storeFor(root).events().at(-1)?.seq ?? 0,
     backedEvent: () => backedEvent(root),
+    claims: {},
   };
 }
 
@@ -367,6 +404,11 @@ export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLi
     // A story in the cloud has its run there, with no worktree or branch here.
     if (record.cloud) {
       out.push(...cloudRun(ctx, id, record.cloud, watching));
+      continue;
+    }
+    // A claimed story has its run in its session's worktree, which owns its lifecycle and its landing.
+    if (record.interactive) {
+      out.push(...claimRun(ctx, id, record.interactive));
       continue;
     }
     out.push(...underWay(ctx, id, record));

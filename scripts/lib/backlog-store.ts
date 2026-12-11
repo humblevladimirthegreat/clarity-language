@@ -1,6 +1,7 @@
 /**
  * The backlog's store: one SQLite database of records and the commands that changed them. This is the only file
- * under `scripts/` that imports `node:sqlite` or holds SQL. It knows nothing of stories: a record is JSON it hands
+ * under `scripts/` that opens the store for writing; the run-queue hook (`scripts/hooks/deny-run-queue.mjs`) only
+ * reads a claim, read-only. It knows nothing of stories: a record is JSON it hands
  * to the caller's rules, which parse what is read and decide what a command changes. Every command is one
  * transaction and one event, so the records and the event log never disagree.
  */

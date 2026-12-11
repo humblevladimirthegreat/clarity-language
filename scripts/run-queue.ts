@@ -10,7 +10,9 @@
 //        sets the file's `stories` to 0; `after-story` lowers it to the stories under way; `after-story <id>` writes
 //        `stopAfter` (whether or not the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
-//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
+//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits;
+//        after the cloud block, a **Here** block: each claim's story, its sessions, when it was claimed, its last
+//        activity (or `stale`), its branch's tip, and `forced` and `stop` when set
 //      npm run run-queue -- --help (-h)   print this and exit
 //   --resume   clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then
 //              take up each parked story whose decisions are all answered, before asking `next` again (a story parked

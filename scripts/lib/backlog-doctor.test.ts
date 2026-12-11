@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
-import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
+import type { Cloud, EpicRecord, Interactive, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import type { GitResult } from "./git-run.ts";
@@ -49,6 +51,8 @@ type World = {
   /** The store's last event, and the backup's (null with no backup). */
   last: number;
   backed: number | null;
+  /** More paths that exist, under the root (a claim's worktree). */
+  paths?: string[];
 };
 
 /** The doctor's deps reading `w`: its paths exist, and git answers `rev-parse` of a branch and `merge-base --is-ancestor`. */
@@ -65,7 +69,9 @@ function depsOf(w: World): DoctorDeps {
     texts.set(join(ROOT, EPICS_DIR, name), text);
   }
   for (const id of w.worktrees) paths.add(worktreePath(id, ROOT));
+  for (const rel of w.paths ?? []) paths.add(join(ROOT, rel));
   const git = (_cwd: string, ...args: string[]): GitResult => {
+    if (args[0] === "rev-parse" && args.at(-1) === "--git-common-dir") return { ok: true, out: join(ROOT, ".git") };
     if (args[0] === "rev-parse") {
       const id = /^refs\/heads\/run\/(.+)\^\{commit\}$/.exec(args.at(-1)!)?.[1];
       const tip = id === undefined ? undefined : w.branches[id];
@@ -90,6 +96,7 @@ function depsOf(w: World): DoctorDeps {
     runnerStep: (id) => w.steps[id] ?? null,
     lastEvent: () => w.last,
     backedEvent: () => w.backed,
+    claims: {},
   };
 }
 
@@ -140,6 +147,23 @@ function decisionsText(answers: Record<number, string> = {}): string {
 
 /** A record in the cloud, fired, with `more` on its cloud part. */
 const inCloud = (more: Partial<Cloud> = {}): Partial<StoryRecord> => ({ cloud: { session: "s1", url: "https://cloud/s1", fired: "2026-12-01T10:00:00Z", ...more } });
+
+/** A record claimed by an interactive session, with `more` on its claim: session `s-<id>`, worktree `.claude/worktrees/<id>`. */
+const claimed = (id: string, more: Partial<Interactive> = {}): Partial<StoryRecord> => ({ interactive: { sessions: [`s-${id}`], claimed: "2026-12-11T00:00:00Z", reading: null, worktree: `.claude/worktrees/${id}`, ...more } });
+
+/** A transcripts' root folder holding ROOT's project folder, with session `session`'s transcript last modified at each `at`. */
+function projectsWith(transcripts: Record<string, string>): string {
+  const projects = mkdtempSync(join(tmpdir(), "doctor-projects-"));
+  after(() => rmSync(projects, { recursive: true, force: true }));
+  const dir = join(projects, ROOT.replace(/[^A-Za-z0-9]/g, "-"));
+  mkdirSync(dir);
+  for (const [session, at] of Object.entries(transcripts)) {
+    const file = join(dir, `${session}.jsonl`);
+    writeFileSync(file, "{}\n");
+    utimesSync(file, new Date(at), new Date(at));
+  }
+  return projects;
+}
 
 describe("backlog doctor", () => {
   it("finds nothing on a clean backlog", () => {
@@ -204,6 +228,49 @@ describe("backlog doctor", () => {
       ],
     );
     assert.match(lines[0]!.problem, /run\/ahead on origin is at c-new, past the copied c-old/);
+  });
+
+  it("stops on a claim whose worktree or branch is missing, until its landing has merged", () => {
+    const w = clean();
+    const ids = ["here1", "nowt", "nobr", "neither", "landed"];
+    Object.assign(w.stories, Object.fromEntries(ids.map((id) => [id, rec(running(), id === "landed" ? claimed(id, { landing: "merged" }) : claimed(id))])));
+    for (const id of ids) w.files[id] = "open";
+    w.paths = ["here1", "nobr"].map((id) => `.claude/worktrees/${id}`);
+    Object.assign(w.branches, { here1: "t-here1", nowt: "t-nowt" });
+    const projects = projectsWith(Object.fromEntries(ids.map((id) => [`s-${id}`, "2026-12-11T01:00:00Z"])));
+    const lines = doctor(ROOT, { ...depsOf(w), claims: { now: new Date("2026-12-11T02:00:00Z"), projects } });
+    assert.deepEqual(
+      lines.map((l) => [l.check, l.subject, l.severity, l.fix]),
+      [
+        ["branch", "neither", "stop", "git branch run/neither <commit> (the claim's last commit, from `git reflog`), or npm run run-story -- neither --release"],
+        ["worktree", "neither", "stop", "git worktree add .claude/worktrees/neither run/neither"],
+        ["branch", "nobr", "stop", "git -C .claude/worktrees/nobr switch -c run/nobr"],
+        ["worktree", "nowt", "stop", "git worktree add .claude/worktrees/nowt run/nowt"],
+      ],
+    );
+    assert.match(lines[2]!.problem, /nobr is claimed by an interactive session, and there is no branch run\/nobr/);
+  });
+
+  it("notes a claim with no transcript activity past STALE_MS, by the clock it is given", () => {
+    const w = clean();
+    const ids = ["fresh", "edge", "idle", "silent", "young"];
+    Object.assign(w.stories, Object.fromEntries(ids.map((id) => [id, rec(running(), claimed(id, id === "young" ? { claimed: "2026-12-11T05:00:00Z" } : {}))])));
+    for (const id of ids) w.files[id] = "open";
+    w.paths = ids.map((id) => `.claude/worktrees/${id}`);
+    Object.assign(w.branches, Object.fromEntries(ids.map((id) => [id, `t-${id}`])));
+    // At 10:00, `edge` was last active 6 h before to the minute, `idle` a minute earlier; `silent` has no transcript since its claim at 00:00.
+    const projects = projectsWith({ "s-fresh": "2026-12-11T09:00:00Z", "s-edge": "2026-12-11T04:00:00Z", "s-idle": "2026-12-11T03:59:00Z" });
+    const lines = doctor(ROOT, { ...depsOf(w), claims: { now: new Date("2026-12-11T10:00:00Z"), projects } });
+    assert.deepEqual(
+      lines.map((l) => [l.check, l.subject, l.severity]),
+      [
+        ["claim", "idle", "note"],
+        ["claim", "silent", "note"],
+      ],
+    );
+    assert.match(lines[0]!.problem, /idle is claimed by an interactive session since 2026-12-11T00:00:00Z, and its sessions are stale \(active 6 h ago, stale\)/);
+    assert.match(lines[1]!.problem, /\(no activity seen, stale\)/);
+    assert.equal(lines[1]!.fix, "resume one of its sessions (s-silent), or npm run run-story -- silent --release");
   });
 
   it("notes the backup's distance from the store", () => {
