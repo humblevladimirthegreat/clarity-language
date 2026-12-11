@@ -60,7 +60,7 @@ export const grammar = {
         { anchor: "topic.md#topic", quote: "A conversation that opens with the first sentence still has no topic after it." },
         { anchor: "topic.md#topic", quote: "The middle sentence has no topic." },
         { anchor: "topic.md#topic", quote: "Every return is explicit: only one topic is held at a time, so ending a side topic or a new frame doesn't bring the old one back." },
-        { anchor: "topic.md#topic-return", quote: "A return that resumes a [sentence linker](sentence-linkers.md#sentence-linkers) (`xahor` after `xahom`) is only that linker again, and sets no topic." },
+        { anchor: "topic.md#topic-return", quote: "On a linker's stem, `-r` is an ordinary resume of the latest earlier [sentence linker](sentence-linkers.md#sentence-linkers) with that stem (`xahor` after `xahom`) and sets no topic; the topic return is its fallback when there is no such linker." },
         { anchor: "topic.md#topic-return", quote: "A return makes no claim by itself, but it does set the topic, so leaving it out changes who `zalen` is, or leaves `zalen` with no topic, which is not a sentence." },
         { anchor: "topic.md#topic-return", quote: "In the next run no topic is set before the return, so without `xazozor` the `zalen` would have none:" },
       ],
