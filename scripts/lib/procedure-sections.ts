@@ -75,6 +75,8 @@ export type SelectionError = { error: string; valid: string[] };
 export type LeftOut = { heading: string; id: string; tokens: number };
 
 const ANCHOR_LINE = /^<a id=["']([^"']+)["']\s*\/?>(?:<\/a>)?\s*$/;
+/** A heading's pinned `{#id}` suffix, the id the page publishes in place of the slug. */
+const PINNED_ID = /\s*\{#([^}]+)\}\s*$/;
 const WHEN_COMMENT = /<!--\s*when:/;
 const TAG_LINE = /^<!--\s*when:((?:(?!-->).)*)-->\s*$/;
 const PLACE = "a `when:` tag goes directly under a heading of level 2 or deeper, or under that heading's one `<a id>` line";
@@ -161,8 +163,10 @@ export function parsePage(file: string, text: string): ProcedurePage {
     const end = k + 1 < body.length ? body[k + 1]!.start - 1 : lines.length;
     const anchor = head.start < end ? ANCHOR_LINE.exec(lines[head.start]!) : null;
     while (open.length > 0 && sections[open.at(-1)!]!.level >= head.level) open.pop();
-    const heading = headingText(head.title);
-    sections.push({ heading, level: head.level, id: anchor ? anchor[1]! : githubSlug(heading), start: head.start, end, parent: open.at(-1) ?? null, tag: null, effective: null, tokens: 0 });
+    const heading = headingText(head.title.replace(PINNED_ID, ""));
+    const pinned = PINNED_ID.exec(lines[head.start - 1]!);
+    const id = pinned ? pinned[1]! : anchor ? anchor[1]! : githubSlug(heading);
+    sections.push({ heading, level: head.level, id, start: head.start, end, parent: open.at(-1) ?? null, tag: null, effective: null, tokens: 0 });
     open.push(k);
     const slot = head.start + (anchor ? 2 : 1);
     if (head.level >= 2 && slot <= end) slots.set(slot, k);
@@ -240,9 +244,11 @@ export const isSelectionError = (result: Selection | SelectionError): result is 
 /**
  * What the tasks load: the core (the lead without its task table, and every section with no tag of its own or of an
  * ancestor) and the sections whose tag names one of the tasks, in page order. A task the task table does not declare
- * is an error that lists the declared names.
+ * is an error that lists the declared names. With `core: false` it loads the tagged sections alone, so the core's
+ * sections show as left out (for a later call of a page whose core an earlier call printed).
  */
-export function selectTasks(page: ProcedurePage, tasks: readonly string[]): Selection | SelectionError {
+export function selectTasks(page: ProcedurePage, tasks: readonly string[], options: { core?: boolean } = {}): Selection | SelectionError {
+  const core = options.core ?? true;
   const declared = page.tasks.map((row) => row.name);
   const unknown = tasks.filter((task) => !declared.includes(task));
   if (unknown.length > 0) {
@@ -250,10 +256,10 @@ export function selectTasks(page: ProcedurePage, tasks: readonly string[]): Sele
     return { error: `${page.file}: unknown task ${unknown.join(", ")}; ${names}`, valid: declared };
   }
   const keep = page.lines.map(() => false);
-  mark(keep, 0, page.leadEnd);
+  if (core) mark(keep, 0, page.leadEnd);
   if (page.taskTable) mark(keep, page.taskTable.start - 1, page.taskTable.end, false);
   for (const s of page.sections) {
-    if (s.effective === null || s.effective.task.some((task) => tasks.includes(task))) mark(keep, s.start - 1, s.end);
+    if (s.effective === null ? core : s.effective.task.some((task) => tasks.includes(task))) mark(keep, s.start - 1, s.end);
   }
   return select(page, keep);
 }

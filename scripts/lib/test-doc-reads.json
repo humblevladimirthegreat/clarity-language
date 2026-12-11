@@ -1068,7 +1068,7 @@
     "reads": []
   },
   "scripts/lib/procedure-sections.test.ts": {
-    "hash": "121bac22bdb7",
+    "hash": "1abc8d171d3c",
     "reads": []
   },
   "scripts/lib/push-main.test.ts": {
@@ -1601,7 +1601,7 @@
     "reads": []
   },
   "scripts/procedure.test.ts": {
-    "hash": "777f62404710",
+    "hash": "5b837fc40a13",
     "reads": []
   },
   "scripts/realizer-tables.test.ts": {
