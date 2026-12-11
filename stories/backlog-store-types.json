@@ -31,6 +31,12 @@
         "phase": "5",
         "units": 0,
         "usd": 7.25
+      },
+      {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 0.9
       }
     ],
     "finished": [
@@ -38,9 +44,9 @@
       "2",
       "3",
       "4",
-      "5"
+      "5",
+      "6"
     ],
-    "phase": "6",
     "phases": [
       "1",
       "2",
@@ -49,7 +55,10 @@
       "5",
       "6"
     ],
-    "rest": false,
+    "reloadOwed": {
+      "at": "2026-12-11T12:38:48.913Z",
+      "why": "story flag; store version 6 above the runner's 5; the merge changed scripts/backlog.ts, scripts/conduct.ts, scripts/lib/backlog-commands.ts, scripts/lib/backlog-decide.ts, scripts/lib/backlog-doctor.ts, and 48 more"
+    },
     "sessions": [
       "0daa4efa-1c8a-44fd-8fd3-f1ff634ed7b9",
       "5156ba52-682e-4c6d-aca5-c13851806931",
@@ -58,7 +67,9 @@
       "54d35adf-394d-446e-825c-d8306674552a",
       "46d35ffb-ec58-43b5-a409-2e29270c70a9",
       "baab8390-6604-42bf-ab23-0d57423611a0",
-      "ecd0cd2b-402f-4ce2-b5a1-40a1a6a9618d"
+      "ecd0cd2b-402f-4ce2-b5a1-40a1a6a9618d",
+      "7acc6fd6-ddf3-46d4-be0c-459bb61bf1e9",
+      "b7dff848-6c59-42a3-b403-b0d9f43af4f9"
     ],
     "spent": [
       {
@@ -182,9 +193,90 @@
         "id": "runner-9",
         "step": "rebase before phase 6",
         "usd": 0.17
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-10",
+        "model": "opus",
+        "step": "phase 6",
+        "usd": 0.9
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "id": "runner-11",
+        "step": "retro",
+        "usd": 3.11
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-12",
+        "step": "optimize",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-13",
+        "step": "rebase",
+        "usd": 0.15
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-14",
+        "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "id": "runner-15",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
+    "stops": 2,
     "takenUp": "2026-12-11T01:52:19.666Z"
   },
   "priority": {

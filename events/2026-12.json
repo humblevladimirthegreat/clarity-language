@@ -4616,5 +4616,492 @@
       "id": "cli-spec-bundled",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T04:36:09.854Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "phase-started",
+      "session": "7acc6fd6-ddf3-46d4-be0c-459bb61bf1e9"
+    },
+    "seq": 259,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:36:11.910Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 0.9
+      },
+      "finished": "6",
+      "id": "backlog-store-types",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "model": "opus",
+        "step": "phase 6",
+        "usd": 0.9
+      }
+    },
+    "seq": 260,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:36:12.020Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "finishing"
+    },
+    "seq": 261,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:36:12.049Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T04:36:12.046Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "retro",
+      "tip": "f351f2a062fc87de0418cdd5116a58b520af54c3"
+    },
+    "seq": 262,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:45:13.891Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 3.11
+      }
+    },
+    "seq": 263,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:45:13.911Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T04:45:13.908Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "optimize",
+      "tip": "82beba7a49438e6fa78679fd6e16ecbd3a1fea0a"
+    },
+    "seq": 264,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:49:03.110Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 265,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:49:03.129Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T04:49:03.125Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "rebase",
+      "tip": "1617af031ffeb23f90866781e9538dcc4c304692"
+    },
+    "seq": 266,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:49:03.246Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T04:49:03.243Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "rebase",
+      "tip": "db9a6d822fb254adab915564226ead1644ca8260"
+    },
+    "seq": 267,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:50:25.890Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "session-added",
+      "session": "b7dff848-6c59-42a3-b403-b0d9f43af4f9"
+    },
+    "seq": 268,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:50:25.915Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T04:50:25.912Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "verify",
+      "tip": "5e437b59f7c48a76f5f98384f246689c9f01a1a4"
+    },
+    "seq": 269,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:50:36.636Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "rebase",
+        "usd": 0.15
+      }
+    },
+    "seq": 270,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T04:50:36.644Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "stopped",
+      "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree"
+    },
+    "seq": 271,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:32:44.873Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "stop-cleared"
+    },
+    "seq": 272,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:32:47.354Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:32:47.351Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "verify",
+      "tip": "68d53aa4220cca1779622036546cfcde6ff45555"
+    },
+    "seq": 273,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:35:07.214Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 274,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:35:07.224Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "stopped",
+      "reason": "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree"
+    },
+    "seq": 275,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:36:45.991Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "stop-cleared"
+    },
+    "seq": 276,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:36:47.834Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:36:47.832Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "verify",
+      "tip": "68fbc7205800038e0e07d5f6ab74463b9527d282"
+    },
+    "seq": 277,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:00.299Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-cli-and-store-fixes",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 278,
+    "subject": {
+      "id": "backlog-cli-and-store-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:05.705Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "meta-doc-pages-agree",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 279,
+    "subject": {
+      "id": "meta-doc-pages-agree",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:48.732Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 49
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 280,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:48.759Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:38:48.754Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "3dd4c0b0231ca52a93f4d633f9b075eef9ca7d85",
+      "step": "merge",
+      "tip": "68fbc7205800038e0e07d5f6ab74463b9527d282"
+    },
+    "seq": 281,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:48.916Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:38:48.913Z",
+      "id": "backlog-store-types",
+      "kind": "reload-owed",
+      "why": "story flag; store version 6 above the runner's 5; the merge changed scripts/backlog.ts, scripts/conduct.ts, scripts/lib/backlog-commands.ts, scripts/lib/backlog-decide.ts, scripts/lib/backlog-doctor.ts, and 48 more"
+    },
+    "seq": 282,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:48.933Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:38:48.929Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "8fded45a1dd7be00a34ec44de1c9c9aa9d8f4711",
+      "step": "fold",
+      "tip": "68fbc7205800038e0e07d5f6ab74463b9527d282"
+    },
+    "seq": 283,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:50.793Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T12:38:50.790Z",
+      "id": "backlog-store-types",
+      "kind": "step-begun",
+      "main": "8fded45a1dd7be00a34ec44de1c9c9aa9d8f4711",
+      "step": "cleanup",
+      "tip": "68fbc7205800038e0e07d5f6ab74463b9527d282"
+    },
+    "seq": 284,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T12:38:51.005Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "done"
+    },
+    "seq": 285,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
   }
 ]
