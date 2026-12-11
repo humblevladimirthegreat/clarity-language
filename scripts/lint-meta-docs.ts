@@ -21,7 +21,7 @@ import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from
 import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
 import { IDENTIFIER_ALLOW, identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
-import { loadPaths, PATHS_ALLOW, pathFindings } from "./lib/meta-docs-paths.ts";
+import { clonePaths, loadPaths, PATHS_ALLOW, pathFindings } from "./lib/meta-docs-paths.ts";
 import { loadEpics, RETIRED_TERMS, scanRetired } from "./lib/meta-docs-retired.ts";
 import {
   type AgentCaps,
@@ -137,7 +137,7 @@ function allowLists(ctx: LintContext): AllowList[] {
   const retired = retiredScan(ctx).used;
   const exempts = RETIRED_TERMS.flatMap((term) => term.exempt.map((e) => ({ span: String(term.term), file: e.file, exempt: e })));
   return [
-    { name: "PATHS_ALLOW", module: "scripts/lib/meta-docs-paths.ts", entries: PATHS_ALLOW, used: usedBy(pathFindings(pages, pathsEnv(root), [])) },
+    { name: "PATHS_ALLOW", module: "scripts/lib/meta-docs-paths.ts", entries: PATHS_ALLOW, used: usedBy(pathFindings(pages, clonePaths(pathsEnv(root), trackedOf(ctx)), [])) },
     {
       name: "COMMANDS_ALLOW",
       module: "scripts/lib/meta-docs-commands.ts",

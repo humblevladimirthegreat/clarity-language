@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { hasPlaceholder, loadPaths, pathFindings, PATHS_ALLOW, scanPaths, tokenPath, type PathsEnv } from "./meta-docs-paths.ts";
+import { clonePaths, hasPlaceholder, loadPaths, pathFindings, PATHS_ALLOW, scanPaths, tokenPath, type PathsEnv } from "./meta-docs-paths.ts";
 
 const FILES: Record<string, string> = {
   "AGENTS.md": "# Agents\n\n## Layout\n",
@@ -160,6 +160,13 @@ describe("loadPaths", () => {
     assert.ok(real.exists("scripts/lib/meta-docs-paths.ts") && real.exists("scripts/lib") && !real.exists("scripts/lib/no-such-file.ts"));
     assert.match(real.read("AGENTS.md") ?? "", /Ageben/);
     assert.equal(real.read("docs/meta/no-such-page.md"), undefined);
+  });
+  it("sees a fresh clone with clonePaths: a tracked file and its folders, never an untracked folder on disk", () => {
+    const clone = clonePaths(loadPaths(), ["scripts/lib/meta-docs-paths.ts", "AGENTS.md"]);
+    assert.ok(clone.exists("scripts/lib/meta-docs-paths.ts") && clone.exists("scripts/lib/") && clone.exists("scripts"));
+    assert.ok(!clone.exists("scripts/lib/meta-docs-tasks.ts") && !clone.exists("scripts/li") && !clone.exists("node_modules"));
+    assert.match(clone.read("AGENTS.md") ?? "", /Ageben/);
+    assert.equal(clone.read("docs/meta/meta-docs.md"), undefined);
   });
   it("gives every allowlist entry a reason", () => {
     for (const entry of PATHS_ALLOW) assert.ok(entry.why.length > 20, entry.span);

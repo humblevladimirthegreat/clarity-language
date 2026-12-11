@@ -224,6 +224,20 @@ function repoPath(file: string): string {
   return relative(REPO_ROOT, file).split(sep).join("/");
 }
 
+/**
+ * `env` as a fresh clone sees it: a path exists only when git tracks it, or tracks a file under it, so a folder made at
+ * run time (a run worktree) or an ignored file counts as missing. `allow-unused` judges `PATHS_ALLOW` by it, so an
+ * entry needed in a fresh clone is never called unused because the folder sits on this machine.
+ */
+export function clonePaths(env: PathsEnv, tracked: readonly string[]): PathsEnv {
+  const present = new Set<string>();
+  for (const file of tracked) {
+    present.add(file);
+    for (let at = file.lastIndexOf("/"); at > 0; at = file.lastIndexOf("/", at - 1)) present.add(file.slice(0, at));
+  }
+  return { exists: (path) => present.has(path.replace(/\/$/, "")), read: (path) => (present.has(path) ? env.read(path) : undefined) };
+}
+
 /** The real file system under `root` as the rule's environment. */
 export function loadPaths(root: string = REPO_ROOT): PathsEnv {
   const text = new Map<string, string | undefined>();
