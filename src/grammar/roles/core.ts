@@ -294,6 +294,8 @@ export const grammar = {
       { anchor: "viewpoint.md#endings-and-resume", quote: "A bare direction word has no anchor, so it still takes its ending on the direction itself: `gewuhol` *west*, `gabuhol` *up*.", why: "says what the ending reads on a bare direction word; no form is ruled out" },
     ],
     pending: [
+      { anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has one of these vowels, at the front, right after `w`.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
+      { anchor: "roles.md#one-time-or-a-practice", quote: "There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
       { anchor: "roles.md#role-compounds", quote: "It is never one piece of another compound.", why: "the engine reads an inner `w` + vowel + part as part of the stem (`zodozwuzeduyol vezuvel.` is accepted); the hand entry is open" },
     ],
   },
