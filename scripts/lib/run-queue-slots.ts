@@ -250,26 +250,31 @@ export function slotBlock(backlog: Backlog, candidate: Story, underWay: readonly
 
 /**
  * Story `s`'s measure under `by`: its `size` in phases for `largest`, the number of its areas for `widest` (a global
- * story counts every area, `slotAreas`); null when the order never holds it back: a refill story, one with no `size`
- * under `largest`, and one with neither areas nor `global` under `widest`.
+ * story counts every area, `slotAreas`); null when it has none: no `size` under `largest`, neither areas nor `global`
+ * under `widest`. A refill story's measure is never read (`rankBlock`).
  */
 export function rankMeasure(backlog: Backlog, s: Story, by: Prioritize): number | null {
-  if (s.kind === REFILL_KIND) return null;
   if (by === "largest") return s.size;
   return s.global || declaredAreas(backlog, s) !== null ? slotAreas(backlog, s).length : null;
 }
 
-/** Story `s`'s measure as a log line names it: `size 3`, `2 areas`, `global`. */
+/** Story `s`'s measure as a log line names it: `size 3`, `size none`, `2 areas`, `no areas`, `global`. */
 function measureText(backlog: Backlog, s: Story, by: Prioritize): string {
   const m = rankMeasure(backlog, s, by);
   if (by === "largest") return `size ${m ?? "none"}`;
-  return s.global ? "global" : `${m ?? 0} area${m === 1 ? "" : "s"}`;
+  if (s.global) return "global";
+  return m === null ? "no areas" : `${m} area${m === 1 ? "" : "s"}`;
 }
 
-/** The reason a story whose measure under `by` is below `floor` is passed over; one with no measure never is. */
+/**
+ * The reason story `s` is passed over at `floor` under `by`: its measure is below `floor`, or it has none, so it ranks
+ * after every story that has one. A refill story never is.
+ */
 export function rankBlock(backlog: Backlog, s: Story, by: Prioritize, floor: number): string | null {
+  if (s.kind === REFILL_KIND) return null;
   const m = rankMeasure(backlog, s, by);
-  return m !== null && m < floor ? `${measureText(backlog, s, by)} below ${floor}${by === "widest" ? " areas" : ""}` : null;
+  if (m === null) return `${measureText(backlog, s, by)}, ranked last`;
+  return m < floor ? `${measureText(backlog, s, by)} below ${floor}${by === "widest" ? " areas" : ""}` : null;
 }
 
 /** `next`'s answer under `prioritize`, with `why` when the order took a story other than `next`'s own pick: the line the runner logs. */
@@ -278,8 +283,9 @@ export type RankedNext = NextResult & { why?: string };
 /**
  * `next` under the standing key `prioritize` (`queues.md#standing-keys`): the ready story with the greatest measure
  * (`rankMeasure`), ties in `next`'s order. It tries floors in turn, each measure an open story has, greatest first,
- * and takes the first ready story at the first floor that finds one; a story with no measure passes every floor. With
- * `prioritize` null, `next` as `exclude` alone gives it.
+ * and takes the first ready story at the first floor that finds one; a refill story passes every floor, and a story
+ * with no measure none, so with none found, `next` as `exclude` alone gives one of those. With `prioritize` null, `next`
+ * as `exclude` alone gives it.
  */
 export function rankedNext(backlog: Backlog, exclude: (s: Story) => string | null, prioritize: Prioritize | null): RankedNext {
   const plain = next(backlog, { exclude });

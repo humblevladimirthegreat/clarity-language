@@ -270,16 +270,21 @@ describe("run-queue-slots", () => {
     assert.equal(rankedNext(b, () => null, "widest").why, "prioritize widest: taking g (global) before a (1 area)");
   });
 
-  it("rankBlock never holds a refill story, one with no size under largest, or one with no areas under widest", () => {
+  it("rankBlock never holds a refill story, and ranks a story with no size, or no areas under widest, after every story that has one", () => {
     const b = checkout([]);
     assert.equal(rankBlock(b, lone("r", { kind: REFILL_KIND, size: 1 }), "largest", 3), null);
-    assert.equal(rankBlock(b, lone("n", { size: null }), "largest", 3), null);
+    assert.equal(rankBlock(b, lone("n", { size: null }), "largest", 1), "size none, ranked last");
     assert.equal(rankBlock(b, lone("s", { size: 2 }), "largest", 3), "size 2 below 3");
     assert.equal(rankBlock(b, lone("s", { size: 3 }), "largest", 3), null);
     assert.equal(rankBlock(b, lone("w", { areas: ["engine"] }), "widest", 2), "1 area below 2 areas");
-    assert.equal(rankBlock(b, lone("none"), "widest", 2), null);
-    const ranked = checkout([ready("big", { priority: 2, size: 3 }), ready("r", { kind: REFILL_KIND, priority: 1, size: 1 }), ready("n", { priority: 0.5, size: null })]);
-    assert.equal(rankedNext(ranked, () => null, "largest").story?.id, "n");
+    assert.equal(rankBlock(b, lone("none"), "widest", 1), "no areas, ranked last");
+    const ranked = checkout([ready("big", { priority: 2, size: 3 }), ready("r", { kind: REFILL_KIND, priority: 1, size: 1 }), ready("n", { priority: 0.5, size: null }), ready("small", { priority: 3, size: 1 })]);
+    const pick = (...held: string[]) => rankedNext(ranked, (s) => (held.includes(s.id) ? "held" : null), "largest").story?.id ?? null;
+    assert.equal(pick(), "r", "a refill story passes every floor");
+    assert.equal(pick("r"), "big");
+    assert.equal(pick("r", "big"), "small", "a sized story before the sizeless one, despite its priority");
+    assert.equal(pick("r", "big", "small"), "n", "the sizeless story once no sized one is ready");
+    assert.equal(rankedNext(ranked, (s) => (["r", "big", "small"].includes(s.id) ? "held" : null), "largest").why, undefined);
   });
 
   it("parallelBlock holds a global story only while parallel is above 1", () => {
