@@ -122,9 +122,9 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
  * changed docs (a deleted doc counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
  * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`.
- * `folderTests` gives the test files that list a folder; it is asked for the folder of each changed
- * file that exists (a new one included) and is neither a test nor Markdown, and not for that folder's
- * parents, since the index does not record which listings recurse.
+ * `folderTests` gives the test files that list a folder, or with `recursive` only those whose listing
+ * of it recurses into its subfolders; for each changed file that exists (a new one included) and is
+ * neither a test nor Markdown, it is asked for the file's own folder, and recursively for each parent.
  */
 export function changedScope(
   paths: readonly string[],
@@ -132,7 +132,7 @@ export function changedScope(
   hasPractice: (rel: string) => boolean = () => false,
   docTestsFor: (docs: readonly string[]) => readonly string[] = () => [],
   importerTests: (source: string) => readonly string[] = () => [],
-  folderTests: (dir: string) => readonly string[] = () => [],
+  folderTests: (dir: string, recursive: boolean) => readonly string[] = () => [],
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
@@ -154,7 +154,9 @@ export function changedScope(
       if (hasPractice(path)) corpus = true;
     }
     if (!TEST_FILE.test(path) && !path.endsWith(".md")) {
-      for (const test of folderTests(posix.dirname(path))) if (exists(test)) tests.add(test);
+      const dir = posix.dirname(path);
+      const listers = [...folderTests(dir, false), ...parentFolders(dir).flatMap((parent) => folderTests(parent, true))];
+      for (const test of listers) if (exists(test)) tests.add(test);
     }
     if (!TEST_ROOTS.some((root) => path.startsWith(root)) || !SOURCE.test(path)) continue;
     if (path.endsWith(".test.ts")) tests.add(path);
@@ -169,6 +171,13 @@ export function changedScope(
   for (const test of docTestsFor(changedDocs)) if (exists(test)) tests.add(test);
   const projects = TSC_PROJECTS.filter((dir) => paths.some((p) => p.startsWith(`${dir}/`)));
   return { pages: [...pages].sort(), tests: [...tests].sort(), corpus, code, docs: changedDocs, projects };
+}
+
+/** The folders above `dir`, nearest first, up to the repo root (`.`). */
+function parentFolders(dir: string): string[] {
+  const out: string[] = [];
+  for (let at = dir; at !== "."; ) out.push((at = posix.dirname(at)));
+  return out;
 }
 
 /** Files each generated cheat-sheet source reads (scripts/cheat-sheet-blocks.ts), besides the grammar pages its links name. */

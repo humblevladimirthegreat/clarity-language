@@ -8,42 +8,65 @@
  * the tests run from the repo root), `join` / `resolve` / `dirname` over those, `const` bindings in the file, and a
  * function parameter traced to the literal arguments of the file's calls to that function. Anything else (a temp
  * folder, an imported constant, an object member, a loop variable) resolves to nothing, and its call is left out.
- * A recursive walk maps only the folder it starts from.
+ *
+ * A listing recurses when it reaches the folder's subfolders too: `readdirSync` with `recursive: true`, a `globSync`
+ * pattern with `**`, or a call inside a function of the file that calls itself (a hand-written walk). Its folder is
+ * recorded twice, as listed and as listed recursively, so a lookup can take a changed file's parent folders too.
  */
 import { posix } from "node:path";
 
-/** Each folder (repo-relative, no trailing slash) mapped to the test files (repo-relative, sorted) that list it. */
-export function folderTestIndex(testFiles: readonly string[], read: (file: string) => string): Map<string, string[]> {
-  const index = new Map<string, string[]>();
-  for (const file of [...testFiles].sort()) {
-    for (const folder of foldersListed(file, read(file))) {
-      const tests = index.get(folder) ?? [];
-      tests.push(file);
-      index.set(folder, tests);
-    }
-  }
-  return new Map([...index.entries()].sort(([a], [b]) => a.localeCompare(b)));
+/** Folders (repo-relative, no trailing slash) mapped to the test files (repo-relative, sorted) that list them. */
+export interface FolderTestIndex {
+  /** Every folder a test lists, a recursive listing's included. */
+  folders: Map<string, string[]>;
+  /** The folders a test lists recursively, so that a file in any subfolder of one can change its result. */
+  recursive: Map<string, string[]>;
 }
 
-/** The folders one test file lists, sorted. */
-export function foldersListed(file: string, source: string): string[] {
+/** The folders a test lists, and of those the ones its listing recurses into, each sorted. */
+export interface FoldersListed {
+  folders: string[];
+  recursive: string[];
+}
+
+export function folderTestIndex(testFiles: readonly string[], read: (file: string) => string): FolderTestIndex {
+  const folders = new Map<string, string[]>();
+  const recursive = new Map<string, string[]>();
+  const add = (index: Map<string, string[]>, folder: string, file: string) => index.set(folder, [...(index.get(folder) ?? []), file]);
+  for (const file of [...testFiles].sort()) {
+    const listed = foldersListed(file, read(file));
+    for (const folder of listed.folders) add(folders, folder, file);
+    for (const folder of listed.recursive) add(recursive, folder, file);
+  }
+  const sorted = (index: Map<string, string[]>) => new Map([...index.entries()].sort(([a], [b]) => a.localeCompare(b)));
+  return { folders: sorted(folders), recursive: sorted(recursive) };
+}
+
+/** The folders one test file lists. */
+export function foldersListed(file: string, source: string): FoldersListed {
   const scan = new Scan(file, stripComments(source));
   const found = new Set<string>();
+  const recursive = new Set<string>();
   for (const call of scan.calls(LISTING)) {
     const [target, options] = [call.args[0] === undefined ? undefined : parseExpr(call.args[0]), call.args[1]];
     if (!target) continue;
-    let paths = scan.resolve(target);
+    const walks = scan.inSelfCallingFunction(call.at) || (call.name === "readdirSync" && options !== undefined && RECURSIVE_OPTION.test(options));
+    let paths = scan.resolve(target).map((path) => ({ path, recurses: walks }));
     if (call.name === "globSync") {
       const cwd = options ? cwdOption(options, scan) : ["."];
-      paths = cwd.flatMap((dir) => paths.map((pattern) => posix.join(dir, staticPrefix(pattern))));
+      paths = cwd.flatMap((dir) => paths.map(({ path: pattern }) => ({ path: posix.join(dir, staticPrefix(pattern)), recurses: walks || pattern.includes("**") })));
     }
-    for (const path of paths) {
+    for (const { path, recurses } of paths) {
       const folder = repoFolder(path);
-      if (folder !== undefined) found.add(folder);
+      if (folder === undefined) continue;
+      found.add(folder);
+      if (recurses) recursive.add(folder);
     }
   }
-  return [...found].sort();
+  return { folders: [...found].sort(), recursive: [...recursive].sort() };
 }
+
+const RECURSIVE_OPTION = /\brecursive\s*:\s*true\b/;
 
 const LISTING = /\b(readdirSync|globSync)\s*\(/g;
 
@@ -63,6 +86,8 @@ interface FunctionDef {
   name: string;
   at: number;
   params: { name: string; fallback: Expr | undefined }[];
+  /** The body's start and end offsets: its braces, or an arrow's expression. */
+  body: [number, number];
 }
 
 const MAX_DEPTH = 4;
@@ -97,7 +122,7 @@ class Scan {
         const [name, fallback] = splitDefault(text);
         return { name: name.replace(/[?:].*$/s, "").trim(), fallback: fallback === undefined ? undefined : parseExpr(fallback) };
       });
-      this.functions.push({ name: m[1] ?? m[2] ?? "", at: m.index, params });
+      this.functions.push({ name: m[1] ?? m[2] ?? "", at: m.index, params, body: functionBody(src, close + 1 + (after?.index ?? 0) + (after?.[0].length ?? 0)) });
     }
   }
 
@@ -111,6 +136,15 @@ class Scan {
       out.push({ name: m[1] ?? "", at: m.index, args: splitTop(this.src.slice(open + 1, close)) });
     }
     return out;
+  }
+
+  /** Whether the offset `at` lies in the body of a function of the file that calls itself in that body. */
+  inSelfCallingFunction(at: number): boolean {
+    return this.functions.some((fn) => {
+      const [start, end] = fn.body;
+      if (at < start || at >= end || !fn.name) return false;
+      return new RegExp(`(?<![\\w$.])${fn.name.replace(/\$/g, "\\$")}\\s*\\(`).test(this.code.slice(start, end));
+    });
   }
 
   /** Every value `expr` can take: paths relative to the repo root, or plain strings. */
@@ -167,6 +201,16 @@ class Scan {
     }
     return [];
   }
+}
+
+/** The body that starts at `from` (just past a function's `{` or `=>`): to its closing brace, or an arrow's expression. */
+function functionBody(src: string, from: number): [number, number] {
+  const brace = src[from - 1] === "{" ? from - 1 : /^\s*\{/.test(src.slice(from)) ? src.indexOf("{", from) : -1;
+  if (brace >= 0) {
+    const close = matching(src, brace);
+    return [brace, close < 0 ? src.length : close];
+  }
+  return [from, from + sliceExpr(src, from).length];
 }
 
 function isMetaUrl(expr: Expr): boolean {

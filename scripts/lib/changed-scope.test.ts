@@ -343,11 +343,28 @@ describe("changedScope: docs and code", () => {
 
   it("a new file selects the tests that list its folder, and a file in another folder does not", () => {
     const lister = "src/realize/meaning.test.ts";
-    const folders = (dir: string) => (dir === "src/realize" ? [lister, "src/gone.test.ts"] : []);
+    const folders = (dir: string, recursive: boolean) => (!recursive && dir === "src/realize" ? [lister, "src/gone.test.ts"] : []);
     const scoped = (path: string) => changedScope([path], tree(path, lister), undefined, undefined, undefined, folders).tests;
     assert.deepEqual(scoped("src/realize/x.ts"), [lister]);
     assert.deepEqual(scoped("src/realize/fixtures/x.json"), []);
     assert.deepEqual(scoped("src/interpret/x.ts"), []);
+  });
+
+  it("a file in a subfolder of a recursively listed folder selects that folder's recursive listers", () => {
+    const walker = "src/interpret/standing.test.ts";
+    const plain = "src/realize/meaning.test.ts";
+    const folders = (dir: string, recursive: boolean) => (dir === "docs/grammar" ? (recursive ? [walker] : [walker, plain]) : []);
+    const scoped = (path: string) => changedScope([path], tree(path, walker, plain), undefined, undefined, undefined, folders).tests;
+    assert.deepEqual(scoped("docs/grammar/public/a.svg"), [walker]);
+    assert.deepEqual(scoped("docs/grammar/.vitepress/theme/a/b.css"), [walker]);
+    assert.deepEqual(scoped("docs/grammar/a.json"), [walker, plain]);
+    assert.deepEqual(scoped("docs/meta/a.json"), []);
+  });
+
+  it("asks for the changed file's folder, then each parent recursively", () => {
+    const asked: string[] = [];
+    changedScope(["src/a/b/c.ts"], tree("src/a/b/c.ts"), undefined, undefined, undefined, (dir, recursive) => (asked.push(`${dir}${recursive ? " (recursive)" : ""}`), []));
+    assert.deepEqual(asked, ["src/a/b", "src/a (recursive)", "src (recursive)", ". (recursive)"]);
   });
 
   it("a changed test or Markdown file asks for no folder listers", () => {
