@@ -8,12 +8,11 @@
  *   hold* or *Clusters left*.
  * - Every repo path named in backticks under *Closed files* and *Open files* exists in the checkout, and no path is
  *   under both. A file the story deletes is named under *Facts*, not as closed.
- *
- * Usage: npm run -s handoff-check -- HANDOFF STORY   (prints each issue, or `ok`; exits 1 on an issue)
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { defineCli } from "../../src/define-cli.mjs";
 
 /** The handoff's sections, each a `##` heading, in the order the handoff writes them. */
 export const HANDOFF_SECTIONS = ["Work map", "Done items that hold", "Closed files", "Clusters left", "Open files", "Facts", "Decisions settled"] as const;
@@ -103,19 +102,30 @@ export function handoffIssues(root: string, handoffText: string, storyText: stri
   return issues;
 }
 
-/** The CLI: prints each issue of the handoff `HANDOFF` against the story `STORY`, or `ok`; exits 1 on an issue. */
-async function main(handoff: string | undefined, story: string | undefined): Promise<void> {
-  if (!handoff || !story) {
-    console.error("usage: npm run -s handoff-check -- HANDOFF STORY");
-    process.exit(2);
-  }
+const cli = defineCli({
+  summary:
+    "Checks a phase owner's handoff against its story with no model: every section there, every Definition of\n" +
+    "Done item held or left, every closed or open file in the checkout and none under both. Prints each issue, or `ok`.",
+  args: [
+    { name: "handoff", path: true, help: "the handoff, such as docs/plans/active/<id>.md" },
+    { name: "story", path: true, help: "the story file, such as docs/backlog/stories/<id>.md; its id is the file name" },
+  ],
+  exits: {
+    0: "the handoff passes (`ok` printed)",
+    1: ["the handoff has an issue (each printed)", "the handoff or the story cannot be read"],
+  },
+});
+
+/** The CLI: prints each issue of the handoff against the story, or `ok`; exits 1 on an issue. */
+async function main(argv: readonly string[]): Promise<void> {
+  const { args } = cli.parse(argv);
   // Loaded here, not at the top: `token-report` imports this file before it registers tsx, which the runner's modules
   // that `handoff-progress.ts` reaches need. Not awaited at the top level, since that module imports this one.
   const { cliIssues } = await import("./handoff-progress.ts");
-  const issues = cliIssues(process.cwd(), handoff, story);
+  const issues = cliIssues(process.cwd(), args.handoff, args.story);
   for (const i of issues) console.log(`- ${i}`);
   if (!issues.length) console.log("ok");
   process.exitCode = issues.length ? 1 : 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main(process.argv[2], process.argv[3]);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void main(process.argv.slice(2));

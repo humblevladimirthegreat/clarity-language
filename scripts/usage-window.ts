@@ -1,39 +1,41 @@
 /**
  * Reads the account's 5-hour and 7-day usage windows with one minimal haiku call (under $0.001),
- * for the ceiling check before each phase of a run (docs/meta/procedures/runs.md#phase-budget-check).
- *
- *   npm run usage-window                        print `5h 6% (resets …) · 7d 44% (resets …)`
- *   npm run usage-window -- --label "before phase 2"   tag the reading, for --deltas
- *   npm run usage-window -- --json              print the saved record instead
- *   npm run usage-window -- --deltas            what each phase cost: every "after X" reading
- *                                               against the latest earlier "before X" (no probe)
- *   npm run usage-window -- --help (or -h)      print this header and exit 0 (no probe)
+ * for the ceiling check before each phase of a run (docs/meta/procedures/runs.md#phase-budget-check),
+ * or prints what each labeled phase cost from the saved readings.
  *
  * Each probe overwrites tmp/state/rate-limits.json and appends to tmp/state/rate-limits.jsonl, in
  * the same record shape the status line (scripts/statusline.mjs) writes. The windows are
- * account-wide: every session, subagent and claude.ai chat counts toward them. Exits 1 when the
- * probe fails or the login has no subscription windows, and then writes nothing.
+ * account-wide: every session, subagent and claude.ai chat counts toward them.
  */
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath } from "../src/tmp-paths.js";
 import { usageWindows, type UsageWindow } from "./lib/claude-cli.js";
 import { type Reading, HISTORY, deltas } from "./lib/usage-window-deltas.js";
 
 const SNAPSHOT = tmpPath("state", "rate-limits.json");
-const argv = process.argv.slice(2);
-const flag = (name: string) => argv.includes(name);
-if (flag("--help") || flag("-h")) {
-  console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
-  process.exit(0);
-}
-const labelAt = argv.indexOf("--label");
-const label = labelAt >= 0 ? argv[labelAt + 1] : undefined;
-if (labelAt >= 0 && !label) {
-  console.error('Usage: npm run usage-window -- [--label TEXT] [--json] | --deltas');
-  process.exit(1);
-}
+const cli = defineCli({
+  summary:
+    "Reads the account's 5-hour and 7-day usage windows with one minimal haiku call (under $0.001) and prints\n" +
+    "`5h 6% (resets …) · 7d 44% (resets …)`, saving the reading to tmp/state/rate-limits.json and appending it\n" +
+    "to tmp/state/rate-limits.jsonl.",
+  flags: {
+    label: { type: "string", value: "TEXT", help: 'tag the reading (such as "before phase 2"), for --deltas' },
+    json: { type: "boolean", help: "print the saved record instead of the one-line summary" },
+    deltas: {
+      type: "boolean",
+      help: 'what each phase cost: every "after X" reading against the latest earlier "before X" (no probe)',
+    },
+  },
+  exits: {
+    0: "the reading (or the deltas) printed",
+    1: ["the probe failed, and nothing was written", "the login has no subscription windows, and nothing was written"],
+  },
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const label = flags.label;
 
 const when = (epoch: number) =>
   new Date(epoch * 1000).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
@@ -56,7 +58,7 @@ async function probe(): Promise<void> {
     renameSync(`${SNAPSHOT}.tmp`, SNAPSHOT);
     appendFileSync(HISTORY, `${JSON.stringify(reading)}\n`);
     console.log(
-      flag("--json")
+      flags.json
         ? JSON.stringify(reading, null, 2)
         : `${show("5h", windows.five_hour)} · ${show("7d", windows.seven_day)} · probe $${windows.cost.toFixed(4)}`,
     );
@@ -68,5 +70,5 @@ async function probe(): Promise<void> {
   }
 }
 
-if (flag("--deltas")) deltas();
+if (flags.deltas) deltas();
 else await probe();

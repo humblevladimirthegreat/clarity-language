@@ -2,8 +2,6 @@
  * Folds a run checkout's run state into this checkout's, so the token report and the usage forecast
  * keep a full run's history after its worktree is removed (docs/meta/procedures/runs.md#running-in-a-worktree).
  *
- *   npm run fold-run-state -- .claude/worktrees/<name>
- *
  * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
  * with the exit fields wins, the later end when both have them, as a resumed session's does),tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
  * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
@@ -12,6 +10,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath } from "../src/tmp-paths.js";
 
 type Row = { line: string; time: number; finished: boolean };
@@ -90,14 +89,22 @@ export function foldRunState(checkout: string, into: string): string {
   return `fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied`;
 }
 
+const cli = defineCli({
+  summary:
+    "Folds a run checkout's run state (tmp/state: the launch log, the usage readings, the hook fires and the phase\n" +
+    "reports) into this checkout's, so the token report and run-stats keep a run's history after its worktree is\n" +
+    "removed. Prints one summary line.",
+  args: [{ name: "checkout", path: true, help: "the run checkout, such as .claude/worktrees/<name>" }],
+  exits: {
+    0: "folded, the summary line printed",
+    1: ["the run checkout has no tmp/state", "the run checkout is this checkout"],
+  },
+});
+
 function main(): void {
-  const arg = process.argv[2];
-  if (!arg) {
-    console.error("Usage: npm run fold-run-state -- <run checkout>");
-    process.exit(1);
-  }
+  const { args } = cli.parse(process.argv.slice(2));
   try {
-    console.log(foldRunState(arg, tmpPath("state")));
+    console.log(foldRunState(args.checkout, tmpPath("state")));
   } catch (e) {
     console.error(`fold-run-state: ${(e as Error).message}`);
     process.exit(1);

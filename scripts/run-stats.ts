@@ -1,17 +1,8 @@
 /**
  * What the runs cost: dollars, 7-day points, dollars per phase (per phase owner model, and an old run's per unit and
  * conductor), per line, overhead and outcomes, from
- * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`.
- *
- *   npm run run-stats                                  every line
- *   npm run run-stats -- --since 2026-12-01 --until 2026-12-07   lines that started in those days
- *   npm run run-stats -- --story a,b                   those stories' lines
- *   npm run run-stats -- --exclusive                   only runs whose every line ran alone
- *   npm run run-stats -- --json                        the figures as JSON
- *   npm run run-stats -- --root DIR                    read DIR's logs (default this checkout's)
- *   npm run run-stats -- --backfill [--write]          count (or, with --write, write) the schema 2 fields the
- *                                                      older lines can still give; --write keeps full-runs.jsonl.bak
- *   npm run run-stats -- --help (or -h)                print this header and exit 0
+ * `tmp/state/full-runs.jsonl` and the usage-window readings in `tmp/state/rate-limits.jsonl`; and the backfill of
+ * the schema 2 fields older lines can still give.
  *
  * An interactive build's lines (role `interactive`, written by `run-story --here`) are shown apart, in their own
  * block: their count, dollars and stories. Every other figure, dollars per point above all, leaves them out, since
@@ -23,6 +14,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
 import { formatPoints } from "./lib/calculated-points.ts";
@@ -34,14 +26,34 @@ import { agentsByType, conductorUsd, sessionSubagents, unitCosts } from "./lib/s
 import { readHeavyRuns } from "./lib/token-report-story.ts";
 import { history } from "./lib/usage-window-deltas.ts";
 
-const argv = process.argv.slice(2);
-const value = (name: string): string | undefined => {
-  const at = argv.indexOf(name);
-  if (at < 0) return undefined;
-  const v = argv[at + 1];
-  if (v === undefined || v.startsWith("--")) throw new Error(`${name} needs a value`);
-  return v;
-};
+/** A date `selectLines` reads: any string `Date.parse` reads, such as 2026-12-01 or an ISO instant. */
+const isDate = (value: string): boolean => Number.isFinite(Date.parse(value));
+
+const cli = defineCli({
+  summary:
+    "What the runs cost: dollars, 7-day points, dollars per phase, per line, overhead and outcomes, from\n" +
+    "tmp/state/full-runs.jsonl and the usage-window readings in tmp/state/rate-limits.jsonl. An interactive\n" +
+    "build's lines are shown apart and left out of every other figure.",
+  flags: {
+    since: { type: "string", value: "DATE", help: "only lines that started on or after DATE (such as 2026-12-01)", check: isDate },
+    until: {
+      type: "string",
+      value: "DATE",
+      help: "only lines that started before DATE; a bare YYYY-MM-DD takes in the whole day",
+      check: isDate,
+    },
+    story: { type: "string", value: "IDS", help: "only these stories' lines (comma-separated ids)" },
+    exclusive: { type: "boolean", help: "only runs whose every line ran alone" },
+    json: { type: "boolean", help: "print the figures as JSON" },
+    root: { type: "string", value: "DIR", path: true, help: "read DIR's logs (default this checkout's)" },
+    backfill: {
+      type: "boolean",
+      help: "count the schema 2 fields the older lines can still give (no report)",
+    },
+    write: { type: "boolean", help: "with --backfill, write them too; full-runs.jsonl's old copy is kept as full-runs.jsonl.bak" },
+  },
+  exits: { 0: ["the figures printed", "the backfill counted (or written)"] },
+});
 
 const dollars = (n: number | null): string => (n === null ? "none" : `$${n.toFixed(2)}`);
 const points = (n: number | null): string => (n === null ? "none" : n.toFixed(1));
@@ -147,7 +159,7 @@ function linePhaseUnits(root: string, line: RunLine): { units?: RunLine["units"]
 }
 
 /** `--backfill [--write]`: the counts per field, and with `--write` the file rewritten (its old copy kept as `.bak`). */
-function runBackfill(root: string): void {
+function runBackfill(root: string, write: boolean): void {
   const state = join(root, "tmp", "state");
   const file = join(state, "full-runs.jsonl");
   // Every line is kept, in its place: one that `readRunLines` would skip is written back as it was.
@@ -170,7 +182,7 @@ function runBackfill(root: string): void {
   const recent = out.filter((l) => typeof l.start === "string" && l.start >= SCHEMA_2_SINCE);
   const lacking = recent.filter((l) => l.role === undefined || l.story === undefined || l.usage === undefined).length;
   console.log(`lines from ${SCHEMA_2_SINCE} on still without role, story or usage: ${lacking} of ${recent.length}`);
-  if (!argv.includes("--write")) return;
+  if (!write) return;
   copyFileSync(file, `${file}.bak`);
   let next = 0;
   const text = raw.map((l, i) => (parsed[i] === null ? l : JSON.stringify(out[next++])));
@@ -179,25 +191,22 @@ function runBackfill(root: string): void {
 }
 
 function main(): void {
-  if (argv.includes("--help") || argv.includes("-h")) {
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, "").trimEnd());
+  const { flags } = cli.parse(process.argv.slice(2));
+  const root = flags.root ?? REPO_ROOT;
+  if (flags.backfill) {
+    runBackfill(root, flags.write);
     return;
   }
-  const root = value("--root") ?? REPO_ROOT;
-  if (argv.includes("--backfill")) {
-    runBackfill(root);
-    return;
-  }
-  const story = value("--story");
+  const story = flags.story;
   const sel: Selection = {
-    since: value("--since"),
-    until: value("--until"),
+    since: flags.since,
+    until: flags.until,
     stories: story ? story.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
-    exclusive: argv.includes("--exclusive"),
+    exclusive: flags.exclusive,
   };
   const lines = selectLines(readRunLines(join(root, "tmp", "state", "full-runs.jsonl")), sel);
   const stats = runStats(lines, history(join(root, "tmp", "state", "rate-limits.jsonl")));
-  if (argv.includes("--json")) console.log(JSON.stringify(stats, null, 2));
+  if (flags.json) console.log(JSON.stringify(stats, null, 2));
   else for (const line of format(stats)) console.log(line);
 }
 
