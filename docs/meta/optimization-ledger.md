@@ -1,6 +1,6 @@
 # Optimization ledger
 
-This page records the optimizations applied to the workflow and the opportunities retros have found, as [the optimizations procedure](procedures/optimizations.md) describes. Only the `optimization-applier` agent and the user edit it, except an opportunity's **Status:** line, which the backlog also sets for a story it wrote ([opportunities](procedures/optimizations.md#opportunities)).
+This page records the optimizations applied to the workflow and the opportunities retros have found, as [the optimizations procedure](procedures/optimizations.md) describes. Only the `optimization-applier` agent and the user edit it, except an opportunity's **Status:** line, which the backlog also sets for a story it wrote ([ledger opportunities](procedures/optimizations.md#ledger-opportunities)).
 
 ## Opportunities
 

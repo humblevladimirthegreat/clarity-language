@@ -37,11 +37,11 @@ Parse the user’s file/stage from their message. Accept `joins`, `joins.md`, `d
 | **Replace** a checkpoint | Convert it whole to the current [template](../translation-exercises.md#template) (`### Practice`), following steps 3–6 |
 | A file whose [allowlist](#allowlist) rows are all **skip** | Say it is skipped and why. Stop |
 
-Edit **only** the target `docs/grammar/<file>.md` page(s), their allowlist row(s) (status and **Setting** cell, [settings](#settings)), the `core` cells of the lexicon CSVs for roots this checkpoint introduces, and links to a renamed checkpoint anchor. Do not edit other policy, other grammar pages, `AGENTS.md`, or other meta unless the user asked to change the policy.
+Edit **only** the target `docs/grammar/<band>/<file>.md` page(s), their allowlist row(s) (status and **Setting** cell, [settings](#settings)), the `core` cells of the lexicon CSVs for roots this checkpoint introduces, and links to a renamed checkpoint anchor. Do not edit other policy, other grammar pages, `AGENTS.md`, or other meta unless the user asked to change the policy.
 
 ### 2. Look up the checkpoint
 
-Find the row(s) in the [allowlist](#allowlist).
+Find the row(s) in the [allowlist](#allowlist): ``grep -n '`<file>.md` |' docs/meta/procedures/drill-generation.md`` prints them, so you need not load the whole table. A run that packs with `scripts/checkpoint-pack.mjs` already has them in its pack.
 
 | Status | Action |
 |--------|--------|
@@ -128,7 +128,7 @@ Reply with: which checkpoints you added, replaced, or skipped, the new and revie
 One level per agent, once every stage checkpoint of that level is a `### Practice`. Shape and rules: [level reviews](../translation-exercises.md#level-reviews).
 
 1. **Target.** The level's review file ([review.md](/review), `review-intermediate.md`, `review-advanced.md`): `### Practice {#<band>-practice}`, last in that sidebar group. Add the file to that group in `docs/grammar/.vitepress/lib/reading-order.ts`, and to the review sentence in [introduction.md How to learn](../../grammar/introduction.md#how-to-learn).
-2. **Read.** Each stage checkpoint of the level in path order (`npm run core-vocabulary` lists them), its [allowlist](#allowlist) **Introduces** cell, and the teaching section that owns its main decision. Do not open later levels.
+2. **Read.** Each stage checkpoint of the level in path order (`npm run core-vocabulary` lists them), its [allowlist](#allowlist) **Introduces** cell (``grep -n '`<file>.md` |' docs/meta/procedures/drill-generation.md`` prints a page's rows), and the teaching section that owns its main decision. Do not open later levels.
 3. **Vocabulary.** `npm run core-vocabulary -- --for review.md:beginner` (or `review-intermediate.md:intermediate` / `review-advanced.md:advanced`); prefer the roots unused longest. Every root goes under **Review**.
 4. **Write.** One item per checkpoint, in path order within each H4, aimed at the page's main decision with words and packaging its checkpoint did not use. Choose the item type per page to meet the mix; end every answer with its **Rule:** link.
 5. **Check.** Parse every form as in [step 6](#6-self-check-then-lint), then `npm test` and `npm run build`. The build fails on a missing or wrong **Rule:** link, an uncovered page, the counts, a **New words** row, and any form taught after the level.

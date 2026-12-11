@@ -213,7 +213,7 @@ Every other blocking or review-later decision is settled by the phase owner and 
 | `precedent` | It sets a general rule for a family of constructions. | As recommended. Always marked *load-bearing*. |
 | `new-form`, `meaning`, `name`, `band` | The four review-later kinds: new learning, meanings, names, band. | As recommended. |
 
-The two tie-break rules change:
+The two [tie-break rules](#decision-classes) change:
 
 - When the class is unclear, take the looser one and mark the ruling *flagged*.
 - When later clusters or phases would build on the decision, mark it *load-bearing*. It does not move up a class.

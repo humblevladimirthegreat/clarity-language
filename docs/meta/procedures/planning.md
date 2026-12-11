@@ -31,7 +31,7 @@ The epic's **priority** is no header line: it is its record's in the [store](bac
 
 An epic's **Status:** keyword is `REFINING` while any of its open decisions is unsettled, and `READY` when none is. When the user settles the last one, change the keyword to `READY` with the date, with no `git mv`. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story in the [store](backlog.md#story-state-files); the epic stays `READY`, and none of its stories is ready while its park has an open decision. A park writes no file: the user's answer goes into the epic or the story, with its **User decision** line, through `npm run backlog -- decide` ([a parked story](queues.md#a-parked-story), [lifting a park](queues.md#lifting-a-park)). A story's cites still resolve, because they name the file and not the folder.
 
-When a story lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#rules); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
+When a story lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#dropping-and-cutting-back); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
 
 ## How a story is built
 <a id="what-a-plan-holds"></a>

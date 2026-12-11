@@ -1,6 +1,6 @@
 # Applying retro optimizations (editors)
 
-How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/backlog/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier reads this page in full before it starts. Read it before editing the ledger, a tips file's tier labels, or the launcher.
+How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/backlog/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier loads `apply-fixes` first, and `apply-verdicts` and `record-opportunities` by id at the step that needs each.
 
 | Task | Load it with `npm run -s procedure -- optimizations <task>` when you |
 |------|------|
@@ -15,7 +15,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
 <a id="flow"></a>
 <!-- when: task=write-fixes, apply-fixes, run-optimize -->
 
-1. **The retro** measures the run as [runs.md](runs.md#after-each-phase) says, and also:
+1. **The retro** measures the run as [runs.md](runs.md#ending-the-run) says, and also:
    - labels each sketch with a **Tier:** ([tiers](#tiers))
    - reads the open ledger entries (`npm run -s optimization-ledger -- --open`, or in a queue the triage in its [retro pack](queues.md#the-loop)) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
 
@@ -25,7 +25,7 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
 
 Where the launcher starts:
 
-- **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#after-each-phase)).
+- **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#ending-the-run)).
 - **In a queue**, the queue runs it with `--in-place` in the run worktree after a retro that exits 0, and waits for it before the merge ([queues.md](queues.md#the-loop), step 7). Its fixes go in on the run's branch and reach `main` with the story's merge. When the [retro gate](queues.md#the-loop) skips the retro, no optimize runs.
 
 Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
@@ -118,7 +118,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 
 [`optimization-ledger.md`](../optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets ([opportunities](#ledger-opportunities)). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order of the table in [opportunities](#ledger-opportunities) or [entries](#ledger-entries).
 
-### Opportunities
+### Ledger opportunities
 <a id="ledger-opportunities"></a>
 <!-- when: task=edit-ledger, record-opportunities; edits=docs/meta/optimization-ledger.md -->
 
@@ -237,7 +237,7 @@ A failure leaves the branch and the worktree for the user. Besides the exit-1 ca
 <a id="applier"></a>
 <!-- when: task=apply-fixes -->
 
-The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) works and commits only in the worktree its prompt names; the launcher lands its commits. It reads this page in full, then the tips file and `npm run -s optimization-ledger -- --open`. Then:
+The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) works and commits only in the worktree its prompt names; the launcher lands its commits. It loads `npm run -s procedure -- optimizations apply-fixes`, then reads the tips file and `npm run -s optimization-ledger -- --open`; at steps 4 and 5 it pulls the sections of `apply-verdicts` and `record-opportunities` by id, with the calls its agent file names. Then:
 
 1. **Unlabeled sketches.** It labels each sketch that has no **Tier:** by the [tiers](#tiers), and notes the label for step 6.
 2. **Unattended sketches.** One at a time. It notes the commit it starts from (`git rev-parse HEAD`) and re-checks the [envelope](#unattended) against the code as it stands now, not as the retro saw it. A sketch that fails any part of it is `needs-user`, with the reason. A fix already in place counts as applied for step 6, with no commit and no entry. Otherwise it:

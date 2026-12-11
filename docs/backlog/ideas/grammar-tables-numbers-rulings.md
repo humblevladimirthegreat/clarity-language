@@ -1,6 +1,6 @@
 # Rulings for the numbers
 
-**Status:** IDEA, 2026-12-05. The differences that `grammar-tables-numbers.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-sakes-restrictors-rulings.md` does for the batch before it. None is settled.
+**Status:** IDEA, 2026-12-05. The differences that `grammar-tables-numbers.md` logged and left alone, gathered for the proposal that rules them, as `grammar-tables-sakes-restrictors-rulings.md` does for the batch before it. Item 12 is settled (2026-12-10); none other is.
 **Related:** the batch's run-state folder, deleted with the plan (`git show C^:docs/plans/run-state/grammar-tables-numbers/FILE`, where C is `git log --diff-filter=D -1 --format=%h -- docs/plans/run-state/grammar-tables-numbers`; the **Differences** of `S1.md` to `S4.md`, `R1.md` to `R6.md`, `E1.md`, `E2.md`), `grammar-tables-leftovers.md` (which lists the rules still in code and the fields they need), [grammar tables](../../meta/grammar-tables.md), `src/grammar/numbers/`, [unassigned-reserved.md](../../meta/unassigned-reserved.md).
 
 ## Problem
@@ -34,8 +34,8 @@ By page and H3.
 
 ### special-values.md
 
-11. **Zero × exponent** (`#zero-exponent`), hand entry *Mantissa `0` + named exp `0`*: `rej.ts 'zazozon g+0e0 vayebel.'` → `accepted`; also `v+0e0`, `h+0e0`, `y+0e0`, `g#0e0`. The kind twin `numeric.reserved.zeroAtMagnitude` is no word.
-12. **Zero × exponent**, hand entry *Other `±0eN`*: `rej.ts 'zazozon g+0e3 vayebel.'` → `accepted`; also `g-0e3`, `g+0e-2`, `g-0e-2`. Only `±0e-1` is assigned. The kind twin `numeric.reserved.wipeAtScale` is no word.
+11. **Zero × exponent** (`#zero-exponent`), hand entry *Mantissa `0` + named exp `0`*: `rej.ts 'zazozon g+0e0 vayebel.'` → `accepted`; also `v+0e0`, `h+0e0`, `y+0e0`, `g#0e0`. The free `+0e0` now reads as zero measured to the ones place. Before a root it is `numeric.reserved.zeroAtMagnitude`, a gap the one prefix rule names: it stays a gap with the other prefix `e0` bodies.
+12. **Zero × exponent**, hand entry *Other `±0eN`*: settled by `simplify-numbers-magnitude-and-spelling`. Every `±0eK` reads literally, as zero measured to the 10^K place ([zero × exponent](../../grammar/advanced/special-values.md#zero-exponent)), and the row `numeric.reserved.wipeAtScale` became that reading.
 13. **Zero × exponent**, line 390, *only amounts (`ra`, `ru`) take `±0e-1`* (`prose.pending`). `rej.ts 'zazozon g#0e-1 vayebel.'` → `accepted` (`g-#-0e-1`; spoken `growubayamol` too).
 14. **Zero × exponent**, hand entry *Overlay `/y/` — zero-exp* (no cheer job): `rej.ts 'yrumowul.'` → `accepted` (`y---0e-`).
 15. **Zero × exponent**, hand entries *Overlay `/x/`* 3 and 4: `rej.ts 'xramowal zazozon vayebel.' 'xromowal zazozon vayebel.'` → `accepted`; also `xrawubayamol`, `xruwubayamol`.
