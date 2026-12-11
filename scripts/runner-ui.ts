@@ -31,7 +31,8 @@
 // and answers with its output. Each `/api/status` starts a watcher for a story the store says is in the cloud, with no stop, whose watcher is not
 // alive (its pid file is missing or names a dead process), held launches included, and none for one whose landing is under way; its `doctor` is the backlog doctor's lines
 // (scripts/lib/backlog-doctor.ts) but the backup's line when the backup only trails the store, which is routine while a story runs (the runner backs up after each push of main),
-// run at most once a minute and cached between. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
+// run at most once a minute in a child process (`tsx scripts/lib/backlog-doctor.ts <root>`), so its git calls never hold the server up: the first
+// `/api/status` waits for it, and a later one answers with the last lines at once while a stale cache is refreshed behind it. Every request needs a `Host` of this server's own address, and every `POST` an `Origin` equal to its
 // own and `Content-Type: application/json`, so another site in the same browser cannot write through it.
 //
 // The terminal log (`npm run runner-ui` only; tests pass no `log`): the first request served, a request after a quiet
@@ -49,7 +50,7 @@ import { build } from "esbuild";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadBacklog } from "./lib/backlog.ts";
 import { decide, type DecideAnswer, type DecideResult } from "./lib/backlog-decide.ts";
-import { doctor, type DoctorLine } from "./lib/backlog-doctor.ts";
+import type { DoctorLine } from "./lib/backlog-doctor.ts";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { priorityProblem } from "./lib/backlog-schemas.ts";
 import { stateOf, storeFor } from "./lib/backlog-store-for.ts";
@@ -114,7 +115,7 @@ export type StartWatcher = (root: string, id: string) => number | null;
  * What the server runs: the runner's launch, the cloud launch and its cancel, a watcher's start, and the git and the
  * clock a `decide` write commits and dates its answers with, and the doctor's lines (cached); tests pass stubs.
  */
-type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; git: GitRun; now: () => Date; doctor: () => DoctorLine[] };
+type Deps = { launch: typeof launchRunner; cloudLaunch: CloudLaunch; cloudCancel: CloudCancel; startWatcher: StartWatcher; git: GitRun; now: () => Date; doctor: () => Promise<DoctorLine[]> };
 
 /** Runs `tsx scripts/run-story.ts <args>` in the root and waits for it: its exit code, and its stdout and stderr. */
 const runStory = (root: string, args: string[]): Promise<{ code: number; out: string }> =>
@@ -124,6 +125,20 @@ const runStory = (root: string, args: string[]): Promise<{ code: number; out: st
       if (!e) return resolve({ code: 0, out });
       const code = typeof e.code === "number" ? e.code : 1;
       resolve({ code, out: out || e.message });
+    });
+  });
+
+/** The doctor's lines for the checkout at `root`, from `tsx scripts/lib/backlog-doctor.ts <root>` of this checkout in a child process. */
+const runDoctor = (root: string): Promise<DoctorLine[]> =>
+  new Promise((resolve, reject) => {
+    const args = [join(REPO_ROOT, "scripts", "lib", "backlog-doctor.ts"), root];
+    execFile(join(REPO_ROOT, "node_modules", ".bin", "tsx"), args, { cwd: root, maxBuffer: 16 * 1024 * 1024 }, (e, stdout, stderr) => {
+      if (e) return reject(new Error(`the doctor failed: ${`${stderr}`.trim() || e.message}`));
+      try {
+        resolve(JSON.parse(stdout) as DoctorLine[]);
+      } catch {
+        reject(new Error(`the doctor printed no JSON: ${stdout.slice(0, 200)}`));
+      }
     });
   });
 
@@ -373,15 +388,33 @@ async function cancelCloud(root: string, body: Record<string, unknown>, cloudCan
 }
 
 /**
- * The doctor's lines for the checkout at `root`, run with `git` at most once each `DOCTOR_MS` of `now` and answered
- * from the last run between. The backup's line for a backup that only trails the store (`behind`) is left out: the
- * runner backs up after each push of `main`, so it trails through every run.
+ * The doctor's lines from `run`, run at most once each `DOCTOR_MS` of `now`. The first call waits for a run; a later
+ * one answers with the last run's lines at once, and starts a run behind it when they are stale, one at a time. A
+ * failed run is thrown to the first call and logged after it, keeping the last lines. The backup's line for a backup
+ * that only trails the store (`behind`) is left out: the runner backs up after each push of `main`, so it trails
+ * through every run.
  */
-function cachedDoctor(root: string, git: GitRun, now: () => Date): () => DoctorLine[] {
+function cachedDoctor(run: () => Promise<DoctorLine[]>, now: () => Date, log: (line: string) => void): () => Promise<DoctorLine[]> {
   let last: { at: number; lines: DoctorLine[] } | null = null;
-  return () => {
+  let running: Promise<void> | null = null;
+  const refresh = (): Promise<void> => {
     const at = now().getTime();
-    if (last === null || at - last.at >= DOCTOR_MS || at < last.at) last = { at, lines: doctor(root, { git }).filter((l) => l.behind === undefined) };
+    running ??= run()
+      .then((lines) => {
+        last = { at, lines: lines.filter((l) => l.behind === undefined) };
+      })
+      .finally(() => {
+        running = null;
+      });
+    return running;
+  };
+  return async () => {
+    if (last === null) {
+      await refresh();
+      return last!.lines;
+    }
+    const at = now().getTime();
+    if (at - last.at >= DOCTOR_MS || at < last.at) refresh().catch((e: unknown) => log(`the doctor's refresh failed: ${(e as Error).message ?? String(e)}`));
     return last.lines;
   };
 }
@@ -394,10 +427,11 @@ function cachedDoctor(root: string, git: GitRun, now: () => Date): () => DoctorL
  * over, since a watcher started now would land the story a second time. Its `doctor` is the doctor's lines, each a
  * mismatch between the backlog's store and the files and git with the command that settles it; empty with none.
  */
-function status(root: string, deps: Deps): ReturnType<typeof runnerStatus> & { doctor: DoctorLine[] } {
+async function status(root: string, deps: Deps): Promise<ReturnType<typeof runnerStatus> & { doctor: DoctorLine[] }> {
   const dead = cloudViews(root).filter((v) => !v.watching && !v.stop && !landingLive(root, v.id));
   for (const v of dead) deps.startWatcher(root, v.id);
-  return { ...runnerStatus(root), doctor: deps.doctor() };
+  const runner = runnerStatus(root);
+  return { ...runner, doctor: await deps.doctor() };
 }
 
 /** The stories in the running runner's slots, from its lock; none while it is not running. */
@@ -408,10 +442,10 @@ function slotIds(root: string): string[] {
 }
 
 /** The answer to a GET of an API path, or null for a path the API does not have. */
-function read(root: string, url: URL, deps: Deps): Answer | null {
+async function read(root: string, url: URL, deps: Deps): Promise<Answer | null> {
   switch (url.pathname) {
     case "/api/status":
-      return { status: 200, body: status(root, deps) };
+      return { status: 200, body: await status(root, deps) };
     case "/api/backlog":
       return { status: 200, body: backlogView(loadBacklog(root), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
     case "/api/live":
@@ -509,7 +543,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
       res.end(asset.body);
       return;
     }
-    return sendJson(res, read(root, url, deps) ?? refused(404, "not found"));
+    return sendJson(res, (await read(root, url, deps)) ?? refused(404, "not found"));
   }
   if (req.method !== "POST") return sendJson(res, refused(404, "not found"));
   if (!own.map((h) => `http://${h}`).includes(req.headers.origin ?? "")) return sendJson(res, refused(403, "the Origin is not this page's"));
@@ -531,8 +565,9 @@ async function handle(req: IncomingMessage, res: ServerResponse, root: string, p
 /**
  * Starts the server for the checkout at `o.root` on `127.0.0.1:<o.port>` (0 picks a free port, as a test does);
  * `o.launch`, `o.cloudLaunch`, `o.cloudCancel`, `o.startWatcher`, `o.git` and `o.now` stand in for the runner's launch,
- * the cloud launch, its cancel, B2's `startWatcher`, and the git and the clock of a `decide` write in tests; the doctor
- * `/api/status` answers with runs with that git and is cached by that clock. `o.log` takes the terminal log's lines (none without it), every request's
+ * the cloud launch, its cancel, B2's `startWatcher`, and the git and the clock of a `decide` write in tests; `o.doctor`
+ * stands in for the doctor's child process (a test's seeded store is not one a child can open), and its lines are
+ * cached by that clock. `o.log` takes the terminal log's lines (none without it), every request's
  * with `o.verbose`. Resolves once it listens, with the port it took.
  *
  * A request whose store call finds the store at another version than this code is answered 500 with the store's
@@ -550,6 +585,7 @@ export async function createRunnerUi(o: {
   startWatcher?: StartWatcher;
   git?: GitRun;
   now?: () => Date;
+  doctor?: (root: string) => Promise<DoctorLine[]>;
   log?: (line: string) => void;
   verbose?: boolean;
   restart?: (mark: string) => void;
@@ -567,7 +603,7 @@ export async function createRunnerUi(o: {
     startWatcher: o.startWatcher ?? ((root, id) => startWatcher(root, id)),
     git: gitRun,
     now,
-    doctor: cachedDoctor(o.root, gitRun, now),
+    doctor: cachedDoctor(() => (o.doctor ?? runDoctor)(o.root), now, log),
   };
   let port = o.port;
   // Whether a version error was decided on already: one restart, or one line saying there is none, per process.

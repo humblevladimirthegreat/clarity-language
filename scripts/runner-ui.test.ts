@@ -10,6 +10,7 @@ import type { Story, StoryState } from "./lib/backlog.ts";
 import { type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
+import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/run-queue-procs.ts";
@@ -103,6 +104,7 @@ async function setUp(): Promise<void> {
       return realGit(cwd, ...args);
     },
     now: () => new Date("2026-12-10T09:00:00.000Z"),
+    doctor: async (r) => doctor(r, { git: realGit }),
   });
 }
 
@@ -751,27 +753,36 @@ describe("runner-ui server", () => {
     assert.deepEqual(watchers, ["a"], "once the landing ends, the poll starts one");
   });
 
-  it("answers /api/status with the doctor's lines, run at most once a minute and cached between", async () => {
+  it("answers /api/status with the doctor's lines, run at most once a minute, cached between and refreshed behind the answer", async () => {
     let at = Date.parse("2026-12-10T09:00:00.000Z");
-    const own = await createRunnerUi({ root, port: 0, now: () => new Date(at) });
+    const own = await createRunnerUi({ root, port: 0, now: () => new Date(at), doctor: async (r) => doctor(r) });
     const first = ui;
     ui = own;
     try {
       // The test root is no git repo and has no backup: the backup's note is left out, and every other line kept.
       const doctor = async () => (JSON.parse((await send("GET", "/api/status")).text) as { doctor: { check: string; subject: string; fix: string; severity: string }[] }).doctor.filter((l) => l.check !== "backup");
-      assert.deepEqual(await doctor(), [], "a clean backlog has no lines");
+      /** The doctor's lines once a run behind the answers has brought them to `want`'s length, polling for at most 30 s. */
+      const settled = async (want: number) => {
+        for (const end = Date.now() + 30_000; Date.now() < end; await new Promise((r) => setTimeout(r, 100))) {
+          const lines = await doctor();
+          if (lines.length === want) return lines;
+        }
+        return doctor();
+      };
+      assert.deepEqual(await doctor(), [], "a clean backlog has no lines: the first answer waits for the run");
       at += 60_000;
       // A record with no story file: the doctor names the command that brings the file back.
       const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
       seedRoot(root, [lone]);
-      const lines = await doctor();
+      assert.deepEqual(await doctor(), [], "a stale cache answers at once, with the last lines");
+      const lines = await settled(1);
       assert.deepEqual(lines.map((l) => [l.check, l.subject, l.severity]), [["story-file", "lone", "note"]]);
       assert.match(lines[0]!.fix, /^git checkout /);
       put([lone]);
       at += 59_999;
       assert.deepEqual(await doctor(), lines, "within the minute, the cached lines");
       at += 1;
-      assert.deepEqual(await doctor(), [], "a minute on, the doctor runs again");
+      assert.deepEqual(await settled(0), [], "a minute on, the doctor runs again");
     } finally {
       ui = first;
       await own.close();
