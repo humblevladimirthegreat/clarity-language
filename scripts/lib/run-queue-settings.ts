@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { Backlog } from "./backlog.ts";
+import { STOP_WHENS } from "./runner-api.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, DEFAULT_CHECKER, DEFAULT_OWNER, validCeiling, type AgentSetting } from "./run-queue-state.ts";
 
 const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
@@ -30,7 +31,7 @@ export function logStamp(at = new Date()): string {
  * What `--stop` writes to the file's `stories`: `now` sets it to 0, `after-story` lowers it to the stories under way,
  * and `clear` takes the cap off (null).
  */
-export const STOP_WHENS = ["now", "after-story", "clear"] as const;
+export { STOP_WHENS };
 export type StopWhen = (typeof STOP_WHENS)[number];
 
 /** The values `parallel` may take: how many stories may be under way at once. */
