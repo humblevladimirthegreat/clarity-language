@@ -43,10 +43,22 @@ function mainTranscript(): string {
   return out.map((o) => JSON.stringify(o)).join("\n") + "\n";
 }
 
+/**
+ * An empty repo to run the report in: with --session it reads its checkout's commits, run lines and files, and this
+ * repo's history costs it seconds a run.
+ */
+function throwawayCheckout(): string {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "ageben-token-report-checkout-")));
+  execFileSync("git", ["init", "-q"], { cwd: root });
+  return root;
+}
+
 describe("token-report", () => {
   let dir = "";
+  let checkout = "";
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "ageben-token-report-"));
+    checkout = throwawayCheckout();
     writeFileSync(join(dir, "aaaa1111.jsonl"), mainTranscript());
     const subs = join(dir, "aaaa1111", "subagents");
     mkdirSync(subs, { recursive: true });
@@ -66,10 +78,13 @@ describe("token-report", () => {
     unit("b2b2b2", "Unit B2", []);
     unit("b3b3b3", "Unit B3", []);
   });
-  after(() => rmSync(dir, { recursive: true, force: true }));
+  after(() => {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(checkout, { recursive: true, force: true });
+  });
 
   const runWith = (fireLog: string, ...args: string[]) =>
-    execFileSync("node", ["scripts/token-report.mjs", "--dir", dir, "--since", "2020-01-01", ...args], { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: fireLog } });
+    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--dir", dir, "--since", "2020-01-01", ...args], { cwd: checkout, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: fireLog } });
   const run = (...args: string[]) => runWith(join(dir, "no-hook-fires.jsonl"), ...args);
 
   it("reports the whole folder by default", () => {
@@ -245,8 +260,13 @@ function gappedTranscript(): string {
 
 describe("token-report --gaps and Flags", () => {
   let dir = "";
+  let checkout = "";
   before(() => {
     dir = mkdtempSync(join(tmpdir(), "ageben-token-report-flags-"));
+    checkout = throwawayCheckout();
+    // The file the Cluster growth test's transcript reads, about 1k tokens.
+    mkdirSync(join(checkout, "scripts", "lib"), { recursive: true });
+    writeFileSync(join(checkout, "scripts", "lib", "cluster-size.ts"), "export const fixture = 1;\n".repeat(140));
     writeFileSync(join(dir, "gggg7777.jsonl"), gappedTranscript());
     writeFileSync(join(dir, "ffff5555.jsonl"), transcript([bash("ls")]));
     const subs = join(dir, "ffff5555", "subagents");
@@ -271,9 +291,13 @@ describe("token-report --gaps and Flags", () => {
       ]),
     );
   });
-  after(() => rmSync(dir, { recursive: true, force: true }));
+  after(() => {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(checkout, { recursive: true, force: true });
+  });
 
-  const run = (...args: string[]) => execFileSync("node", ["scripts/token-report.mjs", "--dir", dir, "--since", "2020-01-01", ...args], { cwd: REPO_ROOT, encoding: "utf8" });
+  const run = (...args: string[]) =>
+    execFileSync("node", [join(REPO_ROOT, "scripts", "token-report.mjs"), "--dir", dir, "--since", "2020-01-01", ...args], { cwd: checkout, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: join(dir, "no-hook-fires.jsonl") } });
 
   it("--gaps 2 lists the 3- and 4-minute gaps with the calls around them, not the 1-minute one, and marks the background build", () => {
     const out = run("--session", "gggg", "--gaps", "2");

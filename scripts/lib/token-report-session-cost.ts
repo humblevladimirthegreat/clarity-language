@@ -80,28 +80,43 @@ export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {
   return [...calls.values()];
 }
 
-/** The commits reachable from `ref` in checkout `root` whose author date is at or after `since`, with their sizes; null when `ref` is not there. */
-export function mainCommits(root: string, since: Date | null, ref = "main"): Commit[] | null {
-  const args = ["-C", root, "log", ref, "--abbrev=10", "--format=%x01%h%x00%aI%x00%s", "--numstat"];
+/**
+ * The commits reachable from `ref` in checkout `root` dated at or after `since` (git's commit date), less those authored
+ * after `until`; null when `ref` is not there. Their sizes (`lines`) are diffed only for the commits kept, and only with
+ * `sizes`, since `--numstat` costs seconds over a long history; without it `lines` is 0. `until` filters by author date
+ * here, not with git's `--until`, which reads the commit date: a branch rebased after its session ends keeps its commits.
+ */
+export function mainCommits(root: string, since: Date | null, { ref = "main", until = null, sizes = true }: { ref?: string; until?: Date | null; sizes?: boolean } = {}): Commit[] | null {
+  const git = (args: string[], input?: string) =>
+    execFileSync("git", ["-C", root, ...args], { encoding: "utf8", input, maxBuffer: 512 * 1024 * 1024, stdio: [input === undefined ? "ignore" : "pipe", "pipe", "ignore"] });
+  const args = ["log", ref, "--abbrev=10", "--format=%h%x00%aI%x00%s"];
   if (since) args.push(`--since=${since.toISOString()}`);
   let out: string;
   try {
-    out = execFileSync("git", args, { encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+    out = git(args);
   } catch {
     return null;
   }
-  return out
-    .split("\x01")
-    .slice(1)
-    .map((block) => {
-      const [head = "", ...stat] = block.split("\n");
-      const [hash = "", at = "", subject = ""] = head.split("\0");
-      const lines = stat.reduce((n, s) => {
-        const [a, d] = s.split("\t");
-        return n + (Number(a) || 0) + (Number(d) || 0);
-      }, 0);
-      return { hash, at, subject, lines };
-    });
+  const commits = out
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [hash = "", at = "", subject = ""] = line.split("\0");
+      return { hash, at, subject, lines: 0 };
+    })
+    .filter((c) => !until || Date.parse(c.at) <= until.getTime());
+  if (!sizes || !commits.length) return commits;
+  const sizeOf = new Map<string, number>();
+  const stats = git(["log", "--stdin", "--no-walk=unsorted", "--abbrev=10", "--format=%x01%h", "--numstat"], commits.map((c) => c.hash).join("\n") + "\n");
+  for (const block of stats.split("\x01").slice(1)) {
+    const [hash = "", ...stat] = block.split("\n");
+    const lines = stat.reduce((n, s) => {
+      const [a, d] = s.split("\t");
+      return n + (Number(a) || 0) + (Number(d) || 0);
+    }, 0);
+    sizeOf.set(hash, lines);
+  }
+  return commits.map((c) => ({ ...c, lines: sizeOf.get(c.hash) ?? 0 }));
 }
 
 /** Slack on each side of a call's window, for clock rounding (git keeps whole seconds). */

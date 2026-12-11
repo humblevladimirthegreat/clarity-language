@@ -5,11 +5,12 @@ import { describe, it } from "node:test";
 
 import type { RunLine } from "./full-runs-line.ts";
 import type { Transcript } from "./token-report-parse.ts";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { commitCalls, matchCommits, sessionByTitle, sessionCostLines, sessionCosts, transcriptTitle, type Commit } from "./token-report-session-cost.ts";
+import { commitCalls, mainCommits, matchCommits, sessionByTitle, sessionCostLines, sessionCosts, transcriptTitle, type Commit } from "./token-report-session-cost.ts";
 
 const at = (hhmmss: string) => `2026-01-01T${hhmmss}.000Z`;
 const use = (id: string, command: string, time: string) =>
@@ -69,6 +70,28 @@ describe("matchCommits", () => {
   it("leaves a commit outside the call's window, and one already taken", () => {
     const main = [commit("aaa", "09:59:00", "runner: stop after step"), commit("bbb", "10:02:03", 'docs: the "firm" reading')];
     assert.deepEqual(matchCommits(calls, main, new Set(["bbb"])), []);
+  });
+});
+
+describe("mainCommits", () => {
+  it("keeps a commit authored by `until` though rebased after it, drops one authored later, and diffs sizes only when asked", () => {
+    const root = mkdtempSync(join(tmpdir(), "main-commits-"));
+    try {
+      const git = (args: string[], author: string, committer: string) =>
+        execFileSync("git", ["-C", root, ...args], { env: { ...process.env, GIT_AUTHOR_DATE: author, GIT_COMMITTER_DATE: committer, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" } });
+      execFileSync("git", ["init", "-q", "-b", "main", root]);
+      writeFileSync(join(root, "a.txt"), "1\n2\n3\n");
+      git(["add", "a.txt"], at("10:00:00"), at("12:00:00"));
+      git(["commit", "-q", "-m", "early: rebased later"], at("10:00:00"), at("12:00:00"));
+      writeFileSync(join(root, "a.txt"), "1\n");
+      git(["commit", "-q", "-am", "late: after the sessions"], at("11:30:00"), at("12:00:01"));
+      const until = new Date(at("11:00:00"));
+      assert.deepEqual(mainCommits(root, new Date(at("09:00:00")), { until })?.map((c) => [c.subject, c.lines]), [["early: rebased later", 3]]);
+      assert.deepEqual(mainCommits(root, null, { sizes: false })?.map((c) => [c.subject, c.lines]), [["late: after the sessions", 0], ["early: rebased later", 0]]);
+      assert.equal(mainCommits(root, null, { ref: "nope" }), null);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

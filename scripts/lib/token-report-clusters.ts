@@ -180,7 +180,7 @@ const SUBJECT_CHARS = 40;
 export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[]): TextAt {
   const starts = sessions.map((s) => s.analysis.start).filter(Boolean).sort();
   const since = starts.length ? new Date(Date.parse(starts[0]!) - 86_400_000) : null;
-  const commits = [...(mainCommits(mainRoot, since, "--all") ?? [])].reverse();
+  const commits = [...(mainCommits(mainRoot, since, { ref: "--all", sizes: false }) ?? [])].reverse();
   const taken = new Set<string>();
   const hashOf = new Map<ToolCallRow, string | null>();
   const texts = new Map<string, string | null>();

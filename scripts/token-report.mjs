@@ -177,7 +177,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { agentType, analyse, hookFires, listTranscripts } from "./lib/token-report-parse.ts";
+import { agentType, analyse, hookFires, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
 import { sharedReadLines } from "./lib/token-report-closure.ts";
 import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, largestLines, shapeLines, showLines, skillLines, spendLines, subagentLines, sum, totalCost } from "./lib/token-report-sections.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
@@ -419,7 +419,9 @@ if (sessionTranscripts?.length) {
   const { allRunLines, mainCommits, sessionCostLines, sessionCosts } = await import("./lib/token-report-session-cost.ts");
   const checkout = mainCheckoutRoot();
   const since = new Date(sessionTranscripts.map((t) => t.start).sort()[0]);
-  const commits = mainCommits(checkout, since);
+  // A commit authored after the sessions' last line is none of theirs; a minute over covers git's whole seconds.
+  const last = sessionTranscripts.map((t) => lastTimestamp(t.lines)).sort().at(-1);
+  const commits = mainCommits(checkout, since, { until: last ? new Date(Date.parse(last) + 60_000) : null });
   print(sessionCostLines(sessionCosts(sessionTranscripts, allRunLines(checkout), commits ?? []), commits === null));
 }
 

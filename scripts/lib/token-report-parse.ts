@@ -134,6 +134,19 @@ export function firstTimestamp(lines: string[]): string {
   return "";
 }
 
+/** The last timestamp among a transcript's lines, or "" when none has one. */
+export function lastTimestamp(lines: string[]): string {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    try {
+      const o = JSON.parse(lines[i]!);
+      if (o.timestamp) return o.timestamp;
+    } catch {
+      /* partial line */
+    }
+  }
+  return "";
+}
+
 /**
  * The transcripts in `dir` whose first timestamp falls in the window (since inclusive, until exclusive; null for
  * no bound), each followed by its subagents; a session in `skip` is left out. Throws when `dir` does not exist.
