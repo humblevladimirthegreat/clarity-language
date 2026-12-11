@@ -23,10 +23,6 @@
       "1",
       "2"
     ],
-    "reloadOwed": {
-      "at": "2026-12-11T01:47:50.802Z",
-      "why": "story flag; store version 5 above the runner's 4; the merge changed scripts/backlog.ts, scripts/lib/backlog-doctor.ts, scripts/lib/backlog-files.ts, scripts/lib/backlog-migrate.ts, scripts/lib/backlog-refine.ts, and 5 more"
-    },
     "sessions": [
       "7acb1807-75a4-48d5-8579-396a7ca2e8d0",
       "a8965d99-a370-44db-ad45-5d274cb96e09"

@@ -3514,5 +3514,849 @@
       "id": "backlog-store-folders",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T01:47:57.715Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "reloaded"
+    },
+    "seq": 199,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:58.231Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:58.229Z",
+      "id": "registry-leaf-entries",
+      "kind": "taken-up"
+    },
+    "seq": 200,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:59.289Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 201,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:59.304Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "run-started"
+    },
+    "seq": 202,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:51:06.786Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec.md",
+        "kind": "epic"
+      },
+      "value": 5
+    },
+    "seq": 203,
+    "subject": {
+      "id": "cli-spec.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:04.685Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-bundled",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 204,
+    "subject": {
+      "id": "cli-spec-bundled",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:08.250Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-doc-tools",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 205,
+    "subject": {
+      "id": "cli-spec-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:09.532Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-helper",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 206,
+    "subject": {
+      "id": "cli-spec-helper",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:11.073Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-language-tools",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 207,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:14.372Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-lint",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 208,
+    "subject": {
+      "id": "cli-spec-lint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:15.559Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-run-tools",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 209,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:15.985Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "phase-started",
+      "session": "10b751b1-318f-4771-8def-1364708f302b"
+    },
+    "seq": 210,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:17.694Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.24
+      },
+      "id": "registry-leaf-entries",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.24
+      }
+    },
+    "seq": 211,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:17.728Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-11T01:52:17.699Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep.",
+            "text": "**How the grammar pages' new frontmatter keys (`checkpoint` with block-string notes, `movedFrom` as a list) are read and written outside VitePress.** Today's reader is a flat `key: value` parser, and no YAML library is installed.\n   - **A.** Add the `yaml` package (no dependencies of its own) as a devDependency. One module reads every page's frontmatter with it, and the peel tools edit through its document API, which keeps the other keys and comments as they are.\n   - **B.** Custom code: extend `parseFrontMatter` into a reader and writer for a fixed YAML subset (block maps, lists of maps, scalars, `|` block strings), with tests.\n   - **C.** Each key's value is one line of JSON, which is valid YAML, read with `JSON.parse`. There are no block strings, so long allowlist notes become long single lines.\n   - **Recommendation:** (medium) A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "registry-leaf-entries",
+        "kind": "story"
+      }
+    },
+    "seq": 212,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:19.669Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:52:19.666Z",
+      "id": "backlog-store-types",
+      "kind": "taken-up"
+    },
+    "seq": 213,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:20.393Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 214,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:52:20.409Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "run-started"
+    },
+    "seq": 215,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:53:15.645Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-11T01:53:15.496Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "registry-leaf-entries",
+        "kind": "story"
+      },
+      "text": "A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep."
+    },
+    "seq": 216,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:56:44.929Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-helper",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 217,
+    "subject": {
+      "id": "cli-spec-helper",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:56:56.629Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-run-tools",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 218,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:57:47.393Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-wording",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 219,
+    "subject": {
+      "id": "grammar-wording",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:04:00.485Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 5.5
+    },
+    "seq": 220,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T02:06:46.395Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 0
+    },
+    "seq": 221,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T02:07:04.649Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 1
+    },
+    "seq": 222,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T02:08:08.891Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec.md",
+        "kind": "epic"
+      },
+      "value": 3
+    },
+    "seq": 223,
+    "subject": {
+      "id": "cli-spec.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:05.193Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "script-small-fixes",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 224,
+    "subject": {
+      "id": "script-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:06.280Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lint-mover-procedure-fixes",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 225,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:07.342Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-and-procedure-notes",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 226,
+    "subject": {
+      "id": "backlog-and-procedure-notes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:08.608Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-cli-and-store-fixes",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 227,
+    "subject": {
+      "id": "backlog-cli-and-store-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:09.816Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "meta-doc-pages-agree",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 228,
+    "subject": {
+      "id": "meta-doc-pages-agree",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:11.068Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 229,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:10:12.220Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-and-cloud-fixes",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 230,
+    "subject": {
+      "id": "runner-and-cloud-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:11:42.291Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-language-tools",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 231,
+    "subject": {
+      "id": "cli-spec-language-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:11:42.998Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-doc-tools",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 232,
+    "subject": {
+      "id": "cli-spec-doc-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:11:43.737Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cli-spec-run-tools",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 233,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:14:09.925Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "phase-started",
+      "session": "0daa4efa-1c8a-44fd-8fd3-f1ff634ed7b9"
+    },
+    "seq": 234,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:18:12.603Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.07
+      },
+      "finished": "1",
+      "id": "backlog-store-types",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 6.07
+      }
+    },
+    "seq": 235,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:18:42.091Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "session-added",
+      "session": "5156ba52-682e-4c6d-aca5-c13851806931"
+    },
+    "seq": 236,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:18:43.745Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "step": "rebase before phase 2",
+        "usd": 0.28
+      }
+    },
+    "seq": 237,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:38:54.537Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "phase-started",
+      "session": "f6eda57e-07a4-4c5b-a4c8-682868825e7e"
+    },
+    "seq": 238,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T02:42:55.018Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.38
+      },
+      "finished": "2",
+      "id": "backlog-store-types",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 6.38
+      }
+    },
+    "seq": 239,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:04:17.699Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "phase-started",
+      "session": "4beb86cd-4d0e-47ce-91a6-c6dd9b6f89f8"
+    },
+    "seq": 240,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:07:10.623Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 5
+    },
+    "seq": 241,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-11T03:10:51.307Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.78
+      },
+      "finished": "3",
+      "id": "backlog-store-types",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "model": "opus",
+        "step": "phase 3",
+        "usd": 6.78
+      }
+    },
+    "seq": 242,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:10:55.424Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 47
+        },
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 243,
+    "subject": {
+      "id": "backlog-store-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T03:23:11.005Z",
+    "by": "agent",
+    "command": {
+      "id": "script-small-fixes",
+      "kind": "marked-done",
+      "reason": "built in an interactive session"
+    },
+    "seq": 244,
+    "subject": {
+      "id": "script-small-fixes",
+      "kind": "story"
+    }
   }
 ]

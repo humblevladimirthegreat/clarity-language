@@ -1,7 +1,60 @@
 {
   "created": "2026-12-11T00:04:52.001Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.24
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-11T01:52:17.699Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-11T01:53:15.496Z",
+            "text": "A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep.",
+          "text": "**How the grammar pages' new frontmatter keys (`checkpoint` with block-string notes, `movedFrom` as a list) are read and written outside VitePress.** Today's reader is a flat `key: value` parser, and no YAML library is installed.\n   - **A.** Add the `yaml` package (no dependencies of its own) as a devDependency. One module reads every page's frontmatter with it, and the peel tools edit through its document API, which keeps the other keys and comments as they are.\n   - **B.** Custom code: extend `parseFrontMatter` into a reader and writer for a fixed YAML subset (block maps, lists of maps, scalars, `|` block strings), with tests.\n   - **C.** Each key's value is one line of JSON, which is valid YAML, read with `JSON.parse`. There are no block strings, so long allowlist notes become long single lines.\n   - **Recommendation:** (medium) A. A library reads pages the same way VitePress does. A hand-written subset parser can drift from the real one without any test failing, and C gives up readable notes, which the story asks to keep."
+        }
+      ],
+      "lifted": "2026-12-11T01:53:15.496Z",
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "10b751b1-318f-4771-8def-1364708f302b"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 1.24
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T01:47:58.229Z"
   },
   "priority": {
     "at": "2026-12-11T01:44:37.056Z",
