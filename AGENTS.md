@@ -121,6 +121,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | Epics and stories: what each holds, the Definition of Ready and of Done, sizing in phases, the leaf cap | `planning.md` |
 | Owning a phase of a story, in a run or as the session the user talks to: the work map, leaves, open decisions, checks, commits, the handoff, resuming. A leaf's worker skips it; its prompt is complete | `conducting.md` |
 | A whole story in one session, only when the user asks: launching each phase owner, phase reports | `runs.md` |
+| A whole story built in this session's own context, with no phases, only when the user asks: everything the runner does for it | `interactive-implementation.md` |
 | The product backlog: stories, priorities, which story is next, refinement, turning down, follow-ups | `backlog.md` |
 | Write or edit a standing epic and its refills, audit a refill's stories | `standing-epics.md` |
 | The backlog's stories unattended: the runner (`npm run run-queue`), its local page (`npm run runner-ui`), the settings file, the ceiling, stops | `queues.md` |

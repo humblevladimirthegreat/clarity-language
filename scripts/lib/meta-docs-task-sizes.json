@@ -86,6 +86,13 @@
       "move-document": 950,
       "write-idea": 600
     },
+    "docs/meta/procedures/interactive-implementation.md": {
+      "(core)": 550,
+      "build": 2500,
+      "land": 1300,
+      "resume": 1550,
+      "stop": 850
+    },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,
       "add-compound": 2950,

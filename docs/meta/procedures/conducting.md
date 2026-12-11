@@ -368,4 +368,4 @@ The session the user talks to owns a phase the same way: the same work map, file
 - **The rebase.** The session rebases onto `main` before the phase's full `verify` ([rebasing onto main](#rebasing-onto-main)).
 - **The report.** There is no report file: the session tells the user what the phase settled, which decisions wait on them, and how the next phase starts ([the handoff](#consolidate), step 6).
 
-When the user asks for a whole story in one session, the session runs each phase in its own owner, per [runs.md](runs.md).
+When the user asks for a whole story in one session, the session either runs each phase in its own owner, per [runs.md](runs.md), or builds the story in its own context with no phases, per [interactive-implementation.md](interactive-implementation.md), whichever the user asked for.

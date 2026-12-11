@@ -1,6 +1,6 @@
 # Runs (editors)
 
-How the session the user talks to carries one story through every phase, without the user starting each one. Run a story this way only when the user asks for it (*Run all of story `id`*); otherwise the [queue runner](queues.md) runs stories. The session drives the phases itself, one [phase owner](queues.md#the-phase-owner) after another, with the same handoff and phase report as the queue. A run never goes in `main` unless the user explicitly says to run it there. When the session is already on a branch other than `main`, run in that checkout; otherwise run in a worktree ([running in a worktree](#running-in-a-worktree)).
+How the session the user talks to carries one story through every phase, without the user starting each one. Run a story this way only when the user asks for it (*Run all of story `id`*); otherwise the [queue runner](queues.md) runs stories. A story the session builds in its own context, with no phases, follows [interactive-implementation.md](interactive-implementation.md). The session drives the phases itself, one [phase owner](queues.md#the-phase-owner) after another, with the same handoff and phase report as the queue. A run never goes in `main` unless the user explicitly says to run it there. When the session is already on a branch other than `main`, run in that checkout; otherwise run in a worktree ([running in a worktree](#running-in-a-worktree)).
 
 | Task | Load it with `npm run -s procedure -- runs <task>` when you |
 |------|------|
