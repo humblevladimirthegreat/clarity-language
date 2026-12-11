@@ -46,7 +46,8 @@ import { DISCOURSE_SLOTS, END_EVENTS, type EndCell, type EndEvent, type SlotId }
 import { HOLDER, PROFILES, TEXT_ORDER, type FamilyProfile, type MemberProfile } from "../src/parse/scope-profiles.js";
 import type { FrameFamily } from "../src/parse/scope.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
-import { JOIN_ARITY, type ArityCell } from "../src/grammar/joins/arity.js";
+import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
+import type { ArityCell } from "../src/grammar/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 
 const grammarDir = join(REPO_ROOT, "docs", "grammar");
