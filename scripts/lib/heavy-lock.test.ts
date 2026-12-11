@@ -318,7 +318,7 @@ describe("heavy lock", { skip: HAS_FLOCK ? false : "no flock on this system" }, 
     });
 
     it("a heavy run past HEAVY_RUN_TIMEOUT_MS is stopped, exits 124 and frees its slot for the run waiting on it", async () => {
-      const cap = { HEAVY_RUN_TIMEOUT_MS: "1000", HEAVY_RUN_KILL_GRACE_MS: "200" };
+      const cap = { HEAVY_RUN_TIMEOUT_MS: "500", HEAVY_RUN_KILL_GRACE_MS: "200" };
       const a = holder("a", "hold", { ...checkout("a", 1), ...cap });
       await until(() => lines().includes("a start"));
       const b = holder("b", "go", { ...checkout("b", 1), ...cap });
