@@ -6,13 +6,12 @@
  * code span whose rewrite changes the construction IDs (roots may differ). Free English lines
  * and new prose lines directly under an example block pass. Any other changed prose line is
  * listed for review against the subagent's strange-example report.
- *
- * Run: npx tsx scripts/free-english-diff-guard.ts [--base <rev>] [docs/grammar/<page>.md ...]
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { extractFreeEnglish } from "../src/lint/free-english.js";
 import { fillSelf } from "../src/learner-name.js";
 import { loadDefaultTables, parseWithTables } from "../src/parse/index.js";
@@ -20,13 +19,15 @@ import { looksLikeMorphLine } from "../src/parse/morph-gloss-blocks.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 
-const args = process.argv.slice(2);
-let base = "HEAD";
-const pages: string[] = [];
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--base") base = args[++i]!;
-  else pages.push(relative(REPO_ROOT, resolve(args[i]!)));
-}
+const cli = defineCli({
+  summary: "Diff guard for the free English page review: fail when a changed line of a grammar page is out of scope.",
+  flags: { base: { type: "string", value: "REV", default: "HEAD", help: "The revision to compare against." } },
+  args: [{ name: "PAGE", help: "A grammar page to check (default: every changed page).", optional: true, variadic: true, path: true }],
+  exits: { 1: "a changed line is out of scope" },
+});
+const { flags, args } = cli.parse(process.argv.slice(2));
+const base = flags.base;
+const pages = args.PAGE.map((page) => relative(REPO_ROOT, page));
 
 const git = (...a: string[]) => execFileSync("git", a, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
 const grammarDir = join("docs", "grammar");

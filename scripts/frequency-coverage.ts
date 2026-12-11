@@ -3,10 +3,6 @@
  * English, CC BY-SA 4.0) against the lexicon CSVs and the grammar docs. The two NGSL files
  * are downloaded into tmp/cache/ on first run.
  *
- * Run: npx tsx scripts/frequency-coverage.ts
- *      npx tsx scripts/frequency-coverage.ts --gaps-only
- *      npx tsx scripts/frequency-coverage.ts --json
- *
  * Tags, first hit wins (root through overlay are the shared ladder in src/english-helper/lexicon.ts):
  *   root      published concrete / abstract / english_by_pos sense
  *   alias     published english_aliases synonym (search-only; not a sense match)
@@ -21,6 +17,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { parseCsv, serializeCsv } from "../src/csv.js";
 import { loadGrammarEntries } from "../src/find/entries-cache.js";
 import { searchEnglish, tokens } from "../src/find/english.js";
@@ -60,9 +57,17 @@ async function loadNgsl(): Promise<Lemma[]> {
   });
 }
 
-const args = process.argv.slice(2);
-const json = args.includes("--json");
-const gapsOnly = args.includes("--gaps-only");
+const cli = defineCli({
+  summary: "Coverage of the NGSL (New General Service List) lemmas against the lexicon and the grammar docs, one tag per lemma.",
+  flags: {
+    "gaps-only": { type: "boolean", help: "Show only the lemmas tagged gap, example or mention." },
+    json: { type: "boolean", help: "Print the shown rows as JSON." },
+  },
+  exits: {},
+});
+const { flags } = cli.parse(process.argv.slice(2));
+const json = flags.json;
+const gapsOnly = flags["gaps-only"];
 
 const lemmas = await loadNgsl();
 

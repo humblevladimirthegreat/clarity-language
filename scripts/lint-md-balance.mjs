@@ -33,14 +33,12 @@
  * Note: TipTap's default schema also rejects bold+code (`**`foo`**`). Cursor
  * accepts that pattern (other docs render fine), so we do NOT treat bold+code
  * as a failure — only duplicate same-type marks.
- *
- * Usage: node scripts/lint-md-balance.mjs [paths...]
- * Default: docs/, AGENTS.md, TODO.md, README.md (if present)
  */
 import { readdir, readFile, access, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
+import { defineCli } from "../src/define-cli.mjs";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
@@ -390,7 +388,19 @@ function isUnusedTableCellEmDash(line, col) {
 async function main() {
   installDom();
 
-  const args = process.argv.slice(2);
+  const cli = defineCli({
+    summary: "Fail if Markdown will break Cursor's inline rich editor, or breaks a house rule of its prose.",
+    args: [
+      {
+        name: "PATH",
+        help: "A Markdown file or a folder of them, relative to the repo root (default: docs, AGENTS.md, TODO.md, README.md where present).",
+        optional: true,
+        variadic: true,
+      },
+    ],
+    exits: { 1: "a file breaks a rule", 2: "no .md files found, or the check could not run" },
+  });
+  const args = cli.parse(process.argv.slice(2)).args.PATH;
   const entries =
     args.length > 0 ? args : ["docs", "AGENTS.md", "TODO.md", "README.md"];
 

@@ -3,8 +3,6 @@
  * Pre-computed context for one checkpoint unit, so a checkpoint subagent reads one short file
  * instead of grepping the lexicon and earlier pages.
  *
- * Run: node scripts/checkpoint-pack.mjs --unit I6 --band Intermediate verb-and-stance-joins.md in-clause-hooks.md
- *
  * Writes tmp/scratch/checkpoint-pack/<unit>.md (allowlist rows, baseline errors from tmp/state/verify-baseline.json,
  * settings already in use, and `core-vocabulary --for` output per page) and
  * tmp/scratch/checkpoint-pack/free-roots.tsv (published roots with an empty `core` cell). Rebuild it right
@@ -13,22 +11,26 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { defineCli } from "../src/define-cli.mjs";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { tmpPath } from "../src/tmp-paths.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const OUT = tmpPath("scratch", "checkpoint-pack");
 
-const args = process.argv.slice(2);
-let unit, band;
-const pages = [];
-for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--unit") unit = args[++i];
-  else if (args[i] === "--band") band = args[++i];
-  else if (args[i].endsWith(".md")) pages.push(args[i]);
-  else throw new Error(`Unknown argument: ${args[i]}`);
-}
-if (!unit || !band || pages.length === 0) throw new Error("usage: --unit ID --band Beginner|Intermediate|Advanced page.md…");
+const cli = defineCli({
+  summary: "Build the pre-computed context file for one checkpoint unit, so a checkpoint subagent reads one short file.",
+  flags: {
+    unit: { type: "string", value: "ID", help: "The unit's id, such as I6 (required); the pack is written to tmp/scratch/checkpoint-pack/<ID>.md." },
+    band: { type: "string", value: "BAND", choices: ["Beginner", "Intermediate", "Advanced"], help: "The unit's band (required)." },
+  },
+  args: [{ name: "PAGE", help: "A grammar page's file name, such as in-clause-hooks.md.", variadic: true, check: (v) => v.endsWith(".md") || "a file name ending in .md" }],
+  exits: {},
+});
+const { flags, args } = cli.parse(process.argv.slice(2));
+const { unit, band } = flags;
+const pages = args.PAGE;
+if (!unit || !band) cli.refuse("--unit and --band are both required");
 const bandLc = band.toLowerCase();
 
 // Hold the heavy lock shared, so a pack never reads a baseline a running verify is writing.

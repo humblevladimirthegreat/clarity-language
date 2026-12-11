@@ -5,6 +5,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { defineCli } from "../../src/define-cli.mjs";
 
 /** One entry of a merged list: an element both sides agree on, or a conflict between ours' and theirs' elements there. */
 export type Merged<T> = { ok: T } | { ours: T[]; theirs: T[] };
@@ -177,14 +178,21 @@ export function textMerge(basePath: string, oursPath: string, theirsPath: string
 
 /**
  * Runs a driver: reads `%O %A %B` from `argv`, merges their texts with `merge` (null to fall back to git's text merge),
- * writes the result to `%A`, and returns the exit code: 0 clean, 1 on a conflict, 2 on a usage error.
+ * writes the result to `%A`, and returns the exit code: 0 clean, 1 on a conflict (a bad argument ends the run with 2).
  */
 export function runDriver(name: string, argv: readonly string[], merge: (base: string, ours: string, theirs: string) => { text: string; conflict: boolean } | null): number {
-  if (argv.length < 3) {
-    console.error(`usage: ${name} <base %O> <ours %A> <theirs %B>`);
-    return 2;
-  }
-  const [basePath, oursPath, theirsPath] = argv as [string, string, string];
+  const cli = defineCli({
+    summary: `The ${name} merge driver, which git runs with the three versions of a file; writes the merge to OURS.`,
+    args: [
+      { name: "BASE", help: "The common ancestor's file (%O)." },
+      { name: "OURS", help: "Our file (%A), where the merge is written." },
+      { name: "THEIRS", help: "Their file (%B)." },
+      { name: "EXTRA", help: "Further words git passes, ignored.", optional: true, variadic: true },
+    ],
+    exits: { 0: "a clean merge", 1: "the merge has a conflict" },
+  });
+  const { args } = cli.parse(argv);
+  const { BASE: basePath, OURS: oursPath, THEIRS: theirsPath } = args;
   const read = (path: string) => readFileSync(path, "utf8");
   const result = merge(read(basePath), read(oursPath), read(theirsPath)) ?? textMerge(basePath, oursPath, theirsPath);
   writeFileSync(oursPath, result.text);
