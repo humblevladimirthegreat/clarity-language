@@ -3073,6 +3073,10 @@
     "hash": "95f2b0c0490c",
     "reads": []
   },
+  "src/parse/try-parse.test.ts": {
+    "hash": "0b3f65fe1e3c",
+    "reads": []
+  },
   "src/parse/word-shape-rows.test.ts": {
     "hash": "de336f215126",
     "reads": []
