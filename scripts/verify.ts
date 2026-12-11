@@ -64,7 +64,8 @@
  * verify-last-full.json, so no later run can match a crash as a key.
  *
  * --changed scopes the check to `git status --porcelain` (modified, added and untracked files; workers
- * never commit, so that is the unit's whole change). It takes its orchestrator's heavy lock shared
+ * never commit, so that is the unit's whole change); on a clean tree it says it checked nothing, and how
+ * many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared
  * (scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's
  * full build. In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it
  * waits for a running baseline first), and warns when that baseline is not from the unit's fork
@@ -117,7 +118,7 @@ import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, sharedCandidate, unkeyedFailure } from "./lib/verify-reuse.ts";
 import { makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
-import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildCrashed, cleanTreeLine, buildJobLabels, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -522,6 +523,10 @@ async function main(): Promise<void> {
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
   const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
+  if (changed && !options.since && changed.paths.length === 0) {
+    const ahead = sh("git rev-list --count main..HEAD");
+    console.log(`  ${cleanTreeLine(ahead.code === 0 ? Number(ahead.out.trim()) || 0 : null)}`);
+  }
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");

@@ -304,6 +304,12 @@ export function baselineLine(text: string | null): string {
   return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
 }
 
+/** `--changed` on a clean tree checks nothing: says so, and points to `--since main` when HEAD has commits past main (`ahead`, null when unknown). */
+export function cleanTreeLine(ahead: number | null): string {
+  const note = "nothing uncommitted, so no page or test was checked";
+  return ahead ? `${note}; HEAD is ${ahead} commit(s) past main: npm run verify -- --since main checks them` : note;
+}
+
 export function jobOf(key: ErrorKey): string {
   return key.split(" | ", 1)[0]!;
 }

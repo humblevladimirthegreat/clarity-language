@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { baselineLine, buildCrashed, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
+import { baselineLine, buildCrashed, cleanTreeLine, buildJobLabels, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs } from "./verify.ts";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -220,6 +220,17 @@ describe("checkout-free keys", () => {
 
   it("masks the root and its file:// form", () => {
     assert.equal(maskRoot("file:///r/x and /r/y", "/r"), "<repo>/x and <repo>/y");
+  });
+});
+
+describe("cleanTreeLine", () => {
+  it("points to --since main when HEAD has commits past main", () => {
+    assert.equal(cleanTreeLine(2), "nothing uncommitted, so no page or test was checked; HEAD is 2 commit(s) past main: npm run verify -- --since main checks them");
+  });
+
+  it("leaves out the count when HEAD is not past main or the count is unknown", () => {
+    assert.equal(cleanTreeLine(0), "nothing uncommitted, so no page or test was checked");
+    assert.equal(cleanTreeLine(null), "nothing uncommitted, so no page or test was checked");
   });
 });
 
