@@ -7,7 +7,7 @@ checkpoint:
   introduces: >-
     Allowed joins by role letter; constraints; one rare-arity or reserved contrast from this stage
   notes: >-
-    Named phrases are on `named-phrases.md`; scope islands on `scope-islands.md`
+    Named phrases are on `set-joins.md`; scope islands on `scope-islands.md`
 movedFrom:
   - from: /join-islands.html
     note: Public URL after renaming join-islands.md to join-limits.md.

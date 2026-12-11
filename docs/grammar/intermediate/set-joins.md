@@ -6,7 +6,8 @@ checkpoint:
   setting: a garden party
   introduces: >-
     *and/or* **`ae`**; denying a whole list (`val vul`) vs each item (`vul`); set joins with one item or none (`zael`
-    *X is enough*, `zaem` *at least X*, `zuel` *anything but X*, `zun`, `zar` / `zer` / `zur`, …)
+    *X is enough*, `zaem` *at least X*, `zuel` *anything but X*, `zun`, `zar` / `zer` / `zur`, …); a set phrase as one
+    name with **`-n`** (`zobodel zubudal zan`)
   notes: >-
     Split off `rank-joins.md`: pick a new setting. Its wedding items (*not both kiss and walk*, `zahelan zaem`,
     *neither kiss nor punch*) were dropped with the split. Recycle Beginner joins and negation, `rank-joins.md` invert
@@ -30,6 +31,10 @@ movedFrom:
     to: named-phrase-n
   - from: /named-phrases.html#named-list
     to: named-list
+  - from: /named-phrases.html
+    note: Named phrases merged into set-joins.md, after the set joins with one item or none.
+  - from: /named-phrases.html#advanced-practice
+    to: intermediate-practice
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -44,7 +49,7 @@ Inbound links: npm run page-refs -- set-joins.md
 
 # Set joins {#set-joins}
 
-A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none.
+A set join says which listed items count: *and/or*, a denial of the whole list, and the set readings with one item or none. With `-n`, a set join also names a familiar set phrase as one unit.
 
 ### And/or, and denying a whole list {#and-or-and-denying-a-whole-list}
 <!-- Agent summary: *and/or* (several listed items at once) = stack `a` then `e`: `ae` (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e` alone = at most one: closed `-l` = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m` = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`, open `-m` leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u` join after it; the inner list is the one item before the `u` join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u` join: `vowurol veruvol vul.` -->
@@ -229,7 +234,7 @@ Three rows end in `-n`. `zun` is *No* as a fixed phrase, and `zuan` is *everyone
 
 ### A set phrase as one name (`-n`) {#named-phrase-n}
 <a id="named-list"></a>
-<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Standalone `zan` (no items) = *null* / *void*. On other letters `-n` makes another fixed unit, stated on join-limits#allowed-joins-by-pos (`/ɡ/` `/h/`: join-relation `gan`, no name). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
+<!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n` on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n` names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n` on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
 
 Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Roll*, *bread and butter*. In Ageben, end the join of such a list with `-n` (under `/z/`, `/d/`, or `/b/`). The `-n` names the whole list as one title, the way it names a person. Here are the same two items closed with `-l` and then with `-n`:
 
@@ -246,8 +251,6 @@ Some English lists are familiar set phrases, said as one unit: *Stop–Drop–Ro
 > "bread and butter" (the familiar bundle)
 
 A list that isn't a set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name: in `zalazun zahelan zan`, the familiar pair *"Alazun and Ahelan"*, both members are names and end in `-n` already.
-
-With no items before it, `zan` is *null* or *void*. On other role letters, `-n` makes another kind of fixed unit, such as the join-relation `gan` ([`-n` by role letter](/join-limits#allowed-joins-by-pos)).
 
 **Compare with:** a [titled phrase](/proper-names#titled-phrases) puts the same `-n` on a hook, join, or span to make a proper name (a store, a title), such as `dogudal dedudal dan` *Coffee-and-Tea*; a named phrase is a familiar set phrase. Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*
 
@@ -309,6 +312,14 @@ y-question | z-Azozon | d-wh | v-eat . [d-sandwich | d-and/or]
 [z-bee | z-something-else] | d-cheese | v-eat
 :::
 
+**5.** *Alazun eats “Bread-and-Cheese”.* (the party’s familiar dish)
+
+::: details Show answer
+`zalazun dobodel dehedel dan vozedal.`
+
+z-Alazun | NAME[d-bread | d-cheese | d-and] | v-eat
+:::
+
 #### Ageben → English {#intermediate-ageben-to-english}
 
 **1.** `zazozon dedal dobodel dul vozedal.`
@@ -343,6 +354,14 @@ z-Alazun | [d-bread | d-anything-but] | v-eat
 *Alazun eats anything but the bread.*
 :::
 
+**5.** `zalazun zahelan zan dedal vozedal.`
+
+::: details Show answer
+NAME[z-Alazun | z-Ahelan | z-and] | d-sandwich | v-eat
+
+*“Alazun and Ahelan” eat the sandwich.* (the familiar pair, named as one)
+:::
+
 #### Pick one {#intermediate-pick-one}
 
 **1.** *Not both the cheese and the bread.* (one of them is fine) `zehedel zobodel zal zul` or `zehedel zobodel zul`
@@ -363,4 +382,14 @@ The inner **`zal`** closes the list first, so **`zul`** denies the pair as a who
 [z-sandwich | z-and/or.open]
 
 Open **`zaem`** sets a floor; closed **`zael`** says the sandwich is enough.
+:::
+
+**3.** *Ahelan eats a sandwich and some bread.* (two things on the table, not a set phrase) `zahelan dedal dobodel dan vozedal.` or `zahelan dedal dobodel dal vozedal.`
+
+::: details Show answer
+`zahelan dedal dobodel dal vozedal.`
+
+z-Ahelan | [d-sandwich | d-bread | d-and] | v-eat
+
+**-l** is an ordinary list; **-n** would name the pair as one set phrase.
 :::

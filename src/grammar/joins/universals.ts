@@ -1,6 +1,4 @@
-// The rows of universals-domains.md, join-limits.md and named-phrases.md (JN4): what the engines do today.
-// named-phrases.md has no row: a list on `-n` has no construction id and no name reading (`NAME[…]` is the gloss's
-// only, gloss-structure.ts), so it is judged here and its difference is logged in the run-state file.
+// The rows of universals-domains.md and join-limits.md (JN4): what the engines do today.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -265,7 +263,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["universals-domains.md", "join-limits.md", "named-phrases.md"],
+    judged: ["universals-domains.md", "join-limits.md"],
     noise: [
       { anchor: "join-limits.md#constraints", quote: "The table gathers them, and the list after it names what no trait predicts.", why: "It introduces the table and the list; it states no rule of its own." },
       { anchor: "join-limits.md#constraints", quote: "In `zodozel gerulol { gamezem gul } gal vowurol.`, *a dog that is red and not small walks*, the scope island, in braces, holds *not small*, so `gul` applies only to *small*.", why: "It reads the island example; it states no rule on forms." },
@@ -328,9 +326,6 @@ export const grammar = {
       { anchor: "join-limits.md#constraints", quote: "Several manner words under `/h/` or `/w/` take no join.", why: "Advice on which tool to use: under `/h/` a join-shaped word reads as a restrictor (`hal` *only when*), so no form breaks it." },
       { anchor: "join-limits.md#constraints", quote: "**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks).", why: "It points to hooks; it states no rule on joins." },
       { anchor: "join-limits.md#advanced-fix-it", quote: "Every item shares the join's role letter: the box is an object, so `dubogal`, not `zubogal`. :::", why: "A practice answer restating `leftFence` (joins.md)." },
-      // named-phrases.md
-      { anchor: "set-joins.md#named-phrase-n", quote: "With no items before it, `zan` is *null* or *void*.", why: "It gives the meaning of standalone `zan`; it states no rule on forms." },
-      { anchor: "set-joins.md#named-phrase-n", quote: "On other role letters, `-n` makes another kind of fixed unit, such as the join-relation `gan` ([`-n` by role letter](/join-limits#allowed-joins-by-pos)).", why: "It points to the `-n` statement on join-limits.md; the join-relation rows cite join-relations.md." },
     ],
     pending: [],
   },

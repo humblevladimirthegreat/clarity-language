@@ -105,7 +105,7 @@ A clause join (`/x/`) has no one-item reading. Alone, it stands for a clause: `x
 | [Respectively](/list-structure#respectively) | `zazozon zalazun zal dogozel dodozel wubam dal vayebel` | *saw a cat and a dog, respectively* | I |
 | [Deny the whole list](/set-joins#and-or-and-denying-a-whole-list) | `vowurol veruvol val vul` | *not both walk and run* | I |
 | [Deny each item](/set-joins#and-or-and-denying-a-whole-list) | `vowurol veruvol vul` | *neither walk nor run* | B |
-| [Named list](/set-joins#named-list) | `zobodel zubudal zan` | *bread and butter* (the set phrase) | A |
+| [Named list](/set-joins#named-list) | `zobodel zubudal zan` | *bread and butter* (the set phrase) | I |
 
 ## Joins across roles {#across-roles}
 

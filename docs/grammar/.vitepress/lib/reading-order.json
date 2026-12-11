@@ -641,10 +641,6 @@
           "link": "/join-limits"
         },
         {
-          "text": "Named phrases",
-          "link": "/named-phrases"
-        },
-        {
           "text": "Hook plus a join",
           "link": "/hooked-joins"
         },
