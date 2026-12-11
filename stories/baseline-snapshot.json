@@ -1,22 +1,5 @@
 {
   "created": "2026-12-11T18:17:40.758Z",
-  "interactive": {
-    "claimed": "2026-12-11T18:20:47.561Z",
-    "landingBegun": {
-      "at": "2026-12-11T19:02:16.692Z",
-      "main": "d22777ff4dbfd4200fc5037403a8f37bdf171548",
-      "step": "merged",
-      "tip": "2df82a95c509319080a69ab503541b1e0ac2c270"
-    },
-    "reading": {
-      "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 58
-    },
-    "sessions": [
-      "429ef6d1-90f9-4c46-9ddf-109a6709babd"
-    ],
-    "worktree": ".claude/worktrees/baseline-snapshot"
-  },
   "life": {
     "finished": [],
     "phases": [
