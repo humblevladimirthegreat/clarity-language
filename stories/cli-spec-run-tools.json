@@ -2,26 +2,66 @@
   "created": "2026-12-11T01:52:15.559Z",
   "interactive": {
     "claimed": "2026-12-11T19:30:36.671Z",
+    "landingBegun": {
+      "at": "2026-12-11T20:08:42.638Z",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "merged",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
     "reading": {
       "resets_at": "2026-12-15T03:00:00.000Z",
-      "used": 58
+      "used": 59
     },
     "sessions": [
       "a31c2cbd-e5e1-46b4-9029-f643e00600d8"
     ],
+    "stop": "main has uncommitted changes to files the branch changes: scripts/backlog.test.ts, scripts/backlog.ts",
     "worktree": ".claude/worktrees/cli-spec-run-tools"
   },
   "life": {
     "finished": [],
-    "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": true,
+    "reloadOwed": {
+      "at": "2026-12-11T20:08:43.859Z",
+      "why": "story flag"
+    },
     "sessions": [
-      "a31c2cbd-e5e1-46b4-9029-f643e00600d8"
+      "a31c2cbd-e5e1-46b4-9029-f643e00600d8",
+      "ea7038ff-ce20-4022-b065-81b265fc2d03"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 58
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 17.653091999999997
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "id": "here-2",
+        "step": "rebase",
+        "usd": 0.32
+      }
+    ],
+    "status": "done",
+    "stops": 1,
     "takenUp": "2026-12-11T19:30:36.671Z"
   },
   "priority": {

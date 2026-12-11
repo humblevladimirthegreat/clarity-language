@@ -8813,5 +8813,385 @@
       "id": "simplify-joins-endings-arity",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T19:50:34.888Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T19:50:34.884Z",
+      "id": "simplify-clause-words-glosses",
+      "kind": "taken-up"
+    },
+    "seq": 494,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:50:36.566Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 495,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:50:36.693Z",
+    "by": "runner",
+    "command": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "run-started"
+    },
+    "seq": 496,
+    "subject": {
+      "id": "simplify-clause-words-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T19:59:58.661Z",
+    "by": "here",
+    "command": {
+      "id": "simplify-joins-named-phrases-merge",
+      "kind": "here-claimed",
+      "reading": {
+        "resets_at": "2026-12-15T03:00:00.000Z",
+        "used": 59
+      },
+      "session": "99902bfc-9f44-47ce-8c5d-0ab320a561fb",
+      "worktree": ".claude/worktrees/simplify-joins-named-phrases-merge"
+    },
+    "seq": 497,
+    "subject": {
+      "id": "simplify-joins-named-phrases-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:32.853Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 58
+        },
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 17.653091999999997
+      }
+    },
+    "seq": 498,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:32.893Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "finishing"
+    },
+    "seq": 499,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:32.918Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:00:32.911Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "rebase",
+      "tip": "280aece07ce0558f9c9cf07938e0d07ab10d2279"
+    },
+    "seq": 500,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:32.939Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:00:32.933Z",
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "merged",
+      "tip": "280aece07ce0558f9c9cf07938e0d07ab10d2279"
+    },
+    "seq": 501,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:32.964Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:00:32.957Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "rebase",
+      "tip": "280aece07ce0558f9c9cf07938e0d07ab10d2279"
+    },
+    "seq": 502,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:00:33.052Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:00:33.045Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "rebase",
+      "tip": "031c14fff82a3ce0b4a1a0bd2457e658a0e8a6a4"
+    },
+    "seq": 503,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:01:10.930Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "session-added",
+      "session": "ea7038ff-ce20-4022-b065-81b265fc2d03"
+    },
+    "seq": 504,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:01:10.953Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:01:10.950Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "verify",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 505,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:05:38.407Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 59
+        },
+        "step": "rebase",
+        "usd": 0.32
+      }
+    },
+    "seq": 506,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:05:38.454Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:05:38.444Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "merge",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 507,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:06:44.049Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "stopped",
+      "reason": "main has uncommitted changes to files the branch changes: scripts/backlog.test.ts, scripts/backlog.ts"
+    },
+    "seq": 508,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:06:44.066Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing-failed",
+      "reason": "main has uncommitted changes to files the branch changes: scripts/backlog.test.ts, scripts/backlog.ts"
+    },
+    "seq": 509,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:42.591Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "stop-cleared"
+    },
+    "seq": 510,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:42.671Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:42.638Z",
+      "id": "cli-spec-run-tools",
+      "kind": "here-landing-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "merged",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 511,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:43.121Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:43.089Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "9706fff886e8f3bc44c8a79d748f16f19521c0d3",
+      "step": "merge",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 512,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:43.866Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:43.859Z",
+      "id": "cli-spec-run-tools",
+      "kind": "reload-owed",
+      "why": "story flag"
+    },
+    "seq": 513,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:43.944Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:43.936Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "1d0f21805595359b3425f16d23030ae45e8d9d06",
+      "step": "fold",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 514,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:49.652Z",
+    "by": "here",
+    "command": {
+      "at": "2026-12-11T20:08:49.644Z",
+      "id": "cli-spec-run-tools",
+      "kind": "step-begun",
+      "main": "31f77bbe6f05b4221a04699beac8838a6da9dfc0",
+      "step": "cleanup",
+      "tip": "f43b7869ec3e0f2a9e0d113aa132824a199a2a3d"
+    },
+    "seq": 515,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T20:08:50.629Z",
+    "by": "here",
+    "command": {
+      "id": "cli-spec-run-tools",
+      "kind": "done"
+    },
+    "seq": 516,
+    "subject": {
+      "id": "cli-spec-run-tools",
+      "kind": "story"
+    }
   }
 ]

@@ -1,7 +1,28 @@
 {
   "created": "2026-12-07T20:16:14.000Z",
+  "interactive": {
+    "claimed": "2026-12-11T19:59:58.661Z",
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 59
+    },
+    "sessions": [
+      "99902bfc-9f44-47ce-8c5d-0ab320a561fb"
+    ],
+    "worktree": ".claude/worktrees/simplify-joins-named-phrases-merge"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "99902bfc-9f44-47ce-8c5d-0ab320a561fb"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-11T19:59:58.661Z"
   },
   "priority": {
     "at": "2026-12-08T00:39:57.000Z",
