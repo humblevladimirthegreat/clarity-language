@@ -22,6 +22,7 @@ export interface ContentAllow {
 const RESEARCHER = ".claude/agents/researcher.md";
 const RETRO = ".claude/agents/retro.md";
 const WORKER = ".claude/agents/worker.md";
+const OPTIMIZATIONS = "docs/meta/procedures/optimizations.md";
 
 /** Values a rule states, not history markers and not quoted output. Add an entry only for such a value. */
 export const CONTENT_ALLOW: readonly ContentAllow[] = [
@@ -36,6 +37,13 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "100k", files: [".claude/agents/phase-owner.md"], why: "the size past which a cluster is split" },
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
+  { rule: "history", span: "301s", files: ["docs/meta/site-redirects.md"], why: "an HTTP status, not a duration" },
+  { rule: "history", span: "500k", files: [OPTIMIZATIONS], why: "the opportunity bar's threshold" },
+  { rule: "history", span: "30 minutes", files: [OPTIMIZATIONS], why: "the opportunity bar's threshold" },
+  { rule: "tool-output", span: "optimization-ledger: OPT-NNN <title>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
+  { rule: "tool-output", span: "optimization-ledger: deferred and watch from <tips file>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
+  { rule: "tool-output", span: "optimization-ledger: OPT-NNN <new status>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
+  { rule: "tool-output", span: "optimization-ledger: opportunities from <tips file>", files: [OPTIMIZATIONS], why: "a commit-message format of the applier" },
 ];
 
 /** Whether an allowlist entry matches the finding. */
