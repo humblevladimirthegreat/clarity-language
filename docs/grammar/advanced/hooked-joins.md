@@ -223,6 +223,7 @@ row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
 row hookedJoinPointBack | word | open | rejects hookedJoinPointBack
   slot: vowels a|ao|e|u|ue|o|ae +rx
   note: Those hooks' **-r** is a range.
+  also cites: hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el bohahal. zerxual vezuvel.
   reject: zoerxual vezuvel.
 row hookedJoinPointBackLandmark | partner | allowed | rejects hookedJoinPointBackLandmark
