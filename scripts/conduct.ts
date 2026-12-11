@@ -49,7 +49,7 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { phaseLabel } from "./lib/full-runs-line.js";
+import { parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
@@ -242,16 +242,11 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
   const lines = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
   let found = false;
   const out = lines.map((l) => {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.session === session) {
-        found = true;
-        return JSON.stringify({ ...o, ...fields });
-      }
-    } catch {
-      /* keep a line that is not JSON as it is */
-    }
-    return l;
+    // A line `parseRunLine` refuses is kept as it is.
+    const o = parseRunLine(l);
+    if (o?.session !== session) return l;
+    found = true;
+    return JSON.stringify({ ...o, ...fields });
   });
   if (!found) out.push(JSON.stringify({ session, ...fields }));
   writeFileSync(file, `${out.join("\n")}\n`);
@@ -261,12 +256,10 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
 export function sessionField(file: string, session: string, key: string): string | null {
   if (!existsSync(file)) return null;
   for (const l of readFileSync(file, "utf8").split("\n")) {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.session === session) return typeof o[key] === "string" ? (o[key] as string) : null;
-    } catch {
-      /* skip a line that is not JSON */
-    }
+    const o = parseRunLine(l);
+    if (o?.session !== session) continue;
+    const value = o[key];
+    return typeof value === "string" ? value : null;
   }
   return null;
 }
@@ -277,15 +270,7 @@ export function sessionField(file: string, session: string, key: string): string
  */
 export function sessionCosts(file: string, proposal: string): Map<string, number> {
   const costs = new Map<string, number>();
-  if (!existsSync(file)) return costs;
-  for (const l of readFileSync(file, "utf8").split("\n")) {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.proposal === proposal && typeof o.session === "string" && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
-    } catch {
-      /* skip a line that is not JSON */
-    }
-  }
+  for (const o of readRunLines(file)) if (o.proposal === proposal && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
   return costs;
 }
 

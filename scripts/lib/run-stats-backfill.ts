@@ -244,8 +244,7 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
     if (step) {
       const u = stepUsage(step.before, step.after);
       set("step", step.step);
-      // `RunLine.usage` is typed `{ before, after }`; the runner writes `stepUsage`'s `{ five_hour, seven_day }`.
-      set("usage", u.usage as unknown as RunLine["usage"]);
+      set("usage", u.usage);
       set("points_7d", u.points_7d);
       set("points_5h", u.points_5h);
     }

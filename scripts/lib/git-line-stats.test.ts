@@ -101,8 +101,8 @@ describe("git line stats", () => {
 
   it("reads a session's start head back from the run log", () => {
     const f = join(mkdtempSync(join(tmpdir(), "git-line-stats-")), "full-runs.jsonl");
-    recordStart(f, { session: "s1", head_start: "abc" });
-    recordStart(f, { session: "s2", head_start: null });
+    recordStart(f, { proposal: "a.md", session: "s1", head_start: "abc" });
+    recordStart(f, { proposal: "a.md", session: "s2", head_start: null });
     assert.equal(sessionField(f, "s1", "head_start"), "abc");
     assert.equal(sessionField(f, "s2", "head_start"), null);
     assert.equal(sessionField(f, "s3", "head_start"), null);

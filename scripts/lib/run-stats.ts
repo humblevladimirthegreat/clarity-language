@@ -2,7 +2,7 @@
 // and 7-day points, per phase, per line of code and per role. Schema 1 and 2 lines both count; every figure a line
 // cannot give (no `cost_usd`, no 7-day points, no `lines`) is counted apart rather than guessed.
 import { calculatedPoints } from "./calculated-points.ts";
-import { lineRole, lineStory, phaseLabel, type RunLine, type UsageReading } from "./full-runs-line.ts";
+import { lineRole, lineStory, phaseLabel, type RunLine } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
 /** What `selectLines` keeps. Dates are ISO strings; a bare `YYYY-MM-DD` `until` takes in the whole day. */
@@ -185,9 +185,7 @@ const ratio = (a: number, b: number): number | null => (b > 0 ? a / b : null);
  */
 export function linePoints(line: RunLine): number | null {
   if (num(line.points_7d)) return line.points_7d;
-  // `RunLine.usage` is typed `{ before, after }`; the runner writes `{ five_hour, seven_day }`, as `usage_start` is.
-  const after = line.usage as unknown as UsageReading | undefined;
-  return windowPoints(line.usage_start?.seven_day, after?.seven_day);
+  return windowPoints(line.usage_start?.seven_day, line.usage?.seven_day);
 }
 
 /** A line's phase forecast: `forecast_calculated_points`, else an old line's `budget_points`; null without either. */
