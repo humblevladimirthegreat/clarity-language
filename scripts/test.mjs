@@ -121,7 +121,9 @@ function runShard(index) {
   const reporters = record
     ? ["--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${TIMES_REPORTER}`, `--test-reporter-destination=${timesLog(index)}`]
     : [];
-  const shardArgs = ["--test", "--test-isolation=none", ...reporters, ...flags, ...packed[index - 1]];
+  // --test-force-exit: the shard ends when its tests do, even when a test left a child or a handle open, so a
+  // leaked process never keeps a build (and its heavy slot) waiting.
+  const shardArgs = ["--test", "--test-isolation=none", "--test-force-exit", ...reporters, ...flags, ...packed[index - 1]];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
       cwd: root,
@@ -132,7 +134,18 @@ function runShard(index) {
     let out = "";
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
+    // A process a test left behind can still hold the shard's pipes after the shard exits: wait 5 s for them
+    // to close, then stop reading, so the run ends with the shard.
+    let finished = false;
+    child.on("exit", () =>
+      setTimeout(() => {
+        child.stdout.destroy();
+        child.stderr.destroy();
+      }, 5000).unref(),
+    );
     child.on("close", (code) => {
+      if (finished) return;
+      finished = true;
       const secs = ((Date.now() - start) / 1000).toFixed(1);
       // The shard's own summary is the last one: a child a test runs may print its own summary first.
       const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";

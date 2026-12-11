@@ -4,6 +4,8 @@ export interface UnitOwnerRecord {
   lock: string;
 }
 export const UNIT_OWNER_FILE: string;
+/** The exit code of a heavy run stopped at HEAVY_RUN_TIMEOUT_MS. */
+export const TIMED_OUT: number;
 export function unitOwner(root: string): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv): string | null;
