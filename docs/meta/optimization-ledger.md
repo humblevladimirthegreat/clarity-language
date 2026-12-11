@@ -394,6 +394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -782,6 +783,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -826,6 +828,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, no grammar rows job; the 4 matched calls were X2's `verify --last` on its own tsc errors and scripts that only quote the log name
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -868,6 +871,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: not exercised, a run-queue run has no runner session transcript
   - code-doc-comments 2026-12-10: not exercised, `npm run run-queue` ran the story, so there was no runner session
   - done-sections 2026-12-10: not exercised, a run-queue run has no runner session
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, a queue run with no runner transcript among the story's sessions
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -910,6 +914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1203,6 +1208,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1228,6 +1234,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-store-parks 2026-12-10: not exercised, probe matched nothing
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1252,6 +1259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: not exercised, no worker ran `sweep`
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1342,6 +1350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: not exercised, no `lint:cheat-sheet-print` ran
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1360,6 +1369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: helped, the baseline stopped at `tsc` and 2 workers (F2, R1) got the unbaselined note; neither searched `verify-last.log` or set edits aside; F2 spent 1 `verify --last` call (12k)
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1420,6 +1430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: not exercised, every `npm test` piped through `tail` (2 conductors, G1) passed
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, 5 scoped `npm test | tail` runs (owner, writers 2 to 5), each passed on its first run, so no failure footer was read
 
 ### OPT-051 Deny a stdin read beside a heredoc; diagnose a call moved to the background
 
@@ -1438,6 +1449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - calculated-points 2026-12-10: no effect, 3 `diagnose-background` fires, one on each conductor's background baseline verify; each conductor went on writing briefs and read the saved output once; 0 `deny-stdin-read` fires, 0 timeouts
   - code-doc-comments 2026-12-10: not exercised, 71 heredoc Bash calls across the phase owner and its ten leaves; no `deny-stdin-read` or `diagnose-background` fire, and no call ran to its timeout
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, about 10 heredoc Bash calls by writers 2, 4 and 5, none timed out or moved to the background, 0 hook fires
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1496,6 +1508,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - code-doc-comments 2026-12-10: not exercised, probe matched nothing
   - done-sections 2026-12-10: not exercised, probe matched nothing
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1519,10 +1532,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about a third of a story's dollars and half its minutes, against a planned run of the same story (low confidence: one comparison)
 - **Watch:** the retro pack's *File closure*: each read by a later phase of a file an earlier phase closed, with its calls and tokens, against the phase's own cost; and a story's dollars and minutes per phase against the planned run of `calculated-points.md`
 - **Harm:** a later phase that rereads closed files for facts the handoff left out (a *File closure* total over about 50k weighted tokens in one run), a handoff that fails the handoff check and costs a fix session, or a phase owner whose context passes the threshold far from a cluster boundary
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - code-doc-comments 2026-12-10: helped, one phase owner landed the 1-point story in one phase for $16.71 and 22 min (planned run of `calculated-points.md`: $21.98, 52 min). It ran its ten leaves at once, so no handoff and no file-closure reads were needed. The owner's own spend was 22.5%, and its peak context was 148k with no context-hook fire
   - done-sections 2026-12-10: helped, one phase owner landed the 0-point story in one phase (two sessions around a user decision) for $4.31 and 23 min, against the planned run of `calculated-points.md` ($21.98, 52 min); no file-closure reads, no handoff fix session, peak context 167k with no threshold fire
+  - follow-ups-refill-2026-12-11 2026-12-10: helped, one phase owner landed the 1-point refill in one phase for $10.05 and 19 min (owner 9 min, then the slowest writer 10 min), against the planned run of `calculated-points.md` at $21.98 and 52 min; no handoff, 0 file-closure reads, peak context 107k with no threshold fire; the handoff check misreading the refill's DoD cost 5 owner calls (about 48k), not a fix session
 
 ### OPT-058 verify --wait blocks until the start baseline ends
 
@@ -1536,6 +1550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait|flock -s \S*heavy\.lock|tail \S+ \S*baseline\S*\.log|cat \S*\/tasks\/\S+\.output/`
 - **Status:** trial
 - **Runs:**
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
@@ -1549,6 +1564,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /lint:meta-docs/` or `phase-owner: report /section-size|size cap/i`
 - **Status:** trial
 - **Runs:**
+  - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
