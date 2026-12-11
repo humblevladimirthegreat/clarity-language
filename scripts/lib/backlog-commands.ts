@@ -42,6 +42,7 @@ import {
   clearReload,
   clearStop,
   holdFor,
+  type Life,
   lifeSchema,
   liftHold,
   markDone,
@@ -329,6 +330,23 @@ function copiedPark(copied: Park, kept: Park | undefined): Park {
   return { ...copied, decisions, ...(lifted === undefined ? {} : { lifted }) };
 }
 
+/**
+ * The branch's `copied` life with the end fields the store sets while the story is in the cloud, taken from its own
+ * `kept` life where `copied` has none: the journal entry of the end step about to run (`end`, while finishing) and the
+ * reload a merge owes the runner (`reloadOwed`, finishing or done). A value the branch carries is its own and stays.
+ */
+function withStoreEnd(copied: Life, kept: Life): Life {
+  if (copied.status !== "finishing" && copied.status !== "done") return copied;
+  const reloadOwed = copied.reloadOwed ?? ("reloadOwed" in kept ? kept.reloadOwed : undefined);
+  const life = reloadOwed === undefined ? copied : { ...copied, reloadOwed };
+  if (life.status !== "finishing") return life;
+  const end = life.end ?? (kept.status === "finishing" ? kept.end : undefined);
+  return end === undefined ? life : { ...life, end };
+}
+
+/** Why a command that changes a cloud story's run fields is refused from anyone but its watcher. */
+export const CLOUD_OWNED = "the story is in the cloud, and its session owns its run";
+
 /** The records after `c`, unchecked. Throws when a transition does: a story in the wrong status, a hold for itself. */
 function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords {
   const life = (story: string, change: (run: StoryRun) => StoryRun): BacklogRecords => withLife(records, story, ctx.at, change);
@@ -447,6 +465,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       // The user answers a cloud story's park in the store: the answers stay through a copy of the same park.
       const storePark = parkOf(record.life);
       if (life.status !== "done" && life.park !== undefined && storePark !== undefined) life = { ...life, park: copiedPark(life.park, storePark) };
+      // The store records the end's journal and a reload owed itself: a copy that lacks them keeps the store's.
+      life = withStoreEnd(life, record.life);
       return withStory(records, c.id, { ...record, life, cloud: { ...record.cloud, tip: c.tip, copied: ctx.at } });
     }
     default:
@@ -497,7 +517,7 @@ export function applyCommand(records: BacklogRecords, command: Command, ctx: { b
   if (!by.success) return refuse(`by ${JSON.stringify(ctx.by)} is not one of ${WHOS.join(", ")}`);
   if (!z.iso.datetime().safeParse(ctx.at).success) return refuse(`at ${JSON.stringify(ctx.at)} is not an ISO time`);
   const cloud = subject.kind === "story" && Object.hasOwn(records.stories, subject.id) && records.stories[subject.id]!.cloud !== undefined;
-  if (cloud && OWNED_BY_SESSION[c.kind] && by.data !== "watcher") return refuse("the story is in the cloud, and its session owns its run");
+  if (cloud && OWNED_BY_SESSION[c.kind] && by.data !== "watcher") return refuse(CLOUD_OWNED);
   let after: BacklogRecords;
   try {
     after = parsed(records, changed(records, c, { by: by.data, at: ctx.at }));
