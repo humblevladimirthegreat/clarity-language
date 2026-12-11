@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, describe, it } from "node:test";
 
 import type { HashRedirect } from "../../docs/grammar/.vitepress/lib/hash-redirect.js";
-import { applyHashMoves, writeHashRedirects } from "./hash-rows.ts";
+import { loadHashRows, movedFromOf } from "../../src/lint/moved-from.js";
+import { applyHashMoves, planHashMoves, writeMovedPages } from "./hash-rows.ts";
 import { applyMaps } from "./link-rewrite.ts";
 import { moveHeadings } from "./move-heading.ts";
 
@@ -153,17 +157,73 @@ describe("applyHashMoves", () => {
   });
 });
 
-describe("writeHashRedirects", () => {
-  it("rewrites the array body one row per line, keeping the rest of the file", () => {
-    const source = `export type X = 1\n\nexport const hashRedirects: HashRedirect[] = [\n  { page: "a.md", hash: "b", to: "c.md" },\n]\n\nexport function f() {}\n`;
-    const out = writeHashRedirects(source, [
-      { page: "a.md", hash: "b", to: "c.md" },
-      { page: "a.md", hash: "x", to: "d.md", toHash: "x" },
+/**
+ * A fixture repo under a temp dir: `docs/grammar/` with the given pages, and each registry file a mover once wrote
+ * as a decoy (keyed by its path under the fixture root), which a write must leave as it is.
+ */
+function fixtureRepo(pages: Record<string, string>): { root: string; dir: string; decoys: Map<string, string> } {
+  const root = mkdtempSync(join(tmpdir(), "move-heading-"));
+  const dir = join(root, "docs", "grammar");
+  const decoys = new Map([
+    ["docs/grammar/.vitepress/lib/hash-redirect.ts", "export const hashRedirects = []\n"],
+    ["docs/grammar/.vitepress/lib/reading-order.json", '{\n  "intermediateUnits": []\n}\n'],
+    ["docs/meta/procedures/drill-generation.md", "# Drill generation\n"],
+  ]);
+  const files = [...Object.entries(pages).map(([file, text]) => [`docs/grammar/${file}`, text] as const), ...decoys];
+  for (const [file, text] of files) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), text);
+  }
+  return { root, dir, decoys };
+}
+
+describe("move-heading --write (planHashMoves, writeMovedPages)", () => {
+  const RANK = FROM.replace("band: intermediate\n", "band: intermediate\nmovedFrom:\n  - from: /joins.html#rank\n    to: rank\n");
+  const OTHER = "---\nband: beginner\nmovedFrom:\n  - from: /older.html#respectively\n    to: respectively\n---\n\n# Other {#other}\n";
+  let fixture: ReturnType<typeof fixtureRepo>;
+  before(() => {
+    fixture = fixtureRepo({ "intermediate/rank-joins.md": RANK, "intermediate/list-structure.md": INTO, "beginner/other.md": OTHER });
+  });
+  after(() => rmSync(fixture.root, { recursive: true, force: true }));
+  const read = (file: string) => readFileSync(join(fixture.dir, file), "utf8");
+
+  it("writes the two pages and the moved id as movedFrom on the target, and no registry file", () => {
+    const result = moveHeadings({ ...base, fromMarkdown: RANK, ids: ["respectively"], placement: { end: true } });
+    const moves = [{ from: "rank-joins.md", id: "respectively", into: "list-structure.md", toId: "respectively" }];
+    const hash = planHashMoves(moves, fixture.dir);
+    assert.deepEqual(hash.notes, ["add rank-joins.md#respectively → list-structure.md#respectively"]);
+    const pages = [
+      { file: "intermediate/rank-joins.md", markdown: result.from },
+      { file: "intermediate/list-structure.md", markdown: result.into },
+    ];
+    assert.deepEqual(writeMovedPages(pages, hash.rows, fixture.dir), ["intermediate/rank-joins.md", "intermediate/list-structure.md"]);
+    const into = read("intermediate/list-structure.md");
+    assert.match(into, /^---\nband: intermediate\nmovedFrom:\n {2}- from: \/rank-joins\.html#respectively\n {4}to: respectively\n---\n/);
+    assert.match(into, /### Respectively \{#respectively\}/);
+    const from = read("intermediate/rank-joins.md");
+    assert.deepEqual(movedFromOf(from), [{ from: "/joins.html#rank", to: "rank" }]);
+    assert.doesNotMatch(from, /### Respectively/);
+    assert.equal(read("beginner/other.md"), OTHER);
+    for (const [file, text] of fixture.decoys) assert.equal(readFileSync(join(fixture.root, file), "utf8"), text, file);
+    assert.deepEqual(loadHashRows(fixture.dir), [
+      { page: "older.md", hash: "respectively", to: "other.md", toHash: "respectively" },
+      { page: "rank-joins.md", hash: "respectively", to: "list-structure.md", toHash: "respectively" },
+      { page: "joins.md", hash: "rank", to: "rank-joins.md", toHash: "rank" },
     ]);
-    assert.equal(
-      out,
-      `export type X = 1\n\nexport const hashRedirects: HashRedirect[] = [\n  { page: "a.md", hash: "b", to: "c.md" },\n  { page: "a.md", hash: "x", to: "d.md", toHash: "x" },\n]\n\nexport function f() {}\n`,
-    );
+  });
+
+  it("--record-only moves an older row that landed on the moved id onto the page it now lands on", () => {
+    const moves = [{ from: "list-structure.md", id: "respectively", into: "other.md", toId: "moved-again" }];
+    const hash = planHashMoves(moves, fixture.dir);
+    assert.deepEqual(writeMovedPages([], hash.rows, fixture.dir), ["beginner/other.md", "intermediate/list-structure.md"]);
+    assert.deepEqual(movedFromOf(read("intermediate/list-structure.md")), []);
+    assert.doesNotMatch(read("intermediate/list-structure.md"), /movedFrom/);
+    assert.deepEqual(movedFromOf(read("beginner/other.md")), [
+      { from: "/older.html#respectively", to: "respectively" },
+      { from: "/rank-joins.html#respectively", to: "moved-again" },
+      { from: "/list-structure.html#respectively", to: "moved-again" },
+    ]);
+    for (const [file, text] of fixture.decoys) assert.equal(readFileSync(join(fixture.root, file), "utf8"), text, file);
   });
 });
 

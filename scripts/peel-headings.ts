@@ -15,27 +15,23 @@
  * -h, --help        print this help.
  *
  * The dry run prints the new sitting, moved ids, sidebar row, hash rows, and construction homes.
- * `--write` writes the new sitting, the parent, the sidebar row, a **generate** row in the drill
- * allowlist, the hash-redirect.ts rows, and link rewrites repo-wide. The sidebar row's default
+ * `--write` writes the new sitting with a **generate** `checkpoint` entry in its front matter, the
+ * parent, the sidebar row in reading-order.json, the hash rows as `movedFrom` entries on the pages
+ * they land on, and link rewrites repo-wide. The sidebar row's default
  * place is in the parent's unit, so a parent in another band needs `--unit`. Split Practice by
  * hand. After `--write`, run `npm run cheat-sheet-blocks -- --write` and `npm run build`.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 
 import { BANDS, type Band } from "../src/lint/learning-order.js";
-import { grammarFile, REPO_ROOT } from "../src/repo-paths.js";
-import { hashRedirects } from "../docs/grammar/.vitepress/lib/hash-redirect.js";
-import { applyHashMoves, writeHashRedirects } from "./lib/hash-rows.ts";
+import { GRAMMAR_DIR as grammarDir, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { planHashMoves } from "./lib/hash-rows.ts";
 import { rewriteRepo } from "./lib/link-rewrite.ts";
-import { addAllowlistRow, addSittingToUnit, UNIT_EXPORT } from "./lib/peel-band.ts";
+import { addSittingToUnit, sidebarPath, UNIT_EXPORT, writeSitting } from "./lib/peel-band.ts";
 import { peelHeadings } from "./lib/peel-headings.ts";
 
-const grammarDir = join(REPO_ROOT, "docs", "grammar");
-const readingOrderPath = join(grammarDir, ".vitepress", "lib", "reading-order.ts");
-const allowlistPath = join(REPO_ROOT, "docs", "meta", "procedures", "drill-generation.md");
-const hashPath = join(grammarDir, ".vitepress", "lib", "hash-redirect.ts");
-
+const readingOrderPath = sidebarPath(grammarDir);
 
 type Options = {
   parent: string;
@@ -116,16 +112,16 @@ function main(): void {
   });
   const where = options.unit ? `at the end of unit "${options.unit}"` : `after ${options.parent}, in its unit`;
   console.log(`Sidebar: add ${result.holding.page} to ${options.band} ${where} (${result.holding.title})`);
-  const hashRows = applyHashMoves(
-    hashRedirects,
+  const hashRows = planHashMoves(
     result.movedIds.map((id) => ({ from: options.parent, id, into: options.to, toId: id })),
+    grammarDir,
   );
-  console.log("Hash rows (hash-redirect.ts):");
+  console.log("Hash rows (movedFrom on the page each lands on):");
   for (const note of hashRows.notes) console.log(`  ${note}`);
   console.log("Construction homes:");
   for (const [from, to] of result.homeMap) console.log(`  ${from} → ${to}`);
   console.log("Split Practice by hand. Update the AGENTS.md Owns line if a job left the parent.");
-  console.log(`Allowlist: add ${options.to} as **generate** (docs/meta/procedures/drill-generation.md); the build fails until it has a checkpoint or a **skip** reason.`);
+  console.log(`Checkpoint: ${options.to} gets a **generate** checkpoint entry in its front matter (npm run allowlist); the build fails until it has a checkpoint or a **skip** reason.`);
   console.log("Then: npm run cheat-sheet-blocks -- --write && npm run build");
 
   if (!options.write) {
@@ -133,19 +129,17 @@ function main(): void {
     return;
   }
 
-  mkdirSync(dirname(sittingPath), { recursive: true });
-  writeFileSync(sittingPath, result.sitting);
-  writeFileSync(parentPath, result.parent);
-  writeFileSync(readingOrderPath, nextReadingOrder);
+  writeSitting({
+    grammarDir,
+    parentFile: relative(grammarDir, parentPath),
+    parent: result.parent,
+    sittingFile: relative(grammarDir, sittingPath),
+    sitting: result.sitting,
+    sidebar: nextReadingOrder,
+    hashRows: hashRows.rows,
+  });
 
-  writeFileSync(
-    allowlistPath,
-    addAllowlistRow(readFileSync(allowlistPath, "utf8"), { page: options.to, parent: options.parent, band: options.band }),
-  );
-
-  writeFileSync(hashPath, writeHashRedirects(readFileSync(hashPath, "utf8"), hashRows.rows));
-
-  const skip = new Set([parentPath, sittingPath, readingOrderPath, hashPath]);
+  const skip = new Set([parentPath, sittingPath, readingOrderPath]);
   for (const { file, changes } of rewriteRepo(result.linkMap, result.homeMap, { skip, write: true })) {
     console.log(`Rewrote ${file} (${changes.length || "links"})`);
   }

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, describe, it } from "node:test";
 
+import { allowlistRow } from "../../src/lint/allowlist.js";
+import { movedFromOf } from "../../src/lint/moved-from.js";
+import { planHashMoves } from "./hash-rows.ts";
+import { addSittingToUnit, formatSidebar, sidebarPath, UNIT_EXPORT, writeSitting } from "./peel-band.ts";
 import { peelHeadings } from "./peel-headings.ts";
 
 const PARENT = `---
@@ -125,5 +132,82 @@ From-to.
 
   it("does not eat characters off the heading that follows a cut", () => {
     assert.match(result.parent, /\n\n### Letter codes \{#letter-codes\}\n/);
+  });
+});
+
+describe("peel-headings --write (planHashMoves, writeSitting)", () => {
+  const SIDEBAR = formatSidebar({
+    beginnerUnits: [{ text: "Talking", items: [{ text: "Speech moves", link: "/speech-moves" }] }],
+    intermediateUnits: [{ text: "Turns", items: [{ text: "More turn words", link: "/more-turn-words" }] }],
+  });
+  const front = "band: intermediate\ncheckpoint:\n  status: exists\n  setting: a foyer\nmovedFrom:\n  - from: /turn-words.html#speech-act\n    to: speech-act\n";
+  const parentMarkdown = PARENT.replace("band: intermediate\n", front);
+  const decoys = new Map([
+    ["docs/grammar/.vitepress/lib/hash-redirect.ts", "export const hashRedirects = []\n"],
+    ["docs/meta/procedures/drill-generation.md", "# Drill generation\n"],
+  ]);
+  let root = "";
+  before(() => {
+    root = mkdtempSync(join(tmpdir(), "peel-headings-"));
+    const files = new Map([
+      ...decoys,
+      ["docs/grammar/.vitepress/lib/reading-order.json", SIDEBAR],
+      ["docs/grammar/intermediate/more-turn-words.md", parentMarkdown],
+    ]);
+    for (const [file, text] of files) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+    }
+  });
+  after(() => rmSync(root, { recursive: true, force: true }));
+
+  it("writes movedFrom on the new sitting, repointing an older row, and touches no other registry file", () => {
+    const dir = join(root, "docs", "grammar");
+    const result = peelHeadings({
+      parentPage: "more-turn-words.md",
+      parentMarkdown,
+      ids: ["speech-act"],
+      newPage: "firm-soft.md",
+      title: "Firm and soft",
+      band: "beginner",
+    });
+    const hash = planHashMoves(
+      result.movedIds.map((id) => ({ from: "more-turn-words.md", id, into: "firm-soft.md", toId: id })),
+      dir,
+    );
+    const sidebar = addSittingToUnit(readFileSync(sidebarPath(dir), "utf8"), {
+      exportName: UNIT_EXPORT.beginner,
+      item: { text: "Firm and soft", link: "/firm-soft" },
+      unit: "Talking",
+    });
+    const files = writeSitting({
+      grammarDir: dir,
+      parentFile: "intermediate/more-turn-words.md",
+      parent: result.parent,
+      sittingFile: "beginner/firm-soft.md",
+      sitting: result.sitting,
+      sidebar,
+      hashRows: hash.rows,
+    });
+    assert.deepEqual(files, [".vitepress/lib/reading-order.json", "beginner/firm-soft.md", "intermediate/more-turn-words.md"]);
+    const read = (file: string) => readFileSync(join(dir, file), "utf8");
+    const sitting = read("beginner/firm-soft.md");
+    assert.deepEqual(movedFromOf(sitting), [
+      { from: "/turn-words.html#speech-act", to: "speech-act" },
+      { from: "/more-turn-words.html#speech-act", to: "speech-act" },
+      { from: "/more-turn-words.html#act-r", to: "act-r" },
+    ]);
+    const row = allowlistRow("firm-soft.md", sitting)!;
+    assert.deepEqual([row.status, row.band], ["generate", "beginner"]);
+    assert.match(row.notes, /^Split off `more-turn-words\.md`/);
+    const parent = read("intermediate/more-turn-words.md");
+    assert.deepEqual(movedFromOf(parent), []);
+    assert.equal(allowlistRow("more-turn-words.md", parent)?.setting, "a foyer");
+    assert.doesNotMatch(parent, /### Speech act/);
+    assert.deepEqual(JSON.parse(read(".vitepress/lib/reading-order.json")).beginnerUnits[0].items.map((it: { link: string }) => it.link), [
+      "/speech-moves",
+      "/firm-soft",
+    ]);
+    for (const [file, text] of decoys) assert.equal(readFileSync(join(root, file), "utf8"), text, file);
   });
 });

@@ -1,11 +1,21 @@
 /**
  * Peel one `## Beginner` / `## Intermediate` / `## Advanced` sitting off a parent
- * grammar page. Pure transforms; the CLI writes files.
+ * grammar page. Pure transforms, and `writeSitting`, which writes a peeled sitting's files
+ * (also for peel-headings).
  */
+import { writeFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
 import { BANDS, pageBand, parseFrontMatter, type Band } from "../../src/lint/learning-order.js";
 import { anchorTags, grammarHeadings, headingSlug } from "../../src/lint/grammar-anchors.js";
 import type { HashRedirect } from "../../docs/grammar/.vitepress/lib/hash-redirect.js";
 import type { HoldingSitting } from "../../docs/grammar/.vitepress/lib/holding-list.js";
+import { hasCheckpointEntry } from "../../src/lint/allowlist.js";
+import { pageKeyOfFile } from "../../src/lint/moved-from.js";
+import { editFrontMatter } from "../../src/lint/page-front-matter.js";
+import { checkpointFrontMatter } from "../../src/page-contracts.js";
+import { GRAMMAR_DIR } from "../../src/repo-paths.js";
+import { writeMovedPages } from "./hash-rows.ts";
 
 const BAND_TITLE = new Set<string>(BANDS);
 const PRACTICE_TITLE = /^(?:translation )?practice$/i;
@@ -164,64 +174,17 @@ export function rewriteMarkdownLinks(
   });
 }
 
-export function appendObjectToExportedArray(
-  source: string,
-  exportName: string,
-  item: Record<string, string>,
-): string {
-  const marker = `export const ${exportName}`;
-  const start = source.indexOf(marker);
-  if (start < 0) throw new Error(`missing ${marker}`);
-  const assign = source.indexOf("=", start);
-  if (assign < 0) throw new Error(`${exportName} has no assignment`);
-  const open = source.indexOf("[", assign);
-  if (open < 0) throw new Error(`${exportName} is not an array`);
-  let depth = 0;
-  let close = -1;
-  for (let i = open; i < source.length; i++) {
-    const c = source[i];
-    if (c === "[") depth += 1;
-    else if (c === "]") {
-      depth -= 1;
-      if (depth === 0) {
-        close = i;
-        break;
-      }
-    }
-  }
-  if (close < 0) throw new Error(`unclosed ${exportName}`);
-  const inner = source.slice(open + 1, close);
-  const literal = `{ ${Object.entries(item)
-    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
-    .join(", ")} },`;
-  const trimmed = inner.trim();
-  const nextInner = trimmed === "" ? `\n  ${literal}\n` : `${inner.replace(/\s*$/, "")}\n  ${literal}\n`;
-  return `${source.slice(0, open + 1)}${nextInner}${source.slice(close)}`;
+/** The sidebar data under a grammar directory: `.vitepress/lib/reading-order.json`. */
+export function sidebarPath(grammarDir: string = GRAMMAR_DIR): string {
+  return join(grammarDir, ".vitepress", "lib", "reading-order.json");
 }
 
-/** Index of the `]` that closes the `[` at `open`. */
-function closingBracket(source: string, open: number, what: string): number {
-  let depth = 0;
-  for (let i = open; i < source.length; i++) {
-    const c = source[i];
-    if (c === "[") depth += 1;
-    else if (c === "]") {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  throw new Error(`unclosed ${what}`);
+/** Sidebar JSON as the file holds it: two-space indent and a final newline, the form its merge driver writes. */
+export function formatSidebar(data: unknown): string {
+  return `${JSON.stringify(data, null, 2)}\n`;
 }
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** A string as it may be spelled in a TypeScript literal, in either quote style. */
-function literalPattern(value: string): string {
-  const single = escapeRegExp(value.replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
-  const double = escapeRegExp(JSON.stringify(value).slice(1, -1));
-  return `(?:'${single}'|"${double}")`;
-}
-
+/** Each band's unit list in `reading-order.json`. */
 export const UNIT_EXPORT: Record<Band, string> = {
   beginner: "beginnerUnits",
   intermediate: "intermediateUnits",
@@ -229,7 +192,7 @@ export const UNIT_EXPORT: Record<Band, string> = {
 };
 
 export type UnitPlacement = {
-  /** The band's unit array in `reading-order.ts`, e.g. `beginnerUnits`. */
+  /** The band's unit list in `reading-order.json`, e.g. `beginnerUnits`. */
   exportName: string;
   /** The new sidebar row. */
   item: { text: string; link: string };
@@ -239,8 +202,11 @@ export type UnitPlacement = {
   unit?: string | undefined;
 };
 
+type SidebarUnit = { text: string; items: { text: string; link: string }[] };
+
 /**
- * Add a sitting's sidebar row to a unit of a band's unit array.
+ * Add a sitting's sidebar row to a unit of a band's unit list. `source` is the text of `reading-order.json`;
+ * returns its new text.
  *
  * Default: directly after the parent sitting, in the parent's unit. With
  * `unit`, at the end of the unit of that title. A parent in another band has
@@ -248,46 +214,33 @@ export type UnitPlacement = {
  */
 export function addSittingToUnit(source: string, placement: UnitPlacement): string {
   const { exportName, item, parentLink, unit } = placement;
-  const marker = `export const ${exportName}`;
-  const start = source.indexOf(marker);
-  if (start < 0) throw new Error(`missing ${marker}`);
-  const assign = source.indexOf("=", start);
-  const open = assign < 0 ? -1 : source.indexOf("[", assign);
-  if (open < 0) throw new Error(`${exportName} is not an array`);
-  const close = closingBracket(source, open, exportName);
-  const body = source.slice(open, close);
-  const literal = `{ text: ${JSON.stringify(item.text)}, link: ${JSON.stringify(item.link)} },`;
+  const data = JSON.parse(source) as Record<string, unknown>;
+  const units = data[exportName];
+  if (!Array.isArray(units)) throw new Error(`missing ${exportName} in reading-order.json`);
+  const list = units as SidebarUnit[];
+  const row = { text: item.text, link: item.link };
 
-  if (new RegExp(`link:\\s*${literalPattern(item.link)}`).test(body)) {
+  if (list.some((u) => u.items.some((it) => it.link === item.link))) {
     throw new Error(`${item.link} is already in ${exportName}`);
   }
 
   if (unit !== undefined) {
-    const head = new RegExp(`text:\\s*${literalPattern(unit)}\\s*,\\s*items:\\s*\\[`).exec(body);
-    if (!head) throw new Error(`no unit titled "${unit}" in ${exportName}`);
-    const itemsOpen = open + head.index + head[0].length - 1;
-    const itemsClose = closingBracket(source, itemsOpen, `unit "${unit}"`);
-    const inner = source.slice(itemsOpen + 1, itemsClose);
-    const lastLine = /(?:^|\n)([ \t]*)\S[^\n]*\s*$/.exec(inner);
-    const closeLine = source.slice(source.lastIndexOf("\n", itemsClose) + 1, itemsClose);
-    const closeIndent = /^[ \t]*/.exec(closeLine)![0];
-    const indent = lastLine ? lastLine[1]! : `${closeIndent}  `;
-    const kept = inner.replace(/\s*$/, "");
-    const comma = kept.trim() === "" || kept.endsWith(",") ? "" : ",";
-    return `${source.slice(0, itemsOpen + 1)}${kept}${comma}\n${indent}${literal}\n${closeIndent}${source.slice(itemsClose)}`;
+    const target = list.find((u) => u.text === unit);
+    if (!target) throw new Error(`no unit titled "${unit}" in ${exportName}`);
+    target.items.push(row);
+    return formatSidebar(data);
   }
 
   if (!parentLink) throw new Error("addSittingToUnit needs a parent link or a unit title");
-  const row = new RegExp(`(^|\\n)([ \\t]*)(\\{[^{}\\n]*link:\\s*${literalPattern(parentLink)}[^{}\\n]*\\})(,?)([^\\n]*)`).exec(body);
-  if (!row) {
-    throw new Error(
-      `${parentLink} is not in ${exportName}, so the new sitting has no parent unit there; pass --unit "<title>"`,
-    );
+  for (const u of list) {
+    const at = u.items.findIndex((it) => it.link === parentLink);
+    if (at < 0) continue;
+    u.items.splice(at + 1, 0, row);
+    return formatSidebar(data);
   }
-  const rowStart = open + row.index;
-  const rowEnd = rowStart + row[0].length;
-  const parentRow = `${row[1]}${row[2]}${row[3]},${row[5]}`;
-  return `${source.slice(0, rowStart)}${parentRow}\n${row[2]}${literal}${source.slice(rowEnd)}`;
+  throw new Error(
+    `${parentLink} is not in ${exportName}, so the new sitting has no parent unit there; pass --unit "<title>"`,
+  );
 }
 
 const FRONT_MATTER_START = /^---\s*$/m;
@@ -436,44 +389,48 @@ function capitalize(band: Band): string {
   return band.charAt(0).toUpperCase() + band.slice(1);
 }
 
-const BAND_LABEL: Record<Band, string> = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
+/**
+ * Add a `checkpoint` entry with status **generate** to a new sitting's front matter (its row in the drill
+ * allowlist, docs/meta/procedures/drill-generation.md#allowlist), its notes naming `parent`. The build fails on
+ * **generate** until the checkpoint is written or the entry is marked **skip** with a reason. Returns the
+ * markdown unchanged when the page has an entry.
+ */
+export function addCheckpointEntry(markdown: string, input: { parent: string }): string {
+  if (hasCheckpointEntry(markdown)) return markdown;
+  const notes = `Split off \`${input.parent}\`: fill in what to test, then write the checkpoint (or mark **skip** with a reason)`;
+  return editFrontMatter(markdown, (doc) => {
+    doc.set(checkpointFrontMatter.id!, doc.createNode({ status: "generate", notes }));
+  });
+}
+
+/** A peeled sitting's files, as `peel-band` and `peel-headings` write them; each file is a path under `grammarDir`. */
+export type SittingWrite = {
+  /** `docs/grammar/`, or a fixture's copy of it. */
+  grammarDir?: string;
+  /** The parent's file and its text after the peel. */
+  parentFile: string;
+  parent: string;
+  /** The new sitting's file and its text; it gains a **generate** checkpoint entry (`addCheckpointEntry`). */
+  sittingFile: string;
+  sitting: string;
+  /** The text of `reading-order.json` with the new row (`addSittingToUnit`). */
+  sidebar: string;
+  /** Every hash row on the site after the peel; each lands as `movedFrom` on its page (`writeMovedPages`). */
+  hashRows: readonly HashRedirect[];
+};
 
 /**
- * Add a **generate** row for a new sitting to the drill-generation allowlist
- * (docs/meta/procedures/drill-generation.md#allowlist): right after the parent's row when it sits in the
- * same table, else at the end of the table for the band (Beginner path, or the later table with
- * a Band column). The build fails on **generate** until the checkpoint is written or the row
- * is marked **skip** with a reason. Returns the markdown unchanged when the page has a row.
+ * Write a peeled sitting: the sitting with its checkpoint entry, the parent, the sidebar row, and the hash rows
+ * as `movedFrom`. Returns the files written, under `grammarDir`.
  */
-export function addAllowlistRow(markdown: string, input: { page: string; parent: string; band: Band }): string {
-  const lines = markdown.split("\n");
-  if (lines.some((l) => l.startsWith("|") && l.includes(`\`${input.page}\``))) return markdown;
-  const cellsOf = (l: string) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim().toLowerCase());
-  for (let i = 0; i < lines.length; i++) {
-    if (!lines[i]!.startsWith("|")) continue;
-    if (i > 0 && lines[i - 1]!.startsWith("|")) continue;
-    const header = cellsOf(lines[i]!);
-    if (!header.includes("file") || !header.includes("status")) continue;
-    const hasBand = header.includes("band");
-    if (hasBand !== (input.band !== "beginner")) continue;
-    let end = i + 2;
-    while (end < lines.length && lines[end]!.startsWith("|")) end += 1;
-    let at = end;
-    for (let j = i + 2; j < end; j++) {
-      if (lines[j]!.includes(`\`${input.parent}\``)) at = j + 1;
-    }
-    const values: Record<string, string> = {
-      path: "—",
-      file: `\`${input.page}\``,
-      band: BAND_LABEL[input.band],
-      status: "**generate**",
-      setting: "—",
-    };
-    const row = header.map((h) =>
-      values[h] ?? (h.includes("notes") ? `Split off \`${input.parent}\`: fill in what to test, then write the checkpoint (or mark **skip** with a reason)` : "—"),
-    );
-    lines.splice(at, 0, `| ${row.join(" | ")} |`);
-    return lines.join("\n");
-  }
-  throw new Error(`no allowlist table for ${input.band}`);
+export function writeSitting(write: SittingWrite): string[] {
+  const grammarDir = write.grammarDir ?? GRAMMAR_DIR;
+  const sitting = addCheckpointEntry(write.sitting, { parent: pageKeyOfFile(write.parentFile) });
+  const sidebar = sidebarPath(grammarDir);
+  writeFileSync(sidebar, write.sidebar);
+  const pages = [
+    { file: write.sittingFile, markdown: sitting },
+    { file: write.parentFile, markdown: write.parent },
+  ];
+  return [relative(grammarDir, sidebar).split(sep).join("/"), ...writeMovedPages(pages, write.hashRows, grammarDir)];
 }

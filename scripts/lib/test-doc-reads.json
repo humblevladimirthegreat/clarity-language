@@ -1016,7 +1016,7 @@
     "reads": []
   },
   "scripts/lib/move-heading.test.ts": {
-    "hash": "2989acb95f2a",
+    "hash": "260bdb8b0465",
     "reads": []
   },
   "scripts/lib/node-modules-sync.test.ts": {
@@ -1036,11 +1036,11 @@
     "reads": []
   },
   "scripts/lib/peel-band.test.ts": {
-    "hash": "ce1f1c3a15ce",
+    "hash": "b9205b94714b",
     "reads": []
   },
   "scripts/lib/peel-headings.test.ts": {
-    "hash": "109de19e1cb0",
+    "hash": "4763e93ccadd",
     "reads": []
   },
   "scripts/lib/phase-gate.test.ts": {
