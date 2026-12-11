@@ -5303,5 +5303,131 @@
       "id": "backlog-cli-and-store-fixes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T13:33:40.362Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 297,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:33:42.557Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drift-guards",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 298,
+    "subject": {
+      "id": "drift-guards",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:49:38.561Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "phase-started",
+      "session": "045eb3f0-75f2-4f9f-821c-c9b722e0dbb9"
+    },
+    "seq": 299,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:49:42.722Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.55
+      },
+      "finished": "2",
+      "id": "registry-leaf-entries",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 51
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 50
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 9.55
+      }
+    },
+    "seq": 300,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:49:43.071Z",
+    "by": "runner",
+    "command": {
+      "id": "registry-leaf-entries",
+      "kind": "finishing"
+    },
+    "seq": 301,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:49:43.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T13:49:43.126Z",
+      "id": "registry-leaf-entries",
+      "kind": "step-begun",
+      "main": "838f6cf6b178cc831e625fe6ece8ed80b62de176",
+      "step": "retro",
+      "tip": "200400a140ff8d30a1c72e5b20d309a9b406f3ec"
+    },
+    "seq": 302,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T13:53:07.444Z",
+    "by": "agent",
+    "command": {
+      "id": "cluster-growth",
+      "kind": "marked-done",
+      "reason": "built in an interactive session; D6 met by token-report --session on phase-owners' six owner sessions (the store holds no run for it): mean ratio 4.69 over 8 spans in 5 phases, against CLUSTER_FACTOR 2.5"
+    },
+    "seq": 303,
+    "subject": {
+      "id": "cluster-growth",
+      "kind": "story"
+    }
   }
 ]
