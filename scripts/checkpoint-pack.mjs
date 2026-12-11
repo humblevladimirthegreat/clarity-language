@@ -86,8 +86,8 @@ const baselinePath = tmpPath("state", "verify-baseline.json");
 const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, "utf8")).keys : [];
 
 // Sidebar order, for the nearest earlier checkpoint of a page that has none yet.
-// The sidebar data sits in reading-order.json once it leaves reading-order.ts; the pattern reads either.
-const orderFile = ["reading-order.json", "reading-order.ts"].map((f) => join(ROOT, "docs", "grammar", ".vitepress", "lib", f)).find(existsSync);
+// The sidebar data sits in reading-order.json.
+const orderFile = join(ROOT, "docs", "grammar", ".vitepress", "lib", "reading-order.json");
 const order = [...readFileSync(orderFile, "utf8").matchAll(/"?link"?: ['"]\/([a-z0-9-]+)['"]/g)].map((m) => `${m[1]}.md`);
 
 function spacing(page) {
