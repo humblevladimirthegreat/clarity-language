@@ -36,7 +36,7 @@ Inbound links: npm run page-refs -- discourse-hooks.md
 English *In fact*, *for example*, *among other things*, and *anyway* tie a sentence to what was said before. At the front of a sentence, Ageben uses the same hook spellings as everyday *Additionally* and *Instead* ([hooks](/hooks)). The first section gives them `-m`, for one sentence among several you could say, and `-r`, to point back to an earlier stretch of talk. The second adds two-vowel hooks for *In fact* and *For example*, and the third shows the other places in a sentence where these hooks can sit.
 
 ### Opening a sentence with a hook {#discourse}
-<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence: `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
+<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r` = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r` rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 1 (src/grammar/hooks/discourse.ts)
 row discourseHookCall | placement | open | rejects discourseHookCall
@@ -47,7 +47,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   reject: an zalazun vezuvel.
 -->
 
-Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
+Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects to what was said before. A hook in that place is a discourse hook, and this section gives it two more endings. With `-m`, the open ending of the [ending traits](knowing.md#ending-traits), it says this sentence is one of several you could say there. A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place.
 
 <!-- cheat-sheet: joins-hooks -->
 | | `-l` | `-m` |
@@ -73,7 +73,7 @@ Here is *additionally* with each ending. After `al`, the sentence is a single ex
 
 The other three vowels take `-m` the same way. `om …` gives one way to reword the last claim, `em …` gives one possible replacement for it, and `um …` gives one exception among others.
 
-With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence, the way [`-r`](in-clause-hooks.md#hook-resume) on a hook inside the clause points back to a landmark already named.
+With `-r`, a hook at the front points back to an earlier stretch of talk, not just the last sentence. This is the one [hook `-r` rule](in-clause-hooks.md#hook-resume): when there's nothing listed to pick a member from, `-r` resumes what is in play, and at the front of a sentence what is in play is the talk so far.
 
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|

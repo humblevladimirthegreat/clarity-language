@@ -37,7 +37,7 @@ export const grammar = {
       reject: [],
     },
     // A hook with a `/b/` word right after it is hosting (`HookHosting`, `hostsAhead` in mark-context.ts): the token
-    // types `B`, `JoinB`, `OdoB`, `TagB` and `WritingSpanB` are the `/b/` words. The zone hook `uom` + a stance stays
+    // types `B`, `JoinB`, `OdoB`, `TagB` and `WritingSpanB` are the `/b/` words. The loose hook `uom` + a stance stays
     // code: no slot names the stance token `HTh` (the `/th/` words other than joins and stand-ins, plus the `/h/` clause adverbs).
     // No `reads`: the hook token keeps the class `token.hook` gives it.
     {
@@ -48,7 +48,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "With a `/b/` word right after it, even the stand-in `barl`, it is an extra-noun hook instead." },
-        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
       ],
       accept: ["zodozel vezuvel al bohahal.", "al bohahal zazozon vowurol.", "zazozon vowurol ul barl zalazun vezuvel.", "zazozon vowurol el bar."],
       reject: [],
@@ -109,9 +109,9 @@ export const grammar = {
       reject: ["zazozon ael zalazun vowurol.", "zazozon aem zalazun vowurol.", "zazozon aen zalazun vowurol."],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): a hook + a `/b/` stand-in right after it. Only `ul` + a
-    // stand-in of series `a` (`barl`) has a reading: the partner's `except` names that pair. The zone hook `uom` with a
+    // stand-in of series `a` (`barl`) has a reading: the partner's `except` names that pair. The loose hook `uom` with a
     // stance after it is the site's case, not this row's: `enforceUnitList` (enforce-structure.ts) runs the row only on a
-    // hook with no zone.
+    // hook other than `uom` + a stance.
     {
       id: "hookStandIn",
       shape: "partner",
@@ -163,13 +163,13 @@ export const grammar = {
       cite: [
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "The test is the same too: `/b/` comes right after the hook, and the word right before the hook (skipping any `/w/`) is *not* a recipient `/b/`.",
+          quote: "a `/w/` word between a recipient and the hook doesn't change its result",
         },
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
           quote: "A hook and its `/b/` right after a landmark (the `/b/` of another extra) describe that landmark and no longer the clause, as in *the house near me*.",
         },
-        { anchor: "hooks.md#extra-noun", quote: "So the test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
+        { anchor: "hooks.md#extra-noun", quote: "So the landmark test for an extra-noun hook is: `/b/` right after the hook, and no recipient `/b/` right before it." },
         { anchor: "hooks.md#extra-noun", quote: "A recipient is different: it receives what the verb passes on, and it takes no hook (`zazozon vezuyol balazun` *tells Alazun*)." },
         {
           anchor: "hooks.md#extra-noun",
@@ -221,10 +221,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem bohahal` is *in the direction of a house*" },
-        {
-          anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "With `-m`, the landmark is only the general surroundings of the act (the *setting* in the table), and an extra like that is called a **zone extra**.",
-        },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "Open `-m` makes the hook a looser version of its `-l` relation." },
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "With `-m`, the landmark of a path hook is only the setting of the path" },
       ],
       accept: ["zazozon vowurol oem bohahal."],

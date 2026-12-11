@@ -38,7 +38,9 @@ Inbound links: npm run page-refs -- restrictors.md
 # Restrictors {#restrictors}
 
 
-Use a **restrictor** when you want to say *when* a claim counts: *only when it rains*, *never*, *always*. A restrictor is built like a [join](joins.md) word, with the adverb letter `h` in front of the same vowels and endings a join takes, and the times or cases it's about go right before it, as a join's items do. Together they say when the verb's claim holds. That's a different job from an ordinary adverb's, which is to say how the action happens. On the letter `w`, right before an adjective, a restrictor limits that adjective instead of the whole clause.
+Use a **restrictor** when you want to say *when* a claim counts: *only when it rains*, *never*, *always*. The times or cases it's about go right before it, and together they say when the verb's claim holds. That's a different job from an ordinary adverb's, which is to say how the action happens. On the letter `w`, right before an adjective, a restrictor limits that adjective instead of the whole clause.
+
+A restrictor is built like a [join](joins.md) word, with the adverb letter `h` in front, and its times sit before it as a join's items do. Its vowels and endings are the join's: each vowel reads as in the [join series](joins.md#join-series), and each ending as in the [ending traits](knowing.md#ending-traits).
 
 **Compare with:** a [sake](sakes.md) names what a claim is *for*. A restrictor on `/h/` says *when* it counts.
 
@@ -168,7 +170,7 @@ With exceptions listed, as in `yol vowurol herulal hual.` (*walk at all times ex
 > "Don't walk."
 
 ### Sometimes / anytime / some other time
-<!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; vowels as on joins (`zar` / `zer` / `zur`). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
+<!-- Agent summary: no occasion named = ending `-r` on the restrictor, some time you aren't naming, as `-r` on a join makes *something*; learn alongside `zar` / `zer` / `zur` (vowels are the join's, stated in the page lead). `har` = *sometimes*: there is some occasion, not *often* (`zalazun veruvol har.`). `her` = *anytime*: any one particular time will do, whichever you pick; not *at all times*, which is `hual` (`zahelan vowurol her.` vs `zahelan vowurol hual.`). `hur` = *some other time*: an occasion outside the times under discussion; bare = other than the times the conversation is about (`zahelan vowurol hur.` as a reply), with occasion words before it = other than the listed ones (`zahelan vowurol herulal hur.`). Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general. Table: `har` / `her` / `hur`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 rows: 2 (src/grammar/restrictors/core.ts)
 form sometimes / set | set parser.RESTRICTOR_CONSTRUCTIONS
@@ -182,7 +184,7 @@ row restrictor.set | word | allowed
   accept: zahelan vowurol her.
 -->
 
-To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. The vowels keep their join meanings as well, so learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.
+To say *sometimes*, *anytime* or *some other time*, you don't name an occasion at all. Put the ending `-r` on the restrictor: `har`, `her`, `hur`. On a join, `-r` makes *something*, one member of the list that you aren't naming ([unspecified member](joins.md#unspecified-member-r-phrase)), and on a restrictor it makes some time that you aren't naming. Learn the three words alongside `zar` *something*, `zer` *anything* and `zur` *something else*.
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
@@ -333,9 +335,9 @@ When a sentence has a verb as well as an adjective, the letter says which of the
 **Compare with:** an ordinary `/w/` word adds detail to the adjective after it ([extra detail on an adjective](clause.md#adjective-detail-w)), as `welazem` *very* does in `zazozon welazem guzemel.` (*Azozon is very sleepy*). A `/w/` restrictor says when the adjective holds.
 
 ### Listed occasions (open)
-<!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same choice as on a join, where unsure the list is complete → `-m`. Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it. -->
+<!-- Agent summary: open `ham` in place of closed `hal` = *when X, among other times*: `-m` leaves room for unlisted occasions, so not *only when* (`zazozon vezuvel herulal hanurul hal.` vs `zazozon vezuvel herulal hanurul ham.`). Same ending choice as on a join or a hook (hooks#closed-open). Bare `ham` = *never, as far as I know* (`zalazun vowurol ham.`). Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective). Same ending choice on `hual` / `huam`. Table: `hal` / `ham`, `hual` / `huam`. Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it. -->
 
-To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. It's the same choice as on a join, where you use `-m` when you aren't sure the list is complete.
+To say *when it rains, among other times*, end the list with open **`ham`** instead of closed `hal`. Open `-m` leaves room for occasions you didn't list, so the claim no longer means *only when*. It's the same choice of ending you make on a join or a [hook](hooks.md#closed-open).
 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |

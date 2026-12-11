@@ -67,7 +67,7 @@ export const grammar = {
       prefer: { preferSlot: "afterFirstPhrase", realize: "rangeDetail" },
       status: "allowed",
       cite: [
-        { anchor: "in-clause-hooks.md#in-clause", quote: "The ending of the hook says whether B is complete: with closed `-l`, B is the whole of it, and with open `-m` there may be more than B." },
+        { anchor: "in-clause-hooks.md#in-clause", quote: "each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B" },
         { anchor: "in-clause-hooks.md#in-clause", quote: "The hook `ul`, with no role letter, always takes a B out of A" },
         { anchor: "ranges.md#number-ranges", quote: "`al` is the ordinary [*including* hook](/hooks#including), which adds B in A's role, and it names no range." },
       ],
@@ -291,7 +291,7 @@ export const grammar = {
       reads: { class: "detail:range", classKey: "reading:fromTo" },
       status: "allowed",
       cite: [
-        { anchor: "ranges.md#ranges", quote: "For *from X to Y*, use `ul` … `oel` with a `/b/` after each" },
+        { anchor: "ranges.md#ranges", quote: "After an `ul` extra on the clause, `oel` and a `/b/` right after its landmark X describe X, so `ul` X `oel` Y reads as one extra, *from X, on to Y*" },
         { anchor: "ranges.md#ranges", quote: "A hook and a `/b/` right after a landmark describe that landmark, never a range" },
       ],
       accept: ["zazozon vowurol ul bohahal oel bohowel.", "zazozon vowurol al bohahal oel bohowel."],
@@ -347,14 +347,14 @@ export const grammar = {
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of people puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#ranges; no new rule" },
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of numbers puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#number-ranges; no new rule" },
       { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
-      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the zone hooks and their reading; no form is ruled out" },
+      { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },
       { anchor: "abstract-landmarks.md#abstract-landmarks", quote: "With `uom`, the policy is no longer what Azozon opposes.", why: "the reading of `uom` against `uol`; no form is ruled out" },
     ],
     pending: [
       { anchor: "in-clause-hooks.md#hook-w", quote: "With a `/b/` word right after it, a hook at the front is still an extra-noun hook", why: "the engines agree (`wal al bohahal zodozel vezuvel.` on `sentence.hookUnit.W`), but the job selection order (`hookJob`, first match) has no field" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "a hook with `-r` after one never points to a landmark named before it", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.", why: "the reader agrees (read.test.ts), but no field states how far back a point-back hook looks" },
-      { anchor: "ranges.md#ranges", quote: "With a `/b/` word on the right and no `/b/` word on the left, they are [extra-noun hooks](/hooks#extra-noun)", why: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol ul bohahal oel bohowel.` extra nouns), but the job selection order (`hookJob`, first match) has no field" },
+      { anchor: "ranges.md#ranges", quote: "When they pass the [landmark test](/hooks#landmark-test), they are [extra-noun hooks](/hooks#extra-noun)", why: "the engines agree (`zalazun varal bazozon oel bahelan.` is a range, `zazozon vowurol ul bohahal oel bohowel.` extra nouns), but the job selection order (`hookJob`, first match) has no field" },
     ],
   },
 } satisfies GrammarFile;

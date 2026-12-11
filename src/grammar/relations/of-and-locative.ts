@@ -65,7 +65,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
-        { anchor: "of-relations.md#of-relations", quote: "A recipient is a plain `/b/` word with no relation word before it, and it can follow once the pair is complete." },
+        { anchor: "of-relations.md#of-relations", quote: "A [recipient](/hooks#landmark-test), a plain `/b/` word, can follow once the pair is complete." },
       ],
       accept: ["zazozon vaguyel hulom blulol.", "zazozon vaguyel hulom blulol bahelan."],
       reject: [],
@@ -152,7 +152,7 @@ export const grammar = {
       { anchor: "of-relations.md#of-relations", quote: "When you mean plain *Azozon's*, with no particular tie, use the hook [`om`](/social-ties#genitive) (`zodozel om bazozon`).", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
       { anchor: "locative-relations.md#locative-relations", quote: "`oel` *toward* gives only the heading.", why: "the meaning of a hook, by contrast with the relation words" },
       { anchor: "locative-relations.md#locative-relations", quote: "The hook `em` *near* says only that the person or thing is close.", why: "the meaning of a hook, by contrast with `hevam`" },
-      { anchor: "locative-relations.md#locative-relations", quote: "**Compare with:** a `/b/` word with no relation word before it is the recipient, the person who receives what the verb passes on.", why: "a compare-with pointer to the recipient, taught on its own page" },
+      { anchor: "locative-relations.md#locative-relations", quote: "**Compare with:** the [landmark test](/hooks#landmark-test) tells a hook's plain `/b/` landmark from the recipient.", why: "a compare-with pointer to the recipient, taught on its own page" },
       { anchor: "locative-relations.md#path-and-far-side", quote: "The hook `em` *near* says only that the person is close:", why: "the meaning of a hook, by contrast with `hegalom`" },
       { anchor: "locative-relations.md#path-and-far-side", quote: "`zohahal guzurum blezahol` *a house beyond the station* names only the far side, with no route.", why: "the meaning of `guzurum` against `gegalom`, not a rule of form" },
       { anchor: "locative-relations.md#intermediate-pick-one", quote: "**`gegalom`** would say where Ahelan is, and leave the walk with no route.", why: "a practice answer's meaning, not a rule of form" },

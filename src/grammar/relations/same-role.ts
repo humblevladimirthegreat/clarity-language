@@ -248,7 +248,6 @@ export const grammar = {
   prose: {
     judged: ["same-role-words.md"],
     noise: [
-      { anchor: "same-role-words.md#same-role-words", quote: "`-m` says B may not be the only one (*and maybe others*).", why: "the meaning of the open ending, not a rule of form" },
       { anchor: "same-role-words.md#before-and-after", quote: "Both of these end in `-m`, so Ahelan may not be the only one Azozon walks ahead of or behind.", why: "the meaning of the open ending in the examples" },
       { anchor: "same-role-words.md#before-and-after", quote: "With `-l`, Ahelan is the only one:", why: "the meaning of the closed ending in the examples" },
       { anchor: "same-role-words.md#before-and-after", quote: "`zazozon zahelan zaol` lists every member in order (*Azozon, then Ahelan*).", why: "a compare-with on rank joins, taught on their own page" },

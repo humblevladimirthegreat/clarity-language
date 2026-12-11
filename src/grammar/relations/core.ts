@@ -303,23 +303,13 @@ export const grammar = {
     noise: [
       {
         anchor: "relations.md#likeness",
-        quote: "A plain `/b/` word with no relation word before it is still the recipient, the person who receives what the verb passes on.",
+        quote: "A plain `/b/` word with no relation word before it is still the [recipient](hooks.md#landmark-test), the person who receives what the verb passes on.",
         why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {
         anchor: "relations.md#likeness",
         quote: "Use `wewem` with a `/b/` word when the sentence is about one thing and the other is only what you measure it against.",
         why: "It is advice on choosing between two forms; it states no rule on forms.",
-      },
-      {
-        anchor: "relations.md#exchange",
-        quote: "That person is the recipient, a plain `/b/` word with no relation word before it.",
-        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
-      },
-      {
-        anchor: "relations.md#proxy",
-        quote: "The person who hears it is the recipient, a plain `/b/` word with no relation word before it:",
-        why: "It restates the recipient rule of clause.md, which the clause family's rows state.",
       },
       {
         anchor: "relations.md#beginner-ageben-to-english",

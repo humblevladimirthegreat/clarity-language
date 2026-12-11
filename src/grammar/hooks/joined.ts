@@ -338,7 +338,7 @@ export const grammar = {
       id: "word.xFamily.hookPrefix",
       shape: "word",
       summary: "hook prefix",
-      reader: "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A zone hook (`amid`, `near`, `contrary-to`, `over`, …) makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
+      reader: "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A hook's `-m` (`amid`, `near`, `contrary-to`, `over`, …) is a looser version of its relation and makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
       placement: {
         scope: "word",
         positions: [
@@ -408,7 +408,7 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },
         { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "works here, with the reading it has as a free hook." },
         { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "it keeps its `m` before the seam: `em` *near* gives `zemxual`." },
-        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, and they never meet" },
+        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "The hook's ending and the join's ending are separate choices, written in separate places" },
         { anchor: "hooked-joins.md#hooked-joins-clause", quote: "You can tell the two apart by what follows `x`, which is a root in a prefix and only vowels and an ending in a hooked join." },
       ],
       accept: ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel.", "zuoxual bluwen vezuvel.", "zaxual bluzahal vezuvel el bohahal."],
@@ -476,9 +476,12 @@ export const grammar = {
       status: "open",
       note: "Those hooks' **-r** is a range.",
       message: "r before the seam is a hook that points back on its own (`ar` `aor` `or` `ur` `uer` `er` `aer`)",
-      cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
+      cite: [
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Inside a word there's no set, so those three take no `r` before the seam." },
+      ],
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
-      reject: ["zoerxual vezuvel."],
+      reject: ["zoerxual vezuvel.", "zuarxual vezuvel.", "zuorxual vezuvel."],
     },
     {
       id: "hookedJoinPointBackLandmark",
@@ -515,7 +518,7 @@ export const grammar = {
       reads: { class: "link", classKey: "anaphor:landmark", classNote: "A hooked join's landmark pointing back" },
       status: "allowed",
       cite: [
-        { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m` zone, or its `-r` point back" },
+        { anchor: "hooked-joins.md#hooked-joins", quote: "the hook's `-m`, a looser relation, or its `-r` point back" },
         { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "When more than one has been named, the latest one counts:" },
       ],
       accept: ["zazozon vehohel el bohahal. zerxual vezuvel."],
@@ -549,7 +552,7 @@ export const grammar = {
       slotsList: "allowed",
       status: "open",
       note: "*Away from*, *by way of*, or *over* a time has no reading a reader could guess.",
-      message: "an /h/ hooked join takes a hook with a time reading: `a` `e` `u` `oe` `ue`, the zones `am` `em` `oem`, or point-back `ar` `er` `ur`",
+      message: "an /h/ hooked join takes a hook with a time reading: `a` `e` `u` `oe` `ue`, the looser `-m` hooks `am` `em` `oem`, or point-back `ar` `er` `ur`",
       cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "A time landmark bounds which times it covers, so the restrictor still says how often, and the hook says over which stretch." },
       accept: ["zawan vebal huxam blozulul.", "zazozon vowurol halam blozulul. zawan vebal hurxal."],
       reject: ["zawan vebal hoxal blozulul.", "zawan vebal humxal blozulul.", "zawan vebal huemxal blozulul."],

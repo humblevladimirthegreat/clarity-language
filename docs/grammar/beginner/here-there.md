@@ -24,6 +24,8 @@ Inbound links: npm run page-refs -- here-there.md
 
 English *somewhere*, *nowhere*, *here*, *there*, *this*, and *that* point to a place or a thing without naming it. In Ageben you say all six with a place hook: put an unnamed place after it for *somewhere* and *nowhere*, or a person in the conversation for *here*, *there*, *this*, and *that*.
 
+Nothing on this page is a new word. Each phrase takes two choices from grids you already know. The hook comes from the [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m), with its vowel and its ending: `el` *at* for the exact spot, or the looser `em` *near*. The landmark is a [standalone join](joins.md#standalone-phrase) for *somewhere* and *nowhere*, or a person in the conversation for *here* and *there*. Change either choice and you get another place word.
+
 ### Somewhere, nowhere, everywhere {#place-indefinites}
 <!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el bar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el bur` = *somewhere else*; `el bal` = *nowhere*, also English *not … anywhere*; `el bual` = *everywhere*; `el ber` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el bar.`, `zodozel vezuvel el bur.`, `zodozel vezuvel el bal.`; `zazozon vowurol el bual.`; `zazozon vehohel el ber.` -->
 
