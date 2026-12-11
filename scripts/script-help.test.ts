@@ -16,6 +16,41 @@ import { loadCommandInputs, scriptEntries } from "./lib/meta-docs-commands.js";
 /** The commands that are not repo CLIs: third-party tools and a test runner (the epic's non-goals). */
 const NOT_REPO_CLIS = new Set(["generate:word", "dev", "typecheck", "docs:preview", "metaphor-assign-test"]);
 
+/** The scripts each landed batch moved to defineCli, by `package.json` name; the test fails when one stops reading its arguments with it. */
+const MOVED = [
+  "machine-load",
+  "unit-cap",
+  "flashcards",
+  // doc tools and lints
+  "lint:ageben",
+  "lint:forward-links",
+  "lint:anchors",
+  "lint:meta-docs",
+  "lint:source-size",
+  "lint:unused-results",
+  "lint:test-hooks",
+  "lint:prose",
+  "lint:agent-summaries",
+  "lint:cheat-sheet-print",
+  "lint:json-format",
+  "format-json",
+  "docs:publish",
+  "outline",
+  "procedure",
+  "page-refs",
+  "page-lines",
+  "page-readers",
+  "peel-band",
+  "peel-headings",
+  "move-heading",
+  "retarget-id",
+  "plan-units",
+  "changed-sections",
+  "wording-only",
+  "cheat-sheet-blocks",
+  "agent-rules",
+];
+
 /** How long one `--help` may take, start-up included, on a machine busy with the rest of the test run. */
 const LIMIT_MS = 8000;
 
@@ -89,7 +124,7 @@ describe("every script that reads its arguments with defineCli answers --help", 
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   it("covers at least the scripts moved over so far", () => {
-    for (const name of ["machine-load", "unit-cap", "flashcards"]) assert.ok(covered.some(([n]) => n === name), `${name} is not covered`);
+    for (const name of MOVED) assert.ok(covered.some(([n]) => n === name), `${name} is not covered`);
   });
 
   for (const [name, value] of covered) {
