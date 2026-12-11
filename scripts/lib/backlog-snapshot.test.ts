@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import { commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, hasSnapshot, pushSnapshot, readSnapshot, readSnapshotEvents, SNAPSHOT_REF, type SnapshotDump, type SnapshotGit } from "./backlog-snapshot.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
@@ -82,6 +82,8 @@ describe("backlog-snapshot: the tree's files", () => {
 
 describe("backlog-snapshot: the ref", () => {
   const real: SnapshotGit = { run: gitRaw, input: gitInput };
+  /** A folder holding a bare origin and a clone of it with one commit pushed, built once and copied into each test's `dir`. */
+  let template: string;
   let dir: string;
   let origin: string;
   let clone: string;
@@ -95,8 +97,9 @@ describe("backlog-snapshot: the ref", () => {
   /** A clone of `origin` under the test's folder, with a local identity and no hooks. */
   function cloneOrigin(name: string): string {
     const root = join(dir, name);
-    must(dir, "clone", "-q", origin, root);
-    for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
+    // `--config` writes each setting into the new clone's own config, as `git config` there would; no sample hooks to copy.
+    const config = [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]].flatMap(([k, v]) => ["--config", `${k}=${v}`]);
+    must(dir, "clone", "-q", "--template=", ...config, origin, root);
     return root;
   }
 
@@ -118,16 +121,27 @@ describe("backlog-snapshot: the ref", () => {
     return r.commit;
   };
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "backlog-snapshot-test-"));
+  before(() => {
+    dir = template = mkdtempSync(join(tmpdir(), "backlog-snapshot-template-"));
     origin = join(dir, "origin.git");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
+    must(dir, "init", "-q", "--bare", "-b", "main", "--template=", origin);
     clone = cloneOrigin("clone");
     must(clone, "checkout", "-q", "-B", "main");
     writeFileSync(join(clone, "a.txt"), "a\n");
     must(clone, "add", "-A");
     must(clone, "commit", "-q", "-m", "fixture");
     must(clone, "push", "-q", "origin", "main");
+  });
+
+  after(() => rmSync(template, { recursive: true, force: true }));
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "backlog-snapshot-test-"));
+    cpSync(template, dir, { recursive: true });
+    origin = join(dir, "origin.git");
+    clone = join(dir, "clone");
+    // The copy's clone still names the template's origin.
+    must(clone, "remote", "set-url", "origin", origin);
   });
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
