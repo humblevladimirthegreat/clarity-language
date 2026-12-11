@@ -69,7 +69,7 @@
     "reads": []
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "3594847d742b",
+    "hash": "145e1de38daa",
     "reads": [
       "docs/grammar/advanced/as-of.md",
       "docs/grammar/advanced/generations.md",
@@ -1657,7 +1657,7 @@
     "reads": []
   },
   "scripts/script-help.test.ts": {
-    "hash": "7bd58be2b338",
+    "hash": "7527a78bd43a",
     "reads": []
   },
   "scripts/solve-rows.test.ts": {
@@ -1881,7 +1881,7 @@
     ]
   },
   "src/define-cli.test.ts": {
-    "hash": "59e19d0c52d7",
+    "hash": "bf7c1ee53fd8",
     "reads": []
   },
   "src/digit-pegs.test.ts": {
