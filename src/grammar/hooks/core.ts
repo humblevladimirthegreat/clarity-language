@@ -179,7 +179,7 @@ export const grammar = {
       cite: [
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",
-          quote: "their landmark is a `bl-` word by the same [landmark rule](hooks.md#landmark-test)",
+          quote: "They follow the same [landmark rule](hooks.md#landmark-test): the hook, then its landmark in a `bl-` word.",
         },
         {
           anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m",

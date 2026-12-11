@@ -479,7 +479,7 @@ So an extra-noun hook's landmark is always a `bl-` word. The hook hosts it by po
 
 Anywhere else inside a clause, a hook with a plain `/b/` word after it isn't well formed: spell the landmark with `bl-` (`al blohahal` *in a house*).
 
-To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `bl-` word. The hook and its `bl-` word take the place of a `/ɡ/` word: they say where the thing is, as a [property](predication.md#classification-property) says what it is like. A new noun such as `zodozel` introduces a dog, and the hook and its `bl-` word say where that dog is.
+To say where something is (*a dog is in a house*), write the noun with no verb, then the hook and its `bl-` word. Together they take the place of a `/ɡ/` word: they say where the thing is, as a [property](predication.md#classification-property) says what it is like. With a new noun such as `zodozel`, the sentence introduces a dog and says where it is.
 
 > `zodozel al blohahal.`
 >
@@ -487,7 +487,7 @@ To say where something is (*a dog is in a house*), write the noun with no verb, 
 >
 > "A dog is in a house."
 
-**Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. *Additionally, Azozon walks* is a hook at the front whose next word is *not* a `bl-` word (`al zazozon vowurol`).
+**Compare with:** at the front of a sentence, look at the word after the hook. `al blohahal zazozon vowurol.` is *In a house, Azozon walks*. In `al zazozon vowurol` (*Additionally, Azozon walks*), the next word is *not* a `bl-` word, so the hook is glue.
 
 ### Since (`ul` on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-` word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). Starting point an event = `ul blarl`, then the sentence for the starting event, after the main clause, because the sentence after `barl` runs to the period (`zazozon vowurol ul blarl zalazun vezuvel.`). As a short answer, `ul blarl` and the starting event can stand alone. `ul` is the only hook that takes `blarl`; every other hook takes a `bl-` noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u` ≈ undo: leave the starting point behind. -->

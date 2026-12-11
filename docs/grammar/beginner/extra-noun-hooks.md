@@ -74,7 +74,7 @@ row hook.uem | word | allowed
   accept: zazozon vowurol uem blohahal.
 -->
 
-You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `bl-` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*, in the same hook-then-`bl-` shape, and their landmark is a `bl-` word by the same [landmark rule](hooks.md#landmark-test).
+You've met the one-vowel extra-noun hooks, such as `al` *in* and `ul` *from*: a hook right before a `bl-` noun, which is its landmark. Hooks with two vowels name the rest of the everyday extras, such as *on*, *through*, and *using*. They follow the same [landmark rule](hooks.md#landmark-test): the hook, then its landmark in a `bl-` word.
 
 > `zazozon vehohel ael blehohel.`
 >

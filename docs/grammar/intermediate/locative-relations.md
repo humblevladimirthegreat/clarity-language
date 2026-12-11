@@ -143,7 +143,7 @@ Everything in `bl-` after the relation word counts as one landmark. A join (`bal
 As a plain noun, `zedal` is *a sandwich*.
 
 <a id="host-rule"></a>
-A hook and a relation root take their landmark the same way, in a `bl-` word right after them. They differ in how they say what they describe. A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it. A hook has no role letter, so its position says it instead: right after a noun it describes that noun (*the guard in a bank*), and right after another landmark it describes that landmark (*in the house near me*). Both follow the attachment rule of [role letters](/clause#role-letters): the letter says what a word attaches to, and the `l` of `bl-` binds the landmark to the word right before it.
+A hook and a relation root take their landmark the same way, in a `bl-` word right after them. They differ in how they say what they describe. A relation root says it with its role letter: `hedam` on `/h/` describes the act, and `gedam` on `/ɡ/` describes the noun right before it. A hook has no role letter, so its position says it instead: right after a noun it describes that noun (*the guard in a bank*), and right after another landmark it describes that landmark (*in the house near me*). Both follow the attachment rule of [role letters](/clause#role-letters): a role letter says what its word attaches to, and the `l` of `bl-` binds the landmark to the word right before it.
 
 <a id="across"></a>
 
