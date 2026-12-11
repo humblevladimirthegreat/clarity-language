@@ -418,6 +418,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -812,6 +813,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -862,6 +864,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -912,6 +915,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive build has no runner session
   - interactive-claims 2026-12-11: not exercised, a queue run: no runner session among the story's 4 sessions
   - simplify-hooks-relations-merges 2026-12-11: not exercised, no runner session in this run (one interactive session and a run-merger)
+  - simplify-joins-endings-arity 2026-12-11: not exercised, a queue run with no runner session
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -960,6 +964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1259,6 +1264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1290,6 +1296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1320,6 +1327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1418,6 +1426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1444,6 +1453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, L1's one scoped verify passed with 0 new keys and nobody searched `verify-last.log`
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1532,6 +1542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: no effect, 12 `diagnose-background` fires (6 in the session, 6 in L1 on calls 22 to 33), 0 `ps`, but output-file reads still followed (L1 calls 25 and 34; session calls 219, 239, 249 and 250); 0 `deny-stdin-read` fires
   - interactive-claims 2026-12-11: helped, 8 `diagnose-background` fires (owners 5, C6 1, C7 2) in the run worktree's hook log, each followed by a wait (`verify --wait` or a poll) or other work, with no rerun of the moved call; 0 `deny-stdin-read` fires over 28 heredoc calls
   - simplify-hooks-relations-merges 2026-12-11: helped, 1 `deny-stdin-read` fire (session call 61) caught `sed -n 1,20p $f` where `f=` was only an env prefix of the heredoc's `python3`, so `$f` was empty and the `sed` would have read stdin; the retry (call 62, 17k) ran; 1 `diagnose-background` fire on the background baseline (call 8), then one `verify -- --wait` (call 39) and no poll
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1598,6 +1609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, no edit of `scripts/lib/backlog-schemas.ts`
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1666,6 +1678,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, no scoped verify failed a meta-docs key (one direct `lint:meta-docs` call, 174)
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1686,6 +1699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, the build ran `follow-ups-prune --write` at take-up (call 13); it wrote no refill items and did not run `--stale`
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1705,6 +1719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive session sizes no cluster for a hand-off; L1 was chosen from greps (call 18) with no body read
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1723,6 +1738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, no type change was threaded across files
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1758,6 +1774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: no verdict, mean ratio 3.45 over 6 spans in 1 phase (C1 1.9, C2 3.2, C3 4.6, C4 7.3, C5 2.2, C6 1.5) against 2.5; one interactive session with no context threshold
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1774,6 +1791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-cloud-fixes 2026-12-11: not exercised, `lookup-chain` cannot fire without the runner's threshold variable; the session's 4-turn chain (calls 108 to 111, 76k) went un-nudged (finding 4)
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: no effect. The pack's *Hook fires* said none, but the run worktree's `tmp/state/hook-fires.jsonl` logged `lookup-chain` for both owners (P1 18:36:09 near call 7, P2 19:07:10 near call 8). This is the triage gap already listed in `follow-ups.md`. P1 still made chains of 3 turns at calls 24 to 26 and 33 to 35 (60k); P2 made none after its fire.
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1789,6 +1807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach an interactive session
 
@@ -1804,6 +1823,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - interactive-claims 2026-12-11: not exercised, no interactive session in this queue run
   - simplify-hooks-relations-merges 2026-12-11: promote, the interactive session made a 5-turn lookup chain (calls 33 to 37, 53k at a context of 101k to 104k) and a 4-turn one (calls 17 to 20, 47k), with no nudge
+  - simplify-joins-endings-arity 2026-12-11: not exercised, no interactive session; the chains were in a queue phase owner and a subagent
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -1818,6 +1838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - simplify-hooks-relations-merges 2026-12-11: not exercised, probe matched nothing
+  - simplify-joins-endings-arity 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -1843,4 +1864,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a script or wait loop that reads verify's last line and misreads the new one, or a session that runs `--since main` where its uncommitted check sufficed
 - **Probe:** `bash /verify -- --since/`
 - **Status:** trial
+- **Runs:**
+
+### OPT-071 Re-arm the lookup-chain nudge for a later chain
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `60fded129`, `tips-from_simplify-joins-endings-arity.md` #1
+- **Cause:** OPT-065's `lookup-chain` nudge fires once per session; in `simplify-joins-endings-arity` the P1 owner's nudge fired near call 7, and its two later chains of one-lookup turns (calls 24 to 26 and 33 to 35) cost about 60k weighted tokens with no nudge, where batched they would have cost about 20k
+- **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: allow up to 2 fires per session, the second only after at least 15 more calls, keeping the fire count and call index in the marker; once promoted it goes to the user, since a second fire is outside the *Unattended* envelope (*at most once per agent*)
+- **Expected:** about 40k to 60k weighted tokens per phase whose owner makes more one-lookup chains after its first nudge
+- **Watch:** phase owners the `lookup-chain` hook fired for: how many weighted tokens their one-lookup chains of three or more turns cost after the fire
+- **Harm:** an owner that batches lookups that depend on each other and redoes them, or that a second nudge makes halt or hand off early
+- **Probe:** `hook lookup-chain`
+- **Status:** deferred: a later retro finds a phase owner's one-lookup chains of 50k weighted tokens or more after its lookup-chain fire
 - **Runs:**
