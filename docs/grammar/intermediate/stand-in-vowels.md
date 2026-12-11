@@ -115,7 +115,7 @@ Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it o
 `zazozon vezuyol glohevem darm zalazun vehohel.` says the same. Beside any other word, or beside a stand-in on `-rl`, `gohevem` has no reading.
 
 <!-- cheat-sheet: linking-clauses -->
-| Stand-in | Content type | `-rl` locked | `-rm` open |
+| Stand-in | Content type | `-rl` pinned | `-rm` open |
 |----------|--------------|------------------|----------------|
 | `a` add | statement-like (compare `yal`) | `darl` *that …* | `darm` *that …* (gist) |
 | `o` rank | instruction-like (compare `yol`) | `dorl` *to …* | `dorm` *to …* (open) |
