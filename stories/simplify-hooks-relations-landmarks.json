@@ -25,10 +25,11 @@
       "2",
       "3"
     ],
-    "rest": false,
+    "rest": true,
     "sessions": [
       "e83d7550-291d-4b97-92b2-8b890e073e14",
-      "5539ea2e-cf1b-4e41-9e1d-d5ea6ec99964"
+      "5539ea2e-cf1b-4e41-9e1d-d5ea6ec99964",
+      "0b852471-06b1-47b3-99ed-cf7be629deed"
     ],
     "spent": [
       {

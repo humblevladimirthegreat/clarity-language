@@ -1,7 +1,48 @@
 {
   "created": "2026-12-11T21:35:03.073Z",
+  "interactive": {
+    "claimed": "2026-12-11T22:19:37.836Z",
+    "landingBegun": {
+      "at": "2026-12-11T22:34:27.826Z",
+      "main": "a96538c3812b2ad3eef0869199049c361cd9769c",
+      "step": "merged",
+      "tip": "22d8eaf5a1ff47bfb315e5b9c721f58001ed7e19"
+    },
+    "reading": {
+      "resets_at": "2026-12-15T03:00:00.000Z",
+      "used": 62
+    },
+    "sessions": [
+      "b7491533-af8a-49f0-bde6-0ae159a8b0b5"
+    ],
+    "worktree": ".claude/worktrees/fail-loudly-hooks"
+  },
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "b7491533-af8a-49f0-bde6-0ae159a8b0b5"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 62
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 62
+        },
+        "id": "here-1",
+        "interactive": true,
+        "step": "phase 1",
+        "usd": 1.9793587999999998
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-11T22:19:37.836Z"
   },
   "priority": {
     "at": "2026-12-11T21:35:03.073Z",
