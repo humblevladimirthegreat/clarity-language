@@ -10,7 +10,8 @@
   "reload": true,
   "cloud": true,
   "areas": [
-    "workflow"
+    "workflow",
+    "tooling"
   ]
 }
 ---
