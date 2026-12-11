@@ -40,7 +40,7 @@ The repo has sides that rarely meet. A rough count of the files changed by the l
 
 The exact path patterns are the owner's to write; the table above is the intent. A path in two areas' patterns belongs to the more specific one. Paths every run may add to without clashing (`docs/backlog/`, `docs/plans/`, `MERGE_SAFE_PATHS`, the `merge=union` files of `.gitattributes`) belong to no area. Hub paths that are not grammar (`HUB_PATHS` in `scripts/lib/run-queue-slots.ts`, such as `package.json`) belong to no area either; footprints keep handling them.
 
-A story names every area it expects to change: an engine story that adds grammar examples names `engine` and `language`. A [global](backlog.md#stories) story counts as every area.
+A story names every area it expects to change: an engine story that adds grammar examples names `engine` and `language`. A [global](../../meta/procedures/backlog.md#stories) story counts as every area.
 
 ## The change
 
