@@ -40,7 +40,7 @@ export type PartyOf = (term: Term, entry: LogEntry) => string | undefined;
 /** A verb that gives access, with the role letters of its parties and of the content. */
 type Shape = { verb: string; kind: "tell" | "see"; doer: string; receiver?: string; content: string[] };
 
-const tagOf = (term: Term | undefined): string | undefined => (term?.kind === "pronoun" ? term.values?.tag : undefined);
+const tagOf = (term: Term | undefined): string | undefined => (term?.kind === "pronoun" ? term.values?.["tag"] : undefined);
 const verbRoot = (reading: Reading): string | undefined => (reading.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined);
 
 /** The roles a record's calls fill with a clause or the object tag O: where its content sits. */

@@ -103,10 +103,10 @@ function unreadableInRole(term: Term, command: boolean): string | undefined {
 /** Every entity in reach of a closed *every K*'s kind, narrowed by its other shared adjectives. */
 function everyOf(term: Extract<Term, { kind: "list" }>, reach: Reach): EntityId[] {
   const shared = term.sharedDetails ?? [];
-  const kindWord = shared.find((d) => d.values.role === "kind")?.words[0];
+  const kindWord = shared.find((d) => d.values["role"] === "kind")?.words[0];
   const kind = kindWord && contentRoot(kindWord);
   if (!kind) return [];
-  const props = shared.filter((d) => d.values.role !== "kind").flatMap((d) => d.words).flatMap((w) => contentRoot(w) ?? []);
+  const props = shared.filter((d) => d.values["role"] !== "kind").flatMap((d) => d.words).flatMap((w) => contentRoot(w) ?? []);
   return inReach(reach)
     .filter((e) => e.root === kind && props.every((p) => e.props.includes(p) || e.root === p))
     .map((e) => e.id);
@@ -458,7 +458,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
         const doers = doerState
           ? Object.values(world.entities).filter((e) => e.state.includes(doerState) && !e.state.includes("gone")).map((e) => e.id)
           : [...new Set(world.events.filter((e) => e.verb === verb && e.agent).map((e) => e.agent!))].reverse();
-        if (doers[0]) answers.z = { leaf: c.gen.mention(world, doers[0], "z", view), english: nameOf(c, doers[0], view) };
+        if (doers[0]) answers["z"] = { leaf: c.gen.mention(world, doers[0], "z", view), english: nameOf(c, doers[0], view) };
       } else if (site.at === "d" && id && claim.verb?.kind === "thing") {
         // What? (`dar`)
         const verb = claim.verb.root;
@@ -469,7 +469,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
             : concrete === "luggage"
               ? heldBy(world, id).map((e) => e.id)
               : [...new Set(world.events.filter((e) => e.verb === verb && e.agent === id && e.patient).map((e) => e.patient!))].reverse();
-        if (things[0]) answers.d = { leaf: c.gen.mention(world, things[0], "d", view), english: nameOf(c, things[0], view) };
+        if (things[0]) answers["d"] = { leaf: c.gen.mention(world, things[0], "d", view), english: nameOf(c, things[0], view) };
       }
     }
     return Object.keys(answers).length ? [{ holds: true, source: nameOf(c, answerer), answers }] : [];
@@ -495,7 +495,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     }
     // A command's clause join is the evaluator's (`xan`, `xen`): the loop names a join it cannot run. Other joins are not read.
     if (claim.clauses && forceOf(reading) !== "command") out.push("a clause join");
-    const force = reading.frames.find((f) => f.family === "force")?.values.series;
+    const force = reading.frames.find((f) => f.family === "force")?.values["series"];
     const verb = claim.verb;
     if ((!force || force === "a") && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {
       out.push(`the verb ${verb.head.raw}`);

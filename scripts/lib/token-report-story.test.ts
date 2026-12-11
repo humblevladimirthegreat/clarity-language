@@ -25,6 +25,10 @@ import {
   type StoryRun,
 } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 const ID = "demo";
 const at = (hhmm: string) => `2026-01-01T${hhmm}:00.000Z`;
@@ -44,7 +48,7 @@ const jsonl = (rows: object[]) => rows.map((r) => JSON.stringify(r)).join("\n") 
 
 /** A story for `seedRoot`, which reads its id, its status and its priority. */
 function story(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
+  return { id: storyId(id), status: "todo", epic: null, priority: null, after: [], related: [], size: null, defer_until: null, body: "Body.\n", ...front };
 }
 
 /** Writes story `id`'s file in `folder` (`stories` or `done`) of `at`'s backlog, with `epic`, and returns the folder's path. */
@@ -55,12 +59,12 @@ function storyFileIn(at: string, folder: "stories" | "done", id: string, epic: s
   return dir;
 }
 
-let root: string;
+let root: MainCheckout;
 let projects: string;
 let run: StoryRun;
 
 before(() => {
-  root = mkdtempSync(join(tmpdir(), "story-root-"));
+  root = tempCheckout("story-root-");
   projects = mkdtempSync(join(tmpdir(), "story-projects-"));
   const slug = root.replace(/[^A-Za-z0-9]/g, "-");
   const mainDir = join(projects, slug);
@@ -69,7 +73,7 @@ before(() => {
   for (const d of [mainDir, runDir, otherDir]) mkdirSync(d, { recursive: true });
 
   storyFileIn(root, "done", ID, "big.md");
-  const spent = ["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"].map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
+  const spent = (["planning", "trim", "rebase before phase 1", "phase 1", "rebase", "retro", "optimize"] as const).map((step) => ({ step, points: step === "phase 1" ? 2 : 0 }));
   seedRoot(root, [story(ID, { status: "done", epic: "big.md", priority: 1 })], { [ID]: { phases: ["1"], spent, sessions: [S.plan, S.trim, S.crashed, S.c1] } });
 
   const state = join(root, "tmp", "state");
@@ -102,12 +106,12 @@ before(() => {
     writeFileSync(join(subs, `agent-${name}.jsonl`), transcript(from, to));
     writeFileSync(join(subs, `agent-${name}.meta.json`), JSON.stringify({ agentType: "worker", description: `unit ${name}` }));
   }
-  process.env.TOKEN_REPORT_PROJECTS = projects;
+  process.env["TOKEN_REPORT_PROJECTS"] = projects;
   run = resolveStory(root, ID);
 });
 
 after(() => {
-  delete process.env.TOKEN_REPORT_PROJECTS;
+  delete process.env["TOKEN_REPORT_PROJECTS"];
   forgetStore(root);
   rmSync(root, { recursive: true, force: true });
   rmSync(projects, { recursive: true, force: true });
@@ -148,11 +152,11 @@ describe("resolveStory", () => {
   });
 
   it("reads a run worktree's own records and phase reports, which the fold has not yet carried to main, and puts its P1 owner in step phase 1", () => {
-    const root4 = mkdtempSync(join(tmpdir(), "story-root-"));
+    const root4 = tempCheckout("story-root-");
     const wt = mkdtempSync(join(tmpdir(), "story-worktree-"));
     try {
       storyFileIn(root4, "stories", "four", null);
-      seedRoot(root4, [story("four", { status: "running", priority: 1 })], { four: { phases: ["1"], phase: "1", spent: [{ step: "phase 1", points: 1 }], sessions: [] } });
+      seedRoot(root4, [story("four", { status: "running", priority: 1 })], { four: { phases: ["1"], phase: "1", spent: [{ step: phaseStep(phaseName("1")), points: 1 }], sessions: [] } });
       mkdirSync(join(wt, "tmp", "state", "full-runs"), { recursive: true });
       writeFileSync(join(wt, "tmp", "state", "full-runs", "four-phase-1.md"), "DONE\n");
       writeFileSync(
@@ -175,7 +179,7 @@ describe("resolveStory", () => {
   });
 
   it("shows a schema 2 phase line as the phase owner, joins it with the schema 1 lines of its phase, and takes a line by its story", () => {
-    const root2 = mkdtempSync(join(tmpdir(), "story-root-"));
+    const root2 = tempCheckout("story-root-");
     try {
       storyFileIn(root2, "stories", "two", null);
       seedRoot(root2, [story("two", { priority: 1 })]);
@@ -211,12 +215,12 @@ describe("resolveStory", () => {
 
 describe("resolveStory's state", () => {
   /** What a state file left in the folder says, which no store here agrees with. */
-  const FILED = { phases: ["1", "2"], spent: [{ step: "phase 1", points: 3 }], sessions: ["f0000000-3"] };
-  let root3: string;
+  const FILED = { phases: ["1", "2"], spent: [{ step: phaseStep(phaseName("1")), points: 3 }], sessions: ["f0000000-3"] };
+  let root3: MainCheckout;
 
   /** A folder with the story `three`, in `stories/`, and no store. */
   const makeRoot = (): string => {
-    root3 = mkdtempSync(join(tmpdir(), "story-root-"));
+    root3 = tempCheckout("story-root-");
     return storyFileIn(root3, "stories", "three", null);
   };
   const removeRoot = (): void => {
@@ -225,13 +229,13 @@ describe("resolveStory's state", () => {
   };
   /** Runs `act` with `BACKLOG_STORE_DEFAULT=none`, under which a folder nothing was seeded for has no store at all. */
   const withNoStore = <T>(act: () => T): T => {
-    const had = process.env.BACKLOG_STORE_DEFAULT;
-    process.env.BACKLOG_STORE_DEFAULT = "none";
+    const had = process.env["BACKLOG_STORE_DEFAULT"];
+    process.env["BACKLOG_STORE_DEFAULT"] = "none";
     try {
       return act();
     } finally {
-      if (had === undefined) delete process.env.BACKLOG_STORE_DEFAULT;
-      else process.env.BACKLOG_STORE_DEFAULT = had;
+      if (had === undefined) delete process.env["BACKLOG_STORE_DEFAULT"];
+      else process.env["BACKLOG_STORE_DEFAULT"] = had;
     }
   };
 
@@ -365,8 +369,8 @@ describe("steps", () => {
   it("derives a step's points from its readings when the entry keeps no points", () => {
     const resets = "2033-05-18T03:33:20.000Z";
     const spent = [
-      { step: "planning", before: { used: 10, resets_at: resets }, after: { used: 11.5, resets_at: resets } },
-      { step: "phase 1", before: { used: 90, resets_at: resets }, after: { used: 2, resets_at: "2033-05-25T03:33:20.000Z" } },
+      { step: "planning" as const, before: { used: 10, resets_at: resets }, after: { used: 11.5, resets_at: resets } },
+      { step: phaseStep(phaseName("1")), before: { used: 90, resets_at: resets }, after: { used: 2, resets_at: "2033-05-25T03:33:20.000Z" } },
     ];
     const lines = stepLines({ ...run, state: { ...run.state, spent } }, storyAnalyses(run));
     assert.ok(lines.includes("planning: 1.5 pts"));
@@ -413,7 +417,7 @@ describe("sessionGapLines", () => {
     const session = (id: string, start: string, end: string | null) => ({ id, file: `${id}.jsonl`, role: "phase-owner", phase: "1", tag: null, start: at(start), end: end && at(end), costUsd: null, exit: end ? 0 : null });
     const analysis = (sessionId: string, sub: boolean, start: string, lastAt: string) =>
       ({ session: sessionId, sub, depth: sub ? 1 : 0, type: sub ? "worker" : "", desc: sub ? "unit" : "", start: at(start), lastAt: at(lastAt), cost: 0, usd: 0, model: "claude-opus-5-5" }) as unknown as StoryAnalysis;
-    const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: "phase 1", points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
+    const killed: StoryRun = { ...run, state: { phases: ["1"], spent: [{ step: phaseStep(phaseName("1")), points: 1 }] }, sessions: [session("k0000000-1", "10:00", null), session("c2000000-1", "10:20", "10:30")], missing: [] };
     const analyses = [analysis("k0000000-1", false, "10:00", "10:04"), analysis("k0000000-1", true, "10:01", "10:12"), analysis("c2000000-1", false, "10:20", "10:30")];
     assert.deepEqual(sessionGapLines(killed, analyses, 2).slice(1), ["  8.0 min  2026-01-01 10:12  after k0000000 phase-owner 1, before c2000000 phase-owner 1"]);
     const steps = stepLines(killed, analyses);

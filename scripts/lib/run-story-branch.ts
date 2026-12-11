@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
 
 import type { LaunchDeps } from "./run-story-launch.ts";
+import { runBranch } from "./plan-paths.ts";
 
 /** The git function these take: the one a launch's deps carry. */
 export type BranchGit = LaunchDeps["git"];
@@ -37,7 +38,7 @@ const BRANCH_ID = /^[a-z0-9][a-z0-9-]*$/;
 
 /** The remote ref of story `id`'s run branch. */
 function remoteRef(id: string): string {
-  return `refs/heads/run/${id}`;
+  return `refs/heads/${runBranch(id)}`;
 }
 
 /** `path` as git names it, relative to `root` with forward slashes, or null when it is not a file inside `root`. */
@@ -70,7 +71,7 @@ function dropWorktree(git: BranchGit, root: string, dir: string): string | null 
 export function pushBranchFiles(git: BranchGit, root: string, push: BranchPush): BranchPushResult {
   const { id, base, files, message } = push;
   if (!BRANCH_ID.test(id)) return { ok: false, why: `"${id}" is not a story id` };
-  if (files.length === 0) return { ok: false, why: `no file to commit on run/${id}` };
+  if (files.length === 0) return { ok: false, why: `no file to commit on ${runBranch(id)}` };
   const inside: BranchFile[] = [];
   for (const file of files) {
     const path = repoPath(root, file.path);
@@ -91,7 +92,7 @@ export function pushBranchFiles(git: BranchGit, root: string, push: BranchPush):
   try {
     result = commitAndPush(git, root, dir, { id, baseSha, files: inside, message });
   } catch (e) {
-    result = { ok: false, why: `the files of run/${id} were not written: ${(e as Error).message}` };
+    result = { ok: false, why: `the files of ${runBranch(id)} were not written: ${(e as Error).message}` };
   }
   const left = dropWorktree(git, root, dir);
   if (left === null) return result;
@@ -119,7 +120,7 @@ function commitAndPush(git: BranchGit, root: string, dir: string, o: { id: strin
   if (!made.ok) return { ok: false, why: `git commit-tree failed: ${made.out}` };
   const commit = made.out.trim();
   const pushed = git(root, "push", "origin", `${commit}:${remoteRef(o.id)}`);
-  if (!pushed.ok) return { ok: false, why: `git push origin run/${o.id} refused: ${pushed.out}` };
+  if (!pushed.ok) return { ok: false, why: `git push origin ${runBranch(o.id)} refused: ${pushed.out}` };
   return { ok: true, commit };
 }
 
@@ -135,11 +136,11 @@ export function readBranchFile(git: BranchGit, root: string, id: string, path: s
   if (!BRANCH_ID.test(id)) return { ok: false, missing: null, tip: null, why: `"${id}" is not a story id` };
   const file = repoPath(root, path);
   if (file === null) return { ok: false, missing: null, tip: null, why: `${path} is not a file inside ${root}` };
-  const ref = `origin/run/${id}`;
-  const fetched = git(root, "fetch", "origin", `run/${id}`);
+  const ref = `origin/${runBranch(id)}`;
+  const fetched = git(root, "fetch", "origin", runBranch(id));
   if (!fetched.ok) {
     const gone = fetched.reason === "no-such-ref";
-    return { ok: false, missing: gone ? "branch" : null, tip: null, why: gone ? `origin has no run/${id}: ${fetched.out}` : `git fetch origin run/${id} failed: ${fetched.out}` };
+    return { ok: false, missing: gone ? "branch" : null, tip: null, why: gone ? `origin has no ${runBranch(id)}: ${fetched.out}` : `git fetch origin ${runBranch(id)} failed: ${fetched.out}` };
   }
   const parsed = git(root, "rev-parse", "--verify", "--quiet", `${ref}^{commit}`);
   if (!parsed.ok) return { ok: false, missing: null, tip: null, why: `${ref} unread${parsed.out ? `: ${parsed.out}` : ""}` };

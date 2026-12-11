@@ -25,12 +25,12 @@ const SPAN_KEYS = new Set(["bracket", "marks", "close", "payload", "pos", "endin
  */
 export function spanLabel(values: Readonly<Record<string, string>>): { label: string; close: string } {
   for (const key of Object.keys(values)) if (!SPAN_KEYS.has(key)) throw noRule(`a span with ${key}`);
-  const type = SPAN_TYPE[values.bracket ?? ""];
-  if (!type) throw noRule(`a span in ${values.bracket ?? "no"} brackets`);
-  const marks = values.marks ?? "";
+  const type = SPAN_TYPE[values["bracket"] ?? ""];
+  if (!type) throw noRule(`a span in ${values["bracket"] ?? "no"} brackets`);
+  const marks = values["marks"] ?? "";
   if (/[^~^@]/.test(marks) || (marks.includes("^") && !marks.includes("@"))) throw noRule(`a span marked ${marks}`);
   const label = `${marks.includes("@") ? "NAME." : ""}${type}${marks.includes("^") ? ".instance" : ""}${marks.includes("~") ? ".about" : ""}`;
-  return { label, close: values.close ?? "" };
+  return { label, close: values["close"] ?? "" };
 }
 
 /**
@@ -38,7 +38,7 @@ export function spanLabel(values: Readonly<Record<string, string>>): { label: st
  * words (`NAME.CITE[Onuren | Alazun]`, spans.md#exact-approximate-proper), any other cite quoted (`CITE["odoze"]`).
  */
 export function payloadGloss(pos: string, values: Readonly<Record<string, string>>, tables?: ClassifyTables): string {
-  const payload = values.payload;
+  const payload = values["payload"];
   if (payload === undefined) throw noRule("a span whose words the view does not hold");
   const { label, close } = spanLabel(values);
   const words = payload.split(/\s+/).filter(Boolean);
@@ -72,14 +72,14 @@ export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>,
   const [mention, ...more] = details;
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
-  if (values.pos !== undefined && values.pos !== pos) throw noRule(`a literal under /${values.pos}/ in a /${pos}/ role`);
+  if (values["pos"] !== undefined && values["pos"] !== pos) throw noRule(`a literal under /${values["pos"]}/ in a /${pos}/ role`);
   const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
-  return mention ? `[gl-${mention.values.gloss} | ${span}]` : span;
+  return mention ? `[gl-${mention.values["gloss"]} | ${span}]` : span;
 }
 
 /** A name-mention adjective (spans-as-words.md), which the view keeps as its gloss. */
 const isMention = (detail: MeaningDetail): boolean =>
-  detail.key === "lexReading:mention" && detail.kind === "adjective" && detail.values.gloss !== undefined && Object.keys(detail.values).every((key) => key === "gloss" || key === "ending") && !detail.details?.length && !detail.frames?.length;
+  detail.key === "lexReading:mention" && detail.kind === "adjective" && detail.values["gloss"] !== undefined && Object.keys(detail.values).every((key) => key === "gloss" || key === "ending") && !detail.details?.length && !detail.frames?.length;
 
 export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);
 
@@ -90,8 +90,8 @@ export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);
  */
 export function spanVerb(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
-  if (frame?.key !== "unit:writingSpan" || frame.values.pos !== "v" || rest.length || term.details.length) return undefined;
+  if (frame?.key !== "unit:writingSpan" || frame.values["pos"] !== "v" || rest.length || term.details.length) return undefined;
   const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === "l");
-  if (!plain || (frame.values.ending ?? "l") !== "l") throw noRule("a loan verb with a word on it");
+  if (!plain || (frame.values["ending"] ?? "l") !== "l") throw noRule("a loan verb with a word on it");
   return payloadGloss("v", frame.values, tables);
 }

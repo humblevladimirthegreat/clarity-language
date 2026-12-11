@@ -4,22 +4,24 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlog.ts";
 import { MIGRATION_SUBJECT, type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { firstAdded, lastEdits, refineReport } from "./backlog-refine.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot } from "./backlog-store-seed.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, IDEAS_DIR, REJECTED_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
-let root = mainCheckout("");
+let root: MainCheckout;
 
 type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
 function story(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
+  return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n\n## Definition of Done\n\n- The part is done.\n" };
 }
 
 function write(rel: string, text: string): void {
@@ -52,7 +54,7 @@ const seed = (): void => void seedRoot(root, [...stories.values()], states, epic
 
 /** An empty git repository with an empty store. */
 function repo(): void {
-  root = mainCheckout(mkdtempSync(join(tmpdir(), "backlog-refine-")));
+  root = tempCheckout("backlog-refine-");
   git("init", "-q");
   stories = new Map();
   states = {};
@@ -80,7 +82,7 @@ function priorities(of: Record<string, number | null>): void {
 }
 
 function load(): Backlog {
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   backlog.today = "2026-12-05";
   return backlog;
 }
@@ -99,7 +101,6 @@ const report = (): string[] => refineReport(load(), join(root, "no-ledger.md"));
 function cleanup(): void {
   if (root) forgetStore(root);
   if (root) rmSync(root, { recursive: true, force: true });
-  root = mainCheckout("");
 }
 
 describe("backlog-refine: git dates", () => {
@@ -242,14 +243,14 @@ describe("backlog-refine: the report", () => {
     put(story("c", { status: "done", epic: null, size: null }));
     put(story("a", { status: "done", size: 2 }), {
       costs: [
-        { phase: "P1", units: 1, delta: 2 },
-        { phase: "P2", units: 1, delta: 2 },
-        { phase: "P2", units: 1, delta: 1 },
+        { phase: phaseName("1"), units: 1, delta: 2 },
+        { phase: phaseName("2"), units: 1, delta: 2 },
+        { phase: phaseName("2"), units: 1, delta: 1 },
       ],
       spent: [
-        { step: "plan", points: 1.5 },
-        { step: "P1", points: 2 },
-        { step: "P2", points: null },
+        { step: "planning", points: 1.5 },
+        { step: phaseStep(phaseName("1")), points: 2 },
+        { step: phaseStep(phaseName("2")), points: null },
         { step: "retro", before: { used: 20, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 21.2, resets_at: "2026-12-14T00:00:00.000Z" } },
         { step: "optimize", before: { used: 90, resets_at: "2026-12-14T00:00:00.000Z" }, after: { used: 1, resets_at: "2026-12-21T00:00:00.000Z" } },
       ],
@@ -304,10 +305,10 @@ describe("backlog-refine: standing epics and priorities", () => {
     priorities({ "e.md": 1 });
     const writers = { user: "user", ui: "ui", agent: "agent", planner: "agent", runner: "runner", carry: "runner-carryover", audit: "auditor", watch: "watcher", done: "agent" } as const;
     for (const id of [...Object.keys(writers), "none"]) put(story(id, { priority: null, status: id === "done" ? "done" : "todo" }));
-    for (const [id, by] of Object.entries(writers)) seedPriority(root, { kind: "story", id }, id === "planner" ? 0.5 : 2, by, id === "planner" ? "2026-11-20T08:00:00.000Z" : undefined);
+    for (const [id, by] of Object.entries(writers)) seedPriority(root, { kind: "story", id: storyId(id) }, id === "planner" ? 0.5 : 2, by, id === "planner" ? "2026-11-20T08:00:00.000Z" : undefined);
     assert.deepEqual(sectionOf(report(), "agent-set priorities"), ["agent (p2): set 2026-01-02", "planner (p0.5): set 2026-11-20"]);
-    seedPriority(root, { kind: "story", id: "agent" }, 3, "user");
-    seedPriority(root, { kind: "story", id: "planner" }, null, "agent");
+    seedPriority(root, { kind: "story", id: storyId("agent") }, 3, "user");
+    seedPriority(root, { kind: "story", id: storyId("planner") }, null, "agent");
     assert.deepEqual(sectionOf(report(), "agent-set priorities"), ["none"]);
   });
 });

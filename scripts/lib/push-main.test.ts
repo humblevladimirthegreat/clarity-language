@@ -11,6 +11,7 @@ import { forgetStore } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { backupLine, pushMain } from "./push-main.ts";
 import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
+import { type MainCheckout, mainCheckout } from "./checkouts.ts";
 
 const PUSHED: BackupOutcome = { ok: true, snapshot: "committed", commit: "c1", push: "pushed", out: "" };
 
@@ -91,7 +92,7 @@ describe("pushMain's backup", () => {
 describe("pushMain with the real git", () => {
   let dir: string;
   let origin: string;
-  let root: string;
+  let root: MainCheckout;
 
   const must = (cwd: string, ...args: string[]): string => {
     const r = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -103,8 +104,8 @@ describe("pushMain with the real git", () => {
     dir = mkdtempSync(join(tmpdir(), "push-main-"));
     origin = join(dir, "origin.git");
     must(dir, "init", "-q", "--bare", "-b", "main", origin);
-    root = join(dir, "clone");
-    must(dir, "clone", "-q", origin, root);
+    must(dir, "clone", "-q", origin, join(dir, "clone"));
+    root = mainCheckout(join(dir, "clone"));
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
     must(root, "checkout", "-q", "-B", "main");
     writeFileSync(join(root, "a.txt"), "one\n");

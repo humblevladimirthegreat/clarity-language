@@ -60,24 +60,24 @@ function labelOf(table: Record<string, string>, vowel: string | undefined, what:
  * compound are their stem alone, which the caller already names.
  */
 export function builtLeaf(values: Record<string, string>, pos: string, stem: string): string {
-  switch (values.built) {
+  switch (values["built"]) {
     case "compound":
     case "hookCompound":
       return `${pos}-${stem}`;
     case "role": {
       // A role word with an ability vowel (can-and-cant.md#ability: `gwuzaruyoxam`) ends in what it can do.
-      const ability = values.stanceVowel ? `-${labelOf(ABILITY, values.stanceVowel, "ability vowel")}` : "";
-      return `${pos}-${labelOf(ROLE_REACH, values.reach, "reach vowel")}-${labelOf(ROLE_PART, values.part, "part")}-${stem}${ability}`;
+      const ability = values["stanceVowel"] ? `-${labelOf(ABILITY, values["stanceVowel"], "ability vowel")}` : "";
+      return `${pos}-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}-${labelOf(ROLE_PART, values["part"], "part")}-${stem}${ability}`;
     }
     case "hookPrefix": {
-      const reach = values.reach ? `-th-${labelOf(ROLE_REACH, values.reach, "reach vowel")}` : "";
-      return `${pos}-${labelOf(EXTRA_NOUN, values.hook, "hook")}-x-${stem}${reach}`;
+      const reach = values["reach"] ? `-th-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}` : "";
+      return `${pos}-${labelOf(EXTRA_NOUN, values["hook"], "hook")}-x-${stem}${reach}`;
     }
     case "numeric":
-      return `${pos}-${numericLabel(values.number)}${values.approx ? ".about" : ""}-x-${stem}`;
+      return `${pos}-${numericLabel(values["number"])}${values["approx"] ? ".about" : ""}-x-${stem}`;
     case "scope":
-      return `${pos}-${stem}-th-${labelOf(ROLE_REACH, values.stanceVowel, "reach vowel")}`;
+      return `${pos}-${stem}-th-${labelOf(ROLE_REACH, values["stanceVowel"], "reach vowel")}`;
     default:
-      throw noRule(`a word built as ${values.built ?? "?"}`);
+      throw noRule(`a word built as ${values["built"] ?? "?"}`);
   }
 }

@@ -222,14 +222,14 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
     const label = phaseLabel(line.phase);
     if (label !== undefined && label !== line.phase) {
       next.phase = label;
-      filled.phase = (filled.phase ?? 0) + 1;
+      filled["phase"] = (filled["phase"] ?? 0) + 1;
     }
     if (role === "phase" && label !== undefined) {
       // `P<n>` is the n-th phase, which corrects an index taken from a consolidated plan (it drops finished phases).
       const numbered = /^P(\d+)$/.exec(label);
       if (numbered && next.phase_index !== undefined && next.phase_index !== Number(numbered[1])) {
         next.phase_index = Number(numbered[1]);
-        filled.phase_index = (filled.phase_index ?? 0) + 1;
+        filled["phase_index"] = (filled["phase_index"] ?? 0) + 1;
       }
       if (!planCache.has(story)) planCache.set(story, ctx.planPhases(story));
       const fromPlan = planCache.get(story)?.findIndex((p) => phaseLabel(p) === label) ?? -1;
@@ -244,8 +244,7 @@ export function backfill(lines: RunLine[], ctx: BackfillContext): BackfillResult
     if (step) {
       const u = stepUsage(step.before, step.after);
       set("step", step.step);
-      // `RunLine.usage` is typed `{ before, after }`; the runner writes `stepUsage`'s `{ five_hour, seven_day }`.
-      set("usage", u.usage as unknown as RunLine["usage"]);
+      set("usage", u.usage);
       set("points_7d", u.points_7d);
       set("points_5h", u.points_5h);
     }

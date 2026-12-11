@@ -364,7 +364,7 @@ exit "\${NPM_EXIT:-0}"
       HEAVY_LOCK_PATH: "",
       HEAVY_SLOTS_DIR: slotsDir,
       HEAVY_SLOTS: "2",
-      PATH: `${bin}:${process.env.PATH}`,
+      PATH: `${bin}:${process.env["PATH"]}`,
       NPM_RECORD: record(),
       npm_config_allow_scripts: "false",
       ...more,

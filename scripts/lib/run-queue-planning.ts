@@ -10,13 +10,14 @@ import { join, relative } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { epicStanding, pruneQuotedItems, REFILL_KIND } from "./backlog-standing.ts";
 import { loadBacklog } from "./backlog.ts";
-import { epicFile, planFile } from "./plan-paths.ts";
+import { epicFile, findEpic, phaseName, planFile, runBranch } from "./plan-paths.ts";
 import { rebaseOntoMain, syncWorktree } from "./run-queue-phases.ts";
 import { footprint, mergeSafePatterns, overlapPaths } from "./run-queue-slots.ts";
 import { finishedOf, heldOf, parkOf, RunError, storyOf, type HoldWhy, type Open, type StoryRun } from "./run-queue-life.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 /** The story's handoff in a worktree (`docs/plans/active/<id>.md`, ready or active); null before preflight writes it, or once it was deleted. */
-export function planText(cwd: string, id: string): string | null {
+export function planText(cwd: RunCheckout, id: string): string | null {
   const file = planFile(cwd, id);
   return file === null ? null : readFileSync(file, "utf8");
 }
@@ -38,7 +39,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   // A park whose decisions are all answered goes once the story is taken up again.
   if (parkOf(tr.get(id).life)?.lifted !== undefined) tr.apply({ kind: "park-cleared", id });
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
-  if (!made.ok) await tr.stop(id, `could not make the run worktree: ${made.out}`);
+  if (!made.ok) return tr.stop(id, `could not make the run worktree: ${made.out}`);
   const cwd = tr.deps.worktree(id);
   // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
   // answers. One whose branch has commits of its own refuses the fast-forward and stays as it was, so the result is
@@ -46,7 +47,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   void tr.deps.git(cwd, "merge", "--ff-only", "main");
   await syncWorktree(tr, id, cwd);
   if (spec.kind === REFILL_KIND) await pruneRefill(tr, id, cwd);
-  tr.apply({ kind: "planned", id, phases: ["1"], small: false });
+  tr.apply({ kind: "planned", id, phases: [phaseName(1)], small: false });
   tr.deps.log(`run-queue: ${id} taken up; run worktree ${relative(tr.deps.root, cwd)}; phase 1 maps the story`);
   // A cloud run pushes the take-up before the first phase.
   tr.mode.push(tr, id);
@@ -58,7 +59,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
  * the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`).
  */
 function checkReady(tr: QueueRun, id: string): void {
-  const backlog = loadBacklog(tr.deps.root);
+  const backlog = loadBacklog(tr.deps.root, tr.deps.now());
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
   const r = tr.mode.readiness(backlog, spec);
   if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.join("; ")}`);
@@ -69,7 +70,7 @@ function checkReady(tr: QueueRun, id: string): void {
  * already quotes (`backlog.md#follow-ups`: a `union` merge can bring a removed item back), committed alone on the run
  * branch. The refill's work, the epic's `## Refill` section, is its phase owner's.
  */
-async function pruneRefill(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = storyOf(tr.get(id));
   // A refill story written before the `standing` field names its epic in `epic`.
   const standing = story.standing ?? story.epic;
@@ -90,8 +91,8 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: string): Promise<void>
  * Removes from the **Source:** file of refill epic `epic` in the run worktree `cwd` each item a story already quotes,
  * writing the file when it removed any; null when the epic has no **Source:** line.
  */
-function pruneRefillSource(cwd: string, epic: string | null): { source: string; removed: number } | null {
-  const file = epic === null ? null : epicFile(cwd, epic);
+function pruneRefillSource(cwd: RunCheckout, epic: string | null): { source: string; removed: number } | null {
+  const file = epic === null ? null : findEpic(cwd, epicFile(epic));
   const source = file === null ? undefined : epicStanding(readFileSync(file, "utf8"))?.source;
   if (source === undefined) return null;
   const { quoted, text } = pruneQuotedItems(cwd, source);
@@ -186,7 +187,7 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
     const by = held.by;
     // The store refuses a hold that closes a loop, so two stories held for each other come only from state files
     // written otherwise (by hand, or before that check); they would wait forever: the one that gets here goes on.
-    if (!passed.has(by) && tr.waitsFor(id, by)) await tr.yieldSlot(id, by, next);
+    if (!passed.has(by) && tr.waitsFor(id, by)) return tr.yieldSlot(id, by, next);
     passed.add(by);
     await tr.checkStop(id, next);
     tr.apply({ kind: "hold-lifted", id });
@@ -211,11 +212,11 @@ export async function awaitHold(tr: QueueRun, id: string, next: string): Promise
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
-  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok) {
+  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");
-      await tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly");
+      return tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly");
     }
   }
   // A held story waits for the story it overlaps to merge, then takes main's changes in.

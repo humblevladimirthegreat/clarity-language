@@ -12,9 +12,9 @@ import { hasAnswer, withAnswer } from "./backlog-decisions.ts";
 import type { Who } from "./backlog-record.ts";
 import type { Decision, Park } from "./backlog-schemas.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { mainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { epicFile, storyFile } from "./plan-paths.ts";
+import { findEpic, epicFile, storyFile, storyId } from "./plan-paths.ts";
 import type { GitRun } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 
@@ -40,16 +40,16 @@ export type DecideResult =
 type Found = { kind: "story" | "epic"; park: Park | null; file: string };
 
 /** The target's file and park; a reason when the target has no file. */
-function find(root: string, target: string): Found | string {
+function find(root: Checkout, target: string): Found | string {
   const store = storeFor(root);
   if (target.endsWith(".md")) {
-    const file = epicFile(root, target);
+    const file = findEpic(root, epicFile(target));
     if (file === null) return `no epic \`${target}\` in an epic folder`;
-    return { kind: "epic", park: store.epic(target)?.park ?? null, file };
+    return { kind: "epic", park: store.epic(epicFile(target))?.park ?? null, file };
   }
   const file = storyFile(root, target);
   if (!existsSync(file)) return `no story \`${target}\``;
-  const record = store.story(target);
+  const record = store.story(storyId(target));
   return { kind: "story", park: (record && parkOf(record.life)) ?? null, file };
 }
 
@@ -68,7 +68,7 @@ function answerOf(d: Decision, answer: DecideAnswer, now: Date): { text: string;
  * decision number out of range, an empty answer, and an accepted recommendation that is missing. Run again for the
  * same decision, it makes no commit and adds no event.
  */
-export function decide(root: string, req: DecideRequest, by: Who, deps: DecideDeps): DecideResult {
+export function decide(root: Checkout, req: DecideRequest, by: Who, deps: DecideDeps): DecideResult {
   const found = find(root, req.target);
   if (typeof found === "string") return { ok: false, reason: found };
   const { kind, park, file } = found;

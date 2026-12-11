@@ -12,7 +12,7 @@ import { linkWordsAt } from "./link-linker.js";
  * marker (`sentence.bodyClause.topicMarker`), else unwritten (a gap).
  */
 export const TOPIC_MARKER_LINKS = linkEntry(["topic"], (link, words) => {
-  const gloss = link.values?.gloss;
+  const gloss = link.values?.["gloss"];
   const list = words[linkWordsAt("sentence.bodyClause.topicMarker")];
   const span = list.at(-1);
   // The marker stands directly before a span (spans-as-words.md#mention), so a topic word that is not one has none.

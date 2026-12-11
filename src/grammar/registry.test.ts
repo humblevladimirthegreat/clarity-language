@@ -49,7 +49,7 @@ describe("registry fields", () => {
 
   it("messageAt: the rejection's anchor in place of the first cite's", () => {
     const { rejections } = registryOf([file([row({ rejection: "polarOrder", message: "one polar word", messageAt: "fixture.md#taught" })])]);
-    assert.equal(rejections.polarOrder?.anchor, "fixture.md#taught");
+    assert.equal(rejections["polarOrder"]?.anchor, "fixture.md#taught");
   });
 
   it("message and messageAt on a word rule", () => {

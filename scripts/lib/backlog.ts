@@ -12,8 +12,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import type { z } from "zod";
+import type { Checkout } from "./checkouts.ts";
 
-import { AGENT_DECISIONS_FILE, epicFile, REJECTED_DIR, storyFile } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, type EpicFile, epicFile, findEpic, REJECTED_DIR, storyFile, type StoryId } from "./plan-paths.ts";
 import { awaitingReview, type Standing } from "./backlog-standing.ts";
 import { joinBacklog, LEGACY_KEYS, loadFiles, readEpicFile, validateFiles } from "./backlog-files.ts";
 import { EPIC_REFINING, type EpicStatus } from "./epic-status.ts";
@@ -22,7 +23,7 @@ import { recordsOf } from "./backlog-store-for.ts";
 import { blockers } from "./backlog-blockers.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import type { Park } from "./backlog-schemas.ts";
-import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stepCostSchema, stopSchema } from "./backlog-schemas.ts";
+import type { heldSchema, HOLD_WHYS, phaseCostSchema, refillSchema, stopSchema, storedStepCostSchema } from "./backlog-schemas.ts";
 
 export type StoryStatus = "todo" | "planned" | "running" | "finishing" | "done";
 export const STORY_STATUSES: readonly StoryStatus[] = ["todo", "planned", "running", "finishing", "done"];
@@ -68,7 +69,7 @@ export type StoryFront = StoryLinks & {
  * A story: its id (the file name without `.md`), its frontmatter and its body. `created` is when its file first reached
  * main (an ISO time), where a record of the story gives it; no story file holds it.
  */
-export type Story = StoryFront & { id: string; body: string; created?: string | null };
+export type Story = StoryFront & { id: StoryId; body: string; created?: string | null };
 
 // ---------------------------------------------------------------------------
 // A story's execution state
@@ -95,7 +96,7 @@ export type StoryState = {
    */
   finished?: string[] | undefined;
   /** Every step's usage, in the order the steps ran. */
-  spent?: z.infer<typeof stepCostSchema>[] | undefined;
+  spent?: z.infer<typeof storedStepCostSchema>[] | undefined;
   /** Every claude session the story started. */
   sessions?: string[] | undefined;
   stop?: z.infer<typeof stopSchema> | undefined;
@@ -121,10 +122,10 @@ export type StoryState = {
 export type EpicInfo = { name: string; found: boolean; status: EpicStatus | null; priority: number | null; dependsOn: string[]; standing: Standing | null; created?: string | null };
 
 export type Backlog = {
-  root: string;
+  root: Checkout;
   stories: Story[];
   /** Each epic a story names, and each standing epic, by file name with `.md`. */
-  epics: Map<string, EpicInfo>;
+  epics: Map<EpicFile, EpicInfo>;
   /** Story files that did not parse, as `validate` messages. */
   problems: string[];
   /** Ids of story files that did not parse, so links to them are not reported twice. */
@@ -135,7 +136,6 @@ export type Backlog = {
   records?: BacklogRecords;
 };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 // ---------------------------------------------------------------------------
 // Story files
@@ -181,8 +181,8 @@ export function storyText(story: Story): string {
 // ---------------------------------------------------------------------------
 // Epics
 
-function epicText(root: string, epic: string): string | null {
-  const file = epicFile(root, epic);
+function epicText(root: Checkout, epic: string): string | null {
+  const file = findEpic(root, epicFile(epic));
   return file ? readFileSync(file, "utf8") : null;
 }
 
@@ -192,14 +192,14 @@ function headerLine(text: string, label: string): string | null {
 }
 
 /** The backtick `*.md` names on epic `epic`'s **Depends on:** line; none when it has no such line or no such file. */
-export function epicDependencies(root: string, epic: string): string[] {
+export function epicDependencies(root: Checkout, epic: string): string[] {
   const line = headerLine(epicText(root, epic) ?? "", "Depends on");
   return line ? [...line.matchAll(/`([^`\s]+\.md)`/g)].map((m) => m[1]!) : [];
 }
 
 /** Whether epic `epic` has landed: deleted, so no epic folder and not `rejected/` holds a file of that name. */
-export function landed(root: string, epic: string): boolean {
-  return epicFile(root, epic) === null && !existsSync(join(root, REJECTED_DIR, md(epic)));
+export function landed(root: Checkout, epic: string): boolean {
+  return findEpic(root, epicFile(epic)) === null && !existsSync(join(root, REJECTED_DIR, epicFile(epic)));
 }
 
 /**
@@ -208,16 +208,16 @@ export function landed(root: string, epic: string): boolean {
  * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
 export function finishedEpic(backlog: Backlog, epic: string, doneNow?: string): boolean {
-  const name = md(epic);
-  const stories = backlog.stories.filter((s) => s.epic !== null && md(s.epic) === name);
+  const name = epicFile(epic);
+  const stories = backlog.stories.filter((s) => s.epic !== null && epicFile(s.epic) === name);
   if (stories.length === 0 || stories.some((s) => s.status !== "done" && s.id !== doneNow)) return false;
   const info = backlog.epics.get(name) ?? epicInfo(backlog.root, name);
   return info.status === "READY" && !info.standing;
 }
 
 /** An epic a backlog does not list, read as `loadBacklog` reads one: its file, and its priority from its record. */
-function epicInfo(root: string, epic: string): EpicInfo {
-  const name = md(epic);
+function epicInfo(root: Checkout, epic: string): EpicInfo {
+  const name = epicFile(epic);
   const { epics } = recordsOf(root, [], [name]).records;
   const record = Object.hasOwn(epics, name) ? epics[name]! : null;
   return { ...readEpicFile(root, name), priority: record?.priority?.value ?? null, created: record?.created ?? null };
@@ -234,7 +234,7 @@ const AGENT_DECISIONS_HEADER = [
  * Appends `entries` (*Decided by agent* text) to the audit log (`AGENT_DECISIONS_FILE`) under a heading naming `from`
  * and `date`, creating the log when it is missing; returns the log's path from `root`.
  */
-export function logAgentDecisions(root: string, from: string, date: string, entries: string): string {
+export function logAgentDecisions(root: Checkout, from: string, date: string, entries: string): string {
   const path = join(root, AGENT_DECISIONS_FILE);
   mkdirSync(dirname(path), { recursive: true });
   const text = existsSync(path) ? readFileSync(path, "utf8") : AGENT_DECISIONS_HEADER;
@@ -243,7 +243,7 @@ export function logAgentDecisions(root: string, from: string, date: string, entr
 }
 
 /** The headings of the audit log's sections, each one source still to review; empty when there is no log. */
-export function agentDecisionSections(root: string): string[] {
+export function agentDecisionSections(root: Checkout): string[] {
   const path = join(root, AGENT_DECISIONS_FILE);
   if (!existsSync(path)) return [];
   return readFileSync(path, "utf8").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
@@ -254,8 +254,8 @@ export function agentDecisionSections(root: string): string[] {
  * if it has one, to the audit log (`logAgentDecisions`), then deletes its file. Returns the changed paths from `root`
  * and whether entries moved; nothing when the epic has no file.
  */
-export function closeFinishedEpic(root: string, epic: string, date: string): { files: string[]; moved: boolean } {
-  const file = epicFile(root, epic);
+export function closeFinishedEpic(root: Checkout, epic: string, date: string): { files: string[]; moved: boolean } {
+  const file = findEpic(root, epicFile(epic));
   if (file === null) return { files: [], moved: false };
   const entries = decidedByAgentText(readFileSync(file, "utf8"));
   const files = entries === null ? [] : [logAgentDecisions(root, `epic \`${basename(file)}\``, date, entries)];
@@ -303,11 +303,12 @@ function decidedByAgentText(text: string): string | null {
  * The backlog of the checkout at `root`: every story, each epic a story names, and each standing epic, as the folder's
  * files joined with the records of its store. A story's status, priority and `skipRetro` and an epic's priority come
  * from the record. Never throws on content: a record that does not parse is a problem, and so is a file that still
- * holds state of its own (`BacklogFiles.legacy`), which is read past. Throws what `storeFor` throws for a root with no
+ * holds state of its own (`BacklogFiles.legacy`), which is read past. `now` is the caller's clock, whose day `defer_until`
+ * is read against. Throws what `storeFor` throws for a root with no
  * store.
  */
-export function loadBacklog(root: string): Backlog {
-  const files = loadFiles(root);
+export function loadBacklog(root: Checkout, now: Date): Backlog {
+  const files = loadFiles(root, now);
   const { records, bad } = recordsOf(root, files.stories.map((s) => s.id), [...files.epics.keys()]);
   // A story whose record does not parse has no status to show, so it is left out as a file that does not parse is.
   const unread = new Set(bad.filter((b) => b.subject.kind === "story").map((b) => b.subject.id));
@@ -337,10 +338,10 @@ export const NO_DONE = "no Definition of Done";
  * `standing` front field), one of its standing epic's `### Definition of Done` under `## Refill`, the list the handoff
  * check reads in its place (`refillDone`). An inline `**Definition of Done:**` paragraph or a `###` section is none.
  */
-export function hasDone(root: string, story: Story): boolean {
+export function hasDone(root: Checkout, story: Story): boolean {
   if (doneItems(story.body).length > 0) return true;
   if (typeof story.standing !== "string") return false;
-  const file = epicFile(root, story.standing);
+  const file = findEpic(root, epicFile(story.standing));
   return file !== null && refillDone(readFileSync(file, "utf8"), story.id).length > 0;
 }
 
@@ -396,11 +397,11 @@ const openDecisions = (park: Park): string => `${park.decisions.filter((d) => d.
  * A story with no record is blocked by its epic's park alone.
  */
 function parkBlocks(backlog: Backlog, story: Story): string[] {
-  const epicFile = story.epic === null ? null : md(story.epic);
-  const epic = epicFile === null ? null : (backlog.records?.epics[epicFile] ?? null);
+  const name = story.epic === null ? null : epicFile(story.epic);
+  const epic = name === null ? null : (backlog.records?.epics[name] ?? null);
   const record = backlog.records?.stories[story.id];
   const found = record ? blockers(record, epic) : story.status !== "done" && epic?.park !== undefined && epic.park.lifted === undefined ? [{ kind: "parked" as const, on: "epic" as const, park: epic.park }] : [];
-  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${epicFile} parked: ${openDecisions(b.park)}`]));
+  return found.flatMap((b) => (b.kind !== "parked" ? [] : b.on === "story" ? [`parked: ${openDecisions(b.park)}`] : [`epic ${name} parked: ${openDecisions(b.park)}`]));
 }
 
 /**
@@ -409,7 +410,7 @@ function parkBlocks(backlog: Backlog, story: Story): string[] {
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {
   const blocks: string[] = [];
-  const byId = new Map(backlog.stories.map((s) => [s.id, s]));
+  const byId = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   if (story.status !== "todo") blocks.push(`status ${story.status}`);
   if (story.priority === null) blocks.push(NO_PRIORITY);
   if (!hasDone(backlog.root, story)) blocks.push(NO_DONE);
@@ -421,7 +422,7 @@ export function readiness(backlog: Backlog, story: Story): Readiness {
   if (story.defer_until && backlog.today < story.defer_until) blocks.push(`deferred until ${story.defer_until}`);
   blocks.push(...parkBlocks(backlog, story));
   if (story.epic !== null) {
-    const epic = backlog.epics.get(md(story.epic)) ?? epicInfo(backlog.root, story.epic);
+    const epic = backlog.epics.get(epicFile(story.epic)) ?? epicInfo(backlog.root, story.epic);
     if (!epic.found) blocks.push(`epic ${epic.name} not found`);
     else {
       if (epic.status === "REFINING") blocks.push(EPIC_REFINING);
@@ -557,11 +558,11 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
       items.push({ kind: "story", name: s.id, priority: s.priority, file: storyFile(backlog.root, s.id), created: s.created ?? null, stories: [s] });
       continue;
     }
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     let item = epics.get(name);
     if (!item) {
       const info = backlog.epics.get(name);
-      item = { kind: "epic", name, priority: info?.priority ?? null, file: epicFile(backlog.root, name), created: info?.created ?? null, stories: [] };
+      item = { kind: "epic", name, priority: info?.priority ?? null, file: findEpic(backlog.root, name), created: info?.created ?? null, stories: [] };
       epics.set(name, item);
       items.push(item);
     }
@@ -569,7 +570,7 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   }
   for (const [name, info] of backlog.epics) {
     if (!info.standing || epics.has(name)) continue;
-    const item: Item = { kind: "epic", name, priority: info.priority, file: epicFile(backlog.root, name), created: info.created ?? null, stories: [] };
+    const item: Item = { kind: "epic", name, priority: info.priority, file: findEpic(backlog.root, epicFile(name)), created: info.created ?? null, stories: [] };
     epics.set(name, item);
     items.push(item);
   }
@@ -582,7 +583,7 @@ export function next(backlog: Backlog, options: NextOptions = {}): NextResult {
   const report = (i: Item): ItemReport => ({ kind: i.kind, name: i.name, priority: i.priority, stories: [...i.stories].sort(order).map((s) => storyReport(backlog, s, exclude)) });
   const result: NextResult = { story: null, item: null, passedOver: [], noPriority: [] };
   for (const item of items) {
-    const standing = item.kind === "epic" ? (backlog.epics.get(item.name)?.standing ?? null) : null;
+    const standing = item.kind === "epic" ? (backlog.epics.get(epicFile(item.name))?.standing ?? null) : null;
     if (item.priority === null) {
       result.noPriority.push({ ...report(item), ...(standing ? { standing: { awaiting: 0 } } : {}) });
       continue;
@@ -640,5 +641,5 @@ export function explainNext(result: NextResult): string {
  */
 export function validate(backlog: Backlog): string[] {
   const listed = new Set(backlog.problems);
-  return [...backlog.problems, ...validateFiles(loadFiles(backlog.root)).filter((message) => !listed.has(message))];
+  return [...backlog.problems, ...validateFiles(loadFiles(backlog.root, new Date(backlog.today))).filter((message) => !listed.has(message))];
 }

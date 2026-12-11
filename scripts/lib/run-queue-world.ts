@@ -5,19 +5,20 @@ import { join, dirname, relative } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
 import type { Deps } from "../run-queue.ts";
-import { mainCheckout, runCheckout, type MainCheckout } from "./checkouts.ts";
+import { type Checkout, mainCheckout, type MainCheckout, runCheckout } from "./checkouts.ts";
 import { type Story, type StoryState, loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
 import { seedPriority, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, newEpicFile, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR } from "./plan-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type GitResult, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { type QueueSettings, type RunLimits, type StandingKeys, formatSettings, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** A handoff that passes the handoff check against a world story (one Definition of Done item, D1): every section, no path, D1 left. */
 export function handoffWith(id: string, phase: string): string {
@@ -41,7 +42,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
 
 /** A todo story in its own epic `<id>-epic.md`, priority 1, unless `front` says otherwise. */
 export function storyOf(id: string, front: Partial<Story> = {}): Story {
-  return { id, status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
+  return { id: storyId(id), status: "todo", epic: `${id}-epic.md`, priority: 1, after: [], related: [], size: null, defer_until: null, body: `The part ${id} covers.\n\n## Definition of Done\n\n- The part is done.\n`, ...front };
 }
 
 /** The fixed time of a test world: what its `deps.now` gives, and what its store stamps a write with. */
@@ -52,7 +53,7 @@ const worldNow = (): Date => new Date("2026-12-05T00:00:00Z");
  * open ones when not, and nowhere else: the file holds none of what the story's record does (its status, its
  * priority, `skipRetro`).
  */
-export function writeStoryFileOf(root: string, story: Story): void {
+export function writeStoryFileOf(root: Checkout, story: Story): void {
   const { status, priority: _priority, skipRetro: _skipRetro, created: _created, ...front } = story;
   // The file's schema checks the values, so a story no file can hold throws.
   const file = { ...front, done: status === "done" } as StoryFile;
@@ -70,7 +71,7 @@ export function writeStoryFileOf(root: string, story: Story): void {
  * store alone says what state a story is in.
  */
 export function backlogRoot(stories: Story[], states: Record<string, StoryState> = {}): MainCheckout {
-  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-queue-")));
+  const root = tempCheckout("run-queue-");
   for (const s of stories) writeStoryFileOf(root, s);
   seedRoot(root, stories, states, {}, { now: worldNow });
   return root;
@@ -81,7 +82,7 @@ export function backlogRoot(stories: Story[], states: Record<string, StoryState>
  * and `skipRetro`. Its lifecycle becomes `state` under the story's status; with no `state`, a story whose status is
  * its record's keeps the lifecycle it has. Throws for a lifecycle no story can be in.
  */
-export function putStory(root: string, story: Story, state?: StoryState): void {
+export function putStory(root: Checkout, story: Story, state?: StoryState): void {
   writeStoryFileOf(root, story);
   const record = storeFor(root).story(story.id);
   if (state !== undefined || !record || record.life.status !== story.status) seedState(root, story.id, state ?? {}, story.status);
@@ -90,11 +91,11 @@ export function putStory(root: string, story: Story, state?: StoryState): void {
 }
 
 /** Writes the ready epic `name`, and gives its record `priority` in the store seeded for `root`. */
-function writeEpic(root: string, name: string, priority: number | null): void {
-  const file = newEpicFile(root, name);
+function writeEpic(root: Checkout, name: string, priority: number | null): void {
+  const file = epicPath(root, epicFile(name));
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `# Epic\n\n**Status:** READY\n\n## Open decisions\n\nnone\n`);
-  seedPriority(root, { kind: "epic", id: name }, priority, "user");
+  seedPriority(root, { kind: "epic", id: epicFile(name) }, priority, "user");
 }
 
 export type World = {
@@ -254,7 +255,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     firedMarks: [],
     lines: [],
     story: read,
-    stories: () => loadBacklog(root).stories.map((s) => read(s.id)),
+    stories: () => loadBacklog(root, worldNow()).stories.map((s) => read(s.id)),
     run: (id) => runOf(root, id),
     deps: undefined as unknown as Deps,
   };
@@ -288,7 +289,13 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       }
     }
   };
-  const worktree = (id: string) => runCheckout(join(root, "wt", id));
+  // A run worktree's `.git` is a file, as `runCheckout` checks; one a test made by hand gets one, pointing nowhere,
+  // since the world's git is a fake.
+  const worktree = (id: string) => {
+    const path = join(root, "wt", id);
+    if (existsSync(path) && !existsSync(join(path, ".git"))) writeFileSync(join(path, ".git"), "gitdir: /nonexistent\n");
+    return runCheckout(path);
+  };
   if (opts.branchStore !== undefined) {
     const id = opts.branchStore;
     const { version, stories } = w.store.dump();
@@ -335,11 +342,12 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     costs: (_cwd, id) => new Map(w.costs.get(id) ?? []),
     worktree,
     makeWorktree: (id) => {
-      mkdirSync(worktree(id), { recursive: true });
+      mkdirSync(join(root, "wt", id), { recursive: true });
+      const wt = worktree(id);
       // The branch forks from main: the run worktree holds main's backlog, and the ledger when main has one.
-      for (const path of [BACKLOG_ROOT, relative(REPO_ROOT, LEDGER_PATH)]) if (existsSync(join(root, path))) cpSync(join(root, path), join(worktree(id), path), { recursive: true });
+      for (const path of [BACKLOG_ROOT, relative(REPO_ROOT, LEDGER_PATH)]) if (existsSync(join(root, path))) cpSync(join(root, path), join(wt, path), { recursive: true });
       // Every checkout of a clone has the one store, so a read in the run worktree gets the world's.
-      provideStore(worktree(id), w.store);
+      provideStore(wt, w.store);
       return { ok: true, out: "" };
     },
     agent: async (launch): Promise<AgentRun> => {

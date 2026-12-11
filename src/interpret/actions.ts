@@ -125,7 +125,7 @@ function clauseOf(frame: Frame): Reading | undefined {
 }
 
 const hinge = (reading: Reading, gloss: string): Frame | undefined =>
-  reading.frames.find((frame) => frame.key === HINGE && frame.values.gloss === gloss);
+  reading.frames.find((frame) => frame.key === HINGE && frame.values["gloss"] === gloss);
 
 const verbRoot = (reading: Reading): string | undefined =>
   reading.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
@@ -160,8 +160,8 @@ function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
   }
   const tagLinks = reading.links.filter((link) => link.kind === "tag");
   const roles: ActionRole[] = places(reading).map(({ place, term }) => {
-    const own = term.kind === "pronoun" ? term.values?.tag : undefined;
-    const linked = tagLinks.find((link) => link.tagged === term)?.values?.tag;
+    const own = term.kind === "pronoun" ? term.values?.["tag"] : undefined;
+    const linked = tagLinks.find((link) => link.tagged === term)?.values?.["tag"];
     const tag = own ?? linked;
     const role: ActionRole = { place, term };
     if (isTag(tag)) role.tag = tag;
@@ -171,7 +171,7 @@ function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
   });
   for (const link of tagLinks)
     if (!roles.some((role) => role.term === link.tagged))
-      gaps.push({ part: "call", why: `the tag \`${link.values?.tag}\` names no place of the claim`, entry });
+      gaps.push({ part: "call", why: `the tag \`${link.values?.["tag"]}\` names no place of the claim`, entry });
   return { entry, reading, roles };
 }
 

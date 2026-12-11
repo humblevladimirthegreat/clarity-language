@@ -33,9 +33,9 @@ export function rowMatchesOnly(row: Record<string, string>, only: string[]): boo
   if (only.length === 0) {
     return true;
   }
-  const literal = (row.concrete ?? "").trim();
-  const emoji = (row.emoji ?? "").trim();
-  const root = (row.root ?? "").trim();
+  const literal = (row["concrete"] ?? "").trim();
+  const emoji = (row["emoji"] ?? "").trim();
+  const root = (row["root"] ?? "").trim();
   return only.some((filter) => filter === literal || filter === emoji || filter === root);
 }
 
@@ -49,7 +49,7 @@ export function compoundPartDrift(
   emojiByOldRoot: ReadonlyMap<string, string>,
   rows: Record<string, string>[],
 ): CompoundValidationError[] {
-  const rootByEmoji = new Map(rows.map((row) => [(row.emoji ?? "").trim(), (row.root ?? "").trim()]));
+  const rootByEmoji = new Map(rows.map((row) => [(row["emoji"] ?? "").trim(), (row["root"] ?? "").trim()]));
   const errors: CompoundValidationError[] = [];
   before.forEach((row, i) => {
     for (const field of ["left", "right"] as const) {

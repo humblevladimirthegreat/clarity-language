@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { QueueRun } from "../run-queue.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, PLANS_ACTIVE_DIR, planFile, runStateDir } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, EPICS_DIR, PLANS_ACTIVE_DIR, planFile, runStateDir, storyId } from "./plan-paths.ts";
 import { handoffWith, putStory, storyOf, world, type World } from "./run-queue-world.ts";
 
 const REMOVED = "alpha.md: removed by the runner; phase 2, the plan's last, left it in the tree";
@@ -49,7 +49,7 @@ describe("run-queue: a handoff its last phase left in the tree", () => {
    * commit, and main took the branch in one merge, with no commit of its own.
    */
   const merged = (on: World): boolean =>
-    on.store.events({ kind: "story", id: "alpha" }).some((e) => e.command.kind === "finishing") &&
+    on.store.events({ kind: "story", id: storyId("alpha") }).some((e) => e.command.kind === "finishing") &&
     on.commits.includes(`alpha: done, its story file moved to ${DONE_STORIES_DIR}/`) &&
     on.mainGit.some((a) => a[0] === "merge" && a[1] === "--no-ff" && a[a.length - 1] === "run/alpha") &&
     !on.mainGit.some((a) => a[0] === "commit");

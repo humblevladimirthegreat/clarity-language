@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { readRunLines, type RunLine, type UsageReading } from "./full-runs-line.ts";
+import { parseRunLine, readRunLines, type RunLine, type UsageReading } from "./full-runs-line.ts";
 import { concurrent, stepUsage } from "./run-line-join.ts";
 import { readingWindows, type Reading } from "./run-queue-procs.ts";
 import { history, type Reading as HistoryReading } from "./usage-window-deltas.ts";
@@ -65,16 +65,12 @@ export function annotateStep(o: AnnotateStep): number {
     .split("\n")
     .filter(Boolean)
     .map((l) => {
-      try {
-        const line = JSON.parse(l) as RunLine;
-        if (!line || typeof line !== "object" || !mine(line)) return l;
-        const span = { session: line.session, start: line.start!, end: line.end ?? new Date(now).toISOString() };
-        const n = concurrent(span, others, readings, runSessions, now);
-        count++;
-        return JSON.stringify({ ...line, step: o.step, run_id: o.runId, usage, usage_start, points_5h, concurrent: n, exclusive: n === 0 });
-      } catch {
-        return l;
-      }
+      const line = parseRunLine(l);
+      if (!line || !mine(line)) return l;
+      const span = { session: line.session, start: line.start!, end: line.end ?? new Date(now).toISOString() };
+      const n = concurrent(span, others, readings, runSessions, now);
+      count++;
+      return JSON.stringify({ ...line, step: o.step, run_id: o.runId, usage, usage_start, points_5h, concurrent: n, exclusive: n === 0 });
     });
   if (count > 0) writeFileSync(file, `${out.join("\n")}\n`);
   return count;

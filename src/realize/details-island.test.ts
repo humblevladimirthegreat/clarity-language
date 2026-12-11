@@ -14,7 +14,7 @@ const context = (): DetailContext => ({
   degree: () => "w-very",
   endingOf: () => undefined,
   landmark: () => "bl-x",
-  adverb: (detail) => `h-${detail.values.root}`,
+  adverb: (detail) => `h-${detail.values["root"]}`,
   extraNouns: [],
 });
 const ADVERB: MeaningDetail = { kind: "adverb", key: "unit:h", values: { ending: "m", root: "possibility" } };

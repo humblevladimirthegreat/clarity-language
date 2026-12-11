@@ -5,6 +5,7 @@ import { blockers } from "./backlog-blockers.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { Life } from "./run-queue-life.ts";
+import { phaseName } from "./plan-paths.ts";
 
 const T0 = "2026-12-01T08:00:00.000Z";
 const AT = "2026-12-07T10:00:00.000Z";
@@ -16,8 +17,8 @@ const park: Park = { at: T0, by: "planner", decisions: [{ n: 1, text: "1. **Whic
 const lifted: Park = { ...park, decisions: [{ ...park.decisions[0]!, answer: { text: "this", accepted: true, at: AT } }], lifted: AT };
 const stop = { reason: "phase 1 failed", at: AT };
 const held = { by: "b", paths: ["x.ts"], why: "footprint" as const, at: "2026-12-01" };
-const planned: Life = { status: "planned", phases: ["1"], phase: "1", rest: false };
-const done: Life = { status: "done", phases: ["1"], finished: ["1"] };
+const planned: Life = { status: "planned", phases: [phaseName("1")], phase: phaseName("1"), rest: false };
+const done: Life = { status: "done", phases: [phaseName("1")], finished: [phaseName("1")] };
 
 describe("blockers", () => {
   it("are none for a story with no park, stop or hold", () => {

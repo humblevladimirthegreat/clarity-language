@@ -14,19 +14,20 @@ import type { Cloud, StoryRecord } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type JournalEntry, type JournalStep, type Park } from "./backlog-schemas.ts";
 import { filesToDump, readSnapshot } from "./backlog-snapshot.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, epicPaths, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, movedEpicPath, oldEpicFolders, runBranch, STORIES_DIR, STORY_DIRS, storyId } from "./plan-paths.ts";
 import { git, gitInput, type GitRun, remoteTip, worktreePath } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
 import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
+import { type Checkout, checkoutAt } from "./checkouts.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
- * worktree or branch, a journal entry with git, a park's answers with its file's **User decision** lines, a
+ * worktree or branch (and the branch with the one epic folder), a journal entry with git, a park's answers with its file's **User decision** lines, a
  * story in the cloud with its branch on `origin` or with its watcher, and the store with its backup.
  */
-export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "journal" | "decision" | "cloud" | "watcher" | "backup";
+export type DoctorCheck = "folder" | "story-file" | "worktree" | "branch" | "epic-folder" | "journal" | "decision" | "cloud" | "watcher" | "backup";
 
 /**
  * One mismatch: the check that found it, its subject (a story id, an epic's file name, or `store` for the backup),
@@ -66,12 +67,12 @@ const short = (commit: string): string => commit.slice(0, 12);
 const UNDER_WAY = new Set(["planned", "running", "finishing"]);
 
 /** What one check reads: the root, its deps, and a cache of the git reads several checks share. */
-type Ctx = { root: string; deps: DoctorDeps; tips: Map<string, string | null> };
+type Ctx = { root: Checkout; deps: DoctorDeps; tips: Map<string, string | null> };
 
 /** The commit branch `run/<id>` is at, or null when there is no such branch. */
 function branchTip(ctx: Ctx, id: string): string | null {
   if (!ctx.tips.has(id)) {
-    const r = ctx.deps.git(ctx.root, "rev-parse", "--verify", "--quiet", `refs/heads/run/${id}^{commit}`);
+    const r = ctx.deps.git(ctx.root, "rev-parse", "--verify", "--quiet", `refs/heads/${runBranch(id)}^{commit}`);
     ctx.tips.set(id, r.ok && r.out ? r.out : null);
   }
   return ctx.tips.get(id) ?? null;
@@ -116,16 +117,18 @@ function mergeLanded(ctx: Ctx, id: string, record: StoryRecord): boolean {
 }
 
 /**
- * A story planned, running or finishing against its worktree and its branch `run/<id>`. Its handoff is not checked: a
- * running story has none before its first phase's preflight commit or after its last phase removes it, and the runner
- * checks for one after each phase that hands off.
+ * A story planned, running or finishing against its worktree and its branch `run/<id>`, and the branch against the one
+ * epic folder: an epic the branch still has in an old one (`oldEpicFolders`, from before the store's upgrade to version
+ * 5) is a stop, since no lookup finds it there and the merge would bring the old folder back. Its handoff is not
+ * checked: a running story has none before its first phase's preflight commit or after its last phase removes it, and
+ * the runner checks for one after each phase that hands off.
  */
 function underWay(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
   const life = record.life;
   if (!UNDER_WAY.has(life.status) || mergeLanded(ctx, id, record)) return [];
   const wt = worktreePath(id, ctx.root);
   const wtRel = relative(ctx.root, wt);
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const hasWorktree = ctx.deps.exists(wt);
   const tip = branchTip(ctx, id);
   const out: DoctorLine[] = [];
@@ -140,15 +143,30 @@ function underWay(ctx: Ctx, id: string, record: StoryRecord): DoctorLine[] {
     out.push({ check: "worktree", subject: id, problem: `${id} is ${life.status} in the store, and its worktree ${wtRel} is missing`, fix: `git worktree add ${wtRel} ${branch}`, severity: "stop" });
     return out;
   }
+  if (tip !== null) out.push(...oldEpics(ctx, id, tip, wtRel));
   return out;
 }
 
 /** The step the runner lock records while the journal names `step`: the lock's `merge` spans the rebase to the merge. */
 const lockStep = (step: JournalStep): RunStep => (step === "audit" || step === "retro" || step === "optimize" ? step : "merge");
 
+/** Each epic run branch `id`'s tip `tip` still has in an old epic folder, with the `git mv` in its worktree that settles it. */
+function oldEpics(ctx: Ctx, id: string, tip: string, wtRel: string): DoctorLine[] {
+  const listed = ctx.deps.git(ctx.root, "ls-tree", "-r", "--name-only", tip, "--", ...oldEpicFolders());
+  if (!listed.ok) return [];
+  return listed.out
+    .split("\n")
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const to = movedEpicPath(file);
+      const fix = `git -C ${wtRel} mv ${file} ${to} && git -C ${wtRel} commit -m "${id}: ${to} in the one epic folder"`;
+      return { check: "epic-folder" as const, subject: id, problem: `${runBranch(id)} has the epic ${file} in an old folder`, fix, severity: "stop" as const };
+    });
+}
+
 /** A finishing story's journal entry against git: whether main holds the merge, and where the branch is. */
 function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const tip = branchTip(ctx, id);
   const merged = inMain(ctx, tip ?? end.tip);
   const began = `the journal has ${end.step} about to run (begun ${end.at})`;
@@ -184,7 +202,7 @@ const quoted = (text: string): string => `"${text.replace(/["\\$`]/g, "\\$&")}"`
 
 /** The file of a story or an epic, absolute, from the folders it may be in; null when none has it. */
 function subjectFile(ctx: Ctx, subject: BacklogSubject): string | null {
-  const files = subject.kind === "story" ? STORY_DIRS.map((dir) => join(ctx.root, dir, `${subject.id}.md`)) : epicPaths(ctx.root, subject.id);
+  const files = subject.kind === "story" ? STORY_DIRS.map((dir) => join(ctx.root, dir, `${subject.id}.md`)) : [epicPath(ctx.root, epicFile(subject.id))];
   return files.find((file) => ctx.deps.exists(file)) ?? null;
 }
 
@@ -243,7 +261,7 @@ const messageOf = (e: unknown): string => (e instanceof Error ? e.message : Stri
  * branch, and against its watcher, which is alive while the story has no stop and no landing under way.
  */
 function cloudRun(ctx: Ctx, id: string, cloud: Cloud, watching: ReadonlySet<string>): DoctorLine[] {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const out: DoctorLine[] = [];
   let tip: string | null = null;
   if (cloud.fired !== null && cloud.landing !== "branch-deleted") {
@@ -281,7 +299,7 @@ function backupDistance(ctx: Ctx): DoctorLine[] {
 }
 
 /** The deps of the checkout at `root`: its git, its files, its store, its watchers and landings, and its backup. */
-export function doctorDeps(root: string): DoctorDeps {
+export function doctorDeps(root: Checkout): DoctorDeps {
   const read = (path: string): string | null => {
     try {
       return readFileSync(path, "utf8");
@@ -307,7 +325,7 @@ export function doctorDeps(root: string): DoctorDeps {
  * each epic's park, each watcher of a story not in the cloud, and the backup; empty on a clean backlog. A deps field
  * not given is the checkout's own (`doctorDeps`).
  */
-export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
+export function doctor(root: Checkout, deps: Partial<DoctorDeps> = {}): DoctorLine[] {
   // A caller's git reads the backup too, unless it gives the backup's files itself.
   const own = deps.git !== undefined && deps.snapshot === undefined ? { snapshot: () => readSnapshot(root, { run: deps.git!, input: gitInput }) } : {};
   const ctx: Ctx = { root, deps: { ...doctorDeps(root), ...own, ...deps }, tips: new Map() };
@@ -315,7 +333,7 @@ export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine
   const watchers = ctx.deps.watchers();
   const watching = new Set(watchers.map((w) => w.id));
   const out: DoctorLine[] = [];
-  for (const id of Object.keys(stories).sort()) {
+  for (const id of Object.keys(stories).sort().map(storyId)) {
     const record = stories[id]!;
     out.push(...storyFiles(ctx, id, record));
     const park = parkOf(record.life);
@@ -328,12 +346,12 @@ export function doctor(root: string, deps: Partial<DoctorDeps> = {}): DoctorLine
     out.push(...underWay(ctx, id, record));
     if (record.life.status === "finishing" && record.life.end) out.push(...journal(ctx, id, record.life.end));
   }
-  for (const file of Object.keys(epics).sort()) {
+  for (const file of Object.keys(epics).sort().map(epicFile)) {
     const park = epics[file]!.park;
     if (park !== undefined) out.push(...decisions(ctx, { kind: "epic", id: file }, park));
   }
   for (const w of watchers) {
-    if (stories[w.id]?.cloud) continue;
+    if (Object.hasOwn(stories, w.id) && stories[storyId(w.id)]!.cloud) continue;
     out.push({ check: "watcher", subject: w.id, problem: `a watcher (pid ${w.pid}) is alive for ${w.id}, which is not in the cloud`, fix: `kill ${w.pid}`, severity: "note" });
   }
   out.push(...backupDistance(ctx));
@@ -348,5 +366,5 @@ export function doctorText(line: DoctorLine): string[] {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const root = process.argv[2];
   if (!root) throw new Error("usage: tsx scripts/lib/backlog-doctor.ts <root>");
-  process.stdout.write(`${JSON.stringify(doctor(root))}\n`);
+  process.stdout.write(`${JSON.stringify(doctor(checkoutAt(root)))}\n`);
 }

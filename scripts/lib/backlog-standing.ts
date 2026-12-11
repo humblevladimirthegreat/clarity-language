@@ -12,6 +12,8 @@ import { join } from "node:path";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryFront, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
+import { epicFile, type StoryId } from "./plan-paths.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** The **Standing:** line's story cap, and the epic's **Source:** file. */
 export type Standing = {
@@ -46,7 +48,6 @@ export function setsPriorityByRule(subject: string): boolean {
 
 const STANDING_LINE = /^\*\*Standing:\*\*\s*stories\s+(\d+)\s*$/m;
 const SOURCE_LINE = /^\*\*Source:\*\*\s*`([^`]+)`/m;
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
  * The **Standing:** line's story cap of an epic's text, and the file of its **Source:** line when it has one; null when it
@@ -68,7 +69,7 @@ export function epicStanding(text: string): Standing | null {
 }
 
 /** How many items the `## Items` section of source file `source` (repo-relative, under `root`) holds: its `- ` bullets; 0 when the file or the section is missing. */
-export function sourceItems(root: string, source: string): number {
+export function sourceItems(root: Checkout, source: string): number {
   const file = join(root, source);
   if (!existsSync(file)) return 0;
   return (h2Section(readFileSync(file, "utf8"), "Items") ?? []).filter((line) => /^- \S/.test(line)).length;
@@ -150,14 +151,14 @@ function storyQuotes(body: string): string[] {
  * first such story, and the file's text with those bullets removed, every other line kept byte for byte. A missing
  * file or section quotes nothing, and its text is the file's (empty when missing).
  */
-export function pruneQuotedItems(root: string, source: string): ItemsPrune {
+export function pruneQuotedItems(root: Checkout, source: string): ItemsPrune {
   const file = join(root, source);
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
   const lines = text.split("\n");
   const range = h2Range(lines, "Items");
   if (!range) return { quoted: [], text };
   const quotedBy = new Map<string, string>();
-  for (const story of loadBacklog(root).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
+  for (const story of loadBacklog(root, new Date()).stories) for (const key of storyQuotes(story.body)) if (!quotedBy.has(key)) quotedBy.set(key, story.id);
   const quoted: QuotedItem[] = [];
   const drop = new Set<number>();
   for (const b of bullets(lines, ...range)) {
@@ -179,7 +180,7 @@ export type StaleItem = { n: number; date: string; where: string; why: string };
  * are all gone from the tree, each with the commit `deletedIn` names for it, and one that names the same `file:line`,
  * or the same file with the same `N lines` claim, as an earlier item. A path `deletedIn` gives no commit keeps its item.
  */
-export function staleItems(root: string, source: string, deletedIn: (path: string) => string | null): StaleItem[] {
+export function staleItems(root: Checkout, source: string, deletedIn: (path: string) => string | null): StaleItem[] {
   const file = join(root, source);
   const lines = existsSync(file) ? readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n") : [];
   const range = h2Range(lines, "Items");
@@ -225,21 +226,21 @@ export function epicKinds(text: string): Kind[] {
 }
 
 /** The epic's stories: every story naming `epic`, done or not. */
-const epicStories = (backlog: Backlog, epic: string): Story[] => backlog.stories.filter((s) => s.epic !== null && md(s.epic) === md(epic));
+const epicStories = (backlog: Backlog, epic: string): Story[] => backlog.stories.filter((s) => s.epic !== null && epicFile(s.epic) === epicFile(epic));
 
 /**
  * The epic's stories that await review: not done, `priority: null`, not a refill. A story whose `after` names another
  * open story does not count, so stories blocked only on each other count once.
  */
 export function awaitingReview(backlog: Backlog, epic: string): Story[] {
-  const open = new Set(backlog.stories.filter((s) => s.status !== "done").map((s) => s.id));
+  const open = new Set<string>(backlog.stories.filter((s) => s.status !== "done").map((s) => s.id));
   return epicStories(backlog, epic).filter((s) => s.status !== "done" && s.priority === null && s.kind !== REFILL_KIND && !s.after.some((id) => open.has(id)));
 }
 
 /** Standing epic `epic`'s refill stories, done ones included: those whose `standing` names it, and the old ones whose `epic` does. */
 export function refillStoriesOf(backlog: Backlog, epic: string): Story[] {
-  const name = md(epic);
-  return backlog.stories.filter((s) => s.kind === REFILL_KIND && ((s.standing !== undefined && md(s.standing) === name) || (s.epic !== null && md(s.epic) === name)));
+  const name = epicFile(epic);
+  return backlog.stories.filter((s) => s.kind === REFILL_KIND && ((s.standing !== undefined && epicFile(s.standing) === name) || (s.epic !== null && epicFile(s.epic) === name)));
 }
 
 /** Standing epic `epic`'s first refill story that is not done; null when it has none. */
@@ -253,7 +254,7 @@ export function lastRefill(backlog: Backlog, epic: string): { id: string; at: st
     refillStoriesOf(backlog, epic)
       .filter((s) => s.status === "done")
       .map((s) => ({ id: s.id, refill: stateOf(backlog.root, s.id).refill }))
-      .filter((r): r is { id: string; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
+      .filter((r): r is { id: StoryId; refill: NonNullable<StoryState["refill"]> } => r.refill !== undefined)
       .map((r) => ({ id: r.id, ...r.refill }))
       .sort((a, b) => a.at.localeCompare(b.at))
       .at(-1) ?? null
@@ -265,7 +266,7 @@ export function lastRefill(backlog: Backlog, epic: string): { id: string; at: st
  * line), `open refill <id>`, `no follow-up items` (its **Source:** file has none); null when one may be written.
  */
 export function refillRefusal(backlog: Backlog, epic: string): string | null {
-  const standing = backlog.epics.get(md(epic))?.standing ?? null;
+  const standing = backlog.epics.get(epicFile(epic))?.standing ?? null;
   if (!standing) return "not a standing epic";
   const open = openRefill(backlog, epic);
   if (open) return `open refill ${open.id}`;
@@ -278,7 +279,7 @@ export function refillRefusal(backlog: Backlog, epic: string): string | null {
  * it, and `size`, its forecast in phases (null: one phase).
  */
 export function refillFileFront(epic: string, size: number | null = null): Omit<StoryFile, "id" | "body" | "done"> {
-  return { epic: null, standing: md(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
+  return { epic: null, standing: epicFile(epic), after: [], related: [], size, defer_until: null, kind: REFILL_KIND };
 }
 
 /** A refill story of standing epic `epic` as the backlog reads one just written: `refillFileFront`, `todo`, with no priority. */
@@ -289,7 +290,7 @@ export function refillFront(epic: string, size: number | null = null): StoryFron
 /** The id of epic `epic`'s refill story started on `date`, `<epic>-refill-<date>`; a taken id gets `-2`, `-3`, … */
 export function refillId(epic: string, date: string, taken: Iterable<string> = []): string {
   const ids = new Set(taken);
-  const base = `${md(epic).slice(0, -3)}-refill-${date}`;
+  const base = `${epicFile(epic).slice(0, -3)}-refill-${date}`;
   let id = base;
   for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
   return id;

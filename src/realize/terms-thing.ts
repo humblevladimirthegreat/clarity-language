@@ -12,7 +12,7 @@ import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */
-const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values.gloss && !d.values.root && !!d.hosted;
+const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
 
 /**
  * The hosting relation words that go before the noun as `gl-` (longer-chains.md#complex-chaining: "you cannot put
@@ -29,7 +29,7 @@ export function beforeNounRelations(details: readonly MeaningDetail[], style: Li
 function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style?: ListStyle): string {
   // A `/ɡl/` word goes before the noun it describes (`glonumul zodozel`, `[gl-angry | z-dog]`).
   // A `/ɡl/` span goes there too (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
-  if (term.values.reading === "kind") return kindItself(term, pos, tables);
+  if (term.values["reading"] === "kind") return kindItself(term, pos, tables);
   const relations = beforeNounRelations(term.details ?? [], style);
   // A plain `/ɡl/` word goes on the side `word.gl` names (`beforeHost`); after the noun it is no adjective (a gap).
   const glBefore = (term.details ?? []).some((d) => d.key === "slot:gl") && hostSide("word.gl") === "before";
@@ -38,13 +38,13 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
   return unit([
     ...before.map((d) =>
       relations.includes(d)
-        ? relationWord(d, "gl", { degree: (w) => plainWord(w, "w", w.values.root, tables), landmark: (t) => landmarkOf(t, tables) })
+        ? relationWord(d, "gl", { degree: (w) => plainWord(w, "w", w.values["root"], tables), landmark: (t) => landmarkOf(t, tables) })
         : isBeforeNounSpan(d)
           ? beforeNounSpan(d, tables)
-          : plainWord(d, "gl", d.values.root, tables),
+          : plainWord(d, "gl", d.values["root"], tables),
     ),
     cited(withPlural(thingLeaf(term, pos, ending, tables), term.values), term.values),
-    ...adjectives(after, tables, !term.named && ending === "l" && term.stem.length === 1 && !term.values.built),
+    ...adjectives(after, tables, !term.named && ending === "l" && term.stem.length === 1 && !term.values["built"]),
   ]);
 }
 
@@ -55,7 +55,7 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RoleP
  */
 function kindItself(term: Extract<MeaningTerm, { kind: "thing" }>, pos: RolePos, tables: ClassifyTables): string {
   const kind = withPlural(thingLeaf({ ...term, named: false }, "g", undefined, tables), term.values);
-  return unit([`${hookFront(pos, term.values.hook)}-the-kind`, kind, ...adjectives(term.details, tables)]);
+  return unit([`${hookFront(pos, term.values["hook"])}-the-kind`, kind, ...adjectives(term.details, tables)]);
 }
 
 export const THING_TERMS = termEntry(["thing"], thingRoleWord);

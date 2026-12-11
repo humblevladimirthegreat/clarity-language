@@ -7,6 +7,7 @@ import { assertNever } from "./assert-never.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
 import { rebaseBeforePhase, merge, cloudFinish } from "./run-queue-phases.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
+import { type PhaseName, runBranch } from "./plan-paths.ts";
 
 /**
  * How a slot ends other than by merging, thrown as a `SlotEnd`:
@@ -63,7 +64,7 @@ export interface RunMode {
   /** Whether a resumed story's run branch is rebased onto main (`startRun`, `carryDecision`). */
   readonly rebasesOnResume: boolean;
   /** The rebase onto main before phase `phase` starts. */
-  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void>;
+  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
   /** Commits the run's record and log on `run/<id>` and pushes it; a `final` push is the push at the end or a stop's. True when both went through. */
@@ -93,7 +94,7 @@ export class LocalMode implements RunMode {
   logStory(): null {
     return null;
   }
-  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
+  rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
     return rebaseBeforePhase(tr, id, cwd, phase);
   }
   async phaseEnded(): Promise<void> {}
@@ -199,11 +200,11 @@ export class CloudMode implements RunMode {
   push(tr: QueueRun, id: string, final = false): boolean {
     tr.flush(id);
     const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
-    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on run/${id} failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${runBranch(id)} failed: ${uncommitted.split("\n")[0] ?? ""}`);
     const retries = final ? PUSH_RETRIES : 0;
     let pushed = false;
     for (let attempt = 0; !pushed; attempt++) {
-      const r = tr.deps.git(tr.deps.root, "push", "origin", `run/${id}`);
+      const r = tr.deps.git(tr.deps.root, "push", "origin", runBranch(id));
       pushed = r.ok;
       if (pushed) continue;
       tr.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);

@@ -7,22 +7,23 @@ import { doctor, type DoctorDeps } from "./backlog-doctor.ts";
 import type { Cloud, EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { JournalEntry, Park } from "./backlog-schemas.ts";
 import { dumpToFiles } from "./backlog-snapshot.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, EPICS_READY_DIR, STORIES_DIR, phaseName } from "./plan-paths.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { Life } from "./run-queue-life.ts";
 import type { RunStep } from "./story-stage.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
-const ROOT = "/checkout";
+const ROOT = tempCheckout("backlog-doctor-");
 
 /** A story's record with `life`, and no priority. */
 const rec = (life: Life, more: Partial<StoryRecord> = {}): StoryRecord => ({ life, priority: null, skipRetro: false, created: null, staged: {}, ...more });
 
 const todo = (): Life => ({ status: "todo" });
 const done = (): Life => ({ status: "done" });
-const planned = (): Life => ({ status: "planned", phases: ["P1"], phase: "P1" });
-const running = (): Life => ({ status: "running", phases: ["P1"], phase: "P1", rest: false, finished: [] });
-const finishing = (end?: JournalEntry): Life => ({ status: "finishing", phases: ["P1"], finished: ["P1"], ...(end ? { end } : {}) });
+const planned = (): Life => ({ status: "planned", phases: [phaseName("1")], phase: phaseName("1") });
+const running = (): Life => ({ status: "running", phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [] });
+const finishing = (end?: JournalEntry): Life => ({ status: "finishing", phases: [phaseName("1")], finished: [phaseName("1")], ...(end ? { end } : {}) });
 const entry = (step: JournalEntry["step"], tip: string): JournalEntry => ({ step, main: "m0", tip, at: "2026-12-01T10:00:00Z" });
 
 /**
@@ -35,9 +36,11 @@ type World = {
   worktrees: string[];
   branches: Record<string, string>;
   main: string[];
-  /** A story file's text by story id (empty when not given), and each epic's file in ready/ by its name. */
+  /** A story file's text by story id (empty when not given), and each epic's file in the epic folder by its name. */
   texts: Record<string, string>;
   epics: Record<string, { record: EpicRecord; text: string }>;
+  /** The files under the old epic folders at a branch tip, by tip (none when not given). */
+  oldEpics?: Record<string, string[]>;
   /** The branches on origin, by name, and the stories whose watcher is alive or whose landing is under way. */
   origin: Record<string, string>;
   watchers: string[];
@@ -59,8 +62,8 @@ function depsOf(w: World): DoctorDeps {
     texts.set(file, w.texts[id] ?? "");
   }
   for (const [name, { text }] of Object.entries(w.epics)) {
-    paths.add(join(ROOT, EPICS_READY_DIR, name));
-    texts.set(join(ROOT, EPICS_READY_DIR, name), text);
+    paths.add(join(ROOT, EPICS_DIR, name));
+    texts.set(join(ROOT, EPICS_DIR, name), text);
   }
   for (const id of w.worktrees) paths.add(worktreePath(id, ROOT));
   const git = (_cwd: string, ...args: string[]): GitResult => {
@@ -69,6 +72,7 @@ function depsOf(w: World): DoctorDeps {
       const tip = id === undefined ? undefined : w.branches[id];
       return tip === undefined ? { ok: false, out: "", reason: "other" } : { ok: true, out: tip };
     }
+    if (args[0] === "ls-tree") return { ok: true, out: (w.oldEpics?.[args[3]!] ?? []).join("\n") };
     if (args[0] === "merge-base" && args[1] === "--is-ancestor") return w.main.includes(args[2]!) ? { ok: true, out: "" } : { ok: false, out: "", reason: "other" };
     if (args[0] === "ls-remote" && args[1] === "origin") {
       const tip = w.origin[args[2]!.replace(/^refs\/heads\//, "")];
@@ -148,7 +152,7 @@ describe("backlog doctor", () => {
     const w = clean();
     Object.assign(w.stories, { parked: rec({ status: "todo", park: park({ 1: "no" }) }), cloud2: rec(running(), inCloud({ tip: "c2" })), landed: rec(running(), inCloud({ tip: "c3", stop: "a stop" })) });
     Object.assign(w.files, { parked: "open", cloud2: "open", landed: "open" });
-    w.texts.parked = decisionsText({ 1: "no" });
+    w.texts["parked"] = decisionsText({ 1: "no" });
     w.epics["e.md"] = { record: { priority: null, created: null, park: park() }, text: decisionsText() };
     Object.assign(w.origin, { "run/cloud2": "c2", "run/landed": "c3" });
     w.watchers.push("cloud2");
@@ -157,12 +161,12 @@ describe("backlog doctor", () => {
 
   it("settles a park's answer the file has and the store lacks, and stops on one the file lacks", () => {
     const w = clean();
-    Object.assign(w.stories, { filed: rec({ status: "todo", park: park() }), stored: rec({ status: "running", phases: ["P1"], phase: "P1", rest: false, finished: [], park: park({ 2: "later" }) }) });
+    Object.assign(w.stories, { filed: rec({ status: "todo", park: park() }), stored: rec({ status: "running", phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [], park: park({ 2: "later" }) }) });
     Object.assign(w.files, { filed: "open", stored: "open" });
     w.worktrees.push("stored");
     Object.assign(w.branches, { stored: "t-stored" });
-    w.texts.filed = decisionsText({ 1: "yes", 2: "only on Sundays" });
-    w.texts.stored = decisionsText();
+    w.texts["filed"] = decisionsText({ 1: "yes", 2: "only on Sundays" });
+    w.texts["stored"] = decisionsText();
     w.epics["e.md"] = { record: { priority: null, created: null, park: park() }, text: decisionsText({ 2: "drop it" }) };
     const lines = doctor(ROOT, depsOf(w));
     assert.deepEqual(
@@ -241,11 +245,22 @@ describe("backlog doctor", () => {
       ],
     );
     const fix = Object.fromEntries(lines.map((l) => [l.subject, l.fix]));
-    assert.equal(fix.folder, `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`);
-    assert.match(fix.gone!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
-    assert.equal(fix.journal, "git merge --no-ff run/journal");
-    assert.equal(fix.nobranch, "git -C .claude/worktrees/nobranch switch -c run/nobranch");
-    assert.equal(fix.nowt, "git worktree add .claude/worktrees/nowt run/nowt");
+    assert.equal(fix["folder"], `git mv ${STORIES_DIR}/folder.md ${DONE_STORIES_DIR}/folder.md`);
+    assert.match(fix["gone"]!, new RegExp(`^git checkout .*-- ${STORIES_DIR}/gone\\.md$`));
+    assert.equal(fix["journal"], "git merge --no-ff run/journal");
+    assert.equal(fix["nobranch"], "git -C .claude/worktrees/nobranch switch -c run/nobranch");
+    assert.equal(fix["nowt"], "git worktree add .claude/worktrees/nowt run/nowt");
+  });
+
+  it("stops on a run branch that still has an epic in an old folder, with the git mv that settles it", () => {
+    const w = clean();
+    w.oldEpics = { "t-run1": [`${EPICS_READY_DIR}/e.md`] };
+    const lines = doctor(ROOT, depsOf(w));
+    assert.deepEqual(
+      lines.map((l) => [l.check, l.subject, l.severity, l.problem]),
+      [["epic-folder", "run1", "stop", `run/run1 has the epic ${EPICS_READY_DIR}/e.md in an old folder`]],
+    );
+    assert.equal(lines[0]!.fix, `git -C .claude/worktrees/run1 mv ${EPICS_READY_DIR}/e.md ${EPICS_DIR}/e.md && git -C .claude/worktrees/run1 commit -m "run1: ${EPICS_DIR}/e.md in the one epic folder"`);
   });
 
   it("reads a journal entry against git: a merge main holds early, a branch moved or lost, and a merge landed past it", () => {

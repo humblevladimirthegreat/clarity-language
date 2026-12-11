@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { docTests, isTrackedDoc, normalizeReads, readsCover, sourceHash, type DocReads } from "./doc-reads.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { EPICS_DIR } from "./plan-paths.ts";
 
 describe("normalizeReads", () => {
   it("drops files a listed directory covers, and duplicates", () => {
@@ -21,7 +21,7 @@ describe("readsCover", () => {
 
 describe("isTrackedDoc", () => {
   it("tracks Markdown under docs/ and the two root files, not the site's code", () => {
-    assert.equal(isTrackedDoc(`${EPICS_READY_DIR}/x.md`), true);
+    assert.equal(isTrackedDoc(`${EPICS_DIR}/x.md`), true);
     assert.equal(isTrackedDoc("AGENTS.md"), true);
     assert.equal(isTrackedDoc("docs/grammar/.vitepress/lib/x.md"), false);
     assert.equal(isTrackedDoc("data/closed-words.csv"), false);

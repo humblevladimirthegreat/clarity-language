@@ -96,7 +96,7 @@ function verbShared(link: Link, reading: Reading): LinkLayer["shared"][number] |
   const verb = reading.claim.verb;
   if (!verb) return undefined;
   const join = (verb.kind === "list" ? verb.join : undefined) ?? verb;
-  const part = link.values?.part;
+  const part = link.values?.["part"];
   const items: Source[] =
     part === "h"
       ? (link.details ?? []).map((d) => d.words[0] ?? d)

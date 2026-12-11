@@ -11,6 +11,7 @@ import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { createStore, openStore, STORE_VERSION, type Store } from "./backlog-store.ts";
+import { storyId } from "./plan-paths.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const CHILD = join(import.meta.dirname, "backlog-store-child.ts");
@@ -122,7 +123,7 @@ describe("two processes on one store", () => {
         // Each child's commands are in the log in the order it sent them, whatever the other did between.
         assert.deepEqual(own.map((e) => e.command), commands(prefix));
         for (const i of range(20)) {
-          const priority = store.story(`${prefix}-${i}`)?.priority;
+          const priority = store.story(storyId(`${prefix}-${i}`))?.priority;
           assert.equal(priority?.value, i + 1, `${prefix}-${i}`);
           assert.equal(priority?.by, by, `${prefix}-${i}`);
         }
@@ -147,7 +148,7 @@ describe("two processes on one store", () => {
         assert.equal(pair.filter((line) => line.ok).length, 1, `pair ${i}: ${JSON.stringify(pair)}`);
         assert.match(refused(pair)[0]!, /^story [ab]-\d: held refused: a loop of holds: /);
         // The store holds the one hold that landed, so no loop: the refused story has no hold, or no record at all.
-        const [a, b] = [store.story(`a-${i}`), store.story(`b-${i}`)];
+        const [a, b] = [store.story(storyId(`a-${i}`)), store.story(storyId(`b-${i}`))];
         assert.equal(heldFor(a), left[i]!.ok ? `b-${i}` : undefined, `pair ${i}`);
         assert.equal(heldFor(b), right[i]!.ok ? `a-${i}` : undefined, `pair ${i}`);
       }
@@ -171,8 +172,8 @@ describe("two processes on one store", () => {
         assert.equal(pair.filter((line) => line.ok).length, 1, `stamp ${i}: ${JSON.stringify(pair)}`);
         const who = left[i]!.ok ? `a-${i}, b-${i}` : `b-${i}, a-${i}`;
         assert.equal(refused(pair)[0], `story ${left[i]!.ok ? "b" : "a"}-${i}: taken-up refused: takenUp ${stamp(i)} is shared by ${who}`);
-        assert.equal(store.story(`a-${i}`)?.life.takenUp, left[i]!.ok ? stamp(i) : undefined, `stamp ${i}`);
-        assert.equal(store.story(`b-${i}`)?.life.takenUp, right[i]!.ok ? stamp(i) : undefined, `stamp ${i}`);
+        assert.equal(store.story(storyId(`a-${i}`))?.life.takenUp, left[i]!.ok ? stamp(i) : undefined, `stamp ${i}`);
+        assert.equal(store.story(storyId(`b-${i}`))?.life.takenUp, right[i]!.ok ? stamp(i) : undefined, `stamp ${i}`);
       }
       const taken = Object.values(store.all().stories).flatMap((record) => (record.life.takenUp === undefined ? [] : [record.life.takenUp]));
       assert.deepEqual(taken.sort(), range(10).map(stamp), "each stamp is held by one story");

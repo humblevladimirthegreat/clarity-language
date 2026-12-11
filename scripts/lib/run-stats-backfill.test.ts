@@ -157,14 +157,14 @@ describe("run stats backfill", () => {
   });
 
   it("counts the lines each field was filled on", () => {
-    assert.equal(filled.schema, 8);
-    assert.equal(filled.role, 4);
-    assert.equal(filled.phase, 2);
-    assert.equal(filled.run_id, 6);
-    assert.equal(filled.usage, 6);
-    assert.equal(filled.wall_ms, 8);
-    assert.equal(filled.lines, 1);
-    assert.equal(filled.epic, 8);
+    assert.equal(filled["schema"], 8);
+    assert.equal(filled["role"], 4);
+    assert.equal(filled["phase"], 2);
+    assert.equal(filled["run_id"], 6);
+    assert.equal(filled["usage"], 6);
+    assert.equal(filled["wall_ms"], 8);
+    assert.equal(filled["lines"], 1);
+    assert.equal(filled["epic"], 8);
   });
 
   it("marks a line exclusive when nothing overlaps it", () => {

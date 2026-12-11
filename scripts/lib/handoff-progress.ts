@@ -7,7 +7,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseStoryText } from "./backlog.ts";
 import { doneItems, h2Sections, namedIds, refillDone } from "./handoff-check.ts";
-import { epicFile, planFile, STORIES_DIR } from "./plan-paths.ts";
+import { findEpic, epicFile, planFile, STORIES_DIR } from "./plan-paths.ts";
+import type { RunCheckout } from "./checkouts.ts";
 
 /** How many of a story's Definition of Done items a handoff lists as holding, of how many. */
 export type DoneProgress = { hold: number; total: number };
@@ -29,7 +30,7 @@ export function doneProgress(handoffText: string, storyText: string): DoneProgre
  * Null before the first phase writes the handoff, after the last phase removes it, with no story file there, or when
  * either file cannot be read.
  */
-export function handoffProgress(cwd: string, id: string): DoneProgress | null {
+export function handoffProgress(cwd: RunCheckout, id: string): DoneProgress | null {
   try {
     const handoff = existsSync(cwd) ? planFile(cwd, id) : null;
     const story = join(cwd, STORIES_DIR, `${id}.md`);
@@ -45,14 +46,14 @@ export function handoffProgress(cwd: string, id: string): DoneProgress | null {
  * `### Definition of Done` bullets under `## Refill` as the story's `## Definition of Done`, with `{story}` read as
  * `id`, so the handoff check sees the epic's Done items as the story's. A missing epic or list leaves the text as it is.
  */
-export function withRefillDone(cwd: string, id: string, text: string): string {
+export function withRefillDone(cwd: RunCheckout, id: string, text: string): string {
   let standing: unknown;
   try {
-    standing = parseStoryText(text).front.standing;
+    standing = parseStoryText(text).front["standing"];
   } catch {
     return text;
   }
-  const file = typeof standing === "string" ? epicFile(cwd, standing) : null;
+  const file = typeof standing === "string" ? findEpic(cwd, epicFile(standing)) : null;
   if (file === null) return text;
   const items = refillDone(readFileSync(file, "utf8"), id);
   return items.length ? `${text.trimEnd()}\n\n## Definition of Done\n\n${items.join("\n")}\n` : text;

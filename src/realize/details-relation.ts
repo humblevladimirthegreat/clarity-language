@@ -24,7 +24,7 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   if (!isRelation(detail)) return false;
   const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.hCoord");
   // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
-  const gloss = detail.values.job ? joinRelationGloss(detail.values.job, "h") : detail.values.gloss;
+  const gloss = detail.values["job"] ? joinRelationGloss(detail.values["job"], "h") : detail.values["gloss"];
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):

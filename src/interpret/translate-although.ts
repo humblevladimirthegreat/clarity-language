@@ -20,7 +20,7 @@ export function althoughAlone(frames: Frames): boolean {
 
 /** A holder whose seam word is right before `thezem`: it takes only the hinge's expectation. */
 export function expectationHolder(frames: Frames): boolean {
-  return !!frames.although && frames.holder?.values.reach === "expectation";
+  return !!frames.although && frames.holder?.values["reach"] === "expectation";
 }
 
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */
@@ -29,7 +29,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
   // A carried holder, a say word in the view, a choice, a gate or a denial has no row yet.
   const wrap = ctx.wrap;
-  if (frame.values.gloss !== "although" || !althoughAlone(frames) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
+  if (frame.values["gloss"] !== "although" || !althoughAlone(frames) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
   if (heads.length !== 1 || heads[0]!.sign < 0 || heads[0]!.body?.length || body.length || ctx.deny || ctx.choice || ctx.gate || reading.stanceLists?.length) return bad;
   const noun = nounCondition(tr, frame);
   const cond = noun ? undefined : condition(tr, reading, frame);

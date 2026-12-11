@@ -11,12 +11,13 @@ import { storyFile } from "./plan-paths.ts";
 import { heavyWaitMs } from "./run-line-join.ts";
 import { agentsByType, sessionSubagents, unitCosts } from "./session-agents.ts";
 import { readHeavyRuns } from "./token-report-story.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /**
  * The epic of story `story` in `cwd`: the `epic` of its file's JSON frontmatter (`docs/backlog/stories/` first, then
  * `docs/backlog/done/`), null for a lone story; undefined when neither folder holds it or its frontmatter does not read.
  */
-function storyEpic(cwd: string, story: string): string | null | undefined {
+function storyEpic(cwd: Checkout, story: string): string | null | undefined {
   const file = storyFile(cwd, story);
   if (!existsSync(file)) return undefined;
   try {
@@ -31,7 +32,7 @@ function storyEpic(cwd: string, story: string): string | null | undefined {
  * The start fields of a session line: `schema` 2, `role`, `story` (`id` without an `opt-` prefix) and `epic` (the
  * story file's, null for a lone story; absent when `cwd` has no story file of that id).
  */
-export function startFields(cwd: string, id: string, role: string): Record<string, unknown> {
+export function startFields(cwd: Checkout, id: string, role: string): Record<string, unknown> {
   const story = id.replace(/^opt-/, "");
   const epic = storyEpic(cwd, story);
   return { schema: RUN_LINE_SCHEMA, role, story, ...(epic === undefined ? {} : { epic }) };
@@ -71,16 +72,16 @@ export function endFields(o: EndInput): Record<string, unknown> {
   const fields: Record<string, unknown> = { wall_ms: o.end.getTime() - o.start.getTime() };
   if (o.headStart && o.headEnd) {
     const commits = commitCount(o.cwd, o.headStart, o.headEnd);
-    if (commits !== undefined) fields.commits = commits;
+    if (commits !== undefined) fields["commits"] = commits;
     const lines = lineKinds(o.cwd, o.headStart, o.headEnd);
-    if (lines) fields.lines = lines;
+    if (lines) fields["lines"] = lines;
   }
   const wait = heavyWaitMs({ start: o.start.toISOString(), end: o.end.toISOString() }, o.cwd, readHeavyRuns(o.mainRoot));
-  if (wait !== undefined) fields.heavy_wait_ms = wait;
+  if (wait !== undefined) fields["heavy_wait_ms"] = wait;
   const subs = sessionSubagents(o.session, o.mainRoot, o.projects);
   if (subs !== undefined) {
-    fields.agents = agentsByType(subs);
-    if (o.unitIds?.length) fields.units = unitCosts(subs, o.unitIds);
+    fields["agents"] = agentsByType(subs);
+    if (o.unitIds?.length) fields["units"] = unitCosts(subs, o.unitIds);
   }
   return fields;
 }

@@ -41,7 +41,7 @@ export function withoutUnpicked(frame: MeaningFrame): MeaningFrame {
 function markerWords(details: MeaningDetail[] | undefined, key: string): string[] {
   const markers = (details ?? []).filter(isMarker);
   if (!markers.length) return [];
-  const gloss = markers[0]!.values.gloss;
+  const gloss = markers[0]!.values["gloss"];
   if (markers.length > 1 || !gloss || markers[0]!.content || markers[0]!.details?.length || markers[0]!.frames?.length) {
     throw new Unrealized("noRule", `an unpicked marker on ${key} that is not one plain word`);
   }
@@ -63,7 +63,7 @@ export function unpickedPieces(frame: MeaningFrame, write: (own: MeaningFrame) =
  * `values.ending`, and the marker's word to write right before the join word (none when the part carries no marker).
  */
 export function unpickedJoin(details: MeaningDetail[] | undefined, values: Record<string, string>): { values: Record<string, string>; marker: string[] } {
-  const marker = markerWords(details, `the join ${values.series ?? "?"}`);
+  const marker = markerWords(details, `the join ${values["series"] ?? "?"}`);
   const { unpicked, ...rest } = values;
   return { values: unpicked === undefined ? values : { ...rest, ending: unpicked }, marker };
 }

@@ -22,8 +22,8 @@ export type TopicStretch = { topic: StretchTopic | null; readings: Reading[]; pr
  * of `topicOf` in src/spec/ir.ts).
  */
 function topicRoot(link: Link): string | undefined {
-  const root = link.values?.root;
-  const ending = link.values?.ending;
+  const root = link.values?.["root"];
+  const ending = link.values?.["ending"];
   if (root === undefined || ending === undefined) return undefined;
   return link.kind === "topic" || link.key === "unit:linker" ? root : undefined;
 }
@@ -42,7 +42,7 @@ function effectOf(reading: Reading): Effect {
     const effect = topicEffect(word);
     if (effect === "introduce") return { kind: "introduce", link: linker };
     if (effect === "clear") return { kind: "clear" };
-    if (effect === "return" && (linker.values?.root !== undefined || linker.values?.label !== undefined)) return { kind: "return", link: linker };
+    if (effect === "return" && (linker.values?.["root"] !== undefined || linker.values?.["label"] !== undefined)) return { kind: "return", link: linker };
   }
   const marker = reading.links.find((link) => link.kind === "topic" && topicRoot(link) !== undefined);
   return marker ? { kind: "introduce", link: marker } : undefined;
@@ -51,14 +51,14 @@ function effectOf(reading: Reading): Effect {
 /** A link's topic: its root (as `topicOf` reads it) and its label, where it carries them. */
 function topicFrom(link: Link): StretchTopic {
   const root = topicRoot(link);
-  const label = link.values?.label;
+  const label = link.values?.["label"];
   return { link, ...(root !== undefined ? { root } : {}), ...(label !== undefined ? { label } : {}) };
 }
 
 /** The latest earlier stretch whose topic a return names: by `root` first, then by `label`. */
 function returnedTo(stretches: TopicStretch[], link: Link): StretchTopic | undefined {
-  const root = link.values?.root;
-  const label = link.values?.label;
+  const root = link.values?.["root"];
+  const label = link.values?.["label"];
   const topics = stretches.flatMap((stretch) => (stretch.topic ? [stretch.topic] : [])).reverse();
   if (root !== undefined) {
     const byRoot = topics.find((topic) => topic.root === root);

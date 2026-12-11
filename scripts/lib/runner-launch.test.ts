@@ -4,16 +4,17 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { mainCheckout } from "./checkouts.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { seedDump, seedRoot } from "./backlog-store-seed.ts";
-import { DONE_STORIES_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
 import { setRunKeys } from "./run-queue-settings.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 type Call = { command: string; args: string[]; options: Record<string, unknown> };
 
@@ -29,14 +30,14 @@ function stubSpawn(): { spawn: typeof spawn; calls: Call[]; unrefs: () => number
 }
 
 function story(id: string, status: StoryStatus): Story {
-  return { id, body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] };
+  return { id: storyId(id), body: "A story.\n", status, epic: null, priority: 1, size: 1, defer_until: null, after: [], related: [] };
 }
 
 /**
  * Makes `stories` the backlog of `root`: each one's file (in `done/` for a done story) and its record in the folder's
  * store, with its lifecycle from `states`. Returns the store.
  */
-function seedBacklog(root: string, stories: Story[], states: Record<string, StoryState> = {}): BacklogStore {
+function seedBacklog(root: Checkout, stories: Story[], states: Record<string, StoryState> = {}): BacklogStore {
   for (const s of stories) {
     const done = s.status === "done";
     const dir = join(root, done ? DONE_STORIES_DIR : STORIES_DIR);
@@ -47,18 +48,17 @@ function seedBacklog(root: string, stories: Story[], states: Record<string, Stor
 }
 
 /** A running story's lifecycle with a stop on it. */
-const STOPPED: StoryState = { phases: ["one"], phase: "one", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
+const STOPPED: StoryState = { phases: ["1"], phase: "1", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
 
 describe("launchRunner", () => {
-  let root = mainCheckout("");
-  const saved = { child: process.env.RUN_QUEUE_CHILD, reloaded: process.env.RUN_QUEUE_RELOADED };
+  let root: MainCheckout;
+  const saved = { child: process.env["RUN_QUEUE_CHILD"], reloaded: process.env["RUN_QUEUE_RELOADED"] };
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "runner-launch-")));
+    root = tempCheckout("runner-launch-");
   });
   afterEach(() => {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
-    root = mainCheckout("");
     for (const [key, value] of [["RUN_QUEUE_CHILD", saved.child], ["RUN_QUEUE_RELOADED", saved.reloaded]] as const) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -85,8 +85,8 @@ describe("launchRunner", () => {
 
   it("starts the launcher detached, output discarded, with the run-queue variables cleared, and unrefs it", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    process.env.RUN_QUEUE_CHILD = "1";
-    process.env.RUN_QUEUE_RELOADED = "1";
+    process.env["RUN_QUEUE_CHILD"] = "1";
+    process.env["RUN_QUEUE_RELOADED"] = "1";
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "started the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
@@ -94,13 +94,13 @@ describe("launchRunner", () => {
     const [call] = stub.calls;
     assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
     assert.deepEqual(call!.args, ["scripts/run-queue.ts"]);
-    assert.equal(call!.options.cwd, root);
-    assert.equal(call!.options.detached, true);
-    assert.equal(call!.options.stdio, "ignore");
-    const env = call!.options.env as NodeJS.ProcessEnv;
+    assert.equal(call!.options["cwd"], root);
+    assert.equal(call!.options["detached"], true);
+    assert.equal(call!.options["stdio"], "ignore");
+    const env = call!.options["env"] as NodeJS.ProcessEnv;
     assert.equal("RUN_QUEUE_CHILD" in env, false);
     assert.equal("RUN_QUEUE_RELOADED" in env, false);
-    assert.equal(env.PATH, process.env.PATH);
+    assert.equal(env["PATH"], process.env["PATH"]);
     assert.equal(stub.unrefs(), 1);
   });
 
@@ -141,13 +141,13 @@ describe("launchRunner", () => {
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: true, message: "resumed the runner, pid 4242; its log is tmp/logs/queue/runner.log", pid: 4242 });
     assert.deepEqual(stub.calls[0]!.args, ["scripts/run-queue.ts", "--resume"]);
-    assert.equal(stub.calls[0]!.options.detached, true);
+    assert.equal(stub.calls[0]!.options["detached"], true);
     assert.equal(stub.unrefs(), 1);
   });
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["one"], phase: "one" } });
+    seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["1"], phase: "1" } });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
@@ -156,8 +156,8 @@ describe("launchRunner", () => {
 
   it("refuses a resume when the open stories have a park and no stop, and resumes one with both", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "one", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
-    const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["one"], phase: "one" }, both: STOPPED }).dump();
+    const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+    const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["1"], phase: "1" }, both: STOPPED }).dump();
     /** The seeded stories with a park on each id in `parked`; `both` keeps its stop unless `stopped` is false. */
     const withParks = (stopped: boolean): Record<string, unknown> => {
       const stories = seeded.stories as Record<string, { life: Record<string, unknown> }>;

@@ -87,7 +87,7 @@ describe("topicStretches", () => {
     const stretches = stretchesOf("glegol x[odoze] zalen gamezem.");
     assert.equal(stretches.length, 1);
     assert.equal(stretches[0]!.topic!.link.key, "unit:linker");
-    assert.equal(stretches[0]!.topic!.link.values?.payload, "odoze");
+    assert.equal(stretches[0]!.topic!.link.values?.["payload"], "odoze");
     assert.equal(stretches[0]!.pronouns.length, 1);
   });
 

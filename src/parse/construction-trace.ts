@@ -264,7 +264,7 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
   const moved = new Set<CstNode>();
   for (const { unit, offset } of starts) {
     const before = tokens[tokens.findIndex((token) => token.startOffset === offset) - 1];
-    const word = tokenWord(unit.children.H?.[0]);
+    const word = tokenWord(unit.children["H"]?.[0]);
     if (before && joins.has(before.startOffset) && word && classifyToTokenType(word) === HPlain) moved.add(unit);
   }
   return moved;
@@ -283,7 +283,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
       for (const element of elements) {
         if (!isCstNode(element)) continue;
         if (key === "standaloneJoin" && traceRule(node.name) === "gCoordPart") {
-          const join = tokenWord(element.children.JoinG?.[0]);
+          const join = tokenWord(element.children["JoinG"]?.[0]);
           const start = firstOffset(element);
           const before = tokenWord(tokens[tokens.findIndex((token) => token.startOffset === start) - 1]);
           if (join && join.ending !== "r" && before?.pos === "g" && before.reading !== "join") closes.add(element);
@@ -325,7 +325,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, moved: Set<Cs
     if (elements.length === 0) continue;
     if (traceRule(rule) === "leftEdge" && key === "LeadForce") {
       for (const element of elements) {
-        const name = leadForceName(element, node.children.Force?.[0]);
+        const name = leadForceName(element, node.children["Force"]?.[0]);
         if (name) out.add(`sentence.leftEdge.${name}`);
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {

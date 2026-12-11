@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { COMMAND_REASON, CONTROL_REASON, denial, SETTINGS_REASON, REASON, runsQueue, runsStory, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
-process.env.HOOK_FIRE_LOG = devNull;
+process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "deny-run-queue.mjs");
@@ -148,16 +148,16 @@ describe("deny-run-queue", () => {
   });
 
   it("allows --in-cloud only inside a cloud session", () => {
-    const saved = process.env.CLAUDE_CODE_REMOTE;
+    const saved = process.env["CLAUDE_CODE_REMOTE"];
     try {
-      delete process.env.CLAUDE_CODE_REMOTE;
+      delete process.env["CLAUDE_CODE_REMOTE"];
       assert.ok(runsStory("npm run run-story -- --in-cloud foo"));
-      process.env.CLAUDE_CODE_REMOTE = "true";
+      process.env["CLAUDE_CODE_REMOTE"] = "true";
       assert.ok(!runsStory("npm run run-story -- --in-cloud foo"));
       assert.ok(runsStory("npm run run-story -- foo --cloud"));
     } finally {
-      if (saved === undefined) delete process.env.CLAUDE_CODE_REMOTE;
-      else process.env.CLAUDE_CODE_REMOTE = saved;
+      if (saved === undefined) delete process.env["CLAUDE_CODE_REMOTE"];
+      else process.env["CLAUDE_CODE_REMOTE"] = saved;
     }
   });
 

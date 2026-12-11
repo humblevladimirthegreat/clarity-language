@@ -9,7 +9,9 @@
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
-import { HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, stepCostSchema } from "./backlog-schemas.ts";
+import { epicFileText, HOLD_WHYS, JOURNAL_STEPS, newParkSchema, type Park, phaseCostSchema, phaseNameSchema, stepCostSchema, storyIdText } from "./backlog-schemas.ts";
+import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
+import type { Subject } from "./backlog-store-for.ts";
 import {
   type Cloud,
   cloudHeldSchema,
@@ -66,13 +68,16 @@ import {
 // The commands
 
 /** What a command is about: a story, by its id, or an epic, by its file name with `.md`. */
-const subjectSchema = z.strictObject({ kind: z.enum(["story", "epic"]), id: z.string().min(1) });
+const subjectSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("story"), id: storyIdText }),
+  z.strictObject({ kind: z.literal("epic"), id: epicFileText }),
+]);
 export type BacklogSubject = z.infer<typeof subjectSchema>;
 
 /** The story a command is about, by its id. */
-const id = z.string().min(1);
+const id = storyIdText;
 /** The phase a running story runs next, as a fresh phase; null leaves its phase as it is, to be resumed. */
-const next = z.string().nullable();
+const next = phaseNameSchema.nullable();
 
 /**
  * Every change to the backlog's records, one variant per step. A time a step records is the time the command is
@@ -80,7 +85,7 @@ const next = z.string().nullable();
  */
 export const commandSchema = z.discriminatedUnion("kind", [
   /** A todo story planned, or a planned one planned again: its phases, whether the plan is small, the carryover story handed back. */
-  z.strictObject({ kind: z.literal("planned"), id, phases: z.array(z.string()), small: z.boolean(), carryover: z.string().optional() }),
+  z.strictObject({ kind: z.literal("planned"), id, phases: z.array(phaseNameSchema), small: z.boolean(), carryover: z.string().optional() }),
   /** A planned story's plan cut by an older runner's plan budget check. */
   z.strictObject({ kind: z.literal("plan-trimmed"), id }),
   /** A planned story started. */
@@ -91,9 +96,9 @@ export const commandSchema = z.discriminatedUnion("kind", [
    * A running story's phase ended: the step's whole usage entry, the phase's cost when the window measured it, the
    * phase's name when it ended finished, and the phase to run next.
    */
-  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: z.string().optional(), next }),
+  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next }),
   /** A phase the plan no longer lists counted as finished, and the phase to run next. */
-  z.strictObject({ kind: z.literal("phase-skipped"), id, finished: z.string(), next }),
+  z.strictObject({ kind: z.literal("phase-skipped"), id, finished: phaseNameSchema, next }),
   /** A running story's phases done, its merge to start. */
   z.strictObject({ kind: z.literal("finishing"), id }),
   /**
@@ -140,7 +145,7 @@ export const commandSchema = z.discriminatedUnion("kind", [
    * A priority for story `story`, whose file is only on story `id`'s run branch so far: kept on `id`'s record until
    * `id` is done. `null` takes the staged one away.
    */
-  z.strictObject({ kind: z.literal("priority-staged"), id, story: z.string().min(1), value: priorityValueSchema.nullable() }),
+  z.strictObject({ kind: z.literal("priority-staged"), id, story: storyIdText, value: priorityValueSchema.nullable() }),
   z.strictObject({ kind: z.literal("skip-retro-set"), id, on: z.boolean() }),
   /** A story's or an epic's record deleted: a story turned down, an epic closed. One with no record stays so. */
   z.strictObject({ kind: z.literal("removed"), subject: subjectSchema }),
@@ -175,19 +180,24 @@ export type Command = z.infer<typeof commandSchema>;
 /** Every command's `kind`, in the union's order. */
 export const COMMAND_KINDS: readonly Command["kind"][] = commandSchema.options.map((option) => option.shape.kind.value);
 
-/** What `command` is about: its `subject`, or the story it names. */
-export function subjectOf(command: Command): BacklogSubject {
-  return "subject" in command ? command.subject : { kind: "story", id: command.id };
+/**
+ * What `command` is about, as the store keys it: its `subject`, or the story it names, the id parsed into its brand.
+ * Throws on an id the brand refuses, which a command `commandSchema` passed never holds.
+ */
+export function subjectOf(command: Command): Subject {
+  if (!("subject" in command)) return { kind: "story", id: storyId(command.id) };
+  const { subject } = command;
+  return subject.kind === "story" ? { kind: "story", id: storyId(subject.id) } : { kind: "epic", id: epicFile(subject.id) };
 }
 
 // ---------------------------------------------------------------------------
 // Applying one
 
 /** Every record of the backlog, stories by id and epics by file name. */
-export type BacklogRecords = { stories: Record<string, StoryRecord>; epics: Record<string, EpicRecord> };
+export type BacklogRecords = { stories: Record<StoryId, StoryRecord>; epics: Record<EpicFile, EpicRecord> };
 
 /** The records after a command with what it was about, or why it was refused. */
-export type BacklogApplied = { ok: true; records: BacklogRecords; subject: BacklogSubject } | { ok: false; refusal: string };
+export type BacklogApplied = { ok: true; records: BacklogRecords; subject: Subject } | { ok: false; refusal: string };
 
 /** Who applies a command and when (an ISO time), checked. */
 type Ctx = { by: Who; at: string };
@@ -201,20 +211,20 @@ function runOf(id: string, record: StoryRecord): StoryRun {
 
 /** Story `id`'s record, or the one a story with none reads as. */
 function storyOf(records: BacklogRecords, id: string, at: string): StoryRecord {
-  return Object.hasOwn(records.stories, id) ? records.stories[id]! : newStoryRecord(at);
+  return Object.hasOwn(records.stories, id) ? records.stories[storyId(id)]! : newStoryRecord(at);
 }
 
 function withStory(records: BacklogRecords, id: string, record: StoryRecord): BacklogRecords {
-  return { stories: { ...records.stories, [id]: record }, epics: records.epics };
+  return { stories: { ...records.stories, [storyId(id)]: record }, epics: records.epics };
 }
 
 /** The record of the epic in file `name`, or the one an epic with none reads as. */
 function epicOf(records: BacklogRecords, name: string, at: string): EpicRecord {
-  return Object.hasOwn(records.epics, name) ? records.epics[name]! : newEpicRecord(at);
+  return Object.hasOwn(records.epics, name) ? records.epics[epicFile(name)]! : newEpicRecord(at);
 }
 
 function withEpic(records: BacklogRecords, name: string, record: EpicRecord): BacklogRecords {
-  return { stories: records.stories, epics: { ...records.epics, [name]: record } };
+  return { stories: records.stories, epics: { ...records.epics, [epicFile(name)]: record } };
 }
 
 /**
@@ -223,8 +233,8 @@ function withEpic(records: BacklogRecords, name: string, record: EpicRecord): Ba
  */
 function finished(records: BacklogRecords, id: string, at: string, change: (run: StoryRun) => StoryRun): BacklogRecords {
   const record = storyOf(records, id, at);
-  const stories: Record<string, StoryRecord> = { ...records.stories, [id]: { ...record, life: change(runOf(id, record)).life, staged: {} } };
-  for (const [staged, priority] of Object.entries(record.staged)) stories[staged] = { ...storyOf(records, staged, at), priority };
+  const stories: Record<StoryId, StoryRecord> = { ...records.stories, [storyId(id)]: { ...record, life: change(runOf(id, record)).life, staged: {} } };
+  for (const [staged, priority] of Object.entries(record.staged)) stories[storyId(staged)] = { ...storyOf(records, storyId(staged), at), priority };
   return { stories, epics: records.epics };
 }
 
@@ -235,8 +245,8 @@ function withLife(records: BacklogRecords, id: string, at: string, change: (run:
 }
 
 /** `of` without key `key`. */
-function without<T>(of: Record<string, T>, key: string): Record<string, T> {
-  return Object.fromEntries(Object.entries(of).filter(([k]) => k !== key));
+function without<K extends string, T>(of: Record<K, T>, key: string): Record<K, T> {
+  return Object.fromEntries(Object.entries<T>(of).filter(([k]) => k !== key)) as Record<K, T>;
 }
 
 /**
@@ -282,7 +292,7 @@ const OWNED_BY_SESSION: { readonly [K in Command["kind"]]: boolean } = {
 
 /** Story `id`'s record with its `cloud`. Throws when the story is not in the cloud. */
 function inCloud(records: BacklogRecords, id: string): StoryRecord & { cloud: Cloud } {
-  const record = Object.hasOwn(records.stories, id) ? records.stories[id] : undefined;
+  const record = Object.hasOwn(records.stories, id) ? records.stories[storyId(id)] : undefined;
   if (record?.cloud === undefined) throw new Error("the story is not in the cloud");
   return { ...record, cloud: record.cloud };
 }
@@ -383,7 +393,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       const { kind, id: name } = c.subject;
       const answer = { text: c.text, accepted: c.accepted, at: c.at };
       if (kind === "story") return life(name, (r) => answerDecision(asOpen(r), c.n, answer));
-      const epic = Object.hasOwn(records.epics, name) ? records.epics[name]! : undefined;
+      const epic = Object.hasOwn(records.epics, name) ? records.epics[epicFile(name)]! : undefined;
       if (epic?.park === undefined) throw new Error("the epic is not parked");
       const park = answeredIn(epic.park, c.n, answer);
       // An epic's park goes with its last answer: its stories are ready again.
@@ -446,8 +456,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
 
 /** `after` with each record that `before` does not hold as the same value parsed by its schema. Throws what the parsers throw. */
 function parsed(before: BacklogRecords, after: BacklogRecords): BacklogRecords {
-  const stories = Object.fromEntries(Object.entries(after.stories).map(([name, record]) => [name, Object.hasOwn(before.stories, name) && before.stories[name] === record ? record : parseStory(name, record)]));
-  const epics = Object.fromEntries(Object.entries(after.epics).map(([name, record]) => [name, Object.hasOwn(before.epics, name) && before.epics[name] === record ? record : parseEpic(name, record)]));
+  const stories = Object.fromEntries(Object.entries(after.stories).map(([name, record]) => [name, Object.hasOwn(before.stories, name) && before.stories[storyId(name)] === record ? record : parseStory(name, record)]));
+  const epics = Object.fromEntries(Object.entries(after.epics).map(([name, record]) => [name, Object.hasOwn(before.epics, name) && before.epics[epicFile(name)] === record ? record : parseEpic(name, record)]));
   return { stories, epics };
 }
 

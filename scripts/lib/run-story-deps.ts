@@ -8,13 +8,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { type Deps, QueueRun } from "../run-queue.ts";
-import { cloneCheckouts } from "./checkouts.ts";
+import { type Checkout, cloneCheckouts } from "./checkouts.ts";
 import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { openBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
 import { lockDrift } from "./node-modules-sync.ts";
-import { runRecordFile, STORIES_DIR, storyFile } from "./plan-paths.ts";
+import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps } from "./run-queue-deps.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { formatSettings, NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
@@ -26,8 +26,8 @@ import { unitCap } from "./unit-cap.ts";
  * Checks out `run/<id>` in the clone `root`: after `git fetch origin`, from `origin/run/<id>` when the branch is on
  * `origin`, else from `origin/main`. When `HEAD` is already `run/<id>`, returns ok and changes nothing.
  */
-export function checkoutRun(root: string, id: string, git: Deps["git"]): GitResult {
-  const branch = `run/${id}`;
+export function checkoutRun(root: Checkout, id: string, git: Deps["git"]): GitResult {
+  const branch = runBranch(id);
   const head = git(root, "symbolic-ref", "--quiet", "--short", "HEAD");
   if (head.ok && head.out === branch) return { ok: true, out: `on ${branch}` };
   const fetched = git(root, "fetch", "origin");
@@ -76,31 +76,31 @@ export function cloudLimits(ceiling: number): string {
 }
 
 /** True when the clone `root` has no `node_modules` or one out of step with its lockfile (`lockDrift`), so `npm ci` runs first. */
-export function needsInstall(root: string): boolean {
+export function needsInstall(root: Checkout): boolean {
   return !existsSync(join(root, "node_modules")) || lockDrift(root).stale;
 }
 
 /** True when story `id` is in the backlog of `root` (`docs/backlog/stories/<id>.md`). */
-export function storyExists(root: string, id: string): boolean {
+export function storyExists(root: Checkout, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
 }
 
 /** Story `id`'s file in `root`, whatever state it holds or does not; null when there is none or it does not parse. */
-function storyFileOf(root: string, id: string): StoryFile | null {
+function storyFileOf(root: Checkout, id: string): StoryFile | null {
   try {
-    return parseStoryFile(id, readFileSync(storyFile(root, id), "utf8"), false).file;
+    return parseStoryFile(storyId(id), readFileSync(storyFile(root, id), "utf8"), false).file;
   } catch {
     return null;
   }
 }
 
 /** True when story `id` of `root` is marked cloud-safe (`"cloud": true`); a story file that does not parse is not. */
-export function storyCloudSafe(root: string, id: string): boolean {
+export function storyCloudSafe(root: Checkout, id: string): boolean {
   return storyFileOf(root, id)?.cloud === true;
 }
 
 /** True when story `id` of `root` is a refill (its `kind` is `REFILL_KIND`); a story file that does not parse is not. */
-export function storyRefill(root: string, id: string): boolean {
+export function storyRefill(root: Checkout, id: string): boolean {
   return storyFileOf(root, id)?.kind === REFILL_KIND;
 }
 
@@ -129,7 +129,7 @@ export type CloudRunDeps = {
  * does not open (another version than this code, no dump, a record the rules refuse), is logged in one line and exits
  * 2 before any reading or run. The store is closed and forgotten when the run ends.
  */
-export async function runInCloud(root: string, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
+export async function runInCloud(root: Checkout, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
   const { id } = args;
   const line = args.ceiling === null ? id : `${id} --ceiling ${args.ceiling}`;
   const refusal = !PAYLOAD_PATTERN.test(line) ? "it does not match the payload's pattern" : !storyExists(root, id) ? `no story ${STORIES_DIR}/${id}.md` : null;
@@ -152,7 +152,7 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
       return 1;
     }
   }
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const checkout = checkoutRun(root, id, deps.git);
   if (!checkout.ok) {
     deps.log(`run-story: could not check out ${branch}: ${checkout.out}`);
@@ -178,9 +178,9 @@ export async function runInCloud(root: string, args: { id: string; ceiling: numb
 }
 
 /** The rest of `runInCloud`, once the branch's record file is the store of `root`: the ceiling, then the story's run. */
-async function runWithStore(root: string, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
+async function runWithStore(root: Checkout, args: { id: string; ceiling: number | null }, deps: CloudRunDeps): Promise<number> {
   const { id } = args;
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   let ceiling: number;
   let why: string;
   if (args.ceiling !== null) [ceiling, why] = [args.ceiling, "--ceiling"];

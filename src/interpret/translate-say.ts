@@ -32,7 +32,7 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
   const t = tr.claim(reading.claim, ctx);
   let d: string;
   if (inner === frames.hinge || inner === frames.because) {
-    const gloss = inner.values.gloss ?? "";
+    const gloss = inner.values["gloss"] ?? "";
     const fn = inner === frames.because ? (gloss === "because" ? "because" : undefined) : CONDITIONAL[gloss];
     const noun = nounCondition(tr, inner);
     const cond = noun ? undefined : condition(tr, reading, inner);
@@ -105,7 +105,7 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
   const hosted = channel.hosted;
   const link = hosted?.kind === "clause" ? reading.links.find((l) => l.kind === "standIn" && l.to === hosted.reading.id) : undefined;
   if (hosted?.kind !== "clause") return bad;
-  if (!link || link.values?.series !== "a" || link.values.ending !== "rl" || isEmptyClaim(reading.claim)) return bad;
+  if (!link || link.values?.["series"] !== "a" || link.values["ending"] !== "rl" || isEmptyClaim(reading.claim)) return bad;
   if (claimTerms(reading.claim).some((t) => t.kind === "list")) return bad;
   const cond = hosted.reading;
   if (cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || cond.stanceLists?.length || claimTerms(cond.claim).some((t) => t.kind === "list" || termFrames(t).length)) return bad;
@@ -170,9 +170,9 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     tr.use(carried);
     const link = reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel");
     channel = link?.frame;
-    if (channel?.values.gloss) tr.use(link);
+    if (channel?.values["gloss"]) tr.use(link);
   }
-  const gloss = channel?.values.gloss;
+  const gloss = channel?.values["gloss"];
   if (gloss) {
     // Row 57: the channel, `via(Id, Channel) :- on(Id).`
     for (const r of filledRules(57, { values: { Id: ctx.id, Channel: name(gloss.toLowerCase()) } })) tr.rule(ctx, r.head, r.body, r.kind);
@@ -197,7 +197,7 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   let who: string | undefined;
   let to: string | undefined;
   // On `v` the reader gives who says it: the party (a hosted `bl-` word, or the speaker), else `source`.
-  if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values.source;
+  if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
   else if (v.part === "z" || v.part === "d" || v.part === "b") {
     const filler = reading.claim.roles[v.part];
     const fence = reading.frames.find((f) => f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind")?.hosted;
@@ -227,7 +227,7 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   const host = holder?.inner?.length === 1 && holder.inner[0]!.key === "overlay:evidential:th" ? holder.inner[0] : undefined;
   const intention = f ? ZONE_INTENTIONS[f.key] : undefined;
   const channel = f ? (f.key === "overlay:evidential:th" && !f.holderHost ? f : undefined) : host;
-  const gloss = intention ? undefined : channel?.values.gloss;
+  const gloss = intention ? undefined : channel?.values["gloss"];
   if (holder && (!host || !(intention || (!f && gloss)))) return bad;
   if (intention || gloss) {
     const who = holder ? holderOf(tr, holder, { ...ctx, choice: false }) : tr.speaker(reading);
@@ -294,6 +294,6 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
  * open, the constant `blank` (`cl(owuro(z(blank)))`). Marks that clause's blanks used when the stand-in naming it is `derl`.
  */
 export function reportedQuestion(tr: Translator, clause: Reading, ctx: Ctx): void {
-  if (!ctx.reading.links.some((l) => l.kind === "standIn" && l.to === clause.id && l.values?.series === "e")) return;
+  if (!ctx.reading.links.some((l) => l.kind === "standIn" && l.to === clause.id && l.values?.["series"] === "e")) return;
   tr.use(...readingParts(clause, false).filter((p) => p.kind === "blank").map((p) => p.of));
 }

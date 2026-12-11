@@ -73,7 +73,7 @@ export type ActOrder = "statement" | "question" | "command";
 
 /** The body order the turn's first act word sets, from its series: `e` a question, `o` a command, else a statement. */
 export function actOrder(acts: readonly MeaningFrame[]): ActOrder {
-  const series = acts[0]?.values.series;
+  const series = acts[0]?.values["series"];
   return series === "e" ? "question" : series === "o" ? "command" : "statement";
 }
 
@@ -93,13 +93,13 @@ function described(head: string, details: readonly MeaningDetail[] | undefined, 
     throw new Error(`realizer rows: ${id} places a turn word's describing word at ${slot ?? "no position"}, not beside it`);
   };
   for (const detail of details ?? []) {
-    if (detail.key === "slot:gl") side("sentence.turnWord.glAdj").push(plainWord(detail, "gl", detail.values.root, tables));
-    else if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values.root, tables));
-    else if (detail.key === "slot:adj" && detail.values.ending === "n" && detail.values.root && !detail.details?.length) {
+    if (detail.key === "slot:gl") side("sentence.turnWord.glAdj").push(plainWord(detail, "gl", detail.values["root"], tables));
+    else if (detail.key === "slot:w") side("sentence.turnWord.W").push(plainWord(detail, "w", detail.values["root"], tables));
+    else if (detail.key === "slot:adj" && detail.values["ending"] === "n" && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
-      const root = detail.values.root;
+      const root = detail.values["root"];
       side("sentence.turnWord.gPackage").push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
-    } else if (detail.key === "slot:adj") side("sentence.turnWord.gPackage").push(plainWord(detail, "g", detail.values.root, tables));
+    } else if (detail.key === "slot:adj") side("sentence.turnWord.gPackage").push(plainWord(detail, "g", detail.values["root"], tables));
     else throw noRule(`${detail.key} on a /y/ word`);
   }
   return unit([...before, head, ...after]);
@@ -123,7 +123,7 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const { stanceVowel } = frame.values;
   const head = withPlural(thingLeaf(party, "y", undefined, tables), party.values);
   if (stanceVowel === undefined) return described(head, frame.details, tables);
-  if (!party.named || party.values?.plural) throw noRule("a talk length on a call that is not one name");
+  if (!party.named || party.values?.["plural"]) throw noRule("a talk length on a call that is not one name");
   const length = TALK_LENGTH[stanceVowel];
   if (!length) throw noRule(`a call with the stance vowel ${stanceVowel}`);
   return described(`${head}-${length}`, frame.details, tables);
@@ -135,11 +135,11 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
  * number leaf.
  */
 export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): string {
-  if (frame.values.bracket !== undefined) {
+  if (frame.values["bracket"] !== undefined) {
     if (ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party || frame.details?.length) throw noRule("a reaction span with its own frame");
     return marked(frame.inner, payloadGloss("y", frame.values));
   }
-  if (frame.values.number !== undefined) {
+  if (frame.values["number"] !== undefined) {
     const { number, marker, ending, ...rest } = frame.values;
     void marker;
     if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
@@ -160,7 +160,7 @@ export const isActKey = (key: string): boolean => key === "edge:force" || key ==
 
 /** The statement act `yal`, which an omitted act word stands for (speech-moves.md#speech-act-statement-question-command). */
 export const isStatementAct = (frame: MeaningFrame): boolean =>
-  frame.key === "edge:force" && frame.values.series === "a" && frame.values.ending === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
+  frame.key === "edge:force" && frame.values["series"] === "a" && frame.values["ending"] === "l" && Object.keys(frame.values).length === 2 && !frame.party && !frame.inner?.length;
 
 /** The acts an absent act word stands for, by the name a row's `implied` gives them. */
 const IMPLIED_ACTS: Readonly<Record<string, (frame: MeaningFrame) => boolean>> = { statementAct: isStatementAct };
@@ -195,7 +195,7 @@ export function forceFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   if (!isActKey(frame.key)) return false;
   // An act a sentence linker carries over from the sentence before (sentence-linkers.md#sentence-linkers: `yel … xezem
   // …`, the later sentence asks too): the earlier sentence's act word writes it, so this one writes no word.
-  if (frame.values.carried === "linker") return true;
+  if (frame.values["carried"] === "linker") return true;
   if (slots.acts.length > 1 || !impliedAct(frame)) actWordsOf(slots).push(actGloss(frame, slots.tables));
   return true;
 }
@@ -210,9 +210,9 @@ export function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const { claim } = slots.view;
   const name = frame.hosted;
   if (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) return false;
-  if (name.values?.citation !== "bare" || claim.roles.z !== name) return false;
+  if (name.values?.["citation"] !== "bare" || claim.roles.z !== name) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending")) return false;
-  return frame.values.ending === name.values.ending;
+  return frame.values["ending"] === name.values["ending"];
 }
 
 /**
@@ -222,8 +222,8 @@ export function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
  */
 function talkLengthGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const name = frame.hosted;
-  const length = TALK_LENGTH[frame.values.stanceVowel ?? ""];
-  if (!length || (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) || name.values?.citation !== "bare") return false;
+  const length = TALK_LENGTH[frame.values["stanceVowel"] ?? ""];
+  if (!length || (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) || name.values?.["citation"] !== "bare") return false;
   const { claim } = slots.view;
   if (Object.keys(claim.roles).length || claim.verb || claim.predicate.length || claim.details.length) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending" && k !== "stanceVowel")) return false;

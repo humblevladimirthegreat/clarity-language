@@ -91,6 +91,24 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-08, about 830k weighted tokens and 2.7 critical-path minutes
 - **Status:** done
 
+### gate-reruns-owner-verify
+
+- **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
+- **Estimate:** about 24 critical-path minutes per run, 1 retro, about 24 critical-path minutes in total
+- **Fix size:** small to medium, `phaseGate` skips both runs when `tmp/state/verify-last-full.json` passed with no failing test and the changes since its `head` touch only `docs/backlog/`, `docs/plans/` and `tmp/` (the rule of `scripts/lib/verify-reuse.ts`), and logs the reuse; it is the runner's machinery, so it is for the user
+- **Source:** `tips-from_backlog-store-types.md`
+- **Notified:** 2026-12-10, about 24 critical-path minutes
+- **Status:** open
+
+### heavy-lock-outside-queue
+
+- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper` (low confidence on a fix)
+- **Estimate:** about 7 critical-path minutes per run, 1 retro, about 7 critical-path minutes in total
+- **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name; it touches the heavy lock and the runner's machinery, so it is for the user
+- **Source:** `tips-from_backlog-store-types.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
@@ -873,6 +891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, a run-queue run has no runner session
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, a queue run with no runner transcript among the story's sessions
   - backlog-store-folders 2026-12-10: not exercised, no runner transcript among the run's sessions
+  - backlog-store-types 2026-12-10: not exercised, a queue run has no runner session; the six phase owners loaded only `conducting` and `queues` sections by id
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1353,6 +1372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no `lint:cheat-sheet-print` call
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1373,6 +1393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no search of `verify-last.log` and no unbaselined note
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1455,6 +1476,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, about 10 heredoc Bash calls by writers 2, 4 and 5, none timed out or moved to the background, 0 hook fires
   - backlog-store-folders 2026-12-10: helped, 4 `diagnose-background` fires (2 per phase owner, on verify calls moved to the background), each followed by a single `verify -- --wait` with no rerun or timeout; 0 `deny-stdin-read` fires; every heredoc call (the python edits and scratch scripts of both owners and the leaf) ran without a hang
+  - backlog-store-types 2026-12-10: no effect, 7 `diagnose-background` fires, one on each owner's background start baseline (P3 also once on its phase-end full verify, then one `verify -- --wait` and one task-output `tail`, about 24k); 0 `deny-stdin-read` fires; no heredoc call hung across 132 heredoc calls
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1515,6 +1537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - done-sections 2026-12-10: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, `backlog-schemas.ts` not edited (the version raise came from a new checkout step)
+  - backlog-store-types 2026-12-10: no effect, P3 (`4beb86cd`) changed `scripts/lib/backlog-schemas.ts` only through python and `sed -i` scripts (calls 31, 59, 66 and 113 to 115), which the edit-time hook does not see, so the `store` warning never reached it; it worked out the 5-to-6 raise by hand from commit `da777fd33` and `backlog.md` (calls 20 to 22, about 30k) and did raise it
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1558,6 +1581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: helped, each wait was one `verify -- --wait` call (phase 1 call 82, phase 2 calls 28 and 43), with one extra `tail` of the task output (phase 2 call 27, ~12k) and no `ps` or `flock`
+  - backlog-store-types 2026-12-10: helped, each of the six owners waited once with `verify -- --wait` (P1 call 26, P2 12, P3 109, P4 16, P5 22, P6 10), with no `ps` or `flock`; two task-output `tail`s rode along with other reads (P3 call 7, P4 call 12) and one followed a wait (P3 call 110, about 24k)
 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
@@ -1573,6 +1597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - follow-ups-refill-2026-12-11 2026-12-10: not exercised, probe matched nothing
   - backlog-store-folders 2026-12-10: not exercised, no meta-docs key failed
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1587,6 +1612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - backlog-store-folders 2026-12-10: not exercised, no follow-ups refill
+  - backlog-store-types 2026-12-10: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1598,5 +1624,32 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that hand off a cluster: whether they read slices of its files during preflight, and how much context they carried before the first edit
 - **Harm:** an owner that misjudges a cluster's size for lack of a read and overruns or needs a continuation, or reads the same bodies twice when it does take the cluster
 - **Probe:** `phase-owner: report /(preflight|work map|map).{0,60}(read|slices|context)/i`
+- **Status:** trial
+- **Runs:**
+  - backlog-store-types 2026-12-10: helped, P1 sized the 10 clusters it handed off with `grep`, `wc` and one exploratory `tsc`, and read only about 2k of their bodies (`backlog-schemas.ts` 1-60, two tsconfigs); P2 to P4 read only their own clusters' slices before editing; P5's reread was by a leaf, outside this entry's rule (finding 2)
+
+### OPT-062 Thread a type change in one pass
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `08459b17c`, `tips-from_backlog-store-types.md` #1
+- **Cause:** in `backlog-store-types.md` the owners of phases 2 to 4 threaded a brand type one level per root `tsc` round, about 14 to 16 type-check calls a phase at 100k to 200k of context each, each with its own scratch error filter; about 300k weighted avoidable
+- **Change:** `docs/meta/procedures/conducting.md`, *Script bulk mechanical work*: a rippling type change is bulk work; list every declaration with `grep` and every error with one saved `npm run -s typecheck`, convert them with one script, never one level per round
+- **Expected:** about 300k weighted tokens per run that threads a new type through many files
+- **Watch:** phase owners that thread a type change: how many type-check rounds they ran, and whether they listed declarations and errors first and converted them with one script
+- **Harm:** an owner whose one-pass script over-converts and spends more rounds undoing it than it saved
+- **Probe:** `phase-owner: report /tsc.? rounds?/i`
+- **Status:** trial
+- **Runs:**
+
+### OPT-063 Choose leaves before reading their bodies
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `0d283c8b7`, `tips-from_backlog-store-types.md` #2
+- **Cause:** in `backlog-store-types.md` the phase 5 owner read about 170 lines of C4b's files (about 138k carried in its context), then handed C4b to a leaf that read the same files again; about 140k to 190k weighted avoidable
+- **Change:** `.claude/agents/phase-owner.md`, *Hand off leaves.*: decide which clusters go to leaves from the map before reading their bodies; a slice already read goes into the leaf's brief, or the owner keeps the cluster
+- **Expected:** about 150k weighted tokens per run whose phase owner hands a cluster to a leaf
+- **Watch:** phase owners that hand a cluster to a leaf: whether they read slices of its files before the hand-off, and how much of the leaf's reads repeat the owner's (*Shared reads*)
+- **Harm:** an owner that keeps a cluster it should have handed off, or briefs a leaf so thinly that it reads more than before
+- **Probe:** `agent worker`
 - **Status:** trial
 - **Runs:**

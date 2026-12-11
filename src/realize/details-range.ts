@@ -15,13 +15,13 @@ import { detailEntry } from "./entries.js";
  */
 export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (detail.key !== "hookJob:span" && detail.key !== "hookJob:clause") return false;
-  const part = detail.values.part;
+  const part = detail.values["part"];
   const hosted = hostedOf(detail);
   if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
   // Right after the first phrase (`afterFirstPhrase`), as the row of its job places it.
   const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
   // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n.
-  const named = detail.key === "hookJob:clause" && detail.values.ending === "n" && !detail.values.gloss;
+  const named = detail.key === "hookJob:clause" && detail.values["ending"] === "n" && !detail.values["gloss"];
   if (named) out.named.add(part);
   const word = hookWord(named ? { ...detail, values: { ...detail.values, ending: "l" } } : detail, detail.key === "hookJob:span" ? SPAN : IN_CLAUSE, context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));

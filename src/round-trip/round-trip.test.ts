@@ -606,7 +606,7 @@ describe("round trip", () => {
     const added = lowerRatchet(stored, { ok, seen: seen(...ok), keys: { a: 3, b: 2, new: 2 } }, ["new"], "new link kind", "d2");
     assert.ok(!("error" in added));
     assert.deepEqual(added.next.keys, { a: 3, b: 2, new: 2, z: 0 });
-    assert.equal(added.next.accepted?.new, "new → 2 (d2): new link kind");
+    assert.equal(added.next.accepted?.["new"], "new → 2 (d2): new link kind");
     assert.deepEqual(added.rose, []);
     // A listed trip that is no longer ok stays listed and is named; one no longer in the corpus is dropped.
     const moved = lowerRatchet(stored, { ok: ["p 3 three"], seen: seen("p 1", "p 3"), keys: stored.keys });

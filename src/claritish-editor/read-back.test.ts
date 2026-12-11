@@ -12,9 +12,9 @@ const { glossary } = indexForms(data.flows);
 const known = new Set(Object.keys(glossary));
 const english = new Set(data.english);
 /** Real forms, read from the data rather than spelled here. */
-const could = outcomeFor(data.flows.guess!, { plan: "-m" })!.form;
-const sorry = outcomeFor(data.flows.sorry!, answerPaths(data.flows.sorry!.questions)[0]!)!.form;
-const episode = outcomeFor(data.flows.reach!, { reach: "this episode" })!.form;
+const could = outcomeFor(data.flows["guess"]!, { plan: "-m" })!.form;
+const sorry = outcomeFor(data.flows["sorry"]!, answerPaths(data.flows["sorry"]!.questions)[0]!)!.form;
+const episode = outcomeFor(data.flows["reach"]!, { reach: "this episode" })!.form;
 
 describe("drop-ins in the text", () => {
   it("finds words, suffixes, set phrases, and tone marks", () => {
@@ -63,7 +63,7 @@ describe("near misses", () => {
   });
 
   it("suggests the feeling word two letters away", () => {
-    const feeling = outcomeFor(data.flows.feeling!, { stance: "unmet", urge: "move off", duration: "-r", sake: "competence", ending: "-m" })!.form;
+    const feeling = outcomeFor(data.flows["feeling"]!, { stance: "unmet", urge: "move off", duration: "-r", sake: "competence", ending: "-m" })!.form;
     const typo = `${feeling.slice(0, -3)}x${feeling.slice(-2)}`;
     const [miss] = findNearMisses(`The review is tomorrow ${typo}.`, known, { english });
     assert.ok(miss?.suggestions.includes(feeling), miss?.suggestions.join() ?? "no near miss");

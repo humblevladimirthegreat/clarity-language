@@ -73,7 +73,7 @@ function frameLabel(frame: LooseFrame | undefined, positions: Map<unknown, numbe
   const word = wordOf(frame);
   const position = positions.get(word) ?? word?.at ?? -1;
   // A tone mark holds no word (tone-marks.md#showing-your-tone): its mark names it.
-  return `${name} ${word?.raw ?? frame.values?.mark ?? "?"}@${position}`;
+  return `${name} ${word?.raw ?? frame.values?.["mark"] ?? "?"}@${position}`;
 }
 
 /** Scope strings of one example; a frame's position is its chunk in the stored span, else `word.at`. */

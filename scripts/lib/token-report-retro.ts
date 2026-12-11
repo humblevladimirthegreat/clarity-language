@@ -15,6 +15,7 @@ import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
 import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** Each section's cap: rows kept, the costliest first. */
 export const RETRO_CAPS = { gapMinutes: 2, gaps: 30, transcripts: 5, calls: 10, flags: 40, shapes: 15, hooks: 20, misses: 20 } as const;
@@ -136,7 +137,7 @@ function storyMinutes(run: StoryRun): number | null {
  * after the epic's last done story whose `retro` entry has no `skipped`, by `runFinished`, oldest first. [] for a
  * lone story.
  */
-export function skippedStories(mainRoot: string, run: StoryRun, projects?: string): SkippedStory[] {
+export function skippedStories(mainRoot: Checkout, run: StoryRun, projects?: string): SkippedStory[] {
   if (!run.epic) return [];
   const doneDir = path.join(mainRoot, "docs", "backlog", "done");
   const ids = fs.existsSync(doneDir)

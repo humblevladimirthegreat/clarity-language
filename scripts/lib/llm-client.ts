@@ -46,7 +46,7 @@ function extractMessageText(message: {
 const DEFAULT_TIMEOUT_MS = 600_000;
 
 function isRunningInContainer(): boolean {
-  if (process.env.REMOTE_CONTAINERS === "true") return true;
+  if (process.env["REMOTE_CONTAINERS"] === "true") return true;
   return existsSync("/.dockerenv");
 }
 
@@ -63,17 +63,17 @@ export function normalizeModelId(model: string): string {
 
 export function resolveLlmConfig(env: NodeJS.ProcessEnv = process.env): LlmClientConfig {
   const baseUrl = (
-    env.LM_STUDIO_BASE_URL ??
-    env.OPENAI_BASE_URL ??
+    env["LM_STUDIO_BASE_URL"] ??
+    env["OPENAI_BASE_URL"] ??
     defaultBaseUrl()
   ).replace(/\/$/, "");
 
-  const rawModel = (env.LM_STUDIO_MODEL ?? env.METAPHOR_ASSIGN_MODEL ?? "").trim();
+  const rawModel = (env["LM_STUDIO_MODEL"] ?? env["METAPHOR_ASSIGN_MODEL"] ?? "").trim();
   const model = normalizeModelId(rawModel);
 
-  const apiKey = env.OPENAI_API_KEY ?? env.LM_STUDIO_API_KEY ?? "lm-studio-local-key";
+  const apiKey = env["OPENAI_API_KEY"] ?? env["LM_STUDIO_API_KEY"] ?? "lm-studio-local-key";
 
-  const timeoutRaw = (env.LLM_REQUEST_TIMEOUT_MS ?? "").trim();
+  const timeoutRaw = (env["LLM_REQUEST_TIMEOUT_MS"] ?? "").trim();
   const requestTimeoutMs =
     timeoutRaw && Number.isFinite(Number(timeoutRaw)) ? Number(timeoutRaw) : DEFAULT_TIMEOUT_MS;
 
@@ -178,9 +178,9 @@ export async function chatCompletion(
     max_tokens: options.maxTokens ?? 4096,
     enable_thinking: false,
   };
-  if (options.seed !== undefined) body.seed = options.seed;
-  if (options.responseFormat) body.response_format = options.responseFormat;
-  if (options.reasoningEffort) body.reasoning_effort = options.reasoningEffort;
+  if (options.seed !== undefined) body["seed"] = options.seed;
+  if (options.responseFormat) body["response_format"] = options.responseFormat;
+  if (options.reasoningEffort) body["reasoning_effort"] = options.reasoningEffort;
 
   const response = await fetch(`${config.baseUrl}/chat/completions`, {
     method: "POST",

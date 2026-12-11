@@ -86,10 +86,10 @@ function apartFromRestrictors(term: Extract<MeaningTerm, { kind: "thing" }>): st
 function answeredRestrictor(term: MeaningTerm, before: MeaningReading): MeaningFrame | undefined {
   if (term.kind !== "thing") return undefined;
   const [frame, ...more] = restrictorsOf(term);
-  if (!frame || more.length || frame.values.ask !== undefined) return undefined;
+  if (!frame || more.length || frame.values["ask"] !== undefined) return undefined;
   const bare = apartFromRestrictors(term);
   const asked = before.claim.predicate.some(
-    (word) => word.kind === "thing" && restrictorsOf(word).some((f) => f.values.ask !== undefined) && apartFromRestrictors(word) === bare,
+    (word) => word.kind === "thing" && restrictorsOf(word).some((f) => f.values["ask"] !== undefined) && apartFromRestrictors(word) === bare,
   );
   return asked ? frame : undefined;
 }

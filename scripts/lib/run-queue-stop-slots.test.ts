@@ -6,6 +6,7 @@ import { QueueRun } from "../run-queue.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import { parseSettings } from "./run-queue-settings.ts";
 import { limitsOf, putStory, storyOf, world, type World } from "./run-queue-world.ts";
+import { storyId } from "./plan-paths.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -155,7 +156,7 @@ describe("a failure stop", () => {
     w.deps.usage = () => null;
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3, w.lines.join("\n"));
     assert.equal(w.story("alpha").stop?.reason, "the usage reading failed before phase 1");
-    const sent = w.store.events({ kind: "story", id: "alpha" }).map((e) => [e.by, e.command]);
+    const sent = w.store.events({ kind: "story", id: storyId("alpha") }).map((e) => [e.by, e.command]);
     assert.deepEqual(sent[sent.length - 1], ["runner", { kind: "stopped", id: "alpha", reason: "the usage reading failed before phase 1" }], "the stop is the last command sent");
     assert.ok(!w.mainGit.some((a) => a[0] === "commit"), `a stop commits nothing on main: ${w.commits.join("\n")}`);
     w.deps.usage = usage;

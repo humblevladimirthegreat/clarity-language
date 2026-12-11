@@ -224,7 +224,7 @@ describe("flags", () => {
 describe("loadCommandInputs", () => {
   it("reads the scripts of package.json and repo files by their path from the root", () => {
     const { scripts, read: readRepo } = loadCommandInputs(REPO_ROOT);
-    assert.equal(typeof scripts.verify, "string");
+    assert.equal(typeof scripts["verify"], "string");
     assert.match(readRepo("scripts/lib/run-bundled.mjs") ?? "", /export async function runBundled/);
     assert.equal(readRepo("scripts/no-such-file.ts"), undefined);
     assert.equal(readRepo("scripts/lib"), undefined);

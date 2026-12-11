@@ -12,7 +12,9 @@ import { dirname, join } from "node:path";
 import { type Story, storyText } from "./backlog.ts";
 import { LEGACY_CLOUD_DIR } from "./backlog-legacy.ts";
 import { CARRYOVER_COMMIT_NOTE, PRIORITY_COMMIT_PREFIX } from "./backlog-standing.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import type { MainCheckout } from "./checkouts.ts";
+import { tempCheckout } from "./temp-checkout.ts";
 
 /** A priority a reader should find: its value, who set it, and the ISO time of the commit that set it. */
 export type FixturePriority = { value: number; by: string; at: string };
@@ -23,7 +25,7 @@ export type FixtureStory = { folder: string; status: string; priority: FixturePr
 /** The fixture: its root, and the values a reader of it should return. */
 export type LegacyFixture = {
   /** The repository's root, a new folder under the system's temp folder. */
-  root: string;
+  root: MainCheckout;
   /** Each story by id. */
   stories: Record<string, FixtureStory>;
   /** Each epic by file name. */
@@ -47,7 +49,7 @@ export type LegacyFixtureOptions = { misfit?: boolean; blocking?: boolean };
 export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
   const misfit = opts.misfit !== false;
   const blocking = opts.blocking !== false;
-  const root = mkdtempSync(join(tmpdir(), "backlog-legacy-"));
+  const root = tempCheckout("backlog-legacy-");
   const git = (args: string[], env: Record<string, string> = {}): void => {
     execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
   };
@@ -56,7 +58,7 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
     writeFileSync(join(root, rel), text);
   };
   const story = (dir: string, id: string, front: Partial<Story>): void => {
-    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id, body: BODY }));
+    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: BODY }));
   };
   const state = (dir: string, id: string, value: unknown): void => write(`${dir}/${id}.state.json`, `${JSON.stringify(value, null, 2)}\n`);
   const epic = (dir: string, name: string, priority: number | null): void => {

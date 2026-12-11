@@ -8,32 +8,34 @@ import { type Backlog, loadBacklog, type Story, type StoryState } from "./backlo
 import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_READY_DIR } from "./plan-paths.ts";
+import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { blockedBy, type BlockedState, carried, exceptCloudHolders, footprint, generatedBlocksOnly, globMatch, HUB_PATHS, MERGE_SAFE_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, slotBlock, slotBlockers, takenUp, touchesHub, underWayOutside, waitingStories, withoutGeneratedBlocks, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 /** A phase's park of one decision, answered and lifted when `lifted`. */
 function phasePark(lifted: boolean): Park {
   const answer = { text: "yes", accepted: true, at: "2026-12-08T00:00:00Z" };
   const decision = { n: 1, text: "Which way?", recommendation: "this way", confidence: "high" as const };
-  return { at: "2026-12-07T00:00:00Z", by: "phase", phase: "1", decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
+  return { at: "2026-12-07T00:00:00Z", by: "phase", phase: phaseName("1"), decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
 }
 
 describe("run-queue-slots", () => {
-  let root = "";
+  let root: MainCheckout;
 
   type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 
   /** A story in an epic unless `epic: null`; ready by default (todo, priority 1). */
   function story(id: string, spec: StorySpec = {}): Story {
     const { body, ...front } = spec;
-    return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id, body: body ?? "The part.\n" };
+    return { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: body ?? "The part.\n" };
   }
 
   const lone = (id: string, spec: StorySpec = {}): Story => story(id, { epic: null, body: "The spec.\n\n**Design authority:** *none*.\n", ...spec });
 
   function epic(name: string): [string, string] {
-    return [`${EPICS_READY_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
+    return [`${EPICS_DIR}/${name}`, `# ${name}\n\n**Status:** READY\n\n## Problem\n`];
   }
 
   /** The lifecycle a story under way is seeded with when a test names none: one phase, not yet begun. */
@@ -44,7 +46,7 @@ describe("run-queue-slots", () => {
    * store seeded with each story's status and priority and each epic's priority.
    */
   function checkout(stories: Story[]): Backlog {
-    root = mkdtempSync(join(tmpdir(), "run-queue-slots-"));
+    root = tempCheckout("run-queue-slots-");
     for (const [rel, text] of [epic("e.md"), epic("f.md")]) {
       mkdirSync(join(root, rel, ".."), { recursive: true });
       writeFileSync(join(root, rel), text);
@@ -52,7 +54,7 @@ describe("run-queue-slots", () => {
     for (const s of stories) writeStoryFileOf(root, s);
     const states = Object.fromEntries(stories.filter((s) => s.status === "planned" || s.status === "running").map((s) => [s.id, UNDER_WAY]));
     seedRoot(root, stories, states, { "e.md": 1, "f.md": 1 });
-    const backlog = loadBacklog(root);
+    const backlog = loadBacklog(root, new Date());
     backlog.today = "2026-12-07";
     return backlog;
   }
@@ -64,7 +66,6 @@ describe("run-queue-slots", () => {
 
   afterEach(() => {
     if (root) rmSync(root, { recursive: true, force: true });
-    root = "";
   });
 
   it("matches globs: ** across folders, * within one, a trailing / as a folder", () => {

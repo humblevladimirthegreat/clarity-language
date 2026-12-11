@@ -22,7 +22,7 @@ import { join } from "node:path";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { parseStoryText } from "./lib/backlog.ts";
 import { formatPoints } from "./lib/calculated-points.ts";
-import { phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
+import { parseRunLine, phaseLabel, readRunLines, type RunLine } from "./lib/full-runs-line.ts";
 import { phaseUnitIds, planAt, planPhases } from "./lib/old-plans.ts";
 import { backfill } from "./lib/run-stats-backfill.ts";
 import { runStats, selectLines, type KindRate, type RunStats, type Selection } from "./lib/run-stats.ts";
@@ -94,7 +94,7 @@ function storyEpic(root: string, story: string): string | null | undefined {
     const file = join(root, "docs", "backlog", dir, `${story}.md`);
     if (!existsSync(file)) continue;
     try {
-      const epic = parseStoryText(readFileSync(file, "utf8")).front.epic;
+      const epic = parseStoryText(readFileSync(file, "utf8")).front["epic"];
       return typeof epic === "string" || epic === null ? epic : undefined;
     } catch {
       return undefined;
@@ -130,7 +130,7 @@ function linePhaseUnits(root: string, line: RunLine): { units?: RunLine["units"]
   const label = phaseLabel(line.phase);
   const plan = typeof line.head_start === "string" && line.head_start && label ? planAt(root, line.head_start, line.proposal) : null;
   const ids = plan && label ? phaseUnitIds(plan.text, label) : [];
-  const conductor = conductorUsd(line.cost_usd, agentsByType(subs)).conductor_usd;
+  const conductor = conductorUsd(line.cost_usd, agentsByType(subs))["conductor_usd"];
   return { ...(ids.length ? { units: unitCosts(subs, ids) } : {}), ...(typeof conductor === "number" ? { conductor_usd: conductor } : {}) };
 }
 
@@ -140,14 +140,7 @@ function runBackfill(root: string): void {
   const file = join(state, "full-runs.jsonl");
   // Every line is kept, in its place: one that `readRunLines` would skip is written back as it was.
   const raw = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter((l) => l.trim()) : [];
-  const parsed = raw.map((l) => {
-    try {
-      const o = JSON.parse(l) as RunLine;
-      return o && typeof o === "object" && typeof o.session === "string" ? o : null;
-    } catch {
-      return null;
-    }
-  });
+  const parsed = raw.map(parseRunLine);
   const lines = parsed.filter((o): o is RunLine => o !== null);
   if (!lines.length) {
     console.log(`no lines in ${file}`);

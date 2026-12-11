@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, epicFiles, newEpicFile, runStateDir, STORIES_DIR, storyFile } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicFiles, epicPath, runStateDir, STORIES_DIR, storyFile, phaseName } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { MERGE_REBASES } from "./lib/run-queue-phases.ts";
@@ -22,6 +22,9 @@ import { seedRoot, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf, RunError } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith } from "./lib/run-queue-world.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
+import type { Checkout } from "./lib/checkouts.ts";
+import { phaseStep } from "./lib/backlog-schemas.ts";
 
 /** Each commit a run branch gets from here on, as its message and the paths it carries, through the world's git hook. */
 function branchCommits(w: World): { message: string; paths: string[] }[] {
@@ -34,8 +37,8 @@ function branchCommits(w: World): { message: string; paths: string[] }[] {
 }
 
 /** Sets the keyword on epic `name`'s **Status:** line in the checkout at `root` to `keyword`, moving no file. */
-function setEpicStatus(root: string, name: string, keyword: "READY" | "REFINING"): void {
-  const file = newEpicFile(root, name);
+function setEpicStatus(root: Checkout, name: string, keyword: "READY" | "REFINING"): void {
+  const file = epicPath(root, epicFile(name));
   const text = readFileSync(file, "utf8");
   const changed = text.replace(/^\*\*Status:\*\* [A-Z]+/m, `**Status:** ${keyword}`);
   assert.notEqual(changed, text, `${name} had another keyword`);
@@ -56,8 +59,8 @@ describe("run-queue state", () => {
   });
 
   it("sums a story's and the backlog's cost, counting steps with no cost recorded apart", () => {
-    const alpha = { id: "alpha", spent: [{ step: "phase 1", points: 2, usd: 1.5 }, { step: "phase 2", points: 3.25, usd: 4.25 }] };
-    const beta = { id: "beta", spent: [{ step: "phase 1", points: 1, usd: 0.75 }, { step: "phase 2", points: null }] };
+    const alpha = { id: "alpha", spent: [{ step: phaseStep(phaseName("1")), points: 2, usd: 1.5 }, { step: phaseStep(phaseName("2")), points: 3.25, usd: 4.25 }] };
+    const beta = { id: "beta", spent: [{ step: phaseStep(phaseName("1")), points: 1, usd: 0.75 }, { step: phaseStep(phaseName("2")), points: null }] };
     assert.equal(storySpentLine(alpha), "alpha cost $5.75: phase 1 $1.50, phase 2 $4.25");
     assert.equal(storySpentLine(beta), "beta cost $0.75 (1 step(s) with no cost recorded, so at least that): phase 1 $0.75, phase 2 ?");
     assert.equal(storySpentLine({ id: "gamma" }), "gamma has no cost recorded");
@@ -83,8 +86,8 @@ describe("run-queue state", () => {
   const entries = (...lines: string[]) => lines.map((l) => ({ code: l.slice(0, 2), path: l.slice(3) }));
 
   it("keeps going past another session's notes only", () => {
-    const status = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/ready/p.md", " M src/a.ts", " M docs/meta/named.md");
-    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/ready/p.md", "src/a.ts", "docs/meta/named.md"]);
+    const status = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/p.md", " M src/a.ts", " M docs/meta/named.md");
+    assert.deepEqual(blockingDirtyPaths(status, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/p.md", "src/a.ts", "docs/meta/named.md"]);
   });
 
   it("keeps going past the story's own record and log files, which a cloud run writes in its run tree", () => {
@@ -291,8 +294,8 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const alpha = w.story("alpha");
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "phase 1", ...readings(12, 15), usd: 2, model: "opus" },
-      { id: "runner-2", step: "phase 2", ...readings(15, 20), usd: 2, model: "opus" },
+      { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 2, model: "opus" },
+      { id: "runner-2", step: phaseStep(phaseName("2")), ...readings(15, 20), usd: 2, model: "opus" },
       { id: "runner-3", step: "retro", ...readings(20, 21), usd: 0.25, exit: 0 },
       { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
     ]);
@@ -319,8 +322,8 @@ describe("run-queue loop", () => {
     const alpha = w.story("alpha");
     assert.match(alpha.stop!.reason, /rebase onto main needs the user/);
     assert.deepEqual(alpha.spent, [
-      { id: "runner-1", step: "phase 1", ...readings(12, 15), usd: 0, model: "opus" },
-      { id: "runner-2", step: "phase 2", ...readings(15, 20), usd: 0, model: "opus" },
+      { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 0, model: "opus" },
+      { id: "runner-2", step: phaseStep(phaseName("2")), ...readings(15, 20), usd: 0, model: "opus" },
       { id: "runner-3", step: "retro", ...readings(20, 21), usd: 0, exit: 0 },
       { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
       { id: "runner-5", step: "rebase", ...readings(21, 23), usd: 0 },
@@ -713,7 +716,7 @@ describe("run-queue loop", () => {
     w.usage = [10];
     const files = epicFiles(w.root);
     setEpicStatus(w.root, "alpha-epic.md", "REFINING");
-    const refining = next(loadBacklog(w.root));
+    const refining = next(loadBacklog(w.root, new Date()));
     assert.equal(refining.story, null, "a REFINING epic's story is not ready");
     assert.match(explainNext(refining), /^ {2}alpha +blocked epic refining$/m);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 3);
@@ -723,7 +726,7 @@ describe("run-queue loop", () => {
     assert.ok(lines.includes("run-queue:   epic alpha-epic.md (p1): 1 open, passed over"));
     assert.ok(lines.some((l) => /^run-queue: {3} {2}alpha +blocked epic refining$/.test(l)));
     setEpicStatus(w.root, "alpha-epic.md", "READY");
-    assert.equal(next(loadBacklog(w.root)).story?.id, "alpha", "READY makes it ready");
+    assert.equal(next(loadBacklog(w.root, new Date())).story?.id, "alpha", "READY makes it ready");
     assert.deepEqual(epicFiles(w.root), files, "no epic file moved");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.equal(w.story("alpha").status, "done");
@@ -753,7 +756,7 @@ describe("run-queue loop", () => {
     // A lone story has no Definition of Done for a handoff to name, so it is done in one phase.
     w.outcomesBy = { solo: ["DONE"] };
     w.usage = [10];
-    const order = next(loadBacklog(w.root));
+    const order = next(loadBacklog(w.root, new Date()));
     assert.equal(order.story?.id, "alpha");
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
@@ -1070,18 +1073,18 @@ describe("run-queue and the optimize launcher", () => {
     writeFileSync(ledger, ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "open"), opportunity("old-cause", "done"), "## Entries", ""].join("\n"));
     const w = world(["alpha"]);
     addLone(w, "later", null);
-    const lines = statusLines(loadBacklog(w.root), ledger);
+    const lines = statusLines(loadBacklog(w.root, new Date()), ledger);
     assert.deepEqual(lines.slice(0, 3), ["epic alpha-epic.md (p1): 1 open", "  alpha: todo; ready", "story later (no priority): not ready yet"]);
     assert.ok(!lines.some((l) => /^(settings:|owner\b)/.test(l)), "the settings are main's to print, after these lines");
     assert.match(lines.at(-1)!, /^ {2}slow-reads: 2% per run; fix size: small; notified: none$/);
-    assert.deepEqual(statusLines(loadBacklog(w.root), join(dir, "missing.md")).at(-1), "opportunities: none");
+    assert.deepEqual(statusLines(loadBacklog(w.root, new Date()), join(dir, "missing.md")).at(-1), "opportunities: none");
   });
 });
 
 describe("run-queue lock and launch checks", () => {
   /** A temp root with a lock held by `pid` (none when null) and the settings file's `text` (none when null). */
   function lockRoot(pid: number | null, text: string | null): { root: string; rel: string } {
-    const root = mkdtempSync(join(tmpdir(), "run-queue-lock-"));
+    const root = tempCheckout("run-queue-lock-");
     if (pid !== null) writeLock(root, { pid, started: null, merged: [], stories: [] });
     if (text !== null) {
       mkdirSync(dirname(settingsPath(root)), { recursive: true });
@@ -1198,7 +1201,7 @@ describe("run-queue commands", () => {
     const store = seedRoot(w.root, [storyOf("alpha"), storyOf("beta")]);
     try {
       const tr = new QueueRun(w.deps, { resume: false, single: "alpha" });
-      assert.equal(tr.mode.pick(tr, loadBacklog(w.root)), "alpha");
+      assert.equal(tr.mode.pick(tr, loadBacklog(w.root, new Date())), "alpha");
       tr.copyLine("one");
       tr.copyLine("two");
       const record = tr.apply({ kind: "taken-up", id: "alpha", at: AT });
@@ -1224,9 +1227,9 @@ describe("run-queue commands", () => {
     const w = world(["alpha"]);
     const tr = new QueueRun(w.deps, { resume: false });
     w.usage = [10, 12.5];
-    tr.begin("alpha", w.root, "plan");
+    tr.begin("alpha", w.root, "audit");
     const { entry } = tr.spend("alpha", false);
-    assert.equal(entry?.step, "plan");
+    assert.equal(entry?.step, "audit");
     assert.deepEqual([entry?.before?.used, entry?.after?.used], [10, 12.5]);
     assert.ok(!("points" in entry!), "a step keeps its readings, never a delta");
     assert.equal(w.story("alpha").spent, undefined);

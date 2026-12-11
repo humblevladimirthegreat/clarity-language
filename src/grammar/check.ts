@@ -711,7 +711,7 @@ export function citesIn(value: unknown): Cite[] {
   if (Array.isArray(value)) return value.flatMap(citesIn);
   if (!value || typeof value !== "object") return [];
   const obj = value as Record<string, unknown>;
-  const own: Cite[] = typeof obj.anchor === "string" ? [{ anchor: obj.anchor, ...(typeof obj.quote === "string" ? { quote: obj.quote } : {}) }] : [];
+  const own: Cite[] = typeof obj["anchor"] === "string" ? [{ anchor: obj["anchor"], ...(typeof obj["quote"] === "string" ? { quote: obj["quote"] } : {}) }] : [];
   return [...own, ...Object.entries(obj).flatMap(([k, v]) => (k === "anchor" || k === "quote" ? [] : citesIn(v)))];
 }
 

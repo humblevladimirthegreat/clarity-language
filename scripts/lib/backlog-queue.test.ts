@@ -5,15 +5,18 @@ import { type Backlog, type Story, type StoryState, type StoryStatus, STORY_STAT
 import { allUnderWay, fillSlots, queueAhead, underWayNow } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import type { BlockedState } from "./run-queue-slots.ts";
+import { checkoutAt } from "./checkouts.ts";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 
 /** A lone story with `status`, ready but for its status. */
 function story(id: string, status: StoryStatus): Story {
-  return { id, status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, body: "The spec.\n" };
+  return { id: storyId(id), status, epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, body: "The spec.\n" };
 }
 
 /** A backlog of one story per status, `s-<status>`, read from no checkout. */
 function backlog(): Backlog {
-  return { root: "", stories: STORY_STATUSES.map((s) => story(`s-${s}`, s)), epics: new Map(), problems: [], unparsed: [], today: "2026-12-07" };
+  return { root: checkoutAt(REPO_ROOT), stories: STORY_STATUSES.map((s) => story(`s-${s}`, s)), epics: new Map(), problems: [], unparsed: [], today: "2026-12-07" };
 }
 
 const ids = (stories: readonly Story[]): string[] => stories.map((s) => s.id).sort();
@@ -23,7 +26,7 @@ const stopped = (): StoryState => ({ stop: { reason: "a failed verify", at: "202
 function park(lifted: boolean): Park {
   const answer = { text: "yes", accepted: true, at: "2026-12-02T00:00:00Z" };
   const decision = { n: 1, text: "Which way?", recommendation: "this way", confidence: "high" as const };
-  return { at: "2026-12-01T00:00:00Z", by: "phase", phase: "1", decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
+  return { at: "2026-12-01T00:00:00Z", by: "phase", phase: phaseName("1"), decisions: [lifted ? { ...decision, answer } : decision], ...(lifted ? { lifted: answer.at } : {}) };
 }
 const parked = (lifted: boolean): BlockedState => ({ park: park(lifted) });
 const every = (state: StoryState): Record<string, StoryState> => Object.fromEntries(STORY_STATUSES.map((s) => [`s-${s}`, state]));

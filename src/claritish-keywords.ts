@@ -21,7 +21,7 @@ export type ClaritishKeyword = { forms: string[]; keyword: string; scene: string
 export function parseClaritishKeywords(csv: string): ClaritishKeyword[] {
   const { headers, rows } = parseCsv(csv);
   if (headers.join(",") !== COLUMNS.join(",")) throw new Error(`${CLARITISH_KEYWORDS_FILE}: header is ${headers.join(",")}, expected ${COLUMNS.join(",")}`);
-  return rows.map((row, i) => ({ forms: row.forms!.split(/\s+/).filter(Boolean), keyword: row.keyword!.trim(), scene: row.scene!.trim(), line: i + 2 }));
+  return rows.map((row, i) => ({ forms: row["forms"]!.split(/\s+/).filter(Boolean), keyword: row["keyword"]!.trim(), scene: row["scene"]!.trim(), line: i + 2 }));
 }
 
 export function loadClaritishKeywords(): ClaritishKeyword[] {

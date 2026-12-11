@@ -10,7 +10,7 @@ import type { Story, StoryState } from "./backlog.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedState } from "./backlog-store-seed.ts";
-import { mainCheckout } from "./checkouts.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 import { phaseOf, stopOf } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { cloudOf } from "./run-story-cloud.ts";
@@ -19,6 +19,8 @@ import { cancel, fireStory, launch, type LaunchDeps } from "./run-story-launch.t
 import { cloudLogPath, removeWatcherPid, watcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { inEpic, type Known, lone, put, putEpic, ROUTINE } from "./run-story-watch-fakes.ts";
 import { writeLock } from "./runner-lock.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { storyId } from "./plan-paths.ts";
 
 type World = {
   deps: LaunchDeps;
@@ -102,7 +104,7 @@ const launchArgs = (id: string, extra: { again?: boolean; ceiling?: number | nul
 const FIRED = { session: "session_new", url: "https://claude.ai/code/session_new", fired: "2026-12-07T10:00:00.000Z" };
 
 /** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
-function seedPark(root: string, id: string, phase: string): void {
+function seedPark(root: Checkout, id: string, phase: string): void {
   const dumped = storeFor(root).dump();
   const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
   const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
@@ -110,11 +112,11 @@ function seedPark(root: string, id: string, phase: string): void {
 }
 
 describe("run-story launch", () => {
-  let root = mainCheckout("");
+  let root: MainCheckout;
   let known: Known = new Map();
 
   beforeEach(() => {
-    root = mainCheckout(mkdtempSync(join(tmpdir(), "run-story-")));
+    root = tempCheckout("run-story-");
     known = new Map();
     putEpic(root);
     put(root, known, []);
@@ -311,7 +313,7 @@ describe("run-story launch", () => {
     assert.deepEqual(w.seeds.map((s) => [s.base, s.path]), [["sha-main", "docs/plans/run-state/a/record.json"]]);
     const seeded = recordOfBranchFile(w.seeds[0]!.text, "a");
     assert.ok(seeded.ok, "the branch file parses as the story's record");
-    const { cloud: _cloud, ...record } = storeFor(root).story("a")!;
+    const { cloud: _cloud, ...record } = storeFor(root).story(storyId("a"))!;
     assert.deepEqual(seeded.record, record, "the store's record, without its cloud part");
   });
 
@@ -341,7 +343,7 @@ describe("run-story launch", () => {
   it("--again puts the record as the store holds it now onto the branch's tip: a stop cleared since is gone from the branch file", async () => {
     put(root, known, [lone("a")], { a: { stop: { reason: "the usage window", at: "2026-12-06T09:30:00.000Z" } } });
     seedCloud(root, "a", { tip: "tip9", copied: "2026-12-06T09:31:00.000Z" });
-    assert.equal(stopOf(storeFor(root).story("a")!.life)?.reason, "the usage window", "the stop as the last copy left it");
+    assert.equal(stopOf(storeFor(root).story(storyId("a"))!.life)?.reason, "the usage window", "the stop as the last copy left it");
     seedState(root, "a", {});
     const w = fakes({ branch: { tip: "tip9" } });
     assert.equal(await launch(root, launchArgs("a", { again: true }), w.deps), 0, w.lines.join("\n"));
@@ -361,8 +363,8 @@ describe("run-story launch", () => {
     assert.equal(bare.seeds[0]!.base, "tip10", "a branch whose tip holds no record file is built on all the same");
     const later = recordOfBranchFile(bare.seeds[0]!.text, "a");
     assert.ok(later.ok);
-    assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "P2"]);
-    assert.deepEqual(later.record.life, storeFor(root).story("a")!.life);
+    assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "2"]);
+    assert.deepEqual(later.record.life, storeFor(root).story(storyId("a"))!.life);
   });
 
   it("refuses the launch with git's message when a push fails, before any fire, and leaves the story out of the cloud", async () => {
@@ -441,8 +443,8 @@ describe("run-story launch", () => {
     const [call] = w.spawns;
     assert.equal(call!.command, join(root, "node_modules", ".bin", "tsx"));
     assert.deepEqual(call!.args, ["scripts/run-story.ts", "--watch", "a"]);
-    assert.equal(call!.options.detached, true);
-    assert.equal(call!.options.cwd, root);
+    assert.equal(call!.options["detached"], true);
+    assert.equal(call!.options["cwd"], root);
     assert.equal(w.unrefs(), 1);
     assert.ok(existsSync(cloudLogPath(root, "a")), "the watcher's log is opened");
     assert.ok(!w.gitIn.some((c) => c.cwd === root && ["add", "commit", "read-tree", "write-tree", "commit-tree"].includes(c.args[0]!)), "the commit is built outside the checkout");

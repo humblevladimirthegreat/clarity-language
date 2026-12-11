@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { lineRole, lineStory, PHASE_OWNER, phaseLabel, readRunLines, RUN_LINE_SCHEMA, sessionRole } from "./full-runs-line.ts";
+import { lineRole, lineStory, parseRunLine, PHASE_OWNER, phaseLabel, readRunLines, RUN_LINE_SCHEMA, runLineSchema, sessionRole } from "./full-runs-line.ts";
 
 describe("full-runs-line", () => {
   it("labels each phase spelling P<n>", () => {
@@ -76,5 +76,21 @@ describe("full-runs-line", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("parses a well-formed line, keeping its unnamed keys in their order, and refuses a misspelt or wrongly typed field", () => {
+    const text = JSON.stringify({ proposal: "a.md", phase: "P1", extra: { x: 1 }, session: "s1", cost_usd: 2, usage: { five_hour: null, seven_day: { used_percentage: 3, resets_at: 9 } } });
+    const line = parseRunLine(text);
+    assert.equal(line?.session, "s1");
+    assert.equal(line?.usage?.seven_day?.used_percentage, 3);
+    assert.equal(JSON.stringify(line), text);
+    assert.equal(parseRunLine(JSON.stringify({ proposal: "a.md", sesion: "s1" })), null);
+    assert.equal(parseRunLine(JSON.stringify({ proposal: "a.md", session: "s1", cost_usd: "2" })), null);
+    assert.equal(parseRunLine(JSON.stringify({ proposal: "a.md", session: "s1", agents: [{ type: "worker", count: "1" }] })), null);
+    assert.equal(parseRunLine(JSON.stringify({ session: "s1" })), null);
+    assert.equal(parseRunLine("[1]"), null);
+    assert.equal(parseRunLine("{not json"), null);
+    assert.equal(parseRunLine(""), null);
+    assert.equal(runLineSchema.safeParse({ proposal: "a.md", session: "s1", head_start: null, epic: null }).success, true);
   });
 });

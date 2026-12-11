@@ -37,7 +37,7 @@ Those sections win over this file if they disagree; report the mismatch under **
 - for each open file, its remaining edits with line anchors;
 - the facts the remaining work needs: exported names, signatures, field names, defaults and settled choices, stated so the next owner need not open your files to learn them.
 
-**Hand off leaves.** A cluster that shares no file with the others may go to a subagent, so its files stay out of your context.
+**Hand off leaves.** A cluster that shares no file with the others may go to a subagent, so its files stay out of your context. Decide which clusters go to leaves from the map (`grep`, `outline --cluster`) before you read any of their bodies, since a leaf reads its files again. A slice you have already read goes into the leaf's brief, or you keep the cluster.
 
 ## Preflight, parking and the handoff
 

@@ -9,9 +9,10 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
+import { checkoutAt } from "./lib/checkouts.ts";
 
 describe("backlog data", () => {
   it("the repo's backlog has no problem", () => {
-    assert.deepEqual(validateFiles(loadFiles(REPO_ROOT)), []);
+    assert.deepEqual(validateFiles(loadFiles(checkoutAt(REPO_ROOT), new Date())), []);
   });
 });

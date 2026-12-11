@@ -5,6 +5,7 @@ import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { dumpToFiles, filesToDump } from "./backlog-snapshot.ts";
 import { memoryStore, type Store, type StoreDump } from "./backlog-store.ts";
+import { storyId } from "./plan-paths.ts";
 
 // The engine, the backlog's rules and the snapshot were written apart, each against the same shapes.
 // These tests put the real ones together, in memory only, with no cast anywhere.
@@ -18,7 +19,7 @@ describe("the backlog store's parts fit", () => {
     const command: Command = { kind: "priority-set", subject: { kind: "story", id: "tidy-up" }, value: 2 };
     const result = store.apply(command, "ui");
     assert.ok(result.ok, result.ok ? "" : result.refusal);
-    assert.deepEqual(store.story("tidy-up")?.priority, { value: 2, by: "ui", at: NOW.toISOString() });
+    assert.deepEqual(store.story(storyId("tidy-up"))?.priority, { value: 2, by: "ui", at: NOW.toISOString() });
     assert.deepEqual(store.events(), [{ seq: 1, at: NOW.toISOString(), by: "ui", subject: command.subject, command }]);
     assert.deepEqual(store.events(), [result.event]);
     store.close();

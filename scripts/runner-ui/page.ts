@@ -17,7 +17,6 @@ import {
   cloudAction,
   cloudCardAction,
   cloudRows,
-  type CloudState,
   cloudStep,
   type CloudValue,
   type CloudView,
@@ -26,143 +25,34 @@ import {
 } from "./cloud-view.ts";
 import { refreshedInputs, SETTINGS_FIELDS, settingsBody, type SettingsField, type StopButton, stopPressed, stopWhen } from "./settings-form.ts";
 import { storyMarkList, stopAfterBody, stopAfterPressed, type StoryMark } from "./story-marks.ts";
-import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, type Stop, stopText, storyCardView, unitsText } from "./stage-view.ts";
+import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
-import type { RunStep, Stage } from "../lib/story-stage.ts";
+import type { Stage } from "../lib/story-stage.ts";
 import { type LiveSession, liveHead, turnLine } from "./live-log-view.ts";
+import type {
+  BacklogItemView,
+  BacklogStoryView,
+  BacklogView,
+  Decision,
+  DoctorLine,
+  Park,
+  ReplyBody as Answer,
+  StatusBody,
+  StatusSlot,
+  StoryBody as StoryView,
+} from "../lib/runner-api.ts";
 
-// ---- The API's shapes ----
-
-/** A decision's answer: its text, whether it accepted the recommendation, and when it was given. */
-type DecisionAnswer = { text: string; accepted: boolean; at: string };
-
-/** One decision of a park: its number, its Markdown as written, its recommendation and confidence, and its answer once given. */
-type Decision = { n: number; text: string; recommendation: string | null; confidence: "high" | "medium" | "low" | null; answer?: DecisionAnswer };
-
-/** A park: when it was raised and by whom (a phase, named, or an older story's planner), its decisions, and when the last answer lifted it. */
-type Park = { at: string; by: "planner" | "phase"; phase?: string; decisions: Decision[]; lifted?: string };
+// ---- The API's shapes (scripts/lib/runner-api.ts) ----
 
 /** A slot as the page reads it: the API's slot, its park split by `statusOf` into the park and whose it is. */
-type RunnerSlot = {
-  id: string;
-  epic: string | null;
-  status: string | null;
-  step: RunStep | null;
-  phase: string | null;
-  size: number | null;
-  cap: number;
-  /** How many of its Done items its handoff lists as holding, of how many; null with no handoff. */
-  done: { hold: number; total: number } | null;
-  rest: boolean;
-  stop: Stop | null;
-  held: { by: string; paths: string[] } | null;
+type RunnerSlot = Omit<StatusSlot, "park"> & {
   /** The park the story waits on, its own or its epic's (`parkOn`); null with none. */
   park: Park | null;
   parkOn: "story" | "epic" | null;
-  /** Whether its front matter sets `"reload": true`. */
-  reload: boolean;
-  /** Whether its front matter sets `"global": true`. */
-  global: boolean;
-  /** Whether its front matter sets `"skipRetro": true`. */
-  skipRetro: boolean;
-  /** When it entered its current stage, an ISO time; null when nothing records it. */
-  since: string | null;
 };
 
-/** One of the backlog doctor's lines: a mismatch between the store and the files or git, and the command that settles it. */
-type DoctorLine = { check: string; subject: string; problem: string; fix: string; severity: "stop" | "note" };
-
-type RunnerStatus = {
-  running: boolean;
-  pid: number | null;
-  started: string | null;
-  stories: RunnerSlot[];
-  /** Each held story that waits off a slot for another to merge. */
-  held: RunnerSlot[];
-  /** Each story set down between steps with no stop recorded: no slot, hold or cloud record has it. */
-  idle: RunnerSlot[];
-  settings: Record<string, unknown> | null;
-  settingsError: string | null;
-  /** Why the runner lock is not usable, or null when it is or there is none. */
-  lockError: string | null;
-  merged: string[];
-  parallel: number;
-  stops: ({ id: string } & Stop)[];
-  canResume: boolean;
-  cloud: CloudView[];
-  /** The last load sample; `units` the unit worktrees with a process running and their memory in kB, null on an older sample. */
-  load: { at: string; line: string; overloaded: string[]; units: { running: number; kb: number } | null } | null;
-  /** The newest usage reading the server found on disk (it takes no probe), each window's used percentage; null with none. */
-  usage: { at: string; fiveHour: number | null; sevenDay: number | null } | null;
-  /** The stale-code note while the runner runs: a merge changed its code with no reload; null otherwise. */
-  staleCode: { by: string; files: string[]; line: string } | null;
-  /** The `stopAfter` story the runner saw under way, which holds new stories until the slots empty; null otherwise. */
-  stopAfterFired: string | null;
-  /** How many snapshots of the backlog's store `origin` lacks, after a backup whose push failed; null with no snapshot. */
-  backupBehind: number | null;
-  /** The shell command the launcher runs at the runner's next reload, and when it was set; null with none. */
-  reloadCommand: { command: string; setAt: string } | null;
-  /** The backlog doctor's lines, run at most once a minute; empty with none. */
-  doctor?: DoctorLine[];
-};
-
-/** A slot as the API gives it: the park it waits on is `{ on, park }`. */
-type ApiSlot = Omit<RunnerSlot, "park" | "parkOn"> & { park: { on: "story" | "epic"; park: Park } | null };
-
-/** The runner's status as the API gives it, its slots `ApiSlot`s. */
-type ApiStatus = Omit<RunnerStatus, "stories" | "held" | "idle"> & { stories: ApiSlot[]; held?: ApiSlot[]; idle?: ApiSlot[] };
-
-type BacklogStoryView = {
-  id: string;
-  status: string;
-  priority: number | null;
-  size: number | null;
-  phase: string | null;
-  rest: boolean;
-  stop: Stop | null;
-  /** The park on the story itself, null with none or once lifted; its epic's park is on the epic's item. */
-  park: Park | null;
-  ready: boolean;
-  blocks: string[];
-  spent: { usd: number; unpriced: number };
-  /** Whether the story is marked cloud-safe, so the cloud launch may take it. */
-  cloudSafe: boolean;
-  /** Whether the story is marked to reload the runner after it merges. */
-  reload: boolean;
-  /** Whether the story is marked to run alone, only while `parallel` is 1. */
-  global: boolean;
-  /** Whether the story is marked to skip its retro and optimize. */
-  skipRetro: boolean;
-  /** Ready but for its priority or its epic's, so the cloud launch may take it. */
-  cloudReady: boolean;
-  /** The story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, a record that is not usable, or none. */
-  cloud: CloudState;
-  /** Why its cloud record is not usable when `cloud` is `unusable`; else null. */
-  cloudError: string | null;
-  /** The slot check's reason a cloud launch would hold on now, or null when it would fire at once. */
-  cloudBlock: string | null;
-};
-
-type BacklogItemView = {
-  kind: "epic" | "story";
-  name: string;
-  priority: number | null;
-  standing: boolean;
-  /** A standing epic's refill view: its open refill's id, why a new refill is refused, and its last refill's outcome; null for any other item. */
-  refill: { open: string | null; refusal: string | null; last: { at: string; written: number; auto: number } | null } | null;
-  notReady: boolean;
-  /** An epic's park while it stands, null with none and for a lone story. */
-  park: Park | null;
-  /** An epic's spend over every story of the epic, done ones included; null for a lone story. */
-  spent: { usd: number; unpriced: number } | null;
-  stories: BacklogStoryView[];
-};
-
-type BacklogView = { items: BacklogItemView[]; opportunities: string[] };
-
-type Answer = { ok: boolean; message: string };
-
-type StoryView = { path: string; front: Record<string, unknown>; body: string };
+/** The runner's status as the page reads it, its slots `RunnerSlot`s. */
+type RunnerStatus = Omit<StatusBody, "stories" | "held" | "idle"> & { stories: RunnerSlot[]; held: RunnerSlot[]; idle: RunnerSlot[] };
 
 const STATUS_MS = 3000;
 const BACKLOG_MS = 15000;
@@ -376,7 +266,7 @@ function renderStatus(status: RunnerStatus): void {
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));
   const merged = status.merged.length === 0 ? el("span", "muted", "none this run") : status.merged.join(", ");
-  statusBox.replaceChildren(head, ...doctorBlock(status.doctor ?? []), cards, fields([["merged", merged]]));
+  statusBox.replaceChildren(head, ...doctorBlock(status.doctor), cards, fields([["merged", merged]]));
 }
 
 /**
@@ -397,8 +287,8 @@ function doctorBlock(lines: readonly DoctorLine[]): HTMLElement[] {
 function statusStopNotes(status: RunnerStatus, key: keyof StopKeys): string[] {
   const settings = status.settings;
   const keys: StopKeys = {
-    stopAt: key === "stopAt" && typeof settings?.stopAt === "string" ? settings.stopAt : null,
-    stopAfter: key === "stopAfter" && typeof settings?.stopAfter === "string" ? settings.stopAfter : null,
+    stopAt: key === "stopAt" && typeof settings?.["stopAt"] === "string" ? settings["stopAt"] : null,
+    stopAfter: key === "stopAfter" && typeof settings?.["stopAfter"] === "string" ? settings["stopAfter"] : null,
   };
   const now = new Date();
   const underWay = status.stories.map((slot) => slot.id);
@@ -432,7 +322,7 @@ function unitsEntry(load: RunnerStatus["load"]): HTMLElement {
 function usageEntry(usage: RunnerStatus["usage"], settings: RunnerStatus["settings"]): Child[] {
   if (usage === null) return [el("span", "muted", "no reading")];
   const pct = (n: number | null): string => (n === null ? "–" : `${n}%`);
-  const ceiling = typeof settings?.ceiling === "number" ? settings.ceiling : null;
+  const ceiling = typeof settings?.["ceiling"] === "number" ? settings["ceiling"] : null;
   const high = usage.sevenDay !== null && ceiling !== null && usage.sevenDay >= ceiling;
   const seven = el("span", high ? "warn" : undefined, `7d ${pct(usage.sevenDay)}`);
   if (high) seven.title = `At or past the ceiling, ${ceiling}%`;
@@ -556,23 +446,23 @@ function runningKey(status: RunnerStatus | null): string | null {
 }
 
 /** The status as the page reads it: each slot's park split into the park and whose it is (`parkOn`). */
-function statusOf(api: ApiStatus): RunnerStatus {
-  const slot = ({ park, ...rest }: ApiSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
-  return { ...api, stories: api.stories.map(slot), held: (api.held ?? []).map(slot), idle: (api.idle ?? []).map(slot) };
+function statusOf(api: StatusBody): RunnerStatus {
+  const slot = ({ park, ...rest }: StatusSlot): RunnerSlot => ({ ...rest, park: park?.park ?? null, parkOn: park?.on ?? null });
+  return { ...api, stories: api.stories.map(slot), held: api.held.map(slot), idle: api.idle.map(slot) };
 }
 
 async function pollStatus(): Promise<void> {
-  const api = await getJson<ApiStatus>("/api/status");
+  const api = await getJson<StatusBody>("/api/status");
   if (!api) return;
   const status = statusOf(api);
   const runningBefore = runningKey(lastStatus);
-  const markBefore = lastStatus?.settings?.stopAfter ?? null;
+  const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
   lastStatus = status;
   renderStatus(status);
   renderControls(status);
   // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
   // So does its Stop after buttons' pressed state, from the settings.
-  const markMoved = (status.settings?.stopAfter ?? null) !== markBefore;
+  const markMoved = (status.settings?.["stopAfter"] ?? null) !== markBefore;
   if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
 }
 
@@ -1224,17 +1114,17 @@ function renderControls(status: RunnerStatus): void {
   renderReloadCommand(status.reloadCommand);
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
-  for (const button of stopButtons) press(button, stopPressed(button.dataset.stop as StopButton, status.running, status.settings, status.stories.length));
-  press(reloadButton, status.running && status.settings?.reload === true);
+  for (const button of stopButtons) press(button, stopPressed(button.dataset["stop"] as StopButton, status.running, status.settings, status.stories.length));
+  press(reloadButton, status.running && status.settings?.["reload"] === true);
   // The `stopAfter` mark, `stop after <id> (waiting)` or `stopping after <id>`: a press clears it.
-  const stopAfter = typeof status.settings?.stopAfter === "string" ? status.settings.stopAfter : null;
+  const stopAfter = typeof status.settings?.["stopAfter"] === "string" ? status.settings["stopAfter"] : null;
   const [note] = statusStopNotes(status, "stopAfter");
   stopAfterMark.hidden = stopAfter === null || note === undefined;
   stopAfterMark.textContent = note ?? "";
-  stopAfterMark.dataset.story = stopAfter ?? "";
+  stopAfterMark.dataset["story"] = stopAfter ?? "";
   stopAfterMark.title = stopAfter === null ? "" : `Press to clear the stop after ${stopAfter}, so new stories start again`;
   // Beside the time picker, the day and time its `stopAt` resolved to; empty while unset.
-  const stopAt = status.settings?.stopAt;
+  const stopAt = status.settings?.["stopAt"];
   stopAtShown.textContent = typeof stopAt === "string" ? stopAtLabel(stopAt, new Date()) : "";
   for (const [field, state] of refreshedInputs(status.settings, new Set([...typing, ...pending]))) {
     const input = settingsInputs[field];
@@ -1277,7 +1167,7 @@ form.addEventListener("submit", (event) => event.preventDefault());
 for (const button of stopButtons) {
   button.addEventListener("click", () => {
     const pressed = button.getAttribute("aria-pressed") === "true";
-    void post("stop", { when: stopWhen(button.dataset.stop as StopButton, pressed) });
+    void post("stop", { when: stopWhen(button.dataset["stop"] as StopButton, pressed) });
   });
 }
 
@@ -1311,7 +1201,7 @@ commandForm.addEventListener("submit", (event) => {
 commandClear.addEventListener("click", () => void post("reload-command", { command: null }));
 
 stopAfterMark.addEventListener("click", () => {
-  const id = stopAfterMark.dataset.story;
+  const id = stopAfterMark.dataset["story"];
   if (id) void post("stop-after", stopAfterBody(id, true));
 });
 
@@ -1337,7 +1227,7 @@ function renderLive(sessions: LiveSession[]): void {
   const kept = new Map<string, number | null>();
   for (const list of liveBox.querySelectorAll<HTMLOListElement>("ol[data-story]")) {
     const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
-    kept.set(list.dataset.story!, atBottom ? null : list.scrollTop);
+    kept.set(list.dataset["story"]!, atBottom ? null : list.scrollTop);
   }
   liveBox.replaceChildren();
   if (sessions.length === 0) {
@@ -1354,7 +1244,7 @@ function renderLive(sessions: LiveSession[]): void {
     head.title = s.session ? `session ${s.session}` : "";
     const list = document.createElement("ol");
     list.className = "live-turns";
-    list.dataset.story = s.id;
+    list.dataset["story"] = s.id;
     for (const turn of s.turns) {
       const item = document.createElement("li");
       item.className = turn.error ? `${turn.kind} error` : turn.kind;

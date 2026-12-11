@@ -8,10 +8,11 @@ import path from "node:path";
 import type { StoryState } from "./backlog.ts";
 import { stateOf } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
-import { runStateDir, storyFile, storyStateFile } from "./plan-paths.ts";
+import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { analyse, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
 import { history, windowDeltas, type Reading, type WindowDelta } from "./usage-window-deltas.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /** One line of `full-runs.jsonl`, the old name of `RunLine`. */
 export type FullRunLine = RunLine;
@@ -77,7 +78,7 @@ export function checkoutRoot(cwd = process.cwd()): string {
  * transcripts: the main checkout's slug and every folder whose name starts with it (run and unit worktrees). Main first.
  */
 export function repoProjectDirs(mainRoot: string, projects?: string): string[] {
-  const root = projects ?? process.env.TOKEN_REPORT_PROJECTS ?? path.join(os.homedir(), ".claude", "projects");
+  const root = projects ?? process.env["TOKEN_REPORT_PROJECTS"] ?? path.join(os.homedir(), ".claude", "projects");
   const slug = mainRoot.replace(/[^A-Za-z0-9]/g, "-");
   let names: string[];
   try {
@@ -105,9 +106,9 @@ function runLines(file: string, id: string): RunLine[] {
  * store to read (it cannot be opened, or the record cannot be read), the story's state file while one exists. With
  * neither a store nor a state file it throws what the store threw, one line that says why there is none.
  */
-function storyState(mainRoot: string, id: string): StoryState {
+function storyState(mainRoot: Checkout, id: string): StoryState {
   try {
-    return stateOf(mainRoot, id);
+    return stateOf(mainRoot, storyId(id));
   } catch (e) {
     const stateFile = storyStateFile(mainRoot, id);
     if (fs.existsSync(stateFile)) return JSON.parse(fs.readFileSync(stateFile, "utf8")) as StoryState;
@@ -123,7 +124,7 @@ function storyState(mainRoot: string, id: string): StoryState {
  * pack sees the phases the fold has not yet carried to main. A session with no transcript is listed in `missing`.
  * Throws when the story does not exist, and when its state can be read from nowhere.
  */
-export function resolveStory(mainRoot: string, id: string, projects?: string, checkout?: string): StoryRun {
+export function resolveStory(mainRoot: Checkout, id: string, projects?: string, checkout?: string): StoryRun {
   const file = storyFile(mainRoot, id);
   if (!fs.existsSync(file)) throw new Error(`token-report: no story ${id} in ${mainRoot}`);
   // Only the epic is wanted of the story file, so its frontmatter is read here.

@@ -3,11 +3,11 @@
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  * A phase owner's prompt is `conduct.ts`'s (`buildPrompt`).
  */
-import { STORIES_DIR } from "./plan-paths.ts";
+import { runBranch, STORIES_DIR } from "./plan-paths.ts";
 
 export function mergerPrompt(id: string, cwd: string, result: string): string {
   return [
-    `Rebase the branch \`run/${id}\` onto \`main\` in the run worktree \`${cwd}\`, which a plain \`git rebase main\` could not do without conflicts.`,
+    `Rebase the branch \`${runBranch(id)}\` onto \`main\` in the run worktree \`${cwd}\`, which a plain \`git rebase main\` could not do without conflicts.`,
     `Write your result to \`${result}\` as your last act.`,
   ].join("\n\n");
 }

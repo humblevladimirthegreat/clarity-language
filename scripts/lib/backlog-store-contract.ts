@@ -5,6 +5,8 @@ import type { Command } from "./backlog-commands.ts";
 import { type EpicRecord, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import type { Store, StoreEvent, Subject } from "./backlog-store.ts";
 import type { Life } from "./run-queue-life.ts";
+import { phaseName, epicFile, storyId } from "./plan-paths.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 // What any store of the backlog must do, as cases that go through real commands and the `Store` interface only.
 // A test file calls `storeContract` once for each implementation it has.
@@ -19,8 +21,8 @@ export type MakeBacklogStore = (now: () => Date) => BacklogStore;
 const START = Date.parse("2026-12-07T10:00:00.000Z");
 const MINUTE = 60_000;
 
-const story = (id: string): Subject => ({ kind: "story", id });
-const epic = (file: string): Subject => ({ kind: "epic", id: file });
+const story = (id: string): Subject => ({ kind: "story", id: storyId(id) });
+const epic = (file: string): Subject => ({ kind: "epic", id: epicFile(file) });
 
 /** A record that holds `life` and nothing else, made at `created`. */
 const record = (life: Life, created: string, more: Partial<StoryRecord> = {}): StoryRecord => ({ life, priority: null, skipRetro: false, created, staged: {}, ...more });
@@ -69,10 +71,10 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
 
     it("walks a story from no record to done, one event per command, two for a phase", () => {
       const at = "2026-12-10T12:00:00.000Z";
-      const spent1 = { step: "phase 1", points: 1.5, before: { used: 10, resets_at: at }, after: { used: 11.5, resets_at: at }, usd: 2, model: "opus", exit: 0 };
+      const spent1 = { step: phaseStep(phaseName("1")), points: 1.5, before: { used: 10, resets_at: at }, after: { used: 11.5, resets_at: at }, usd: 2, model: "opus", exit: 0 };
       // An entry as the runner wrote it before it kept readings: points alone, null when unmeasured.
-      const spent2 = { step: "phase 2", points: null, usd: 1, model: "opus" };
-      const cost1 = { phase: "1", units: 3, delta: 1.5, usd: 2, model: "opus" };
+      const spent2 = { step: phaseStep(phaseName("2")), points: null, usd: 1, model: "opus" };
+      const cost1 = { phase: phaseName("1"), units: 3, delta: 1.5, usd: 2, model: "opus" };
       const sent: Command[] = [];
       let created = "";
       /** Sends `command` and checks the one record the store then holds. */
@@ -82,25 +84,25 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
         created ||= event.at;
         assert.deepEqual(event.subject, story("s"));
         assert.deepEqual(store.all(), { stories: { s: record(life, created) }, epics: {} }, `after ${command.kind}`);
-        assert.deepEqual(store.story("s"), record(life, created));
+        assert.deepEqual(store.story(storyId("s")), record(life, created));
       };
 
       assert.deepEqual(store.all(), { stories: {}, epics: {} });
       assert.deepEqual(store.events(), []);
-      step({ kind: "planned", id: "s", phases: ["1", "2"], small: false }, { status: "planned", phases: ["1", "2"], phase: "1", rest: false });
-      step({ kind: "run-started", id: "s" }, { status: "running", phases: ["1", "2"], phase: "1", rest: false, finished: [] });
+      step({ kind: "planned", id: "s", phases: [phaseName("1"), phaseName("2")], small: false }, { status: "planned", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false });
+      step({ kind: "run-started", id: "s" }, { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: false, finished: [] });
 
       const beforePhase = store.events().length;
-      step({ kind: "phase-started", id: "s", session: "sess-1" }, { status: "running", phases: ["1", "2"], phase: "1", rest: true, finished: [], sessions: ["sess-1"] });
+      step({ kind: "phase-started", id: "s", session: "sess-1" }, { status: "running", phases: [phaseName("1"), phaseName("2")], phase: phaseName("1"), rest: true, finished: [], sessions: ["sess-1"] });
       // The record gives each entry an id by its writer and its place among that writer's; the command sent has none.
-      const afterOne = { phases: ["1", "2"], finished: ["1"], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
-      step({ kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: "1", next: "2" }, { status: "running", ...afterOne, phase: "2", rest: false });
+      const afterOne = { phases: [phaseName("1"), phaseName("2")], finished: [phaseName("1")], sessions: ["sess-1"], spent: [{ ...spent1, id: "runner-1" }], costs: [cost1] };
+      step({ kind: "phase-ended", id: "s", spent: spent1, cost: cost1, finished: phaseName("1"), next: phaseName("2") }, { status: "running", ...afterOne, phase: phaseName("2"), rest: false });
       assert.deepEqual(store.events().slice(beforePhase).map((e) => e.command.kind), ["phase-started", "phase-ended"], "one phase is exactly two events");
 
-      step({ kind: "phase-started", id: "s" }, { status: "running", ...afterOne, phase: "2", rest: true });
-      const history = { ...afterOne, finished: ["1", "2"], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
-      step({ kind: "phase-ended", id: "s", spent: spent2, finished: "2", next: "2" }, { status: "running", ...history, phase: "2", rest: false });
-      step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: "2", rest: false });
+      step({ kind: "phase-started", id: "s" }, { status: "running", ...afterOne, phase: phaseName("2"), rest: true });
+      const history = { ...afterOne, finished: [phaseName("1"), phaseName("2")], spent: [{ ...spent1, id: "runner-1" }, { ...spent2, id: "runner-2" }] };
+      step({ kind: "phase-ended", id: "s", spent: spent2, finished: phaseName("2"), next: phaseName("2") }, { status: "running", ...history, phase: phaseName("2"), rest: false });
+      step({ kind: "finishing", id: "s" }, { status: "finishing", ...history, phase: phaseName("2"), rest: false });
       step({ kind: "done", id: "s" }, { status: "done", ...history });
 
       assert.equal(sent.length, 8);
@@ -109,7 +111,7 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
     });
 
     it("leaves the records and the events as they were when a command is refused", () => {
-      land({ kind: "planned", id: "s", phases: ["1"], small: true });
+      land({ kind: "planned", id: "s", phases: [phaseName("1")], small: true });
       land({ kind: "priority-set", subject: story("s"), value: 2 }, "user");
       land({ kind: "priority-set", subject: epic("big.md"), value: 1.5 }, "ui");
       assert.equal(store.events().length, 3);
@@ -117,39 +119,39 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       assert.equal(refusal({ kind: "done", id: "s" }), "story s: done refused: s is planned, not finishing");
       assert.equal(refusal({ kind: "phase-started", id: "s" }), "story s: phase-started refused: s is planned, not running");
       assert.equal(refusal({ kind: "run-started", id: "t" }), "story t: run-started refused: t is todo, not planned");
-      assert.equal(store.story("t"), null, "a refused command makes no record");
+      assert.equal(store.story(storyId("t")), null, "a refused command makes no record");
       assert.match(refusal({ kind: "run-started", id: "s" }, "planner"), /^story s: run-started refused: by "planner" is not one of /);
       assert.equal(store.events().length, 3);
 
       // The store still takes the command the status allows.
       land({ kind: "run-started", id: "s" });
-      assert.equal(store.story("s")?.life.status, "running");
+      assert.equal(store.story(storyId("s"))?.life.status, "running");
     });
 
     it("refuses a command that would close a loop of holds", () => {
-      for (const id of ["a", "b", "c"]) land({ kind: "planned", id, phases: ["1"], small: false });
+      for (const id of ["a", "b", "c"]) land({ kind: "planned", id, phases: [phaseName("1")], small: false });
       land({ kind: "held", id: "a", for: "b", paths: ["x.ts"], why: "footprint" });
       land({ kind: "held", id: "b", for: "c", paths: ["x.ts"], why: "footprint" });
       assert.equal(refusal({ kind: "held", id: "c", for: "a", paths: ["y.ts"], why: "overlaps" }), "story c: held refused: a loop of holds: a waits for b waits for c waits for a");
-      const planned: Life = { status: "planned", phases: ["1"], phase: "1", rest: false };
-      assert.deepEqual(store.story("c")?.life, planned);
+      const planned: Life = { status: "planned", phases: [phaseName("1")], phase: phaseName("1"), rest: false };
+      assert.deepEqual(store.story(storyId("c"))?.life, planned);
 
       // The same hold for a story outside the chain closes no loop.
       const held = land({ kind: "held", id: "c", for: "d", paths: ["y.ts"], why: "overlaps" });
-      assert.deepEqual(store.story("c")?.life, { ...planned, held: { by: "d", paths: ["y.ts"], why: "overlaps", at: held.at.slice(0, 10) } });
+      assert.deepEqual(store.story(storyId("c"))?.life, { ...planned, held: { by: "d", paths: ["y.ts"], why: "overlaps", at: held.at.slice(0, 10) } });
     });
 
     it("refuses a command that would give two open stories one `takenUp`", () => {
       const stamp = "2026-12-01T08:00:00.000Z";
       const other = "2026-12-01T08:00:01.000Z";
-      land({ kind: "planned", id: "a", phases: ["1"], small: false });
+      land({ kind: "planned", id: "a", phases: [phaseName("1")], small: false });
       land({ kind: "taken-up", id: "a", at: stamp });
       assert.equal(refusal({ kind: "taken-up", id: "b", at: stamp }), `story b: taken-up refused: takenUp ${stamp} is shared by a, b`);
-      assert.equal(store.story("b"), null);
+      assert.equal(store.story(storyId("b")), null);
 
       land({ kind: "taken-up", id: "b", at: other });
-      assert.equal(store.story("a")?.life.takenUp, stamp);
-      assert.equal(store.story("b")?.life.takenUp, other);
+      assert.equal(store.story(storyId("a"))?.life.takenUp, stamp);
+      assert.equal(store.story(storyId("b"))?.life.takenUp, other);
     });
 
     it("reads a priority back with its writer, for each of the seven, on a story and on an epic", () => {
@@ -157,39 +159,39 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       for (const [i, by] of WHOS.entries()) {
         const onStory = land({ kind: "priority-set", subject: story("s"), value: i + 1 }, by);
         const onEpic = land({ kind: "priority-set", subject: epic("big.md"), value: i + 0.5 }, by);
-        assert.deepEqual(store.story("s")?.priority, { value: i + 1, by, at: onStory.at });
-        assert.deepEqual(store.epic("big.md")?.priority, { value: i + 0.5, by, at: onEpic.at });
-        assert.deepEqual(store.all().stories.s?.priority, store.story("s")?.priority);
-        assert.deepEqual(store.all().epics["big.md"]?.priority, store.epic("big.md")?.priority);
+        assert.deepEqual(store.story(storyId("s"))?.priority, { value: i + 1, by, at: onStory.at });
+        assert.deepEqual(store.epic(epicFile("big.md"))?.priority, { value: i + 0.5, by, at: onEpic.at });
+        assert.deepEqual(store.all().stories[storyId("s")]?.priority, store.story(storyId("s"))?.priority);
+        assert.deepEqual(store.all().epics[epicFile("big.md")]?.priority, store.epic(epicFile("big.md"))?.priority);
         assert.deepEqual([onStory.by, onStory.subject, onEpic.by, onEpic.subject], [by, story("s"), by, epic("big.md")]);
       }
       assert.deepEqual(store.events(story("s")).map((e) => e.by), [...WHOS], "each event names its writer");
       assert.deepEqual(store.events(epic("big.md")).map((e) => e.by), [...WHOS]);
 
       const cleared = land({ kind: "priority-set", subject: story("s"), value: null }, "user");
-      assert.equal(store.story("s")?.priority, null);
+      assert.equal(store.story(storyId("s"))?.priority, null);
       assert.equal(cleared.by, "user");
     });
 
     it("makes a record at the first write to a story or an epic that has none", () => {
-      assert.equal(store.story("new"), null);
-      assert.equal(store.epic("new.md"), null);
+      assert.equal(store.story(storyId("new")), null);
+      assert.equal(store.epic(epicFile("new.md")), null);
 
       const first = land({ kind: "skip-retro-set", id: "new", on: true }, "ui");
-      assert.deepEqual(store.story("new"), record({ status: "todo" }, first.at, { skipRetro: true }));
+      assert.deepEqual(store.story(storyId("new")), record({ status: "todo" }, first.at, { skipRetro: true }));
       const second = land({ kind: "stopped", id: "new", reason: "a decision is open" }, "watcher");
       assert.notEqual(second.at, first.at);
-      assert.deepEqual(store.story("new"), record({ status: "todo", stops: 1, stop: { reason: "a decision is open", at: second.at } }, first.at, { skipRetro: true }), "`created` stays the first write's time");
+      assert.deepEqual(store.story(storyId("new")), record({ status: "todo", stops: 1, stop: { reason: "a decision is open", at: second.at } }, first.at, { skipRetro: true }), "`created` stays the first write's time");
 
       const onEpic = land({ kind: "priority-set", subject: epic("new.md"), value: 3 }, "agent");
-      assert.deepEqual(store.epic("new.md"), { priority: { value: 3, by: "agent", at: onEpic.at }, created: onEpic.at });
+      assert.deepEqual(store.epic(epicFile("new.md")), { priority: { value: 3, by: "agent", at: onEpic.at }, created: onEpic.at });
       assert.deepEqual(Object.keys(store.all().stories), ["new"]);
       assert.deepEqual(Object.keys(store.all().epics), ["new.md"]);
     });
 
     it("lists one story's or one epic's commands in order with `events(of)`", () => {
       const a: Command[] = [
-        { kind: "planned", id: "a", phases: ["1"], small: false },
+        { kind: "planned", id: "a", phases: [phaseName("1")], small: false },
         { kind: "run-started", id: "a" },
         { kind: "phase-started", id: "a" },
       ];

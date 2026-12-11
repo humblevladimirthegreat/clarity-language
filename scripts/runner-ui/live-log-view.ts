@@ -1,14 +1,13 @@
 /**
- * The runner UI page's live log helpers, with no DOM: the shapes `/api/live` answers (scripts/lib/live-log.ts) and the
+ * The runner UI page's live log helpers, with no DOM: the shapes `/api/live` answers (scripts/lib/runner-api.ts) and the
  * text of a session's head and of each turn. `page.ts` draws what these return, polling `/api/live` only while the
  * **Live log** part is open; the tests import this module directly.
  */
 
-/** One turn of a session, as `/api/live` gives it. */
-export type LiveTurn = { at: string | null; kind: "text" | "tool" | "result"; text: string; error?: boolean };
+import type { LiveSession, LiveTurn } from "../lib/runner-api.ts";
 
-/** A slot's live session, as `/api/live` gives it. */
-export type LiveSession = { id: string; role: string | null; phase: string | null; session: string | null; start: string | null; turns: LiveTurn[]; note: string | null };
+/** A slot's live session and one of its turns, as `/api/live` gives them: the API's (scripts/lib/runner-api.ts). */
+export type { LiveSession, LiveTurn };
 
 /** The mark a turn's line starts with, by kind. */
 const MARK: Record<LiveTurn["kind"], string> = { text: "›", tool: "⚙", result: "↳" };

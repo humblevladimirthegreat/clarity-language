@@ -92,9 +92,9 @@ describe("run stats", () => {
     assert.equal(l.missing, 5);
     close(l.dollars, 12);
     assert.deepEqual(Object.keys(l.byKind), ["code", "docs", "tests"]);
-    assert.equal(l.byKind.code!.addedExMoved, 80);
-    close(l.byKind.code!.perDollar, 100 / 12);
-    close(l.byKind.code!.perDollarExMoved, 80 / 12);
+    assert.equal(l.byKind["code"]!.addedExMoved, 80);
+    close(l.byKind["code"]!.perDollar, 100 / 12);
+    close(l.byKind["code"]!.perDollarExMoved, 80 / 12);
     assert.equal(l.total.added, 160);
     close(l.total.perDollar, 160 / 12);
     close(l.total.perDollarExMoved, 140 / 12);
@@ -116,7 +116,7 @@ describe("run stats", () => {
   });
 
   it("reads an old line's points and forecast and a new line's readings and forecast alike", () => {
-    const usage = { five_hour: null, seven_day: w(13) } as unknown as NonNullable<RunLine["usage"]>;
+    const usage = { five_hour: null, seven_day: w(13) };
     const fresh = line(1000, 3000, { ...A, role: "phase", phase: "P1", step: "phase P1", cost_usd: 10, usage_start: { five_hour: null, seven_day: w(10) }, usage, forecast_calculated_points: 4 });
     const old = lines[1]!;
     assert.equal(linePoints(fresh), linePoints(old));

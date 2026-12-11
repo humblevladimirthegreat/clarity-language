@@ -16,6 +16,8 @@ import { RunError } from "./run-queue-life.ts";
 import { clearOwedReloads, OWN_STORE_VERSION, owedReload, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { endOnVersionClash, runOf, sendCommand, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
 import { addLone, putStory, storyOf, world } from "./run-queue-world.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { storyId } from "./plan-paths.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
 function versionError(stored: number, expected: number): Error {
@@ -90,7 +92,7 @@ describe("a store at another version", () => {
     const { phase } = w.deps;
     w.deps.phase = async (...args) => {
       const run = await phase(...args);
-      before = { writes: writes.count, commits: w.commits.length, alpha: JSON.stringify(inner.story("alpha")) };
+      before = { writes: writes.count, commits: w.commits.length, alpha: JSON.stringify(inner.story(storyId("alpha"))) };
       return run;
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), STORE_VERSION_EXIT);
@@ -100,15 +102,15 @@ describe("a store at another version", () => {
       ["run-queue: the backlog's store is at version 3 and this runner's code is at version 2: the run ends here, with no stop recorded"],
     );
     assert.equal(writes.count, before.writes, "no command reaches the store after the clash");
-    assert.equal(JSON.stringify(inner.story("alpha")), before.alpha, "alpha's record is as the phase left it: no stop, no cost");
-    assert.equal(inner.story("alpha")?.life.status, "running");
+    assert.equal(JSON.stringify(inner.story(storyId("alpha"))), before.alpha, "alpha's record is as the phase left it: no stop, no cost");
+    assert.equal(inner.story(storyId("alpha"))?.life.status, "running");
     assert.equal(w.commits.length, before.commits, "and nothing is committed for it");
   });
 });
 
 /** The reload story `id`'s record owes, if any. */
 function owedOf(root: string, id: string): { why: string; at: string } | undefined {
-  const life = storeFor(root).story(id)?.life;
+  const life = storeFor(root).story(storyId(id))?.life;
   return life?.status === "finishing" || life?.status === "done" ? life.reloadOwed : undefined;
 }
 
@@ -179,7 +181,7 @@ describe("a merge that raises the store's version", () => {
     assert.equal(owedOf(w.root, "three"), undefined, "an equal version owes no reload");
 
     // The reloaded child's side: its code speaks the raised version, and the clone's store is still at the old one.
-    const root = mkdtempSync(join(tmpdir(), "run-queue-version-"));
+    const root = tempCheckout("run-queue-version-");
     try {
       const sh = (...args: string[]): string => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" }).trim();
       sh("init", "-q", "-b", "main");

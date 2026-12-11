@@ -127,7 +127,7 @@ describe("scopedJobs", () => {
     assert.deepEqual(ageben!.args, ["scripts/lint-ageben-docs.ts", "docs/grammar/a.md"]);
     assert.equal(test!.label, "test");
     assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
-    assert.equal(test!.env?.TEST_SHARDS, "1");
+    assert.equal(test!.env?.["TEST_SHARDS"], "1");
   });
 
   it("pads spoiler blanks on the changed pages first", () => {

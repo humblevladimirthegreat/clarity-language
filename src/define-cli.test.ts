@@ -84,7 +84,7 @@ describe("defineCli help", () => {
     assert.equal(code, 0);
     const spec = JSON.parse(out) as { flags: Record<string, { type: string; checked?: boolean }>; exits: Record<string, string[]> };
     assert.deepEqual(Object.keys(spec.flags), ["since", "history", "pack", "out"]);
-    assert.equal(spec.flags.since!.checked, true);
+    assert.equal(spec.flags["since"]!.checked, true);
     assert.deepEqual(spec.exits["1"], ["no samples in the window", "no main checkout"]);
     assert.ok(spec.exits["2"]);
     assert.deepEqual(specJson(DEMO), spec);
@@ -318,7 +318,7 @@ describe("defineCli in a real process", () => {
       `const { flags } = cli.parse(process.argv.slice(2));\n` +
       `console.log("ran " + (flags.n ?? "-"));\n`,
   );
-  const node = (...args: string[]) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8", env: { PATH: process.env.PATH ?? "" } });
+  const node = (...args: string[]) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "" } });
 
   it("a .mjs script imports it; --help exits 0 before the script's next line runs", () => {
     const help = node("--help");

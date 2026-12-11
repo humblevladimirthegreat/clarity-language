@@ -1,0 +1,330 @@
+/**
+ * The runner UI's JSON API (scripts/runner-ui.ts serves it, scripts/runner-ui/page.ts codes against it): a zod schema
+ * for each GET body the page reads and for each write's body, `POST /api/control/<action>`. No Node import, so the
+ * page's own compile (`tsc -p scripts/runner-ui`) takes it: the server types each body it answers as this module's
+ * type, and the page reads this module's types, so a field renamed on one side fails the compile of the other.
+ *
+ * A GET body's schema states what the page reads; the server may send more (its producers' own types are wider), and
+ * a parse keeps only what the schema names. A write's schema checks its body before the server acts on it: the first
+ * issue's message is the 400's, each field's own words.
+ */
+import { z } from "zod";
+
+import { END_STEPS, RUN_STEPS } from "./story-stage.ts";
+
+// ---- Shared parts ----
+
+/** A story's stop: why a step failed. */
+export const stopSchema = z.object({ reason: z.string() });
+export type Stop = z.infer<typeof stopSchema>;
+
+/** A decision's answer: its text, whether it accepted the recommendation, and when it was given. */
+export const decisionAnswerSchema = z.object({ text: z.string(), accepted: z.boolean(), at: z.string() });
+export type DecisionAnswer = z.infer<typeof decisionAnswerSchema>;
+
+/** One decision of a park: its number, its Markdown as written, its recommendation and confidence, and its answer once given. */
+export const decisionSchema = z.object({
+  n: z.number(),
+  text: z.string(),
+  recommendation: z.string().nullable(),
+  confidence: z.enum(["high", "medium", "low"]).nullable(),
+  answer: decisionAnswerSchema.optional(),
+});
+export type Decision = z.infer<typeof decisionSchema>;
+
+/** A park: when it was raised and by whom (a phase, named, or an older story's planner), its decisions, and when the last answer lifted it. */
+export const parkSchema = z.object({
+  at: z.string(),
+  by: z.enum(["planner", "phase"]),
+  phase: z.string().optional(),
+  decisions: z.array(decisionSchema),
+  lifted: z.string().optional(),
+});
+export type Park = z.infer<typeof parkSchema>;
+
+/** A dollar spend, and how many steps were recorded with no cost. */
+export const spentSchema = z.object({ usd: z.number(), unpriced: z.number() });
+
+// ---- GET /api/status ----
+
+/**
+ * A story in the cloud, with whether its watcher is alive; `seen` is what the watcher last read from its branch
+ * (`step` is the end step a `finishing` story goes on at). A held record (`held` set) has not fired yet: `session`,
+ * `url` and `fired` are null until its watcher fires it. `park` is the story's park in the store, when the record
+ * carries it.
+ */
+export const cloudViewSchema = z.object({
+  id: z.string(),
+  session: z.string().nullable(),
+  url: z.string().nullable(),
+  fired: z.string().nullable(),
+  watcher: z.number().nullable(),
+  watching: z.boolean(),
+  seen: z
+    .object({ tip: z.string(), status: z.string(), phase: z.string().nullable(), stop: z.string().nullable(), step: z.enum(END_STEPS).nullable().optional(), at: z.string() })
+    .optional(),
+  stop: z.string().optional(),
+  held: z.object({ by: z.array(z.string()), why: z.string(), since: z.string(), ceiling: z.number().nullable() }).optional(),
+  park: parkSchema.optional(),
+});
+export type CloudView = z.infer<typeof cloudViewSchema>;
+
+/**
+ * A story in one of the runner's slots (or held off one, or idle): `done` is how many of its Done items its handoff
+ * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
+ * null with none; `reload`, `global` and `skipRetro` its front matter's marks; `since` when it entered its current
+ * stage, an ISO time, null when nothing records it.
+ */
+export const statusSlotSchema = z.object({
+  id: z.string(),
+  epic: z.string().nullable(),
+  status: z.string().nullable(),
+  step: z.enum(RUN_STEPS).nullable(),
+  phase: z.string().nullable(),
+  size: z.number().nullable(),
+  cap: z.number(),
+  done: z.object({ hold: z.number(), total: z.number() }).nullable(),
+  rest: z.boolean(),
+  stop: stopSchema.nullable(),
+  held: z.object({ by: z.string(), paths: z.array(z.string()) }).nullable(),
+  park: z.object({ on: z.enum(["story", "epic"]), park: parkSchema }).nullable(),
+  reload: z.boolean(),
+  global: z.boolean(),
+  skipRetro: z.boolean(),
+  since: z.string().nullable(),
+});
+export type StatusSlot = z.infer<typeof statusSlotSchema>;
+
+/** One of the backlog doctor's lines: a mismatch between the store and the files or git, and the command that settles it. */
+export const doctorLineSchema = z.object({ check: z.string(), subject: z.string(), problem: z.string(), fix: z.string(), severity: z.enum(["stop", "note"]) });
+export type DoctorLine = z.infer<typeof doctorLineSchema>;
+
+/**
+ * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `held` holds each held
+ * story that waits off a slot for another to merge, `idle` each story set down between steps with no stop recorded;
+ * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
+ * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample); `usage` the
+ * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
+ * the `stopAfter` story the runner saw under way; `backupBehind` how many snapshots of the backlog's store `origin`
+ * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload.
+ */
+export const statusBodySchema = z.object({
+  running: z.boolean(),
+  pid: z.number().nullable(),
+  started: z.string().nullable(),
+  stories: z.array(statusSlotSchema),
+  held: z.array(statusSlotSchema),
+  idle: z.array(statusSlotSchema),
+  settings: z.record(z.string(), z.unknown()).nullable(),
+  settingsError: z.string().nullable(),
+  lockError: z.string().nullable(),
+  merged: z.array(z.string()),
+  parallel: z.number(),
+  stops: z.array(stopSchema.extend({ id: z.string() })),
+  canResume: z.boolean(),
+  cloud: z.array(cloudViewSchema),
+  load: z.object({ at: z.string(), line: z.string(), overloaded: z.array(z.string()), units: z.object({ running: z.number(), kb: z.number() }).nullable() }).nullable(),
+  usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
+  staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
+  stopAfterFired: z.string().nullable(),
+  backupBehind: z.number().nullable(),
+  reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
+  doctor: z.array(doctorLineSchema),
+});
+export type StatusBody = z.infer<typeof statusBodySchema>;
+
+// ---- GET /api/backlog ----
+
+/** A story's cloud run: under way, stopped on its branch, held until the slot checks let it fire, a record that is not usable, or none. */
+export const cloudStateSchema = z.enum(["running", "stopped", "held", "unusable"]).nullable();
+export type CloudState = z.infer<typeof cloudStateSchema>;
+
+/**
+ * One open story of the backlog: `park` the park on the story itself (its epic's is on the epic's item); `cloudSafe`
+ * whether the cloud launch may take it, `cloudReady` whether it is ready but for its priority or its epic's;
+ * `cloudError` why its cloud record is not usable when `cloud` is `unusable`; `cloudBlock` the slot check's reason a
+ * cloud launch would hold on now, or null when it would fire at once.
+ */
+export const backlogStorySchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  priority: z.number().nullable(),
+  size: z.number().nullable(),
+  phase: z.string().nullable(),
+  rest: z.boolean(),
+  stop: stopSchema.nullable(),
+  park: parkSchema.nullable(),
+  ready: z.boolean(),
+  blocks: z.array(z.string()),
+  spent: spentSchema,
+  cloudSafe: z.boolean(),
+  reload: z.boolean(),
+  global: z.boolean(),
+  skipRetro: z.boolean(),
+  cloudReady: z.boolean(),
+  cloud: cloudStateSchema,
+  cloudError: z.string().nullable(),
+  cloudBlock: z.string().nullable(),
+});
+export type BacklogStoryView = z.infer<typeof backlogStorySchema>;
+
+/**
+ * One top-level item, an epic or a lone story: `refill` a standing epic's refill view (its open refill's id, why a new
+ * refill is refused, its last refill's outcome), null for any other item; `park` an epic's park while it stands;
+ * `spent` an epic's spend over every story of the epic, done ones included, null for a lone story.
+ */
+export const backlogItemSchema = z.object({
+  kind: z.enum(["epic", "story"]),
+  name: z.string(),
+  priority: z.number().nullable(),
+  standing: z.boolean(),
+  refill: z.object({ open: z.string().nullable(), refusal: z.string().nullable(), last: z.object({ at: z.string(), written: z.number(), auto: z.number() }).nullable() }).nullable(),
+  notReady: z.boolean(),
+  park: parkSchema.nullable(),
+  spent: spentSchema.nullable(),
+  stories: z.array(backlogStorySchema),
+});
+export type BacklogItemView = z.infer<typeof backlogItemSchema>;
+
+/** `/api/backlog`: the open top-level items by priority, and the ledger's open opportunities. */
+export const backlogBodySchema = z.object({ items: z.array(backlogItemSchema), opportunities: z.array(z.string()) });
+export type BacklogView = z.infer<typeof backlogBodySchema>;
+
+// ---- GET /api/story, /api/live, /api/logs, /api/log ----
+
+/** `/api/story?id=ID`: the story's path, its front matter (with its record's `status`, `priority` and `skipRetro`), and its Markdown body. */
+export const storyBodySchema = z.object({ path: z.string(), front: z.record(z.string(), z.unknown()), body: z.string() });
+export type StoryBody = z.infer<typeof storyBodySchema>;
+
+/** One turn of a live session. */
+export const liveTurnSchema = z.object({ at: z.string().nullable(), kind: z.enum(["text", "tool", "result"]), text: z.string(), error: z.boolean().optional() });
+export type LiveTurn = z.infer<typeof liveTurnSchema>;
+
+/** A slot's live session: its story, role and phase, its `claude -p` session, when it started, its last turns, and a note on them. */
+export const liveSessionSchema = z.object({
+  id: z.string(),
+  role: z.string().nullable(),
+  phase: z.string().nullable(),
+  session: z.string().nullable(),
+  start: z.string().nullable(),
+  turns: z.array(liveTurnSchema),
+  note: z.string().nullable(),
+});
+export type LiveSession = z.infer<typeof liveSessionSchema>;
+
+/** `/api/live`: the live session of each story in a slot of the running runner. */
+export const liveBodySchema = z.array(liveSessionSchema);
+
+/** One log `/api/logs` lists: its name (what `/api/log` takes), kind, label, size in bytes and when it last changed. */
+export const logEntrySchema = z.object({ name: z.string(), kind: z.enum(["runner", "optimize", "cloud", "phase"]), label: z.string(), size: z.number(), mtime: z.string() });
+export type LogEntry = z.infer<typeof logEntrySchema>;
+
+/** `/api/logs`. */
+export const logsBodySchema = z.array(logEntrySchema);
+
+/** `/api/log?name=NAME&from=BYTE`: the log's text from byte `from` to its end, and its size. */
+export const logBodySchema = z.object({ text: z.string(), from: z.number(), size: z.number() });
+export type LogBody = z.infer<typeof logBodySchema>;
+
+/** Every write's answer, and every refusal's: whether it was done, and the message in the runner's own words. */
+export const replyBodySchema = z.object({ ok: z.boolean(), message: z.string() });
+export type ReplyBody = z.infer<typeof replyBodySchema>;
+
+// ---- POST /api/control/<action> ----
+
+/** A story id `/api/story` reads, or a story's or epic's name a write names: a file name, so no path can leave its folders. */
+export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
+
+/** The write routes, `POST /api/control/<action>`. */
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"] as const;
+export type Action = (typeof ACTIONS)[number];
+
+/** Whether `name` is one of the write routes. */
+export function isAction(name: string): name is Action {
+  return (ACTIONS as readonly string[]).includes(name);
+}
+
+/** A file name (`STORY_ID`), with `error` for anything else. */
+const fileName = (error: string) => z.string({ error }).regex(STORY_ID, { error });
+
+/** `true` or `false`, named `key` when it is neither. */
+const flag = (key: string) => z.boolean({ error: `${key} must be true or false` });
+
+/** When a stop takes effect: at once, after the stories under way, or none (`run-queue --stop`). */
+export const STOP_WHENS = ["now", "after-story", "clear"] as const;
+
+/** A priority write's priority: a number (`priorityProblem` checks its range), or null or absent for none. */
+const priorityField = z.number({ error: "priority must be a number, or null for none" }).nullable().optional();
+
+/** A `priority` write for one kind: the name's message names the kind. */
+const priorityOf = <K extends "story" | "epic">(kind: K) => z.object({ kind: z.literal(kind), name: fileName(`name must be a ${kind}'s file name`), priority: priorityField });
+
+/**
+ * `decide`: `{ target, n, answer }` (the user's text for decision `n`), `{ target, n, accept: true }` (its
+ * recommendation) or `{ target, all: true }` (every recommendation), as `{ target, n, answer }` with `n` `all` for the
+ * last and `answer` `{ accept: true }` or `{ text }`.
+ */
+const decideSchema = z
+  .object({
+    target: fileName("target must be a story's id or an epic's file name"),
+    n: z.unknown().optional(),
+    all: z.unknown().optional(),
+    accept: z.unknown().optional(),
+    answer: z.unknown().optional(),
+  })
+  .transform((b, ctx): { target: string; n: number | "all"; answer: { accept: true } | { text: string } } => {
+    if (b.all === true) return { target: b.target, n: "all", answer: { accept: true } };
+    if (typeof b.n !== "number") {
+      ctx.addIssue({ code: "custom", message: "n must be a decision's number, or all true" });
+      return z.NEVER;
+    }
+    if (b.accept === true) return { target: b.target, n: b.n, answer: { accept: true } };
+    if (typeof b.answer === "string") return { target: b.target, n: b.n, answer: { text: b.answer } };
+    ctx.addIssue({ code: "custom", message: "answer must be a string, or accept true" });
+    return z.NEVER;
+  });
+
+/** Each write's body schema, by action. */
+const ACTION_SCHEMAS = {
+  /**
+   * The run keys `ceiling`, `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
+   * `fableOverride` and `haltOnPark`: an absent key keeps the file's value and `null` clears it. Each is taken as
+   * given: the settings parser checks the values and names a bad one (a 409).
+   */
+  settings: z.object({
+    ceiling: z.unknown().optional(),
+    stories: z.unknown().optional(),
+    skipRetro: z.unknown().optional(),
+    stopAt: z.unknown().optional(),
+    parallel: z.unknown().optional(),
+    fableOverride: z.unknown().optional(),
+    haltOnPark: z.unknown().optional(),
+  }),
+  stop: z.object({ when: z.enum(STOP_WHENS, { error: `when must be one of ${STOP_WHENS.join(", ")}` }) }),
+  /** `on: false` takes a reload back; absent asks for one. */
+  reload: z.object({ on: flag("on").optional() }),
+  /** A string, or `null` or blank to clear it. */
+  "reload-command": z.object({ command: z.string({ error: "command must be a string, or null to clear it" }).nullable() }),
+  start: z.object({}),
+  resume: z.object({}),
+  priority: z.discriminatedUnion("kind", [priorityOf("story"), priorityOf("epic")], { error: "kind must be story or epic" }),
+  "skip-retro": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
+  "stop-after": z.object({ name: fileName("name must be a story's file name"), on: flag("on") }),
+  refill: z.object({ epic: fileName("epic must be an epic's file name") }),
+  decide: decideSchema,
+  cloud: z.object({ id: fileName("id must be a story's id"), again: flag("again").optional() }),
+  cancel: z.object({ id: fileName("id must be a story's id") }),
+} satisfies Record<Action, z.ZodType>;
+
+/** Write `A`'s body as its schema gives it. */
+export type ActionBody<A extends Action> = z.output<(typeof ACTION_SCHEMAS)[A]>;
+
+/** A write whose body parsed: its action and its body, a union the server switches on. */
+export type ActionRequest = { [A in Action]: { action: A; body: ActionBody<A> } }[Action];
+
+/** Write `action`'s body parsed by its schema, or the first issue's message, the 400's. */
+export function parseAction(action: Action, body: unknown): ActionRequest | string {
+  const parsed = ACTION_SCHEMAS[action].safeParse(body);
+  if (!parsed.success) return parsed.error.issues[0]?.message ?? `the ${action} body is not valid`;
+  return { action, body: parsed.data } as ActionRequest;
+}

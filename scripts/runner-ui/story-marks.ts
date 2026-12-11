@@ -35,7 +35,7 @@ export function storyMarkList(story: { reload: boolean; global: boolean; status:
  * settings, a missing or refused file, press nothing).
  */
 export function stopAfterPressed(id: string, settings: Record<string, unknown> | null): boolean {
-  return settings?.stopAfter === id;
+  return settings?.["stopAfter"] === id;
 }
 
 /**

@@ -12,7 +12,7 @@ import type { NewPark } from "./lib/backlog-schemas.ts";
 import { type BacklogStore, forgetStore, provideStore } from "./lib/backlog-store-for.ts";
 import { doctor } from "./lib/backlog-doctor.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./lib/backlog-store-seed.ts";
-import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import { git as realGit } from "./lib/run-queue-procs.ts";
 import { parallelRefusal, parseSettings, settingsPath, STOP_WHENS, writeSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
@@ -20,6 +20,7 @@ import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
 import { createRunnerUi, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "./lib/reload-command.ts";
 import {
   backlogWhere,
@@ -35,10 +36,12 @@ import {
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
 import { type CardSlot, epicSummary, itemReadiness, shownBlocks, stageAge, statusCell, statusCellText, stopText, storyCardView, unitsText } from "./runner-ui/stage-view.ts";
 import { globalMark, reloadMark, stopAfterBody, stopAfterPressed, storyMarkList } from "./runner-ui/story-marks.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
+import type { MainCheckout } from "./lib/checkouts.ts";
 
 type Got = { status: number; type: string; text: string };
 
-let root = "";
+let root: MainCheckout;
 let ui: Awaited<ReturnType<typeof createRunnerUi>> | null = null;
 let launches: { resume: boolean }[] = [];
 let cloudLaunches: { id: string; again: boolean }[] = [];
@@ -68,7 +71,7 @@ function put(stories: Story[], states: Record<string, StoryState> = {}, epics: R
 }
 
 async function setUp(): Promise<void> {
-  root = mkdtempSync(join(tmpdir(), "runner-ui-"));
+  root = tempCheckout("runner-ui-");
   seedRoot(root, []);
   launches = [];
   cloudLaunches = [];
@@ -115,7 +118,6 @@ async function tearDown(): Promise<void> {
     forgetStore(root);
     rmSync(root, { recursive: true, force: true });
   }
-  root = "";
 }
 
 /** git's trimmed output in the test's root, or a throw when it fails. */
@@ -177,11 +179,11 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(backlog.text), { items: [], opportunities: [] });
     const logs = await send("GET", "/api/logs");
     assert.equal(logs.status, 200);
-    assert.deepEqual(JSON.parse(logs.text), []);
+    assert.deepEqual(logsBodySchema.parse(JSON.parse(logs.text)), []);
     // No runner runs, so no slot has a live session.
     const live = await send("GET", "/api/live");
     assert.equal(live.status, 200);
-    assert.deepEqual(JSON.parse(live.text), []);
+    assert.deepEqual(liveBodySchema.parse(JSON.parse(live.text)), []);
   });
 
   it("refuses a write without its own Origin or JSON, and writes nothing", async () => {
@@ -216,19 +218,19 @@ describe("runner-ui server", () => {
   it("reads only a log the list names", async () => {
     const got = await send("GET", "/api/log?name=../../etc/passwd&from=0");
     assert.equal(got.status, 404);
-    assert.equal(JSON.parse(got.text).ok, false);
+    assert.equal(replyBodySchema.parse(JSON.parse(got.text)).ok, false);
   });
 
   it("reads a story by id, and only a story", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n\nThe body.\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const got = await send("GET", "/api/story?id=lone");
     assert.equal(got.status, 200);
-    const story = JSON.parse(got.text);
+    const story = storyBodySchema.parse(JSON.parse(got.text));
     assert.equal(story.path, `${STORIES_DIR}/lone.md`);
-    assert.equal(story.front.status, "todo");
-    assert.equal(story.front.priority, 1);
+    assert.equal(story.front["status"], "todo");
+    assert.equal(story.front["priority"], 1);
     assert.equal(story.body, "# Lone\n\nThe body.\n");
     assert.equal((await send("GET", "/api/story?id=missing")).status, 404);
     assert.equal((await send("GET", "/api/story?id=../stories/lone")).status, 404);
@@ -361,7 +363,7 @@ describe("runner-ui server", () => {
 
   it("marks a story to stop after, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const story = (id: string, status: Story["status"]): Story => ({ id, status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
+    const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });
     put([story("one", "todo"), story("two", "running"), story("old", "done")], { two: { phase: "P1", phases: ["P1"] } });
     writeSettings(root, parseSettings('{"ceiling": 80, "stories": 2}') as RunnerSettings);
     const mark = (body: unknown): Promise<Got> => send("POST", "/api/control/stop-after", JSON.stringify(body));
@@ -434,7 +436,7 @@ describe("runner-ui server", () => {
   });
 
   it("sets a story's priority as a command from ui, changing no file and committing nothing", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: null, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     const store = put([lone]);
     const file = join(root, STORIES_DIR, "lone.md");
     const text = readFileSync(file, "utf8");
@@ -443,16 +445,21 @@ describe("runner-ui server", () => {
     assert.deepEqual(JSON.parse(set.text), { ok: true, message: "runner-ui: set the priority of story lone to 1.5 (was none)" });
     const events = (): { by: string; command: unknown }[] => store.events().map((e) => ({ by: e.by, command: e.command }));
     assert.deepEqual(events(), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "story", id: "lone" }, value: 1.5 } }]);
-    assert.deepEqual({ value: store.story("lone")?.priority?.value, by: store.story("lone")?.priority?.by }, { value: 1.5, by: "ui" });
+    assert.deepEqual({ value: store.story(storyId("lone"))?.priority?.value, by: store.story(storyId("lone"))?.priority?.by }, { value: 1.5, by: "ui" });
     assert.equal(JSON.parse((await send("GET", "/api/story?id=lone")).text).front.priority, 1.5);
     const same = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1.5 }));
     assert.match(JSON.parse(same.text).message, /is already 1\.5; nothing to change$/);
     assert.equal(events().length, 1, "a value the record holds sends no command");
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: null }))).status, 200);
-    assert.equal(store.story("lone")?.priority, null);
+    assert.equal(store.story(storyId("lone"))?.priority, null);
     assert.equal(events().length, 2);
-    const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
+    // A priority that is not a number is the body's error (400, naming the field); a number the store refuses is a refusal (409).
+    const text2 = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: "2" }));
+    assert.equal(text2.status, 400);
+    assert.match(JSON.parse(text2.text).message, /priority/);
+    const bad = await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "lone", priority: 1e21 }));
     assert.equal(bad.status, 409);
+    assert.equal(JSON.parse(bad.text).message, "priority must be a plain decimal number, such as 2 or 1.5, or null");
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "missing", priority: 1 }))).status, 404);
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "story", name: "../x", priority: 1 }))).status, 400);
     assert.equal((await send("POST", "/api/control/priority", JSON.stringify({ kind: "plan", name: "lone", priority: 1 }))).status, 400);
@@ -462,7 +469,7 @@ describe("runner-ui server", () => {
   });
 
   it("sets and clears a story's skipRetro as a command from ui, committing nothing, and refuses once its retro is recorded", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     const store = put([lone]);
     const file = join(root, STORIES_DIR, "lone.md");
     const text = readFileSync(file, "utf8");
@@ -472,20 +479,20 @@ describe("runner-ui server", () => {
     assert.equal(on.status, 200);
     assert.deepEqual(JSON.parse(on.text), { ok: true, message: "runner-ui: set lone's skipRetro on (was off)" });
     assert.deepEqual(events(), [{ by: "ui", command: { kind: "skip-retro-set", id: "lone", on: true } }]);
-    assert.equal(store.story("lone")?.skipRetro, true);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, true);
     assert.equal(JSON.parse((await send("GET", "/api/story?id=lone")).text).front.skipRetro, true);
     assert.match(JSON.parse((await skip({ name: "lone", on: true })).text).message, /is already on; nothing to change$/);
     assert.equal(events().length, 1, "a value the record holds sends no command");
     const off = await skip({ name: "lone", on: false });
     assert.equal(off.status, 200);
-    assert.equal(store.story("lone")?.skipRetro, false);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, false);
     assert.deepEqual(events()[1], { by: "ui", command: { kind: "skip-retro-set", id: "lone", on: false } });
     // A retro entry, recorded or skipped, ends the field's say: the write is refused and the record left as it is.
     seedState(root, "lone", { spent: [{ step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] });
     const late = await skip({ name: "lone", on: true });
     assert.equal(late.status, 409);
     assert.deepEqual(JSON.parse(late.text), { ok: false, message: "runner-ui: lone's retro is already recorded, so skipRetro no longer changes it" });
-    assert.equal(store.story("lone")?.skipRetro, false);
+    assert.equal(store.story(storyId("lone"))?.skipRetro, false);
     assert.equal((await skip({ name: "missing", on: true })).status, 404);
     assert.equal((await skip({ name: "../x", on: true })).status, 400);
     assert.equal((await skip({ name: "lone", on: "yes" })).status, 400);
@@ -504,11 +511,11 @@ describe("runner-ui server", () => {
     const post = (priority: number | null, name = "e.md"): Promise<Got> => send("POST", "/api/control/priority", JSON.stringify({ kind: "epic", name, priority }));
     assert.equal((await post(3)).status, 200);
     assert.deepEqual(store.events().map((e) => ({ by: e.by, command: e.command })), [{ by: "ui", command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 3 } }]);
-    assert.deepEqual({ value: store.epic("e.md")?.priority?.value, by: store.epic("e.md")?.priority?.by }, { value: 3, by: "ui" });
+    assert.deepEqual({ value: store.epic(epicFile("e.md"))?.priority?.value, by: store.epic(epicFile("e.md"))?.priority?.by }, { value: 3, by: "ui" });
     assert.match(JSON.parse((await post(0.5, "e")).text).message, /to 0\.5 \(was 3\)$/);
-    assert.equal(store.epic("e.md")?.priority?.value, 0.5);
+    assert.equal(store.epic(epicFile("e.md"))?.priority?.value, 0.5);
     assert.equal((await post(null)).status, 200);
-    assert.equal(store.epic("e.md")?.priority, null);
+    assert.equal(store.epic(epicFile("e.md"))?.priority, null);
     assert.equal(store.events().length, 3);
     assert.equal((await post(1, "missing.md")).status, 404);
     assert.equal(readFileSync(file, "utf8"), bare);
@@ -569,7 +576,7 @@ describe("runner-ui server", () => {
       mkdirSync(join(root, EPICS_DIR), { recursive: true });
       writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** ready.\n\n## Open decisions\n\n1. Split it?\n\n   **Recommendation (medium):** no.\n");
       const body = `The part.\n\n## Open decisions\n\n1. ${FIRST}\n\n2. ${SECOND}\n`;
-      const story = (id: string, text: string): Story => ({ id, status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
+      const story = (id: string, text: string): Story => ({ id: storyId(id), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: text });
       const store = put([story(ID, body), story("free", "Free.\n")], {}, { "e.md": 1 });
       gitRepo();
       for (const [kind, id, park] of [["story", ID, PARK], ["epic", "e.md", EPIC_PARK]] as const) {
@@ -597,7 +604,7 @@ describe("runner-ui server", () => {
       assert.match(all.message, /^runner-ui: e\.md: answered decision 1; committed [0-9a-f]{12}; the park is lifted$/);
       assert.deepEqual(commits, ["pick: user decision 1", "pick: user decision 2", "e.md: user decisions"]);
       assert.deepEqual(answered(), [{ by: "ui", n: 1 }, { by: "ui", n: 2 }, { by: "ui", n: 1 }]);
-      assert.equal(store.epic("e.md")?.park, undefined);
+      assert.equal(store.epic(epicFile("e.md"))?.park, undefined);
       const text = readFileSync(join(root, STORIES_DIR, `${ID}.md`), "utf8");
       assert.match(text, /\*\*User decision \(2026-12-10\):\*\* B, for speed/);
       assert.ok(!text.includes("C\n"), text);
@@ -652,13 +659,14 @@ describe("runner-ui server", () => {
   });
 
   it("shows a story in the cloud in the status and the backlog", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const cloud = { session: "session_1", url: "https://claude.ai/code/session_1", fired: "2026-12-07T10:00:00Z" };
     seedCloud(root, "lone", cloud);
     writeWatcherPid(root, "lone", process.pid);
     const status = JSON.parse((await send("GET", "/api/status")).text);
+    statusBodySchema.parse(status);
     assert.deepEqual(status.cloud, [{ id: "lone", ...cloud, watcher: process.pid, watching: true }]);
     const storyCloud = (): Promise<unknown> => send("GET", "/api/backlog").then((g) => JSON.parse(g.text).items[0].stories[0].cloud);
     assert.equal(await storyCloud(), "running");
@@ -701,7 +709,7 @@ describe("runner-ui server", () => {
   });
 
   it("shows a held launch as held in the backlog, and one with a stop as stopped", async () => {
-    const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+    const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     put([lone]);
     const held = { by: ["sib"], why: "same epic as sib", since: "2026-12-07T10:00:00Z", ceiling: null };
@@ -717,11 +725,12 @@ describe("runner-ui server", () => {
     mkdirSync(join(root, EPICS_DIR), { recursive: true });
     writeFileSync(join(root, EPICS_DIR, "e.md"), "# E\n\n**Status:** READY\n**Priority:** 1\n\n## Problem\n");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    const part = (id: string, cloud: boolean): Story => ({ id, status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
+    const part = (id: string, cloud: boolean): Story => ({ id: storyId(id), status: "todo", epic: "e.md", priority: 1, size: 1, defer_until: null, after: [], related: [], cloud, body: "The part.\n\n## Definition of Done\n\n- The part is done.\n" });
     put([part("a", true), part("b", false), part("sib", true)], {}, { "e.md": 1 });
     seedCloud(root, "sib");
     writeWatcherPid(root, "sib", process.pid);
     const backlog = JSON.parse((await send("GET", "/api/backlog")).text);
+    backlogBodySchema.parse(backlog);
     const views = new Map<string, { cloud: unknown; cloudBlock: unknown }>(backlog.items[0].stories.map((v: { id: string; cloud: unknown; cloudBlock: unknown }) => [v.id, v]));
     assert.deepEqual(views.get("a"), { ...views.get("a"), cloud: null, cloudBlock: "same epic as sib" });
     assert.equal(views.get("b")?.cloudBlock, null, "not cloud-safe");
@@ -772,7 +781,7 @@ describe("runner-ui server", () => {
       assert.deepEqual(await doctor(), [], "a clean backlog has no lines: the first answer waits for the run");
       at += 60_000;
       // A record with no story file: the doctor names the command that brings the file back.
-      const lone: Story = { id: "lone", status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
+      const lone: Story = { id: storyId("lone"), status: "todo", epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: "# Lone\n" };
       seedRoot(root, [lone]);
       assert.deepEqual(await doctor(), [], "a stale cache answers at once, with the last lines");
       const lines = await settled(1);
@@ -909,12 +918,12 @@ describe("what a long-lived process does about a store at another version", () =
   });
 
   describe("a watcher", () => {
-    let folder = "";
+    let folder: MainCheckout;
     let lines: string[] = [];
     let restarts: string[] = [];
 
     beforeEach(() => {
-      folder = mkdtempSync(join(tmpdir(), "runner-ui-watch-"));
+      folder = tempCheckout("runner-ui-watch-");
       lines = [];
       restarts = [];
       // A held launch with no watcher: the watcher's first step reads the store, before any git or network. Each test
@@ -1152,13 +1161,13 @@ describe("runner-ui page", () => {
 
   it("reads a cloud story's park as parked, a `parked …` stop giving way to it, and a slot's park in its backlog cell", () => {
     const record: CloudView = { id: "c", session: "s", url: null, fired: "2026-12-10T09:00:00Z", watcher: null, watching: true, seen: { tip: "t", status: "running", phase: "P1", stop: null, at: "2026-12-10T09:05:00Z" } };
-    const park = { decisions: [{}] };
+    const park = { at: "2026-12-10T09:01:00Z", by: "phase" as const, decisions: [{ n: 1, text: "which?", recommendation: null, confidence: null }] };
     assert.match(cloudStep({ ...record, park }).word, /^parked/);
     assert.doesNotMatch(cloudStep({ ...record, park, stop: "parked on decision 1" }).word, /stopped/);
     assert.match(cloudStep({ ...record, stop: "parked on decision 1" }).word, /^stopped/, "with no park, a stop like any other");
     const [cloud] = liveStories({ running: false, stories: [], cloud: [{ ...record, park }] });
     assert.match(statusCell({ status: "running" }, cloud ?? null, "running").word, /^parked/);
-    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park };
+    const slot = { id: "s", epic: null, status: "running", step: null, phase: "P1", size: 2, cap: 6, rest: false, stop: null, held: null, park: { decisions: [{}] } };
     const [local] = liveStories({ running: true, stories: [slot], cloud: [] });
     assert.match(statusCell({ status: "running" }, local ?? null, null).word, /^parked/);
   });

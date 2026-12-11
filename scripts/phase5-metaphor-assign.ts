@@ -322,9 +322,9 @@ function cmdApply(lemma: string, dryRun: boolean): void {
   let updated = false;
 
   for (const row of rows) {
-    if ((row.emoji ?? "") === emoji) {
-      row.abstract = staging.lemma;
-      row.mnemonic = mnemonic;
+    if ((row["emoji"] ?? "") === emoji) {
+      row["abstract"] = staging.lemma;
+      row["mnemonic"] = mnemonic;
       updated = true;
       break;
     }

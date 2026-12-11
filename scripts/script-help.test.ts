@@ -47,11 +47,11 @@ const logOf = (name: string) => join(dir, `${name.replace(/[^\w-]/g, "_")}.log`)
 function runScript(name: string, value: string, extra: string[]): Promise<Ran> {
   const env = {
     ...process.env,
-    PATH: [join(REPO_ROOT, "node_modules", ".bin"), process.env.PATH ?? ""].join(delimiter),
+    PATH: [join(REPO_ROOT, "node_modules", ".bin"), process.env["PATH"] ?? ""].join(delimiter),
     INIT_CWD: REPO_ROOT,
     npm_lifecycle_event: name,
     npm_lifecycle_script: value,
-    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${guard}`.trim(),
+    NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --import=${guard}`.trim(),
     NO_WRITE_ROOT: REPO_ROOT,
     NO_WRITE_LOG: logOf(name),
   };

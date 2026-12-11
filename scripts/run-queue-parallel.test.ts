@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 import { loadBacklog, type Story } from "./lib/backlog.ts";
 import { refillFront } from "./lib/backlog-standing.ts";
-import { EPICS_READY_DIR, PLANS_ACTIVE_DIR } from "./lib/plan-paths.ts";
+import { EPICS_DIR, PLANS_ACTIVE_DIR, phaseName, storyId } from "./lib/plan-paths.ts";
 import { hold } from "./lib/run-queue-planning.ts";
 import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
@@ -14,6 +14,7 @@ import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { handoffWith, limitsOf, putRun, storyOf, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
 import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
+import { phaseStep } from "./lib/backlog-schemas.ts";
 
 /** Yields to the event loop until `done` holds, failing after many turns. */
 async function until(done: () => boolean): Promise<void> {
@@ -199,7 +200,7 @@ const STANDING_EPIC = [
 ].join("\n");
 
 /** The refill story of `opt.md` the writer adds: a lone story with `standing`, kind `refill`, priority 2. */
-const REFILL_STORY: Story = { ...refillFront("opt.md"), id: "opt-refill-2026-12-05", priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
+const REFILL_STORY: Story = { ...refillFront("opt.md"), id: storyId("opt-refill-2026-12-05"), priority: 2, body: "The refill of `opt.md`.\n\n**Design authority:** `opt.md`, its `## Refill` section\n\n## Definition of Done\n\n- The refill is done.\n" };
 
 describe("run-queue parallel slots", () => {
   it("holds a gated phase until its release, then finishes the run", async () => {
@@ -296,15 +297,15 @@ describe("run-queue parallel slots", () => {
   it("starts no story beside a refill story under way", async () => {
     const w = parallelWorld([]);
     const id = REFILL_STORY.id;
-    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
     putStory(w.root, { ...REFILL_STORY, priority: 1 });
     addLone(w, "two", 3);
     const { makeWorktree } = w.deps;
     w.deps.makeWorktree = (story) => {
       const made = makeWorktree(story);
-      mkdirSync(join(w.deps.worktree(story), EPICS_READY_DIR), { recursive: true });
-      writeFileSync(join(w.deps.worktree(story), EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+      mkdirSync(join(w.deps.worktree(story), EPICS_DIR), { recursive: true });
+      writeFileSync(join(w.deps.worktree(story), EPICS_DIR, "opt.md"), STANDING_EPIC);
       return made;
     };
     const release = w.gate(id, "1");
@@ -320,8 +321,8 @@ describe("run-queue parallel slots", () => {
 
   it("holds a refill story while a story is under way", async () => {
     const w = parallelWorld(["one"]);
-    mkdirSync(join(w.root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(w.root, EPICS_READY_DIR, "opt.md"), STANDING_EPIC);
+    mkdirSync(join(w.root, EPICS_DIR), { recursive: true });
+    writeFileSync(join(w.root, EPICS_DIR, "opt.md"), STANDING_EPIC);
     putStory(w.root, REFILL_STORY);
     const release = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -585,17 +586,17 @@ describe("run-queue parallel slots", () => {
     const releases = Object.fromEntries(["one", "two", "three"].map((id) => [id, w.gate(id, "1")]));
     const run = new QueueRun(w.deps, { resume: false }).run();
     await until(() => ["one", "two", "three"].every((id) => w.started.includes(`${id}:1`)));
-    releases.three!();
+    releases["three"]!();
     await until(() => w.story("three").held !== undefined);
     assert.deepEqual(w.story("three").held, { by: "one", paths: ["scripts/shared.ts"], why: "drift", at: "2026-12-05" });
     assert.ok(w.lines.includes("run-queue: [three] drift: three and one both change scripts/shared.ts; three waits for one"), w.lines.join("\n"));
     assert.equal(w.story("two").held, undefined, "two overlaps neither");
-    releases.two!();
+    releases["two"]!();
     await until(() => w.merges.includes("two"));
     assert.ok(w.started.includes("two:2"), "two runs on to its next phase and merges");
     assert.ok(!w.started.includes("three:2"), "three pauses before its next phase");
     assert.ok(await pending(run));
-    releases.one!();
+    releases["one"]!();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual(w.merges, ["two", "one", "three"]);
     assert.equal(w.lines.filter((l) => l.includes("drift:")).length, 1, "the other phases find the overlap already recorded, and two none");
@@ -634,7 +635,7 @@ describe("run-queue parallel slots", () => {
 
   it("refuses a hold that would close a loop of holds, and logs the loop", () => {
     const w = parallelWorld(["one", "two", "three"]);
-    const running = { status: "running" as const, phases: ["1"], phase: "1", rest: false, finished: [] };
+    const running = { status: "running" as const, phases: [phaseName("1")], phase: phaseName("1"), rest: false, finished: [] };
     putRun(w.root, "one", { ...running, held: { by: "two", paths: ["a.ts"], why: "drift", at: "2026-12-05" } });
     putRun(w.root, "two", { ...running, held: { by: "three", paths: ["b.ts"], why: "drift", at: "2026-12-05" } });
     const tr = new QueueRun(w.deps, { resume: false });
@@ -717,7 +718,7 @@ describe("run-queue parallel slots", () => {
     assert.equal(await run, 0);
     // The world's readings stay at 10% and all reset at epoch second 1.
     const reading = { used: 10, resets_at: "1970-01-01T00:00:01.000Z" };
-    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase 1"), { id: "runner-1", step: "phase 1", before: reading, after: reading, usd: 0, shared: true, model: "opus" });
+    for (const id of ["one", "two"]) assert.deepEqual(w.story(id).spent!.find((e) => e.step === "phase 1"), { id: "runner-1", step: phaseStep(phaseName("1")), before: reading, after: reading, usd: 0, shared: true, model: "opus" });
     const alone = world(["alpha"]);
     alone.usage = [10];
     assert.equal(await new QueueRun(alone.deps, { resume: false }).run(), 0);
@@ -769,21 +770,21 @@ describe("run-queue parallel slots", () => {
       // The lifecycle as the copy of the story's branch left it: stopped in its phase.
       seedState(w.root, "one", { phases: ["1"], phase: "1", stop: { reason: "the window is spent", at: "2026-12-07T00:00:00.000Z" } }, "running");
       const own = () => w.store.events().filter((e) => e.subject.id === "one");
-      const [before, record] = [own().length, JSON.stringify(w.store.story("one"))];
+      const [before, record] = [own().length, JSON.stringify(w.store.story(storyId("one")))];
       assert.equal(await new QueueRun(w.deps, { resume }).run(), 0, w.lines.join("\n"));
       assert.deepEqual(w.merges, ["two"], `resume ${resume}: the story beside it runs`);
       assert.ok(!w.started.some((s) => s.startsWith("one:")) && !w.agents.some((a) => a.id === "one"), `resume ${resume}: ${JSON.stringify([w.started, w.agents.map((a) => `${a.id} ${a.role}`)])}`);
       assert.equal(own().length, before, `resume ${resume}: ${JSON.stringify(own().slice(before))}`);
-      assert.equal(JSON.stringify(w.store.story("one")), record, `resume ${resume}: the record is as it was`);
+      assert.equal(JSON.stringify(w.store.story(storyId("one"))), record, `resume ${resume}: the record is as it was`);
     }
   });
 
   it("never takes up a held cloud story, past todo or not", () => {
     const w = world(["alpha"]);
     toHeldCloud(w, "alpha", ["beta"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), null);
     putStory(w.root, storyOf("alpha", { status: "planned" }), { phases: ["1"], phase: "1" });
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), null);
   });
 
   it("starts no other story of a held cloud story's epic", () => {
@@ -791,7 +792,7 @@ describe("run-queue parallel slots", () => {
     putStory(w.root, storyOf("alpha", { status: "done" }));
     toHeldCloud(w, "beta", ["alpha"]);
     addLone(w, "lone", 4);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "lone");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "lone");
     assert.ok(w.lines.some((l) => /gamma +blocked same epic as beta/.test(l)), w.lines.join("\n"));
   });
 
@@ -801,17 +802,17 @@ describe("run-queue parallel slots", () => {
     sendCommand(w.root, { kind: "parked", subject: { kind: "story", id: "alpha" }, park }, "runner");
     sendCommand(w.root, { kind: "decision-answered", subject: { kind: "story", id: "alpha" }, n: 1, text: "settled", accepted: true, at: "2026-12-07T01:00:00.000Z" }, "user");
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), "alpha");
     // Not a story beside it that the record does not wait for.
     putStory(w.root, storyOf("alpha", { status: "done" }));
-    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root)), null);
+    assert.equal(new QueueRun(w.deps, { resume: true }).pickNext(loadBacklog(w.root, new Date())), null);
   });
 
   it("carries on an unparked blocker a held cloud story waits for", () => {
     const w = heldEpicWorld();
     putStory(w.root, storyOf("alpha", { status: "planned" }), { phases: ["1"], phase: "1" });
     toHeldCloud(w, "beta", ["alpha"]);
-    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root)), "alpha");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "alpha");
   });
 
   it("ends with 0 when only a held cloud story and the stories it holds back are open", async () => {
@@ -835,7 +836,7 @@ describe("run-queue parallel slots", () => {
     const q = new QueueRun(w.deps, { resume: true });
     const taken: string[] = [];
     // Each story picked takes a slot that never ends, as `fill` would start it.
-    for (let s = q.pickNext(loadBacklog(w.root)); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root))) {
+    for (let s = q.pickNext(loadBacklog(w.root, new Date())); s && taken.length < 5; s = q.pickNext(loadBacklog(w.root, new Date()))) {
       taken.push(s);
       q.busy.push({ id: s, seq: taken.length, done: new Promise(() => {}) });
     }

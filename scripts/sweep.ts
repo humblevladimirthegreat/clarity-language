@@ -37,7 +37,7 @@ const SAVE = "sweep-accounting.json";
 const USAGE = "Usage: npm run sweep -- [--save] [--diff] | --texts KEY … | --wait";
 const ROOT = dirname(TMP_ROOT);
 /** The last `--diff`: its args and start, and once it ends its exit code and last printed line. */
-const RUN_FILE = process.env.SWEEP_RUN_PATH || tmpPath("state", "sweep-run.json");
+const RUN_FILE = process.env["SWEEP_RUN_PATH"] || tmpPath("state", "sweep-run.json");
 
 const argv = process.argv.slice(2);
 if (argv.includes("--help") || argv.includes("-h")) {

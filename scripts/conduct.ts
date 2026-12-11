@@ -49,7 +49,7 @@ import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { phaseLabel } from "./lib/full-runs-line.js";
+import { parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
@@ -59,6 +59,7 @@ import { DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
 import { reportOutcome } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { checkoutAt } from "./lib/checkouts.ts";
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
@@ -241,16 +242,11 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
   const lines = existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
   let found = false;
   const out = lines.map((l) => {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.session === session) {
-        found = true;
-        return JSON.stringify({ ...o, ...fields });
-      }
-    } catch {
-      /* keep a line that is not JSON as it is */
-    }
-    return l;
+    // A line `parseRunLine` refuses is kept as it is.
+    const o = parseRunLine(l);
+    if (o?.session !== session) return l;
+    found = true;
+    return JSON.stringify({ ...o, ...fields });
   });
   if (!found) out.push(JSON.stringify({ session, ...fields }));
   writeFileSync(file, `${out.join("\n")}\n`);
@@ -260,12 +256,10 @@ export function recordEnd(file: string, session: string, fields: Record<string, 
 export function sessionField(file: string, session: string, key: string): string | null {
   if (!existsSync(file)) return null;
   for (const l of readFileSync(file, "utf8").split("\n")) {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.session === session) return typeof o[key] === "string" ? (o[key] as string) : null;
-    } catch {
-      /* skip a line that is not JSON */
-    }
+    const o = parseRunLine(l);
+    if (o?.session !== session) continue;
+    const value = o[key];
+    return typeof value === "string" ? value : null;
   }
   return null;
 }
@@ -276,15 +270,7 @@ export function sessionField(file: string, session: string, key: string): string
  */
 export function sessionCosts(file: string, proposal: string): Map<string, number> {
   const costs = new Map<string, number>();
-  if (!existsSync(file)) return costs;
-  for (const l of readFileSync(file, "utf8").split("\n")) {
-    try {
-      const o = JSON.parse(l) as Record<string, unknown>;
-      if (o.proposal === proposal && typeof o.session === "string" && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
-    } catch {
-      /* skip a line that is not JSON */
-    }
-  }
+  for (const o of readRunLines(file)) if (o.proposal === proposal && typeof o.cost_usd === "number") costs.set(o.session, o.cost_usd);
   return costs;
 }
 
@@ -387,13 +373,14 @@ async function main(): Promise<void> {
     console.error(`conduct: ${(e as Error).message}`);
     process.exit(2);
   }
-  const story = storyFile(REPO_ROOT, args.name);
+  const root = checkoutAt(REPO_ROOT);
+  const story = storyFile(root, args.name);
   if (!existsSync(story)) {
     console.error(`conduct: no story ${args.name}.md in ${STORIES_DIR}/`);
     process.exit(2);
   }
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
-  const handoff = planFile(REPO_ROOT, args.name);
+  const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
   const issues = args.fixHandoff
     ? handoff === null
@@ -420,7 +407,7 @@ async function main(): Promise<void> {
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
   recordStart(runs, {
-    ...startFields(REPO_ROOT, args.name, "phase"),
+    ...startFields(root, args.name, "phase"),
     proposal: `${args.name}.md`,
     phase: phaseLabel(args.phase),
     ...phaseIndex(args.phase),
@@ -446,7 +433,7 @@ async function main(): Promise<void> {
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
   const lineStats = sessionLineStats(REPO_ROOT, headStart);
-  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   const output = finishOutput(json, log);
   const ends = endFields({ cwd: REPO_ROOT, session, start, end, headStart, headEnd, mainRoot: mainCheckoutRoot(REPO_ROOT) });
   recordEnd(runs, session, {

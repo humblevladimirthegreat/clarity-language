@@ -12,7 +12,9 @@ import { type LegacyFixture, legacyFixture } from "./backlog-legacy-fixture.ts";
 import { type MigrateOutcome, type MigrateViews, type MigrateWriteOptions, type Migration, migrateDryRun, migrateWrite } from "./backlog-migrate.ts";
 import { createStore, STORE_VERSION, type StoreUpgrade, storeVersion } from "./backlog-store.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR, STORIES_DIR, storyId, epicFile } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 /** The time the migration's clock gives, which is no commit's time in either checkout. */
 const NOW = "2026-02-01T00:00:00.000Z";
@@ -62,13 +64,13 @@ describe("migrateDryRun on the fixture backlog", () => {
       const want = fixture.stories[id]!;
       const file = join(fixture.root, want.folder, `${id}.state.json`);
       const state = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>) : {};
-      assert.deepEqual(result.store.story(id)!.life, { ...state, status: want.status }, id);
+      assert.deepEqual(result.store.story(storyId(id))!.life, { ...state, status: want.status }, id);
     }
-    const planned = result.store.story("planned")!.life;
+    const planned = result.store.story(storyId("planned"))!.life;
     assert.ok(planned.status === "planned");
     assert.deepEqual(planned.phases, ["1", "2"]);
     assert.equal(planned.phase, "1");
-    const done = result.store.story("finished")!.life;
+    const done = result.store.story(storyId("finished"))!.life;
     assert.ok(done.status === "done");
     assert.deepEqual([done.phases, done.finished, done.sessions], [["1"], ["1"], ["s1"]]);
   });
@@ -76,7 +78,7 @@ describe("migrateDryRun on the fixture backlog", () => {
   it("holds each story's priority with who set it and when, its skipRetro and its first commit's time", () => {
     for (const id of carried()) {
       const want = fixture.stories[id]!;
-      const record = result.store.story(id)!;
+      const record = result.store.story(storyId(id))!;
       assert.deepEqual(record.priority, want.priority, id);
       assert.equal(record.skipRetro, want.skipRetro, id);
       assert.equal(record.created, want.created, id);
@@ -87,11 +89,11 @@ describe("migrateDryRun on the fixture backlog", () => {
   it("gives an epic with a priority a record, and an epic with none no record", () => {
     assert.deepEqual(result.store.all().epics, { "paced.md": { priority: fixture.epics["paced.md"]!.priority, created: fixture.epics["paced.md"]!.created } });
     assert.equal(fixture.epics["open.md"]!.priority, null);
-    assert.equal(result.store.epic("open.md"), null);
+    assert.equal(result.store.epic(epicFile("open.md")), null);
   });
 
   it("lists the story whose state file does not fit its status, gives it no record, and exits 1", () => {
-    assert.equal(result.store.story(fixture.misfit.id), null);
+    assert.equal(result.store.story(storyId(fixture.misfit.id)), null);
     const at = result.lines.indexOf("could not carry over: 1");
     assert.ok(at >= 0, result.lines.join("\n"));
     assert.ok(result.lines[at + 1]!.startsWith(`  ${fixture.misfit.file}: `), result.lines[at + 1]);
@@ -129,14 +131,14 @@ describe("migrateDryRun on the fixture backlog", () => {
 });
 
 describe("migrateDryRun where git has no history", () => {
-  let root: string;
-  const spent = [{ step: "plan", points: 3 }];
+  let root: MainCheckout;
+  const spent = [{ step: "planning", points: 3 }];
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-bare-"));
+    root = tempCheckout("backlog-migrate-bare-");
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     mkdirSync(join(root, EPICS_READY_DIR), { recursive: true });
-    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "planned", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: "lone", body: "A story.\n" }));
+    writeFileSync(join(root, STORIES_DIR, "lone.md"), storyText({ status: "planned", epic: "paced.md", priority: 3, after: [], related: [], size: 1, defer_until: null, id: storyId("lone"), body: "A story.\n" }));
     writeFileSync(join(root, STORIES_DIR, "lone.state.json"), `${JSON.stringify({ phases: ["1"], phase: "1", spent })}\n`);
     writeFileSync(join(root, EPICS_READY_DIR, "paced.md"), "# paced.md\n\n**Priority:** 2\n**Depends on:** nothing\n\n## Summary\n\nWhat the epic is for.\n");
   });
@@ -148,8 +150,8 @@ describe("migrateDryRun where git has no history", () => {
   it("dates each priority by its clock, still counts it as undated, and exits 0", () => {
     const { store, lines, code } = migrateDryRun(root, { now });
     try {
-      assert.deepEqual(store.story("lone"), { life: { status: "planned", phases: ["1"], phase: "1", spent }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
-      assert.deepEqual(store.epic("paced.md"), { priority: { value: 2, by: "user", at: NOW }, created: null });
+      assert.deepEqual(store.story(storyId("lone")), { life: { status: "planned", phases: ["1"], phase: "1", spent }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
+      assert.deepEqual(store.epic(epicFile("paced.md")), { priority: { value: 2, by: "user", at: NOW }, created: null });
       assert.ok(lines.includes("undated priorities, given the time of this run: 2 (story lone, epic paced.md)"), lines.join("\n"));
       assert.ok(lines.includes("created, stories: filled 0, missing 1"), lines.join("\n"));
       assert.ok(lines.includes("could not carry over: 0"), lines.join("\n"));
@@ -178,12 +180,12 @@ describe("migrateDryRun where git has no history", () => {
 });
 
 describe("migrateDryRun on a file found in two folders", () => {
-  let root: string;
+  let root: MainCheckout;
 
   before(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-twin-"));
+    root = tempCheckout("backlog-migrate-twin-");
     for (const dir of [STORIES_DIR, DONE_STORIES_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR]) mkdirSync(join(root, dir), { recursive: true });
-    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: "both", body: "A story.\n" });
+    const story = (status: "todo" | "done", priority: number): string => storyText({ status, epic: null, priority, after: [], related: [], size: 1, defer_until: null, id: storyId("both"), body: "A story.\n" });
     writeFileSync(join(root, STORIES_DIR, "both.md"), story("todo", 3));
     writeFileSync(join(root, DONE_STORIES_DIR, "both.md"), story("done", 8));
     writeFileSync(join(root, DONE_STORIES_DIR, "both.state.json"), `${JSON.stringify({ phases: ["1"], finished: ["1"] })}\n`);
@@ -198,8 +200,8 @@ describe("migrateDryRun on a file found in two folders", () => {
   it("lists each file it did not read as a value it could not carry over, and exits 1", () => {
     const { store, lines, code } = migrateDryRun(root, { now });
     try {
-      assert.deepEqual(store.story("both"), { life: { status: "todo" }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
-      assert.deepEqual(store.epic("paced.md"), { priority: { value: 2, by: "user", at: NOW }, created: null });
+      assert.deepEqual(store.story(storyId("both")), { life: { status: "todo" }, priority: { value: 3, by: "user", at: NOW }, skipRetro: false, created: null, staged: {} });
+      assert.deepEqual(store.epic(epicFile("paced.md")), { priority: { value: 2, by: "user", at: NOW }, created: null });
       const at = lines.indexOf("could not carry over: 2");
       assert.ok(at >= 0, lines.join("\n"));
       assert.ok(lines[at + 1]!.startsWith(`  ${DONE_STORIES_DIR}/both.md: `), lines[at + 1]);
@@ -234,7 +236,7 @@ function backlogTexts(root: string, rel = "docs/backlog"): Record<string, string
 
 /** A view that reads the backlog through the root's store: each story's status, priority and `skipRetro`, and each epic's priority. */
 const storyView: MigrateViews = (root) => {
-  const backlog = loadBacklog(root);
+  const backlog = loadBacklog(root, new Date());
   return {
     stories: backlog.stories.map((s) => `${s.id} ${s.status} ${s.priority} ${s.skipRetro === true}`),
     epics: [...backlog.epics].map(([name, epic]) => `${name} ${epic.priority}`),
@@ -286,19 +288,19 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.deepEqual(Object.keys(store.all().stories).sort(), [...Object.keys(fixture.stories), "fresh"].sort());
     for (const [id, want] of Object.entries(fixture.stories)) {
       const state = textsBefore[`${want.folder}/${id}.state.json`];
-      const record = store.story(id)!;
+      const record = store.story(storyId(id))!;
       assert.deepEqual(record.life, { ...(state === undefined ? {} : (JSON.parse(state) as Record<string, unknown>)), status: want.status }, id);
       assert.deepEqual(record.priority, want.priority, id);
       assert.equal(record.skipRetro, want.skipRetro, id);
       assert.equal(record.created, want.created, id);
     }
-    assert.deepEqual(store.epic("paced.md"), { priority: fixture.epics["paced.md"]!.priority, created: fixture.epics["paced.md"]!.created });
-    assert.equal(store.epic("open.md"), null);
+    assert.deepEqual(store.epic(epicFile("paced.md")), { priority: fixture.epics["paced.md"]!.priority, created: fixture.epics["paced.md"]!.created });
+    assert.equal(store.epic(epicFile("open.md")), null);
     assert.deepEqual(store.events(), []);
   });
 
   it("carries a file with no status over as todo, with no priority", () => {
-    const fresh = storeFor(fixture.root).story("fresh")!;
+    const fresh = storeFor(fixture.root).story(storyId("fresh"))!;
     assert.deepEqual([fresh.life, fresh.priority, fresh.skipRetro], [{ status: "todo" }, null, false]);
     assert.equal(textsAfter[`${STORIES_DIR}/fresh.md`], NEW_FILE);
   });
@@ -311,7 +313,7 @@ describe("migrateWrite on the fixture backlog", () => {
       if (!path.endsWith(".md") || !(path.startsWith(`${STORIES_DIR}/`) || path.startsWith(`${DONE_STORIES_DIR}/`))) continue;
       const now = textsAfter[path]!;
       const id = path.split("/").at(-1)!.slice(0, -3);
-      assert.deepEqual(parseStoryFile(id, now, false).legacy, [], path);
+      assert.deepEqual(parseStoryFile(storyId(id), now, false).legacy, [], path);
       assert.deepEqual(bare(now), bare(text), path);
       assert.ok(!now.split("\n").some((line) => moved.test(line)), path);
       if (now !== text) cut++;
@@ -319,7 +321,7 @@ describe("migrateWrite on the fixture backlog", () => {
     assert.equal(cut, 6);
     // One file whole: the keys' lines are gone and every other line is as it was.
     assert.equal(textsAfter[`${STORIES_DIR}/alpha.md`], textsBefore[`${STORIES_DIR}/alpha.md`]!.replace('  "status": "todo",\n', "").replace('  "priority": 2,\n', ""));
-    assert.deepEqual(loadFiles(fixture.root).legacy, []);
+    assert.deepEqual(loadFiles(fixture.root, new Date()).legacy, []);
   });
 
   it("cuts the Priority line from every epic and deletes every state file", () => {
@@ -454,11 +456,11 @@ describe("migrateWrite undoes a move that went wrong", () => {
 });
 
 describe("migrateWrite on a clone with nothing to move, or with a database", () => {
-  let root: string;
+  let root: MainCheckout;
   let made = false;
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-migrate-write-"));
+    root = tempCheckout("backlog-migrate-write-");
     sh(root, "init", "-q", "-b", "main");
     for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) sh(root, "config", key!, value!);
     mkdirSync(join(root, STORIES_DIR), { recursive: true });

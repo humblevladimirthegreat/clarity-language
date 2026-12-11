@@ -109,7 +109,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
       uo: ["deny", "express-doubt"],
       ua: ["reject-premise", "question-framing"],
     };
-    const action = verbalDependent[series] ?? verbalDependent.a!;
+    const action = verbalDependent[series] ?? verbalDependent["a"]!;
     return action[0];
   }
 

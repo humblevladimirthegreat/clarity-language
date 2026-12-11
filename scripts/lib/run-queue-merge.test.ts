@@ -12,9 +12,11 @@ import { merge, runPhases } from "./run-queue-phases.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import { world, type World, putStory, storyOf, writeStoryFileOf } from "./run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "./runner-lock.ts";
-import { AGENT_DECISIONS_FILE } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, phaseName } from "./plan-paths.ts";
 import { seedState } from "./backlog-store-seed.ts";
 import { sendCommand } from "./run-queue-store.ts";
+import type { RunCheckout } from "./checkouts.ts";
+import { phaseStep } from "./backlog-schemas.ts";
 
 describe("merge: the merge lock and a recorded retro", () => {
   const poll = mergeLockPoll.ms;
@@ -30,7 +32,7 @@ describe("merge: the merge lock and a recorded retro", () => {
     const w = world(["alpha"]);
     seedState(w.root, "alpha", {
       spent: [
-        { step: "phase P1", points: 2 },
+        { step: phaseStep(phaseName("1")), points: 2 },
         { step: "retro", points: 1 },
         { step: "optimize", points: 0.5 },
       ],
@@ -65,7 +67,7 @@ describe("merge: the merge lock and a recorded retro", () => {
       stops: 1,
       spent: [
         { step: "planning", points: 1, usd: 1.5 },
-        { step: "phase P1", points: 2, usd: 0.8 },
+        { step: phaseStep(phaseName("1")), points: 2, usd: 0.8 },
         { step: "retro", points: 0, usd: 0, skipped: "small: $2.30, no incident" },
       ],
     }, "finishing");
@@ -149,7 +151,7 @@ describe("merge: the merge lock and a recorded retro", () => {
   it("bug N: runs no optimize after a retro recorded with a failing exit, nor after one recorded with no exit", async () => {
     for (const exit of [1, undefined]) {
       const { w, run } = finishing();
-      seedState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
+      seedState(w.root, "alpha", { spent: [{ step: phaseStep(phaseName("1")), points: 2 }, { step: "retro", points: 1, ...(exit === undefined ? {} : { exit }) }] });
       await run();
       assert.equal(w.story("alpha").status, "done");
       assert.deepEqual(w.agents.filter((a) => a.role === "retro"), []);
@@ -159,7 +161,7 @@ describe("merge: the merge lock and a recorded retro", () => {
 
   it("bug N: records the retro's exit in its spent entry, and runs the optimize after a retro recorded with exit 0", async () => {
     const failed = finishing();
-    seedState(failed.w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }] });
+    seedState(failed.w.root, "alpha", { spent: [{ step: phaseStep(phaseName("1")), points: 2 }] });
     failed.w.retroExit = 2;
     await failed.run();
     assert.equal(failed.w.story("alpha").spent!.find((e) => e.step === "retro")!.exit, 2);
@@ -233,7 +235,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
    * the merge puts the branch in main and main past the branch, a rebase puts the branch past main, and git refuses to
    * run in a removed worktree. `fault` answers a git call first. `run` merges as a fresh runner process does.
    */
-  function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: string; run: () => Promise<void> } {
+  function finishing(state: StoryState = {}, fault: Fault = () => null): { w: World; wt: RunCheckout; run: () => Promise<void> } {
     const w = world(["alpha"]);
     const wt = w.deps.worktree("alpha");
     seedState(w.root, "alpha", { spent: [{ step: "retro", points: 1 }, { step: "optimize", points: 0.5 }], ...state }, "finishing");
@@ -422,7 +424,7 @@ describe("merge: a stop or a crash after git merge lands, resumed", () => {
 
 describe("merge: a finished epic", () => {
   const EPIC = "docs/backlog/epics/alpha-epic.md";
-  type Finishing = { w: World; wt: string; run: (resume?: boolean) => Promise<void>; last: () => string[] };
+  type Finishing = { w: World; wt: RunCheckout; run: (resume?: boolean) => Promise<void>; last: () => string[] };
 
   /**
    * A world whose story alpha, the only story of `alpha-epic.md` unless `others` add some, is at `finishing`, its retro
@@ -433,7 +435,7 @@ describe("merge: a finished epic", () => {
     const w = world(["alpha"]);
     for (const id of others) putStory(w.root, storyOf(id, { epic: "alpha-epic.md", status: "planned" }), { phases: ["P1"], phase: "P1" });
     if (epicText !== undefined) writeFileSync(join(w.root, EPIC), epicText);
-    seedState(w.root, "alpha", { spent: [{ step: "phase P1", points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }] }, "finishing");
+    seedState(w.root, "alpha", { spent: [{ step: phaseStep(phaseName("1")), points: 2 }, { step: "retro", points: 1, exit: 0 }, { step: "optimize", points: 0.5 }] }, "finishing");
     assert.ok(w.deps.makeWorktree("alpha").ok);
     const wt = w.deps.worktree("alpha");
     const onBranch: string[][] = [];

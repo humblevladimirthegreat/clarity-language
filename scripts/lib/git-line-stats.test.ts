@@ -48,7 +48,7 @@ describe("git line stats", () => {
     git("commit", "-qam", "work");
     writeFileSync(join(dir, "a.txt"), "uncommitted\n");
     const stats = sessionLineStats(dir, start);
-    assert.equal(stats.head_end, gitHead(dir));
+    assert.equal(stats["head_end"], gitHead(dir));
     assert.deepEqual({ ...stats, head_end: undefined }, { head_end: undefined, files_changed: 1, lines_added: 2, lines_removed: 1, lines_modified: 1 });
     assert.deepEqual(sessionLineStats(dir, null), { head_end: gitHead(dir) });
   });
@@ -101,8 +101,8 @@ describe("git line stats", () => {
 
   it("reads a session's start head back from the run log", () => {
     const f = join(mkdtempSync(join(tmpdir(), "git-line-stats-")), "full-runs.jsonl");
-    recordStart(f, { session: "s1", head_start: "abc" });
-    recordStart(f, { session: "s2", head_start: null });
+    recordStart(f, { proposal: "a.md", session: "s1", head_start: "abc" });
+    recordStart(f, { proposal: "a.md", session: "s2", head_start: null });
     assert.equal(sessionField(f, "s1", "head_start"), "abc");
     assert.equal(sessionField(f, "s2", "head_start"), null);
     assert.equal(sessionField(f, "s3", "head_start"), null);

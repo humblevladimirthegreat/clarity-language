@@ -9,8 +9,9 @@ import type { Park } from "./lib/backlog-schemas.ts";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
 import type { GitResult } from "./lib/run-queue-procs.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
+import { tempCheckout } from "./lib/temp-checkout.ts";
 
-const ROOT = "/checkout";
+const ROOT = tempCheckout("run-queue-doctor-");
 
 /** A todo story parked by the planner on one decision, unanswered in the store. */
 const parked = (): StoryRecord => {

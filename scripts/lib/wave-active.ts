@@ -39,6 +39,6 @@ export function inUnitWorktree(root: string): boolean {
  * when it may. FULL_RUN_IN_WORKTREE=1 lets a person run one in a unit worktree anyway.
  */
 export function fullRunRefusal(root: string, what: string, env: NodeJS.ProcessEnv = process.env): string | null {
-  if (!inUnitWorktree(root) || env.FULL_RUN_IN_WORKTREE) return null;
+  if (!inUnitWorktree(root) || env["FULL_RUN_IN_WORKTREE"]) return null;
   return `${what} does not run in a unit worktree (${root}): check your change with \`npm run verify -- --changed\`; the orchestrator runs the full verify in its own checkout after the merge. FULL_RUN_IN_WORKTREE=1 overrides this.`;
 }

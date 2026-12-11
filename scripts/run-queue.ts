@@ -99,9 +99,9 @@ import { migrateToStore } from "./backlog.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { allUnderWay, underWayNow } from "./lib/backlog-queue.ts";
-import { mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
+import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState, type StoryStatus } from "./lib/backlog.ts";
-import { runLogFile } from "./lib/plan-paths.ts";
+import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
 import { annotateStep } from "./lib/run-queue-lines.ts";
 import {
@@ -124,12 +124,13 @@ import {
   dollars,
   stepCost,
   stepReading,
+  type NewStepCost,
   type StepCost,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { heldOf, parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import type { NewPark } from "./lib/backlog-schemas.ts";
+import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import { clearOwedReloads, owedReload, owedReloads } from "./lib/run-queue-reload.ts";
@@ -191,7 +192,7 @@ export type Deps = {
   makeWorktree(id: string): GitResult;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   /** Runs phase `phase`'s owner as `launch` says (`conduct.ts`, `--agent phase-owner`). */
-  phase(cwd: string, id: string, phase: string, launch: PhaseLaunch): Promise<PhaseRun>;
+  phase(cwd: RunCheckout, id: string, phase: PhaseName, launch: PhaseLaunch): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
@@ -266,7 +267,7 @@ export class QueueRun {
   /** The ceiling while the settings file sets none: fixed at launch, so it does not climb with the window. */
   readonly defaultCeiling: number;
   /** Each story's step being measured, from its `before` reading, by story id: closed by `spend`, or by a stop. */
-  readonly open = new Map<string, { id: string; cwd: string; step: string; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
+  readonly open = new Map<string, { id: string; cwd: string; step: SpentStep; since: Date; before: Reading | null; costs: Map<string, number>; shared: boolean }>();
   /** The id of the story whose `advance` the running code belongs to, for the log's prefix with more than one slot. */
   readonly slot = new AsyncLocalStorage<string>();
   /** The one lock every write in the main checkout takes (`onMain`), so no two slots write there at once. */
@@ -584,7 +585,7 @@ export class QueueRun {
           return null;
         }
       }
-      const backlog = loadBacklog(this.deps.root);
+      const backlog = loadBacklog(this.deps.root, this.deps.now());
       if (this.resume) clearParkedStops(this, backlog);
       const id = this.mode.pick(this, backlog);
       if (!id) return busy ? null : this.mode.none(this, backlog);
@@ -758,19 +759,19 @@ export class QueueRun {
 
   /** The usage over every story's state file. */
   spentLine(): string {
-    return backlogSpentLine(loadBacklog(this.deps.root).stories.map((s) => saveParts(this.get(s.id)).state));
+    return backlogSpentLine(loadBacklog(this.deps.root, this.deps.now()).stories.map((s) => saveParts(this.get(s.id)).state));
   }
 
   /** The other stories' runs, for the `left:` line. */
   others(id: string): StoryRun[] {
-    return loadBacklog(this.deps.root)
+    return loadBacklog(this.deps.root, this.deps.now())
       .stories.filter((s) => s.id !== id)
       .map((s) => this.get(s.id));
   }
 
   /** The open stories the runner would take after story `id`: those under way, then those ready. */
   after(id: string): StoryRun[] {
-    const backlog = loadBacklog(this.deps.root);
+    const backlog = loadBacklog(this.deps.root, this.deps.now());
     return this.others(id).filter((r) => r.life.status !== "done" && !openPark(r.life) && (r.life.status !== "todo" || readiness(backlog, storyOf(r)).ready));
   }
 
@@ -778,7 +779,7 @@ export class QueueRun {
    * Starts measuring the story's step usage from `before`, a reading already taken, or else from a new one. The labels
    * pair as `before <id>.md <step>` / `after <id>.md <step>`, so `usage-window --deltas` shows the step too.
    */
-  begin(id: string, cwd: string, step: string, before?: Reading | null, since = this.deps.now()): void {
+  begin(id: string, cwd: string, step: SpentStep, before?: Reading | null, since = this.deps.now()): void {
     this.open.set(id, { id, cwd, step, since, before: before === undefined ? this.deps.usage(cwd, `before ${id}.md ${step}`) : before, costs: this.deps.costs(cwd, id), shared: this.otherSlots(id).length > 0 });
   }
 
@@ -827,7 +828,7 @@ export class QueueRun {
   private nextTakenUp(): number {
     if (this.lastTakenUp === null) {
       const { root } = this.deps;
-      const open = loadBacklog(root).stories.filter((s) => s.status !== "done");
+      const open = loadBacklog(root, this.deps.now()).stories.filter((s) => s.status !== "done");
       const stamps = open.map((s) => Date.parse(this.get(s.id).life.takenUp ?? "")).filter((n) => !Number.isNaN(n));
       this.lastTakenUp = Math.max(-Infinity, ...stamps, ...this.seqs.values());
     }
@@ -840,7 +841,7 @@ export class QueueRun {
    * store, in the order they were first taken up.
    */
   underWay(): UnderWay[] {
-    const backlog = loadBacklog(this.deps.root);
+    const backlog = loadBacklog(this.deps.root, this.deps.now());
     const inSlot = new Set(this.busy.map((s) => s.id));
     const waiting = waitingStories(backlog, inSlot, (s) => this.stateOf(s.id));
     const off = backlog.stories.filter((s) => waiting.has(s.id)).map((s) => ({ story: this.get(s.id), seq: this.seqOf(s.id) }));
@@ -861,7 +862,7 @@ export class QueueRun {
    */
   waitsFor(id: string, by: string): boolean {
     if (this.busy.some((s) => s.id === by)) return heldOf(this.get(by).life)?.by !== id;
-    const spec = loadBacklog(this.deps.root).stories.find((s) => s.id === by);
+    const spec = loadBacklog(this.deps.root, this.deps.now()).stories.find((s) => s.id === by);
     return underWayOutside(spec, spec ? this.stateOf(by) : {}, id);
   }
 
@@ -883,7 +884,7 @@ export class QueueRun {
    * (`stepCost`). A step during which another slot was busy, at its begin or now, is
    * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
    */
-  spend(id: string, write = true): { after: Reading | null; entry: StepCost | null } {
+  spend(id: string, write = true): { after: Reading | null; entry: NewStepCost | null } {
     const o = this.open.get(id);
     if (!o) return { after: null, entry: null };
     this.open.delete(id);
@@ -1013,7 +1014,7 @@ export class QueueRun {
    * recorded (`halt`).
    */
   async checkStop(id: string, next: string, phase = false): Promise<void> {
-    if (this.stopping) await this.halt(id, next);
+    if (this.stopping) return this.halt(id, next);
     const { stories, reload } = this.refreshLimits();
     if (stories === 0) {
       if (this.open.has(id)) this.spend(id);
@@ -1129,14 +1130,14 @@ async function main(): Promise<void> {
   const name = "the runner";
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
   if (args.mode === "status") {
-    const backlog = loadBacklog(REPO_ROOT);
+    const backlog = loadBacklog(checkoutAt(REPO_ROOT), new Date());
     for (const line of statusLines(backlog)) console.log(line);
     for (const line of settingsStatusLines(REPO_ROOT)) console.log(line);
-    console.log(runnerLine(runnerStatus(REPO_ROOT, process.env, process.ppid, { backlog })));
+    console.log(runnerLine(runnerStatus(checkoutAt(REPO_ROOT), process.env, process.ppid, { backlog })));
     return;
   }
   if (args.mode === "stop" && args.stopAfter !== undefined) {
-    const marked = markStopAfter(REPO_ROOT, args.stopAfter, storyStanding(loadBacklog(REPO_ROOT), args.stopAfter) === "open");
+    const marked = markStopAfter(REPO_ROOT, args.stopAfter, storyStanding(loadBacklog(checkoutAt(REPO_ROOT), new Date()), args.stopAfter) === "open");
     if (typeof marked === "string") {
       console.error(marked);
       process.exit(2);
@@ -1221,11 +1222,12 @@ async function main(): Promise<void> {
     process.exit(code);
   }
   const lock = lockPath(REPO_ROOT);
+  const checkout = mainCheckout(REPO_ROOT);
   const held = takeLock(REPO_ROOT, reloaded);
   // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog;
   // then the doctor compares it with the files and git, settling what it may and stopping on what it may not.
   const log = (line: string) => console.log(`run-queue: ${line}`);
-  const unready = prepareStore(REPO_ROOT, { log, migrate: migrateToStore }) ?? runDoctor(REPO_ROOT, { log });
+  const unready = prepareStore(checkout, { log, migrate: migrateToStore }) ?? runDoctor(checkout, { log });
   if (unready) {
     console.error(`run-queue: ${unready}`);
     rmSync(lock, { force: true });
@@ -1236,7 +1238,7 @@ async function main(): Promise<void> {
   const mergedBefore = held.lock.merged.length;
   // The launcher's reading at launch, so the default ceiling stays fixed across reloads.
   const runCeiling = Number(process.env[QUEUE_DEFAULT_CEILING_ENV]);
-  const cleared = clearedStops(limits, { now: new Date(), reloaded, storyStatus: (id) => storyStanding(loadBacklog(REPO_ROOT), id) });
+  const cleared = clearedStops(limits, { now: new Date(), reloaded, storyStatus: (id) => storyStanding(loadBacklog(checkout, new Date()), id) });
   for (const note of cleared.notes) console.log(`run-queue: ${settingsRel}: ${note}`);
   limits = cleared.limits;
   if (args.stopAt !== undefined) limits.stopAt = nextTimeOfDay(args.stopAt, new Date())!.toISOString();
@@ -1265,7 +1267,7 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(mainCheckout(REPO_ROOT), { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, stopRequested: () => asked, unitCap: cap });
+  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, stopAfter: held.stopAfter, stopRequested: () => asked, unitCap: cap });
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

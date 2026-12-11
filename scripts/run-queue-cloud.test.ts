@@ -7,7 +7,7 @@ import { dirname, join, relative } from "node:path";
 import { cloudReadiness, loadBacklog } from "./lib/backlog.ts";
 import { openBranchStore, recordOfBranchFile } from "./lib/backlog-store-branch.ts";
 import { provideStore } from "./lib/backlog-store-for.ts";
-import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile } from "./lib/plan-paths.ts";
+import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile, storyId } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES } from "./lib/run-queue-modes.ts";
@@ -163,7 +163,7 @@ describe("run-queue single story on its branch file", () => {
 
   it("runs a todo story to finishing, committing the record file and then pushing run/<id> after the take-up, each phase and the end", async () => {
     const w = branchWorld(["alpha"]);
-    assert.equal(w.store.story("alpha")!.life.status, "todo");
+    assert.equal(w.store.story(storyId("alpha"))!.life.status, "todo");
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
     assert.equal(w.story("alpha").status, "finishing");
     assert.equal(onFile(w, "alpha").life.status, "finishing");
@@ -207,7 +207,7 @@ describe("run-queue single story on its branch file", () => {
     const w = branchWorld(["alpha", "beta"]);
     writeStoryFileOf(w.root, storyOf("alpha", { after: ["beta"] }));
     writeStoryFileOf(w.root, storyOf("beta", { status: "done" }));
-    const backlog = loadBacklog(w.root);
+    const backlog = loadBacklog(w.root, new Date());
     assert.deepEqual(cloudReadiness(backlog, backlog.stories.find((s) => s.id === "alpha")!), { ready: false, blocks: ["after beta (todo)"] });
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
     assert.equal(w.story("alpha").status, "finishing");

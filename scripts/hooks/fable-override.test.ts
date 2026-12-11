@@ -9,8 +9,8 @@ const hook = join(dirname(fileURLToPath(import.meta.url)), "fable-override.mjs")
 /** Run the hook on `stdin` with `FABLE_OVERRIDE` set to `flag` (or unset when undefined). */
 function run(stdin: string, flag: string | undefined) {
   const env = { ...process.env };
-  delete env.FABLE_OVERRIDE;
-  if (flag !== undefined) env.FABLE_OVERRIDE = flag;
+  delete env["FABLE_OVERRIDE"];
+  if (flag !== undefined) env["FABLE_OVERRIDE"] = flag;
   return spawnSync("node", [hook], { input: stdin, env, encoding: "utf8" });
 }
 

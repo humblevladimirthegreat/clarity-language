@@ -42,7 +42,7 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
 export function because(tr: Translator, reading: Reading, frames: Frames, claim: Claim, heads: { text: string; claim: Claim; sign: 1 | -1 }[], body: Literal[], ctx: Ctx, mayOver?: MayOver): true | Why {
   const frame = frames.because!;
   const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
-  const gloss = frame.values.gloss;
+  const gloss = frame.values["gloss"];
   if (gloss !== "because" && gloss !== "because.fault" && gloss !== "because.share") return bad;
   const denied = !!becauseDenied(reading);
   const noun = nounCondition(tr, frame);
@@ -54,8 +54,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   if (heads.length !== 1 || (!noun && !orCond && (!cond || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   const orOut = claimTerms(heads[0]!.claim, false).find(isOrList);
   const restrictor = frames.restrictor?.values;
-  const always = restrictor?.series === "ua" && restrictor.ending === "l";
-  const often = restrictor?.series === "ua" && restrictor.ending === "m";
+  const always = restrictor?.["series"] === "ua" && restrictor["ending"] === "l";
+  const often = restrictor?.["series"] === "ua" && restrictor["ending"] === "m";
   if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return bad;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return bad;
   if (mayOver && (denied || frames.hinge || body.length)) return bad;
@@ -185,7 +185,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules";
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return bad;
-  const gloss = frame.values.gloss ?? "";
+  const gloss = frame.values["gloss"] ?? "";
   const termName = CONDITIONAL[gloss];
   if (!termName) return bad;
   // R4e-6: MAY first (`thomam … thohem blarl`) makes the conditional a choice; the hinge first (`blarth` over MAY) makes the
@@ -361,7 +361,7 @@ export function nounCondition(tr: Translator, frame: Frame): { text: string; cla
  * so no rule from a denial). *Because* (row 10) claims both sides and `cause(C, O)`, `-l` / `-r` adding row 12's marker.
  */
 export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void {
-  const gloss = g.detail.values.gloss ?? "";
+  const gloss = g.detail.values["gloss"] ?? "";
   const termName = CONDITIONAL[gloss];
   if (!termName && !["because", "because.fault", "because.share"].includes(gloss)) return tr.leave(reading, { construction: g.frame.construction, key: g.frame.key, reason: "noRow" });
   const id = str(reading.id);

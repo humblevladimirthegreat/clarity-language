@@ -82,5 +82,5 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
   const surface = `${front}${series}${ending}`;
-  return values.ask === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
+  return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

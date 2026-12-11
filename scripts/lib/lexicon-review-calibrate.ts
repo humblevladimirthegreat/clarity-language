@@ -82,7 +82,7 @@ export function sampleForGold(
       key: s.key,
       label: "" as const,
       note: "",
-      view: { root: s.label, what: describe(s), mnemonic: s.data.mnemonic ?? "" },
+      view: { root: s.label, what: describe(s), mnemonic: s.data["mnemonic"] ?? "" },
     })),
   );
 }

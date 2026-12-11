@@ -11,14 +11,16 @@ import { RunError } from "./run-queue-life.ts";
 import { forgetStore, stateOf, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { phaseName, storyId } from "./plan-paths.ts";
 
 const roots: string[] = [];
 
 /** A checkout holding story `id`: its file, and its record at `status` in a store seeded for the checkout. */
 function checkout(id: string, status: StoryStatus): MainCheckout {
-  const root = mainCheckout(mkdtempSync(join(tmpdir(), "run-store-")));
+  const root = tempCheckout("run-store-");
   roots.push(root);
-  const file: StoryFile = { id, after: [], related: [], epic: null, size: null, defer_until: null, body: "Body.\n", done: false };
+  const file: StoryFile = { id: storyId(id), after: [], related: [], epic: null, size: null, defer_until: null, body: "Body.\n", done: false };
   writeStoryFile(root, file);
   const { done: _done, ...front } = file;
   const story: Story = { ...front, status, priority: null };
@@ -38,9 +40,9 @@ describe("commands through the store of a checkout", () => {
     const root = checkout("a", "todo");
     const file = join(root, "docs/backlog/stories/a.md");
     const was = readFileSync(file, "utf8");
-    const record = sendCommand(root, { kind: "planned", id: "a", phases: ["P1"], small: true }, "runner");
+    const record = sendCommand(root, { kind: "planned", id: "a", phases: [phaseName("1")], small: true }, "runner");
     assert.equal(runOf(root, "a").life.status, "planned");
-    assert.deepEqual(stateOf(root, "a"), { phases: ["P1"], phase: "P1", rest: false, small: true });
+    assert.deepEqual(stateOf(root, storyId("a")), { phases: ["1"], phase: "1", rest: false, small: true });
     assert.deepEqual(record?.life, runOf(root, "a").life);
     assert.equal(sendCommand(root, { kind: "priority-set", subject: { kind: "story", id: "a" }, value: 3 }, "user"), null);
     assert.equal(runOf(root, "a").spec.priority, 3);

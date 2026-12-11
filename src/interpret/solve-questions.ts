@@ -92,14 +92,14 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
     const wrapping = (f: Reading["frames"][number]): boolean =>
       f.key === "xFamily:holder" || f.key === "wordFamily:say" || f.key === "overlay:notional:th" || !!f.holderHost || (holder && f.key === "overlay:may:th") || !!ZONE_INTENTIONS[f.key];
     // R4e-4: a condition hinge on a question asks whether the conditional holds; the translator gives its term.
-    const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values.gloss ?? ""];
+    const conditional = (f: Reading["frames"][number]): boolean => (f.key === "overlay:clause_hinge:th" || f.key === "overlay:clause_hinge:g") && !!CONDITIONAL[f.values["gloss"] ?? ""];
     const beyond = frames.find((f) => f.key !== "slot:newMember" && !wrapping(f) && !conditional(f));
     if (beyond || question.unread.length) {
       const construction = beyond?.construction ?? question.unread[0]!.construction;
       return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction, key: beyond?.key, reason: "noRow" }] } };
     }
     qReading = { ...question, id: `?${question.id}`, frames, claim: askedClaim(question.claim) };
-    isQuestion = question.frames.some((f) => f.family === "force" && f.values.ask !== undefined);
+    isQuestion = question.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined);
   } else if (question) {
     qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
   }
@@ -245,7 +245,7 @@ function questionWrap(wrap: Wrap | undefined, qid: string | undefined, held: str
 /** A sequence question's clause list (row 50): `xan` or `xun` between two or more clauses, each a reading of its own. */
 function sequenceOf(claim: Claim): { members: Reading[]; ordered: boolean } | undefined {
   const list = claim.clauses;
-  if (list?.kind !== "list" || list.values.series !== "a" || list.values.ending !== "n") return undefined;
+  if (list?.kind !== "list" || list.values["series"] !== "a" || list.values["ending"] !== "n") return undefined;
   const members = list.members.map((m) => (m.kind === "clause" ? m.reading : undefined));
   if (members.length < 2 || members.some((m) => !m)) return undefined;
   return { members: members as Reading[], ordered: !isThenNot(list.join) };
@@ -357,7 +357,7 @@ function answer(verdict: SolveVerdict, model: Model, start: string[], p: Extract
  */
 function fillQuestion(question: Reading | Claim): Answer | undefined {
   if (!("claim" in question)) return undefined;
-  const force = question.frames.find((f) => f.family === "force" && f.values.ask === "fillAsk");
+  const force = question.frames.find((f) => f.family === "force" && f.values["ask"] === "fillAsk");
   if (!force) return undefined;
   return { verdict: "beyond", because: [], switches: [], left: [{ reading: question.id, construction: force.construction, key: force.key, reason: "fillAsk" }] };
 }

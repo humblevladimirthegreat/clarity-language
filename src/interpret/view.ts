@@ -99,7 +99,7 @@ function termParty(term: Term, entry: LogEntry, options: ViewOptions): Party | u
   if (t.kind === "speaker") return entry.speaker;
   if (t.kind === "listener") {
     const to = entry.addressees?.to ?? [];
-    return to.length === 1 && !t.values?.plural ? addresseeParty(to[0]!, options) : undefined;
+    return to.length === 1 && !t.values?.["plural"] ? addresseeParty(to[0]!, options) : undefined;
   }
   if (t.kind !== "thing") return undefined;
   return options.calledAs ? options.calledAs(t) : nameKey(t);

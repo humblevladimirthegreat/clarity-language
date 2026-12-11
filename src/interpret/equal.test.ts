@@ -304,7 +304,7 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
   it("a dropped condition is a missing hinge frame (causation.md: thohem)", () => {
     const result = diff("zazozon vowurol thohem blerulal.", "zazozon vowurol.");
     assert.equal(result.verdict, "different");
-    assert.deepEqual(result.missing.map((f) => [f.sentence, f.family, f.values.gloss]), [[0, "hinge", "if"]]);
+    assert.deepEqual(result.missing.map((f) => [f.sentence, f.family, f.values["gloss"]]), [[0, "hinge", "if"]]);
     assert.deepEqual([result.extra, result.changed], [[], []]);
   });
 
@@ -316,7 +316,7 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
     assert.deepEqual(result.sentences, [{ sentence: 0, fields: ["order"] }]);
     assert.equal(result.changed.length, 1);
     const changed = result.changed[0]!;
-    assert.deepEqual([changed.family, changed.fields, changed.a.values.answer, changed.b.values.answer], ["say", ["values"], "a", "u"]);
+    assert.deepEqual([changed.family, changed.fields, changed.a.values["answer"], changed.b.values["answer"]], ["say", ["values"], "a", "u"]);
     assert.deepEqual(changed.a.party, { kind: "speaker" });
   });
 

@@ -43,7 +43,7 @@ export const QUESTS: Quest[] = [
     id: "open-door",
     title: "Call the guard and have the door opened",
     needs: ["sentence.turnWord.Vocative", "force.e"],
-    goal: (world) => world.entities.door?.state.includes("open") ?? false,
+    goal: (world) => world.entities["door"]?.state.includes("open") ?? false,
     done: "The way to the study is open.",
     model: {
       start: { player: "hall", called: "none", guard: "awake", door: "closed" },

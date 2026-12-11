@@ -24,6 +24,7 @@ Editors only. How large hand-written source files stay small, and how to split o
 
 - **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
+- **The run-queue rules** in the same lint: a statement that drops the unawaited promise of a `QueueRun` method, `runPhases` or `merge` is a finding, and outside tests a call of `stop`, `halt`, `yieldSlot` or `blocked` is returned (`return tr.stop(...)`), since each ends the step.
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/script-help.test.ts -->

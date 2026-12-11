@@ -47,7 +47,7 @@ describe("translate: golden program per solver fixture", () => {
       const labels = t.readings.map((id) => `% ${id} = ${list[entryAt(id) ?? -1]?.label}`).join("\n");
       const text = `${labels}\n\n${t.program}`;
       const golden = join(fixtures, file.replace(/\.txt$/, ".lp"));
-      if (process.env.UPDATE_GOLDEN || !existsSync(golden)) writeFileSync(golden, text);
+      if (process.env["UPDATE_GOLDEN"] || !existsSync(golden)) writeFileSync(golden, text);
       assert.equal(text, readFileSync(golden, "utf8"), `golden differs: rerun with UPDATE_GOLDEN=1 if the change is meant (${golden})`);
     });
   }
@@ -96,8 +96,8 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
     ] as const) {
       const reading = logOf([text]).readings[0]!;
       const standIn = reading.links.find((l) => l.kind === "standIn")!;
-      assert.equal(standIn.values?.unpicked, "rm", text);
-      assert.equal(standIn.values?.ending, undefined, `${text}: the -rm member is not claimed`);
+      assert.equal(standIn.values?.["unpicked"], "rm", text);
+      assert.equal(standIn.values?.["ending"], undefined, `${text}: the -rm member is not claimed`);
       assert.deepEqual(standIn.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), [`unpicked overlay:unpicked:g ${marker}`], text);
       assert.deepEqual(reading.unread, [], text);
       assert.deepEqual(program(text).left, [], text);

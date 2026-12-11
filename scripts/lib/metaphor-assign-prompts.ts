@@ -118,9 +118,9 @@ export function parsePass1Response(value: unknown): Pass1Pick[] {
       throw new Error(`Pass 1 item ${i} is not an object`);
     }
     const obj = item as Record<string, unknown>;
-    const emoji = String(obj.emoji ?? "").trim();
-    const score = Number(obj.score);
-    const rationale = String(obj.rationale ?? "").trim();
+    const emoji = String(obj["emoji"] ?? "").trim();
+    const score = Number(obj["score"]);
+    const rationale = String(obj["rationale"] ?? "").trim();
     if (!emoji) throw new Error(`Pass 1 item ${i} missing emoji`);
     if (!Number.isFinite(score)) throw new Error(`Pass 1 item ${i} invalid score`);
     return { emoji, score, rationale };
@@ -143,19 +143,19 @@ export function parsePass2Response(value: unknown): Pass2Response {
     throw new Error("Pass 2 response must be a JSON object");
   }
   const obj = value as Record<string, unknown>;
-  if (!Array.isArray(obj.candidates)) {
+  if (!Array.isArray(obj["candidates"])) {
     throw new Error("Pass 2 response missing candidates array");
   }
-  const candidates = obj.candidates.map((item, i) => {
+  const candidates = obj["candidates"].map((item, i) => {
     if (!item || typeof item !== "object") {
       throw new Error(`Pass 2 candidate ${i} is not an object`);
     }
     const c = item as Record<string, unknown>;
-    const rank = Number(c.rank);
-    const emoji = String(c.emoji ?? "").trim();
-    const mnemonic = String(c.mnemonic ?? "").trim();
-    const teachability = Number(c.teachability);
-    const rationale = String(c.rationale ?? "").trim();
+    const rank = Number(c["rank"]);
+    const emoji = String(c["emoji"] ?? "").trim();
+    const mnemonic = String(c["mnemonic"] ?? "").trim();
+    const teachability = Number(c["teachability"]);
+    const rationale = String(c["rationale"] ?? "").trim();
     if (!Number.isInteger(rank) || rank < 1) {
       throw new Error(`Pass 2 candidate ${i} invalid rank`);
     }
@@ -167,6 +167,6 @@ export function parsePass2Response(value: unknown): Pass2Response {
   });
   return {
     candidates,
-    recommend_review: Boolean(obj.recommend_review),
+    recommend_review: Boolean(obj["recommend_review"]),
   };
 }

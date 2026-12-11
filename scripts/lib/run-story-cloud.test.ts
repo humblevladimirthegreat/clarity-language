@@ -9,11 +9,13 @@ import { cloudRows, type CloudView as PageCloudView, cloudStep, effectiveStop } 
 import type { Backlog, Story, StoryState } from "./backlog.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
-import { storyFile } from "./plan-paths.ts";
+import { storyFile, storyId } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
 import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { Checkout, MainCheckout } from "./checkouts.ts";
 
-const story = (id: string, front: Partial<Story> = {}): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "", ...front });
+const story = (id: string, front: Partial<Story> = {}): Story => ({ status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(id), body: "", ...front });
 
 /** A pid no process holds: a child that has already exited. */
 const deadPid = (): number => spawnSync("true").pid!;
@@ -28,7 +30,7 @@ const ENDING: StoryState = { phases: ["1", "2"], phase: "2", finished: ["1", "2"
 const held = { by: ["x", "y"], why: "epic e.md under way", since: "2026-12-07T09:00:00.000Z", ceiling: 3 };
 
 /** Opens a park of one decision on story `id`'s record in the store seeded for `root`, keeping the rest of it. */
-function seedPark(root: string, id: string, phase: string): void {
+function seedPark(root: Checkout, id: string, phase: string): void {
   const dumped = storeFor(root).dump();
   const life = (dumped.stories[id] as { life: Record<string, unknown> }).life;
   const park = { at: "2026-12-07T10:30:00.000Z", by: "phase", phase, decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
@@ -36,9 +38,9 @@ function seedPark(root: string, id: string, phase: string): void {
 }
 
 describe("run-story-cloud", () => {
-  let root = "";
+  let root: MainCheckout;
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "run-story-cloud-"));
+    root = tempCheckout("run-story-cloud-");
   });
   afterEach(() => {
     forgetStore(root);
@@ -193,8 +195,8 @@ describe("run-story-cloud", () => {
   it("a story mid-landing: the landing's step, and the end step its `spent` leaves next", () => {
     const backlog = seed(story("a"), story("b"));
     const spent = [
-      { id: "runner-1", step: "retro", points: 1 },
-      { id: "runner-2", step: "optimize", points: 1 },
+      { id: "runner-1", step: "retro" as const, points: 1 },
+      { id: "runner-2", step: "optimize" as const, points: 1 },
     ];
     seedState(root, "a", { ...ENDING, spent }, "finishing");
     seedCloud(root, "a", { ...copied, landing: "merged" });

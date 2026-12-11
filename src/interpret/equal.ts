@@ -105,7 +105,7 @@ export function diffCanonical(a: CanonicalReadings, b: CanonicalReadings): Readi
       const fields = differingFields(x, y).filter((k) => k !== "frames");
       if (fields.length > 0) diff.sentences.push({ sentence: at, fields });
     }
-    const [mine, theirs] = [diffFrames(x.frames, at), diffFrames(y.frames, at)];
+    const [mine, theirs] = [diffFrames(x["frames"], at), diffFrames(y["frames"], at)];
     const unmatched = mine.filter((frame) => {
       const match = theirs.findIndex((t) => t.frame === frame.frame);
       if (match >= 0) theirs.splice(match, 1);
@@ -136,10 +136,10 @@ function diffFrames(frames: Json | undefined, sentence: number): DiffFrame[] {
   if (!Array.isArray(frames)) return [];
   return frames.filter(isObj).map((f) => ({
     sentence,
-    family: String(f.family),
-    key: String(f.key),
-    values: f.values !== undefined && isObj(f.values) ? (f.values as Record<string, unknown>) : {},
-    party: f.party,
+    family: String(f["family"]),
+    key: String(f["key"]),
+    values: f["values"] !== undefined && isObj(f["values"]) ? (f["values"] as Record<string, unknown>) : {},
+    party: f["party"],
     frame: stringify(f),
   }));
 }
@@ -206,13 +206,13 @@ function unreadOf(reading: Reading): Json | undefined {
 }
 
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
-const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.tag?.length ?? 0) > 1;
+const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.["tag"]?.length ?? 0) > 1;
 
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
 /** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
-const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values.series ?? "") && detail.hosted !== undefined;
+const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
 
 class Canon {
   /** Each view object's top-level sentence, so a referent names the sentence it was met in. */
@@ -265,7 +265,7 @@ class Canon {
     // "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members"
     // (ranges.md#ranges): the role's word and the range's other end compare as a multiset, the range without its end.
     const ends = new Map<string, MeaningDetail>();
-    for (const d of claim.details) if (isEvenRange(d) && d.values.part && claim.roles[d.values.part as keyof typeof claim.roles] && !ends.has(d.values.part)) ends.set(d.values.part, d);
+    for (const d of claim.details) if (isEvenRange(d) && d.values["part"] && claim.roles[d.values["part"] as keyof typeof claim.roles] && !ends.has(d.values["part"])) ends.set(d.values["part"], d);
     const roles: Obj = {};
     for (const [letter, term] of Object.entries(claim.roles)) {
       const range = ends.get(letter);
@@ -374,7 +374,7 @@ class Canon {
   private detail(detail: MeaningDetail): Json {
     // A number range on a describing number (`g_3 oel g_5`): its two ends treated alike compare as a multiset of their
     // values, as a number compares by its values (ranges.md#ranges).
-    const range = detail.values.number !== undefined ? detail.details?.find((d) => isEvenRange(d) && !d.values.part && d.hosted?.kind === "number") : undefined;
+    const range = detail.values["number"] !== undefined ? detail.details?.find((d) => isEvenRange(d) && !d.values["part"] && d.hosted?.kind === "number") : undefined;
     if (range) {
       const other = range.hosted as Extract<MeaningTerm, { kind: "number" }>;
       const rest = detail.details!.map((d) => (d === range ? unhosted(d) : d));
@@ -445,7 +445,7 @@ class Canon {
     switch (term.kind) {
       case "thing":
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values.
-        if (values?.number !== undefined) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
+        if (values?.["number"] !== undefined) return { kind: "thing", named: term.named, name: term.name, values, ...this.extras(term) };
         return { kind: "thing", stem: term.stem, named: term.named, name: term.name, values, ...this.extras(term) };
       case "speaker":
       case "listener":
@@ -469,7 +469,7 @@ class Canon {
           // `xun` puts on its next clause by its values alone: the view keeps no join word. A tie's members (`oe`) compare
           // as a multiset: "In a tie, the order of the names doesn't matter" (rank-joins.md#rank-joins).
           parts: term.parts.map((part) => ({
-            members: part.values?.series === "oe" ? multiset(part.members.map((m) => this.term(m))) : part.members.map((m) => this.term(m)),
+            members: part.values?.["series"] === "oe" ? multiset(part.members.map((m) => this.term(m))) : part.members.map((m) => this.term(m)),
             values: part.values ? { ...part.values } : undefined,
             shared: part.shared?.length ? this.details(part.shared) : undefined,
             details: part.details?.length ? this.details(part.details) : undefined,
@@ -502,19 +502,19 @@ class Canon {
     const values = term.values ?? {};
     if (!antecedent) return { kind: "pronoun", sort: term.sort, values: { ...values }, ...this.extras(term) };
     const role = bind === "role";
-    if (values.ending === "l" && !role) {
+    if (values["ending"] === "l" && !role) {
       const written = this.term(antecedent);
       return isObj(written) ? { ...written, ...this.extras(term) } : written;
     }
     return {
       kind: "referent",
-      ending: values.ending === "r" ? undefined : values.ending,
-      sense: values.sense,
-      plural: values.plural,
+      ending: values["ending"] === "r" ? undefined : values["ending"],
+      sense: values["sense"],
+      plural: values["plural"],
       role: role ? "role" : undefined,
-      part: role || values.ending === "m" ? values.part : undefined,
-      reach: role || (bind === "pointer" && values.reach !== "u") ? values.reach : undefined,
-      tags: isPair(term) ? values.tag : undefined,
+      part: role || values["ending"] === "m" ? values["part"] : undefined,
+      reach: role || (bind === "pointer" && values["reach"] !== "u") ? values["reach"] : undefined,
+      tags: isPair(term) ? values["tag"] : undefined,
       refs: [this.referent(antecedent, new Set())],
       ...this.extras(term),
     };
@@ -522,7 +522,7 @@ class Canon {
 
   /** The one a term names: through a chain of `-r` pronouns to the first mention, with the sentence it was met in. */
   private referent(term: MeaningTerm, seen: Set<MeaningTerm>): Json {
-    if (term.kind === "pronoun" && term.values?.ending === "r" && term.antecedent && !isPair(term) && !seen.has(term)) {
+    if (term.kind === "pronoun" && term.values?.["ending"] === "r" && term.antecedent && !isPair(term) && !seen.has(term)) {
       seen.add(term);
       return this.referent(term.antecedent, seen);
     }

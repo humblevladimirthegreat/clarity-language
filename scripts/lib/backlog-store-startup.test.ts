@@ -12,8 +12,10 @@ import { createStore, memoryStore, STORE_VERSION, type StoreUpgrade, storeVersio
 import { backupStore } from "./backlog-store-backup.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { type PrepareDeps, prepareStore } from "./backlog-store-startup.ts";
-import { STORIES_DIR } from "./plan-paths.ts";
+import { STORIES_DIR, storyId } from "./plan-paths.ts";
 import { takeLandingLock, writeWatcherPid } from "./run-story-record.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 // Every database here is in the git folder of a temp repository of its own.
 
@@ -30,7 +32,7 @@ const STOPPED = { ...TODO, life: { status: "running", phases: ["1"], phase: "1",
 const storyText = (front: Record<string, unknown>): string => `---\n${JSON.stringify({ epic: null, after: [], related: [], size: 1, defer_until: null, ...front }, null, 2)}\n---\nA story.\n`;
 
 describe("prepareStore", () => {
-  let root: string;
+  let root: MainCheckout;
   let logged: string[];
   let migrated: number;
   let madeStore: boolean;
@@ -61,7 +63,7 @@ describe("prepareStore", () => {
   const upgrade = (): Partial<PrepareDeps> => ({ version: NEXT, steps: { [STORE_VERSION]: (store: StoreUpgrade) => store.put({ kind: "epic", id: "marked.md" }, { by: "the step" }) } });
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-startup-"));
+    root = tempCheckout("backlog-startup-");
     logged = [];
     migrated = 0;
     madeStore = false;
@@ -172,20 +174,20 @@ describe("prepareStore", () => {
     write("docs/backlog/epics/refining/beta.md", "# Beta\n\n**Status:** REFINING\n");
     sh("add", "-A");
     sh("commit", "-q", "-m", "the old layout");
-    assert.equal(STORE_VERSION, 5, "the move is the checkout step from version 4");
+    assert.equal(STORE_VERSION, 6, "the move is the checkout step from version 4");
     database(4);
 
     write(`${READY}/alpha.md`, "# Alpha\n\n**Status:** READY\n\nMore.\n");
     const failed = prepareStore(root, deps());
-    assert.match(failed!, /^the backlog store is at version 4 and this code is at version 5, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.match(failed!, /^the backlog store is at version 4 and this code is at version 6, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
     assert.deepEqual([logged, storeVersion(db())], [[], 4]);
 
     sh("checkout", "--", `${READY}/alpha.md`);
     assert.equal(prepareStore(root, deps()), null);
-    assert.equal(storeVersion(db()), 5);
+    assert.equal(storeVersion(db()), 6);
     assert.equal(logged.length, 2);
     assert.match(logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
-    assert.match(logged[1]!, /from version 4 to 5$/);
+    assert.match(logged[1]!, /from version 4 to 6$/);
     assert.ok(existsSync(join(root, "docs/backlog/epics/alpha.md")) && existsSync(join(root, "docs/backlog/epics/beta.md")));
     assert.equal(sh("status", "--porcelain"), "");
   });
@@ -207,7 +209,7 @@ describe("prepareStore", () => {
     const line = prepareStore(root, deps({ migrate: migrateToStore }));
     madeStore = existsSync(db());
     assert.equal(line, null, logged.join("\n"));
-    assert.equal(storeFor(root).story("old")?.priority?.value, 3);
+    assert.equal(storeFor(root).story(storyId("old"))?.priority?.value, 3);
     assert.ok(!/"status"|"priority"/.test(readFileSync(join(root, STORIES_DIR, "old.md"), "utf8")));
     assert.equal(sh("status", "--porcelain"), "");
     assert.match(logged[0]!, /^there is no backlog store at .*, and the story files still hold their state: moving it into a store$/);

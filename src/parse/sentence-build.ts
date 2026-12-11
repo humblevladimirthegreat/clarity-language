@@ -997,7 +997,7 @@ export function buildUtterances(cst: CstNode, tokens: IToken[]): Utterance[] {
     const edge = childNodes(sentence.cst, "leftEdge")[0];
     const body = childNodes(sentence.cst, "edgeBody")[0] ?? childNodes(sentence.cst, "bodyClause")[0];
     // The `fragment` label holds a citation phrase (a node) or a run of `/w/` words (tokens).
-    const fragments = sentence.cst.children.fragment ?? [];
+    const fragments = sentence.cst.children["fragment"] ?? [];
     const fragment = fragments.find((kid): kid is CstNode => !("image" in kid));
     const wRun = fragments.filter((kid): kid is IToken => "image" in kid);
     const prior = utterances.at(-1);

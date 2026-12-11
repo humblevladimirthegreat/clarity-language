@@ -1,17 +1,68 @@
 /**
  * The backlog's rules that need no file: the schemas of the parts of a story's execution state (a phase's cost, a
- * step's usage, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
+ * step's usage and the steps it may name, a stop, a park, a refill's outcome, a hold, a merge's steps, the end's journal, a reload owed) and the check on a priority value. A leaf module,
  * importing nothing of the backlog, so that `backlog.ts`, `run-queue-life.ts`, `backlog-record.ts` and
  * `backlog-commands.ts` can read it at load time without a module cycle.
  */
 import { z } from "zod";
+import { type EpicFile, epicFile, type PhaseName, phaseName, type StoryId, storyId } from "./plan-paths.ts";
+import { isSpentStep, OLD_STEPS, PHASE_TEXT, type SpentStep } from "./story-stage.ts";
+
+/**
+ * A phase as a story's record holds it in `phase`, `phases`, `finished`, a cost's `phase` and a park's: its number, `2`,
+ * read as a `PhaseName`. An older runner's `P2` (a store before version 6, a cloud branch's state file) is read as `2`.
+ */
+export const phaseNameSchema = z
+  .string()
+  .regex(new RegExp(`^P?${PHASE_TEXT}$`), "a phase name is its number, such as 2")
+  .transform((name) => phaseName(name));
+
+/** `make(text)`, or a parse issue with the message `make` threw. */
+function branded<T>(make: (text: string) => T, text: string, ctx: z.RefinementCtx): T {
+  try {
+    return make(text);
+  } catch (e) {
+    ctx.addIssue({ code: "custom", message: e instanceof Error ? e.message : String(e) });
+    return z.NEVER;
+  }
+}
+
+/** Text `storyId` takes: a story's id as a command names it. The command keeps the text; the store's key is the brand. */
+export const storyIdText = z
+  .string()
+  .min(1)
+  .superRefine((id, ctx): void => void branded<StoryId>(storyId, id, ctx));
+
+/** Text `epicFile` takes as it is: an epic's file name, with `.md`, as a command names it. */
+export const epicFileText = z
+  .string()
+  .regex(/\.md$/, "an epic file name ends in .md")
+  .superRefine((file, ctx): void => void branded<EpicFile>(epicFile, file, ctx));
+
+export { FIXED_STEPS, isSpentStep, OLD_STEPS, type OldStep, type SpentStep, type StoredStep } from "./story-stage.ts";
+
+/** Phase `phase`'s step, `phase 2`, or its handoff fix's, `phase 2 fix`. */
+export function phaseStep(phase: PhaseName, fix = false): SpentStep {
+  return (fix ? `phase ${phase} fix` : `phase ${phase}`) as SpentStep;
+}
+
+/** The rebase before phase `phase`, `rebase before phase 2`, or before the rest of it once the user decided, with `decisions`. */
+export function rebaseStep(phase: PhaseName, decisions = false): SpentStep {
+  return (decisions ? `rebase before phase ${phase}, the user's decisions` : `rebase before phase ${phase}`) as SpentStep;
+}
+
+/** A step as a writer names it: only one the runner writes today (`SpentStep`); any other is refused. */
+export const spentStepSchema = z.string().refine(isSpentStep, { error: (i) => `not a step the runner writes: ${JSON.stringify(i.input)}` }).transform((step) => step as SpentStep);
+
+/** A step as a stored entry names it: one the runner writes, or an older planner's (`OLD_STEPS`). */
+const storedStepSchema = z.union([spentStepSchema, z.enum(OLD_STEPS)]);
 
 /**
  * One phase's cost: its units, the window points it used (missing when its readings straddled a reset), its dollars
  * (missing on older entries), and the phase owner's model (an older entry's conductor's; missing on older entries).
  */
 export const phaseCostSchema = z.strictObject({
-  phase: z.string(),
+  phase: phaseNameSchema,
   units: z.number(),
   delta: z.number().optional(),
   usd: z.number().optional(),
@@ -28,7 +79,7 @@ export const stepCostSchema = z.strictObject({
    * run tells the branch's entries from the store's own by. Missing on an entry no writer has added yet.
    */
   id: z.string().optional(),
-  step: z.string(),
+  step: spentStepSchema,
   /** The step's window points; missing on an entry that keeps only its readings. */
   points: z.number().nullable().optional(),
   /** The readings before and after the step, each missing when it failed or on an older entry. */
@@ -42,6 +93,9 @@ export const stepCostSchema = z.strictObject({
   /** The step agent's model as resolved when the step ran: the phase owner's on a phase (an older entry's conductor's), an older planner's on planning and a trim. */
   model: z.string().optional(),
 });
+
+/** A `spent` entry as a story's record holds it: its step may be an older planner's too (`OLD_STEPS`). */
+export const storedStepCostSchema = stepCostSchema.extend({ step: storedStepSchema });
 
 /** Why the runner stopped on a story; cleared when the story goes on. */
 export const stopSchema = z.strictObject({ reason: z.string(), at: z.string() });
@@ -74,7 +128,7 @@ export const PARK_BYS = ["planner", "phase"] as const;
 export const parkSchema = z.strictObject({
   at: z.string(),
   by: z.enum(PARK_BYS),
-  phase: z.string().optional(),
+  phase: phaseNameSchema.optional(),
   decisions: z.array(decisionSchema).min(1),
   lifted: z.string().optional(),
 });

@@ -15,7 +15,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * A number leaf with its plural `-x`, a digit string's plural label (digit-strings.md#plural-labels: `bl_90x`, *the
  * nineties*), glossed as `-x` after the label (`bl-_90-x`); the view keeps it as `values.plural`.
  */
-const plural = (leaf: string, values: Record<string, string> | undefined): string => (values?.plural ? `${leaf}-x` : leaf);
+const plural = (leaf: string, values: Record<string, string> | undefined): string => (values?.["plural"] ? `${leaf}-x` : leaf);
 
 /** A plain number: its marker (`+` count, `#` rank, `-` negative amount, `#-` rank from the end) and its digits. */
 type Plain = { marker: "+" | "#" | "-" | "#-"; digits: string };
@@ -315,18 +315,18 @@ function leafOf(num: Num, pos: string, ending: string | undefined, signed = fals
 
 /** A number term in a role (number-markers.md#parts-of-speech-on-numbers): its leaf under the role letter. */
 export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, pos: "z" | "d" | "b"): string {
-  if (term.values?.gloss) throw noRule("a number with a reading of its own");
+  if (term.values?.["gloss"]) throw noRule("a number with a reading of its own");
   // `blral` *some time after now*, `blrul` *some time before now* (evidentiality.md#forecast).
   const stem = term.stem;
-  const offset = pos === "b" && term.values?.ending !== "r" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[SPEECH_MARKER[stem.marker] ?? stem.marker] : undefined;
+  const offset = pos === "b" && term.values?.["ending"] !== "r" && !stem.groups.length && stem.digitlessExp === undefined && !stem.calendarOrdinal ? OFFSET[SPEECH_MARKER[stem.marker] ?? stem.marker] : undefined;
   if (offset) {
-    const ending = term.values?.ending;
+    const ending = term.values?.["ending"];
     if (ending !== "l" && ending !== "m") throw noRule(`an offset on -${ending}`);
     return `b-${offset}${ENDING_SUFFIX[ending]}`;
   }
   // A digitless number on -r in a role is *some amount*; in a question the reader makes it a `blank` term instead.
-  if (term.values?.ending === "r") return onR(numOfStem(term.stem), pos, false);
-  return plural(leafOf(numOfStem(term.stem), pos, term.values?.ending), term.values);
+  if (term.values?.["ending"] === "r") return onR(numOfStem(term.stem), pos, false);
+  return plural(leafOf(numOfStem(term.stem), pos, term.values?.["ending"]), term.values);
 }
 
 /**
@@ -338,14 +338,14 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
   // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted
   // blank; with none, an unnamed amount (digitless-exponents.md#a-number-with-no-digits: `g-some-amount`).
-  if (detail.values.ending === "r") {
+  if (detail.values["ending"] === "r") {
     if (detail.hosted && detail.hosted.kind !== "blank") throw noRule("a number on -r with a hosted word");
-    if (detail.values.gloss) throw noRule("a number with a reading of its own");
-    return onR(numOfBody(detail.values.number), "g", detail.hosted?.kind === "blank");
+    if (detail.values["gloss"]) throw noRule("a number with a reading of its own");
+    return onR(numOfBody(detail.values["number"]), "g", detail.hosted?.kind === "blank");
   }
   if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
-  if (detail.values.gloss) throw noRule("a number with a reading of its own");
-  const leaf = plural(leafOf(numOfBody(detail.values.number), "g", detail.values.ending), detail.values);
+  if (detail.values["gloss"]) throw noRule("a number with a reading of its own");
+  const leaf = plural(leafOf(numOfBody(detail.values["number"]), "g", detail.values["ending"]), detail.values);
   return detail.hosted && landmark ? `[${leaf} | ${landmark(detail.hosted)}]` : leaf;
 }
 
@@ -355,8 +355,8 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
  */
 export function measureLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a measure with a detail, frame or hosted word");
-  if (detail.values.gloss) throw noRule("a measure with a reading of its own");
-  return plural(leafOf(numOfBody(detail.values.number), "g", detail.values.ending, true), detail.values);
+  if (detail.values["gloss"]) throw noRule("a measure with a reading of its own");
+  return plural(leafOf(numOfBody(detail.values["number"]), "g", detail.values["ending"], true), detail.values);
 }
 
 /** The parts a fraction names one of, by their English (measures-and-percent.md#fractions); others are `one-Nth`. */
@@ -364,9 +364,9 @@ const FRACTION_NAMES: Record<number, string> = { 2: "half", 3: "third", 4: "quar
 
 /** A plain `/ɡ/` count on **-l** (`g+N`), which makes a minus number right after it a fraction. */
 export function isPlainCount(detail: MeaningDetail): boolean {
-  if (detail.key !== "lexReading:number" || detail.values.ending !== "l" || detail.values.gloss || detail.values.built) return false;
+  if (detail.key !== "lexReading:number" || detail.values["ending"] !== "l" || detail.values["gloss"] || detail.values["built"]) return false;
   try {
-    return fromBody(detail.values.number).marker === "+";
+    return fromBody(detail.values["number"]).marker === "+";
   } catch {
     return false;
   }
@@ -377,18 +377,18 @@ export function isPlainCount(detail: MeaningDetail): boolean {
  * (measures-and-percent.md#fractions: `zedudal grugel`, *a third of the tea*), or undefined when the detail is not one.
  */
 export function fractionLeaf(detail: MeaningDetail): string | undefined {
-  if (detail.key !== "lexReading:number" || detail.values.gloss || detail.values.built) return undefined;
+  if (detail.key !== "lexReading:number" || detail.values["gloss"] || detail.values["built"]) return undefined;
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) return undefined;
   let number: Plain;
   try {
-    number = fromBody(detail.values.number);
+    number = fromBody(detail.values["number"]);
   } catch {
     return undefined;
   }
   const n = Number(number.digits);
   if (number.marker !== "-" || n < 2) return undefined;
   // The fraction's gloss names no ending; only the exact one reads back the same.
-  if (detail.values.ending !== "l") throw noRule(`a fraction on -${detail.values.ending ?? "?"}`);
+  if (detail.values["ending"] !== "l") throw noRule(`a fraction on -${detail.values["ending"] ?? "?"}`);
   return `g-${FRACTION_NAMES[n] ?? `one-${ordinal(n)}`}-of`;
 }
 
@@ -407,19 +407,19 @@ const KIND_SCALE: Record<string, string> = { rank: "#", "rank-from-end": "#-", "
 
 /** A shared word that is a number: a digitless scale word by its scale, else a plain number on `/ɡ/`. */
 export function sharedNumberLeaf(detail: MeaningDetail): string {
-  const scale = detail.values.scale;
+  const scale = detail.values["scale"];
   if (scale === undefined) return numberDetailLeaf(detail);
   const kind = KIND_SCALE[scale];
   if (kind !== undefined) {
-    if (detail.values.marker !== kind) throw noRule(`a ${scale} scale with marker ${detail.values.marker ?? "?"}`);
+    if (detail.values["marker"] !== kind) throw noRule(`a ${scale} scale with marker ${detail.values["marker"] ?? "?"}`);
     if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
     return numberDetailLeaf(detail);
   }
   const [pos, name] = SCALE[scale] ?? [];
-  const suffix = ENDING_SUFFIX[detail.values.ending ?? ""];
-  if (!pos || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values.ending ?? "?"}`);
+  const suffix = ENDING_SUFFIX[detail.values["ending"] ?? ""];
+  if (!pos || suffix === undefined) throw noRule(`a ${scale} scale on -${detail.values["ending"] ?? "?"}`);
   // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
-  if (detail.values.marker !== "+") throw noRule(`a scale word with marker ${detail.values.marker ?? "?"}`);
+  if (detail.values["marker"] !== "+") throw noRule(`a scale word with marker ${detail.values["marker"] ?? "?"}`);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
   return `${pos}-${name}${suffix}`;
 }
@@ -430,14 +430,14 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
  */
 export function hNumberLeaf(detail: MeaningDetail): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
-  if (detail.values.gloss) throw noRule("an /h/ number with a reading of its own");
+  if (detail.values["gloss"]) throw noRule("an /h/ number with a reading of its own");
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `label` writes it so on `/h/`.
-  return plural(leafOf(numOfBody(detail.values.number), "h", detail.values.ending), detail.values);
+  return plural(leafOf(numOfBody(detail.values["number"]), "h", detail.values["ending"]), detail.values);
 }
 
 /** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */
 export function resumedNumberLabel(term: Extract<MeaningTerm, { kind: "number" }>): string {
-  if (term.values?.gloss) throw noRule("a resume of a number with a reading of its own");
-  if (term.values?.ending !== "l") throw noRule(`a resume of a number on -${term.values?.ending ?? "?"}`);
+  if (term.values?.["gloss"]) throw noRule("a resume of a number with a reading of its own");
+  if (term.values?.["ending"] !== "l") throw noRule(`a resume of a number on -${term.values?.["ending"] ?? "?"}`);
   return label(numOfStem(term.stem));
 }

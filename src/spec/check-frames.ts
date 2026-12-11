@@ -36,15 +36,15 @@ const frameCheck =
  * not a list.
  */
 export const isOpenList = (frame: MeaningFrame): boolean =>
-  (frame.family === "occasion" || frame.family === "binder") && frame.values.series !== undefined && frame.values.ending === "m";
+  (frame.family === "occasion" || frame.family === "binder") && frame.values["series"] !== undefined && frame.values["ending"] === "m";
 
 /** A decision for now: `thoger`. */
 export const isRevisable = (frame: MeaningFrame): boolean =>
-  frame.family === "intention" && frame.key === "overlay:decision:th" && frame.values.ending === "r";
+  frame.family === "intention" && frame.key === "overlay:decision:th" && frame.values["ending"] === "r";
 
 /** A sketch plan: `thagor`. */
 export const isSketch = (frame: MeaningFrame): boolean =>
-  frame.family === "intention" && frame.key === "overlay:plan:th" && frame.values.ending === "r";
+  frame.family === "intention" && frame.key === "overlay:plan:th" && frame.values["ending"] === "r";
 
 /**
  * Consent: the say of someone the act affects (permission-consent.md#consent): the one it is done to (`d`) or the
@@ -52,10 +52,10 @@ export const isSketch = (frame: MeaningFrame): boolean =>
  * own say (`z`: `hwuzer`, `hwozem`) is their choice, not an affected person's consent.
  */
 const isConsent = (frame: MeaningFrame): boolean =>
-  frame.family === "say" && (frame.values.part === "d" || frame.values.part === "b" || frame.values.reach === "e");
+  frame.family === "say" && (frame.values["part"] === "d" || frame.values["part"] === "b" || frame.values["reach"] === "e");
 
 /** Assumed consent: a consent say word with the ending `-r`, a yes nobody said (`hwudar`, `hwudor`, `hwubar`, `hwevar`). */
-export const isAssumedConsent = (frame: MeaningFrame): boolean => isConsent(frame) && frame.values.ending === "r";
+export const isAssumedConsent = (frame: MeaningFrame): boolean => isConsent(frame) && frame.values["ending"] === "r";
 
 export const openList: Check = frameCheck(
   "openList",

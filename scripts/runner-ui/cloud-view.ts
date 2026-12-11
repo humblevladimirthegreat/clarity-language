@@ -5,34 +5,16 @@
  * the `held` of the story's record (a story waiting on footprints), which the page shows on its `off slot` cards.
  */
 
-import { type EndStep, type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
+import type { CloudState, CloudView } from "../lib/runner-api.ts";
+import { type RunStep, type Stage, storyStage } from "../lib/story-stage.ts";
 
 // ---- The API's shapes ----
 
-/**
- * A story's cloud record, with whether its watcher is alive; `seen` is what the watcher last read from its branch
- * (`step` is the end step a `finishing` story goes on at). A
- * held record (`held` set) has not fired yet: `session`, `url` and `fired` are null until its watcher fires it.
- * `park` is the story's park in the store, when the record carries it.
- */
-export type CloudView = {
-  id: string;
-  session: string | null;
-  url: string | null;
-  fired: string | null;
-  watcher: number | null;
-  watching: boolean;
-  seen?: { tip: string; status: string; phase: string | null; stop: string | null; step?: EndStep | null | undefined; at: string } | undefined;
-  stop?: string | undefined;
-  held?: { by: string[]; why: string; since: string; ceiling: number | null } | undefined;
-  park?: LivePark | null | undefined;
-};
+/** A story in the cloud (`/api/status`'s `cloud`), and a backlog story's cloud run: the API's (scripts/lib/runner-api.ts). */
+export type { CloudState, CloudView };
 
 /** What the page's stage reads of a story's park: its decisions, each answered or not. */
 export type LivePark = { decisions: readonly { answer?: unknown }[] };
-
-/** A story's cloud run as the backlog view shows it: under way, stopped on its branch, held, a record that is not usable, or none. */
-export type CloudState = "running" | "stopped" | "held" | "unusable" | null;
 
 /** What the cloud buttons read of a backlog story. */
 export type CloudStory = { id: string; cloudReady: boolean; cloudSafe: boolean; cloud: CloudState; cloudBlock: string | null };

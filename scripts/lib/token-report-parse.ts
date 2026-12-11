@@ -344,7 +344,7 @@ const CHAIN_LINE_SLACK = 50;
 export const chainWords = (text: string): string[] => text.match(/[A-Za-z_][\w-]*\.[A-Za-z]{1,5}\b|[A-Za-z_][A-Za-z0-9_]{3,}/g) ?? [];
 /** The line numbers a call's input names: a Read's offset, a `sed -n` start, an awk `NR` bound. */
 function inputLines(name: string, input: ToolInput): number[] {
-  if (name === "Read") return typeof input.offset === "number" ? [input.offset] : [];
+  if (name === "Read") return typeof input["offset"] === "number" ? [input["offset"]] : [];
   if (name !== "Bash") return [];
   const cmd = input.command ?? "";
   return [...cmd.matchAll(/sed -n ['"]?(\d+)|\bNR\s*[=<>]=?\s*(\d+)/g)].map((m) => Number(m[1] ?? m[2]));
@@ -423,19 +423,19 @@ export function analyse(t: Transcript): Analysis {
       }
       if (t.type === "worker" && isHeavy(cmd)) pending.push({ kind: "heavy-in-unit", calls: [rec.n], costN: rec.n, note: () => cmd });
     }
-    if (rec.name === "Read" && rec.input.offset === undefined && rec.input.limit === undefined) {
+    if (rec.name === "Read" && rec.input["offset"] === undefined && rec.input["limit"] === undefined) {
       const savedBy = savedPaths.get(rec.input.file_path ?? "");
       if (savedBy !== undefined) pending.push({ kind: "saved-output", calls: [savedBy, rec.n], costN: rec.n, note: () => `read whole: ${rec.input.file_path}` });
     }
     if (rec.name === "Agent") {
-      const said = [rec.input.description, rec.input.prompt].find((s) => typeof s === "string" && /\bcontinuation\b/i.test(s));
+      const said = [rec.input.description, rec.input["prompt"]].find((s) => typeof s === "string" && /\bcontinuation\b/i.test(s));
       if (said !== undefined) pending.push({ kind: "continuation", calls: [rec.n], costN: rec.n, note: () => clipTo(String(rec.input.description ?? said).replace(/\s+/g, " "), GAP_LABEL_WIDTH) });
     }
   };
   // The flags a tool call shows by its result: its failure, a big read, a saved output, a timeout, a refused edit.
   const flagResult = (rec: CallRecord, text: string, tok: number, isError: boolean) => {
     rec.failed ??= FAIL.test(text);
-    if (isError && EDIT_TOOLS.has(rec.name)) pending.push({ kind: "edit-fail", calls: [rec.n], costN: rec.n, note: () => `${editFailReason(text)}: ${rec.input.file_path ?? rec.input.notebook_path ?? "?"}` });
+    if (isError && EDIT_TOOLS.has(rec.name)) pending.push({ kind: "edit-fail", calls: [rec.n], costN: rec.n, note: () => `${editFailReason(text)}: ${rec.input.file_path ?? rec.input["notebook_path"] ?? "?"}` });
     const cmd = rec.name === "Bash" ? bareCommand(rec.input.command ?? "") : "";
     if ((rec.name === "Read" || /^cat\s+(?!>)/.test(cmd)) && tok > BIG_READ_TOKENS) {
       pending.push({ kind: "big-read", calls: [rec.n], costN: rec.n, note: () => `${Math.round(tok / 1000)}k tokens: ${rec.name === "Read" ? rec.input.file_path : cmd}` });
@@ -472,7 +472,7 @@ export function analyse(t: Transcript): Analysis {
           // A tool_use can repeat on later lines of the same message: one call record per id.
           const seen = tools.get(c.id)?.rec;
           const input: ToolInput = c.input ?? {};
-          const bg = (c.name === "Bash" || c.name === "Agent") && input.run_in_background === true;
+          const bg = (c.name === "Bash" || c.name === "Agent") && input["run_in_background"] === true;
           const rec: CallRecord = seen ?? { n: callList.length + 1, kind, name: c.name, input, msgId: o.message.id, msgAt: msgIndex.get(o.message.id)!, before: textBefore, bg, newWords: [] };
           if (!seen) {
             const text = inputText(input);

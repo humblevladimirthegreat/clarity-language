@@ -14,6 +14,7 @@ import type { Park } from "./backlog-schemas.ts";
 import { decisionLines, parkHead, parkViewOf, storeReads, type StoreReads } from "./runner-status.ts";
 import { type EndStep, nextEndStep, storyStage } from "./story-stage.ts";
 import { LEDGER_PATH, opportunityLines, parseLedger } from "../optimization-ledger.ts";
+import { epicFile, formatPhase, phaseName } from "./plan-paths.ts";
 
 /** The ledger's open opportunities, one line each. */
 function openOpportunities(ledgerFile: string): string[] {
@@ -28,7 +29,6 @@ export function opportunitySummary(ledgerFile = LEDGER_PATH): string[] {
 
 type Item = { kind: "epic" | "story"; name: string; priority: number | null; created: string | null; stories: Story[] };
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 const p = (n: number | null): string => (n === null ? "no priority" : `p${n}`);
 
 /** Whether a story with `status` shows in the backlog view: every status but `done`. */
@@ -66,7 +66,7 @@ function openItems(backlog: Backlog): Item[] {
       items.push({ kind: "story", name: s.id, priority: s.priority, created: s.created ?? null, stories: [s] });
       continue;
     }
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     let item = epics.get(name);
     if (!item) {
       const info = backlog.epics.get(name);
@@ -92,7 +92,7 @@ export type RefillView = { open: string | null; refusal: string | null; last: { 
 
 /** Standing epic `item`'s refill view (`standing-epics.md#refill`); null for an item that is not a standing epic. */
 function refillView(backlog: Backlog, item: Item): RefillView | null {
-  if (item.kind !== "epic" || !backlog.epics.get(item.name)?.standing) return null;
+  if (item.kind !== "epic" || !backlog.epics.get(epicFile(item.name))?.standing) return null;
   const last = lastRefill(backlog, item.name);
   return {
     open: openRefill(backlog, item.name)?.id ?? null,
@@ -219,7 +219,7 @@ function epicSpend(backlog: Backlog, reads: StoreReads): Map<string, { usd: numb
   const spend = new Map<string, { usd: number; unpriced: number }>();
   for (const s of backlog.stories) {
     if (s.epic === null) continue;
-    const name = md(s.epic);
+    const name = epicFile(s.epic);
     const sum = spend.get(name) ?? { usd: 0, unpriced: 0 };
     const steps = reads.stateOf(s.id).spent ?? [];
     if (!steps.length && s.status === "done") sum.unpriced++;
@@ -239,7 +239,7 @@ function viewOf(backlog: Backlog, ledgerFile: string, reads: StoreReads): Backlo
       kind: item.kind,
       name: item.name,
       priority: item.priority,
-      standing: item.kind === "epic" && !!backlog.epics.get(item.name)?.standing,
+      standing: item.kind === "epic" && !!backlog.epics.get(epicFile(item.name))?.standing,
       refill: refillView(backlog, item),
       notReady: item.priority === null,
       park: item.kind === "epic" ? reads.epicPark(item.name) : null,
@@ -288,7 +288,7 @@ function storyLine(s: BacklogStoryView, step: EndStep | null, cap: number): stri
     const stage = storyStage({ status: s.status, step, phase: s.phase, size: s.size, cap, rest: s.rest, stop: s.stop, held: null, idle: s.settled, running: true, cloud: false });
     return `  ${s.id}: ${stage.word}${s.stop ? `: ${s.stop.reason}` : ""}${parked}${ready}`;
   }
-  const phase = s.phase ? ` at phase ${s.phase}${s.rest ? " (rest)" : ""}` : "";
+  const phase = s.phase ? ` at phase ${formatPhase(phaseName(s.phase))}${s.rest ? " (rest)" : ""}` : "";
   const stop = s.stop ? `, stopped: ${s.stop.reason}` : "";
   return `  ${s.id}: ${s.status}${phase}${stop}${parked}${ready}`;
 }
@@ -306,7 +306,7 @@ export function statusLines(backlog: Backlog, ledgerFile = LEDGER_PATH): string[
   const read = readSettings(settingsPath(backlog.root));
   const skipRetro = typeof read !== "string" && !!read?.skipRetro;
   const cap = phaseCapOf(read);
-  const stories = new Map(backlog.stories.map((s) => [s.id, s]));
+  const stories = new Map<string, Story>(backlog.stories.map((s) => [s.id, s]));
   const step = (id: string): EndStep | null => {
     const story = stories.get(id);
     return story ? endStep(story, stateOf(id), skipRetro) : null;

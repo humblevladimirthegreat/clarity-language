@@ -12,8 +12,9 @@ import { branchFileText } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
-import { runCheckout } from "./checkouts.ts";
-import { newEpicFile, STORIES_DIR, DONE_STORIES_DIR } from "./plan-paths.ts";
+import { type Checkout, runCheckout } from "./checkouts.ts";
+import { phaseStep } from "./backlog-schemas.ts";
+import { DONE_STORIES_DIR, epicFile, epicPath, phaseName, STORIES_DIR, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./run-queue-procs.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
@@ -24,14 +25,14 @@ export type StorySpec = Partial<Omit<Story, "id" | "body">> & { body?: string };
 /** A lone story, ready and cloud-safe by default (todo, priority 1, `cloud: true`, a design authority line). */
 export function lone(id: string, spec: StorySpec = {}): Story {
   const { body, ...front } = spec;
-  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id, body: body ?? "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n" };
+  return { status: "todo", epic: null, priority: 1, after: [], related: [], size: 1, defer_until: null, cloud: true, ...front, id: storyId(id), body: body ?? "The spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n" };
 }
 
 export const inEpic = (id: string, spec: StorySpec = {}): Story => lone(id, { epic: "e.md", body: "The part.\n\n## Definition of Done\n\n- The part is done.\n", ...spec });
 
 /** The ready epic `e.md`'s file, with no priority in it: the store holds that. */
-export function putEpic(root: string): void {
-  const epic = newEpicFile(root, "e.md");
+export function putEpic(root: Checkout): void {
+  const epic = epicPath(root, epicFile("e.md"));
   mkdirSync(join(epic, ".."), { recursive: true });
   writeFileSync(epic, "# e.md\n\n**Status:** READY\n\n## Problem\n");
 }
@@ -49,7 +50,7 @@ const seededFor = new WeakSet<Known>();
  * A story that was in the cloud in the store seeded before stays there, with the same `cloud` part; the store's events
  * start over.
  */
-export function put(root: string, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
+export function put(root: Checkout, known: Known, list: Story[], states: Record<string, StoryState> = {}): void {
   for (const story of list) {
     const state = states[story.id] ?? (story.status === "planned" || story.status === "running" ? { phases: ["1"], phase: "1" } : {});
     known.set(story.id, { story, state });
@@ -60,7 +61,7 @@ export function put(root: string, known: Known, list: Story[], states: Record<st
     writeFileSync(join(dir, `${story.id}.md`), storyFileText({ ...story, done } as unknown as StoryFile));
   }
   const all = [...known.values()];
-  const epics = existsSync(newEpicFile(root, "e.md")) ? { "e.md": 1 } : {};
+  const epics = existsSync(epicPath(root, epicFile("e.md"))) ? { "e.md": 1 } : {};
   const clouds: [string, Cloud][] = [];
   if (seededFor.has(known)) {
     for (const [id, record] of Object.entries(storeFor(root).dump().stories)) {
@@ -232,6 +233,6 @@ export function watchFakes(o: {
 }
 
 /** The phases of the plan a branch's state names. */
-export const PHASES = ["P1", "P2"];
+export const PHASES = [phaseName("1"), phaseName("2")];
 
-export const RETRO: StoryState = { phase: "P2", spent: [{ step: "P1", points: 2 }, { step: "retro", points: 1 }] };
+export const RETRO: StoryState = { phase: "2", spent: [{ step: phaseStep(phaseName(1)), points: 2 }, { step: "retro", points: 1 }] };

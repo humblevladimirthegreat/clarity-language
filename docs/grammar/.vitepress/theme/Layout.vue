@@ -15,7 +15,7 @@ watch(
   () => route.data.isNotFound,
   (isNotFound) => {
     if (isNotFound) {
-      route.data.frontmatter.sidebar = true
+      route.data.frontmatter['sidebar'] = true
     }
   },
   { immediate: true },

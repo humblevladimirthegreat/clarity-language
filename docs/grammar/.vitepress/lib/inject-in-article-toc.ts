@@ -4,7 +4,7 @@ import type { MarkdownRenderer } from 'vitepress'
 export function injectInArticleToc(md: MarkdownRenderer): void {
   md.core.ruler.push('inject_in_article_toc', (state) => {
     const frontmatter = state.env?.frontmatter as Record<string, unknown> | undefined
-    if (frontmatter?.outline === false) return
+    if (frontmatter?.['outline'] === false) return
 
     const tokens = state.tokens
     if (tokens.some((token) => token.type === 'toc_open')) return

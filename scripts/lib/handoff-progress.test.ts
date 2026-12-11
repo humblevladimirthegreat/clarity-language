@@ -7,6 +7,9 @@ import { dirname, join } from "node:path";
 
 import { doneProgress, handoffProgress } from "./handoff-progress.ts";
 import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./plan-paths.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import { runCheckout, type RunCheckout } from "./checkouts.ts";
+import { tempWorktree } from "./temp-checkout.ts";
 
 const STORY = ["Body.", "", "## Definition of Done", "", "- First.", "  - a nested part, not an item", "- Second.", "- Third.", ""].join("\n");
 
@@ -16,8 +19,8 @@ function handoff(held: string): string {
 }
 
 /** A temp checkout holding `files`, each path with its text. */
-function checkout(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "handoff-progress-"));
+function checkout(files: Record<string, string>): RunCheckout {
+  const root = tempWorktree("handoff-progress-");
   for (const [f, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, f)), { recursive: true });
     writeFileSync(join(root, f), text);
@@ -49,6 +52,6 @@ describe("handoffProgress", () => {
   it("gives null with no handoff, no story file, or no worktree", () => {
     assert.equal(handoffProgress(checkout({ [`${STORIES_DIR}/s.md`]: STORY }), "s"), null);
     assert.equal(handoffProgress(checkout({ [`${PLANS_ACTIVE_DIR}/s.md`]: handoff("- D2") }), "s"), null);
-    assert.equal(handoffProgress(join(tmpdir(), "handoff-progress-missing"), "s"), null);
+    assert.equal(handoffProgress(runCheckout(join(tmpdir(), "handoff-progress-missing")), "s"), null);
   });
 });

@@ -19,7 +19,7 @@ function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
 
 /** The `aside` detail realizer (details.ts): `POS-ASIDE[…]`, its sentence written as a reading of its own. */
 export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  const pos = detail.values.pos ?? "";
+  const pos = detail.values["pos"] ?? "";
   if (detail.key !== "unit:writingSpan") return false;
   const place = placeOf(pos, out);
   if (!place) return false;

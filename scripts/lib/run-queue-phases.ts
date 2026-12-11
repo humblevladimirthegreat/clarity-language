@@ -10,14 +10,14 @@ import type { QueueRun } from "../run-queue.ts";
 import { closeFinishedEpic, decidedByAgent, finishedEpic, loadBacklog, logAgentDecisions, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, planFile, PLANS_ACTIVE_DIR, runStateDir, STORIES_DIR } from "./plan-paths.ts";
+import { AGENT_DECISIONS_FILE, DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { planText, queueRunSession, awaitHold, hold, holdOnFootprint, mergeSafe, phasesLeft } from "./run-queue-planning.ts";
 import { z } from "zod";
 
 import { assertNever } from "./assert-never.ts";
 import { heldOf, narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
-import { JOURNAL_STEPS, type JournalStep } from "./backlog-schemas.ts";
+import { JOURNAL_STEPS, type JournalStep, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
@@ -33,6 +33,7 @@ import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues } from "./handoff-check.ts";
 import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
 import { withRefillDone } from "./handoff-progress.ts";
+import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -67,12 +68,12 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // can pass the ceiling by what its running phases spend. Read here, so lowering the ceiling in the settings file
     // stops a running story at its next phase.
     const { ceiling } = tr.limits;
-    if (before.used >= ceiling) await tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`);
+    if (before.used >= ceiling) return tr.stop(id, `window: the 7-day window is at ${before.used}%, ceiling ${ceiling}%. Resume after the window frees up`);
     tr.deps.log(`run-queue: ${id} phase ${phase} (cap ${phaseCap})${rest ? " (rest)" : ""} starts: 7d ${before.used}% (ceiling ${ceiling}%)`);
     // Resolved once, so the launch and the phase's records agree on the owner's model.
     const s = tr.settings;
     const model = resolveModel(s.owner.model, s);
-    tr.begin(id, cwd, `phase ${phase}`, before);
+    tr.begin(id, cwd, phaseStep(phase), before);
     const launch: PhaseLaunch = { rest, model, effort: s.owner.effort, fableOverride: s.fableOverride, contextThreshold: s.contextThreshold };
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
@@ -92,7 +93,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const ended = { kind: "phase-ended", id, spent, ...(cost ? { cost } : {}) } as const;
     // A handoff fix's step, recorded after the phase's own.
     const fixes: (typeof spent)[] = [];
-    const record = (end: { finished?: string; next: string | null }): void => {
+    const record = (end: { finished?: PhaseName; next: PhaseName | null }): void => {
       tr.apply({ ...ended, ...end });
       for (const fix of fixes) tr.apply({ kind: "spend-recorded", id, spent: fix });
     };
@@ -116,7 +117,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (outcome === null) await stopEnded(`the report of phase ${phase} has no outcome on its first line`);
     if (outcome === "PARKED" || outcome === "BLOCKED") {
       record({ next: null });
-      await blocked(tr, id, cwd, phase);
+      return blocked(tr, id, cwd, phase);
     }
     // A handoff that fails the handoff check, or then the gate (the full `npm test` and verify), gets one fix, a fresh
     // owner session on the same phase, as a step of its own; the check and the gate run again after it.
@@ -130,7 +131,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const first = handsOff(outcome) ? await check() : null;
     if (first?.issues.length) {
       tr.deps.log(`run-queue: ${id} phase ${phase}'s handoff fails ${first.what} (${first.issues.join("; ")}); its owner fixes it once`);
-      tr.begin(id, cwd, `phase ${phase} fix`);
+      tr.begin(id, cwd, phaseStep(phase, true));
       tr.deps.step(id, "fix");
       const fixLaunch = { ...launch, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
       const fix = await tr.deps.phase(cwd, id, phase, fixLaunch);
@@ -145,7 +146,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     tr.deps.step(id, null);
     const done = outcome === "DONE";
     // `DONE` keeps the phase as the story's last; a handoff (an older conductor's `PARTIAL` too) moves it to the next.
-    record({ finished: phase, next: done ? null : String(phaseNumber(phase) + 1) });
+    record({ finished: phase, next: done ? null : phaseName(phaseNumber(phase) + 1) });
     tr.deps.log(`run-queue: ${id} phase ${phase} ${outcome}`);
     driftCheck(tr, id);
     if (!done) holdOnFootprint(tr, id);
@@ -175,7 +176,7 @@ export type PhaseLaunch = {
 };
 
 /** A phase's number: `3` for `3` (or an older plan's `P3`); 0 when it names none. */
-export function phaseNumber(phase: string): number {
+export function phaseNumber(phase: PhaseName): number {
   return Number(/\d+/.exec(phase)?.[0] ?? 0);
 }
 
@@ -185,7 +186,7 @@ function handsOff(outcome: Outcome | null): boolean {
 }
 
 /** The handoff check (`handoffIssues`) of story `id`'s handoff in its run worktree, against its story file there. */
-function handoffCheck(cwd: string, id: string): string[] {
+function handoffCheck(cwd: RunCheckout, id: string): string[] {
   const handoff = planText(cwd, id);
   const story = join(cwd, STORIES_DIR, `${id}.md`);
   if (handoff === null) return [`there is no handoff at \`${PLANS_ACTIVE_DIR}/${id}.md\``];
@@ -199,7 +200,7 @@ function handoffCheck(cwd: string, id: string): string[] {
  * the phase. Its issues: a failing test, and each new verify error in a closed file or naming no file
  * (`closedFileErrors`); empty when it passes.
  */
-async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[]> {
+async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const issues = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
   if (await tr.deps.npm(cwd, "verify", "--since", "main")) return issues;
@@ -212,8 +213,8 @@ async function phaseGate(tr: QueueRun, id: string, cwd: string): Promise<string[
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held. It
  * parks with its handoff for the user, one decision naming what to do.
  */
-async function capPark(tr: QueueRun, id: string, phase: string, cap: number): Promise<never> {
-  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`run/${id}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
+async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number): Promise<never> {
+  const text = `Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. Raise \`phaseCap\` in the settings file and answer to let it run on, or split the rest into a story of its own.`;
   return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
@@ -230,7 +231,7 @@ function driftCheck(tr: QueueRun, id: string): void {
   if (!slot) return;
   const changed = (of: string): string[] => {
     try {
-      return handChanged(tr, of, changedFiles(tr.deps.root, `main...run/${of}`, tr.deps.gitRaw));
+      return handChanged(tr, of, changedFiles(tr.deps.root, `main...${runBranch(of)}`, tr.deps.gitRaw));
     } catch (e) {
       // An unread diff finds no overlap, as before; the log says why.
       tr.deps.log(`run-queue: ${id} drift check: ${(e as Error).message}`);
@@ -266,13 +267,13 @@ function driftCheck(tr: QueueRun, id: string): void {
 function handChanged(tr: QueueRun, id: string, files: string[]): string[] {
   const pages = files.filter(isGrammarPage);
   if (pages.length === 0) return files;
-  const base = tr.deps.git(tr.deps.root, "merge-base", "main", `run/${id}`);
+  const base = tr.deps.git(tr.deps.root, "merge-base", "main", runBranch(id));
   if (!base.ok || !base.out) return files;
   const show = (rev: string, f: string): string | null => {
     const r = tr.deps.git(tr.deps.root, "show", `${rev}:${f}`);
     return r.ok ? r.out : null;
   };
-  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(`run/${id}`, f)));
+  return files.filter((f) => !pages.includes(f) || !generatedBlocksOnly(show(base.out, f), show(runBranch(id), f)));
 }
 
 /**
@@ -314,7 +315,7 @@ function liftDriftHold(tr: QueueRun, id: string): void {
  * worktree lacks, or an epic with no Status line) the plan is removed with no clause, and the log says so; the plan's
  * entries, if any, then move to the audit log (`logAgentDecisions`) in the same commit.
  */
-export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string): Promise<void> {
+export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseName): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const file = planFile(cwd, id);
   if (file === null) return;
@@ -322,22 +323,22 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: string):
   const removed = [file, runStateDir(cwd, id)].filter((p) => existsSync(p)).map((p) => relative(cwd, p));
   const entries = decidedByAgent(readFileSync(file, "utf8"));
   const { epic } = storyOf(tr.get(id));
-  const target = epic === null ? null : epicFile(cwd, epic);
+  const target = epic === null ? null : findEpic(cwd, epicFile(epic));
   const text = target === null ? null : withLandedPlan(readFileSync(target, "utf8"), plan, tr.deps.now().toISOString().slice(0, 10), entries ?? undefined);
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
   const moved = target === null || text === null ? null : { target, text };
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
-  if (!rm.ok) await tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`);
+  if (!rm.ok) return tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`);
   if (moved) writeFileSync(moved.target, moved.text);
   const logged = !moved && entries !== null ? logAgentDecisions(cwd, `plan \`${plan}\` (${where})`, tr.deps.now().toISOString().slice(0, 10), `*Decided by agent* (\`${plan}\`): ${entries}`) : null;
   if (logged !== null) {
     const add = tr.deps.git(cwd, "add", "--", logged);
-    if (!add.ok) await tr.stop(id, `git add of ${logged} refused: ${add.out.trim()}`);
+    if (!add.ok) return tr.stop(id, `git add of ${logged} refused: ${add.out.trim()}`);
     tr.deps.log(`run-queue: ${id} the plan's Decided by agent entries moved to ${logged}`);
   }
   const paths = [...removed, ...(moved ? [relative(cwd, moved.target)] : []), ...(logged !== null ? [logged] : [])];
   const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: removed by the runner; phase ${phase}, the plan's last, left it in the tree`, "--", ...paths);
-  if (!commit.ok) await tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`);
+  if (!commit.ok) return tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`);
   tr.deps.log(`run-queue: ${id} phase ${phase} was the last, but the plan was left in the tree; the runner removed it`);
   if (!moved) tr.deps.log(`run-queue: ${id} no landed clause was written for the plan \`${plan}\` (${where})`);
 }
@@ -436,7 +437,7 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 export async function merge(tr: QueueRun, id: string): Promise<void> {
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   // A merge resumed past its merge commit has its retro and optimize on main already, and may have no worktree left.
   if (!mergeLanded(tr, id)) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
@@ -454,7 +455,7 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
       const at = relative(root, cwd);
       beginEnd(tr, id, "fold");
       // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-      if (!(await tr.deps.npm(root, "fold-run-state", at))) await tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`);
+      if (!(await tr.deps.npm(root, "fold-run-state", at))) return tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`);
     }
     if (!past(tr, id, "cleanup")) {
       beginEnd(tr, id, "cleanup");
@@ -462,7 +463,7 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
       const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ...(tr.deps.git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-d", branch]] : [])];
       for (const args of steps) {
         const r = tr.deps.git(root, ...args);
-        if (!r.ok) await tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`);
+        if (!r.ok) return tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`);
       }
     }
     tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
@@ -483,16 +484,16 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
  * (`closeEpic`). A merge resumed before its merge commit finds them made and commits nothing. A commit git refuses
  * leaves the worktree as it was and stops the story.
  */
-async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = storyOf(tr.get(id));
   const ledger = closeOpportunity(cwd, story);
   if (ledger.line) tr.deps.log(`run-queue: ${ledger.line}`);
-  const epic = closeEpic(cwd, tr.deps.root, story);
+  const epic = closeEpic(cwd, tr.deps.root, story, tr.deps.now());
   if (epic.line) tr.deps.log(`run-queue: ${epic.line}`);
   const moved: BranchChange = { kind: "move", from: `${STORIES_DIR}/${id}.md`, to: `${DONE_STORIES_DIR}/${id}.md` };
   const message = `${id}: done, its story file moved to ${DONE_STORIES_DIR}/${ledger.changes.length ? `, opportunity ${story.opportunity} done` : ""}`;
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [moved, ...ledger.changes, ...epic.changes], message);
-  if (failed !== null) await tr.stop(id, `committing ${id}'s last files on run/${id} failed, so nothing is merged: ${failed}`);
+  if (failed !== null) return tr.stop(id, `committing ${id}'s last files on ${runBranch(id)} failed, so nothing is merged: ${failed}`);
 }
 
 /**
@@ -503,12 +504,12 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: string): Promise<voi
  * main checkout `main` too, which holds the stories merged since the worktree last took `main` in; `story` counts
  * as done in both. The worktree's files are left as they were.
  */
-function closeEpic(cwd: string, main: string, story: Story): { changes: BranchChange[]; line: string | null } {
+function closeEpic(cwd: RunCheckout, main: MainCheckout, story: Story, now: Date): { changes: BranchChange[]; line: string | null } {
   const name = story.epic;
   if (name === null) return { changes: [], line: null };
-  const backlog = loadBacklog(cwd);
-  const file = epicFile(cwd, name);
-  if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main), name, story.id)) return { changes: [], line: null };
+  const backlog = loadBacklog(cwd, now);
+  const file = findEpic(cwd, epicFile(name));
+  if (file === null || !finishedEpic(backlog, name, story.id) || !finishedEpic(loadBacklog(main, now), name, story.id)) return { changes: [], line: null };
   let moved = false;
   const changes = changesBy(cwd, [relative(cwd, file), AGENT_DECISIONS_FILE], () => {
     moved = closeFinishedEpic(cwd, name, backlog.today).moved;
@@ -538,7 +539,7 @@ function mergeLanded(tr: QueueRun, id: string): boolean {
   if (past(tr, id, "merge")) return true;
   const { end } = narrow(tr.get(id), "finishing").life;
   if (end !== undefined && end.step !== "merge") return false;
-  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? `run/${id}`, "main").ok;
+  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? runBranch(id), "main").ok;
 }
 
 /**
@@ -550,7 +551,7 @@ function endCommits(tr: QueueRun, id: string): { main: string; tip: string } {
     const r = tr.deps.git(tr.deps.root, "rev-parse", "--verify", "--quiet", ref);
     return r.ok && r.out !== "" ? r.out : ref;
   };
-  return { main: read("main"), tip: read(`run/${id}`) };
+  return { main: read("main"), tip: read(runBranch(id)) };
 }
 
 /**
@@ -573,7 +574,7 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
  * refused `git merge`) owes a verify again only when the branch tip moved since it began, a rebase made after it.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  const branch = `run/${id}`;
+  const branch = runBranch(id);
   const { end } = narrow(tr.get(id), "finishing").life;
   let owed = end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
   // The lock does not hold off a commit made on main outside the runner (a hand session's), which can land during the
@@ -583,7 +584,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
     if (!moved && !owed) break;
     if (moved) {
       rebases++;
-      if (rebases > MERGE_REBASES) await tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
+      if (rebases > MERGE_REBASES) return tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`);
       if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
       beginEnd(tr, id, "rebase");
       await tr.checkStop(id, "the rebase onto main");
@@ -597,7 +598,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
       // Begun again after each rebase, so the entry holds the tip the verify checks.
       beginEnd(tr, id, "verify");
       await tr.checkStop(id, "the verify after the rebase");
-      if (!(await tr.deps.npm(cwd, "verify"))) await tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
+      if (!(await tr.deps.npm(cwd, "verify"))) return tr.stop(id, "the full verify failed after the rebase onto main; see tmp/logs/verify-last.log in the run worktree");
       owed = false;
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
@@ -611,10 +612,10 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   // A file the branch changes that is dirty or untracked in the main checkout makes git refuse the merge: wait for a
   // hand session to commit or drop it, then stop naming the files.
   const clean = awaitClean(tr.deps.gitRaw, tr.deps.root, branch, { tries: DIRTY_TRIES, pauseMs: DIRTY_PAUSE_MS, sleep: tr.deps.pause });
-  if (!clean.ok) await tr.stop(id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`);
+  if (!clean.ok) return tr.stop(id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`);
   if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
   const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
-  if (!merge.ok) await tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`);
+  if (!merge.ok) return tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
   reloadCheck(tr, id);
 }
@@ -628,7 +629,7 @@ export const MERGE_REBASES = 3;
 
 /** Whether local main has commits story `id`'s run branch lacks. */
 function mainMoved(tr: QueueRun, id: string): boolean {
-  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", `run/${id}`).ok;
+  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok;
 }
 
 /**
@@ -637,8 +638,8 @@ function mainMoved(tr: QueueRun, id: string): boolean {
  * lockfile (`syncWorktree`), before any verify. Returns the paths main changed since the branch's old base. The caller
  * ends the step.
  */
-export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: string): Promise<string[]> {
-  const branch = `run/${id}`;
+export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<string[]> {
+  const branch = runBranch(id);
   tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
   tr.begin(id, cwd, step);
   const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");
@@ -666,7 +667,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const parsed = mergerResultSchema.safeParse(run.result);
   if (!parsed.success) return tr.stop(id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`);
   const merged: MergerResult = parsed.data;
-  if (merged.outcome !== "rebased") await tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`);
+  if (merged.outcome !== "rebased") return tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`);
   await syncWorktree(tr, id, cwd);
   return changed;
 }
@@ -678,7 +679,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
  */
 export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const synced = await syncCheckout({ log: (line) => tr.deps.log(line), npmCi: (checkout, log) => tr.deps.npmCi(checkout, log) }, id, cwd, npmCiLog(tr.deps.root, id));
-  if (!synced.ok) await tr.stop(id, synced.reason);
+  if (!synced.ok) return tr.stop(id, synced.reason);
 }
 
 /**
@@ -688,7 +689,7 @@ export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promi
  * The local runner's (`LocalMode`): a cloud run never rebases here, since it never rewrites the branch it pushed, and
  * the landing's rebase takes main in.
  */
-export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: string): Promise<void> {
+export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
   if (narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;
   let entries: { code: string; path: string }[];
   try {
@@ -702,7 +703,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
     return;
   }
   tr.deps.step(id, "rebase");
-  await rebaseOntoMain(tr, id, cwd, `rebase before phase ${phase}`);
+  await rebaseOntoMain(tr, id, cwd, rebaseStep(phase));
   tr.deps.step(id, null);
   tr.spend(id);
 }
@@ -718,7 +719,7 @@ function spentLine(tr: QueueRun, id: string): string {
  * last-refill line and the runner UI. The auditor's epic is the story's standing epic (`standing`, else its `epic`).
  * An auditor that fails is logged, and the runner goes on. A resumed story whose journal is past the step skips it.
  */
-async function audit(tr: QueueRun, id: string, cwd: string): Promise<void> {
+async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> {
   const story = narrow(tr.get(id), "running", "finishing");
   if (past(tr, id, "audit") || story.life.refill) return;
   beginEnd(tr, id, "audit");

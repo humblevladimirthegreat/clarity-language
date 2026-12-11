@@ -7,7 +7,9 @@
 import { existsSync, readdirSync } from "node:fs";
 import { relative } from "node:path";
 
-import { isEditorNote, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
+import type { SpentStep, StoredStep } from "./backlog-schemas.ts";
+import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
+import { type Checkout, checkoutAt } from "./checkouts.ts";
 
 export type AgentSetting = { model: string; effort: string };
 
@@ -17,7 +19,10 @@ export type AgentSetting = { model: string; effort: string };
  * `model` is the phase owner's resolved model (an older phase's conductor's); missing on a phase recorded before the
  * runner kept it, which counts as `opus`.
  */
-export type PhaseCost = { phase: string; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
+export type PhaseCost = { phase: PhaseName; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
+
+/** A step's cost as the runner writes it: its step one it writes today (`SpentStep`). */
+export type NewStepCost = Omit<StepCost, "step"> & { step: SpentStep };
 
 /** One usage reading as a step record keeps it: the 7-day window's used share, and its reset time as an ISO string. */
 export type StepReading = { used: number; resets_at: string | null };
@@ -34,7 +39,7 @@ export function stepReading(r: { used: number; resetsAt: number }): StepReading 
  * only its readings; and in dollars, the `total_cost_usd` its sessions recorded.
  */
 export type StepCost = {
-  step: string;
+  step: StoredStep;
   points?: number | null | undefined;
   before?: StepReading | undefined;
   after?: StepReading | undefined;
@@ -188,7 +193,7 @@ export function reportInefficient(report: string): string {
  * them. Their folder is passed over too when git lists it as one entry, as it does a folder it tracks nothing of,
  * while it holds no other file. `root` is the checkout the entries come from; the current directory when not given.
  */
-export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, handoffText: string, root = "."): string[] {
+export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, handoffText: string, root: Checkout = checkoutAt(".")): string[] {
   const own = [runRecordFile(root, planId), runLogFile(root, planId)].map((file) => relative(root, file));
   const dir = runStateDir(root, planId);
   const ownDir = `${relative(root, dir)}/`;

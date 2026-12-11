@@ -14,10 +14,10 @@ const LETTER: Record<string, string> = { a: "A", o: "O", e: "E", u: "U" };
  * join at `+` (`←tag.A+O`, tag-pronouns.md#tag-pairs).
  */
 export function tagLabel(values: Record<string, string>): string {
-  const letters = [...(values.tag ?? "")].map((v) => LETTER[v]);
+  const letters = [...(values["tag"] ?? "")].map((v) => LETTER[v]);
   if (!letters.length || letters.some((l) => !l)) throw new Unrealized("missingValue", "a tag with no tag vowel in the view");
   const name = `tag.${letters.join("+")}`;
-  switch (values.ending) {
+  switch (values["ending"]) {
     case "l":
       return name;
     case "r":
@@ -39,7 +39,7 @@ export function assignedTags(links: readonly MeaningLink[]): { tags: Map<Meaning
   const tags = new Map<MeaningTerm, string>();
   const rest: MeaningLink[] = [];
   for (const link of links) {
-    if (link.kind === "tag" && link.tagged && link.values?.tag && !tags.has(link.tagged)) tags.set(link.tagged, tagLabel(link.values));
+    if (link.kind === "tag" && link.tagged && link.values?.["tag"] && !tags.has(link.tagged)) tags.set(link.tagged, tagLabel(link.values));
     else rest.push(link);
   }
   return { tags, rest };

@@ -8,7 +8,7 @@ import type { LeftOut } from "./translate-types.js";
 import type { Reading } from "./types.js";
 
 /** A fill question (`ask:fillAsk`): `solve` and `probe` send it to the fill job, not to `follows` / `couldBe`. */
-export const isFillAsk = (question: Reading): boolean => question.frames.some((f) => f.family === "force" && f.values.ask === "fillAsk");
+export const isFillAsk = (question: Reading): boolean => question.frames.some((f) => f.family === "force" && f.values["ask"] === "fillAsk");
 
 /** A question in a case: asked with `follows`, or `couldBe` (`?~`, or `?` under `--possible`); a fill question with `fill`, `couldBe` brave. */
 export type ProbeQuestion = { text: string; job: "follows" | "couldBe"; line: number };

@@ -60,7 +60,7 @@ function respectivelyLists(view: MeaningReading): Set<MeaningTerm> {
       continue;
     }
     const partners = link.partners ?? [];
-    const candidates = lists.filter((t) => !partners.includes(t) && t.kind === "list" && t.values.series === "a");
+    const candidates = lists.filter((t) => !partners.includes(t) && t.kind === "list" && t.values["series"] === "a");
     if (partners.length !== 1 || !lists.includes(partners[0]!) || candidates.length !== 1) {
       throw new Unrealized("missingValue", "a respectively link that does not name which list it closes");
     }
@@ -213,8 +213,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A shared `/h/` adverb (`part: h`) is the claim detail its link names, written after the shared noun:
   // `[v-tell | v-pay | v-and | b-Azozon | h-intensity]`.
   const verbShared = view.links.filter((link) => link.kind === "verbShared");
-  const shared = verbShared.find((link) => link.values?.part !== "h")?.values?.part as Role | undefined;
-  const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.part === "h").flatMap((link) => link.details ?? []));
+  const shared = verbShared.find((link) => link.values?.["part"] !== "h")?.values?.["part"] as Role | undefined;
+  const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.["part"] === "h").flatMap((link) => link.details ?? []));
   // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
   // as a short reply (`zazozon vayebel dorn.`).
   const bare = claim.verb ? ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
@@ -233,7 +233,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
       if (part === "bl") return landmarkOf(term, tables, style, ending);
       throw noRule(`a hook hosting a /${part}/ phrase`);
     },
-    degree: (detail) => plainWord(detail, "w", detail.values.root, tables),
+    degree: (detail) => plainWord(detail, "w", detail.values["root"], tables),
     endingOf: (term) => hostedEndings.get(term),
     restrictor: (frame) => restrictorOnHook(frame, tables),
     clause: (reading) => claimGloss(reading, tables),
@@ -242,7 +242,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // as an asked adverb does (`yel thar zazozon vowurol`), and an adverb whose degree word is the blank
   // (digitless-exponents.md#how-big: `yel wrar hadurom zodozel veruvol`).
   const hostsBlank = (detail: MeaningDetail): boolean =>
-    detail.hosted?.kind === "blank" || detail.values.ask === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
+    detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
     detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : adverb(detail, tables);
@@ -392,7 +392,7 @@ export function claimGloss(view: MeaningReading, tables: ClassifyTables, style: 
   // clause frames fill in below.
   style = { ...style, hostedEndings: slots.hostedEndings };
   // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
-  if (view.frames.some((frame) => frame.key === "edge:force" && frame.values.ask === "fillAsk")) style = { ...style, fillAsk: true };
+  if (view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk")) style = { ...style, fillAsk: true };
   const said = linkWords(view, tables, style);
   clauseFrames(slots);
   // The stand-in words, made before the stance words so a channel's grounds (evidentiality.md#evidence-clause) is one.

@@ -25,12 +25,12 @@ function scale(five: string, three: string, one: string): string {
 export function parseVerdict(value: unknown): Verdict {
   if (typeof value !== "object" || value === null) throw new Error("verdict is not an object");
   const v = value as Record<string, unknown>;
-  const score = Number(v.score);
+  const score = Number(v["score"]);
   if (!Number.isInteger(score) || score < 1 || score > 5) {
-    throw new Error(`score must be an integer 1-5, got ${String(v.score)}`);
+    throw new Error(`score must be an integer 1-5, got ${String(v["score"])}`);
   }
-  const reason = typeof v.reason === "string" ? v.reason.trim() : "";
-  const tag = typeof v.tag === "string" && v.tag.trim() ? v.tag.trim() : undefined;
+  const reason = typeof v["reason"] === "string" ? v["reason"].trim() : "";
+  const tag = typeof v["tag"] === "string" && v["tag"].trim() ? v["tag"].trim() : undefined;
   return { score, reason, ...(tag ? { tag } : {}) };
 }
 
@@ -38,7 +38,7 @@ const low = (score: number) => score <= 2;
 const high = (score: number) => score >= 4;
 const always = () => true;
 
-const hasAbstract = (s: Subject) => Boolean(s.data.abstract);
+const hasAbstract = (s: Subject) => Boolean(s.data["abstract"]);
 
 const leap: Check = {
   id: "leap",
@@ -63,7 +63,7 @@ const mnemonicSound: Check = {
   id: "mnemonic-sound",
   description: "Does the mnemonic actually connect concrete to abstract?",
   kind: "row",
-  select: (s) => hasAbstract(s) && Boolean(s.data.mnemonic),
+  select: (s) => hasAbstract(s) && Boolean(s.data["mnemonic"]),
   flagged: low,
   prompt(s, variant) {
     const { concrete, abstract, mnemonic } = s.data;
@@ -101,7 +101,7 @@ const concreteIsConcrete: Check = {
   id: "concrete-is-concrete",
   description: "Is the concrete word really a picturable thing, action or expression?",
   kind: "row",
-  select: (s) => Boolean(s.data.concrete),
+  select: (s) => Boolean(s.data["concrete"]),
   flagged: low,
   prompt(s, variant) {
     const { concrete } = s.data;
@@ -196,7 +196,7 @@ const compoundConcrete: Check = {
   id: "compound-concrete",
   description: "Does left + right yield the compound's concrete gloss?",
   kind: "compound",
-  select: (s) => Boolean(s.data.left && s.data.right && s.data.concrete),
+  select: (s) => Boolean(s.data["left"] && s.data["right"] && s.data["concrete"]),
   flagged: low,
   prompt: compoundPrompt("concrete"),
 };
@@ -205,7 +205,7 @@ const compoundAbstract: Check = {
   id: "compound-abstract",
   description: "Does left + right (with the mnemonic) yield the compound's abstract gloss?",
   kind: "compound",
-  select: (s) => Boolean(s.data.left && s.data.right && s.data.abstract),
+  select: (s) => Boolean(s.data["left"] && s.data["right"] && s.data["abstract"]),
   flagged: low,
   prompt: compoundPrompt("abstract"),
 };
@@ -234,7 +234,7 @@ const biasImage: Check = {
   id: "bias-image",
   description: "Could the concrete image prime the bias its abstract concept is prone to?",
   kind: "row",
-  select: (s) => hasAbstract(s) && Boolean(s.data.biasTag),
+  select: (s) => hasAbstract(s) && Boolean(s.data["biasTag"]),
   flagged: high,
   prompt(s, variant) {
     const { concrete, abstract, biasTag } = s.data;
@@ -251,14 +251,14 @@ const biasImage: Check = {
 
 const pairOrder = (s: Subject, variant: 0 | 1) =>
   variant === 0
-    ? { a: s.data.aText, b: s.data.bText }
-    : { a: s.data.bText, b: s.data.aText };
+    ? { a: s.data["aText"], b: s.data["bText"] }
+    : { a: s.data["bText"], b: s.data["aText"] };
 
 const pairSynonym: Check = {
   id: "pair-synonym",
   description: "Do two entries mean nearly the same thing (learner confusion risk)?",
   kind: "pair",
-  select: (s) => s.data.pairKind !== "overlay",
+  select: (s) => s.data["pairKind"] !== "overlay",
   flagged: high,
   prompt(s, variant) {
     const { a, b } = pairOrder(s, variant);
@@ -275,7 +275,7 @@ const overload: Check = {
   id: "overload",
   description: "Two entries share one English word: same sense (duplicate) or different senses (ambiguous gloss)?",
   kind: "pair",
-  select: (s) => s.data.pairKind === "same-abstract",
+  select: (s) => s.data["pairKind"] === "same-abstract",
   flagged: always,
   prompt(s, variant) {
     const { a, b } = pairOrder(s, variant);
@@ -290,7 +290,7 @@ const specialFormConflict: Check = {
   id: "special-form-conflict",
   description: "Does a published abstract duplicate the meaning of a closed special-form gloss?",
   kind: "pair",
-  select: (s) => s.data.pairKind === "overlay",
+  select: (s) => s.data["pairKind"] === "overlay",
   flagged: high,
   prompt(s, variant) {
     const { a, b } = pairOrder(s, variant);

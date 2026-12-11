@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { REASON, releases } from "./deny-release.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
-process.env.HOOK_FIRE_LOG = devNull;
+process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "deny-release.mjs");

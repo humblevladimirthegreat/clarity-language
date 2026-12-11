@@ -11,15 +11,16 @@ import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { readSettings, settingsPath } from "./run-queue-settings.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
+import type { Checkout } from "./checkouts.ts";
 
 /**
  * Whether an open story (one the backlog lists, status not `done`) has a stop among its blockers, which `--resume`
  * clears; a park or a hold alone is not one. The stops come from one read of every record in the store, so a record
  * that does not parse throws the store's error. The epic's record is not read: its park is never a stop.
  */
-function hasStoppedStory(root: string): boolean {
+function hasStoppedStory(root: Checkout): boolean {
   const records = storeFor(root).all().stories;
-  return loadBacklog(root).stories.some((s) => {
+  return loadBacklog(root, new Date()).stories.some((s) => {
     const record = records[s.id];
     return record !== undefined && blockers(record, null).some((b) => b.kind === "stopped");
   });
@@ -29,7 +30,7 @@ function hasStoppedStory(root: string): boolean {
  * Why a Resume under `root` starts nothing, or null when it may start: a record the store holds does not parse (the
  * message names the record), or no open story has a stop. Any other failure to read the store is thrown.
  */
-function resumeRefusal(root: string): string | null {
+function resumeRefusal(root: Checkout): string | null {
   try {
     return hasStoppedStory(root) ? null : "no story has a stop to resume";
   } catch (e) {
@@ -50,7 +51,7 @@ function resumeRefusal(root: string): string | null {
  * (`lockDrift` when not given) checks the checkout's node_modules: when it is out of step, the message says the launch
  * runs npm ci first and stops if that fails, so a refusal there is looked for in the runner log.
  */
-export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
+export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
   if (refusal !== null) return { ok: false, message: refusal };
   const noResume = o.resume ? resumeRefusal(root) : null;
@@ -82,7 +83,7 @@ export function launchRunner(root: string, o: { resume: boolean; spawn?: typeof 
 }
 
 /** Appends a failed launch from the runner UI to the runner log; a log that cannot be written is passed over. */
-function logFailure(root: string, why: string): void {
+function logFailure(root: Checkout, why: string): void {
   const log = runnerLogPath(root);
   try {
     mkdirSync(dirname(log), { recursive: true });

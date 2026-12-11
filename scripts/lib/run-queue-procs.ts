@@ -20,6 +20,8 @@ import { gateRel } from "./phase-gate.ts";
 import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
+import { runBranch } from "./plan-paths.ts";
+import { checkoutAt } from "./checkouts.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -125,7 +127,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
   // One line per session: a resumed one keeps its first line, and `recordEnd` below moves that line's end.
   // A resumed session counts its lines from its first launch's HEAD, as its cost covers the whole session.
   const headStart = launch.resume ? sessionField(runs, session, "head_start") : gitHead(launch.cwd);
-  if (!launch.resume) recordStart(runs, { ...startFields(launch.cwd, launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
+  if (!launch.resume) recordStart(runs, { ...startFields(checkoutAt(launch.cwd), launch.id, launch.role), proposal: `${launch.id}.md`, tag: launch.tag, session, start: start.toISOString(), head_start: headStart });
   const fd = openSync(log, "w");
   // stdout is the `--output-format json` result object; `finishOutput` appends its final text to the log at exit.
   const json = resultJsonPath(log);
@@ -149,7 +151,7 @@ export async function runAgent(launch: AgentLaunch): Promise<AgentRun> {
     }
   }
   const lineStats = sessionLineStats(launch.cwd, headStart);
-  const headEnd = typeof lineStats.head_end === "string" ? lineStats.head_end : null;
+  const headEnd = typeof lineStats["head_end"] === "string" ? lineStats["head_end"] : null;
   // A resumed session's `wall_ms` runs from its first launch's start, as its cost covers the whole session.
   const first = launch.resume ? Date.parse(sessionField(runs, session, "start") ?? "") : NaN;
   const since = Number.isNaN(first) ? start : new Date(first);
@@ -187,7 +189,7 @@ const SubagentMeta = z.object({ agentType: z.string().optional(), description: z
  * unreadable entry, or a `.meta.json` of another shape, is skipped.
  */
 export function subagentSpans(cwd: string, session: string, since: Date): SubagentSpan[] {
-  const config = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
+  const config = process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude");
   const dir = join(config, "projects", cwd.replace(/[^A-Za-z0-9]/g, "-"), session, "subagents");
   let metas: string[];
   try {
@@ -422,7 +424,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
  * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
  * when the lockfile needs it.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch = `run/${id}`, start = "main"): GitResult {
+export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main"): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`

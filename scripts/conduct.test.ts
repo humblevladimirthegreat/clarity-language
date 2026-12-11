@@ -103,9 +103,9 @@ describe("conduct arguments", () => {
   });
 
   it("sets FABLE_OVERRIDE=1 only when the override is on", () => {
-    assert.equal(claudeEnv({ PATH: "/bin" }).FABLE_OVERRIDE, undefined);
-    assert.equal(claudeEnv({ PATH: "/bin" }, false).FABLE_OVERRIDE, undefined);
-    assert.equal(claudeEnv({ PATH: "/bin" }, true).FABLE_OVERRIDE, "1");
+    assert.equal(claudeEnv({ PATH: "/bin" })["FABLE_OVERRIDE"], undefined);
+    assert.equal(claudeEnv({ PATH: "/bin" }, false)["FABLE_OVERRIDE"], undefined);
+    assert.equal(claudeEnv({ PATH: "/bin" }, true)["FABLE_OVERRIDE"], "1");
   });
 
   it("prints one result line, marked FAIL when the report is missing", () => {

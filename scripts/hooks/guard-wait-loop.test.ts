@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { isSelfMatchingWait } from "./guard-wait-loop.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the fire-log cases set their own.
-process.env.HOOK_FIRE_LOG = devNull;
+process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-wait-loop.mjs");

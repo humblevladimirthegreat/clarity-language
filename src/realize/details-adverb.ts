@@ -9,7 +9,7 @@ import { hNumberLeaf } from "./numbers.js";
 
 /** The keys a plain adverb comes under. */
 export const isPlainAdverb = (detail: MeaningDetail): boolean =>
-  detail.key === "unit:h" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values.ask === "fillAsk");
+  detail.key === "unit:h" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values["ask"] === "fillAsk");
 
 /**
  * The `adverb` and `degree` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a

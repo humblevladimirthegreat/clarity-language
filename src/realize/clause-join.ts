@@ -31,17 +31,17 @@ const UNSPECIFIED: Record<string, string> = { a: "something", u: "something-else
  * on **-r** an unspecified clause.
  */
 export function clauseOfItsOwn(values: Record<string, string>): string {
-  if (values.ending !== "r") return joinLeaf(values, "x", true);
-  const job = values.series ? UNSPECIFIED[values.series] : undefined;
-  if (!job) throw noRule(`an unspecified clause of series ${values.series ?? "?"}`);
+  if (values["ending"] !== "r") return joinLeaf(values, "x", true);
+  const job = values["series"] ? UNSPECIFIED[values["series"]] : undefined;
+  if (!job) throw noRule(`an unspecified clause of series ${values["series"] ?? "?"}`);
   return `x-${job}`;
 }
 
 /** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */
 export function clauseJoinLeaf(values: Record<string, string>): string {
-  if (values.ending !== "n") return joinLeaf(values, "x", false);
-  const job = values.series ? SEQUENCE[values.series] : undefined;
-  if (!job) throw noRule(`a sequence join of series ${values.series ?? "?"}`);
+  if (values["ending"] !== "n") return joinLeaf(values, "x", false);
+  const job = values["series"] ? SEQUENCE[values["series"]] : undefined;
+  if (!job) throw noRule(`a sequence join of series ${values["series"] ?? "?"}`);
   return `x-${job}`;
 }
 

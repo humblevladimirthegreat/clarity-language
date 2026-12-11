@@ -118,7 +118,7 @@ const SAVED = tmpPath("state", "engine-diff.json");
 const FORK = tmpPath("state", "unit-fork.json");
 const LOG = tmpPath("logs", "engine-diff.txt");
 /** The last run of the engines: its args and start, and once it ends its exit code and last printed line. */
-const RUN_FILE = process.env.ENGINE_DIFF_RUN_PATH || tmpPath("state", "engine-diff-run.json");
+const RUN_FILE = process.env["ENGINE_DIFF_RUN_PATH"] || tmpPath("state", "engine-diff-run.json");
 /** How many records the clone's shared store keeps, newest first: enough for the stories under way and main. */
 const SHARED_KEEP = 6;
 
@@ -198,7 +198,7 @@ function substitutionPositions(result: unknown, chunks: string[], closed: Set<st
 type Run = { records: EngineRecords; texts: Map<string, string>; seconds: Partial<Record<RecordKind, number>>; counts: Partial<Record<RecordKind, number>> };
 
 const isQuestion = (readings: Reading[]): boolean =>
-  readings.length > 0 && readings.every((r) => r.frames.some((f) => f.family === "force" && f.values.ask !== undefined));
+  readings.length > 0 && readings.every((r) => r.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined));
 
 /** A text the `realize` kind realizes, with its projected readings. */
 export type RealizeText = { ageben: string; meanings: MeaningReading[] };
@@ -423,7 +423,7 @@ function judgeRecord(saved: SavedRecords | undefined, record: { path: string; pa
 }
 
 /** Whether this run holds the heavy lock already: the re-run under it, or a run a heavy run started. */
-const underHeavyLock = (): boolean => Boolean(process.env.HEAVY_LOCK_HELD || process.env.HEAVY_CHECKOUT_HELD);
+const underHeavyLock = (): boolean => Boolean(process.env["HEAVY_LOCK_HELD"] || process.env["HEAVY_CHECKOUT_HELD"]);
 
 /**
  * Waits for a run holding the checkout lock exclusive (in a unit worktree, the parent's: its `engine-diff`

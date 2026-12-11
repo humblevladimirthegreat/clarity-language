@@ -34,8 +34,8 @@ export function wordsAt(slots: FrameSlots, position: string | undefined): string
  */
 function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
   if (!detail.hosted) return adverb(detail, slots.tables);
-  const gloss = detail.values.gloss;
-  if (detail.key !== "unit:h" || !gloss || detail.values.root || detail.content || detail.frames?.length || detail.details?.length) {
+  const gloss = detail.values["gloss"];
+  if (detail.key !== "unit:h" || !gloss || detail.values["root"] || detail.content || detail.frames?.length || detail.details?.length) {
     throw noRule(`a hooked occasion ${detail.key} that is not one plain word`);
   }
   return unit([`h-${gloss}`, landmarkOf(detail.hosted, slots.tables)]);
@@ -58,7 +58,7 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   const occasions = frame.occasions ?? [];
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
-  if (!leaf) throw noRule(`a restrictor of series ${frame.values.series ?? "?"} on -${frame.values.ending ?? "?"}`);
+  if (!leaf) throw noRule(`a restrictor of series ${frame.values["series"] ?? "?"} on -${frame.values["ending"] ?? "?"}`);
   const pieces = occasions.map((detail) => occasionWord(detail, slots));
   for (const detail of occasions) slots.occasions.add(detail);
   return [...pieces, frame.hosted ? unit([leaf, landmarkOf(frame.hosted, slots.tables)]) : leaf];
@@ -74,7 +74,7 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:w") return false;
   const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
-  if (frame.values.ask !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
+  if (frame.values["ask"] !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
   // The `/w/` one has no row with a `prefer` (its restrictor row is `/h/`'s), so it keeps the `restrictors` position.
   else if (frame.key === "lexReading:restrictor:w") slots.restrictors.push(...pieces);
   else wordsAt(slots, preferOf("word.reading.restrictor").preferSlot).push(...pieces);

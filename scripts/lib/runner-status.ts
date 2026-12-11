@@ -27,6 +27,8 @@ import { latestSample, loadStatusLine, machineLoadLog } from "./machine-load.ts"
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
+import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
+import { type Checkout, runCheckout } from "./checkouts.ts";
 
 /** A story's stop, as its state holds it: why a step failed. */
 export type StoryStop = { reason: string };
@@ -149,7 +151,7 @@ const SAME_STAGE: ReadonlySet<string> = new Set(["spend-recorded", "session-adde
 export function stageSince(root: string): (id: string, stepAt?: string) => string | null {
   const store = storeFor(root);
   return (id, stepAt) => {
-    const events = store.events({ kind: "story", id });
+    const events = store.events({ kind: "story", id: storyId(id) });
     let last: string | null = null;
     for (let i = events.length - 1; i >= 0; i--) {
       const command = events[i]!.command as { kind?: string };
@@ -170,7 +172,6 @@ function stopOf(state: StoryState): StoryStop | null {
 /** No reader of a state looks at the story file, so a record's lifecycle is wrapped with this in its place. */
 const NO_SPEC = Object.freeze({}) as unknown as StorySpec;
 
-const md = (name: string): string => (name.endsWith(".md") ? name : `${name}.md`);
 
 /**
  * What the status views read of the store, read in one go: `stateOf` gives a story's lifecycle by its id, flat and
@@ -195,22 +196,22 @@ export function storeReads(root: string): StoreReads {
   const { stories: records, epics } = storeFor(root).all();
   const states = new Map<string, StoryState>();
   const epicPark = (file: string): Park | null => {
-    const park = Object.hasOwn(epics, md(file)) ? epics[md(file)]!.park : undefined;
+    const park = Object.hasOwn(epics, epicFile(file)) ? epics[epicFile(file)]!.park : undefined;
     return park !== undefined && park.lifted === undefined ? park : null;
   };
   return {
     stateOf: (id) => {
       let state = states.get(id);
       if (!state) {
-        state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[id]!.life }).state : {};
+        state = Object.hasOwn(records, id) ? saveParts({ id, spec: NO_SPEC, life: records[storyId(id)]!.life }).state : {};
         states.set(id, state);
       }
       return state;
     },
     blockersOf: (id, epic) => {
       if (!Object.hasOwn(records, id)) return [];
-      const file = epic === null ? null : md(epic);
-      return blockers(records[id]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
+      const file = epic === null ? null : epicFile(epic);
+      return blockers(records[storyId(id)]!, file !== null && Object.hasOwn(epics, file) ? epics[file]! : null);
     },
     epicPark,
     epicParks: () =>
@@ -220,7 +221,7 @@ export function storeReads(root: string): StoreReads {
           const park = epicPark(file);
           return park ? [{ file, park }] : [];
         }),
-    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[id]!.life)?.lifted !== undefined,
+    lifted: (id) => Object.hasOwn(records, id) && parkOf(records[storyId(id)]!.life)?.lifted !== undefined,
   };
 }
 
@@ -246,7 +247,7 @@ export function parkHead(park: Park): string {
 
 /** What raised a park: `<by>`, or `phase, phase <p>` for one a phase raised. */
 function parkWhy(park: Park): string {
-  return `${park.by}${park.phase !== undefined ? `, phase ${park.phase}` : ""}`;
+  return `${park.by}${park.phase !== undefined ? `, phase ${formatPhase(park.phase)}` : ""}`;
 }
 
 const firstLine = (text: string): string => text.trim().split("\n")[0]!.trim();
@@ -272,17 +273,17 @@ export function decisionLines(park: Park, indent: string): string[] {
  * Each story's state is read from the store of `root` once, so a record that does not parse throws the store's error.
  * `opts.backupBehind` counts the snapshots `origin` lacks in place of the real count, for a test.
  */
-export function runnerStatus(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
+export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => number | null } = {}): RunnerStatus {
   const { running, pid } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
-  const backlog = opts.backlog ?? loadBacklog(root);
+  const backlog = opts.backlog ?? loadBacklog(root, new Date());
   const reads = storeReads(root);
   const stateOf = reads.stateOf;
   const parkFor = (id: string, epic: string | null): ParkView | null => parkViewOf(reads.blockersOf(id, epic));
   const sinceOf = stageSince(root);
   const phaseCap = phaseCapOf(readSettings(settingsPath(root)));
-  const progressOf = (id: string): DoneProgress | null => handoffProgress(worktreePath(id, root), id);
+  const progressOf = (id: string): DoneProgress | null => handoffProgress(runCheckout(worktreePath(id, root)), id);
   const stories: RunnerSlot[] = (lock?.stories ?? []).map((id) => {
     const spec = backlog.stories.find((s) => s.id === id);
     const state = stateOf(id);

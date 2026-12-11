@@ -13,11 +13,11 @@ import { payloadGloss } from "./terms-literal.js";
 
 /** The after-noun `/ɡ/` span `detail` stands for, or `undefined` when it is not one. */
 export function afterNounSpan(detail: MeaningDetail, tables: ClassifyTables): string | undefined {
-  return detail.values.side === undefined ? gSpan(detail, "g", tables) : undefined;
+  return detail.values["side"] === undefined ? gSpan(detail, "g", tables) : undefined;
 }
 
 /** Whether `detail` is a `/ɡl/` span, one before its noun (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`). */
-export const isBeforeNounSpan = (detail: MeaningDetail): boolean => detail.key === "unit:writingSpan" && detail.values.pos === "g" && detail.values.side === "gl";
+export const isBeforeNounSpan = (detail: MeaningDetail): boolean => detail.key === "unit:writingSpan" && detail.values["pos"] === "g" && detail.values["side"] === "gl";
 
 /** A `/ɡl/` span before its noun, written as the `gl-` word it stands for (`gl-ASIDE[g-red]`). */
 export function beforeNounSpan(detail: MeaningDetail, tables: ClassifyTables): string {
@@ -28,7 +28,7 @@ export function beforeNounSpan(detail: MeaningDetail, tables: ClassifyTables): s
 
 /** A `/ɡ/` span under `pos` (`g` after its noun, `gl` before it): an aside, or a loan word by its payload. */
 function gSpan(detail: MeaningDetail, pos: "g" | "gl", tables: ClassifyTables): string | undefined {
-  if (detail.key !== "unit:writingSpan" || detail.values.pos !== "g") return undefined;
+  if (detail.key !== "unit:writingSpan" || detail.values["pos"] !== "g") return undefined;
   if (detail.details?.length) throw new Unrealized("noRule", "a /ɡ/ span with words on it");
   if (detail.kind === "aside") return asideGloss(detail, pos, tables);
   const [frame, ...more] = detail.frames ?? [];
@@ -50,7 +50,7 @@ function asideGloss(detail: MeaningDetail, pos: string, tables: ClassifyTables):
  * `[w-ASIDE[z-Azozon | v-tell] | g-red]`), or `undefined` when `detail` is not one.
  */
 export function degreeSpan(detail: MeaningDetail, tables: ClassifyTables): string | undefined {
-  if (detail.key !== "unit:writingSpan" || detail.values.pos !== "w" || detail.values.side !== undefined || detail.kind !== "aside") return undefined;
+  if (detail.key !== "unit:writingSpan" || detail.values["pos"] !== "w" || detail.values["side"] !== undefined || detail.kind !== "aside") return undefined;
   if (detail.details?.length) throw new Unrealized("noRule", "a /w/ span with words on it");
   return asideGloss(detail, "w", tables);
 }

@@ -1,6 +1,42 @@
 // A story's stage: the one word every view shows for where a story is (`taking up`, `P2 of ~3`, `retro`, `stopped at P2`), its
 // badge tone, and a hover title that names the story file's status. The runner UI page bundles this module for the
-// browser, and the `--status` lines call it, so it imports nothing at all: no Node API, not even as a type.
+// browser, and the `--status` lines call it, so it imports nothing at all: no Node API, not even as a type. It also
+// holds the steps a story's `spent` names, which `backlog-schemas.ts` checks, so that this module can type them.
+
+/** A phase name's text as a record holds it, `2` or `2a`, as a pattern (`phaseNameSchema` reads it too). */
+export const PHASE_TEXT = "\\d+[a-z]?";
+
+/** The steps of a story's `spent` that name no phase: the rebase of the merge, the rebase after a hold, the audit, the retro, the optimize. */
+export const FIXED_STEPS = ["rebase", "rebase after the hold", "audit", "retro", "optimize"] as const;
+
+/** A phase name's text inside a step, `2` or `2a`: the type's view of a `PhaseName`, so a step can be written as a literal. */
+type PhaseText = `${number}` | `${number}${"a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"}`;
+
+/**
+ * Every step the runner writes to a story's `spent`: a fixed step (`FIXED_STEPS`), a phase, its one handoff fix, and the
+ * rebase before a phase or before the rest of a parked phase. Made from a `PhaseName` by `phaseStep` and `rebaseStep`;
+ * `spentStepSchema` checks the phase's text exactly, where the type takes any number.
+ */
+export type SpentStep =
+  | (typeof FIXED_STEPS)[number]
+  | `phase ${PhaseText}`
+  | `phase ${PhaseText} fix`
+  | `rebase before phase ${PhaseText}`
+  | `rebase before phase ${PhaseText}, the user's decisions`;
+
+/** The steps an older runner's planner wrote, which no writer writes now: read on an older entry, refused on a new one. */
+export const OLD_STEPS = ["planning", "plan check", "trim"] as const;
+export type OldStep = (typeof OLD_STEPS)[number];
+
+/** A step a stored `spent` entry may name: one the runner writes, or an older planner's. */
+export type StoredStep = SpentStep | OldStep;
+
+const PHASE_STEP = new RegExp(`^(?:phase ${PHASE_TEXT}(?: fix)?|rebase before phase ${PHASE_TEXT}(?:, the user's decisions)?)$`);
+
+/** Whether `step` is one the runner writes (`SpentStep`). */
+export function isSpentStep(step: string): step is SpentStep {
+  return (FIXED_STEPS as readonly string[]).includes(step) || PHASE_STEP.test(step);
+}
 
 /** The steps after a story's last phase, in the order they run: a refill's audit, the retro, the optimize, the merge. */
 export const END_STEPS = ["audit", "retro", "optimize", "merge"] as const;
@@ -37,8 +73,8 @@ export const END_STEP_WORDS: Record<EndStep, string> = { audit: "auditing", retr
  * skipped under `skipRetro`) that `spent` does not record, else the merge. `spent` is the story state's record of the
  * end steps done; a `retro` entry with `skipped` (the retro gate skipped it) counts as the retro and the optimize done.
  */
-export function nextEndStep(refill: boolean, spent: readonly { step: string; skipped?: string | undefined }[], skipRetro: boolean): EndStep {
-  const done = new Set(spent.flatMap((e) => (e.step === "retro" && e.skipped !== undefined ? ["retro", "optimize"] : [e.step])));
+export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep; skipped?: string | undefined }[], skipRetro: boolean): EndStep {
+  const done = new Set<string>(spent.flatMap((e) => (e.step === "retro" && e.skipped !== undefined ? ["retro", "optimize"] : [e.step])));
   const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", "optimize"] as const))];
   return steps.find((s) => !done.has(s)) ?? "merge";
 }

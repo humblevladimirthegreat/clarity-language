@@ -99,7 +99,7 @@ export function firstTaughtId(markdown: string): string {
 export function setBandFrontMatter(markdown: string, band: Band): string {
   const attrs = parseFrontMatter(markdown);
   if (!FRONT_MATTER_START.test(markdown)) return `---\nband: ${band}\n---\n\n${markdown}`;
-  if (attrs.band) {
+  if (attrs["band"]) {
     return markdown.replace(/^band:\s*\S+\s*$/m, `band: ${band}`);
   }
   return markdown.replace(/^---\s*$/m, `---\nband: ${band}`);

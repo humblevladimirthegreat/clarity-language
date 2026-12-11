@@ -9,9 +9,12 @@ import { decide } from "./backlog-decide.ts";
 import type { NewPark } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
-import { EPICS_READY_DIR, STORIES_DIR } from "./plan-paths.ts";
+import type { Subject } from "./backlog-store-for.ts";
+import { EPICS_DIR, STORIES_DIR, epicFile, storyId } from "./plan-paths.ts";
 import { git, type GitResult, type GitRun } from "./run-queue-procs.ts";
 import { parkOf } from "./run-queue-life.ts";
+import { tempCheckout } from "./temp-checkout.ts";
+import type { MainCheckout } from "./checkouts.ts";
 
 /** git's output in `cwd`, or a throw when it fails. */
 function must(cwd: string, ...args: string[]): string {
@@ -20,10 +23,10 @@ function must(cwd: string, ...args: string[]): string {
   return r.out;
 }
 
-const ID = "2026-12-01-pick";
+const ID = storyId("2026-12-01-pick");
 const EPIC = "e.md";
 const STORY_REL = `${STORIES_DIR}/${ID}.md`;
-const EPIC_REL = `${EPICS_READY_DIR}/${EPIC}`;
+const EPIC_REL = `${EPICS_DIR}/${EPIC}`;
 const NOW = new Date("2026-12-10T09:00:00.000Z");
 const noPause = (): void => {};
 
@@ -46,17 +49,17 @@ const EPIC_PARK: NewPark = {
   decisions: [{ n: 1, text: "Split it?\n\n   **Recommendation (medium):** no.", recommendation: "no.", confidence: "medium" }],
 };
 
-const story = (): Story => ({ status: "todo", epic: EPIC, priority: 1, after: [], related: [], size: 1, defer_until: null, id: ID, body: "The part.\n" });
+const story = (): Story => ({ status: "todo", epic: EPIC, priority: 1, after: [], related: [], size: 1, defer_until: null, id: storyId(ID), body: "The part.\n" });
 
 describe("decide", () => {
-  let root = "";
+  let root: MainCheckout;
   const deps = (): { git: GitRun; now: () => Date; pause: (ms: number) => void } => ({ git, now: () => NOW, pause: noPause });
   const commits = (): number => Number(must(root, "rev-list", "--count", "HEAD"));
-  const answers = (subject: { kind: "story" | "epic"; id: string }): number => storeFor(root).events(subject).filter((e) => e.command.kind === "decision-answered").length;
-  const storyPark = () => parkOf(storeFor(root).story(ID)!.life);
+  const answers = (subject: Subject): number => storeFor(root).events(subject).filter((e) => e.command.kind === "decision-answered").length;
+  const storyPark = () => parkOf(storeFor(root).story(storyId(ID))!.life);
 
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), "backlog-decide-"));
+    root = tempCheckout("backlog-decide-");
     must(root, "init", "-q", "-b", "main");
     for (const [k, v] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) must(root, "config", k!, v!);
     for (const [rel, text] of [[STORY_REL, STORY_TEXT], [EPIC_REL, EPIC_TEXT]] as const) {
@@ -121,7 +124,7 @@ describe("decide", () => {
     const r = decide(root, { target: EPIC, n: 1, answer: { text: "yes, in two" } }, "user", deps());
     assert.ok(r.ok, JSON.stringify(r));
     assert.equal(r.lifted, true);
-    assert.equal(storeFor(root).epic(EPIC)!.park, undefined);
+    assert.equal(storeFor(root).epic(epicFile(EPIC))!.park, undefined);
     assert.equal(commits(), 2);
     const text = must(root, "show", `HEAD:${EPIC_REL}`);
     assert.ok(text.includes("   **User decision (2026-12-10):** yes, in two"), text);

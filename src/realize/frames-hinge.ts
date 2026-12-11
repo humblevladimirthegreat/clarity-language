@@ -39,7 +39,7 @@ export function isHinge(frame: MeaningFrame): boolean {
 
 /** A hinge's word: its letter and the reader's gloss of its sense (`th-if`, `th-because.share`), which holds its ending's meaning. */
 export function hingeWord(frame: MeaningFrame): string {
-  const gloss = frame.values.gloss;
+  const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
   return `${HINGE_LETTER[frame.key]}-${gloss}`;
 }
@@ -120,7 +120,7 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
   }
   // A stance word whose holder takes only the *although* hinge's expectation goes right before that hinge
   // (holder.md#what-the-holder-covers), the only *although* in the clause, at the top of its stack.
-  const although = hinges.filter((i) => view.frames[i]!.values.gloss === "although");
+  const although = hinges.filter((i) => view.frames[i]!.values["gloss"] === "although");
   if (beforeAlthough.length && (although.length !== 1 || !stacks.has(although[0]!))) throw noRule("a holder before the although hinge with no lone although hinge");
   const pieces: string[] = [];
   const first: EarlyFrame[] = [];

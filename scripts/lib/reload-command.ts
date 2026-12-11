@@ -56,7 +56,7 @@ export function setReloadCommand(root: string, command: string | null, now: Date
  * before and after it sent to `emit`. Resolves with its exit code once it ends, or null with no command waiting. A
  * command that fails is logged and the reload goes on.
  */
-export async function runReloadCommand(root: string, emit: (text: string | Buffer) => void, shell: string = process.env.SHELL || "sh"): Promise<number | null> {
+export async function runReloadCommand(root: string, emit: (text: string | Buffer) => void, shell: string = process.env["SHELL"] || "sh"): Promise<number | null> {
   const waiting = readReloadCommand(root);
   rmSync(reloadCommandPath(root), { force: true });
   if (!waiting) return null;

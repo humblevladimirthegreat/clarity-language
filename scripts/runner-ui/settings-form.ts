@@ -72,14 +72,14 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "stories":
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
-      return { value: String(settings?.parallel ?? 1), checked: false };
+      return { value: String(settings?.["parallel"] ?? 1), checked: false };
     case "skipRetro":
-      return { value: "", checked: settings?.skipRetro === true };
+      return { value: "", checked: settings?.["skipRetro"] === true };
     case "fableOverride":
     case "haltOnPark":
       return { value: "", checked: settings?.[field] === true };
     case "stopAt":
-      return { value: stopAtText(settings?.stopAt, now), checked: false };
+      return { value: stopAtText(settings?.["stopAt"], now), checked: false };
     default: {
       const never: never = field;
       throw new Error(`unknown settings field ${String(never)}`);
@@ -107,7 +107,7 @@ export type StopButton = "now" | "after-story";
  */
 export function stopPressed(button: StopButton, running: boolean, settings: Record<string, unknown> | null, underWay: number): boolean {
   if (!running) return false;
-  return button === "now" ? settings?.stories === 0 : underWay > 0 && settings?.stories === underWay;
+  return button === "now" ? settings?.["stories"] === 0 : underWay > 0 && settings?.["stories"] === underWay;
 }
 
 /** The `when` a press of a stop button posts: `clear` (no `stories` cap) for a pressed button, else the button's own. */

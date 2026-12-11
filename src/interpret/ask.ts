@@ -38,7 +38,7 @@ export type Match = {
 
 /** The question's own ask force: the act word's frame that carries the question type. */
 function isAskForce(frame: Frame): boolean {
-  return frame.family === "force" && frame.values.ask !== undefined;
+  return frame.family === "force" && frame.values["ask"] !== undefined;
 }
 
 const sameValues = (a: Record<string, string>, b: Record<string, string>): boolean => {

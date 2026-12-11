@@ -9,7 +9,7 @@ import { linkWordsAt } from "./link-linker.js";
 
 /** A discourse hook's gloss: its job's row's form, glossed as the hook it is (`add` → `al` → `additionally`). */
 function hookGloss(values: Record<string, string> | undefined): string | undefined {
-  return (values?.job ? hookJobGloss(values.job) : undefined) ?? values?.gloss;
+  return (values?.["job"] ? hookJobGloss(values["job"]) : undefined) ?? values?.["gloss"];
 }
 
 /** A discourse link with its job or gloss, not on a frame nor resumed, written where its row places it (`sentence.leftEdge.Hook`). */
