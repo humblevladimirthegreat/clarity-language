@@ -1,6 +1,6 @@
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,26 +9,57 @@ import { badgeDrift, cli, driftLines, parseArgs } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+type Run = { status: number | null; out: string; err: string };
+
 /** Runs the tool with this Node and the tsx loader, never through npm, whose config warnings would land on stderr. */
-function rows(...args: string[]) {
-  const run = spawnSync(process.execPath, ["--import", "tsx", "scripts/grammar-rows.ts", ...args], {
-    cwd: root,
-    encoding: "utf8",
+function spawnRows(args: string[]): Promise<Run> {
+  return new Promise((done, fail) => {
+    const child = spawn(process.execPath, ["--import", "tsx", "scripts/grammar-rows.ts", ...args], { cwd: root });
+    let out = "";
+    let err = "";
+    child.stdout.setEncoding("utf8").on("data", (d: string) => (out += d));
+    child.stderr.setEncoding("utf8").on("data", (d: string) => (err += d));
+    child.on("error", fail);
+    child.on("close", (status) => done({ status, out, err }));
   });
-  return { status: run.status, out: run.stdout, err: run.stderr };
 }
 
+const started = new Map<string, Promise<Run>>();
+/** The tool's run on `args`, spawned on the first call and shared by every test that reads it. */
+function rows(...args: string[]): Promise<Run> {
+  const key = JSON.stringify(args);
+  if (!started.has(key)) started.set(key, spawnRows(args));
+  return started.get(key)!;
+}
+
+/** Every run the tests read: each suite's `before` starts them all at once, so they run side by side. */
+const RUNS = [
+  ["--render", "src/grammar/hooks/joined.ts"],
+  ["--render", "hooks/joined.ts", "--write"],
+  ["--bogus", "--help"],
+  ["--bogus", "-h"],
+  ["--bogus"],
+  ["--prose", "cheat-sheets/word-reach.md"],
+  ["--render", "cheat-sheets/word-reach.md"],
+  ["--prose", "docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md"],
+];
+const startAll = () => {
+  for (const args of RUNS) void rows(...args);
+};
+
 describe("grammar-rows --render", () => {
-  it("prints a grammar file's rows, every anchor's block", () => {
-    const run = rows("--render", "src/grammar/hooks/joined.ts");
+  before(startAll);
+
+  it("prints a grammar file's rows, every anchor's block", async () => {
+    const run = await rows("--render", "src/grammar/hooks/joined.ts");
     assert.equal(run.status, 0, run.err);
     assert.match(run.out, /^grammar-rows --render src\/grammar\/hooks\/joined\.ts: \d+ row\(s\) in \d+ block\(s\)/);
     assert.match(run.out, /^hooked-joins\.md#hooked-joins$/m);
     assert.match(run.out, /^ {2}row word\.family\.hookCompound \|/m);
   });
 
-  it("prints a grammar file's word rules, a row's shape among them", () => {
-    const run = rows("--render", "src/grammar/hooks/joined.ts");
+  it("prints a grammar file's word rules, a row's shape among them", async () => {
+    const run = await rows("--render", "src/grammar/hooks/joined.ts");
     assert.equal(run.status, 0, run.err);
     assert.match(run.out, /^word rules: \d+$/m);
     // The shape's text is not pinned: only that the row prints one.
@@ -77,8 +108,8 @@ describe("grammar-rows --render", () => {
     });
   });
 
-  it("refuses to write a grammar file", () => {
-    const run = rows("--render", "hooks/joined.ts", "--write");
+  it("refuses to write a grammar file", async () => {
+    const run = await rows("--render", "hooks/joined.ts", "--write");
     assert.equal(run.status, 2);
     assert.match(run.err, /--render --write takes pages, not grammar files \(hooks\/joined\.ts\)/);
     assert.doesNotMatch(run.err, /^\s+at /m);
@@ -86,6 +117,8 @@ describe("grammar-rows --render", () => {
 });
 
 describe("grammar-rows arguments", () => {
+  before(startAll);
+
   it("takes a name after --write as one more name of --render", () => {
     assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), parseArgs(["--render", "a.md", "b.md", "--write"]));
     assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), { render: ["a.md", "b.md"], write: true });
@@ -95,9 +128,9 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--check", "a", "--check", "b"]), { check: ["a", "b"] });
   });
 
-  it("prints the spec's help on --help and -h, even after a bad argument, and exits 0", () => {
+  it("prints the spec's help on --help and -h, even after a bad argument, and exits 0", async () => {
     for (const flag of ["--help", "-h"]) {
-      const run = rows("--bogus", flag);
+      const run = await rows("--bogus", flag);
       assert.equal(run.status, 0, run.err);
       assert.equal(run.out.trim(), cli.help("grammar-rows").trim());
       for (const name of ["--check", "--page", "--lint", "--statuses", "--rulings", "--prose", "--render", "--write", "--help"]) assert.ok(run.out.includes(name), name);
@@ -105,16 +138,16 @@ describe("grammar-rows arguments", () => {
     }
   });
 
-  it("exits 2 on an unknown argument, with one line and no stack", () => {
-    const run = rows("--bogus");
+  it("exits 2 on an unknown argument, with one line and no stack", async () => {
+    const run = await rows("--bogus");
     assert.equal(run.status, 2);
     assert.equal(run.err.trim(), "grammar-rows: unknown flag --bogus (see --help)");
     assert.doesNotMatch(run.err, /^\s+at /m);
   });
 
-  it("refuses a page path the page-name lookup does not reach, in one line", () => {
+  it("refuses a page path the page-name lookup does not reach, in one line", async () => {
     for (const flag of ["--prose", "--render"]) {
-      const run = rows(flag, "cheat-sheets/word-reach.md");
+      const run = await rows(flag, "cheat-sheets/word-reach.md");
       assert.equal(run.status, 2);
       assert.equal(
         run.err.trim(),
@@ -123,8 +156,8 @@ describe("grammar-rows arguments", () => {
     }
   });
 
-  it("takes a stage page's path from the repo root or from docs/grammar/", () => {
-    const run = rows("--prose", "docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md");
+  it("takes a stage page's path from the repo root or from docs/grammar/", async () => {
+    const run = await rows("--prose", "docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md");
     assert.equal(run.status, 0, run.err);
     assert.equal(run.out.match(/^grammar-rows --prose word-reach\.md \(judged\):/gm)?.length, 2);
   });

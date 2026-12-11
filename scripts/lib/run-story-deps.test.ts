@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
 import type { Deps } from "../run-queue.ts";
 import type { StoryRecord } from "./backlog-record.ts";
@@ -85,18 +85,39 @@ describe("run-story cloud deps", () => {
   let seed: string;
   let clone: MainCheckout;
   let mainSha: string;
+  /** The repos each test copies: an origin with one commit on `main`, the seed that pushed it, and a clone of it. */
+  let template: string;
 
+  // Git work is the cost here, so the repos are built once and each test gets its own copy of them.
+  before(() => {
+    template = mkdtempSync(join(tmpdir(), "run-story-deps-template-"));
+    const templateOrigin = join(template, "origin.git");
+    const templateSeed = join(template, "seed");
+    must(template, "init", "-q", "--bare", "-b", "main", templateOrigin);
+    must(template, "clone", "-q", templateOrigin, templateSeed);
+    must(templateSeed, "checkout", "-q", "-B", "main");
+    mainSha = commit(templateSeed, "a.txt", "a\n");
+    must(templateSeed, "push", "-q", "origin", "main");
+    must(template, "clone", "-q", templateOrigin, join(template, "clone"));
+  });
+
+  after(() => rmSync(template, { recursive: true, force: true }));
+
+  // The copy's checkouts are pointed at the copy's origin by editing their config files rather than by running
+  // `git remote set-url`: two git calls a test saved.
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "run-story-deps-"));
+    cpSync(template, dir, { recursive: true });
     origin = join(dir, "origin.git");
     seed = join(dir, "seed");
-    must(dir, "init", "-q", "--bare", "-b", "main", origin);
-    must(dir, "clone", "-q", origin, seed);
-    must(seed, "checkout", "-q", "-B", "main");
-    mainSha = commit(seed, "a.txt", "a\n");
-    must(seed, "push", "-q", "origin", "main");
-    must(dir, "clone", "-q", origin, join(dir, "clone"));
     clone = mainCheckout(join(dir, "clone"));
+    for (const checkout of [seed, clone]) {
+      const config = join(checkout, ".git", "config");
+      const text = readFileSync(config, "utf8");
+      const url = `url = ${join(template, "origin.git")}\n`;
+      assert.equal(text.split(url).length, 2, `${config} names the template's origin once`);
+      writeFileSync(config, text.replace(url, `url = ${origin}\n`));
+    }
   });
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));

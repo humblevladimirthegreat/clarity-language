@@ -1,12 +1,12 @@
 /**
  * A small backlog in a git repository of its own, for the tests that read today's backlog files: stories in both story
  * folders, state files, two epics, a cloud record and a run branch on the remote, committed in dated commits by each
- * kind of author a priority can have. `legacyFixture` builds it in a new temp folder and returns what a reader should
- * find there; the caller removes the folder.
+ * kind of author a priority can have. `legacyFixture` makes it in a new temp folder and returns what a reader should
+ * find there; the caller removes the folder. Each kind of fixture is built once a process, in a template folder, and
+ * copied: a copy costs a small part of a build.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, renameSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { type Story, storyText } from "./backlog.ts";
@@ -45,39 +45,73 @@ const BODY = ["# The story", "", "The first paragraph says what the story is for
 /** What to leave out of the fixture: the story whose state file does not fit its status, or the cloud record and the run branch on the remote. */
 export type LegacyFixtureOptions = { misfit?: boolean; blocking?: boolean };
 
-/** Builds the fixture repository and returns it with the values a reader should find. Each part of `opts` is built unless it is false. */
-export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
-  const misfit = opts.misfit !== false;
-  const blocking = opts.blocking !== false;
-  const root = tempCheckout("backlog-legacy-");
-  const git = (args: string[], env: Record<string, string> = {}): void => {
-    execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
-  };
-  const write = (rel: string, text: string): void => {
-    mkdirSync(dirname(join(root, rel)), { recursive: true });
-    writeFileSync(join(root, rel), text);
-  };
-  const story = (dir: string, id: string, front: Partial<Story>): void => {
-    write(`${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: BODY }));
-  };
-  const state = (dir: string, id: string, value: unknown): void => write(`${dir}/${id}.state.json`, `${JSON.stringify(value, null, 2)}\n`);
-  const epic = (dir: string, name: string, priority: number | null): void => {
-    write(`${dir}/${name}`, [`# ${name}`, "", ...(priority === null ? [] : [`**Priority:** ${priority}`]), "**Depends on:** nothing", "", "## Summary", "", "What the epic is for.", ""].join("\n"));
-  };
-  /** Commits everything at `at`, with a Claude co-author trailer when `ai`. */
-  const commit = (at: string, subject: string, ai = false): void => {
-    git(["add", "-A"]);
-    git(["commit", "-q", "-m", ai ? `${subject}\n\nCo-Authored-By: Claude <noreply@anthropic.com>` : subject], { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at });
-  };
+/** Runs git in `root`, with `env` added to this process's. */
+function gitIn(root: string, args: string[], env: Record<string, string> = {}): void {
+  execFileSync("git", args, { cwd: root, stdio: "pipe", env: { ...process.env, ...env } });
+}
 
-  git(["init", "-q", "-b", "main"]);
+/** Writes `text` to `rel` under `root`, making its folder. */
+function writeIn(root: string, rel: string, text: string): void {
+  mkdirSync(dirname(join(root, rel)), { recursive: true });
+  writeFileSync(join(root, rel), text);
+}
+
+/** Writes a story file with `front` over the defaults. */
+function storyIn(root: string, dir: string, id: string, front: Partial<Story>): void {
+  writeIn(root, `${dir}/${id}.md`, storyText({ status: "todo", epic: null, priority: null, after: [], related: [], size: 1, defer_until: null, ...front, id: storyId(id), body: BODY }));
+}
+
+/** Writes a state file holding `value`. */
+function stateIn(root: string, dir: string, id: string, value: unknown): void {
+  writeIn(root, `${dir}/${id}.state.json`, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/** Commits everything at `at`, with a Claude co-author trailer when `ai`. */
+function commitIn(root: string, at: string, subject: string, ai = false): void {
+  gitIn(root, ["add", "-A"]);
+  gitIn(root, ["commit", "-q", "-m", ai ? `${subject}\n\nCo-Authored-By: Claude <noreply@anthropic.com>` : subject], { GIT_AUTHOR_DATE: at, GIT_COMMITTER_DATE: at });
+}
+
+/** The templates, each built on its first use and removed when the process exits: `base` with the history of days 5 to 10, which every fixture holds, and one for each set of options. */
+const templates = new Map<string, MainCheckout>();
+
+/** Removes the template folder `root` when the process exits. */
+function removeAtExit(root: MainCheckout): MainCheckout {
+  process.on("exit", () => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+/** A copy of the repository at `from` in a new temp folder named from `prefix`, its index up to date. */
+function copyOf(from: MainCheckout, prefix: string): MainCheckout {
+  const root = tempCheckout(prefix);
+  // Timestamps kept, so the files are older than the index the refresh writes: git never finds them racily clean.
+  cpSync(from, root, { recursive: true, preserveTimestamps: true });
+  gitIn(root, ["update-index", "-q", "--refresh"]);
+  return root;
+}
+
+/** Builds the base template's repository: the history of days 5 to 10. */
+function buildBase(): MainCheckout {
+  const root = removeAtExit(tempCheckout("backlog-legacy-base-"));
+  const git = (args: string[]): void => gitIn(root, args);
+  const story = (dir: string, id: string, front: Partial<Story>): void => storyIn(root, dir, id, front);
+  const state = (dir: string, id: string, value: unknown): void => stateIn(root, dir, id, value);
+  const epic = (dir: string, name: string, priority: number | null): void => {
+    writeIn(root, `${dir}/${name}`, [`# ${name}`, "", ...(priority === null ? [] : [`**Priority:** ${priority}`]), "**Depends on:** nothing", "", "## Summary", "", "What the epic is for.", ""].join("\n"));
+  };
+  const commit = (at: string, subject: string, ai = false): void => commitIn(root, at, subject, ai);
+
+  // No sample hooks, and below one pack for the loose objects: fewer files for each copy.
+  git(["init", "-q", "-b", "main", "--template="]);
   git(["config", "user.name", "t"]);
   git(["config", "user.email", "t@t"]);
   git(["config", "commit.gpgsign", "false"]);
   git(["config", "core.hooksPath", "/dev/null"]);
+  // No repack in the background after a commit, in the template or a copy.
+  git(["config", "maintenance.auto", "false"]);
 
   // Day 5, the user: two open stories, one that will be done, and both epics.
-  write(".gitignore", "tmp/\n");
+  writeIn(root, ".gitignore", "tmp/\n");
   story(STORIES_DIR, "alpha", { epic: "paced.md", priority: 2 });
   story(STORIES_DIR, "bare", {});
   story(STORIES_DIR, "finished", { priority: 7 });
@@ -110,11 +144,28 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
   state(DONE_STORIES_DIR, "finished", { phases: ["1"], finished: ["1"], sessions: ["s1"] });
   commit(DAY(10), "finished: done");
 
+  git(["repack", "-a", "-d", "-q"]);
+  return root;
+}
+
+/** The template for one set of options: a copy of the base with day 11 and the remote added. */
+function variant(misfit: boolean, blocking: boolean): MainCheckout {
+  const key = `misfit ${misfit}, blocking ${blocking}`;
+  const made = templates.get(key);
+  if (made !== undefined) return made;
+  let base = templates.get("base");
+  if (base === undefined) {
+    base = buildBase();
+    templates.set("base", base);
+  }
+  const root = removeAtExit(copyOf(base, "backlog-legacy-template-"));
+  const git = (args: string[]): void => gitIn(root, args);
+
   // Day 11, the runner: a `todo` story whose state file holds a planned story's fields.
   if (misfit) {
-    story(STORIES_DIR, "misfit", {});
-    state(STORIES_DIR, "misfit", { phases: ["1"], phase: "1" });
-    commit(DAY(11), "misfit: stopped: the plan check failed");
+    storyIn(root, STORIES_DIR, "misfit", {});
+    stateIn(root, STORIES_DIR, "misfit", { phases: ["1"], phase: "1" });
+    commitIn(root, DAY(11), "misfit: stopped: the plan check failed");
   }
 
   // Not in the history: a cloud record (under the ignored `tmp/`) and remote branches, one of them a run's.
@@ -124,6 +175,15 @@ export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
   }
   git(["update-ref", "refs/remotes/origin/main", "HEAD"]);
   if (blocking) git(["update-ref", "refs/remotes/origin/run/planned", "HEAD"]);
+  templates.set(key, root);
+  return root;
+}
+
+/** Makes the fixture repository, a copy of the template for `opts`, and returns it with the values a reader should find. Each part of `opts` is built unless it is false. */
+export function legacyFixture(opts: LegacyFixtureOptions = {}): LegacyFixture {
+  const misfit = opts.misfit !== false;
+  const blocking = opts.blocking !== false;
+  const root = copyOf(variant(misfit, blocking), "backlog-legacy-");
 
   const open = (status: string, priority: FixturePriority | null, created: string, skipRetro = false): FixtureStory => ({ folder: STORIES_DIR, status, priority, skipRetro, created });
   return {

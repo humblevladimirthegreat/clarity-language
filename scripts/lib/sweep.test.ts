@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, textsFor } from "./sweep.ts";
 
@@ -59,12 +60,13 @@ describe("sweep counts", () => {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HAS_FLOCK = !spawnSync("flock", ["--version"], { stdio: "ignore" }).error;
+const execFileAsync = promisify(execFile);
 
 describe("sweep --help", () => {
-  it("prints the header, which names every flag, and exits 0 before any walk", () => {
-    for (const flag of ["--help", "-h"]) {
-      const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "..", "sweep.ts"), flag], { cwd: join(HERE, "..", ".."), encoding: "utf8" });
-      assert.equal(run.status, 0, run.stderr);
+  it("prints the header, which names every flag, and exits 0 before any walk", async () => {
+    // Both flags at once; execFile rejects, with the child's stderr, on any exit but 0.
+    const runs = ["--help", "-h"].map((flag) => execFileAsync(process.execPath, ["--import", "tsx", join(HERE, "..", "sweep.ts"), flag], { cwd: join(HERE, "..", ".."), encoding: "utf8" }));
+    for (const run of await Promise.all(runs)) {
       for (const name of ["--save", "--diff", "--texts KEY", "--wait", "--help"]) assert.ok(run.stdout.includes(name), name);
     }
   });
@@ -75,7 +77,7 @@ describe("sweep --wait", { skip: HAS_FLOCK ? false : "no flock on this system" }
     const dir = mkdtempSync(join(tmpdir(), "sweep-wait-"));
     try {
       const env = { ...process.env, HARNESS_LOCK_HELD: "", HARNESS_LOCK_DIR: dir, SWEEP_RUN_PATH: join(dir, "sweep-run.json") };
-      const run = spawnSync("npx", ["--no-install", "tsx", join(HERE, "..", "sweep.ts"), "--wait"], { cwd: join(HERE, "..", ".."), env, encoding: "utf8" });
+      const run = spawnSync(process.execPath, ["--import", "tsx", join(HERE, "..", "sweep.ts"), "--wait"], { cwd: join(HERE, "..", ".."), env, encoding: "utf8" });
       assert.equal(run.status, 0, run.stderr);
       assert.match(run.stdout, /^sweep: no run recorded$/m);
     } finally {
