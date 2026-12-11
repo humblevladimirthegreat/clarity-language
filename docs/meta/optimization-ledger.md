@@ -1796,3 +1796,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /until grep -qE? "verify/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-069 move-heading lists the steps to retire an emptied page
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `e65e8744e`, `tips-from_simplify-hooks-relations-merges.md` #1
+- **Cause:** `restructure-sittings.md#move-heading` says only that the sidebar and reviews stay hand work; in `simplify-hooks-relations-merges` the session worked out each step of removing the two pages its `--emptying` moves left by search (the sidebar, the whole-page redirect, the generators, `test-doc-reads`, and review items it moved and then had to take out again), about 390k weighted tokens, about 290k avoidable
+- **Change:** `scripts/lib/move-heading.ts`: `MoveResult.emptied` and `emptiedPageSteps`; `scripts/move-heading.ts`: after a `--write` that leaves the source page with no taught H3, a `next:` block of the steps still owed, each naming its file; `scripts/lib/move-heading.test.ts` checks the flag and the steps
+- **Expected:** about 290k weighted tokens per run that retires a page emptied by `move-heading --emptying`
+- **Watch:** sessions that run `move-heading --emptying --write`: whether they follow the printed `next:` steps without searching for the sidebar, the redirect form or the generators, and whether they leave the level review's items alone
+- **Harm:** a step in the list that is wrong for the page, such as a session that drops a review item the review still needs, or a `next:` block printed when the page still teaches an H3
+- **Probe:** `bash /move-heading .*--emptying/`
+- **Status:** trial
+- **Runs:**
