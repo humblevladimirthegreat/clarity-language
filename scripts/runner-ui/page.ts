@@ -1,7 +1,8 @@
 /**
  * The runner UI's page: the entry the server bundles with esbuild (`scripts/runner-ui.ts` serves it
  * as `/page.js`). Framework-free, coded against the server's JSON API only (the routes in its header):
- * it polls `/api/status` every 3 s and `/api/backlog` every 15 s, and writes through
+ * it polls `/api/status` every 3 s and `/api/backlog` every 15 s (and `/api/live` every 3 s while the **Live log** part
+ * is open), and writes through
  * `POST /api/control/*`, a priority input in the backlog included
  * (a poll waits while one has focus). The story viewer reads `/api/story` when a
  * story is opened and again with each backlog poll. The DOM is built with `textContent`, never
@@ -28,6 +29,7 @@ import { reloadMark, stopAfterBody, stopAfterPressed, type StoryMark } from "./s
 import { epicSummary, itemReadiness, shownBlocks, stageAge, type CardText, statusCell, type Stop, stopText, storyCardView, unitsText } from "./stage-view.ts";
 import { type StopKeys, stopAtLabel, stopNotes } from "../lib/runner-stops.ts";
 import type { RunStep, Stage } from "../lib/story-stage.ts";
+import { type LiveSession, liveHead, turnLine } from "./live-log-view.ts";
 
 // ---- The API's shapes ----
 
@@ -1322,6 +1324,54 @@ resumeButton.addEventListener("click", () => {
   if (confirm(`Resume the runner (stopped: ${ids})?`)) void post("resume", {});
 });
 
+// ---- Live log ----
+
+const liveLog = byId<HTMLDetailsElement>("live-log");
+const liveBox = byId<HTMLDivElement>("live");
+
+/** The **Live log** part: each slot's open session, its head and then its last turns, newest at the bottom. */
+function renderLive(sessions: LiveSession[]): void {
+  // A list scrolled up off its bottom stays where it is; one at its bottom follows the newest turn.
+  const kept = new Map<string, number | null>();
+  for (const list of liveBox.querySelectorAll<HTMLOListElement>("ol[data-story]")) {
+    const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 4;
+    kept.set(list.dataset.story!, atBottom ? null : list.scrollTop);
+  }
+  liveBox.replaceChildren();
+  if (sessions.length === 0) {
+    const none = document.createElement("p");
+    none.className = "muted";
+    none.textContent = "No story in a slot.";
+    liveBox.append(none);
+    return;
+  }
+  for (const s of sessions) {
+    const head = document.createElement("div");
+    head.className = "live-head";
+    head.textContent = liveHead(s);
+    head.title = s.session ? `session ${s.session}` : "";
+    const list = document.createElement("ol");
+    list.className = "live-turns";
+    list.dataset.story = s.id;
+    for (const turn of s.turns) {
+      const item = document.createElement("li");
+      item.className = turn.error ? `${turn.kind} error` : turn.kind;
+      item.textContent = turnLine(turn);
+      list.append(item);
+    }
+    liveBox.append(head, list);
+    list.scrollTop = kept.get(s.id) ?? list.scrollHeight;
+  }
+}
+
+async function pollLive(): Promise<void> {
+  if (!liveLog.open) return;
+  const sessions = await getJson<LiveSession[]>("/api/live");
+  if (sessions) renderLive(sessions);
+}
+
+liveLog.addEventListener("toggle", () => void pollLive());
+
 // ---- Polling ----
 
 /**
@@ -1342,6 +1392,7 @@ function every(name: string, ms: number, poll: () => Promise<void>): void {
 
 console.info(`${stamp()} page loaded; polling status every ${STATUS_MS / 1000}s and the backlog every ${BACKLOG_MS / 1000}s`);
 every("status", STATUS_MS, pollStatus);
+every("live", STATUS_MS, pollLive);
 every("backlog", BACKLOG_MS, async () => {
   await Promise.all([pollBacklog(), pollStory()]);
 });

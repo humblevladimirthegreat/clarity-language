@@ -771,3 +771,47 @@ input.decision-input {
   font-size: 0.8rem;
   padding: 0.05rem 0.3rem;
 }
+
+/* The live log: a collapsible part under the reload command; each slot's session heads its last turns, one clipped line
+   a turn, tool calls in the accent and results muted, the list scrolling on its own. */
+#live-log > summary {
+  cursor: pointer;
+}
+
+#live-log > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.live-head {
+  margin: 0.5rem 0 0.25rem;
+  color: var(--muted);
+}
+
+.live-turns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 40vh;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.live-turns li {
+  padding: 0.1rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.live-turns .tool {
+  color: var(--accent);
+}
+
+.live-turns .result {
+  color: var(--muted);
+}
+
+.live-turns .result.error {
+  color: var(--bad);
+}

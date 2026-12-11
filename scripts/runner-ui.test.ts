@@ -176,6 +176,10 @@ describe("runner-ui server", () => {
     const logs = await send("GET", "/api/logs");
     assert.equal(logs.status, 200);
     assert.deepEqual(JSON.parse(logs.text), []);
+    // No runner runs, so no slot has a live session.
+    const live = await send("GET", "/api/live");
+    assert.equal(live.status, 200);
+    assert.deepEqual(JSON.parse(live.text), []);
   });
 
   it("refuses a write without its own Origin or JSON, and writes nothing", async () => {

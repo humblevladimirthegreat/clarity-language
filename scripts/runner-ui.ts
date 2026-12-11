@@ -4,11 +4,12 @@
 // `node:http` server on 127.0.0.1 only
 // (the port: `USAGE`); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
-// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/logs`, `/api/log` and
+// The routes, which the page codes against: GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
 // `/api/story?id=ID` (a story's path, its frontmatter with the `status`, `priority` and `skipRetro` of its record in the
 // backlog's store, and its Markdown body);`/api/log?name=NAME&from=BYTE` answers
 // `{ text, from, size }`, the log `name` (a name `/api/logs` gives; 404 for any other) from byte `from` (default 0; one
-// that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB;
+// that is not finite, negative or past the end reads as 0) to its end, at most its last 256 KiB; `/api/live` answers, for each
+// story in a slot of the running runner, its open `claude -p` session and that session's last turns (scripts/lib/live-log.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,start,resume,priority,skip-retro,stop-after,refill,decide,cloud,cancel}`, each answering
 // `{ ok, message }` (200, or 409 for a refusal); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro` and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `fableOverride` and `haltOnPark`, where an
@@ -71,10 +72,11 @@ import {
   type Parallel,
   type StopWhen,
 } from "./lib/run-queue-settings.ts";
-import { askReload, askStop, isRunning } from "./lib/runner-lock.ts";
+import { askReload, askStop, isRunning, readLockChecked } from "./lib/runner-lock.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
 import { listLogs, readLog, runnerStatus } from "./lib/runner-status.ts";
+import { liveSessions } from "./lib/live-log.ts";
 import { cloudViews } from "./lib/run-story-cloud.ts";
 import { startWatcher } from "./lib/run-story-launch.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./lib/run-story-restart.ts";
@@ -398,6 +400,13 @@ function status(root: string, deps: Deps): ReturnType<typeof runnerStatus> & { d
   return { ...runnerStatus(root), doctor: deps.doctor() };
 }
 
+/** The stories in the running runner's slots, from its lock; none while it is not running. */
+function slotIds(root: string): string[] {
+  if (!isRunning(root).running) return [];
+  const checked = readLockChecked(root);
+  return checked.ok && checked.lock ? [...checked.lock.stories] : [];
+}
+
 /** The answer to a GET of an API path, or null for a path the API does not have. */
 function read(root: string, url: URL, deps: Deps): Answer | null {
   switch (url.pathname) {
@@ -405,6 +414,8 @@ function read(root: string, url: URL, deps: Deps): Answer | null {
       return { status: 200, body: status(root, deps) };
     case "/api/backlog":
       return { status: 200, body: backlogView(loadBacklog(root), join(root, relative(REPO_ROOT, LEDGER_PATH))) };
+    case "/api/live":
+      return { status: 200, body: liveSessions(root, slotIds(root)) };
     case "/api/logs":
       return { status: 200, body: listLogs(root).map(({ path: _path, ...entry }) => entry) };
     case "/api/log": {
