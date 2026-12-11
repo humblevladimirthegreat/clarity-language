@@ -91,6 +91,24 @@ Notified is none until the first notice.
 - **Notified:** 2026-12-08, about 830k weighted tokens and 2.7 critical-path minutes
 - **Status:** done
 
+### gate-reruns-owner-verify
+
+- **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
+- **Estimate:** about 24 critical-path minutes per run, 1 retro, about 24 critical-path minutes in total
+- **Fix size:** small to medium, `phaseGate` skips both runs when `tmp/state/verify-last-full.json` passed with no failing test and the changes since its `head` touch only `docs/backlog/`, `docs/plans/` and `tmp/` (the rule of `scripts/lib/verify-reuse.ts`), and logs the reuse; it is the runner's machinery, so it is for the user
+- **Source:** `tips-from_backlog-store-types.md`
+- **Notified:** 2026-12-10, about 24 critical-path minutes
+- **Status:** open
+
+### heavy-lock-outside-queue
+
+- **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper` (low confidence on a fix)
+- **Estimate:** about 7 critical-path minutes per run, 1 retro, about 7 critical-path minutes in total
+- **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name; it touches the heavy lock and the runner's machinery, so it is for the user
+- **Source:** `tips-from_backlog-store-types.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
