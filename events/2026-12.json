@@ -2876,5 +2876,643 @@
       "id": "follow-ups-refill-2026-12-11",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-11T01:10:00.755Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:10:00.752Z",
+      "id": "backlog-store-folders",
+      "kind": "taken-up"
+    },
+    "seq": 164,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:10:01.744Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 165,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:10:01.762Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "run-started"
+    },
+    "seq": 166,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:22:47.492Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-and-token-report-fixes",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 167,
+    "subject": {
+      "id": "verify-and-token-report-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:03.353Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lint-mover-procedure-fixes",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 168,
+    "subject": {
+      "id": "lint-mover-procedure-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:11.134Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "meta-doc-pages-agree",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 169,
+    "subject": {
+      "id": "meta-doc-pages-agree",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:15.798Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-cli-and-store-fixes",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 170,
+    "subject": {
+      "id": "backlog-cli-and-store-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:18.034Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-and-procedure-notes",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 171,
+    "subject": {
+      "id": "backlog-and-procedure-notes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:24.209Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-small-fixes",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 172,
+    "subject": {
+      "id": "engine-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:37.423Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-and-cloud-fixes",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 173,
+    "subject": {
+      "id": "runner-and-cloud-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:40.711Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "script-help-and-comments",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 174,
+    "subject": {
+      "id": "script-help-and-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:23:47.449Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-leftovers",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 175,
+    "subject": {
+      "id": "grammar-leftovers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:27:11.056Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "phase-started",
+      "session": "7acb1807-75a4-48d5-8579-396a7ca2e8d0"
+    },
+    "seq": 176,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:31:09.748Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.62
+      },
+      "finished": "1",
+      "id": "backlog-store-folders",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 45
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 5.62
+      }
+    },
+    "seq": 177,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:31:16.159Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 178,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:40:34.266Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "script-small-fixes",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 179,
+    "subject": {
+      "id": "script-small-fixes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:41:37.798Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drift-guards",
+        "kind": "story"
+      },
+      "value": 74
+    },
+    "seq": 180,
+    "subject": {
+      "id": "drift-guards",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:41:38.794Z",
+    "by": "agent",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "script-help-and-comments",
+        "kind": "story"
+      }
+    },
+    "seq": 181,
+    "subject": {
+      "id": "script-help-and-comments",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:41:41.801Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drift-guards",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 182,
+    "subject": {
+      "id": "drift-guards",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:42:49.112Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "phase-started",
+      "session": "a8965d99-a370-44db-ad45-5d274cb96e09"
+    },
+    "seq": 183,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:42:50.806Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.28
+      },
+      "finished": "2",
+      "id": "backlog-store-folders",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 2.28
+      }
+    },
+    "seq": 184,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:42:50.894Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "finishing"
+    },
+    "seq": 185,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:42:50.914Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:42:50.911Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "288351b76634bfc0d0c670385f34fc28653132a3",
+      "step": "retro",
+      "tip": "f356712598b7efee2d8732c00efd37170a642964"
+    },
+    "seq": 186,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:44:37.056Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "registry-leaf-entries",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 187,
+    "subject": {
+      "id": "registry-leaf-entries",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:46:05.153Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.11
+      }
+    },
+    "seq": 188,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:46:05.168Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:46:05.164Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "2630e2e7b5edb4431486ca17fc84a1c1416f90e2",
+      "step": "optimize",
+      "tip": "46b059ae44044ad521e628f421b372062bc80378"
+    },
+    "seq": 189,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:46.590Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 190,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:46.604Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:46.601Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "2630e2e7b5edb4431486ca17fc84a1c1416f90e2",
+      "step": "rebase",
+      "tip": "17ec2e7465ac879ec991fd42d37e15c6b236f951"
+    },
+    "seq": 191,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:46.664Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:46.661Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "2630e2e7b5edb4431486ca17fc84a1c1416f90e2",
+      "step": "rebase",
+      "tip": "fb6a1ca958d74a098716edf91c3201ed8565a94d"
+    },
+    "seq": 192,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:50.706Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "before": {
+          "resets_at": "2026-12-15T03:00:00.000Z",
+          "used": 46
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 193,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:50.726Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:50.723Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "2630e2e7b5edb4431486ca17fc84a1c1416f90e2",
+      "step": "merge",
+      "tip": "827dad7adcd8d219691c6036196615d99ed7088c"
+    },
+    "seq": 194,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:50.805Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:50.802Z",
+      "id": "backlog-store-folders",
+      "kind": "reload-owed",
+      "why": "story flag; store version 5 above the runner's 4; the merge changed scripts/backlog.ts, scripts/lib/backlog-doctor.ts, scripts/lib/backlog-files.ts, scripts/lib/backlog-migrate.ts, scripts/lib/backlog-refine.ts, and 5 more"
+    },
+    "seq": 195,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:50.820Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:50.817Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "331157a0976e875f9d13f9bdeaccc776e22e9506",
+      "step": "fold",
+      "tip": "827dad7adcd8d219691c6036196615d99ed7088c"
+    },
+    "seq": 196,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:51.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-11T01:47:51.137Z",
+      "id": "backlog-store-folders",
+      "kind": "step-begun",
+      "main": "331157a0976e875f9d13f9bdeaccc776e22e9506",
+      "step": "cleanup",
+      "tip": "827dad7adcd8d219691c6036196615d99ed7088c"
+    },
+    "seq": 197,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-11T01:47:51.481Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-folders",
+      "kind": "done"
+    },
+    "seq": 198,
+    "subject": {
+      "id": "backlog-store-folders",
+      "kind": "story"
+    }
   }
 ]
