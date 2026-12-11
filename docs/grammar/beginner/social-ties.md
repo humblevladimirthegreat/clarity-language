@@ -44,7 +44,7 @@ row genitiveHost | placement | allowed | rejects genitiveHost
   reads: structure | key hookJob:stray
   also cites: social-ties.md#genitive, social-ties.md#genitive
   accept: zodozel om blazozon veruvol.
-  reject: zodozel veruvol om bazozon. (genitiveHost)
+  reject: zodozel veruvol om blazozon. (genitiveHost)
 -->
 
 English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `/b/` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)

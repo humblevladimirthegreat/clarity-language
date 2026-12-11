@@ -275,7 +275,7 @@ row sentence.leftEdge.Hook | placement | allowed
 row sentence.hookUnit.Hook | placement | allowed
   slot: {closed.discourseHook}
   template: [clause] join:x hook:{closed.discourseHook} body:…*
-  at: afterJoin (run), afterLinker (run; when after b [forbidden, adjacent])
+  at: afterJoin (run), afterLinker (run; when after b bl [forbidden, adjacent])
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
   solve: fn clauseSequence
@@ -341,7 +341,7 @@ row hook.ur | word | allowed
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
-  partner: after b [required, adjacent]
+  partner: after b bl [required, adjacent]
   also cites: hooks.md#extra-noun
   accept: zodozel vezuvel al blohahal.
 -->
@@ -500,7 +500,7 @@ row hookStandIn | partner | open | rejects hookStandIn
   advice: For *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since
   accept: zazozon vowurol ul blarl zalazun vezuvel.
-  reject: zazozon vowurol al barl zalazun vezuvel.
+  reject: zazozon vowurol al blarl zalazun vezuvel.
 -->
 
 English *since* names a starting point and says the event is still true now. Use `ul` *from* with a time where a place would go: *from the thunderstorm on*. (cue: think of `u` as *undo*: you leave the starting point behind)

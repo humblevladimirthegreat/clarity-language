@@ -152,7 +152,7 @@ row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -m ; h|g|w|th root uno {overlay.clauseHinge} -m
   partner: after * [required, adjacent]
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
-  reject: zazozon henam vehohel al bohahal. (asOfIntroduceBound)
+  reject: zazozon henam vehohel al blohahal. (asOfIntroduceBound)
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root ena {overlay.clauseHinge} -r ; h|g|w|th root uno {overlay.clauseHinge} -r
   partner: after * [forbidden, adjacent]

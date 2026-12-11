@@ -54,13 +54,13 @@ row sentence.npCoordPart.itemHook | placement | allowed
   at: listLast
   also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel om blahelan zal vowurol.
-  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+  reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
 row sentence.npCoordPart.itemHookBound | placement | allowed
   slot: b
   template: [list] hook:hook landmark:b
   at: hosted
   accept: zodozel zogozel om blahelan zal vowurol.
-  reject: zodozel om bahelan zogozel zal vowurol. (listHookNotLast)
+  reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
 row shared.distribute | partner | allowed
   slot: g
   partner: before root a {parser.JOIN_SERIES} [required, adjacent]

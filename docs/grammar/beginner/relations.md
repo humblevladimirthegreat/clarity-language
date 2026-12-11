@@ -57,7 +57,7 @@ row overlay.ewem.w | word | allowed
   reads: detail:likeness | key overlay:likeness:w
   accept: zodozel wewem blohahal gelazem vowurol.
 row sentence.gPackage.likenessWPair | placement | allowed
-  template: [clause] likeness:(w {overlay.likeness}) model:b adjective:g
+  template: [clause] likeness:(w {overlay.likeness}) model:(b bl) adjective:g
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#likeness
   accept: zodozel wewem blohahal gelazem vowurol.
@@ -66,20 +66,20 @@ row sentence.likenessWPair.W | placement | allowed
   reads: detail:likeness | key slot:likeness
   accept: zodozel wewem blohahal gelazem vowurol.
 row sentence.likenessWPair.B | placement | allowed
-  template: [clause] likeness:(w {overlay.likeness}) model:(b !bl)
+  template: [clause] likeness:(w {overlay.likeness}) model:(b bl)
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#exactly-like
   accept: zodozel wewem blohahal gelazem vowurol.
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
-  partner: after * [required, adjacent]
+  partner: after bl [required, adjacent]
   accept: zodozel wewem blohahal gelazem vowurol.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
 row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
-  partner: after * [required, adjacent]
+  partner: after bl [required, adjacent]
   note: With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.
-  advice: Put the model as a plain `/b/` word right after `wewem`.
+  advice: Put the model as a `bl-` word right after `wewem`.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
 row overlay.ewel.g | word | allowed
   slot: g root ewel {overlay.likeness}

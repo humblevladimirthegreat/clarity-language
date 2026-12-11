@@ -239,7 +239,7 @@ row hookResumeNoun | partner | open | rejects hookResumeNoun
   partner: after z|d|b [forbidden, adjacent]
   note: A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.
   accept: zodozel vezuvel al blohahal. zodozer veruvol ur.
-  reject: ur bazozon zalazun vezuvel.
+  reject: ur blazozon zalazun vezuvel.
 row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBeforeVerb
   slot: hook vowels ae -r job resume
   at: beforeVerb (when before not hook|linker [required, adjacent])
