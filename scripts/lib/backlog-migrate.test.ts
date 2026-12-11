@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 
@@ -524,17 +523,24 @@ describe("migrateWrite with a state file git does not track", () => {
 });
 
 describe("migrateWrite on a clone with nothing to move, or with a database", () => {
+  /** A clone with one new-format story committed, built once and copied into each test's `root`. */
+  let template: MainCheckout;
   let root: MainCheckout;
   let made = false;
 
+  before(() => {
+    template = tempCheckout("backlog-migrate-write-template-");
+    sh(template, "init", "-q", "-b", "main");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"], ["maintenance.auto", "false"]]) sh(template, "config", key!, value!);
+    mkdirSync(join(template, STORIES_DIR), { recursive: true });
+    writeFileSync(join(template, STORIES_DIR, "fresh.md"), NEW_FILE);
+    sh(template, "add", "-A");
+    sh(template, "commit", "-q", "-m", "a story");
+  });
+  after(() => rmSync(template, { recursive: true, force: true }));
   beforeEach(() => {
     root = tempCheckout("backlog-migrate-write-");
-    sh(root, "init", "-q", "-b", "main");
-    for (const [key, value] of [["user.name", "t"], ["user.email", "t@t"], ["commit.gpgsign", "false"], ["core.hooksPath", "/dev/null"]]) sh(root, "config", key!, value!);
-    mkdirSync(join(root, STORIES_DIR), { recursive: true });
-    writeFileSync(join(root, STORIES_DIR, "fresh.md"), NEW_FILE);
-    sh(root, "add", "-A");
-    sh(root, "commit", "-q", "-m", "a story");
+    cpSync(template, root, { recursive: true });
     made = false;
   });
   afterEach(() => drop(root, made));
