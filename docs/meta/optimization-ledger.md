@@ -1549,3 +1549,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /lint:meta-docs/` or `phase-owner: report /section-size|size cap/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
+
+- **Tier:** unattended
+- **Applied:** 2026-12-10, `dda661200`, `tips-from_follow-ups-refill-2026-12-11.md` #1
+- **Cause:** in `follow-ups-refill-2026-12-11.md` the area writers dropped 35 of 184 follow-up items as stale, and proved each again with `git log --diff-filter=D`, `ls`, `wc -l` or a full `tsc` (about 190k weighted tokens where about 60k would do): 11 items named only deleted files and 4 repeated an earlier item
+- **Change:** `scripts/lib/backlog-standing.ts`: `staleItems`; `scripts/backlog.ts`: `follow-ups-prune --stale` lists each item whose repo paths are all deleted, with the deleting commit, and each item naming the same `file:line` or the same file and line-count claim as an earlier one, writing nothing; `docs/meta/procedures/backlog.md#follow-ups-refill`: the owner runs it before splitting items into areas and marks the listed items in their area files
+- **Expected:** about 130k weighted tokens per follow-ups refill
+- **Watch:** follow-ups refill phase owners: whether they run `follow-ups-prune --stale` and mark the listed items, and how many calls the writers spend proving a marked item stale against an unmarked one
+- **Harm:** a writer that drops a live item because it was marked (an item that names a deleted file and a page that still cites it), or an owner that spends more calls on the listing than the writers save
+- **Probe:** `phase-owner: read docs/backlog/follow-ups.md` or `phase-owner: bash /follow-ups-prune/`
+- **Status:** trial
+- **Runs:**
