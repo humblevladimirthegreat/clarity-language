@@ -1,5 +1,16 @@
 ---
 band: beginner
+checkpoint:
+  path: 6
+  status: exists
+  setting: a theater foyer
+  introduces: >-
+    Turn start; call a person; conventional interjection; statement / question / command / prohibition; omit
+    recoverable **`yal`**; `/x/` continue vs `/y/` turn; `/x/` linker may start the next written sentence after `.`
+  notes: >-
+    Top up the existing checkpoint with a `/x/` continue item: it moved here from `dependents.md`, and `xahom`'s core
+    cell now names this checkpoint, so list it under **New words**. Recycle clause bodies and house names; no hooks,
+    polar particle, soft forms, or numbers
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

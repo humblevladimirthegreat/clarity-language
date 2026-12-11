@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 10
+  status: exists
+  setting: a market stall
+  introduces: >-
+    Right-close fence; set vs rank vowels; **-l** vs **-m**; list / single-item / standalone starter forms; negation
+    **`u`**; unspecified **-r** as *something* (not fill-ask), and **-rx** as *some of them*
+  notes: >-
+    No hooks, no restrictor `/h/` join readings, no comparatives SHARED scale as the point (that is comparatives)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

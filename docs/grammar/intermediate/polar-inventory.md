@@ -1,5 +1,13 @@
 ---
 band: intermediate
+checkpoint:
+  path: 12
+  status: exists
+  setting: a detective interview
+  introduces: >-
+    Fuller polar inventory; confirming a negative; yes/no with single-item/standalone; check-backs
+  notes: >-
+    Rhetorical questions, quizzes, and stacked questions are Intermediate on `more-turn-words.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

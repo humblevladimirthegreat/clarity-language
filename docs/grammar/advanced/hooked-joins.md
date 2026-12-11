@@ -1,5 +1,13 @@
 ---
 band: advanced
+checkpoint:
+  path: 12
+  status: exists
+  setting: a lockgate
+  introduces: >-
+    **Hooked joins** (hook vowels + **`x`** + a join, `bl-` landmark; `/h/` time bounds)
+  notes: >-
+    Recycle extra-noun grid and abstract landmarks. Hooked join vs a free hook after the verb (who counts vs where)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

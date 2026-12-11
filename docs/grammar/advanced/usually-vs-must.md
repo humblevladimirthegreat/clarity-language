@@ -1,5 +1,11 @@
 ---
 band: advanced
+checkpoint:
+  path: 16
+  status: exists
+  setting: a lecture hall
+  introduces: Channel on a generalization; fence vs warrant
+  notes: Mood on one adjective is Advanced on `universality.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

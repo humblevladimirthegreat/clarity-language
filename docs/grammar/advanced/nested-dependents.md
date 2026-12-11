@@ -1,5 +1,12 @@
 ---
 band: advanced
+checkpoint:
+  path: 7
+  status: exists
+  setting: a laundromat
+  introduces: >-
+    Nested **`blarl`**: a dependent clause that ends in its own stand-in, with the further sentence on the right
+  notes: Recycle Beginner hinges and **`darl`/`barl`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

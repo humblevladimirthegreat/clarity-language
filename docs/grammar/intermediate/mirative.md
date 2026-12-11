@@ -1,5 +1,12 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a card table
+  introduces: "**MIRATIVE**"
+  notes: >-
+    Recycle = all Beginner + earlier Intermediate including knowing Intermediate (channels, holder)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

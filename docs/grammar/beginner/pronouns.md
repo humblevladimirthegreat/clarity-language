@@ -1,5 +1,15 @@
 ---
 band: beginner
+checkpoint:
+  path: 8
+  status: exists
+  setting: a kitchen
+  introduces: >-
+    Whole-stem **-r**; role pointers (`zwuzer`, `dwuder`, `dwuzor`, `zwuzar`); specials **`uwe` / `awa` / `aya`**
+    (when the *role* is the point); inclusive *we* **`aya`**
+  notes: >-
+    Do **not** test associative **-x** here (plurality Beginner). Default people still house names; specials only when
+    testing specials
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

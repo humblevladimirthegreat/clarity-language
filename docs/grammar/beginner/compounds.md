@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a hardware store
+  introduces: >-
+    Productive **`x`** vs two words vs dictionary compound; look up listed stems (`ebaheha` / `ohelebora`); do not
+    coin them. Live **`x`** from parts (not a pre-joined bank row)
+  notes: >-
+    Not parser-family inventory as drills; not coining new dictionary compounds. Greeting bid is Intermediate
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

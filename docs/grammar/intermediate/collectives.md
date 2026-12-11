@@ -1,5 +1,16 @@
 ---
 band: intermediate
+checkpoint:
+  path: 9
+  status: exists
+  setting: a choir loft
+  introduces: >-
+    Associate resolution; verb collective; each other **`hewum`**; collective `/ɡ/`…**-x**; addressing several people
+    **`awanx`**; vocative **-x**
+  notes: >-
+    Top up the existing checkpoint: *Each other* and *Addressing several people* moved here from `tag-pronouns.md`.
+    The *each other* item came with them; the *you all* items did not fit a choir loft, so add at least one `zawanx`
+    item (not the vocative `yawanx`). English → Ageben now has 7 items: trim it to 6
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

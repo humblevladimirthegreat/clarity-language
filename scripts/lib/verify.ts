@@ -223,7 +223,7 @@ function digitsToN(text: string): string {
 const GENERATE_KIND = /practice|checkpoint|word-bank|core-vocabulary|drill/i;
 
 /**
- * True when a key sits on an allowlist row marked **generate**: its subject page (the file it
+ * True when a key sits on a page whose allowlist entry is **generate**: its subject page (the file it
  * names, or for drill-generation.md the first other page) is a generate page, and the key is
  * about a checkpoint (practice, checkpoint, word bank, core vocabulary, drill coverage).
  */

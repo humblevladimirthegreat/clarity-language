@@ -1,5 +1,11 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a roster desk
+  introduces: List verbs `van` / `ven` / …
+  notes: Stance joins are Intermediate on `verb-and-stance-joins.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

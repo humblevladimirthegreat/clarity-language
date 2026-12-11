@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 13
+  status: exists
+  setting: a tool crib
+  introduces: >-
+    Hosted pair for likeness **`hewem`**, exchange **`heham`**, proxy **`hanem`**
+  notes: >-
+    Recycle clause hosted `/b/` and hooks extra-noun. No *between*, no of-relations, **`blarl`** only after
+    **`hewem`**, for an event model. Not **`hahebam`**
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

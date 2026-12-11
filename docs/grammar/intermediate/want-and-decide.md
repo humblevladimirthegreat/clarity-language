@@ -1,5 +1,14 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a birthday party
+  introduces: >-
+    **WANT** **`alo`** lastingness; **DECISION** **`oge`** changeability; WANT + PLAN + DECISION stack; holder on WANT
+    / PLAN / DECISION
+  notes: >-
+    ATTEMPT is Intermediate on `try.md`. Recycle Beginner PLAN and Intermediate holder
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,12 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a visitor desk
+  introduces: "*what kind* / *when* / *where* / *whose* / *how* / *why*"
+  notes: >-
+    Recycle = all earlier Beginner including extra-noun **`om`**. Not arity or blank-in-dependent
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

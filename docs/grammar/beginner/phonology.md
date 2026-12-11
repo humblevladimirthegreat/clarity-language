@@ -1,5 +1,9 @@
 ---
 band: beginner
+checkpoint:
+  path: 3
+  status: skip
+  notes: not translation
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

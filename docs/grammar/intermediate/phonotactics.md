@@ -1,5 +1,9 @@
 ---
 band: intermediate
+checkpoint:
+  path: 3
+  status: skip
+  notes: "Not translation: word shape, like `phonology.md`"
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,16 @@
 ---
 band: beginner
+checkpoint:
+  path: 12
+  status: exists
+  setting: a swimming pool
+  introduces: >-
+    **`hal`/`ham`/`hual`/`huam`/`har`/`her`/`hur`** (and `/w/` twins); *only when* vs co-manner *and*; bare *never* /
+    *always*; **`herugom`** *again*, chosen against **`hur`**
+  notes: >-
+    Not sibling hooks. Not join **`zam`** as a restrictor. *Again* moved here from `very-and-slightly.md` without
+    items: add an English → Ageben, an Ageben → English, and a What changes item for it, list **`herugom`** under
+    **New words**, and set its `core` cell to this checkpoint
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

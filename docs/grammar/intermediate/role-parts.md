@@ -1,5 +1,14 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a film set
+  introduces: >-
+    Reach vowels on role words; acting as on `/h/` (slot-part compound); places, tools, and times as landmarks;
+    content-rule parts (manner **`h`** pointer or compound)
+  notes: >-
+    Viewpoint laterals are Intermediate on `viewpoint.md`. Include at least one content part and one acting-as item
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

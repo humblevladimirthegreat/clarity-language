@@ -1,5 +1,9 @@
 ---
 band: advanced
+checkpoint:
+  path: 3
+  status: skip
+  notes: "Not translation: voicing, pitch and speech edges, like `phonology.md`"
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

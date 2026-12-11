@@ -1,5 +1,14 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a camera shop
+  introduces: >-
+    Extra-noun stacks (`ael` / `oel` / `ual` / `uel` / `aol` / `uol`) and extra-noun **-m**
+  notes: >-
+    Recycle = all earlier Beginner. Whose (`om`) is on `social-ties.md`; its items moved there. Not abstract
+    landmarks, `/w/` on the hook, or ranges
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

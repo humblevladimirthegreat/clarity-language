@@ -1,5 +1,16 @@
 ---
 band: intermediate
+checkpoint:
+  path: 6
+  status: exists
+  setting: a music rehearsal
+  introduces: >-
+    Doubled and stacked act words; rhetorical **`yal yel`**; quiz **`yel yal`**; stacked questions **`yel yol`** /
+    **`yel yul`**; commands to be ADJ (**`yol`** / **`yul`** + `/ɡ/`); describing a call or reaction (**`gl-`** before
+    it)
+  notes: >-
+    Speech manner is Intermediate on `speech-manner.md`. Soft/firm twins and **-r** acts are Beginner on
+    `firm-soft.md`. Tone marks are Intermediate on `tone-marks.md`. Do not require numbers Intermediate readings
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

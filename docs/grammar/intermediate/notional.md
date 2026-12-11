@@ -1,5 +1,12 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: an acting class
+  introduces: "**NOTIONAL** **`eyu`** + play follow-up endings"
+  notes: >-
+    Recycle = all Beginner + earlier Intermediate including knowing Intermediate (channels, holder)
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

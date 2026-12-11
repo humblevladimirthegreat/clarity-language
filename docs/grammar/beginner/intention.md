@@ -1,5 +1,15 @@
 ---
 band: beginner
+checkpoint:
+  path: 16
+  status: exists
+  setting: a chess club
+  introduces: PLAN **`thago`**; map-resolution endings
+  notes: >-
+    Not values (sake roots). Not role compounds (vowel *left* of `x`). Not conversation length (named citation or
+    `/y/`). Ability **`xa`/`xe`/`xo`/`xu`** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
+    Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
+    them
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

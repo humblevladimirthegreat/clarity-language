@@ -1,5 +1,11 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a witness stand
+  introduces: "**Holder** seam (someone else's view)"
+  notes: Channels are Intermediate on `evidentiality.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

@@ -1,5 +1,12 @@
 ---
 band: intermediate
+checkpoint:
+  path: 17
+  status: exists
+  setting: a team bench
+  introduces: Join-relations `gan` / `han` / … (unary `/b/`)
+  notes: >-
+    Stance joins are Intermediate on `verb-and-stance-joins.md`. List verbs are Intermediate on `list-verbs.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

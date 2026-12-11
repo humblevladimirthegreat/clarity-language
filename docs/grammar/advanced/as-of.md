@@ -1,5 +1,12 @@
 ---
 band: advanced
+checkpoint:
+  path: 13
+  status: exists
+  setting: a records room
+  introduces: >-
+    Hosted *as-of* **`henam` / `hunom`**; `/h/` `/ɡ/` `/w/`; resume **-r**; date in `/b/`
+  notes: Recycle RESIDUE, forecast, calendar `b_#…`. Not persist hooks
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

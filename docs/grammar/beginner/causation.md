@@ -1,5 +1,16 @@
 ---
 band: beginner
+checkpoint:
+  path: 15
+  status: exists
+  setting: a greenhouse
+  introduces: >-
+    Two-place hinges: outcome host + `/b/` condition; `/th/` event vs `/ɡ/` noun; *if* **`ohe`** vs *only if*
+    **`ebe`** vs *if and only if* **`ewu`**; **`blarl`** conditions; *if* on a command; *if* vs *whether* **`derl`**;
+    no cause-arrow word
+  notes: >-
+    **Needs:** core extra nouns + dependents **`darl`** / **`blarl`**. *Because* / **CAUSE** are Intermediate — do not
+    use
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

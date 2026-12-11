@@ -1,5 +1,13 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a boxing gym
+  introduces: >-
+    Number on `/v/` / `/h/` / `/y/` / `/x/` / `/w/` / `/th/` by marker (add / remove, *N times*, *Nth time*, shouts,
+    list points, likelihood)
+  notes: Recycle markers and endings from `number-markers.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

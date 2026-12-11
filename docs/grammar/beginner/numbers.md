@@ -1,5 +1,15 @@
 ---
 band: beginner
+checkpoint:
+  path: 15
+  status: exists
+  setting: a bakery
+  introduces: >-
+    spelled counts (**`gragel`**) and ordinals (**`grodol`**) with the digit syllables; digitless **`gral`** (*more
+    than one*); no shorthand (Intermediate) with **-x** on the noun
+  notes: >-
+    No `/v/` `/h/` `/y/` `/x/` number uses, exponents, ranges, percent, measures (later). **-x** from plurality is
+    recycle
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

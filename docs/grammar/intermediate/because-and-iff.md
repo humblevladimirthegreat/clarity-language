@@ -1,5 +1,15 @@
 ---
 band: intermediate
+checkpoint:
+  path: 15
+  status: exists
+  setting: a dam control room
+  introduces: >-
+    **`ahu`** *because* / **`ewu`** *iff*; asserted necessary **`thebem thahum`**; *unless* **`thohem blurl`**; *even
+    if*
+  notes: >-
+    Fault endings are Beginner on `fault.md`. CAUSE is Intermediate on `cause.md`. Recycle Beginner *if* / *only if*,
+    following-sentence **`blarl`**, and `/h/` vs `/ɡ/`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

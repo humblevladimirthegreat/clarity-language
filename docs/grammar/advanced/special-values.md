@@ -1,5 +1,16 @@
 ---
 band: advanced
+checkpoint:
+  path: 15
+  status: exists
+  setting: an observatory
+  introduces: >-
+    Digitless exponents / hyperbole / zero×exp / special stance **as used in the stage’s teach examples** — not
+    unassigned cells
+  notes: >-
+    Recycle sibling Intermediate. Just-short time offsets (*just* / *about to* / *soon* / *recently*: `blruwul`,
+    `blrawul`, `blrawum`, `blruwum` on a channel) now live here; the dated channel is Intermediate on
+    `dated-channel.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)

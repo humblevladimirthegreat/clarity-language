@@ -1,5 +1,14 @@
 ---
 band: intermediate
+checkpoint:
+  path: 16
+  status: exists
+  setting: a press conference
+  introduces: >-
+    Channels after LIVE / MEMORY; evidence strength; hand depth (`th#N`); source `bl-`; forecasts (`blral`); the
+    evidence clause (`blarl`); carrying a channel forward; deduction (`thanam`)
+  notes: >-
+    LIVE/MEMORY are Beginner on `knowing.md`. Holder is Intermediate on `holder.md`
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
