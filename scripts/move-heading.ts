@@ -12,7 +12,8 @@
  * A move that would leave the source page with no taught H3 is refused, unless `--emptying` is passed:
  * for a merge whose next step removes the source page. It still cuts, rewrites links and writes the hash rows.
  *
- * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work.
+ * Never touches Practice, the allowlist, the sidebar or level reviews; those stay hand work. An applied move that
+ * leaves the source page with no taught H3 ends with a `next:` list of the steps still owed to retire it.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
@@ -21,7 +22,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { idsIn } from "./lib/heading-clusters.ts";
 import { planHashMoves, writeMovedPages, type HashMove } from "./lib/hash-rows.ts";
 import { rewriteRepo } from "./lib/link-rewrite.ts";
-import { moveHeadings, type Placement } from "./lib/move-heading.ts";
+import { emptiedPageSteps, moveHeadings, type Placement } from "./lib/move-heading.ts";
 import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
 
 const cli = defineCli({
@@ -163,6 +164,9 @@ function move(options: Options): void {
   ];
   const files = writeMovedPages(pages, hash.rows);
   console.log(`Wrote ${files.join(", ")} (pages and movedFrom), and ${rewrites.length} linked file(s).`);
+  if (!result.emptied) return;
+  console.log(`\nnext: ${options.from} has no taught H3 left; to retire it:`);
+  for (const step of emptiedPageSteps(options.from, options.into)) console.log(`  - ${step}`);
 }
 
 function count(text: string, needle: string): number {

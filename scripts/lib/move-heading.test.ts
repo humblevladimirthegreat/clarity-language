@@ -8,7 +8,7 @@ import type { HashRedirect } from "../../docs/grammar/.vitepress/lib/hash-redire
 import { loadHashRows, movedFromOf } from "../../src/lint/moved-from.js";
 import { applyHashMoves, planHashMoves, writeMovedPages } from "./hash-rows.ts";
 import { applyMaps } from "./link-rewrite.ts";
-import { moveHeadings } from "./move-heading.ts";
+import { emptiedPageSteps, moveHeadings } from "./move-heading.ts";
 
 const FROM = `---
 band: intermediate
@@ -189,6 +189,7 @@ describe("move-heading --write (planHashMoves, writeMovedPages)", () => {
 
   it("writes the two pages and the moved id as movedFrom on the target, and no registry file", () => {
     const result = moveHeadings({ ...base, fromMarkdown: RANK, ids: ["respectively"], placement: { end: true } });
+    assert.equal(result.emptied, false);
     const moves = [{ from: "rank-joins.md", id: "respectively", into: "list-structure.md", toId: "respectively" }];
     const hash = planHashMoves(moves, fixture.dir);
     assert.deepEqual(hash.notes, ["add rank-joins.md#respectively → list-structure.md#respectively"]);
@@ -219,6 +220,12 @@ describe("move-heading --write (planHashMoves, writeMovedPages)", () => {
       assert.throws(() => moveHeadings({ ...base, ids, placement: { end: true } }), /no taught H3 left/);
       const result = moveHeadings({ ...base, ids, placement: { end: true }, emptying: true });
       assert.doesNotMatch(result.from, /^### (?!Practice)/m);
+      assert.equal(result.emptied, true);
+      const steps = emptiedPageSteps("rank-joins.md", "list-structure.md");
+      assert.match(steps[0]!, /`- from: \/rank-joins\.html` to the `movedFrom` of list-structure\.md/);
+      for (const want of [/reading-order\.json.*git rm/, /`judged`.*page-refs -- rank-joins/, /level review: drop rank-joins's item/, /test-doc-reads -- --write/]) {
+        assert.ok(steps.some((s) => want.test(s)), String(want));
+      }
       assert.match(result.into, /### Rank joins \{#rank\}[^]*### Fence nesting \{#fence-nesting\}[^]*### Practice/);
       assert.equal(result.linkMap.get("rank-joins.md#fence-nesting"), "list-structure.md#fence-nesting");
       const hash = planHashMoves(result.movedIds.map((id) => ({ from: "rank-joins.md", id, into: "list-structure.md", toId: id })), own.dir);

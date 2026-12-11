@@ -41,6 +41,8 @@ export type MoveResult = {
   landing: string;
   /** In-repo `from.md#id` → `into.md#id`. */
   linkMap: Map<string, string>;
+  /** The source page has no taught H3 left (an `--emptying` move): `emptiedPageSteps` lists what retiring it still owes. */
+  emptied: boolean;
 };
 
 export function moveHeadings(input: MoveInput): MoveResult {
@@ -91,7 +93,20 @@ export function moveHeadings(input: MoveInput): MoveResult {
     clusters: ranges.map((r) => ({ id: r.heading.id, title: r.heading.title, line: r.heading.line + 1 })),
     landing,
     linkMap,
+    emptied: !hasTaughtH3(from),
   };
+}
+
+/** The hand steps still owed to retire a page an `--emptying` move left with no taught H3, one line each. */
+export function emptiedPageSteps(fromPage: string, intoPage: string): string[] {
+  const name = fromPage.replace(/\.md$/, "");
+  return [
+    `add \`- from: /${name}.html\` to the \`movedFrom\` of ${intoPage}`,
+    `remove its row from docs/grammar/.vitepress/lib/reading-order.json, then \`git rm\` the page`,
+    `drop it from the \`judged\` lists under src/grammar/, and any other code mention \`npm run page-refs -- ${name}\` lists`,
+    `its level review: drop ${name}'s item, do not move it; ${intoPage}'s checkpoint already has its item, and a review holds one item per stage checkpoint plus at most 5`,
+    "`npm run test-doc-reads -- --write` for the tests that read it, then the post-merge generators (POST_MERGE_GENERATORS in scripts/unit-worktree.ts)",
+  ];
 }
 
 function insertionPoint(markdown: string, page: string, placement: Placement): { offset: number; landing: string } {
