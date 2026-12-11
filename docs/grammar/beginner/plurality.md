@@ -110,7 +110,7 @@ A resume, the word that repeats an earlier word's stem with `-r` to mean the sam
 
 The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx` you mean the earlier group, or the earlier person and their associates.
 
-A role pointer, the short word for whoever had a given part in an earlier sentence such as `zwuzer` for its doer, works the same way. With `-x`, it means that one and associates:
+A role pointer works the same way. It is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for that sentence's doer. With `-x`, it means that one and associates:
 
 > `zazozon vowurol. zwuzerx vehohel.`
 >
@@ -118,9 +118,9 @@ A role pointer, the short word for whoever had a given part in an earlier senten
 >
 > "Azozon walks. They sit." (Azozon and associates)
 
-**Exception:** if the earlier sentence had a joined list in that part, the pointer with `-x` means the whole list, taken as one group.
+There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x` means the whole list, taken as one group.
 
-Now a word for a kind. Plain `-l` (concrete) and `-m` (abstract) introduce one thing of the kind. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
+Now take a word for a kind. Plain `-l` (concrete) and `-m` (abstract) introduce one thing of the kind. With `-x` added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
 
 > `zogozel vehohel.`
 >

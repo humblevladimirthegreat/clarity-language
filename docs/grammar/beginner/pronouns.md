@@ -519,7 +519,7 @@ row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
 -->
 
-English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. On a pointer, `-m` reads its own way: it names a part, not a looser sense of the person. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
+English often doesn't separate *what they did* from *who they are*. A pointer with `-m` (a **share**) names the participant's *part* in the event, not the participant. On a pointer, `-m` has this reading of its own, not a looser sense of the person. That lets you talk about an act, to praise or criticize it, without making it a claim about the person. With `-r`, what Ahelan sees here is a person:
 
 > `zazozon dalazun vabuvul. zahelan dwuzer vayebel.`
 >

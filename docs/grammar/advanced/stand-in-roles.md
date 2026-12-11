@@ -158,7 +158,7 @@ The five two-vowel words move to a role letter in the same way. As objects:
 > "Azozon tells Alazun that Alazun sits."
 
 ### A whole sentence as the subject {#sentence-as-subject}
-<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). the `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses); the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
+<!-- Agent summary: `/z/` stand-in `zarl` = the whole following sentence is the subject. A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk). The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses); the following sentence names its own `/z/`. `zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important). -->
 
 English *it is … that* and *it is … to* say something about a whole sentence. You have used a stand-in as an object (`darl`) and after a hinge (`blarl`). With the subject letter it is **`zarl`**, and the whole following sentence is the subject. Add a `/ɡ/` word that describes that sentence, and you have the English pattern:
 

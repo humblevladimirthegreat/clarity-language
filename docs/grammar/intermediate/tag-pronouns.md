@@ -138,7 +138,7 @@ English sometimes labels people to keep them apart: *call the first one A*, *sup
 
 The four vowels are four tags. Each is named by its vowel's [letter name](letter-names.md#letter-names), which for a vowel is the vowel itself: A, O, E, U. Assign `a` first, then `o`, then `e`, and `u` last, the same order the vowels have in the [digits](numbers.md#counts) from one to four. That order is a teaching default. If you skip one, the tag you use is still named by its own letter.
 
-The ending says what you're doing with the tag. Each ending reads by its [ending trait](/knowing#ending-traits): `-l` is pinned and fixes a new tag; `-r` is displaced, so the one tagged is already in play; and `-n` is designated, one real person. `-m` reads against its trait, the same exception as on a pointer: it is a [share](/pronouns#share).
+The ending says what you're doing with the tag. Each ending follows its [ending trait](/knowing#ending-traits): `-l` is pinned and fixes a new tag; `-r` is displaced, so the one tagged is already in play; and `-n` is designated, one real person. `-m` is the exception, as on a pointer: instead of following its trait, it makes a [share](/pronouns#share).
 
 The table shows tag A:
 

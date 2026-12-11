@@ -326,7 +326,7 @@ Here are all eight: the three `/th/` hinges first, then the five `/h/` hinges, w
 
 A hinge uses the abstract sense of its root, not the everyday object, so it ends in `-m`. The everyday word is unchanged: ordinary `zezel` is still *a zebra*.
 
-A hinge takes its place in the order from the sentence it links, so the pair counts as last, and any other word about the whole claim comes before it. By the usual [order](clause.md#which-covers-which), an earlier word about the whole claim covers a later one, so that word covers the pair:
+A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it. By the usual [order](clause.md#which-covers-which), an earlier word about the whole claim covers a later one, so that word covers the pair:
 
 > `thevemem zazozon vozuyel thahum blarl zalazun vowurol.`
 >
