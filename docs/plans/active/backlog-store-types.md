@@ -1,6 +1,6 @@
 # backlog-store-types
 
-**Status:** IN PROGRESS, 2026-12-11, phase 3 done (C2). *Decided by agent:* none (every decision below is autonomous).
+**Status:** IN PROGRESS, 2026-12-11, phase 4 done (C3). *Decided by agent:* none (every decision below is autonomous).
 
 Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its Open decision 1 is settled by the user as (a).
 
@@ -8,7 +8,7 @@ Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its 
 
 | Id | Item | Cluster | State |
 |----|------|---------|-------|
-| D1 | `StoryId`, `EpicFile`, `RunBranch` brands and constructors; `epicFile` replaces the `md()` copies, `runBranch` the `run/${…}` templates; `EpicFile` type in `backlog-files.ts` renamed | C1 done; C3 (store keys; `runBranch(id: StoryId)`) | partly holds |
+| D1 | `StoryId`, `EpicFile`, `RunBranch` brands and constructors; `epicFile` replaces the `md()` copies, `runBranch` the `run/${…}` templates; `EpicFile` type in `backlog-files.ts` renamed | C1, C3 done | holds |
 | D2 | `PhaseName` brand, constructor and formatter in `phase`, `phases`, `finished` | C1, C2 done | holds |
 | D3 | `spent[].step` closed union; `nextEndStep`, `landable`, runner UI refusal take it; upgrade step widens older entries | C2 done | holds |
 | D4 | the store refuses a `spent` entry with an unknown step | C2 done | holds |
@@ -33,6 +33,7 @@ Story: `backlog-store-types.md`, Part 5 of `backlog-store.md#part-5-types`. Its 
 - D16: phase 2; `loadBacklog(root, now: Date)` and `loadFiles(root, now)`; the runner passes `deps.now()`.
 - D2: phase 3; `tsc` (the life schema's `phase`, `phases`, `finished`, a cost's and a park's `phase` are `PhaseName`), `backlog-record.test.ts` (*refuses a spent entry whose step no runner writes, and reads an older runner's `P2` as phase `2`*); views show `formatPhase`.
 - D3: phase 3; `SpentStep` in `backlog-schemas.ts`, taken by `QueueRun.begin`, `rebaseOntoMain`, `nextEndStep` (`StoredStep`), `landable` and the runner UI's skip-retro refusal (both read `Life` / `StoryState` spent, typed `StoredStep`); `backlog-store.test.ts` (*the upgrade from version 5 to 6*).
+- D1: phases 1 and 4; `tsc` (the store's `Records`, `Subject`, `story(id: StoryId)`, `epic(file: EpicFile)`), `backlog-files.test.ts`, `backlog-store.test.ts`.
 - D4: phase 3; `backlog-commands.test.ts` (*refuses a spent entry whose step no runner writes today*), `backlog-record.test.ts`, and the upgrade's own refusal.
 
 ## Closed files
@@ -50,12 +51,13 @@ C1 is done except its root brands (C1b) and its store keys (C3), which reopen th
 
 Sizes from `grep`; size each with `outline --cluster` before starting. Files several clusters touch are named under each; a cluster opening such a file makes only its own item's edits there.
 
-1. **C3 store keys** (D1 rest): `scripts/lib/backlog-store.ts`, `scripts/lib/backlog-commands.ts` and the store's callers; `BacklogFiles.epics` in `backlog-files.ts` becomes `Map<EpicFile, EpicDoc>`; `runBranch(id)` takes `StoryId`; size from `tsc` after the key types change.
-2. **C4 runner API and settings** (D6, D7, D8, D9): `scripts/lib/runner-api.ts` (new), `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts` (its type copies near the top), `scripts/runner-ui/settings-form.ts`, `scripts/lib/run-queue-settings.ts`, `scripts/runner-ui.test.ts`, `scripts/runner-ui-park.test.ts`.
-3. **C5 run lines** (D10): `scripts/lib/full-runs-line.ts`, `scripts/lib/run-queue-lines.ts`, `scripts/lib/token-report-story.ts` (its `HeavyRun` cast), `scripts/conduct.ts`, and the other importers of `full-runs-line` that parse lines themselves (`run-stats.ts`, `token-report-session-cost.ts`, `run-stats-backfill.ts`, `run-line.ts`, `token-report-closure.ts`, `machine-load-history.ts`, `token-report-retro.ts`, `run-queue-procs.ts`, `session-agents.ts`, `ledger-probe.ts`, `lib/run-stats.ts`).
-4. **C6 dropped promises** (D11, D12): `scripts/lint-unused-results.ts`, `scripts/lint-unused-results.test.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-phases.ts` (for example `await tr.stop(...)` near line 495 and 669), `scripts/lib/run-queue-park.ts` and the other `stop` / `halt` / `yieldSlot` / `blocked` call sites (`grep -rnE "(await|void) (tr|run)\.(stop|halt|yieldSlot)\(|await blocked\(" scripts`, 18 today).
-5. **C9 type tests** (D13): a new `// @ts-expect-error` test file under `scripts/lib/`. For *a run worktree passed to a writer of tracked files*, `commitFiles(git, root: MainCheckout, …)` (`main-commit.ts`) takes a `RunCheckout` in error; for *a bare string to `plan-paths.ts`*, `storyFile("x", "s")`.
-6. **C10 compiler flags** (D15, and D17 with the last full `verify`): `tsconfig.json`; with the three flags `tsc` reported 1377 errors at the start, all TS4111 (index-signature access), in 203 files (83 under `scripts/`); the other two flags were clean. Last, so it covers the code the other clusters add; one script, its own commit (Decision 4).
+1. **C4 runner API and settings** (D6, D7, D8, D9): `scripts/lib/runner-api.ts` (new), `scripts/runner-ui.ts`, `scripts/runner-ui/page.ts` (its type copies near the top), `scripts/runner-ui/settings-form.ts`, `scripts/lib/run-queue-settings.ts`, `scripts/runner-ui.test.ts`, `scripts/runner-ui-park.test.ts`.
+2. **C5 run lines** (D10): `scripts/lib/full-runs-line.ts`, `scripts/lib/run-queue-lines.ts`, `scripts/lib/token-report-story.ts` (its `HeavyRun` cast), `scripts/conduct.ts`, and the other importers of `full-runs-line` that parse lines themselves (`run-stats.ts`, `token-report-session-cost.ts`, `run-stats-backfill.ts`, `run-line.ts`, `token-report-closure.ts`, `machine-load-history.ts`, `token-report-retro.ts`, `run-queue-procs.ts`, `session-agents.ts`, `ledger-probe.ts`, `lib/run-stats.ts`).
+3. **C6 dropped promises** (D11, D12): `scripts/lint-unused-results.ts`, `scripts/lint-unused-results.test.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-phases.ts` (for example `await tr.stop(...)` near line 495 and 669), `scripts/lib/run-queue-park.ts` and the other `stop` / `halt` / `yieldSlot` / `blocked` call sites (`grep -rnE "(await|void) (tr|run)\.(stop|halt|yieldSlot)\(|await blocked\(" scripts`, 18 today).
+4. **C9 type tests** (D13): a new `// @ts-expect-error` test file under `scripts/lib/`. For *a run worktree passed to a writer of tracked files*, `commitFiles(git, root: MainCheckout, …)` (`main-commit.ts`) takes a `RunCheckout` in error; for *a bare string to `plan-paths.ts`*, `storyFile("x", "s")`.
+5. **C10 compiler flags** (D15, and D17 with the last full `verify`): `tsconfig.json`; with the three flags `tsc` reported 1377 errors at the start, all TS4111 (index-signature access), in 203 files (83 under `scripts/`); the other two flags were clean. Last, so it covers the code the other clusters add; one script, its own commit (Decision 4).
+
+- Phase 4 (C3), closed for D1: `scripts/lib/backlog-store.ts`, `scripts/lib/backlog-commands.ts`, `scripts/lib/backlog-schemas.ts`, `scripts/lib/backlog-files.ts`, `scripts/lib/backlog.ts`, `scripts/lib/backlog-store-for.ts`, `scripts/lib/backlog-store-seed.ts`, `scripts/lib/backlog-store-branch.ts`, and the callers and tests in `git show --stat c198fa31d`; C4 still edits `scripts/runner-ui.ts` and `scripts/runner-ui.test.ts` for its own items.
 
 ## Open files
 
@@ -84,6 +86,8 @@ None.
 - Views show a phase with `formatPhase`: `run-story-watch.ts` seen and park lines, `run-queue-status.ts` (`at phase P1`), `runner-status.ts` park, `scripts/backlog.ts` `show` (`shownPhase`). `full-runs-line.ts`'s own `phaseLabel` is untouched (C5).
 - The runner UI is `scripts/runner-ui.ts` (server) and `scripts/runner-ui/*.ts` (page, its own `tsconfig.json` extending the root one).
 
+- C3 (phase 4): `backlog-store.ts` exports `Subject = { kind: "story"; id: StoryId } | { kind: "epic"; id: EpicFile }`, `StoredSubject` (`id: string`, for upgrade steps, `StoreRecordError` and `StoreDump.events`), `Records<S, E>` keyed `Record<StoryId, S>` / `Record<EpicFile, E>`; `Store.story(id: StoryId)`, `Store.epic(file: EpicFile)`, `StoreRules.story` / `epic` likewise. A module outside `backlog-store-*` imports `Subject` from `backlog-store-for.ts` (the importers test). `BacklogRecords` is branded the same way; `subjectOf(command)` returns the branded `Subject`; `BacklogSubject` and every command `id` stay text, checked by `storyIdText` / `epicFileText` (`backlog-schemas.ts`). `StoryFile.id` and `Story.id` are `StoryId`; `BacklogFiles.epics` and `Backlog.epics` are `Map<EpicFile, …>`; `loadFiles` puts a file name `storyId` refuses under `unparsed` only. `recordsOf(root, StoryId[], EpicFile[])`, `stateOf(root, id: StoryId)`. A test indexes records as `records.stories[storyId("a")]`.
+
 ## Decisions settled
 
 1. **Brand constructors** (autonomous, code shape). `storyId(s)`, `epicFile(name)` (adds `.md` when missing), `runBranch(id)` returning `run/<id>`, and `phaseName(s)` (takes `"2"` or `"P2"`, holds `"2"`) with `formatPhase(p)` (`"P2"`) as the one formatter, all in `plan-paths.ts`; `formatPhase`, since `full-runs-line.ts` already has a `phaseLabel` for run lines. Today's path lookup `epicFile(root, name)` becomes `findEpic(root, file)`, so the brand has the name.
@@ -100,3 +104,4 @@ None.
 12. **Older steps** (autonomous, code shape). A stored entry may name an older planner's `planning`, `plan check` or `trim` (`OLD_STEPS`); the write schema refuses them. The upgrade to version 6 rewrites the `P2` forms (`phase P2`, `rebase before phase P2…`) and stops on any other step, leaving the store as it was.
 13. **An older `P2` read as `2`** (autonomous, code shape). `phaseNameSchema` takes `P2` as well as `2` and holds `2`: a cloud branch's state file from an older runner is read through it, and so is a store before the upgrade's rewrite reaches it.
 14. **Views format the phase** (autonomous, code shape). With every record holding `2`, the status and show lines go through `formatPhase`, so they still read `P2`.
+15. **Where the store's brands stop** (autonomous, code shape). The store's keys (`Records`, `Subject`, the lookups) and the story files carry `StoryId` / `EpicFile`; a command's `id` and the runner's story ids stay text, branded at the store's lookups and in `subjectOf`. Branding the runner's ids too would retype some 300 `id: string` parameters and their tests for no check the store does not already make, so `runBranch` keeps a `string` id.
