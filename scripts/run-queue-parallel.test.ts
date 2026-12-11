@@ -12,7 +12,7 @@ import { RunError } from "./lib/run-queue-life.ts";
 import { QueueRun } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
 import { handoffWith, limitsOf, pending, putRun, storyOf, until, world, type World, type WorldOptions, putStory } from "./lib/run-queue-world.ts";
-import { seedCloud, seedState } from "./lib/backlog-store-seed.ts";
+import { seedCloud, seedHere, seedState } from "./lib/backlog-store-seed.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { phaseStep } from "./lib/backlog-schemas.ts";
 
@@ -777,6 +777,26 @@ describe("run-queue parallel slots", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
     assert.deepEqual(w.started, []);
     assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
+  });
+
+  it("holds a story of the same epic as one an interactive session claimed, and never takes up the claimed one", async () => {
+    const w = world(["alpha"]);
+    w.usage = [10];
+    putStory(w.root, storyOf("beta", { epic: "alpha-epic.md", priority: 2 }));
+    putStory(w.root, storyOf("alpha", { epic: "alpha-epic.md", status: "running", priority: 1 }), { phases: ["1"], phase: "1" });
+    seedHere(w.root, "alpha");
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual(w.started, []);
+    assert.ok(w.lines.some((l) => /beta +blocked same epic as alpha/.test(l)), w.lines.join("\n"));
+  });
+
+  it("takes up a released claim's story at its phase once the claim is dropped", () => {
+    const w = world(["one"]);
+    putStory(w.root, storyOf("one", { status: "planned" }), { phases: ["1"], phase: "1" });
+    seedHere(w.root, "one");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), null);
+    sendCommand(w.root, { kind: "here-ended", id: storyId("one") }, "here");
+    assert.equal(new QueueRun(w.deps, { resume: false }).pickNext(loadBacklog(w.root, new Date())), "one");
   });
 
   it("ends with 0 when the only open story is in the cloud", async () => {

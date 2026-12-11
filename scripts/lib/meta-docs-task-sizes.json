@@ -23,12 +23,12 @@
     "docs/meta/procedures/backlog.md": {
       "(core)": 350,
       "add-follow-up": 700,
-      "ask-next": 2550,
+      "ask-next": 2700,
       "audit-story": 2600,
       "close-epic": 950,
       "mark-done": 600,
       "plan-story": 2600,
-      "refine": 6400,
+      "refine": 6500,
       "set-priority": 1100,
       "turn-down": 500,
       "write-story": 3150
@@ -41,9 +41,9 @@
     },
     "docs/meta/procedures/cloud-runs.md": {
       "(core)": 350,
-      "change-run-story": 1000,
+      "change-run-story": 1350,
       "handle-held-launch": 1650,
-      "launch-story": 1350,
+      "launch-story": 1450,
       "run-in-cloud": 950,
       "watch-and-land": 1850
     },
@@ -87,11 +87,11 @@
       "write-idea": 600
     },
     "docs/meta/procedures/interactive-implementation.md": {
-      "(core)": 550,
-      "build": 2500,
-      "land": 1300,
-      "resume": 1550,
-      "stop": 850
+      "(core)": 600,
+      "build": 2800,
+      "land": 1450,
+      "resume": 1900,
+      "stop": 1050
     },
     "docs/meta/procedures/lexicon.md": {
       "(core)": 100,
@@ -124,8 +124,8 @@
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 200,
-      "change-runner": 3250,
-      "edit-settings": 3400,
+      "change-runner": 3400,
+      "edit-settings": 3450,
       "handle-stop": 1650,
       "merge-run": 2200,
       "plan-beside-slot": 1850,
@@ -134,10 +134,10 @@
       "read-window": 500,
       "run-cloud-story": 250,
       "run-retro": 1150,
-      "set-parallel": 1700,
+      "set-parallel": 1850,
       "settle-park": 1300,
       "start-runner": 2600,
-      "use-runner-ui": 950
+      "use-runner-ui": 1150
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,

@@ -2,21 +2,30 @@
 // the story's run from its record in the backlog's store, as the last copy of `run/<id>` left it, adds the run
 // worktree from the branch on `origin`, removes the branch's run-state folder there, calls the runner's own `merge`,
 // pushes `main` and deletes the branch on `origin`. Each step it ends, a stop it meets and its end are cloud commands,
-// sent to the store as `watcher`. Everything outside this file comes in through `WatchDeps`, so tests need no network.
+// sent to the store as `watcher`. `--land` on a story an interactive session claimed (`run-story --here`) lands it with
+// the same steps from its run worktree and `run/<id>` in this clone, as `here` commands sent as `here`
+// (docs/meta/procedures/interactive-implementation.md#landing). Everything outside this file comes in through
+// `WatchDeps`, so tests need no network.
 
-import { relative, sep } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+import { tmpRel } from "../../src/tmp-paths.ts";
 
 import { blockers } from "./backlog-blockers.ts";
 import type { Command } from "./backlog-commands.ts";
 import type { LandingStep, StoryRecord } from "./backlog-record.ts";
+import { type GateReport, retroGate } from "./retro-gate.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { runBranch, runLogFile, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
 import type { GitResult } from "./git-run.ts";
+import { reportIncidents, reportOutcome } from "./run-queue-state.ts";
 import { runOf } from "./run-queue-store.ts";
 import { readBranchFile } from "./run-story-branch.ts";
+import { claimOf } from "./run-story-claim.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
 import { takeLandingLock, watcherPid } from "./run-story-record.ts";
@@ -35,9 +44,10 @@ export type WatchDeps = {
   worktree(id: string): RunCheckout;
   /**
    * The runner's `merge` of `run`, run worktree to `main`, starting from `run` as the story's record in the store holds
-   * it: null once merged, the reason of the stop it recorded when it stopped; throws on any other failure.
+   * it, its commands sent as `writer` (`watcher` for a cloud story, `here` for a claimed one): null once merged, the
+   * reason of the stop it recorded when it stopped; throws on any other failure.
    */
-  merge(run: StoryRun): Promise<string | null>;
+  merge(run: StoryRun, writer: "watcher" | "here"): Promise<string | null>;
   pause(ms: number): Promise<void>;
   now(): Date;
   log(line: string): void;
@@ -54,31 +64,69 @@ export type WatchDeps = {
   restart?(root: string, id: string, mark: string): number | null;
   /** The restart mark this watcher was started with; left out, taken from the environment (`takeRestartMark`). */
   restartedFor?: string | null;
+  /** What only the landing of a claimed story does (`HereLandingDeps`); a claimed story's landing throws without it. */
+  here?: HereLandingDeps;
 };
 
-/** A cloud command the landing sends about its story. */
-type LandingCommand = Extract<Command, { kind: "cloud-stopped" | "cloud-landing" | "cloud-landing-begun" | "cloud-ended" }>;
+/** What the landing of a story an interactive session claimed does outside its own logic. */
+export type HereLandingDeps = {
+  /** Records the build's cost so far in story `id`'s record and `full-runs.jsonl` (`recordHereCost`). */
+  cost(root: Checkout, id: string): void;
+  /** The settings file's `skipRetro`, which the retro gate reads. */
+  skipRetro(): boolean;
+  /** Writes story `id`'s retro pack in its run worktree `cwd` (`retroPack`): its path relative to `cwd`, or null when it failed. */
+  retroPack(id: string, cwd: RunCheckout): Promise<string | null>;
+  /** Backs the backlog's store of `root` up (`backlog backup`): the line to log about a backup that went wrong, else null. */
+  backup(root: Checkout): string | null;
+};
 
 /**
- * Sends `command` to the backlog's store of `root` as `watcher`, while its story is in the cloud; a story taken out
- * meanwhile (a launch cancelled, a landing that ended) is left alone, with no event. Throws on a refusal.
+ * The part of a story's record a landing follows: `cloud`, a cloud run's, whose commands go as `watcher`, or `here`,
+ * an interactive claim's, whose commands go as `here`.
  */
-function sendCloud(root: Checkout, command: LandingCommand): void {
-  if (cloudOf(root, command.id) === null) return;
-  const sent = storeFor(root).apply(command, "watcher");
+type Part = "cloud" | "here";
+
+/** The landing's log prefix for `part`: the watcher's for a cloud story, the landing's own for a claimed one. */
+const tag = (part: Part): string => (part === "cloud" ? "watch" : "land");
+
+/** The part `part` of story `id`'s record, with the landing's journal; null when the story has none. */
+function partOf(root: Checkout, id: string, part: Part): { landing?: LandingStep | undefined; landingBegun?: { step: LandingStep; tip: string } | undefined } | null {
+  return part === "cloud" ? cloudOf(root, id) : claimOf(root, id);
+}
+
+/** A landing command, whichever part it goes to: a stop, a step done, a step begun, the end. */
+type PartCommand =
+  | { kind: "stopped"; reason: string }
+  | { kind: "landing"; step: LandingStep }
+  | { kind: "landing-begun"; step: LandingStep; main: string; tip: string; at: string }
+  | { kind: "ended" };
+
+/**
+ * Sends `command` about story `id` to the backlog's store of `root`: for `cloud` as the cloud command of its kind,
+ * written as `watcher`; for `here` as the claim's (`here-landing-failed` for a stop), written as `here`. A story with
+ * no such part (a launch cancelled, a landing that ended) is left alone, with no event. Throws on a refusal.
+ */
+function sendPart(root: Checkout, id: string, part: Part, command: PartCommand): void {
+  if (partOf(root, id, part) === null) return;
+  const kind = part === "cloud" ? `cloud-${command.kind}` : command.kind === "stopped" ? "here-landing-failed" : `here-${command.kind}`;
+  const sent = storeFor(root).apply({ ...command, kind, id } as Command, part === "cloud" ? "watcher" : "here");
   if (!sent.ok) throw new Error(sent.refusal);
 }
 
 /** Records `stop` as the stop story `id`'s watcher met (`cloud-stopped`), while the story is in the cloud. */
 export function recordStop(root: Checkout, id: string, stop: string): void {
-  sendCloud(root, { kind: "cloud-stopped", id, reason: stop });
+  sendPart(root, id, "cloud", { kind: "stopped", reason: stop });
 }
 
-/** A failed landing: the stop recorded in the story's record (`recordStop`) and logged; exit 3. */
-function failed(root: Checkout, id: string, deps: WatchDeps, reason: string): number {
-  recordStop(root, id, reason);
-  const url = cloudOf(root, id)?.url;
-  deps.log(`watch: ${id} landing STOPPED: ${reason}${url ? `; session ${url}` : ""}`);
+/**
+ * A failed landing: the stop recorded in the story's record, in its cloud part (`recordStop`) or its claim's `stop`
+ * (`here-landing-failed`), and logged; exit 3.
+ */
+function failed(root: Checkout, id: string, deps: WatchDeps, reason: string, part: Part = "cloud"): number {
+  sendPart(root, id, part, { kind: "stopped", reason });
+  const url = part === "cloud" ? cloudOf(root, id)?.url : undefined;
+  const after = part === "here" ? "; the claim stays, and the landing run again goes on from its last step done" : "";
+  deps.log(`${tag(part)}: ${id} landing STOPPED: ${reason}${url ? `; session ${url}` : ""}${after}`);
   return 3;
 }
 
@@ -120,32 +168,35 @@ export function removeRunState(cwd: RunCheckout, id: string, git: WatchDeps["git
  * goes on after the merge too.
  */
 export async function landStory(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
-  return land(root, id, deps, false);
+  return land(root, id, deps, false, "cloud");
 }
 
-/** `landStory`; with `copy`, the branch's tip is copied into the record first (`copyForLanding`), inside the landing lock. */
-async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean): Promise<number> {
+/**
+ * `landStory` of the story's `part`; with `copy`, the branch's tip is copied into the record first (`copyForLanding`),
+ * inside the landing lock. A claimed story (`here`) merges through `mergeClaim` instead of `mergeBranch`.
+ */
+async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean, part: Part): Promise<number> {
   const lock = takeLandingLock(root, id, deps.pid, deps.now().toISOString());
   if (!lock.ok) {
-    deps.log(`watch: ${id} not landed: a landing of it is under way, pid ${lock.pid || "none yet"} since ${lock.since || "now"}`);
+    deps.log(`${tag(part)}: ${id} not landed: a landing of it is under way, pid ${lock.pid || "none yet"} since ${lock.since || "now"}`);
     return 2;
   }
-  if (lock.tookOver !== null) deps.log(`watch: ${id} took over the landing lock of pid ${lock.tookOver || "none"}, which is not alive`);
+  if (lock.tookOver !== null) deps.log(`${tag(part)}: ${id} took over the landing lock of pid ${lock.tookOver || "none"}, which is not alive`);
   try {
-    let done = cloudOf(root, id)?.landing ?? (mainSaysDone(root, id) ? "merged" : null);
-    if (done === null && stepDone(root, id, deps, "merged")) {
-      recordLanding(root, id, "merged");
+    let done = partOf(root, id, part)?.landing ?? (mainSaysDone(root, id) ? "merged" : null);
+    if (done === null && stepDone(root, id, deps, "merged", part)) {
+      recordLanding(root, id, "merged", part);
       done = "merged";
     }
-    if (done !== null) deps.log(`watch: ${id} main holds the merge already (landing step ${done}); going on after it`);
+    if (done !== null) deps.log(`${tag(part)}: ${id} main holds the merge already (landing step ${done}); going on after it`);
     else {
       // Only a landing that still merges copies: once main holds the merge, the branch's run is over, and its
       // `finishing` must not replace the record's `done`.
-      const code = (copy ? copyForLanding(root, id, deps) : null) ?? (await mergeBranch(root, id, deps));
+      const code = part === "here" ? await mergeClaim(root, id, deps) : ((copy ? copyForLanding(root, id, deps) : null) ?? (await mergeBranch(root, id, deps)));
       if (code !== null) return code;
-      recordLanding(root, id, "merged");
+      recordLanding(root, id, "merged", part);
     }
-    return finishLanding(root, id, deps, done ?? "merged");
+    return finishLanding(root, id, deps, done ?? "merged", part);
   } finally {
     lock.release();
   }
@@ -156,9 +207,9 @@ function mainSaysDone(root: Checkout, id: string): boolean {
   return storeFor(root).story(storyId(id))?.life.status === "done";
 }
 
-/** Records the landing's last step done in story `id`'s record (`cloud-landing`), while the story is in the cloud. */
-function recordLanding(root: Checkout, id: string, landing: LandingStep): void {
-  sendCloud(root, { kind: "cloud-landing", id, step: landing });
+/** Records the landing's last step done in story `id`'s record (`cloud-landing`, `here-landing`), while it has that part. */
+function recordLanding(root: Checkout, id: string, landing: LandingStep, part: Part): void {
+  sendPart(root, id, part, { kind: "landing", step: landing });
 }
 
 /** The commit `ref` names, read with `git rev-parse --verify` in `root`, or null when it names none. */
@@ -168,18 +219,20 @@ function commitOf(root: Checkout, deps: WatchDeps, ref: string): string | null {
 }
 
 /**
- * Records `step` as about to run in story `id`'s record (`cloud-landing-begun`), with the commit ids of `main` and of
- * the branch's tip: the tip the record copied last, else `origin/run/<id>`, else the tip of the step begun before.
- * Null once recorded; else the reason neither id reads, which the caller records as a stop.
+ * Records `step` as about to run in story `id`'s record (`cloud-landing-begun`, `here-landing-begun`), with the commit
+ * ids of `main` and of the branch's tip: for a cloud story the tip the record copied last, else `origin/run/<id>`; for
+ * a claimed one the local `run/<id>`; else the tip of the step begun before. Null once recorded; else the reason
+ * neither id reads, which the caller records as a stop.
  */
-function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingStep): string | null {
-  const cloud = cloudOf(root, id);
-  if (cloud === null) return null;
+function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingStep, part: Part): string | null {
+  const held = partOf(root, id, part);
+  if (held === null) return null;
   const main = commitOf(root, deps, "main");
   if (main === null) return `the landing's ${step} step was not begun: main names no commit`;
-  const tip = cloud.tip ?? commitOf(root, deps, `origin/${runBranch(id)}`) ?? cloud.landingBegun?.tip ?? null;
-  if (tip === null) return `the landing's ${step} step was not begun: ${runBranch(id)} has no tip in the record or on origin/${runBranch(id)}`;
-  sendCloud(root, { kind: "cloud-landing-begun", id, step, main, tip, at: deps.now().toISOString() });
+  const ref = part === "cloud" ? `origin/${runBranch(id)}` : runBranch(id);
+  const tip = (part === "cloud" ? cloudOf(root, id)?.tip : undefined) ?? commitOf(root, deps, ref) ?? held.landingBegun?.tip ?? null;
+  if (tip === null) return `the landing's ${step} step was not begun: ${runBranch(id)} has no tip in the record or on ${ref}`;
+  sendPart(root, id, part, { kind: "landing-begun", step, main, tip, at: deps.now().toISOString() });
   return null;
 }
 
@@ -188,8 +241,8 @@ function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingSte
  * the tip it began with is in `main`; `pushed` when `origin`'s `main` is `main`; `branch-deleted` when `origin` has no
  * `run/<id>`. False when another step, or none, was begun, or when git does not say.
  */
-function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep): boolean {
-  const begun = cloudOf(root, id)?.landingBegun;
+function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep, part: Part): boolean {
+  const begun = partOf(root, id, part)?.landingBegun;
   if (begun?.step !== step) return false;
   if (step === "merged") return deps.git(root, "merge-base", "--is-ancestor", begun.tip, "main").ok;
   const remote = deps.git(root, "ls-remote", "origin", step === "pushed" ? "refs/heads/main" : `refs/heads/${runBranch(id)}`);
@@ -203,34 +256,53 @@ function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep
 
 /**
  * The landing's steps after the merge, from the one after `done`: `git push origin main` (refused: exit 3, the story
- * kept in the cloud with the step), the branch deleted on `origin` (a failure only logged), and the story taken out
- * of the cloud (`cloud-ended`): exit 0. Each step is recorded as begun first (`beginStep`), and a step begun before
- * that git says is done (`stepDone`) is recorded done without running it again.
+ * kept in the cloud or claimed, with the step), the branch deleted on `origin` (a failure only logged; for a claimed
+ * story only when `origin` has it), and the part dropped (`cloud-ended`, `here-ended`): exit 0. Each step is recorded
+ * as begun first (`beginStep`), and a step begun before that git says is done (`stepDone`) is recorded done without
+ * running it again. A claimed story's landing then names its retro pack, when the fold brought one to `main`, and
+ * backs the backlog's store up.
  */
-function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: LandingStep): number {
+function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: LandingStep, part: Part): number {
+  const say = (line: string) => deps.log(`${tag(part)}: ${id} ${line}`);
   if (done === "merged") {
-    if (stepDone(root, id, deps, "pushed")) deps.log(`watch: ${id} origin holds main already; not pushed again`);
+    if (stepDone(root, id, deps, "pushed", part)) say("origin holds main already; not pushed again");
     else {
-      const begun = beginStep(root, id, deps, "pushed");
-      if (begun !== null) return failed(root, id, deps, begun);
+      const begun = beginStep(root, id, deps, "pushed", part);
+      if (begun !== null) return failed(root, id, deps, begun, part);
       const pushed = deps.git(root, "push", "origin", "main");
-      if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`);
+      if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`, part);
     }
-    recordLanding(root, id, "pushed");
+    recordLanding(root, id, "pushed", part);
   }
   if (done !== "branch-deleted") {
-    if (stepDone(root, id, deps, "branch-deleted")) deps.log(`watch: ${id} origin has no ${runBranch(id)} already; not deleted again`);
+    if (stepDone(root, id, deps, "branch-deleted", part)) say(`origin has no ${runBranch(id)} already; not deleted again`);
+    else if (part === "here" && originLacks(root, id, deps)) say(`origin has no ${runBranch(id)}; nothing to delete there`);
     else {
-      const begun = beginStep(root, id, deps, "branch-deleted");
-      if (begun !== null) return failed(root, id, deps, begun);
+      const begun = beginStep(root, id, deps, "branch-deleted", part);
+      if (begun !== null) return failed(root, id, deps, begun, part);
       const deleted = deps.git(root, "push", "origin", "--delete", runBranch(id));
-      if (!deleted.ok) deps.log(`watch: ${id} ${runBranch(id)} not deleted on origin: ${deleted.out}`);
+      if (!deleted.ok) say(`${runBranch(id)} not deleted on origin: ${deleted.out}`);
     }
-    recordLanding(root, id, "branch-deleted");
+    recordLanding(root, id, "branch-deleted", part);
   }
-  sendCloud(root, { kind: "cloud-ended", id });
-  deps.log(`watch: ${id} landed: merged into main, main pushed, the story taken out of the cloud`);
+  if (part === "cloud") {
+    sendPart(root, id, part, { kind: "ended" });
+    say("landed: merged into main, main pushed, the story taken out of the cloud");
+    return 0;
+  }
+  sendPart(root, id, part, { kind: "ended" });
+  const backup = hereDeps(deps).backup(root);
+  if (backup !== null) say(backup);
+  say("landed: merged into main, main pushed, the claim dropped");
+  const pack = join(root, retroPackRel(id));
+  if (existsSync(pack)) say(`retro pack: ${pack}`);
   return 0;
+}
+
+/** Whether `origin` has no `run/<id>`, as `ls-remote` says; false when it cannot say. */
+function originLacks(root: Checkout, id: string, deps: WatchDeps): boolean {
+  const remote = deps.git(root, "ls-remote", "origin", `refs/heads/${runBranch(id)}`);
+  return remote.ok && remote.out.trim() === "";
 }
 
 /**
@@ -346,7 +418,7 @@ async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise
     return 2;
   }
   deps.log(`watch: ${id} landing ${runBranch(id)} at ${cloud.tip.slice(0, 12)}`);
-  const begun = beginStep(root, id, deps, "merged");
+  const begun = beginStep(root, id, deps, "merged", "cloud");
   if (begun !== null) return failed(root, id, deps, begun);
   const made = deps.makeWorktree(id, cloud.tip);
   if (!made.ok) return failed(root, id, deps, `the run worktree from ${runBranch(id)} at ${cloud.tip.slice(0, 12)} was not added: ${made.out}`);
@@ -355,7 +427,7 @@ async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise
   deps.log(`watch: ${id} ${cleared.out}`);
   let stopped: string | null;
   try {
-    stopped = await deps.merge(runOf(root, id));
+    stopped = await deps.merge(runOf(root, id), "watcher");
   } catch (e) {
     // A store at another version is no failed merge: nothing was written, and the watcher starts again on it.
     if (storeVersions(e) !== null) throw e;
@@ -364,13 +436,125 @@ async function mergeBranch(root: Checkout, id: string, deps: WatchDeps): Promise
   return stopped === null ? null : failed(root, id, deps, stopped);
 }
 
+/** The landing deps only a claimed story's landing uses; throws when the caller gave none. */
+function hereDeps(deps: WatchDeps): HereLandingDeps {
+  if (deps.here === undefined) throw new Error("the landing of a claimed story needs its here deps");
+  return deps.here;
+}
+
+/** The retro pack's path, relative to a checkout, as `retroPack` writes it and the fold copies it to `main`. */
+const retroPackRel = (id: string): string => tmpRel("state", "full-runs", `${id}-retro-pack.md`);
+
+/**
+ * The merge of story `id`, which an interactive session claimed, from its run worktree and the local `run/<id>`
+ * (docs/meta/procedures/interactive-implementation.md#landing): refuses (exit 2) a story not claimed, parked, or
+ * neither running nor finishing. A stop the runner's merge recorded in an earlier landing is cleared (`stop-cleared`),
+ * as a resume clears one. A story still running has its build's cost recorded (`cost`), its retro gate and pack run
+ * (`claimRetro`), and goes to `finishing` with its journal at the rebase, so the runner's merge runs no audit, retro or
+ * optimize: the session runs the retro itself. Then the step recorded as begun (`beginStep`) and the runner's `merge`
+ * as `here`, which rebases, verifies, closes the story on its branch, merges, folds the run state and removes the
+ * worktree and `run/<id>`; a stop of it, or any failure, is recorded in the claim's `stop` (exit 3). Null once merged.
+ */
+async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
+  const here = hereDeps(deps);
+  const say = (line: string) => deps.log(`land: ${id} ${line}`);
+  const record = storeFor(root).story(storyId(id));
+  if (!record?.interactive) {
+    say("not landed: the story is not claimed");
+    return 2;
+  }
+  for (const b of blockers(record, null)) {
+    if (b.kind === "parked") {
+      say(`not landed: its record is parked by ${b.park.by}`);
+      return 2;
+    }
+    if (b.kind !== "stopped") continue;
+    say(`clearing the stop an earlier landing met: ${b.stop.reason}`);
+    const cleared = storeFor(root).apply({ kind: "stop-cleared", id }, "here");
+    if (!cleared.ok) return failed(root, id, deps, cleared.refusal, "here");
+  }
+  const cwd = deps.worktree(id);
+  const { life } = record;
+  if (life.status === "running") {
+    try {
+      here.cost(root, id);
+    } catch (e) {
+      return failed(root, id, deps, `the build's cost was not recorded: ${e instanceof Error ? e.message : String(e)}`, "here");
+    }
+    await claimRetro(root, id, deps, cwd);
+    const finishing = storeFor(root).apply({ kind: "finishing", id }, "here");
+    if (!finishing.ok) return failed(root, id, deps, finishing.refusal, "here");
+  } else if (life.status !== "finishing") {
+    say(`not landed: its record says ${life.status}, not running or finishing`);
+    return 2;
+  }
+  const now = storeFor(root).story(storyId(id))!.life;
+  if (now.status === "finishing" && now.end === undefined) {
+    // The journal at the rebase: the audit, the retro and the optimize are the session's, never the runner merge's.
+    const main = commitOf(root, deps, "main");
+    const tip = commitOf(root, deps, runBranch(id));
+    if (main === null || tip === null) return failed(root, id, deps, `the merge was not begun: ${main === null ? "main" : runBranch(id)} names no commit`, "here");
+    const begun = storeFor(root).apply({ kind: "step-begun", id, step: "rebase", main, tip, at: deps.now().toISOString() }, "here");
+    if (!begun.ok) return failed(root, id, deps, begun.refusal, "here");
+  }
+  say(`landing ${runBranch(id)} from ${relative(root, cwd).split(sep).join("/")}`);
+  const begun = beginStep(root, id, deps, "merged", "here");
+  if (begun !== null) return failed(root, id, deps, begun, "here");
+  let stopped: string | null;
+  try {
+    stopped = await deps.merge(runOf(root, id), "here");
+  } catch (e) {
+    if (storeVersions(e) !== null) throw e;
+    return failed(root, id, deps, `the merge failed: ${e instanceof Error ? e.message : String(e)}`, "here");
+  }
+  return stopped === null ? null : failed(root, id, deps, stopped, "here");
+}
+
+/**
+ * The retro gate of claimed story `id` (`retroGate`, docs/meta/procedures/queues.md#the-retro-gate), with its build
+ * counted as one phase, on its record's `spent` and stops and the phase reports in its run worktree `cwd`, and the
+ * settings file's `skipRetro`; the story's own `skipRetro` skips it. When the gate runs the retro, the retro pack is
+ * written in `cwd` (`retroPack`), where the merge's fold carries it to `main`; a pack that fails is logged, and the
+ * retro gathers what it needs itself. Neither a skip nor a run is recorded: the session runs the retro.
+ */
+async function claimRetro(root: Checkout, id: string, deps: WatchDeps, cwd: RunCheckout): Promise<void> {
+  const here = hereDeps(deps);
+  const say = (line: string) => deps.log(`land: ${id} ${line}`);
+  const record = storeFor(root).story(storyId(id))!;
+  if (record.skipRetro) return say("retro skipped (skipRetro on the story)");
+  const { life } = record;
+  const open = life.status === "done" ? null : life;
+  const input = { phases: 1, spent: life.spent ?? [], stops: open?.stops ?? 0, carryover: open?.carryover !== undefined, reports: phaseReports(cwd, id) };
+  const verdict = retroGate(input, { skipRetro: here.skipRetro() });
+  if (verdict.kind === "skip") return say(`retro skipped by the retro gate (${verdict.log})`);
+  say(`the retro gate runs the retro (${verdict.why})`);
+  const pack = await here.retroPack(id, cwd);
+  if (pack === null) return say("no retro pack was written; the retro measures on its own");
+  say(`retro pack written to ${pack} in the run worktree; the merge's fold brings it to ${join(root, pack)}`);
+}
+
+/** The phase reports of story `id` in the run worktree `cwd` (`tmp/state/full-runs/<id>-phase-<phase>.md`), as the retro gate reads them. */
+function phaseReports(cwd: RunCheckout, id: string): GateReport[] {
+  const dir = join(cwd, "tmp", "state", "full-runs");
+  const prefix = `${id}-phase-`;
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.startsWith(prefix) && f.endsWith(".md"))
+    .map((f) => {
+      const text = readFileSync(join(dir, f), "utf8");
+      return { phase: f.slice(prefix.length, -".md".length), outcome: reportOutcome(text), incidents: reportIncidents(text) };
+    });
+}
+
 /**
  * `--land`: `landStory` after a copy of the branch's tip into the record, as the watcher makes one (`copyTip`). It is
  * refused (exit 2) while the story's pid file names a live watcher other than this process, which lands the story
  * itself, so two landings never race on the run worktree and the record; and refused (exit 2, not fired yet) for a
- * launch that never fired, a held one. It goes through the landing lock like the watcher.
+ * launch that never fired, a held one. It goes through the landing lock like the watcher. A story an interactive
+ * session claimed lands from its claim instead (`mergeClaim`), with no copy: its branch is this clone's.
  */
 export async function landByHand(root: Checkout, id: string, deps: WatchDeps): Promise<number> {
+  if (claimOf(root, id) !== null) return land(root, id, deps, false, "here");
   const cloud = cloudOf(root, id);
   if (cloud !== null && cloud.fired === null) {
     deps.log(`watch: ${id} not landed: not fired yet${cloud.held ? `, held for ${cloud.held.by.join(", ")}` : ""}`);
@@ -381,5 +565,5 @@ export async function landByHand(root: Checkout, id: string, deps: WatchDeps): P
     deps.log(`watch: ${id} not landed: its watcher, pid ${watcher}, is alive and lands it; stop the watcher first to land by hand`);
     return 2;
   }
-  return land(root, id, deps, true);
+  return land(root, id, deps, true, "cloud");
 }

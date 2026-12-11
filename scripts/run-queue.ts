@@ -10,7 +10,9 @@
 //        sets the file's `stories` to 0; `after-story` lowers it to the stories under way; `after-story <id>` writes
 //        `stopAfter` (whether or not the runner runs) and leaves `stories`; `clear` sets `stories` to null and clears `stopAfter`
 //      npm run run-queue -- --reload      ask the running runner to start again at its next phase or story
-//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits
+//      npm run run-queue -- --status      print the product backlog by top-level item, any stop, the standing settings and the limits;
+//        after the cloud block, a **Here** block: each claim's story, its sessions, when it was claimed, its last
+//        activity (or `stale`), its branch's tip, and `forced` and `stop` when set
 //      npm run run-queue -- --help (-h)   print this and exit
 //   --resume   clear the stop recorded on the stopped story and carry on with it, and the stop beside each park, then
 //              take up each parked story whose decisions are all answered, before asking `next` again (a story parked
@@ -157,7 +159,8 @@ import {
 } from "./lib/run-queue-settings.ts";
 import { nextTimeOfDay } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, heldReason, parallelBlock, slotBlock, stopHold, stopsEnd, takenUp, underWayOutside, waitingStories, workersLine } from "./lib/run-queue-slots.ts";
-import { cloudHeldBy, cloudIds, inCloud } from "./lib/run-story-cloud.ts";
+import { cloudHeldBy } from "./lib/run-story-cloud.ts";
+import { elsewhere, elsewhereIds } from "./lib/run-story-claim.ts";
 import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
@@ -743,13 +746,13 @@ export class QueueRun {
     const parked = backlog.stories.filter((s) => s.status !== "done").map((s) => this.get(s.id)).filter((r) => openPark(r.life));
     for (const r of parked) this.deps.log(`run-queue: ${r.id} is parked (${r.life.status}): ${parkLine(r.life)!}`);
     if (parked.length) this.deps.log('run-queue: a parked story goes on once each decision is answered with npm run backlog -- decide <id> <n> "<answer>"; launch again then (no --resume needed)');
-    // As in `pick`: a story in the cloud, and one the slot checks hold back beside it, is passed over with its reason.
-    const cloud = inCloud(backlog);
+    // As in `pick`: a story in the cloud or claimed here, and one the slot checks hold back beside it, is passed over with its reason.
+    const cloud = elsewhere(backlog);
     // A stopped story in the cloud is its session's, and its landing reads the stop: only a local one waits here.
     const stopped = backlog.stories.filter((s) => s.status !== "done" && cloud(s) === null).map((s) => this.get(s.id)).filter((r) => stopOf(r.life) !== undefined && !openPark(r.life));
     for (const r of stopped) this.deps.log(`run-queue: ${r.id} is stopped (${r.life.status}): ${stopOf(r.life)!.reason}`);
     if (stopped.length) this.deps.log("run-queue: a stopped story goes on once it is settled and npm run backlog -- resume <id> clears its stop; launch again then, or launch with --resume");
-    const inCloudNow = cloudIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
+    const inCloudNow = elsewhereIds(backlog).flatMap((id) => backlog.stories.filter((s) => s.id === id && s.status !== "done"));
     const cloudHeld = cloudHeldBy(backlog);
     const beside = (s: Story): string | null => {
       const around = exceptCloudHolders(inCloudNow, cloudHeld, s);

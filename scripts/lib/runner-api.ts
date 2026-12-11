@@ -70,6 +70,28 @@ export const cloudViewSchema = z.object({
 export type CloudView = z.infer<typeof cloudViewSchema>;
 
 /**
+ * A story an interactive session has claimed (scripts/lib/run-story-claim.ts's `ClaimView`): its sessions, when it was
+ * claimed and its last activity (ISO times; `active` null when no transcript is found), whether it is stale, its run
+ * branch's tip (null when the branch is missing), `forced` when the claim overrode the slot checks, `stopped` and
+ * `stop` once the session stopped or the doctor found its worktree or branch missing, and `landing` the landing step
+ * it is at.
+ */
+export const hereViewSchema = z.object({
+  id: z.string(),
+  sessions: z.array(z.string()),
+  claimed: z.string(),
+  worktree: z.string(),
+  active: z.string().nullable(),
+  stale: z.boolean(),
+  tip: z.string().nullable(),
+  forced: z.object({ by: z.array(z.string()), why: z.string() }).optional(),
+  stopped: z.string().optional(),
+  stop: z.string().optional(),
+  landing: z.string().optional(),
+});
+export type HereView = z.infer<typeof hereViewSchema>;
+
+/**
  * A story in one of the runner's slots (or held off one, or idle): `done` is how many of its Done items its handoff
  * lists as holding, of how many, null with no handoff; `park` is the park it waits on, its own or its epic's (`on`),
  * null with none; `reload`, `global` and `skipRetro` its front matter's marks, `areas` its own or its epic's; `since` when it entered its current
@@ -107,7 +129,8 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample); `usage` the
  * newest usage reading on disk, null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` how many snapshots of the backlog's store `origin`
- * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload.
+ * lacks, null with no snapshot; `reloadCommand` the shell command the launcher runs at the runner's next reload;
+ * `here` each story an interactive session has claimed.
  */
 export const statusBodySchema = z.object({
   running: z.boolean(),
@@ -124,6 +147,7 @@ export const statusBodySchema = z.object({
   stops: z.array(stopSchema.extend({ id: z.string() })),
   canResume: z.boolean(),
   cloud: z.array(cloudViewSchema),
+  here: z.array(hereViewSchema),
   load: z.object({ at: z.string(), line: z.string(), overloaded: z.array(z.string()), units: z.object({ running: z.number(), kb: z.number() }).nullable() }).nullable(),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
@@ -240,7 +264,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "start", "resume", "resume-story", "priority", "skip-retro", "stop-after", "refill", "decide", "cloud", "cancel", "release"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -321,6 +345,8 @@ const ACTION_SCHEMAS = {
   decide: decideSchema,
   cloud: z.object({ id: fileName("id must be a story's id"), again: flag("again").optional() }),
   cancel: z.object({ id: fileName("id must be a story's id") }),
+  /** Drops an interactive session's claim on a story, as `npm run run-story -- <id> --here --release` does. */
+  release: z.object({ id: fileName("id must be a story's id") }),
 } satisfies Record<Action, z.ZodType>;
 
 /** Write `A`'s body as its schema gives it. */

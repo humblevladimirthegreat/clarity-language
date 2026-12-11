@@ -25,6 +25,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/run-queue-planning.ts": "run worktree",
   // The run worktree: `commitRunFiles`, a cloud run's record and log.
   "scripts/lib/run-queue-store.ts": "run worktree",
+  // The run worktree: `worktreeFor`, a claimed refill's pruned source (`run-story --here`).
+  "scripts/lib/run-story-here.ts": "run worktree",
   // The run worktree: `removeRunState`, the run-state folder taken off the branch before the merge.
   "scripts/lib/run-story-land.ts": "run worktree",
   // A throwaway worktree with no checkout, whose commit is pushed as a story's branch.

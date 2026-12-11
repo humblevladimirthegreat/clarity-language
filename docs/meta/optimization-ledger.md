@@ -94,19 +94,19 @@ Notified is none until the first notice.
 ### gate-reruns-owner-verify
 
 - **Cause:** each phase owner ends with a passing full `npm run verify`, whose build runs the test suite, then commits only the handoff and follow-ups; the runner's gate in `phaseGate` (`scripts/lib/run-queue-phases.ts`) then runs the full `npm test` and `npm run verify -- --since main` on the same code; in `backlog-store-types.md` the gate took 4, 4, 6, 8 and 2 minutes after phases 1 to 5 (medium confidence: timed from `tmp/logs/queue/runner.log`, the reuse not tried)
-- **Estimate:** about 7 to 24 critical-path minutes per run, 2 retros, about 31 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7)
+- **Estimate:** about 7 to 24 critical-path minutes per run, 3 retros, about 40 critical-path minutes in total (backlog-store-types 24, registry-leaf-entries 7, interactive-claims 9)
 - **Fix size:** small to medium, `phaseGate` skips both runs when `tmp/state/verify-last-full.json` passed with no failing test and the changes since its `head` touch only `docs/backlog/`, `docs/plans/` and `tmp/` (the rule of `scripts/lib/verify-reuse.ts`), and logs the reuse; it is the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_registry-leaf-entries.md`, `tips-from_interactive-claims.md`
 - **Notified:** 2026-12-10, about 24 critical-path minutes
 - **Status:** open
 
 ### heavy-lock-outside-queue
 
 - **Cause:** a queue run's start baselines and gate tests wait on the heavy lock for builds of sessions outside the queue; in `backlog-store-types.md` phase 4's baseline waited 4.1 minutes, its gate test 2.0 and phase 5's baseline 0.7, behind `verify-and-token-report-fixes`, `script-small-fixes` and `cli-spec-helper`; and the other way round, in `runner-and-cloud-fixes.md` the interactive session's start baseline waited 10.4 minutes, and a later full verify 2.7, behind the queue runs `simplify-clause-words-attachment` and `drift-guards`, while the no-edits-before-baseline rule held the session (low confidence on a fix)
-- **Estimate:** about 7 to 13 critical-path minutes per run, 2 retros, about 20 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13)
+- **Estimate:** about 7 to 23 critical-path minutes per run, 3 retros, about 43 critical-path minutes in total (backlog-store-types 7, runner-and-cloud-fixes 13, interactive-claims 23)
 - **Fix size:** medium, the queue asks other sessions to hold off heavy runs while a story's baseline or gate waits, or reports the holder by name, or `verify -- --baseline --snapshot` runs a session's start baseline in a detached worktree of `HEAD` so it can edit while the baseline waits (medium-low confidence: generated files must land in the snapshot); the first two touch the heavy lock and the runner's machinery, so it is for the user
-- **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`
-- **Notified:** 2026-12-11, about 20 critical-path minutes
+- **Source:** `tips-from_backlog-store-types.md`, `tips-from_runner-and-cloud-fixes.md`, `tips-from_interactive-claims.md`
+- **Notified:** 2026-12-11, about 43 critical-path minutes
 - **Status:** open
 
 ## Entries
@@ -416,6 +416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -808,6 +809,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -856,6 +858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, no grammar rows job; the 7 matched `verify-last.log` lookups (C1 calls 61, 68, 69; C5 43, 44) followed a failing test, tsc errors and job lists, none a `no verdict` sentence
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -904,6 +907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, the story's sessions are the two phase owners and their leaves; no runner transcript was in the pack
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, a `run-queue` run has no runner session; the phase owner made no whole-page procedure read (all its procedure reads were slices)
   - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive build has no runner session
+  - interactive-claims 2026-12-11: not exercised, a queue run: no runner session among the story's 4 sessions
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -950,6 +954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1247,6 +1252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1276,6 +1282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1304,6 +1311,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1400,6 +1408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, probe matched nothing
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1424,6 +1433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, no unbaselined note; the matched lookups were C1 reading its own failing `main-commit-scan` test and job list, and C5 its own tsc errors
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, L1's one scoped verify passed with 0 new keys and nobody searched `verify-last.log`
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -1510,6 +1520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, no `deny-stdin-read` or `diagnose-background` fire; about 19 matched heredoc calls (C1 worker, owners) ran with no timeout
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: no effect, 12 `diagnose-background` fires (6 in the session, 6 in L1 on calls 22 to 33), 0 `ps`, but output-file reads still followed (L1 calls 25 and 34; session calls 219, 239, 249 and 250); 0 `deny-stdin-read` fires
+  - interactive-claims 2026-12-11: helped, 8 `diagnose-background` fires (owners 5, C6 1, C7 2) in the run worktree's hook log, each followed by a wait (`verify --wait` or a poll) or other work, with no rerun of the moved call; 0 `deny-stdin-read` fires over 28 heredoc calls
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -1574,6 +1585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, no edit of `scripts/lib/backlog-schemas.ts`
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-056 The planner gathers its own reads into one call
 
@@ -1640,6 +1652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, no scoped verify failed a meta-docs key (one direct `lint:meta-docs` call, 174)
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-060 follow-ups-prune --stale lists deleted-path and repeated items
 
@@ -1658,6 +1671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, the build ran `follow-ups-prune --write` at take-up (call 13); it wrote no refill items and did not run `--stale`
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -1675,6 +1689,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, an interactive session sizes no cluster for a hand-off; L1 was chosen from greps (call 18) with no body read
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-062 Thread a type change in one pass
 
@@ -1691,6 +1706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - registry-leaf-entries 2026-12-11: not exercised, probe matched nothing
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: not exercised, no type change was threaded across files
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -1702,11 +1718,12 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that hand a cluster to a leaf: whether they read slices of its files before the hand-off, and how much of the leaf's reads repeat the owner's (*Shared reads*)
 - **Harm:** an owner that keeps a cluster it should have handed off, or briefs a leaf so thinly that it reads more than before
 - **Probe:** `agent worker`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - registry-leaf-entries 2026-12-11: helped, 3 leaves (C1, C4, C5) re-read 66k carry, against about 138k for one leaf in the earlier run; the owners read none of the leaves' own files before the hand-off, and the re-reads were the story (28k), `page-front-matter.ts` that P2 kept for C2 (18k), and `.gitattributes`/`.npmrc`/`package.json` P1 read for its own `yaml` install (10k)
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: helped, the session briefed L1 from greps only (call 18, under 1k) and read none of its files' bodies; *Shared reads* is empty
+  - interactive-claims 2026-12-11: no effect, the P3 owner read slices of C6's and C7's files (calls 11 and 12: `run-queue-status.ts`, `runner-status.ts`) before starting them at call 13, and the P2 owner read `deny-run-queue.mjs` before C8; *Shared reads* first by the owner: 10 files, carry 173k of 198k
 
 ### OPT-064 Set CLUSTER_FACTOR from measured cluster growth
 
@@ -1723,6 +1740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - phase-owners 2026-12-10: no verdict, mean ratio 4.69 over 8 spans in 5 phases (`token-report --session` on its six owner sessions; the store holds no run for it), against 2.5
   - simplify-clause-words-reach-and-seams 2026-12-11: not exercised, probe matched nothing
   - runner-and-cloud-fixes 2026-12-11: no verdict, mean ratio 3.45 over 6 spans in 1 phase (C1 1.9, C2 3.2, C3 4.6, C4 7.3, C5 2.2, C6 1.5) against 2.5; one interactive session with no context threshold
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-065 Nudge a phase owner's lookup chains into one turn
 
@@ -1737,6 +1755,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-and-cloud-fixes 2026-12-11: not exercised, `lookup-chain` cannot fire without the runner's threshold variable; the session's 4-turn chain (calls 108 to 111, 76k) went un-nudged (finding 4)
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -1750,6 +1769,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /token-report\.test\.ts/`
 - **Status:** deferred: a later retro finds the `token-report` shard on a critical path again
 - **Runs:**
+  - interactive-claims 2026-12-11: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach an interactive session
 
@@ -1761,4 +1781,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** interactive builds: whether the session makes a chain of three or more one-lookup turns, and, once applied, whether its later lookups come in parallel calls
 - **Harm:** a session that batches lookups that depend on each other and redoes them, or a nudge that fires in a runner session it should not
 - **Status:** deferred: a later retro of an interactive build finds another lookup chain of 50k weighted tokens or more, or OPT-065 is `kept`
+- **Runs:**
+  - interactive-claims 2026-12-11: not exercised, no interactive session in this queue run
+
+### OPT-068 Worker's wait loop matches every verify mode's line
+
+- **Tier:** unattended
+- **Applied:** 2026-12-11, `7bcca1f15`, `tips-from_interactive-claims.md` #4
+- **Cause:** `worker.md` (*Working*) told a worker to wait with `until grep -qE "verify: (PASS|FAIL)"`, but a scoped run prints `verify --changed: PASS`, so each wait ran its full 270 s; in `interactive-claims` the C7 leaf, P3's critical path, lost about 8 critical-path minutes that way (calls 56 and 67), and `tips-from_verify-and-token-report-fixes.md` sketch 2a had found the same 2.4 minutes before
+- **Change:** `.claude/agents/worker.md`: the pattern is `verify[^:]*: (PASS|FAIL)`; `scripts/lib/meta-docs-content.ts`: the `tool-output` exemption for the old span is gone, since the new span is not a log prefix; `scripts/lib/meta-docs-content.test.ts` checks the new pattern against each verify mode's line
+- **Expected:** about 3 to 8 critical-path minutes per run whose leaf waits on a backgrounded scoped verify
+- **Watch:** workers that wait on a backgrounded scoped verify with the `until grep` loop: whether the loop ends within a poll of the verify's line, against running its full 270 s
+- **Harm:** a wait loop that ends before the verify line is written, or a worker that reads a partial result as the check's verdict
+- **Probe:** `worker: bash /until grep -qE? "verify/`
+- **Status:** trial
 - **Runs:**

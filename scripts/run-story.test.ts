@@ -26,7 +26,22 @@ describe("run-story launch", () => {
     assert.deepEqual(parseStoryArgs(["a", "--cancel"]), { mode: "cancel", id: "a" });
     assert.deepEqual(parseStoryArgs(["--status"]), { mode: "status", id: null });
     assert.deepEqual(parseStoryArgs(["--status", "a"]), { mode: "status", id: "a" });
+    const here = { mode: "here", id: "a", force: null, paths: [] };
+    assert.deepEqual(parseStoryArgs(["a", "--here"]), { ...here, action: "claim" });
+    assert.deepEqual(parseStoryArgs(["a", "--here", "--force", "the user says b is idle"]), { ...here, action: "claim", force: "the user says b is idle" });
+    assert.deepEqual(parseStoryArgs(["a", "--here", "--again"]), { ...here, action: "again" });
+    assert.deepEqual(parseStoryArgs(["a", "--here", "--stop"]), { ...here, action: "stop" });
+    assert.deepEqual(parseStoryArgs(["a", "--here", "--release"]), { ...here, action: "release" });
+    assert.deepEqual(parseStoryArgs(["a", "--here", "--footprint", "scripts/x.ts", "docs/meta/y.md"]), { ...here, action: "footprint", paths: ["scripts/x.ts", "docs/meta/y.md"] });
     for (const bad of [
+      ["a", "--here", "--force"],
+      ["a", "--here", "--force", " "],
+      ["a", "--here", "--footprint"],
+      ["a", "--here", "--stop", "--release"],
+      ["a", "--here", "--stop", "--force", "why"],
+      ["a", "--here", "--again", "--release"],
+      ["a", "--cloud", "--stop"],
+      ["a", "--here", "--cloud"],
       ["a", "--cloud", "--ceiling", "100"],
       ["a", "--cloud", "--ceiling", "0"],
       ["a", "--cloud", "--ceiling", "4.5"],
@@ -122,7 +137,7 @@ describe("run-story --help", () => {
   it("prints the header's run block, which names every mode and flag", () => {
     const help = headerHelp(readFileSync(new URL("./run-story.ts", import.meta.url), "utf8"));
     assert.match(help, /^Run: npm run run-story/);
-    for (const flag of ["--cloud", "--ceiling N", "--cancel", "--in-cloud", "--watch", "--land", "--again", "--status", "--help"]) assert.ok(help.includes(flag), flag);
+    for (const flag of ["--cloud", "--ceiling N", "--cancel", "--in-cloud", "--watch", "--land", "--again", "--here", "--force", "--footprint", "--stop", "--release", "--status", "--help"]) assert.ok(help.includes(flag), flag);
     assert.match(help, /without it, the\s+runner's default ceiling/);
   });
 });

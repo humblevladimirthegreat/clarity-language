@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -9,7 +10,7 @@ import { loadBacklog, STORY_STATUSES, type Story, type StoryState } from "./back
 import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
+import { seedCloud, seedDump, seedHere, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { machineLoadLog, type LoadSample } from "./machine-load.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, phaseName, storyId } from "./plan-paths.ts";
 import { worktreePath } from "./run-queue-procs.ts";
@@ -171,6 +172,26 @@ describe("runner-status", () => {
       assert.match(lines[0]!, /^running, pid /);
       assert.equal(lines[1], `cloud: s-cloud https://example.invalid/s, fired 2026-12-06T09:00:00Z, watcher ${process.pid}, branch not seen`);
       assert.equal(lines[2], "cloud: s-lost https://example.invalid/t, fired 2026-12-06T09:30:00Z, watcher not watched, branch P1 mapping");
+    });
+
+    it("lists a claimed story in the Here block after the cloud lines, and not as idle", () => {
+      put(story("s-here", "running", "e.md"), PLAN);
+      seedHere(root, "s-here", { stop: "its worktree is missing" });
+      seedCloud(root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z" });
+      // A claim's view reads its transcripts by the repo's main checkout, so the checkout is a repo.
+      execFileSync("git", ["init", "-q"], { cwd: root });
+      const projects = mkdtempSync(join(tmpdir(), "runner-status-projects-"));
+      const s = runnerStatus(root, {}, 0, { claims: { projects } });
+      rmSync(projects, { recursive: true, force: true });
+      assert.deepEqual(s.here.map((v) => v.id), ["s-here"]);
+      assert.deepEqual(s.idle, []);
+      const lines = runnerLine(s).split("\n");
+      assert.match(lines.at(-2)!, /^cloud: s-cloud /);
+      assert.match(lines.at(-1)!, /^here: s-here sessions session_s-here, claimed .+, stop: its worktree is missing$/);
+    });
+
+    it("prints no Here line with no claim", () => {
+      assert.doesNotMatch(runnerLine(runnerStatus(root, {}, 0)), /\nhere: /);
     });
 
     it("throws the store's error, naming the record, when a record does not parse", () => {

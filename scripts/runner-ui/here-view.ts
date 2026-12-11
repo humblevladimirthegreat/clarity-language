@@ -1,0 +1,87 @@
+/**
+ * The runner UI page's **Here** helpers, with no DOM: what a story an interactive session has claimed shows on its
+ * card, the **Release** button a stale or stopped claim carries, and the **Build here** button a ready backlog story
+ * carries. `page.ts` draws what these return; the tests import this module directly. The wording follows `claimLines`
+ * (`run-queue --status`'s Here block, scripts/lib/run-story-claim.ts), which the page cannot import (it reads the disk).
+ */
+
+import type { HereView } from "../lib/runner-api.ts";
+import { when } from "./cloud-view.ts";
+
+/** A claimed story (`/api/status`'s `here`): the API's (scripts/lib/runner-api.ts). */
+export type { HereView };
+
+// ---- The Here card ----
+
+/** How long ago `at` was at `now`, in whole minutes, hours or days: `4 min ago`, `3 h ago`, `2 days ago`, as `ago` gives it. */
+export function hereAgo(at: string, now: Date): string {
+  const min = Math.max(0, Math.floor((now.getTime() - Date.parse(at)) / 60_000));
+  if (min < 120) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 48) return `${h} h ago`;
+  return `${Math.floor(h / 24)} days ago`;
+}
+
+/** A claim's activity: `active 4 min ago` or `no activity seen`, then `, stale` past the threshold, as `activityText` gives it. */
+export function hereActivity(view: Pick<HereView, "active" | "stale">, now: Date): string {
+  return `${view.active === null ? "no activity seen" : `active ${hereAgo(view.active, now)}`}${view.stale ? ", stale" : ""}`;
+}
+
+/** One value on a Here card: its text, and the class it shows in. */
+export type HereValue = { text: string; tone?: "muted" | "warn" | "running" };
+
+/**
+ * The rows of a Here card: its sessions, when it was claimed, its activity (amber once stale), its branch's tip
+ * (`branch missing` in amber with none), then `forced` (the stories it was forced beside, and why), `stopped` and
+ * `landing` when set, and the doctor's `stop` last.
+ */
+export function hereRows(view: HereView, now: Date): [string, HereValue][] {
+  const rows: [string, HereValue][] = [
+    ["sessions", { text: view.sessions.join(", ") }],
+    ["claimed", { text: when(view.claimed) }],
+    ["activity", view.stale ? { text: hereActivity(view, now), tone: "warn" } : view.active === null ? { text: hereActivity(view, now), tone: "muted" } : { text: hereActivity(view, now), tone: "running" }],
+    ["branch", view.tip === null ? { text: "branch missing", tone: "warn" } : { text: view.tip }],
+  ];
+  if (view.forced) rows.push(["forced", { text: `beside ${view.forced.by.join(", ")} (${view.forced.why})`, tone: "warn" }]);
+  if (view.stopped !== undefined) rows.push(["stopped", { text: when(view.stopped), tone: "warn" }]);
+  if (view.landing !== undefined) rows.push(["landing", { text: view.landing }]);
+  if (view.stop !== undefined) rows.push(["stop", { text: view.stop, tone: "warn" }]);
+  return rows;
+}
+
+// ---- The buttons ----
+
+/** **Release**: its text, title, the question it confirms first, and the control action it posts with its body. */
+export type ReleaseAction = { text: string; title: string; confirm: string; path: "release"; body: { id: string } };
+
+/**
+ * **Release** for a stale or stopped claim (`stopped` set), none for a live one: it posts `release` with the story's
+ * id, which runs `run-story <id> --here --release`: the build's spent is recorded and the claim dropped, and the story
+ * waits at its phase for the runner.
+ */
+export function releaseAction(view: Pick<HereView, "id" | "stale" | "stopped">): ReleaseAction | null {
+  if (!view.stale && view.stopped === undefined) return null;
+  return {
+    text: "Release",
+    title: `Drop ${view.id}'s claim, so the runner carries it on from its handoff`,
+    confirm: `Release ${view.id}'s claim and hand it to the runner?`,
+    path: "release",
+    body: { id: view.id },
+  };
+}
+
+/** The prompt **Build here** copies, for a new editor session to build story `id`. */
+export function buildHerePrompt(id: string): string {
+  return `Implement story \`${id}\` here`;
+}
+
+/** What **Build here** reads of a backlog story. */
+export type HereStory = { id: string; cloudReady: boolean; cloud: string | null };
+
+/**
+ * Whether a backlog story's row carries **Build here**: ready (`cloudReady`, ready but for its priority or its epic's),
+ * not in the cloud, and not claimed already (`claimed`, the ids of `/api/status`'s `here`).
+ */
+export function buildHereShown(story: HereStory, claimed: readonly string[]): boolean {
+  return story.cloudReady && story.cloud === null && !claimed.includes(story.id);
+}

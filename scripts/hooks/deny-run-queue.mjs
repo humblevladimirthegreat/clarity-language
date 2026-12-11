@@ -12,10 +12,19 @@
  * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
  *
  * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
- * `--watch`, `--land` and `--cancel` are denied, since each spends the window unattended, writes `main`, or ends a
- * held launch and its watcher; the user starts or cancels a cloud run from a terminal or with the runner UI's
- * buttons. Passes: `--status`, and `--in-cloud` only
- * when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run).
+ * `--watch` and `--cancel` are denied, since each spends the window unattended or ends a held launch and its watcher;
+ * the user starts or cancels a cloud run from a terminal or with the runner UI's buttons. Passes: `--status`, and
+ * `--in-cloud` only when `CLAUDE_CODE_REMOTE` is set (the cloud session's own run). A session's own interactive claim
+ * passes too, judged by the story's `interactive` part in the clone's backlog store (`<git common dir>/backlog/store.db`,
+ * opened read-only from the call's `cwd`), where the claim "names the session" when the hook input's `session_id` is in
+ * the part's `sessions`: `<id> --here` and `<id> --here --force <reason>` when the story has no part or its part names
+ * the session; `<id> --here --again` when it has no part, a stopped one (`stopped` set, re-claimed from a new session),
+ * or one naming the session; and `<id> --here` with `--footprint`, `--stop` or `--release`, and `<id> --land`, only
+ * when the part names the session. Any other flag beside `--here` or `--land` keeps the call denied. A store, record
+ * or part that cannot be read counts as no claim. When such a call is the command's lone segment, the hook allows it
+ * with an `updatedInput` that runs it as `RUN_STORY_SESSION='<session_id>' <command>`, so `run-story` knows the
+ * session; a command of several segments that passes gets no decision, and `run-story` falls back to the newest
+ * transcript.
  *
  * The runner's UI is guarded the same way: starting it (`npm run runner-ui`, or `scripts/runner-ui.ts` run by `tsx`,
  * `node` or a runner) is denied, and so is any command whose text holds a URL to its write routes
@@ -36,10 +45,12 @@
  * the command at reload (`tmp/state/queues/reload-command.json`), the shell command the launcher runs at the runner's
  * next reload, outside any session's permissions; the user sets it from the runner UI.
  *
- * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. Any internal
- * error lets the call run.
+ * Prints a PreToolUse decision of "deny" on stdout, or "allow" with the `RUN_STORY_SESSION` rewrite above; prints
+ * nothing (and the call goes on) otherwise. Any internal error lets the call run unchanged.
  */
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
@@ -163,19 +174,102 @@ export function runsQueue(command) {
   });
 }
 
+/** The flags an interactive claim (`run-story <id> --here`) may carry beside `--here`. */
+const HERE_FLAGS = new Set(["--here", "--force", "--footprint", "--stop", "--release", "--again"]);
+
+/** The `--here` flags that act on a claim the story already has, so only its own session may pass them. */
+const OWN_CLAIM_FLAGS = ["--footprint", "--stop", "--release"];
+
 /**
- * True when a shell command runs `run-story` anywhere in it other than `--status`, or `--in-cloud` inside a cloud
- * session (`CLAUDE_CODE_REMOTE` set): a launch, `--watch`, `--land`, `--cancel`, and `--in-cloud` outside the cloud.
+ * What a `run-story` call (`rest`, its words after the script, unquoted) needs to pass from a Claude Code session, or
+ * null when it is guarded with no way through: `"none"` for `--status`, `--help`, and `--in-cloud` inside a cloud
+ * session (`CLAUDE_CODE_REMOTE` set); `{ id, claim }` for an interactive call on story `id`, where `claim` is `"own"`
+ * (`--here` with `--footprint`, `--stop` or `--release`, and `--land`: the story's claim must name the session),
+ * `"first"` (`--here`, with or without `--force`: no claim, or one naming the session) or `"again"` (`--here --again`:
+ * no claim, a stopped one, or one naming the session). The story id is the first word after a leading `--`; any flag
+ * outside these (`--cloud`, `--watch`, `--cancel`) keeps the call guarded.
  */
-export function runsStory(command) {
+export function storyCall(rest) {
+  if (rest.includes("--status") || asksHelp(rest)) return "none";
+  if (rest.includes("--in-cloud") && process.env.CLAUDE_CODE_REMOTE) return "none";
+  const args = rest[0] === "--" ? rest.slice(1) : rest;
+  const id = args[0];
+  if (!id || id.startsWith("-")) return null;
+  const flags = args.filter((w) => w.startsWith("-"));
+  if (flags.includes("--here")) {
+    if (!flags.every((f) => HERE_FLAGS.has(f))) return null;
+    if (flags.some((f) => OWN_CLAIM_FLAGS.includes(f))) return { id, claim: "own" };
+    return { id, claim: flags.includes("--again") ? "again" : "first" };
+  }
+  if (flags.length === 1 && flags[0] === "--land") return { id, claim: "own" };
+  return null;
+}
+
+/**
+ * True when story `id`'s claim lets a call of kind `claim` (`storyCall`) through from `session`: `part` is the story's
+ * `interactive` part, or null when it has none (or the store could not be read).
+ */
+export function claimAllows(claim, part, session) {
+  const own = part !== null && typeof session === "string" && session !== "" && Array.isArray(part.sessions) && part.sessions.includes(session);
+  if (own) return true;
+  if (claim === "first") return part === null;
+  if (claim === "again") return part === null || Boolean(part.stopped);
+  return false;
+}
+
+/**
+ * The `interactive` part of story `id` in the backlog store of the clone `cwd` is in (`<git common dir>/backlog/store.db`),
+ * read through a read-only connection, or null when the story has none, or there is no store, record or `cwd`, or
+ * anything goes wrong reading it. Never throws.
+ */
+export function storedClaim(cwd, id) {
+  if (typeof cwd !== "string" || cwd === "") return null;
+  let db = null;
+  try {
+    const dir = execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const file = join(resolve(cwd, dir), "backlog", "store.db");
+    if (!existsSync(file)) return null;
+    const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
+    db = new DatabaseSync(file, { readOnly: true });
+    const row = db.prepare("SELECT json FROM records WHERE kind = 'story' AND id = ?").get(id);
+    const part = row ? JSON.parse(String(row.json)).interactive : null;
+    return part && typeof part === "object" ? part : null;
+  } catch {
+    return null;
+  } finally {
+    try {
+      db?.close();
+    } catch {
+      // A failed close changes nothing that was read.
+    }
+  }
+}
+
+/**
+ * True when a shell command runs `run-story` anywhere in it in a way the session may not: a launch, `--watch`,
+ * `--cancel`, `--in-cloud` outside the cloud, and an interactive call (`storyCall`) the story's claim does not let
+ * through. `session` is the calling session's id and `claimOf(id)` the story's `interactive` part or null; with the
+ * defaults (no session, no claim) a first claim and `--again` pass and every other interactive call is guarded.
+ */
+export function runsStory(command, session = null, claimOf = () => null) {
   return segments(command).some((words) => {
     const at = scriptWordIndex(words, "run-story");
     if (at < 0) return false;
-    const rest = words.slice(at + 1).map(unquote);
-    if (rest.includes("--status") || asksHelp(rest)) return false;
-    return !(rest.includes("--in-cloud") && process.env.CLAUDE_CODE_REMOTE);
+    const call = storyCall(words.slice(at + 1).map(unquote));
+    if (call === "none") return false;
+    if (call === null) return true;
+    return !claimAllows(call.claim, claimOf(call.id), session);
   });
 }
+
+/** True when a shell command runs `run-story` with an interactive call (`storyCall`) in any segment. */
+const claimsStory = (command) =>
+  segments(command).some((words) => {
+    const at = scriptWordIndex(words, "run-story");
+    if (at < 0) return false;
+    const call = storyCall(words.slice(at + 1).map(unquote));
+    return call !== null && call !== "none";
+  });
 
 /** True when a shell command starts the runner's UI anywhere in it (a `--help` call passes). */
 export function startsUi(command) {
@@ -240,7 +334,9 @@ export const SETTINGS_REASON =
 export const STORY_REASON =
   "Running a story in the cloud (npm run run-story -- <id> --cloud, --again, --watch, --land, --cancel) is the user's " +
   "to do: each spends the window unattended, writes main or ends a held launch, so the user starts it from a " +
-  "terminal or with the runner UI's Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed.";
+  "terminal or with the runner UI's Run in cloud button. Give the user the command to run instead. `npm run run-story -- --status` is allowed, " +
+  "and so is this session's own claim: `<id> --here` (or with --force) when the story has no claim, `--here --again` also on a stopped one, and `--here` with " +
+  "--footprint, --stop or --release, or `<id> --land`, when the story's claim names this session.";
 
 export const UI_REASON =
   "Starting the runner's UI (npm run runner-ui) is the user's to do, in their own terminal: it serves until it is " +
@@ -256,12 +352,15 @@ export const COMMAND_REASON =
   "reload, outside this session's permissions: the user sets it in the runner UI's At next reload part. Give the user the " +
   "command to set there instead. Reading it (Read, cat, jq) is allowed.";
 
-/** The deny reason for a tool call, or null to let it run. */
-export function denial(input) {
+/**
+ * The deny reason for a tool call, or null to let it run. `claimOf(id)` reads story `id`'s `interactive` part (null
+ * for none); by default from the store of the clone `input.cwd` is in (`storedClaim`).
+ */
+export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
   const tool = input?.tool_input ?? {};
   if (typeof tool.command === "string") {
     if (runsQueue(tool.command)) return REASON;
-    if (runsStory(tool.command)) return STORY_REASON;
+    if (runsStory(tool.command, input?.session_id ?? null, claimOf)) return STORY_REASON;
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
     if (writesSettings(tool.command)) return SETTINGS_REASON;
@@ -272,21 +371,36 @@ export function denial(input) {
   return null;
 }
 
+/** The environment variable the allowed `run-story` call reads the calling session's id from. */
+export const SESSION_ENV = "RUN_STORY_SESSION";
+
+/** `value` as one single-quoted shell word. */
+const shellQuote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
+
+/**
+ * The hook's PreToolUse decision for a tool call, or null to print nothing: a deny with `denial`'s reason, or, for an
+ * interactive `run-story` call (`storyCall`) that passes and is the command's lone segment, an allow whose
+ * `updatedInput` runs the same command with `RUN_STORY_SESSION` set to the calling session's id. A command of several
+ * segments that passes gets no decision, and its `run-story` falls back to the newest transcript.
+ */
+export function decision(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
+  const reason = denial(input, claimOf);
+  if (reason) return { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason };
+  const tool = input?.tool_input ?? {};
+  const session = input?.session_id;
+  if (typeof tool.command !== "string" || typeof session !== "string" || session === "") return null;
+  if (segments(tool.command).filter((words) => words.length > 0).length !== 1 || !claimsStory(tool.command)) return null;
+  const command = `${SESSION_ENV}=${shellQuote(session)} ${tool.command.trimStart()}`;
+  return { hookEventName: "PreToolUse", permissionDecision: "allow", permissionDecisionReason: `run-story: ${SESSION_ENV} set to this session`, updatedInput: { ...tool, command } };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const input = JSON.parse(readFileSync(0, "utf8"));
-    const reason = denial(input);
-    if (reason) {
-      logFire("deny-run-queue", "deny", input);
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: reason,
-          },
-        }),
-      );
+    const out = decision(input);
+    if (out) {
+      if (out.permissionDecision === "deny") logFire("deny-run-queue", "deny", input);
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: out }));
     }
   } catch {
     // Never block on a hook failure.

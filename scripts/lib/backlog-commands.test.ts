@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, CLOUD_OWNED, COMMAND_KINDS, type Command, commandSchema, subjectOf } from "./backlog-commands.ts";
-import { type Cloud, type EpicRecord, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
+import { applyCommand, backlogRules, type BacklogRecords, type BacklogSubject, CLOUD_OWNED, COMMAND_KINDS, type Command, commandSchema, HERE_OWNED, subjectOf } from "./backlog-commands.ts";
+import { type Cloud, type EpicRecord, type Interactive, LANDING_STEPS, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import { JOURNAL_STEPS, type NewPark, type Park, phaseStep, type StoredStep } from "./backlog-schemas.ts";
 import { type Life, parkOf } from "./run-queue-life.ts";
 import { epicFile, phaseName, storyId } from "./plan-paths.ts";
@@ -160,8 +160,8 @@ describe("each command", () => {
     assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }, { "big.md": { priority: null, created: LATER } }));
   });
 
-  it("records each of the seven writers on a priority", () => {
-    assert.equal(WHOS.length, 7);
+  it("records each of the eight writers on a priority", () => {
+    assert.equal(WHOS.length, 8);
     for (const by of WHOS) {
       const at = apply(apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 1 }, by), { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 2 }, by);
       assert.equal(at.stories[storyId("s")]!.priority?.by, by);
@@ -252,8 +252,8 @@ describe("a refused command", () => {
 
   it("is one by a writer the store does not know, or at a time that is none", () => {
     const records = of({ s: rec(planned) });
-    assert.equal(refusal(records, { kind: "run-started", id: "s" }, "planner"), 'story s: run-started refused: by "planner" is not one of user, ui, agent, runner, runner-carryover, auditor, watcher');
-    assert.equal(refusal(records, { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, ""), 'epic e.md: priority-set refused: by "" is not one of user, ui, agent, runner, runner-carryover, auditor, watcher');
+    assert.equal(refusal(records, { kind: "run-started", id: "s" }, "planner"), 'story s: run-started refused: by "planner" is not one of user, ui, agent, runner, runner-carryover, auditor, watcher, here');
+    assert.equal(refusal(records, { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, ""), 'epic e.md: priority-set refused: by "" is not one of user, ui, agent, runner, runner-carryover, auditor, watcher, here');
     assert.equal(refusal(records, { kind: "run-started", id: "s" }, "runner", "yesterday"), 'story s: run-started refused: at "yesterday" is not an ISO time');
   });
 
@@ -436,6 +436,8 @@ describe("a reload owed", () => {
 /** The `cloud` of a story launched and not fired, and of one whose session runs. */
 const launched: Cloud = { session: null, url: null, fired: null };
 const fired: Cloud = { session: "sess-c", url: "https://claude.ai/code/sess-c", fired: T0 };
+/** The `interactive` part of a story claimed at `T0`. */
+const claim: Interactive = { sessions: ["sess-h"], claimed: T0, reading: null, worktree: ".claude/worktrees/s" };
 
 /** A command of each kind with records it applies to: story `s` in the life the kind needs, beside a planned `b`. */
 type Sample = { [K in Command["kind"]]: { from: BacklogRecords; command: Extract<Command, { kind: K }>; subject?: BacklogSubject; by?: Who } };
@@ -477,6 +479,14 @@ const samples: Sample = (() => {
     "cloud-landing-begun": { from: story(finishing, { cloud: fired }), command: { kind: "cloud-landing-begun", id: "s", step: "pushed", main: "m1", tip: "t1", at: AT } },
     "cloud-ended": { from: story(done, { cloud: fired }), command: { kind: "cloud-ended", id: "s" } },
     "cloud-copied": { from: story(todo, { cloud: fired }), command: { kind: "cloud-copied", id: "s", tip: "abc123", life: planned }, by: "watcher" },
+    "here-claimed": { from: story(todo), command: { kind: "here-claimed", id: "s", session: "sess-h", worktree: ".claude/worktrees/s", reading: null }, by: "here" },
+    "here-session-added": { from: story(running, { interactive: claim }), command: { kind: "here-session-added", id: "s", session: "sess-i", reading: null }, by: "here" },
+    "here-spent": { from: story(running, { interactive: claim }), command: { kind: "here-spent", id: "s", spent }, by: "here" },
+    "here-stopped": { from: story(running, { interactive: claim }), command: { kind: "here-stopped", id: "s" }, by: "here" },
+    "here-landing-failed": { from: story(running, { interactive: claim }), command: { kind: "here-landing-failed", id: "s", reason: "r" }, by: "here" },
+    "here-landing": { from: story(running, { interactive: claim }), command: { kind: "here-landing", id: "s", step: "merged" }, by: "here" },
+    "here-landing-begun": { from: story(running, { interactive: claim }), command: { kind: "here-landing-begun", id: "s", step: "pushed", main: "m1", tip: "t1", at: AT }, by: "here" },
+    "here-ended": { from: story(running, { interactive: claim }), command: { kind: "here-ended", id: "s" }, by: "here" },
   };
 })();
 
@@ -704,6 +714,62 @@ describe("the copy of a cloud story's branch", () => {
     assert.equal(refusal(at, copy("new222", { ...running, held: { by: "s", paths: [], why: "drift", at: "2026-12-07" } }), "watcher"), "story s: cloud-copied refused: life.held.by: s is held for itself");
     assert.match(refusal(at, copy("new222", done), "watcher"), /^story s: cloud-copied refused: staged: a done story stages no priority/);
     assert.match(refusal(at, { kind: "cloud-copied", id: "s", tip: "new222", life: { status: "planned" } } as unknown as Command, "watcher"), /^story s: not a command: life\.phases: /);
+  });
+});
+
+describe("a story claimed by an interactive session", () => {
+  const reading = { used: 0.4, resets_at: LATER };
+
+  it("takes a change to its run fields, or its removal, from the claim's own commands alone", () => {
+    assert.equal(HERE_OWNED, "the story is claimed by an interactive session, and that session owns its run");
+    for (const kind of RUN_KINDS) {
+      const { from, command } = samples[kind];
+      const claimed = of({ ...from.stories, s: { ...from.stories[storyId("s")]!, interactive: claim } }, from.epics);
+      for (const by of ["runner", "user", "ui", "agent", "watcher"]) assert.equal(refusal(claimed, command, by), `story s: ${kind} refused: ${HERE_OWNED}`, `${kind} by ${by}`);
+      const after = apply(claimed, command, "here");
+      if (kind !== "removed") assert.deepEqual(after.stories[storyId("s")]!.interactive, claim, `${kind} leaves the part`);
+    }
+  });
+
+  it("moves a todo story to phase 1, started and taken up, with the session; a planned one starts; a running one keeps its phase", () => {
+    const command: Command = { kind: "here-claimed", id: "s", session: "sess-h", worktree: ".claude/worktrees/s", reading, forced: { by: ["a"], why: "a is idle" } };
+    const fromTodo = apply(of({ s: rec(todo) }), command, "here");
+    assert.deepEqual(fromTodo.stories[storyId("s")]!, rec({ status: "running", phases: [phaseName("1")], phase: phaseName("1"), rest: true, finished: [], takenUp: AT, sessions: ["sess-h"] }, { interactive: { sessions: ["sess-h"], claimed: AT, reading, worktree: ".claude/worktrees/s", forced: { by: ["a"], why: "a is idle" } } }));
+    assert.deepEqual(lifeOf(apply(of({ s: rec(planned) }), command, "here"), "s"), { ...planned, status: "running", rest: true, finished: [], takenUp: AT, sessions: ["sess-h"] });
+    const resumed: Life = { ...running, phase: phaseName("2"), takenUp: T0, sessions: ["sess-0"] };
+    assert.deepEqual(lifeOf(apply(of({ s: rec(resumed) }), command, "here"), "s"), { ...resumed, rest: true, sessions: ["sess-0", "sess-h"] });
+  });
+
+  it("refuses a claim on a story in the cloud, one claimed already, and a done one", () => {
+    const command = samples["here-claimed"].command;
+    assert.equal(refusal(of({ s: rec(running, { cloud: fired }) }), command, "here"), "story s: here-claimed refused: the story is in the cloud");
+    assert.equal(refusal(of({ s: rec(running, { interactive: claim }) }), command, "here"), "story s: here-claimed refused: the story is claimed already, by session sess-h");
+    assert.equal(refusal(of({ s: rec(done) }), command, "here"), "story s: here-claimed refused: s is done, not todo or planned or running or finishing");
+  });
+
+  it("adds a session with a fresh reading and clears `stopped`; a spend's `after` becomes the reading; a stop, a landing and an end", () => {
+    let at = of({ s: rec(running, { interactive: { ...claim, stopped: T0 } }) });
+    at = apply(at, { kind: "here-session-added", id: "s", session: "sess-i", reading }, "here");
+    assert.deepEqual(at.stories[storyId("s")]!.interactive, { ...claim, sessions: ["sess-h", "sess-i"], reading });
+    assert.deepEqual(lifeOf(at, "s").sessions, ["sess-i"]);
+    const after = { used: 0.5, resets_at: LATER };
+    at = apply(at, { kind: "here-spent", id: "s", spent: { step: phaseStep(phaseName("1")), before: reading, after, usd: 4 } }, "here");
+    assert.deepEqual(lifeOf(at, "s").spent, [{ id: "here-1", step: phaseStep(phaseName("1")), before: reading, after, usd: 4, interactive: true }]);
+    assert.deepEqual(at.stories[storyId("s")]!.interactive!.reading, after);
+    at = apply(at, { kind: "here-stopped", id: "s" }, "here", LATER);
+    at = apply(at, { kind: "here-landing-begun", id: "s", step: "merged", main: "m1", tip: "t1", at: LATER }, "here");
+    at = apply(at, { kind: "here-landing", id: "s", step: "merged" }, "here");
+    at = apply(at, { kind: "here-landing-failed", id: "s", reason: "the push failed" }, "here");
+    assert.deepEqual(at.stories[storyId("s")]!.interactive, { ...claim, sessions: ["sess-h", "sess-i"], reading: after, stopped: LATER, landingBegun: { step: "merged", main: "m1", tip: "t1", at: LATER }, landing: "merged", stop: "the push failed" });
+    at = apply(at, { kind: "here-ended", id: "s" }, "here");
+    assert.equal(Object.hasOwn(at.stories[storyId("s")]!, "interactive"), false);
+    assert.deepEqual(lifeOf(at, "s").status, "running", "the life stays at its phase");
+  });
+
+  it("refuses a part's change on a story no session has claimed", () => {
+    for (const kind of ["here-session-added", "here-spent", "here-stopped", "here-landing-failed", "here-landing", "here-landing-begun"] as const) {
+      assert.equal(refusal(of({ s: rec(running) }), samples[kind].command, "here"), `story s: ${kind} refused: the story is not claimed by an interactive session`);
+    }
   });
 });
 

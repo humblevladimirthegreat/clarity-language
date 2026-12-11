@@ -1,6 +1,8 @@
 // The arithmetic of `npm run run-stats`: which `full-runs.jsonl` lines a report covers, and what they cost in dollars
 // and 7-day points, per phase, per line of code and per role. Schema 1 and 2 lines both count; every figure a line
-// cannot give (no `cost_usd`, no 7-day points, no `lines`) is counted apart rather than guessed.
+// cannot give (no `cost_usd`, no 7-day points, no `lines`) is counted apart rather than guessed. An interactive build's
+// lines (role `interactive`, `run-story-cost.ts`) are counted apart too, in `interactive`: a session's cost there may
+// hold conversation that is not the build, so they are in no other figure, dollars per point least of all.
 import { calculatedPoints } from "./calculated-points.ts";
 import { lineRole, lineStory, phaseLabel, type RunLine } from "./full-runs-line.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
@@ -132,7 +134,17 @@ export function unitFigures(phaseLines: RunLine[]): Pick<RunStats, "perPlannedUn
  */
 export type Forecast = { run: string; step: string; phase: string | undefined; budget: number; actual: number | null; usd: number | null };
 
+/** The interactive builds' lines (`run-story --here`): how many, their dollars, and their stories. */
+export type InteractiveStats = { lines: number; dollars: number; unpriced: number; stories: string[] };
+
+/** The role of an interactive build's lines (`INTERACTIVE_ROLE`, `run-story-cost.ts`). */
+const INTERACTIVE = "interactive";
+
+/** Whether the line is an interactive build's, which every figure but `interactive` leaves out. */
+export const isInteractive = (line: RunLine): boolean => lineRole(line) === INTERACTIVE;
+
 export type RunStats = {
+  /** The runner's and `conduct`'s lines: every line but the interactive builds'. */
   lines: number;
   runs: number;
   dollars: number;
@@ -174,6 +186,8 @@ export type RunStats = {
   forecasts: Forecast[];
   /** Per role, per outcome (`none` for a line with no outcome), the count of lines. */
   outcomes: Record<string, Record<string, number>>;
+  /** The interactive builds' lines, which no other figure counts. */
+  interactive: InteractiveStats;
 };
 
 const cost = (line: RunLine): number => (typeof line.cost_usd === "number" && Number.isFinite(line.cost_usd) ? line.cost_usd : 0);
@@ -198,13 +212,14 @@ const stepKey = (line: RunLine): string => `${lineRun(line)}\u0000${typeof line.
 const sevenDay = (r: Reading) => r.rate_limits?.seven_day ?? null;
 
 /**
- * The tick-to-tick figure: among readings in [first start, last end] of `lines`, those where the 7-day used share
+ * The tick-to-tick figure, interactive builds' lines left out: among readings in [first start, last end] of `lines`, those where the 7-day used share
  * crossed a whole point since the reading before it within one `resets_at` (readings with no measured 7-day window
  * skipped). Between the first and last such tick, the points risen (summed reading to reading, a reset adding
  * nothing) and each line's dollars times the
  * share of its span inside the two ticks.
  */
-export function tickToTick(lines: RunLine[], readings: Reading[]): TickSpan | null {
+export function tickToTick(all: RunLine[], readings: Reading[]): TickSpan | null {
+  const lines = all.filter((l) => !isInteractive(l));
   const starts = lines.map((l) => ms(l.start)).filter(num);
   const ends = lines.map((l) => ms(l.end) ?? ms(l.start)).filter(num);
   if (!starts.length || !ends.length) return null;
@@ -247,8 +262,23 @@ function kindRate(added: number, moved: number, dollars: number): KindRate {
   return { added, addedExMoved: added - moved, perDollar: ratio(added, dollars), perDollarExMoved: ratio(added - moved, dollars) };
 }
 
-/** Every figure of the report over `lines` (already selected) and the usage-window `readings`. */
-export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
+/** The interactive builds' figures over `lines`: their count, dollars, unpriced lines and stories. */
+export function interactiveStats(lines: RunLine[]): InteractiveStats {
+  const own = lines.filter(isInteractive);
+  return {
+    lines: own.length,
+    dollars: own.reduce((sum, l) => sum + cost(l), 0),
+    unpriced: own.filter((l) => !num(l.cost_usd)).length,
+    stories: [...new Set(own.map(lineStory))].sort(),
+  };
+}
+
+/**
+ * Every figure of the report over `selected` (already selected) and the usage-window `readings`: the interactive
+ * builds' lines in `interactive` only, every other figure over the rest.
+ */
+export function runStats(selected: RunLine[], readings: Reading[]): RunStats {
+  const lines = selected.filter((l) => !isInteractive(l));
   const dollars = lines.reduce((sum, l) => sum + cost(l), 0);
   const unpriced = lines.filter((l) => !num(l.cost_usd)).length;
 
@@ -337,5 +367,6 @@ export function runStats(lines: RunLine[], readings: Reading[]): RunStats {
     ...unitFigures(phaseLines),
     forecasts,
     outcomes,
+    interactive: interactiveStats(selected),
   };
 }

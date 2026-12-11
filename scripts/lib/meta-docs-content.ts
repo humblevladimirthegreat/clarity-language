@@ -36,7 +36,6 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "100k", files: [".claude/agents/phase-owner.md"], why: "the size past which a cluster is split" },
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
-  { rule: "tool-output", span: "verify: (PASS|FAIL)", files: [WORKER], why: "the line the worker waits for" },
 ];
 
 /** Whether an allowlist entry matches the finding. */

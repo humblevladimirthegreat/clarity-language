@@ -78,6 +78,20 @@ describe("run stats", () => {
     assert.equal(tickToTick(lines, []), null);
   });
 
+  it("shows interactive builds apart and leaves them out of every other figure, dollars per point above all", () => {
+    // An interactive line inside the ticks' span, with points of its own: none of it may reach a figure but its block.
+    const here = (story: string, cost_usd?: number): RunLine =>
+      line(2000, 6000, { role: "interactive", story, proposal: `${story}.md`, run_id: `${story}@c`, step: "phase 1", points_7d: 5, ...(cost_usd === undefined ? {} : { cost_usd }) });
+    const mixed = [...lines, here("gamma", 30), here("gamma", 2), here("delta")];
+    const s = runStats(mixed, readings);
+    const { interactive, ...rest } = s;
+    const { interactive: none, ...plain } = runStats(lines, readings);
+    assert.deepEqual(rest, plain);
+    assert.deepEqual(interactive, { lines: 3, dollars: 32, unpriced: 1, stories: ["delta", "gamma"] });
+    assert.deepEqual(none, { lines: 0, dollars: 0, unpriced: 0, stories: [] });
+    assert.deepEqual(tickToTick(mixed, readings), tickToTick(lines, readings));
+  });
+
   it("averages dollars per phase over phases only and all in, and the overhead share", () => {
     const s = runStats(lines, readings);
     assert.equal(s.phases, 3);
