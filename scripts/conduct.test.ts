@@ -5,9 +5,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { CliRefusal } from "../src/define-cli.mjs";
 import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./lib/plan-paths.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
-import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, handoffRel, helpText, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
+import { buildPrompt, claudeArgs, claudeEnv, cli, CONTEXT_ENV, finishOutput, handoffRel, ownerModel, parseArgs, parseResult, phaseIndex, recordEnd, recordStart, reportFields, reportRel, resultJsonPath, resultLine, versionAtLeast, unitWorktreesDir } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
 
@@ -35,24 +36,25 @@ describe("conduct arguments", () => {
     assert.throws(() => parseArgs(["x", "1", "--fix-gate", "--fix-handoff"]), /two different fixes/);
   });
 
-  it("--help prints the header, which names every flag and the defaults", () => {
-    const help = helpText();
-    for (const flag of ["--rest", "--fix-handoff", "--fix-gate", "--model", "--effort", "--context", "--fable-override", "--help"]) assert.match(help, new RegExp(`^  ${flag}`, "m"));
+  it("the help names the defaults", () => {
+    const help = cli.help();
     assert.match(help, /default opus/);
     assert.match(help, /default high/);
     assert.match(help, /default 200000/);
-    assert.ok(!help.includes("//"));
   });
 
   it("rejects a bad phase, effort, context, option or argument count", () => {
-    assert.throws(() => parseArgs(["x", "0"]), /a positive number/);
-    assert.throws(() => parseArgs(["x", "../5"]), /a positive number/);
-    assert.throws(() => parseArgs(["x", "2", "--effort", "huge"]), /--effort must be one of/);
-    assert.throws(() => parseArgs(["x", "2", "--context", "lots"]), /--context must be a whole number/);
-    assert.throws(() => parseArgs(["x", "2", "--model"]), /--model needs a value/);
-    assert.throws(() => parseArgs(["x", "2", "--fast"]), /unknown option --fast/);
-    assert.throws(() => parseArgs(["x"]), /expected a story and a phase/);
-    assert.throws(() => parseArgs(["X Y", "1"]), /not a story id/);
+    const refused = (argv: string[], message: RegExp) => assert.throws(() => parseArgs(argv), (e) => e instanceof CliRefusal && message.test(e.message));
+    refused(["x", "0"], /a phase number/);
+    refused(["x", "../5"], /a phase number/);
+    refused(["x", "2", "--effort", "huge"], /--effort/);
+    refused(["x", "2", "--context", "lots"], /--context wants a whole number/);
+    refused(["x", "2", "--context", "0"], /--context wants a whole number/);
+    refused(["x", "2", "--model"], /--model needs a value/);
+    refused(["x", "2", "--fast"], /unknown flag --fast/);
+    refused(["x"], /missing <phase>/);
+    refused(["x", "1", "2"], /unexpected argument/);
+    refused(["X Y", "1"], /a story id/);
   });
 
   it("builds phase 1's prompt to map the story, a later phase's from the handoff, a rest's and a fix's", () => {

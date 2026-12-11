@@ -1,8 +1,8 @@
-// `npm run runner-ui` (its flags are in `USAGE` below, which `--help` prints): one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// `npm run runner-ui`: one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
-// (the port: `USAGE`); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
+// (the port: `cli` below); the page (scripts/runner-ui/) is bundled with esbuild at start and served from memory.
 //
 // The routes, which the page codes against (scripts/lib/runner-api.ts defines each GET body the page reads and each write's
 // body, with the schema that checks it): GETs of the page, `/api/status`, `/api/backlog`, `/api/live`, `/api/logs`, `/api/log` and
@@ -50,6 +50,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
+import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { loadBacklog } from "./lib/backlog.ts";
 import { resumeStory } from "./backlog.ts";
@@ -725,26 +726,38 @@ function requestWatch(log: (line: string) => void, verbose: boolean): (req: Inco
   };
 }
 
-export const USAGE = [
-  "usage: npm run runner-ui [-- --port N] [--verbose]",
-  `  --port N    serve the page on 127.0.0.1:N (default ${DEFAULT_PORT}); from a container, forward the port`,
-  "  --verbose   log every request to the terminal, not only failures, slow answers and quiet spells",
-  "  --help, -h  print this and exit",
-].join("\n");
+/** A port number this server can listen on: a whole number from 1 to 65535. */
+const portNumber = (text: string): true | string => {
+  const port = Number(text);
+  return (Number.isInteger(port) && port > 0 && port < 65536) || "a port number, 1 to 65535";
+};
 
-/**
- * The port `--port N` names (the default without it) and `--verbose`; `{ help: true }` when `--help` or `-h` is
- * anywhere, before any other check; or a message for a bad argument.
- */
-export function parseArgs(args: string[]): { port: number; verbose: boolean } | { help: true } | string {
-  if (args.includes("--help") || args.includes("-h")) return { help: true };
-  const i = args.indexOf("--port");
-  const unknown = args.filter((a, j) => a !== "--port" && a !== "--verbose" && (i < 0 || j !== i + 1));
-  if (unknown.length) return `runner-ui: unknown argument ${unknown[0]}\n${USAGE}`;
-  const verbose = args.includes("--verbose");
-  if (i < 0) return { port: DEFAULT_PORT, verbose };
-  const port = Number(args[i + 1]);
-  return Number.isInteger(port) && port > 0 && port < 65536 ? { port, verbose } : `runner-ui: --port needs a port number, 1 to 65535\n${USAGE}`;
+export const cli = defineCli({
+  summary:
+    "Serves one local page that shows the runner's status and the product backlog, sets the run keys, starts and\n" +
+    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/queues.md#the-runner-ui). It serves\n" +
+    "until it is stopped; a store at another version than this code starts it again as a fresh process, whose exit\n" +
+    "code it ends with.",
+  flags: {
+    port: {
+      type: "string",
+      value: "N",
+      default: String(DEFAULT_PORT),
+      check: portNumber,
+      help: `serve the page on ${HOST}:N; from a container, forward the port`,
+    },
+    verbose: { type: "boolean", help: "log every request to the terminal, not only failures, slow answers and quiet spells" },
+  },
+  exits: {
+    0: "the fresh process it was started again as exited 0",
+    1: ["the server cannot listen on its port", "the fresh process could not be started, or exited 1"],
+  },
+});
+
+/** The port and the verbosity a command line asks for, read through `cli`; a bad argument throws a `CliRefusal`. */
+export function parseArgs(argv: readonly string[]): { port: number; verbose: boolean } {
+  const { flags } = cli.read(argv);
+  return { port: Number(flags.port), verbose: flags.verbose };
 }
 
 /** A terminal log line, stamped with the local time. */
@@ -772,16 +785,9 @@ export function freshProcessRestart(close: () => Promise<void>, spawnFn: typeof 
 }
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2));
-  if (typeof args === "string") {
-    console.error(args);
-    process.exit(2);
-  }
-  if ("help" in args) {
-    console.log(USAGE);
-    process.exit(0);
-  }
-  const { port, verbose } = args;
+  const { flags } = cli.parse(process.argv.slice(2));
+  const port = Number(flags.port);
+  const { verbose } = flags;
   const restartedFor = takeRestartMark();
   const restart = freshProcessRestart(() => ui.close());
   const ui = await createRunnerUi({ root: REPO_ROOT, port, log: logLine, verbose, restart, restartedFor }).catch((e: unknown) => {

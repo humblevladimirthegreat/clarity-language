@@ -19,7 +19,8 @@ import { landingLockPath, writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
 import { restartDecision, STORE_RESTART_ENV, storeVersions, takeRestartMark } from "./lib/run-story-restart.ts";
 import { watchStory } from "./lib/run-story-watch.ts";
-import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs, USAGE as UI_USAGE } from "./runner-ui.ts";
+import { CliRefusal } from "../src/define-cli.mjs";
+import { cli as uiCli, createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from "./runner-ui.ts";
 import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { backlogBodySchema, liveBodySchema, logsBodySchema, replyBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
@@ -1456,11 +1457,14 @@ describe("runner-ui page", () => {
   });
 });
 
-describe("runner-ui --help", () => {
-  it("comes before any other check and names every flag with the port's default", () => {
-    assert.deepEqual(parseUiArgs(["--port", "nope", "--help"]), { help: true });
-    assert.deepEqual(parseUiArgs(["-h"]), { help: true });
-    assert.deepEqual(parseUiArgs(["--port", "5000"]), { port: 5000, verbose: false });
-    for (const word of ["--port N", "default 4780", "--verbose", "--help"]) assert.ok(UI_USAGE.includes(word), word);
+describe("runner-ui arguments", () => {
+  it("reads the port, its default and --verbose, refuses a port it cannot listen on, and helps with the default", () => {
+    assert.deepEqual(parseUiArgs([]), { port: 4780, verbose: false });
+    assert.deepEqual(parseUiArgs(["--port", "5000", "--verbose"]), { port: 5000, verbose: true });
+    for (const port of ["nope", "0", "65536", "1.5"]) {
+      assert.throws(() => parseUiArgs(["--port", port]), (e) => e instanceof CliRefusal && /a port number/.test(e.message), port);
+    }
+    assert.throws(() => parseUiArgs(["--fast"]), CliRefusal);
+    assert.match(uiCli.help(), /--port N .*default 4780/);
   });
 });

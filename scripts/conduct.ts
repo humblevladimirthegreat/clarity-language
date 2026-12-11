@@ -1,21 +1,5 @@
 // Starts the phase owner of one phase of a story as a top-level `claude -p` process, and waits for it.
 //
-// Run: npm run conduct -- <story> <phase> [--rest] [--fix-handoff | --fix-gate] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]
-//   <story>     the story's id (its file name under docs/backlog/stories/, with or without `.md`)
-//   <phase>     the phase's number (`3`); the story's handoff is docs/plans/active/<story>.md
-//   --rest      the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing
-//               report, a stop, or a park the user has answered)
-//   --fix-handoff  the prompt asks the owner to fix the phase's handoff alone, naming the issues the handoff check
-//               (scripts/lib/handoff-check.ts) finds in it now; the runner's one fix of a failed handoff
-//   --fix-gate  the prompt asks the owner to fix what the runner's gate after the handoff found (a failing full
-//               `npm test`, new verify errors in closed files), naming the issues the runner left in
-//               tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate
-//   --model     the owner's model (default opus)
-//   --effort    the owner's effort: low, medium, high, xhigh or max (default high)
-//   --context   the context hook's threshold in tokens, set as PHASE_OWNER_CONTEXT (default 200000)
-//   --fable-override  sets FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable` (default off)
-//   --help, -h  prints this header and exits 0
-//
 // The process runs `--agent phase-owner` with `--permission-mode auto`, `--strict-mcp-config`, a session id picked
 // here and `--add-dir` the main checkout's tmp/worktrees/ (so a leaf's Bash view of a file in its unit worktree counts
 // as a read for Edit). It runs with AGENTS.md, and its environment sets PHASE_OWNER_CONTEXT (the context hook,
@@ -26,20 +10,15 @@
 // exit, its final text to tmp/logs/conduct-<story>-phase-<N>.log. When the process starts, one schema 2 line
 // (scripts/lib/full-runs-line.ts) is appended to tmp/state/full-runs.jsonl: schema, role `phase`, story, epic
 // (`startFields`, scripts/lib/run-line.ts), the story's file name under the key `proposal`, phase (as `phaseLabel`
-// spells it), phase_index (the phase's number), rest, handoff_fix (with --fix-handoff), session, start and
-// head_start. At exit that line is rewritten in place with: end, exit and report (the report's path); the cost fields
-// of the result (`parseResult`: cost_usd from `total_cost_usd`, the session's subagents included, turns, api_ms,
+// spells it), phase_index (the phase's number), rest, handoff_fix (on a fix of the handoff or the gate), session, start
+// and head_start. At exit that line is rewritten in place with: end, exit and report (the report's path); the cost
+// fields of the result (`parseResult`: cost_usd from `total_cost_usd`, the session's subagents included, turns, api_ms,
 // token counts, cost per model; a launcher that died keeps the start fields only); the git line counts of what the
 // session committed (head_end, files_changed, lines_added, lines_removed, lines_modified;
 // scripts/lib/git-line-stats.ts); `endFields` (wall_ms, commits, lines by kind, heavy_wait_ms, agents); owner_model
-// (`ownerModel`: the owner's model, `opus` read as `fable` under --fable-override); and the report's outcome and
-// verify (`reportFields`). One result line is printed at exit:
-//   conduct: <report path> exit <code> session <uuid>
-//   conduct: FAIL report missing <report path> exit <code> session <uuid>
-// It exits 2 when the story file is missing. Before it starts the process, the launcher checks `claude --version`
-// against MIN_CLAUDE and exits 2 with a message when it is older, since an older Agent tool takes no `effort`.
-// The launcher exits with the process's exit code, or 1 when the report is missing or was not written
-// during this run (a report older than the start counts as missing).
+// (`ownerModel`: the owner's model, `opus` read as `fable` under the fable override); and the report's outcome and
+// verify (`reportFields`). One result line is printed at exit (`resultLine`). Before it starts the process, the
+// launcher checks `claude --version` against MIN_CLAUDE, since an older Agent tool takes no `effort`.
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -48,6 +27,7 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
+import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
@@ -84,42 +64,104 @@ export function versionAtLeast(text: string, min: string): boolean {
 
 export type ConductArgs = { name: string; phase: string; rest: boolean; fixHandoff: boolean; fixGate: boolean; model: string; effort: string; context: number; fableOverride: boolean };
 
-const USAGE = "Usage: npm run conduct -- <story> <phase> [--rest] [--fix-handoff | --fix-gate] [--model MODEL] [--effort LEVEL] [--context TOKENS] [--fable-override]";
+/** A story given by id, file name or path: its id. */
+const storyName = (story: string): string => basename(story).replace(/\.md$/, "");
+const TWO_FIXES = "--fix-handoff and --fix-gate are two different fixes; give one";
 
-/** Parses the launcher's arguments; throws an Error whose message names the problem and the usage. */
-export function parseArgs(argv: string[]): ConductArgs {
-  const positional: string[] = [];
-  let rest = false;
-  let fixHandoff = false;
-  let fixGate = false;
-  let fableOverride = false;
-  let model = "opus";
-  let effort = "high";
-  let context = DEFAULT_CONTEXT;
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === "--rest") rest = true;
-    else if (arg === "--fix-handoff") fixHandoff = true;
-    else if (arg === "--fix-gate") fixGate = true;
-    else if (arg === "--fable-override") fableOverride = true;
-    else if (arg === "--model" || arg === "--effort" || arg === "--context") {
-      const value = argv[++i];
-      if (!value || value.startsWith("--")) throw new Error(`${arg} needs a value\n${USAGE}`);
-      if (arg === "--model") model = value;
-      else if (arg === "--effort") effort = value;
-      else if (/^[1-9]\d*$/.test(value)) context = Number(value);
-      else throw new Error(`--context must be a whole number of tokens above 0, got ${value}\n${USAGE}`);
-    } else if (arg.startsWith("--")) throw new Error(`unknown option ${arg}\n${USAGE}`);
-    else positional.push(arg);
-  }
-  if (fixHandoff && fixGate) throw new Error(`--fix-handoff and --fix-gate are two different fixes; give one\n${USAGE}`);
-  if (positional.length !== 2) throw new Error(`expected a story and a phase, got ${positional.length} argument(s)\n${USAGE}`);
-  const [story, phaseText] = positional as [string, string];
-  if (!/^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phaseText)) throw new Error(`the phase must be its number, a positive number such as 3, got ${phaseText}\n${USAGE}`);
-  if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error(`--effort must be one of ${EFFORTS.join(", ")}, got ${effort}`);
-  const name = basename(story).replace(/\.md$/, "");
-  if (!/^[a-z0-9][a-z0-9._-]*$/i.test(name)) throw new Error(`not a story id: ${story}`);
-  return { name, phase: phaseText, rest, fixHandoff, fixGate, model, effort, context, fableOverride };
+export const cli = defineCli({
+  summary:
+    "Starts the phase owner of one phase of a story as a top-level `claude -p` process, and waits for it.\n" +
+    "Prints one result line at exit: `conduct: <report path> exit <code> session <uuid>`, or\n" +
+    "`conduct: FAIL report missing <report path> exit <code> session <uuid>`. It exits with the process's exit code\n" +
+    "(so a code not listed below is the process's own), or 1 when that is 0 and the report is missing or was not written\n" +
+    "during this run.\n" +
+    "The owner writes its report to tmp/state/full-runs/<story>-phase-<N>.md; the process's result object goes to\n" +
+    "tmp/logs/conduct-<story>-phase-<N>.json, its stderr and final text to tmp/logs/conduct-<story>-phase-<N>.log. The\n" +
+    "launcher appends the phase's line to tmp/state/full-runs.jsonl as the process starts, and at exit adds its end, exit,\n" +
+    "report, cost, commits and line counts, owner model and the report's outcome (each field: `RunLine` in\n" +
+    "scripts/lib/full-runs-line.ts).",
+  args: [
+    {
+      name: "story",
+      check: (story) => /^[a-z0-9][a-z0-9._-]*$/i.test(storyName(story)) || "a story id",
+      help: "the story's id (its file name under docs/backlog/stories/, with or without `.md`)",
+    },
+    {
+      name: "phase",
+      check: (phase) => /^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phase) || "a phase number, a positive number such as 3",
+      help: "the phase's number (`3`); the story's handoff is docs/plans/active/<story>.md",
+    },
+  ],
+  flags: {
+    rest: {
+      type: "boolean",
+      help:
+        "the prompt says *the rest of phase N* (the phase was started before: a failed launch, a missing report,\n" +
+        "a stop, or a park the user has answered)",
+    },
+    "fix-handoff": {
+      type: "boolean",
+      help:
+        "the prompt asks the owner to fix the phase's handoff alone, naming the issues the handoff check\n" +
+        "(scripts/lib/handoff-check.ts) finds in it now; the runner's one fix of a failed handoff",
+    },
+    "fix-gate": {
+      type: "boolean",
+      help:
+        "the prompt asks the owner to fix what the runner's gate after the handoff found (a failing full\n" +
+        "`npm test`, new verify errors in closed files), naming the issues the runner left in\n" +
+        "tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate",
+    },
+    model: { type: "string", value: "MODEL", default: "opus", help: "the owner's model" },
+    effort: { type: "string", value: "LEVEL", choices: EFFORTS, default: "high", help: "the owner's effort" },
+    context: {
+      type: "string",
+      value: "TOKENS",
+      default: String(DEFAULT_CONTEXT),
+      check: (tokens) => /^[1-9]\d*$/.test(tokens) || "a whole number of tokens above 0",
+      help: `the context hook's threshold in tokens, set as ${CONTEXT_ENV}`,
+    },
+    "fable-override": {
+      type: "boolean",
+      help: "set FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable`",
+    },
+  },
+  exits: {
+    0: "the owner wrote its report during this run and the process exited 0",
+    1: ["the process exited 0 but the report is missing or was not written during this run", "the process exited 1"],
+    2: [
+      "a bad argument (one line on stderr says which)",
+      "no story file",
+      `the claude on PATH is older than ${MIN_CLAUDE} or could not run`,
+      "the process exited 2",
+    ],
+    127: "claude could not start",
+    128: "the process was ended by a signal",
+  },
+});
+
+type Parsed = ReturnType<typeof cli.parse>;
+
+/** The launcher's arguments from a command line `cli` read. */
+function conductArgs({ args, flags }: Parsed): ConductArgs {
+  return {
+    name: storyName(args.story),
+    phase: args.phase,
+    rest: flags.rest,
+    fixHandoff: flags["fix-handoff"],
+    fixGate: flags["fix-gate"],
+    model: flags.model,
+    effort: flags.effort,
+    context: Number(flags.context),
+    fableOverride: flags["fable-override"],
+  };
+}
+
+/** Reads the launcher's arguments through `cli`; throws a `CliRefusal` naming the problem. */
+export function parseArgs(argv: readonly string[]): ConductArgs {
+  const parsed = cli.read(argv);
+  if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) throw new CliRefusal(TWO_FIXES);
+  return conductArgs(parsed);
 }
 
 /** The repo-relative staging path of a phase's report. */
@@ -353,26 +395,10 @@ export function resultLine(report: string, ok: boolean, exit: number, session: s
   return `conduct: ${ok ? "" : "FAIL report missing "}${report} exit ${exit} session ${session}`;
 }
 
-/** The header comment at the top of this file, without its `//` markers: the `--help` text. */
-export function helpText(): string {
-  const lines = readFileSync(new URL(import.meta.url), "utf8").split("\n");
-  const end = lines.findIndex((line) => !line.startsWith("//"));
-  return lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, "")).join("\n");
-}
-
 async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  if (argv.includes("--help") || argv.includes("-h")) {
-    console.log(helpText());
-    process.exit(0);
-  }
-  let args: ConductArgs;
-  try {
-    args = parseArgs(argv);
-  } catch (e) {
-    console.error(`conduct: ${(e as Error).message}`);
-    process.exit(2);
-  }
+  const parsed = cli.parse(process.argv.slice(2));
+  if (parsed.flags["fix-handoff"] && parsed.flags["fix-gate"]) cli.refuse(TWO_FIXES);
+  const args = conductArgs(parsed);
   const root = checkoutAt(REPO_ROOT);
   const story = storyFile(root, args.name);
   if (!existsSync(story)) {

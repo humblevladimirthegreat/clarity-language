@@ -1,52 +1,28 @@
 /**
- * One git worktree per proposal unit, so units can run in parallel: `npm run unit-worktree -- <command>`.
+ * One git worktree per proposal unit, so units can run in parallel: a command makes a unit's worktree and
+ * branch, says where it goes, cherry-picks its commits back, lists the units, or removes them.
  *
- * - `add <ID>…`: a worktree at `tmp/worktrees/<key>` of the main checkout, on a new branch `unit/<key>`
- *   from the current HEAD. The key is the ID for a unit of the main checkout, and `<run>.<ID>` for a
- *   unit of a run checkout, `<run>` being that checkout's folder name, so two runs can both have a
- *   `U1` (unitKey). Refuses while the checkout has uncommitted changes to tracked files (the
- *   worktree would not see them). Records in the unit's git directory which checkout it belongs to
- *   and so which heavy lock it shares (scripts/lib/heavy-lock.mjs). From the checkout it runs in (the
- *   main checkout or a run checkout), symlinks `node_modules` and `.venv` (to their real
- *   directories), copies `tmp/cache/` and the top-level `tmp/state/*.json` but for the start
- *   baseline (`verify-baseline.json`) and the `engine-diff` record (`engine-diff.json`), which may
- *   still be running and which a unit reads from its parent checkout when its first check needs them
- *   (PARENT_RECORDS), makes an empty `tmp/scratch/` for the unit's probes and scripts, and prints
- *   each worktree's absolute path. It takes no lock and waits for nothing. Each new worktree gets
- *   `tmp/state/unit-fork.json`, `{"head": "<sha>"}`: the commit it forked from, which `verify` and
- *   `engine-diff` read (the executor commits in the worktree, so its HEAD is not the fork).
- * - `merge <ID>… [--generate <plan> [--trailer TEXT]]`: cherry-picks each unit branch's commits not yet on
- *   the current branch, in the order given. Refuses, like `add`, uncommitted changes to tracked files,
- *   and, before picking any commit, a pending commit that touches a `*.generated.ts`
- *   file (the merged branch regenerates those). Stops at the first conflict, names the files, and leaves the
- *   cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running
- *   `english-helper-recall --check` and never changes the files that check reads. With `--generate`, after
- *   a clean merge it runs POST_MERGE_GENERATORS in order (`generate:word` only when a picked commit touches
- *   `src/parse/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and
- *   commits each one that wrote anything alone, as
- *   `<name>: npm run <script> [-- args]`, `<name>` being the plan's file name (`<id>.md` for
- *   `docs/plans/active/<id>.md`), with the trailer after a blank line (runGenerators);
- *   it prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one,
- *   printing its output's tail and leaving its writes uncommitted. Pass `--generate` once a phase's units
- *   are all picked: a merge done in several calls passes it on the last one only. `--trailer TEXT` (only
- *   with `--generate`; default none) is the trailer those commits carry.
- * - `remove [--force] <ID>…`: removes the worktree and deletes `unit/<key>`. Refuses while the branch
- *   has commits not on the current branch, unless `--force`.
- * - `list`: each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.
- * - `path <ID>…`: the absolute worktree path each ID gets (or has) from this checkout, one per line,
- *   whether or not the worktree exists yet; a brief, or a script that builds briefs, takes its path
- *   from here rather than building one.
- * - `--help`, `-h`: prints this comment and exits 0, before any other work.
+ * A unit's key is its ID for a unit of the main checkout, and `<run>.<ID>` for a unit of a run checkout,
+ * `<run>` being that checkout's folder name, so two runs can both have a `U1` (unitKey). Its worktree is
+ * `tmp/worktrees/<key>` of the main checkout, on the branch `unit/<key>`. A new worktree records in its git
+ * directory which checkout it belongs to and so which heavy lock it shares (scripts/lib/heavy-lock.mjs);
+ * from the checkout it forks from it links `node_modules` and `.venv` (to their real directories), copies
+ * `tmp/cache/` and the top-level `tmp/state/*.json` but for the start baseline and the `engine-diff` record
+ * (PARENT_RECORDS), which may still be running and which a unit reads from its parent checkout when its
+ * first check needs them, makes an empty `tmp/scratch/`, and gets `tmp/state/unit-fork.json`,
+ * `{"head": "<sha>"}`: the commit it forked from, which `verify` and `engine-diff` read (the executor
+ * commits in the worktree, so its HEAD is not the fork).
  *
  * Every command takes plain IDs and finds the key from the checkout it runs in. Works from the main
  * checkout or any worktree: the main checkout is the parent of the git common directory. Every path
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
@@ -54,8 +30,6 @@ import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const LINKED = ["node_modules", ".venv"];
-const USAGE =
-  "usage: npm run unit-worktree -- add <ID>… | merge <ID>… [--generate <plan> [--trailer TEXT]] | remove [--force] <ID>… | list | path <ID>…";
 /** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
 export const UNIT_FORK_FILE = "unit-fork.json";
 /**
@@ -128,7 +102,7 @@ export function unitKey(cwd: string, id: string): string {
 }
 
 function checkIds(ids: string[]): void {
-  if (!ids.length) throw new UnitWorktreeError(`no unit ID given\n${USAGE}`);
+  if (!ids.length) throw new UnitWorktreeError("no unit ID given");
   for (const id of ids) {
     if (!ID_PATTERN.test(id)) throw new UnitWorktreeError(`bad unit ID "${id}": use letters, digits, ".", "_" and "-"`);
   }
@@ -451,52 +425,115 @@ export function listUnits(cwd: string): UnitInfo[] {
     });
 }
 
-interface CliArgs {
-  ids: string[];
-  force: boolean;
-  generate?: string;
-  trailer?: string;
-}
+const unitId = (id: string) => ID_PATTERN.test(id) || 'a unit ID of letters, digits, ".", "_" and "-"';
+const ids = (help: string) => [{ name: "ID", variadic: true, check: unitId, help }] as const;
+const gitFailed = "a git command failed";
 
-/** Splits the flags out of a command's arguments; a usage error (a message) for a flag missing its value. */
-export function parseArgs(command: string | undefined, rest: readonly string[]): CliArgs | string {
-  const args: CliArgs = { ids: [], force: false };
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i]!;
-    if (arg === "--force") args.force = true;
-    else if (arg === "--generate" || arg === "--trailer") {
-      const value = rest[++i];
-      if (value === undefined || value.startsWith("--") || !value.trim()) return `${arg} needs a value`;
-      if (arg === "--generate") args.generate = value;
-      else args.trailer = value;
-    } else args.ids.push(arg);
-  }
-  if ((args.generate !== undefined || args.trailer !== undefined) && command !== "merge") return "--generate and --trailer go with merge";
-  if (args.trailer !== undefined && args.generate === undefined) return "--trailer goes with --generate <plan>";
-  return args;
-}
+export const cli = defineCli({
+  summary:
+    "One git worktree per proposal unit, so units can run in parallel.\n" +
+    "A unit's worktree is `tmp/worktrees/<key>` of the main checkout, on the branch `unit/<key>`; the key is the ID\n" +
+    "for a unit of the main checkout, and `<run>.<ID>` for a unit of a run checkout, `<run>` being that checkout's\n" +
+    "folder name. Every command takes plain IDs and prints absolute paths.",
+  commands: {
+    add: {
+      summary:
+        "Makes a worktree and a branch for each ID from the current HEAD, and prints each one's path.\n" +
+        "Refuses while the checkout has uncommitted changes to tracked files (the worktree would not see them). Takes no\n" +
+        "lock and waits for nothing.",
+      args: ids("the units to make"),
+      exits: {
+        0: "each worktree made, its path printed",
+        1: ["the checkout has uncommitted changes to tracked files", "a worktree or branch already exists", "an ID given twice", gitFailed],
+      },
+    },
+    merge: {
+      summary:
+        "Cherry-picks each unit branch's commits not yet on the current branch, in the order given.\n" +
+        "Refuses uncommitted changes to tracked files and, before picking any commit, a pending commit that touches a\n" +
+        "`*.generated.ts` file (the merged branch regenerates those). Stops at the first conflict, names the files, and\n" +
+        "leaves the cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running\n" +
+        "`english-helper-recall --check` and never changes the files that check reads.",
+      flags: {
+        generate: {
+          type: "string",
+          value: "PLAN",
+          check: (plan) => plan.trim() !== "" || "a plan id or file name",
+          help:
+            "after a clean merge, run the post-merge generators in order (`generate:word` only when a picked commit touches\n" +
+            "`src/parse/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and commit each one that\n" +
+            "wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`; prints `<script>: committed <sha>`\n" +
+            "or `<script>: nothing` for each, and stops at a failing one, leaving its writes uncommitted. Give it on the\n" +
+            "last merge call of a phase only",
+        },
+        trailer: {
+          type: "string",
+          value: "TEXT",
+          check: (text) => text.trim() !== "" || "a trailer line",
+          help: "with --generate, the trailer those commits carry after a blank line (default none)",
+        },
+      },
+      args: ids("the units to merge, in order"),
+      exits: {
+        0: "every unit picked (and with --generate, every generator run)",
+        1: [
+          "a unit has no branch",
+          "the checkout has uncommitted changes to tracked files",
+          "a pending commit touches a generated file",
+          "a cherry-pick stopped at a conflict",
+          "a generator failed",
+          "an ID given twice",
+          gitFailed,
+        ],
+      },
+    },
+    remove: {
+      summary:
+        "Removes each unit's worktree and deletes its branch.\n" +
+        "Refuses, before removing any, a branch with commits not on the current branch.",
+      flags: { force: { type: "boolean", help: "remove even a branch with commits not on the current branch, dropping them" } },
+      args: ids("the units to remove"),
+      exits: {
+        0: "each unit removed",
+        1: [
+          "a branch has commits not on the current branch (without --force)",
+          "run from the unit's own worktree",
+          "a path is there that is not a registered worktree",
+          "an ID given twice",
+          gitFailed,
+        ],
+      },
+    },
+    list: {
+      summary: "Lists each unit worktree of this checkout's run with its branch, commits ahead, and changed-file count.",
+      exits: { 0: "the units listed", 1: gitFailed },
+    },
+    path: {
+      summary:
+        "Prints the absolute worktree path each ID gets (or has) from this checkout, one per line.\n" +
+        "The worktree need not exist yet; a brief, or a script that builds briefs, takes its path from here.",
+      args: ids("the units"),
+      exits: { 0: "the paths printed", 1: ["an ID given twice", gitFailed] },
+    },
+  },
+});
 
-/** The CLI: runs the command in `argv` from the checkout `cwd` is in, printing to the console; resolves to the exit code. */
-export async function main(argv: string[], cwd = process.cwd()): Promise<number> {
-  if (argv.includes("--help") || argv.includes("-h")) {
-    console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]!.replace(/^\/\*\*\n?|^ \* ?/gm, ""));
-    return 0;
-  }
-  const [command, ...rest] = argv;
-  const parsed = parseArgs(command, rest);
-  if (typeof parsed === "string") {
-    console.error(`${parsed}\n${USAGE}`);
-    return 2;
-  }
-  const { ids, force, generate, trailer } = parsed;
+/**
+ * The CLI: reads `argv` through `cli` (help and a bad argument end the run through `io`), runs the command from
+ * the checkout `cwd` is in, printing to the console; resolves to the exit code.
+ */
+export async function main(argv: readonly string[], cwd = process.cwd(), io: CliIo = {}): Promise<number> {
+  const parsed = cli.parse(argv, io);
   try {
-    if (command === "add") {
-      for (const path of addUnits(cwd, ids)) console.log(path);
-    } else if (command === "merge") {
+    if (parsed.command === "add") {
+      for (const path of addUnits(cwd, parsed.args.ID)) console.log(path);
+    } else if (parsed.command === "merge") {
+      const { generate, trailer } = parsed.flags;
+      if (trailer !== undefined && generate === undefined) cli.refuse("--trailer goes with --generate", io);
       const checkout = checkoutRoot(cwd);
       await holdRecallLock(checkout, { shared: true });
       const before = git(checkout, ["rev-parse", "HEAD"]);
-      const result = mergeUnits(cwd, ids);
+      const result = mergeUnits(cwd, parsed.args.ID);
       for (const { id, commits } of result.picked) console.log(`${id}: ${commits} commit(s) picked`);
       if (!result.ok) {
         console.error(`${result.id}: cherry-pick stopped in ${checkout}\n${result.message}`);
@@ -514,17 +551,14 @@ export async function main(argv: string[], cwd = process.cwd()): Promise<number>
           } else console.log(`${step.script}: ${step.result}`);
         }
       }
-    } else if (command === "remove") {
-      for (const path of removeUnits(cwd, ids, force)) console.log(`removed ${path}`);
-    } else if (command === "list") {
+    } else if (parsed.command === "remove") {
+      for (const path of removeUnits(cwd, parsed.args.ID, parsed.flags.force)) console.log(`removed ${path}`);
+    } else if (parsed.command === "list") {
       const units = listUnits(cwd);
       if (!units.length) console.log("no unit worktrees");
       for (const unit of units) console.log(`${unit.id}\t${unit.branch}\t${unit.ahead} ahead\t${unit.changedFiles} files\t${unit.path}`);
-    } else if (command === "path") {
-      for (const path of unitPaths(cwd, ids)) console.log(path);
     } else {
-      console.error(USAGE);
-      return 2;
+      for (const path of unitPaths(cwd, parsed.args.ID)) console.log(path);
     }
     return 0;
   } catch (error) {
