@@ -48,7 +48,7 @@ function seedBacklog(root: Checkout, stories: Story[], states: Record<string, St
 }
 
 /** A running story's lifecycle with a stop on it. */
-const STOPPED: StoryState = { phases: ["one"], phase: "one", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
+const STOPPED: StoryState = { phases: ["1"], phase: "1", stop: { reason: "a test stop", at: "2026-12-01T00:00:00Z" } };
 
 describe("launchRunner", () => {
   let root: MainCheckout;
@@ -147,7 +147,7 @@ describe("launchRunner", () => {
 
   it("refuses a resume when no open story has a stop, spawning nothing", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["one"], phase: "one" } });
+    seedBacklog(root, [story("plain", "todo"), story("under-way", "running"), story("finished", "done")], { "under-way": { phases: ["1"], phase: "1" } });
     const stub = stubSpawn();
     const out = launchRunner(root, { resume: true, spawn: stub.spawn });
     assert.deepEqual(out, { ok: false, message: "no story has a stop to resume" });
@@ -156,8 +156,8 @@ describe("launchRunner", () => {
 
   it("refuses a resume when the open stories have a park and no stop, and resumes one with both", () => {
     setRunKeys(root, { ceiling: null, stories: 2 });
-    const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "one", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
-    const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["one"], phase: "one" }, both: STOPPED }).dump();
+    const park = { at: "2026-12-01T00:00:00Z", by: "phase", phase: "1", decisions: [{ n: 1, text: "Which way?", recommendation: null, confidence: null }] };
+    const seeded = seedBacklog(root, [story("parked-one", "running"), story("both", "running")], { "parked-one": { phases: ["1"], phase: "1" }, both: STOPPED }).dump();
     /** The seeded stories with a park on each id in `parked`; `both` keeps its stop unless `stopped` is false. */
     const withParks = (stopped: boolean): Record<string, unknown> => {
       const stories = seeded.stories as Record<string, { life: Record<string, unknown> }>;

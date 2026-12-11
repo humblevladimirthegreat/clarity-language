@@ -6,9 +6,7 @@
  */
 import { z } from "zod";
 import { type PhaseName, phaseName } from "./plan-paths.ts";
-
-/** A phase name as a record holds it: its number, `2` (a letter after it kept, `2a`). */
-const PHASE_TEXT = "\\d+[a-z]?";
+import { isSpentStep, OLD_STEPS, PHASE_TEXT, type SpentStep } from "./story-stage.ts";
 
 /**
  * A phase as a story's record holds it in `phase`, `phases`, `finished`, a cost's `phase` and a park's: its number, `2`,
@@ -19,37 +17,7 @@ export const phaseNameSchema = z
   .regex(new RegExp(`^P?${PHASE_TEXT}$`), "a phase name is its number, such as 2")
   .transform((name) => phaseName(name));
 
-/** The steps of a story's `spent` that name no phase: the rebase of the merge, the rebase after a hold, the audit, the retro, the optimize. */
-export const FIXED_STEPS = ["rebase", "rebase after the hold", "audit", "retro", "optimize"] as const;
-
-/** A phase name's text inside a step, `2` or `2a`: the type's view of a `PhaseName`, so a step can be written as a literal. */
-type PhaseText = `${number}` | `${number}${"a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"}`;
-
-/**
- * Every step the runner writes to a story's `spent`: a fixed step (`FIXED_STEPS`), a phase, its one handoff fix, and the
- * rebase before a phase or before the rest of a parked phase. Made from a `PhaseName` by `phaseStep` and `rebaseStep`;
- * `spentStepSchema` checks the phase's text exactly, where the type takes any number.
- */
-export type SpentStep =
-  | (typeof FIXED_STEPS)[number]
-  | `phase ${PhaseText}`
-  | `phase ${PhaseText} fix`
-  | `rebase before phase ${PhaseText}`
-  | `rebase before phase ${PhaseText}, the user's decisions`;
-
-/** The steps an older runner's planner wrote, which no writer writes now: read on an older entry, refused on a new one. */
-export const OLD_STEPS = ["planning", "plan check", "trim"] as const;
-export type OldStep = (typeof OLD_STEPS)[number];
-
-/** A step a stored `spent` entry may name: one the runner writes, or an older planner's. */
-export type StoredStep = SpentStep | OldStep;
-
-const PHASE_STEP = new RegExp(`^(?:phase ${PHASE_TEXT}(?: fix)?|rebase before phase ${PHASE_TEXT}(?:, the user's decisions)?)$`);
-
-/** Whether `step` is one the runner writes (`SpentStep`). */
-export function isSpentStep(step: string): step is SpentStep {
-  return (FIXED_STEPS as readonly string[]).includes(step) || PHASE_STEP.test(step);
-}
+export { FIXED_STEPS, isSpentStep, OLD_STEPS, type OldStep, type SpentStep, type StoredStep } from "./story-stage.ts";
 
 /** Phase `phase`'s step, `phase 2`, or its handoff fix's, `phase 2 fix`. */
 export function phaseStep(phase: PhaseName, fix = false): SpentStep {
